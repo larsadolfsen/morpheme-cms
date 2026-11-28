@@ -560,7 +560,8 @@ async function checkCarouselFirstPaint(width, height) {
             !rest.items[i] ||
             Math.abs(it.x - rest.items[i].x) > 1 ||
             Math.abs(it.w - rest.items[i].w) > 1 ||
-            it.clip !== rest.items[i].clip,
+            // An item wholly off the screen draws nothing, so its clip may settle late.
+            (it.clip !== rest.items[i].clip && rest.items[i].x < width && rest.items[i].x + rest.items[i].w > 0),
         );
         if (bad >= 0) {
           const a = f.rows[r].items[bad];
