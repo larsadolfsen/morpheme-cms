@@ -1,0 +1,6 @@
+{
+  "id": "carousel-slide-off-edge",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En Multi-browse- eller Hero-karrusel glider ud over begge skærmkanter, slutter på sidste element og flimrer ikke mere, mens siden indlæses"
+}

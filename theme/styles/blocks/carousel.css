@@ -348,4 +348,19 @@
     :is(.mo-block-carousel__card-icon, .mo-block-carousel__card-more) {
     color: inherit;
   }
+  /* A Multi-browse or Hero row is shaped by carouselLayout.ts (a large, a medium and a small item from the width it has): before that its items are all as wide as a large one, and the first paint
+     would jump into shape, the small item hidden beyond the screen until then (owner, 28 Nov 2026: "The multi browse carousel flickered on load. Small card started hidden."). The row keeps its
+     box (visibility, so nothing moves) and is drawn once the script has shaped it (data-carousel-ready); without scripts it is drawn as it is, and if the script never answers it is drawn after a second. */
+  @media (scripting: enabled) {
+    .mo-carousel:where([data-carousel-layout='multi-browse'], [data-carousel-layout='hero']):not([data-carousel-ready])
+      .mo-carousel__items {
+      visibility: hidden;
+      animation: mo-carousel-reveal 0s 1s forwards;
+    }
+  }
+  @keyframes mo-carousel-reveal {
+    to {
+      visibility: visible;
+    }
+  }
 }
