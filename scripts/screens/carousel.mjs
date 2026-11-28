@@ -367,6 +367,80 @@ async function checkCarouselFullScreen(width, height) {
   await page.close();
 }
 
+/** A full-screen carousel snaps (M3, Carousel, Guidelines: "Full-screen layouts must use snap-scrolling"; items snap to the edges of the carousel container): on a phone each item is as wide as the
+ * screen with its left edge at 0 (360, 390, 412 px), and a swipe by touch (390 px) leaves every item with its left edge at 0, never between two. */
+async function checkCarouselFullScreenSwipe(width, height, swipe) {
+  const label = `${width}px carousel full-screen swipe`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const rowSel = '.mo-carousel.mo-is-full-screen .mo-carousel__items';
+  if (!(await page.locator(rowSel).count())) {
+    problems.push(`${label}: no full-screen carousel on the page`);
+    return page.close();
+  }
+  await page.locator(rowSel).first().scrollIntoViewIfNeeded();
+  const read = () =>
+    page.evaluate((sel) => {
+      const row = document.querySelector(sel);
+      const cs = getComputedStyle(row);
+      const box = row.getBoundingClientRect();
+      const items = [...row.querySelectorAll(':scope > .mo-carousel__item')].map((i) => i.getBoundingClientRect());
+      return {
+        snap: cs.scrollSnapType,
+        stop: getComputedStyle(row.querySelector('.mo-carousel__item')).scrollSnapStop,
+        vw: window.innerWidth,
+        rowLeft: Math.round(box.left),
+        rowWidth: Math.round(box.width),
+        lefts: items.map((i) => Math.round(i.left)),
+        widths: items.map((i) => Math.round(i.width)),
+        at: row.scrollLeft,
+      };
+    }, rowSel);
+  const first = await read();
+  if (!/x\s+mandatory/.test(first.snap)) problems.push(`${label}: scroll-snap-type is "${first.snap}", not x mandatory`);
+  if (first.stop !== 'always') problems.push(`${label}: scroll-snap-stop is "${first.stop}", not always`);
+  if (first.rowLeft !== 0 || first.rowWidth !== first.vw)
+    problems.push(`${label}: the row is ${first.rowWidth} px from ${first.rowLeft}, the screen is ${first.vw} px`);
+  if (first.lefts[0] !== 0) problems.push(`${label}: the first item starts at ${first.lefts[0]} px, not 0`);
+  if (first.widths[0] !== first.vw) problems.push(`${label}: the first item is ${first.widths[0]} px wide, the screen is ${first.vw} px`);
+  if (swipe) {
+    const cdp = await page.context().newCDPSession(page);
+    const row = page.locator(rowSel).first();
+    const box = await row.boundingBox();
+    const y = Math.round(Math.min(box.y + box.height / 2, height - 200));
+    const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    // A finger drags sideways in small steps and lifts: `from` to `to`.
+    const drag = async (from, to) => {
+      await touch('touchStart', from);
+      const n = 10;
+      for (let i = 1; i <= n; i++) {
+        await touch('touchMove', Math.round(from + ((to - from) * i) / n));
+        await page.waitForTimeout(16);
+      }
+      await touch('touchEnd', to);
+    };
+    const steps = Math.min(3, first.lefts.length - 1);
+    for (let k = 1; k <= steps; k++) {
+      // A short swipe from the right to the left (a little over half an item) stops on the next item, not between two.
+      await drag(Math.round(width * 0.85), Math.round(width * 0.25));
+      await page.waitForTimeout(800);
+      const r = await read();
+      const at = r.lefts.findIndex((l) => l === 0);
+      if (at !== k)
+        problems.push(`${label}: after swipe ${k} the item at left 0 is ${at < 0 ? 'none' : at + 1} (lefts ${r.lefts.join(', ')})`);
+    }
+    // And back: one swipe the other way returns to the item before.
+    await drag(Math.round(width * 0.25), Math.round(width * 0.85));
+    await page.waitForTimeout(800);
+    const back = await read();
+    if (back.lefts.findIndex((l) => l === 0) !== steps - 1)
+      problems.push(`${label}: after swiping back the item at left 0 is not ${steps} (lefts ${back.lefts.join(', ')})`);
+    await cdp.detach();
+  }
+  await page.close();
+}
+
 /** The Carousel block (the demo's Blocks page, /blocks/carousel/), on every screen size: at 375 px the row scrolls sideways with one card whole and the next peeking in, as Material 3's uncontained carousel is measured (gap 8, 8 above and below, 16 from the edge, corners 28), labelled, with no page indicator (M3 prints none); each layout the block offers (`layout`: multi-browse, hero, center-aligned hero, full-screen) is on the page, its items with M3's 28dp corners, and `Show all` is under every one but the full-screen one; `Show all` stacks the cards in place and `Show fewer` returns them, focus kept; the arrow keys move between the cards. At 840 and 1280 px it is the same row, with more cards in view (the hero keeps one small item), `Show all` under it, and a full-screen carousel is the hero. */
 async function checkCarousel(width, height) {
   const label = `${width}px carousel`;
@@ -1253,6 +1327,12 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkCarouselFullScreen ${w}`, () => checkCarouselFullScreen(w, h));
+  for (const [w, h, swipe] of [
+    [360, 740, false],
+    [390, 844, true],
+    [412, 915, false],
+  ])
+    unit(`checkCarouselFullScreenSwipe ${w}`, () => checkCarouselFullScreenSwipe(w, h, swipe));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));
   unit('checkCarousel 840', () => checkCarousel(840, 900));
