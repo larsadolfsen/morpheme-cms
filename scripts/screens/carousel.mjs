@@ -400,7 +400,8 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
   const first = await read();
   if (!/x\s+mandatory/.test(first.snap)) problems.push(`${label}: scroll-snap-type is "${first.snap}", not x mandatory`);
   if (first.stop !== 'always') problems.push(`${label}: scroll-snap-stop is "${first.stop}", not always`);
-  if (first.rowLeft !== 0 || first.rowWidth !== first.vw) problems.push(`${label}: the row is ${first.rowWidth} px from ${first.rowLeft}, the screen is ${first.vw} px`);
+  if (first.rowLeft !== 0 || first.rowWidth !== first.vw)
+    problems.push(`${label}: the row is ${first.rowWidth} px from ${first.rowLeft}, the screen is ${first.vw} px`);
   if (first.lefts[0] !== 0) problems.push(`${label}: the first item starts at ${first.lefts[0]} px, not 0`);
   if (first.widths[0] !== first.vw) problems.push(`${label}: the first item is ${first.widths[0]} px wide, the screen is ${first.vw} px`);
   if (swipe) {
@@ -426,7 +427,8 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
       await page.waitForTimeout(800);
       const r = await read();
       const at = r.lefts.findIndex((l) => l === 0);
-      if (at !== k) problems.push(`${label}: after swipe ${k} the item at left 0 is ${at < 0 ? 'none' : at + 1} (lefts ${r.lefts.join(', ')})`);
+      if (at !== k)
+        problems.push(`${label}: after swipe ${k} the item at left 0 is ${at < 0 ? 'none' : at + 1} (lefts ${r.lefts.join(', ')})`);
     }
     // And back: one swipe the other way returns to the item before.
     await drag(Math.round(width * 0.25), Math.round(width * 0.85));
