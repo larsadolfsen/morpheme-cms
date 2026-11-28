@@ -10,6 +10,8 @@
 // --mo-comp-carousel-small-item-min-width and -max-width, the gap and the height, in ui.css); what is masked of an item is on it
 // as --mo-comp-carousel-mask (0 to 1), for what is on it to fade. The site's carousel.script.ts and, in the editor, Carousel.tsx
 // run it; it gives back what stops it. The other layouts ('uncontained', 'multi-aspect-ratio', 'full-screen') are only cards.css.
+import { keptSamples } from '@theme/ui/carouselKeyframes.mjs';
+
 export type CarouselLayout = 'multi-browse' | 'uncontained' | 'multi-aspect-ratio' | 'hero' | 'full-screen';
 export type CarouselAlignment = 'start' | 'center';
 
@@ -253,18 +255,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     const count = Math.max(2, Math.ceil(max / STEP) + 1);
     for (let n = 0; n < count; n++) samples.push(shapesAt((n / (count - 1)) * max));
     // Only the keyframes a straight line between them does not give: an item far from the window has two.
-    const keep = (values: number[][]) => {
-      const kept = [0];
-      let anchor = 0;
-      for (let n = 2; n < values.length; n++) {
-        const ok = values
-          .slice(anchor + 1, n)
-          .every((v, m) => v.every((x, c) => Math.abs(x - lerp(values[anchor][c], values[n][c], (m + 1) / (n - anchor))) < 0.05));
-        if (!ok) kept.push((anchor = n - 1));
-      }
-      kept.push(values.length - 1);
-      return [...new Set(kept)];
-    };
+    const keep = (values: number[][]) => keptSamples(values, 0.05);
     const options = { timeline, fill: 'both' as FillMode, easing: 'linear' };
     // Keyframes of one channel (or more) of an item: `value(frame)` for each sample, only those a straight line between does not give.
     const frames = (values: number[][], make: (v: number[]) => Keyframe): Keyframe[] =>
