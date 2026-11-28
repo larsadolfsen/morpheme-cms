@@ -441,6 +441,56 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
   await page.close();
 }
 
+/** Multi-browse and hero run edge to edge on a phone (owner, 28 Nov 2026: "The carousel needs to go edge to edge. Right now it has a margin."): the row spans the viewport and
+ * has no clip at its padding, the first item rests 16 dp from the left (M3: 16dp leading padding), and an item scrolled half out is drawn up to the screen's edge, where the screen cuts it. */
+async function checkCarouselEdgeToEdge(width, height) {
+  const label = `${width}px carousel edge to edge`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const n = await page.locator('[data-carousel-items]').count();
+  let checked = 0;
+  for (let k = 0; k < n; k++) {
+    const r = await page.evaluate(async (idx) => {
+      const row = document.querySelectorAll('[data-carousel-items]')[idx];
+      const carousel = row.closest('[data-carousel]');
+      const layout = carousel.dataset.carouselLayout;
+      if (!['multi-browse', 'hero'].includes(layout)) return null;
+      const items = [...row.querySelectorAll('[data-carousel-item]')];
+      if (items.length < 3 || row.scrollWidth <= row.clientWidth) return null;
+      row.scrollIntoView({ block: 'center' });
+      row.style.scrollSnapType = 'none';
+      row.style.scrollBehavior = 'auto';
+      const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      row.scrollLeft = 0;
+      await frame();
+      const box = row.getBoundingClientRect();
+      const clip = getComputedStyle(row).clipPath;
+      const first = items[0].getBoundingClientRect();
+      const mid = box.top + box.height / 2;
+      row.scrollLeft = Math.round(first.width / 2);
+      await new Promise((res) => setTimeout(res, 700));
+      await frame();
+      const at = document.elementFromPoint(2, mid);
+      const edgeItem = at && at.closest('[data-carousel-item]');
+      row.scrollLeft = 0;
+      row.style.scrollSnapType = '';
+      row.style.scrollBehavior = '';
+      return { layout, left: box.left, right: box.right, clip, first: first.left, vw: innerWidth, edgeItem: !!edgeItem };
+    }, k);
+    if (!r) continue;
+    checked++;
+    if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
+      problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
+    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) clips its row at the padding (${r.clip})`);
+    if (Math.abs(r.first - 16) > 1)
+      problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
+    if (!r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's left edge once scrolled`);
+  }
+  if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
+  await page.close();
+}
+
 /** The Carousel block (the demo's Blocks page, /blocks/carousel/), on every screen size: at 375 px the row scrolls sideways with one card whole and the next peeking in, as Material 3's uncontained carousel is measured (gap 8, 8 above and below, 16 from the edge, corners 28), labelled, with no page indicator (M3 prints none); each layout the block offers (`layout`: multi-browse, hero, center-aligned hero, full-screen) is on the page, its items with M3's 28dp corners, and `Show all` is under every one but the full-screen one; `Show all` stacks the cards in place and `Show fewer` returns them, focus kept; the arrow keys move between the cards. At 840 and 1280 px it is the same row, with more cards in view (the hero keeps one small item), `Show all` under it, and a full-screen carousel is the hero. */
 async function checkCarousel(width, height) {
   const label = `${width}px carousel`;
@@ -1333,6 +1383,7 @@ export function register(unit) {
     [412, 915, false],
   ])
     unit(`checkCarouselFullScreenSwipe ${w}`, () => checkCarouselFullScreenSwipe(w, h, swipe));
+  unit('checkCarouselEdgeToEdge 390', () => checkCarouselEdgeToEdge(390, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));
   unit('checkCarousel 840', () => checkCarousel(840, 900));

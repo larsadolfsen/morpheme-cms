@@ -195,12 +195,10 @@
     .mo-block-carousel .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__item {
       width: 85%;
     }
-    /* Multi-browse and hero (M3: "16dp leading and trailing padding"): the row reaches the screen's edges and its items start 16 dp in, scrolling out under the padding. */
+    /* Multi-browse and hero (M3: "16dp leading and trailing padding"): the row reaches the screen's edges and its items start 16 dp in and scroll out to the screen's edge, where it cuts them: no margin clips the row at the sides (owner, 28 Nov 2026: "The carousel needs to go edge to edge"). */
     .mo-block-carousel .mo-carousel:where(.mo-is-contained:not(.mo-is-full-screen)) .mo-carousel__items {
       margin-inline: calc(-1 * var(--mo-comp-carousel-bleed, 0rem));
       padding-inline: 1rem;
-      /* M3, Guidelines: "Carousel items must be fully visible on-screen (except for the uncontained layout)": the padding shows no sliver of the next item. */
-      clip-path: inset(0 1rem);
     }
   }
   /* M3, Carousel, Accessibility (the page's picture): `Show all` stands under the row at its right, its label on the edge of the content (the row's 16dp padding), not centred. */
