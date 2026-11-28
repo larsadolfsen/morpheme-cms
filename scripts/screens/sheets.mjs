@@ -1689,7 +1689,7 @@ async function checkVideoChangeLink(width, height = 800) {
 
 /** The theme's carousel in M3's "uncontained multi-aspect ratio" layout (theme/ui/Carousel.tsx, layout multi-aspect-ratio) on "Parts" › "UI components" (ContainmentParts.tsx), light and dark: every item as high as the
  * row and as wide as its aspect ratio (16:9, 9:16, 1:1 and 3:4, M3's four) with 28 dp corners, 8 dp between items, 8 dp above and below, the first one at the leading padding (the page's 16 dp gutter on a phone) and no
- * trailing padding, free scrolling (no snap), no page indicator, named for a screen reader, and a visible focus ring on a focused item that the row does not clip. */
+ * trailing padding (16 dp on a phone, so the last item ends 16 dp from the screen's edge), free scrolling (no snap), no page indicator, named for a screen reader, and a visible focus ring on a focused item that the row does not clip. */
 async function checkCarouselMultiAspect(width, height, scheme) {
   const label = `${width}px carousel multi-aspect ratio ${scheme}`;
   const compact = width < 600;
@@ -1737,7 +1737,12 @@ async function checkCarouselMultiAspect(width, height, scheme) {
     problems.push(`${label}: the gap between items is ${m.gaps.map((g) => g.toFixed(1)).join(', ')}, not 8 (M3: 8dp between items)`);
   if (isMaterialTheme() && (m.padTop !== 8 || m.padBottom !== 8))
     problems.push(`${label}: padding above and below is ${m.padTop} and ${m.padBottom}, not 8 (M3: 8dp)`);
-  if (isMaterialTheme() && m.padEnd !== 0) problems.push(`${label}: the row has ${m.padEnd}px trailing padding (M3: only leading padding)`);
+  // On a phone the row ends 16 dp from the screen's edge, as every carousel does (the owner, 28 Nov 2026: "All the carousels should stick to right"); wider, M3's "only leading padding".
+  const wantEnd = compact ? 16 : 0;
+  if (isMaterialTheme() && m.padEnd !== wantEnd)
+    problems.push(
+      `${label}: the row has ${m.padEnd}px trailing padding, not ${wantEnd} (M3: only leading padding; on a phone the owner's 16 dp from the screen's edge)`,
+    );
   if (isMaterialTheme() && m.radius !== 28) problems.push(`${label}: the item's corners are ${m.radius}px, not 28`);
   if (isMaterialTheme() && m.snap !== 'none')
     problems.push(`${label}: the row snaps (${m.snap}); M3 recommends free scrolling for uncontained layouts`);
