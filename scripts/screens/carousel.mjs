@@ -527,7 +527,11 @@ async function checkCarouselFirstPaint(width, height) {
                 const mask = li.querySelector('[data-carousel-mask]') ?? li;
                 const box = mask.getBoundingClientRect();
                 const clip = getComputedStyle(mask).clipPath;
-                return { x: Math.round((box.left - left) * 2) / 2, w: Math.round(box.width * 2) / 2, clip: clip.replace(/[\d.]+/g, (v) => String(Math.round(parseFloat(v)))) };
+                return {
+                  x: Math.round((box.left - left) * 2) / 2,
+                  w: Math.round(box.width * 2) / 2,
+                  clip: clip.replace(/[\d.]+/g, (v) => String(Math.round(parseFloat(v)))),
+                };
               }),
             };
           }),
@@ -551,11 +555,19 @@ async function checkCarouselFirstPaint(width, height) {
         continue;
       }
       for (const f of seen) {
-        const bad = f.rows[r].items.findIndex((it, i) => !rest.items[i] || Math.abs(it.x - rest.items[i].x) > 1 || Math.abs(it.w - rest.items[i].w) > 1 || it.clip !== rest.items[i].clip);
+        const bad = f.rows[r].items.findIndex(
+          (it, i) =>
+            !rest.items[i] ||
+            Math.abs(it.x - rest.items[i].x) > 1 ||
+            Math.abs(it.w - rest.items[i].w) > 1 ||
+            it.clip !== rest.items[i].clip,
+        );
         if (bad >= 0) {
           const a = f.rows[r].items[bad];
           const b = rest.items[bad];
-          problems.push(`${label}: the ${rest.layout} carousel (${r + 1}) changes after its first visible frame: item ${bad + 1} is at ${a.x}/${a.w} ${a.clip} at ${f.t} ms and at ${b.x}/${b.w} ${b.clip} at rest`);
+          problems.push(
+            `${label}: the ${rest.layout} carousel (${r + 1}) changes after its first visible frame: item ${bad + 1} is at ${a.x}/${a.w} ${a.clip} at ${f.t} ms and at ${b.x}/${b.w} ${b.clip} at rest`,
+          );
           break;
         }
       }
