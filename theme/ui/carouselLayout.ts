@@ -109,13 +109,18 @@ function stateOf(
   // trails further from its neighbour while it enters or leaves.
   // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
   // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
-  const lines: Keyline[] = [{ loc: -gap - reach.before / 2, size: reach.before }];
+  // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
+  const lines: Keyline[] = [
+    { loc: -2 * gap - reach.before, size: 0 },
+    { loc: -gap - reach.before / 2, size: reach.before },
+  ];
   let x = 0;
   for (const size of sizes) {
     lines.push({ loc: x + size / 2, size });
     x += size + gap;
   }
-  lines.push({ loc: width + gap + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + reach.after + gap, size: 0 });
   const at = (i: number) => Math.abs(lines[i].size - large) < 0.5;
   const focal = anchor === 'first' ? lines.findIndex((_, i) => at(i)) : lines.findLastIndex((_, i) => at(i));
   const step = large + gap;

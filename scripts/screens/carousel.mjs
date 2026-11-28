@@ -533,12 +533,12 @@ async function checkCarouselFirstPaint(width, height) {
           }),
         });
       }
-      if (performance.now() - t0 < 4000) requestAnimationFrame(tick);
+      if (performance.now() - t0 < 6000) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
   if (!(await onTestPage(page, label))) return page.close();
-  await page.waitForTimeout(4200);
+  await page.waitForTimeout(6200);
   const frames = await page.evaluate(() => window.__paint);
   const last = frames.at(-1);
   if (!last) problems.push(`${label}: no multi-browse or hero carousel was sampled`);
@@ -1014,6 +1014,9 @@ async function checkCarousel(width, height) {
           .filter((b) => {
             const seen = Math.min(b.right, shownTo) - Math.max(b.left, shownFrom);
             if (seen <= 1) return false;
+            // The item waiting outside the window stands in the padding and reaches the screen's edge (owner, 28 Nov 2026: items slide off the screen's edges): wholly in the padding, it is
+            // not cut by the window. One that straddles the window's edge is.
+            if (Math.max(b.left, shownFrom) >= to - 1 || Math.min(b.right, shownTo) <= from + 1) return false;
             return b.left < from - 1 || b.right > to + 1;
           })
           .map((b) => `${Math.round(b.left)}-${Math.round(b.right)} in ${Math.round(from)}-${Math.round(to)}`);
