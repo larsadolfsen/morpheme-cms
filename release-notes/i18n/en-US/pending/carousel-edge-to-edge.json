@@ -1,1 +1,6 @@
-{ "id": "carousel-edge-to-edge", "kind": "line", "mark": "improvement", "text": "A Multi-browse carousel runs edge to edge on a phone" }
+{
+  "id": "carousel-edge-to-edge",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A Multi-browse or Hero carousel runs edge to edge on a phone"
+}

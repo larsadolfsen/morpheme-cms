@@ -455,7 +455,7 @@ async function checkCarouselEdgeToEdge(width, height) {
       const row = document.querySelectorAll('[data-carousel-items]')[idx];
       const carousel = row.closest('[data-carousel]');
       const layout = carousel.dataset.carouselLayout;
-      if (!['multi-browse'].includes(layout)) return null;
+      if (!['multi-browse', 'hero'].includes(layout)) return null;
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth) return null;
       row.scrollIntoView({ block: 'center' });
