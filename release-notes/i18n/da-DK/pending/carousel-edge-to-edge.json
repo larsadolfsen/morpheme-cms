@@ -1,1 +1,6 @@
-{"id":"carousel-edge-to-edge","kind":"line","mark":"improvement","text":"En Multi-browse-karrusel går helt ud til kanten på en telefon"}
+{
+  "id": "carousel-edge-to-edge",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En Multi-browse-karrusel går helt ud til kanten på en telefon"
+}
