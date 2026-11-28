@@ -204,7 +204,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     // (the owner, 28 Nov 2026: "Always sticks to the right"); between, the layout's own.
     start =
       alignment === 'center'
-        ? { ...normal, offsets: normal.offsets.map((o) => o + large / 2 - normal.offsets[1]) }
+        ? { ...normal, offsets: normal.offsets.map((o) => o + large / 2 - normal.offsets[2]) }
         : stateOf(
             [...sizes].sort((a, b) => b - a),
             width,
