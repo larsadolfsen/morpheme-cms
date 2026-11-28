@@ -502,21 +502,25 @@ async function checkCarouselEdgeToEdge(width, height) {
 }
 
 /** `Show all` stacks the items of every layout in place and leaves each a sensible size (QA #1330, test 4: at 840 and 1280 px Multi-browse, Hero and Full-screen items collapsed to 24 x 16 px).
- * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page; `Show fewer` returns it. */
+ * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page; `Show fewer` returns it.
+ * It is opened three ways, the paths the old bug could take: a plain click, after a swipe to the end of the row, and after the page was loaded at 390 px and resized to the width
+ * (and back to 390 px, where it is opened again). */
 async function checkCarouselShowAll(width, height) {
   const label = `${width}px carousel show all`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const count = await page.locator('[data-carousel-block]:has([data-carousel-show-all])').count();
+  const blocks = '[data-carousel-block]:has([data-carousel-show-all])';
+  const count = await page.locator(blocks).count();
   if (!count) problems.push(`${label}: no carousel with Show all on the Blocks page`);
-  for (let k = 0; k < count; k++) {
-    const root = page.locator('[data-carousel-block]:has([data-carousel-show-all])').nth(k);
+  // Opens the block, measures every item, closes it again.
+  const openAndMeasure = async (k, how) => {
+    const root = page.locator(blocks).nth(k);
     await root.scrollIntoViewIfNeeded();
     const button = root.locator('[data-carousel-show-all]');
-    if (!(await button.isVisible())) continue;
-    await page.waitForTimeout(300);
+    if (!(await button.isVisible())) return;
     const kind = await root.evaluate((el) => el.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained');
+    const at = `carousel ${k + 1} (${kind}) ${how}`;
     await button.click();
     await page.waitForTimeout(400);
     const m = await root.evaluate((el) => ({
@@ -527,18 +531,42 @@ async function checkCarouselShowAll(width, height) {
       }),
       vw: innerWidth,
     }));
-    if (!m.expanded) problems.push(`${label}: carousel ${k + 1} (${kind}) did not open`);
+    if (!m.expanded) problems.push(`${label}: ${at} did not open`);
     const bad = m.items.findIndex((i) => i.w < 96 || i.h < 64 || i.left < -1 || i.right > m.vw + 1);
     if (bad >= 0) {
       const i = m.items[bad];
-      problems.push(
-        `${label}: carousel ${k + 1} (${kind}) item ${bad + 1} is ${i.w} x ${i.h} px at ${i.left}..${i.right} of ${m.vw} after Show all`,
-      );
+      problems.push(`${label}: ${at}: item ${bad + 1} is ${i.w} x ${i.h} px at ${i.left}..${i.right} of ${m.vw} after Show all`);
     }
     await button.click();
     await page.waitForTimeout(300);
-    if (await root.evaluate((el) => el.hasAttribute('data-expanded'))) problems.push(`${label}: carousel ${k + 1} (${kind}) did not close`);
+    if (await root.evaluate((el) => el.hasAttribute('data-expanded'))) problems.push(`${label}: ${at} did not close`);
+  };
+  for (let k = 0; k < count; k++) await openAndMeasure(k, 'by a click');
+  // After a swipe to the end of the row.
+  for (let k = 0; k < count; k++) {
+    const row = page.locator(blocks).nth(k).locator('[data-carousel-items]');
+    await row.evaluate((el) => {
+      el.style.scrollSnapType = 'none';
+      el.style.scrollBehavior = 'auto';
+      el.scrollLeft = el.scrollWidth;
+    });
+    await page.waitForTimeout(500);
+    await openAndMeasure(k, 'after a swipe to the end');
+    await row.evaluate((el) => {
+      el.style.scrollSnapType = '';
+      el.style.scrollBehavior = '';
+    });
   }
+  // After a resize from 390 px to the width, and back to 390 px.
+  await page.setViewportSize({ width: 390, height });
+  await page.reload();
+  await page.waitForTimeout(800);
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(800);
+  for (let k = 0; k < count; k++) await openAndMeasure(k, `after a resize from 390 to ${width}`);
+  await page.setViewportSize({ width: 390, height });
+  await page.waitForTimeout(800);
+  for (let k = 0; k < count; k++) await openAndMeasure(k, `after a resize back to 390`);
   await page.close();
 }
 
