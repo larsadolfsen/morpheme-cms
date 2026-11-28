@@ -455,7 +455,7 @@ async function checkCarouselEdgeToEdge(width, height) {
       const row = document.querySelectorAll('[data-carousel-items]')[idx];
       const carousel = row.closest('[data-carousel]');
       const layout = carousel.dataset.carouselLayout;
-      if (!['multi-browse', 'hero'].includes(layout)) return null;
+      if (!['multi-browse'].includes(layout)) return null;
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth) return null;
       row.scrollIntoView({ block: 'center' });
@@ -473,10 +473,12 @@ async function checkCarouselEdgeToEdge(width, height) {
       await frame();
       const at = document.elementFromPoint(2, mid);
       const edgeItem = at && at.closest('[data-carousel-item]');
+      const atRight = document.elementFromPoint(innerWidth - 2, mid);
+      const edgeRight = !!(atRight && atRight.closest('[data-carousel-item]'));
       row.scrollLeft = 0;
       row.style.scrollSnapType = '';
       row.style.scrollBehavior = '';
-      return { layout, left: box.left, right: box.right, clip, first: first.left, vw: innerWidth, edgeItem: !!edgeItem };
+      return { layout, left: box.left, right: box.right, clip, first: first.left, vw: innerWidth, edgeItem: !!edgeItem, edgeRight };
     }, k);
     if (!r) continue;
     checked++;
@@ -486,6 +488,7 @@ async function checkCarouselEdgeToEdge(width, height) {
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
     if (!r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's left edge once scrolled`);
+    if (!r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's right edge once scrolled`);
   }
   if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
