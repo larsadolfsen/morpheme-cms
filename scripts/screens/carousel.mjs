@@ -253,7 +253,7 @@ async function checkCarouselGap(width, height) {
   await page.close();
 }
 
-/** Every item of a multi-browse or hero carousel can be the large one (M3: "items automatically change size and snap into place to maintain the same layout"; the owner, 28 Nov 2026: the last items were never large): the row is scrolled to the place where each item rests, and that item is then the widest one in view, as wide as the large item at the start. */
+/** Every item of a multi-browse or hero carousel but the last two can be the large one where it rests, and the last at the end of the scroll (M3: "items automatically change size and snap into place to maintain the same layout"; the owner, 28 Nov 2026: the last items were never large): the row is scrolled to the place where each item rests, and that item is then the widest one in view, as wide as the large item at the start. */
 async function checkCarouselEveryItemLarge(width, height) {
   const label = `${width}px carousel every item large`;
   const phone = width < 600;
@@ -291,8 +291,15 @@ async function checkCarouselEveryItemLarge(width, height) {
       const largest = Math.max(...widths());
       const max = row.scrollWidth - row.clientWidth;
       const out = [];
+      // The items in view at the end of the scroll (a large one last and the arrangement's others before it): what rests inside that arrangement is not at its own place.
+      row.scrollLeft = max;
+      await frame();
+      const endShown = widths().filter((w) => w >= 20).length;
       for (let i = 0; i < items.length; i++) {
-        const to = items[i].offsetLeft - items[0].offsetLeft - lead;
+        // The end is its own arrangement (small, medium, large; the owner, 28 Nov 2026): the last item is large at the end of the scroll, the ones before it in that arrangement are not where they would rest.
+        const last = i === items.length - 1;
+        if (i > items.length - endShown && !last) continue;
+        const to = last ? max : items[i].offsetLeft - items[0].offsetLeft - lead;
         row.scrollLeft = Math.min(Math.max(0, to), max);
         await frame();
         const w = widths();
@@ -494,6 +501,82 @@ async function checkCarouselEdgeToEdge(width, height) {
   await page.close();
 }
 
+/** A multi-browse or hero carousel never changes after its first visible frame (owner, 28 Nov 2026: "The multi browse carousel flickered on load. Small card started hidden."): the page is
+ * loaded on a phone with the CPU slowed 4 times, every frame is sampled from the first one, and the drawn box and clip of every item (the mask: moved and clipped by the layout script) of every
+ * multi-browse and hero carousel must be the same in every frame where the row is visible as it is at rest. The row stays `visibility: hidden` until the layout script has shaped it. */
+async function checkCarouselFirstPaint(width, height) {
+  const label = `${width}px carousel first paint`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.addInitScript(() => {
+    window.__paint = [];
+    const t0 = performance.now();
+    const tick = () => {
+      const rows = [...document.querySelectorAll('[data-carousel][data-carousel-layout] [data-carousel-items]')];
+      if (rows.length) {
+        window.__paint.push({
+          t: Math.round(performance.now() - t0),
+          rows: rows.map((row) => {
+            const left = row.getBoundingClientRect().left;
+            return {
+              layout: row.closest('[data-carousel]').dataset.carouselLayout,
+              visible: getComputedStyle(row).visibility === 'visible',
+              items: [...row.querySelectorAll('[data-carousel-item]')].map((li) => {
+                const mask = li.querySelector('[data-carousel-mask]') ?? li;
+                const box = mask.getBoundingClientRect();
+                const clip = getComputedStyle(mask).clipPath;
+                return {
+                  x: Math.round((box.left - left) * 2) / 2,
+                  w: Math.round(box.width * 2) / 2,
+                  clip: clip.replace(/[\d.]+/g, (v) => String(Math.round(parseFloat(v)))),
+                };
+              }),
+            };
+          }),
+        });
+      }
+      if (performance.now() - t0 < 6000) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(6200);
+  const frames = await page.evaluate(() => window.__paint);
+  const last = frames.at(-1);
+  if (!last) problems.push(`${label}: no multi-browse or hero carousel was sampled`);
+  else {
+    for (let r = 0; r < last.rows.length; r++) {
+      const rest = last.rows[r];
+      const seen = frames.filter((f) => f.rows[r]?.visible);
+      if (!rest.visible || !seen.length) {
+        problems.push(`${label}: the ${rest.layout} carousel (${r + 1}) was never visible`);
+        continue;
+      }
+      for (const f of seen) {
+        const bad = f.rows[r].items.findIndex(
+          (it, i) =>
+            !rest.items[i] ||
+            Math.abs(it.x - rest.items[i].x) > 1 ||
+            Math.abs(it.w - rest.items[i].w) > 1 ||
+            // An item wholly off the screen draws nothing, so its clip may settle late.
+            (it.clip !== rest.items[i].clip && rest.items[i].x < width && rest.items[i].x + rest.items[i].w > 0),
+        );
+        if (bad >= 0) {
+          const a = f.rows[r].items[bad];
+          const b = rest.items[bad];
+          problems.push(
+            `${label}: the ${rest.layout} carousel (${r + 1}) changes after its first visible frame: item ${bad + 1} is at ${a.x}/${a.w} ${a.clip} at ${f.t} ms and at ${b.x}/${b.w} ${b.clip} at rest`,
+          );
+          break;
+        }
+      }
+    }
+  }
+  await page.close();
+}
+
 /** Every carousel on the Blocks page, whatever its layout (read from the page, so a layout added later is checked too), rests and slides as Material 3 prints (owner, 28 Nov 2026: "All the
  * carousels should stick to right", "So it should check it for all"): the row spans the viewport; the first item rests 16 dp from the left (a full-screen one at 0); scrolled part-way,
  * an item reaches the screen's left edge and another the right edge, nothing is cut at the page margin; scrolled to the end, the last item's right edge is 16 dp from the right
@@ -520,8 +603,8 @@ async function checkCarouselRest(width, height) {
       row.style.scrollSnapType = 'none';
       row.style.scrollBehavior = 'auto';
       const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      const settle = async () => {
-        await new Promise((res) => setTimeout(res, 700));
+      const settle = async (ms = 700) => {
+        await new Promise((res) => setTimeout(res, ms));
         await frame();
       };
       // What is drawn of an item: its mask moved and clipped by the layout script (multi-browse, hero), else the item itself.
@@ -536,9 +619,19 @@ async function checkCarouselRest(width, height) {
       const box = row.getBoundingClientRect();
       const starts = items.map(shown);
       const largest = Math.max(...starts.map((i) => i.right - i.left));
-      row.scrollLeft = Math.round(items[0].getBoundingClientRect().width / 2);
-      await settle();
-      const mid = items.map(shown);
+      // Scrolled part-way: at some place an item is cut by each screen edge (one scroll position shows a leaving item at one stage of its way out only).
+      const mid = [];
+      const keyline = layout.startsWith('multi-browse') || layout.startsWith('hero');
+      for (let x = keyline ? 30 : Infinity; x < row.scrollWidth - row.clientWidth; x += 30) {
+        row.scrollLeft = x;
+        await settle(200);
+        mid.push(...items.map(shown));
+      }
+      if (!keyline) {
+        row.scrollLeft = Math.round(items[0].getBoundingClientRect().width / 2);
+        await settle();
+        mid.push(...items.map(shown));
+      }
       row.scrollLeft = row.scrollWidth;
       await settle();
       const end = items.map(shown);
@@ -566,9 +659,7 @@ async function checkCarouselRest(width, height) {
     if (!r) continue;
     seen.add(r.layout);
     const at = `${label}: ${r.layout} carousel ${k}`;
-    // Known-pending until the layout script's window is the whole row (the next carousel PR, which makes these hard failures): logged, not failing.
-    const pending = ['multi-browse', 'hero', 'hero-center'].includes(r.layout);
-    const fail = (msg) => (pending ? console.log(`pending: ${msg}`) : problems.push(msg));
+    const fail = (msg) => problems.push(msg);
     const full = r.layout === 'full-screen';
     if (Math.abs(r.rowLeft) > 1 || Math.abs(r.rowRight - r.vw) > 1)
       problems.push(`${at}: row is ${r.rowLeft}..${r.rowRight} of ${r.vw} px, not edge to edge`);
@@ -579,6 +670,13 @@ async function checkCarouselRest(width, height) {
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);
+    if (r.layout === 'hero') {
+      const [a, b] = r.lastThree.slice(-2);
+      if (r.lastThree.length < 2 || !(a <= 57 && b >= r.largest - 2))
+        fail(
+          `${at}: at the end the last visible items are ${r.lastThree.join(', ')} px wide, not a small one and then the large one (large is ${r.largest})`,
+        );
+    }
     if (r.layout === 'multi-browse') {
       const [a, b, c] = r.lastThree;
       const ok = r.lastThree.length === 3 && a <= 57 && b > a + 2 && b < c - 2 && c >= r.largest - 2;
@@ -825,8 +923,8 @@ async function checkCarousel(width, height) {
     if (!onShowAll)
       problems.push(`${label} (${kind}, carousel ${i + 1}): Down from a card did not move the focus to that carousel's "Show all"`);
   }
-  // Center-aligned hero (M3, Specs: "at least one large item and two small items"): scrolled to the start it is small, large, small, and to the end it is small, large with room after it, not a large
-  // card flush against an edge (M3 is silent on the ends of the scroll: the last item rests in the middle, as the first one does).
+  // Center-aligned hero (M3, Specs: "at least one large item and two small items"): scrolled to the start it is small, large, small, and to the end its last item, the large one, stands
+  // 16 dp from the right edge with the small ones before it (the owner, 28 Nov 2026: "Always sticks to the right").
   const centre = page.locator('[data-carousel-block]:has([data-carousel-alignment="center"])').first();
   if (await centre.count()) {
     await centre.scrollIntoViewIfNeeded();
@@ -835,7 +933,7 @@ async function checkCarousel(width, height) {
         .locator('[data-carousel-items]')
         .evaluate((row, to) => row.scrollTo({ left: to === 'start' ? 0 : row.scrollWidth, behavior: 'instant' }), at);
       await page.waitForTimeout(400);
-      const { seen, rowMid } = await centre.evaluate((el) => {
+      const { seen, rowMid, endEdge } = await centre.evaluate((el) => {
         const row = el.querySelector('[data-carousel-items]').getBoundingClientRect();
         // A mask keeps the large width; the theme shrinks it with its inset on both sides.
         const seen = [...el.querySelectorAll('[data-carousel-mask]')]
@@ -846,17 +944,23 @@ async function checkCarousel(width, height) {
           })
           // Whole items: a card peeking in at the other end does not count, nor the item outside the row, which has no width.
           .filter((b) => b.right - b.left > 1 && b.left >= row.left - 1 && b.right <= row.right + 1);
-        return { seen, rowMid: (row.left + row.right) / 2 };
+        return {
+          seen,
+          rowMid: (row.left + row.right) / 2,
+          endEdge: row.right - (parseFloat(getComputedStyle(el.querySelector('[data-carousel-items]')).paddingInlineEnd) || 0),
+        };
       });
       const widths = seen.map((b) => Math.round(b.right - b.left));
-      // At the start the first item is the small one, then the large one, centred, and a small one after it; at the end the last item is the large one, centred, with the
-      // small one before it and room after it for the small one that no item fills (the row's padding, not a drawn part).
+      // At the start the first item is the small one, then the large one, centred, and a small one after it; at the end the last item is the large one, its right edge on the row's trailing padding.
       const big = at === 'start' ? 1 : seen.length - 1;
       const mid = seen[big] ? (seen[big].left + seen[big].right) / 2 : NaN;
-      const shape = at === 'start' ? seen.length === 3 : seen.length === 2;
-      if (!(shape && widths[big] > widths[big - 1] && (at === 'end' || widths[2] < widths[1]) && Math.abs(mid - rowMid) <= 1))
+      const ok =
+        at === 'start'
+          ? seen.length === 3 && widths[1] > widths[0] && widths[2] < widths[1] && Math.abs(mid - rowMid) <= 1
+          : seen.length >= 2 && widths[big] > widths[big - 1] && Math.abs(seen[big].right - endEdge) <= 1;
+      if (!ok)
         problems.push(
-          `${label} (hero-center): at the ${at} the visible items are ${widths.join(', ')}px wide (the large one's centre ${Math.round(mid)}, the carousel's ${Math.round(rowMid)}), not ${at === 'start' ? 'a small, one large one centred and a small one' : 'a small one and the last, large one centred'}`,
+          `${label} (hero-center): at the ${at} the visible items are ${widths.join(', ')}px wide (the large one's centre ${Math.round(mid)}, the carousel's ${Math.round(rowMid)}, the end edge ${Math.round(endEdge)}), not ${at === 'start' ? 'a small, one large one centred and a small one' : 'small ones and the last, large one on the trailing padding'}`,
         );
     }
   }
@@ -923,6 +1027,9 @@ async function checkCarousel(width, height) {
           .filter((b) => {
             const seen = Math.min(b.right, shownTo) - Math.max(b.left, shownFrom);
             if (seen <= 1) return false;
+            // The item waiting outside the window stands in the padding and reaches the screen's edge (owner, 28 Nov 2026: items slide off the screen's edges): wholly in the padding, it is
+            // not cut by the window. One that straddles the window's edge is.
+            if (Math.max(b.left, shownFrom) >= to - 1 || Math.min(b.right, shownTo) <= from + 1) return false;
             return b.left < from - 1 || b.right > to + 1;
           })
           .map((b) => `${Math.round(b.left)}-${Math.round(b.right)} in ${Math.round(from)}-${Math.round(to)}`);
@@ -1485,6 +1592,7 @@ export function register(unit) {
   ])
     unit(`checkCarouselFullScreenSwipe ${w}`, () => checkCarouselFullScreenSwipe(w, h, swipe));
   unit('checkCarouselEdgeToEdge 390', () => checkCarouselEdgeToEdge(390, 800));
+  unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   for (const w of [360, 390, 412]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));

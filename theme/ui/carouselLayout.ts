@@ -5,7 +5,7 @@
 // work as in any row), and its mask (.mo-carousel__item-mask) is moved and clipped to the size its place gives it. The
 // places are keylines: where each item stands and how wide it is seen, with an item that is just leaving or coming in
 // outside at each end. Scrolled to the start, the large ones are at the start (also in a hero aligned to the centre);
-// scrolled to the end, the last item rests large like every other, with room after it (a hero aligned to the centre: centred), and no mirrored end state; between, the layout's own; and from one to the other the keylines move by
+// scrolled to the end, the arrangement is mirrored (small, medium, large; a hero: small, large) with the last item, large, 16dp from the edge, in every layout; between, the layout's own; and from one to the other the keylines move by
 // themselves, so that every item grows and shrinks as it passes. Widths from the theme (--mo-comp-carousel-large-item-width,
 // --mo-comp-carousel-small-item-min-width and -max-width, the gap and the height, in ui.css); what is masked of an item is on it
 // as --mo-comp-carousel-mask (0 to 1), for what is on it to fade. The site's carousel.script.ts and, in the editor, Carousel.tsx
@@ -97,16 +97,30 @@ function arrangement(
 /** The keylines of an arrangement, with one outside at each end, and the unmasked centres of the items that stand at
  * them: an item as wide as a large one (`large`) one step (`large` and a gap) after the other, from the first large one
  * (`anchor` 'first') or back from the last (`anchor` 'last'). */
-function stateOf(sizes: number[], width: number, gap: number, large: number, anchor: 'first' | 'last'): State {
-  // The item outside at each end has no width, one gap beyond its neighbour: nothing of it shows at rest (M3: "Carousel items must be fully visible on-screen"), and the gap between two
-  // masks stays the carousel's gap on the whole way (a gap between keylines is all that is mixed between them), so a card never trails further from its neighbour while it enters or leaves.
-  const lines: Keyline[] = [{ loc: -gap, size: 0 }];
+function stateOf(
+  sizes: number[],
+  width: number,
+  gap: number,
+  large: number,
+  anchor: 'first' | 'last',
+  reach = { before: 0, after: 0 },
+): State {
+  // Nothing of the item outside at each end shows at rest (M3: "Carousel items must be fully visible on-screen"). A gap between keylines is all that is mixed between them, so a card never
+  // trails further from its neighbour while it enters or leaves.
+  // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
+  // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
+  // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
+  const lines: Keyline[] = [
+    { loc: -2 * gap - reach.before, size: 0 },
+    { loc: -gap - reach.before / 2, size: reach.before },
+  ];
   let x = 0;
   for (const size of sizes) {
     lines.push({ loc: x + size / 2, size });
     x += size + gap;
   }
-  lines.push({ loc: width + gap, size: 0 });
+  lines.push({ loc: x + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + reach.after + gap, size: 0 });
   const at = (i: number) => Math.abs(lines[i].size - large) < 0.5;
   const focal = anchor === 'first' ? lines.findIndex((_, i) => at(i)) : lines.findLastIndex((_, i) => at(i));
   const step = large + gap;
@@ -170,7 +184,6 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   function measure() {
     const style = getComputedStyle(row!);
     // The window the items are laid out in is the row less its padding (M3: 16dp leading and trailing padding): items scroll out under it.
-    // A center-aligned hero has room after its last item, as wide as a small item and a gap, so that the last item can rest in the middle: space, not a drawn part.
     row!.style.paddingInlineEnd = '';
     const pad = parseFloat(style.paddingInlineStart) || 0;
     const padEnd = parseFloat(style.paddingInlineEnd) || 0;
@@ -183,45 +196,36 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       height: row!.clientHeight,
     });
     large = Math.max(...sizes);
-    if (layout === 'hero' && alignment === 'center' && items.length > 2)
-      row!.style.paddingInlineEnd = `${padEnd + gap + lengthOf(root, '--mo-comp-carousel-small-item-max-width', 56)}px`;
     row!.style.setProperty('--mo-comp-carousel-item-width', `${large}px`);
     rests.delete(row!);
-    normal = stateOf(sizes, width, gap, large, 'first');
-    // Scrolled to the start, the large ones first (a hero) or, center-aligned, the leading small one and then the large one (small, large, small); to the end, the large ones last or,
-    // center-aligned, the large one and then the trailing small one, mirroring the start (M3 is silent on the ends of the scroll: its Guidelines say "A centered hero carousel has two
-    // small carousel items, with a large item centered", and "items automatically change size and snap into place to maintain the same layout"); between, the layout's own.
+    const reach = { before: pad, after: padEnd };
+    normal = stateOf(sizes, width, gap, large, 'first', reach);
+    // Scrolled to the start, the large ones first (a hero) or, center-aligned, the leading small one and then the large one (small, large, small); to the end, the arrangement mirrored, in every layout
+    // (the owner, 28 Nov 2026: "Always sticks to the right"); between, the layout's own.
     start =
       alignment === 'center'
-        ? { ...normal, offsets: normal.offsets.map((o) => o + large / 2 - normal.offsets[1]) }
+        ? { ...normal, offsets: normal.offsets.map((o) => o + large / 2 - normal.offsets[2]) }
         : stateOf(
             [...sizes].sort((a, b) => b - a),
             width,
             gap,
             large,
             'first',
+            reach,
           );
-    // Center-aligned: the row has room after the last item (below), so that it rests in the middle too and the layout there is the layout's own.
-    // Multi-browse and hero (M3: "items automatically change size and snap into place to maintain the same layout", and "at least one large, medium, and small"): the row has room
-    // after its last item too, so that item can rest large like every other, with the medium and small places empty after it. There is no mirrored end state: no item is made
-    // larger or smaller than the layout's own just because it is last.
-    const roomAfter = layout === 'multi-browse' || layout === 'hero';
-    end =
-      alignment === 'center' || roomAfter
-        ? normal
-        : stateOf(
-            [...sizes].sort((a, b) => a - b),
-            width,
-            gap,
-            large,
-            'last',
-          );
+    // Multi-browse and hero: scrolled to the end, the arrangement is mirrored, so it reads small, medium, large in reading direction with the large one last, 16dp from the edge
+    // (M3, Specs: "Leading/trailing padding 16dp"; Guidelines: "items automatically change size and snap into place to maintain the same layout"; the owner, 28 Nov 2026: "The end should read small, medium, large").
+    end = stateOf(
+      [...sizes].sort((a, b) => a - b),
+      width,
+      gap,
+      large,
+      'last',
+      reach,
+    );
     // Where an item rests: its start this far before the first large keyline's (scroll-padding, for scroll-snap).
     lead = normal.lines[normal.focal].loc - large / 2;
     row!.style.scrollPaddingInlineStart = `${lead + pad}px`;
-    // The last item rests where the first does: what is left of the row after it, less nothing, is the room it needs after it.
-    if (roomAfter && alignment !== 'center')
-      row!.style.paddingInlineEnd = `${Math.max(padEnd, row!.clientWidth - pad - lead - sizes[sizes.length - 1])}px`;
     toStart = start.offsets[0] - normal.offsets[0];
     toEnd = normal.offsets[0] - end.offsets[0];
     const first = items[0]?.offsetLeft ?? 0;
@@ -321,13 +325,15 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   }
 
   // When the row has stopped, what the animation shows is also written as the custom properties (--mo-comp-carousel-mask-inset, --mo-comp-carousel-mask), which
-  // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls.
+  // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls. The mask's move (transform) is written too: a scroll-driven animation
+  // starts a frame or more after it is made (400 ms on a slow phone), and until then the row would show the clip without the move: the small item beyond the screen.
   function settleDriven() {
     const shapes = shapesAt(row!.scrollLeft);
     items.forEach((item, i) => {
       const mask = masks[i];
       const w = written[i];
       if (!mask) return;
+      if (shapes[i].shift !== w.shift) mask.style.transform = `translateX(${(w.shift = shapes[i].shift)}px)`;
       if (shapes[i].inset !== w.inset) mask.style.setProperty('--mo-comp-carousel-mask-inset', `${(w.inset = shapes[i].inset)}px`);
       if (shapes[i].fade !== w.mask) item.style.setProperty('--mo-comp-carousel-mask', String((w.mask = shapes[i].fade)));
     });
@@ -410,6 +416,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   const resized = new ResizeObserver(() => measure());
   resized.observe(row);
   measure();
+  // Shaped at rest: the row is drawn from here (carousel.css hides it until then, so its first paint is never the unshaped row that jumps into shape).
+  root.setAttribute('data-carousel-ready', '');
 
   return () => {
     cancelAnimationFrame(frame);
@@ -418,6 +426,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     reduce.removeEventListener('change', onReduce);
     resized.disconnect();
     undrive();
+    root.removeAttribute('data-carousel-ready');
     row.style.removeProperty('--mo-comp-carousel-item-width');
     row.style.scrollPaddingInlineStart = '';
     items.forEach((item, i) => {
