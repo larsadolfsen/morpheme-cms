@@ -91,6 +91,11 @@ function arrangement(
       }
     if (best) break;
   }
+  // Special case: when count is exactly 3, make the middle item large with small items on both sides
+  if (count === 3 && layout === 'multi-browse') {
+    const l = width - smallMax * 2 - gap * 2;
+    return [smallMax, l, smallMax];
+  }
   return best?.sizes ?? even(Math.max(1, count));
 }
 
