@@ -5,24 +5,15 @@
 @layer utilities {
   /* ---- PreviewScreen.tsx: the row with the window sizes, the frame and the handles ---- */
 
-  /* The row across the top: the sizes (a scroll row of their own below the width on a phone) and the current width. */
+  /* The docked Toolbar part (64 dp, 16 dp outside padding, 8 dp between items): at the bottom of the window below 600 dp, at the top from 600 dp. */
   .mo-editor-preview-bar {
-    display: flex;
     flex-shrink: 0;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--mo-ref-space-100);
-    border-block-end: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-sys-color-outline-variant));
-    padding-block: var(--mo-ref-space-100);
-    padding-inline: var(--mo-ref-space-200);
+    order: 1;
   }
   .mo-editor-preview-sizes {
-    order: 9999;
     min-inline-size: 0;
-    flex-basis: 100%;
+    flex: 1;
     overflow-x: auto;
-    padding-inline-end: var(--mo-ref-space-100);
-    padding-block-end: var(--mo-ref-space-50);
   }
   .mo-editor-preview-sizes-inner {
     inline-size: max-content;
@@ -38,16 +29,7 @@
   }
   @media (width >= 37.5rem) {
     .mo-editor-preview-bar {
-      flex-wrap: nowrap;
-    }
-    .mo-editor-preview-sizes {
       order: 0;
-      flex: 1;
-      flex-basis: 0;
-      padding-block-end: 0;
-    }
-    .mo-editor-preview-width {
-      margin-inline-start: 0;
     }
   }
 
@@ -56,7 +38,7 @@
     position: relative;
     min-block-size: 0;
     flex: 1;
-    background-color: color-mix(in oklab, var(--mo-sys-color-outline-variant) 40%, transparent);
+    background-color: var(--mo-sys-color-surface-container-low);
   }
   .mo-editor-preview-stage {
     position: absolute;
@@ -67,18 +49,20 @@
     overflow: hidden;
   }
   .mo-editor-preview-message {
-    padding: var(--mo-ref-space-250);
+    padding: var(--mo-ref-space-300);
     color: var(--mo-sys-color-on-surface-variant);
   }
-  /* The page itself: always white, as a site is on a browser's window. */
+  /* The page itself, on a surface role (dark in dark mode). */
   .mo-editor-preview-frame {
     flex-shrink: 0;
     transform-origin: 0 0;
     border: 0;
-    background-color: #fff;
+    background-color: var(--mo-sys-color-surface);
   }
-  /* A handle at each edge of the page, to drag it to any width. */
+  /* A handle at each edge of the page, to drag it to any width: a slider with a 48 dp target (the ::after reaches past the box), its grip
+     4 by 44 dp (the slider's handle, M3 prints no pane handle) and M3's state layers and focus ring. */
   .mo-editor-preview-handle {
+    position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -87,26 +71,46 @@
     touch-action: none;
     outline-style: none;
   }
+  .mo-editor-preview-handle::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((var(--mo-sys-target-size, 3rem) - 100%) / -2);
+  }
   .mo-editor-preview-handle-grip {
-    block-size: var(--mo-ref-space-600);
-    inline-size: var(--mo-ref-space-50);
-    border-radius: calc(infinity * 1px);
+    position: relative;
+    block-size: 2.75rem;
+    inline-size: 0.25rem;
+    border-radius: var(--mo-sys-shape-corner-full);
     background-color: var(--mo-sys-color-outline);
   }
+  /* The state layer: a round layer behind the grip. */
+  .mo-editor-preview-handle-grip::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((var(--mo-sys-target-size, 3rem) - 0.25rem) / -2);
+    border-radius: var(--mo-sys-shape-corner-full);
+    background-color: transparent;
+  }
   @media (hover: hover) {
-    .mo-editor-preview-handle:hover .mo-editor-preview-handle-grip {
-      background-color: var(--mo-sys-color-primary);
+    .mo-editor-preview-handle:hover .mo-editor-preview-handle-grip::before {
+      background-color: var(--mo-sys-state-hover-state-layer-color);
     }
   }
+  .mo-editor-preview-handle:focus-visible .mo-editor-preview-handle-grip::before {
+    background-color: var(--mo-sys-state-focus-state-layer-color, var(--mo-sys-state-hover-state-layer-color));
+  }
+  .mo-editor-preview-handle:active .mo-editor-preview-handle-grip::before {
+    background-color: var(--mo-sys-state-pressed-state-layer-color);
+  }
   .mo-editor-preview-handle:focus-visible .mo-editor-preview-handle-grip {
-    background-color: var(--mo-sys-color-primary);
+    outline: var(--mo-sys-state-focus-indicator-thickness, 3px) solid var(--mo-sys-state-focus-indicator-color);
+    outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
   }
 
   .mo-editor-photo-credit {
-    margin-block: calc(var(--mo-ref-space-150) * -1);
-    margin-inline-start: calc(var(--mo-ref-space-125) * -1);
     display: inline-flex;
-    vertical-align: middle;
   }
   .mo-editor-photo-credit-tooltip:not([data-tooltip-open]) > .mo-tooltip {
     visibility: hidden;
@@ -115,32 +119,16 @@
   .mo-editor-photo-credit-tooltip > .mo-tooltip {
     inset-inline-start: auto;
     inset-inline-end: 0;
-    /* The theme puts it above the button (and under it only where there is no room above), not on the card's Close and Read more (WCAG 2.4.11). */
-    max-inline-size: 15rem;
-  }
-  .mo-editor-photo-credit-button {
-    display: grid;
-    inline-size: var(--mo-ref-space-600);
-    block-size: var(--mo-ref-space-600);
-    place-items: center;
-    border-radius: calc(infinity * 1px);
-    color: var(--mo-sys-color-on-surface-variant);
-    & > * {
-      min-inline-size: 0;
-    }
   }
   .mo-editor-blocked-notice {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
   }
   .mo-editor-updates-notice {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-    --mo-comp-card-padding: 0;
-    --mo-comp-elevated-card-container-elevation: var(--mo-sys-elevation-level1-shadow);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-updates-notice-body {
     display: grid;
-    overflow: hidden;
-    border-radius: inherit;
+    gap: var(--mo-ref-space-200);
     @media (width >= 37.5rem) {
       grid-template-columns: minmax(10rem, 14rem) 1fr;
     }
@@ -163,42 +151,38 @@
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
-    border-radius: 0.75rem;
+    border-radius: var(--mo-sys-shape-corner-medium);
     object-fit: cover;
   }
   .mo-editor-updates-notice-text {
     display: flex;
     min-inline-size: 0;
     flex-direction: column;
-    padding: var(--mo-ref-space-200);
   }
   .mo-editor-updates-notice-title {
-    font-size: var(--mo-sys-typescale-headline-small-size);
-    line-height: var(--mo-sys-typescale-headline-small-line-height);
     overflow-wrap: anywhere;
   }
   .mo-editor-updates-notice-place {
     margin-block-start: var(--mo-ref-space-50);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--mo-ref-space-50);
   }
   .mo-editor-updates-notice-counts {
     margin-block-start: var(--mo-ref-space-100);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
     color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-updates-notice-actions {
-    margin-block-start: auto;
+    /* Under the text at the card's 16 dp text-to-buttons gap (M3 cards, Specs), not pushed to the bottom of a column the photo makes tall. */
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--mo-ref-space-100);
-    padding-block-start: var(--mo-comp-editor-rhythm-200);
+    padding-block-start: var(--mo-comp-card-action-gap, var(--mo-ref-space-200));
   }
   .mo-editor-updates-notice-apps {
-    border-block-start: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-sys-color-outline-variant));
-    padding: var(--mo-ref-space-100) var(--mo-ref-space-200);
+    margin-block-start: var(--mo-ref-space-100);
   }
 
   .mo-editor-selection-columns {
@@ -245,12 +229,6 @@
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-100);
   }
-  .mo-editor-selection-kind-label {
-    padding-inline: var(--mo-ref-space-200);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   .mo-editor-selection-vertical-dividers {
     display: flex;
     block-size: var(--mo-ref-space-800);
@@ -258,23 +236,12 @@
     gap: var(--mo-ref-space-200);
     padding-inline: var(--mo-ref-space-200);
   }
-  .mo-editor-selection-small-label {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   :where(.mo-editor-selection-sheets > :not(:last-child)) {
     margin-block-start: 0;
     margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-selection-sheets > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-  .mo-editor-selection-sheet-label {
-    padding-inline: var(--mo-ref-space-100);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-selection-sheet-stage {
     display: flex;
@@ -308,11 +275,7 @@
     display: flex;
     block-size: var(--mo-ref-space-800);
     align-items: center;
-    padding-inline: var(--mo-ref-space-100);
-    @media (width >= 37.5rem) {
-      gap: var(--mo-ref-space-150);
-      padding-inline: var(--mo-ref-space-300);
-    }
+    padding-inline: var(--mo-ref-space-50);
   }
   .mo-editor-screen-show-medium {
     display: none;
@@ -324,20 +287,6 @@
     display: none;
     @media (width >= 52.5rem) {
       display: flex;
-    }
-  }
-  .mo-editor-screen-back {
-    display: flex;
-    inline-size: var(--mo-ref-space-600);
-    block-size: var(--mo-ref-space-600);
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: calc(infinity * 1px);
-    &:hover {
-      @media (hover: hover) {
-        background-color: var(--mo-sys-color-surface-container-high);
-      }
     }
   }
   .mo-editor-screen-title-sub {
@@ -363,8 +312,6 @@
     font-weight: 500;
   }
   .mo-editor-screen-status {
-    font-size: 0.75rem;
-    line-height: 1rem;
     color: var(--mo-sys-color-on-surface-variant);
   }
   .mo-editor-screen-bar-gap {
@@ -418,11 +365,10 @@
     min-inline-size: 0;
     flex: 1;
     flex-direction: column;
-    padding-inline: var(--mo-ref-space-200);
+    padding-inline: var(--mo-sys-grid-margin);
     padding-block-start: var(--mo-ref-space-300);
     padding-block-end: env(safe-area-inset-bottom);
     @media (width >= 37.5rem) {
-      padding-inline: var(--mo-ref-space-300);
       padding-block-start: var(--mo-ref-space-400);
       padding-block-end: var(--mo-ref-space-200);
     }
@@ -444,15 +390,14 @@
     }
   }
   .mo-editor-screen-search-bar {
-    margin-inline: var(--mo-ref-space-100);
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
+    /* The bar stands at the column's own margin, the grid's 16 dp: the margins win over the 360 dp minimum width (owner, 21 Nov 2026). */
+    margin-block-end: var(--mo-ref-space-300);
     display: flex;
     @media (width >= 37.5rem) {
       display: none;
     }
   }
   .mo-editor-palette-bar {
-    max-inline-size: 45rem;
     min-inline-size: 0;
     flex: 1;
   }
@@ -460,6 +405,9 @@
     max-inline-size: none;
   }
   .mo-editor-palette-bar-wide {
+    /* The search app bar's field: at most 720 dp wide, and 8 dp from the buttons outside it (the bar's own 4 dp end padding and the row's 4 dp gap leave 4 more to add). */
+    max-inline-size: 45rem;
+    margin-inline-end: var(--mo-ref-space-50);
     display: none;
     @media (width >= 37.5rem) {
       display: flex;
@@ -497,9 +445,10 @@
   }
   .mo-editor-screen-content {
     min-inline-size: 0;
-    &[data-clearance='true'] {
-      margin-block-end: var(--mo-comp-fab-room);
-    }
+  }
+  /* The room under the footer for the FAB, so that scrolled to the end nothing, the footer included, is hidden under it. */
+  .mo-editor-screen-main[data-clearance='true'] {
+    padding-block-end: calc(var(--mo-comp-fab-room) + env(safe-area-inset-bottom));
   }
   .mo-editor-screen-narrow-only {
     @media (width >= 52.5rem) {
@@ -507,9 +456,6 @@
     }
   }
 
-  .mo-editor-library-line {
-    display: block;
-  }
   .mo-editor-list-head {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
   }
@@ -520,14 +466,7 @@
     padding-inline: var(--mo-ref-space-200);
   }
   .mo-editor-library-toolbar {
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
-  }
-  .mo-editor-library-filters {
-    margin-block-start: calc(var(--mo-ref-space-100) * -1);
-    margin-block-end: var(--mo-comp-editor-rhythm-300);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-library-empty {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
@@ -537,59 +476,36 @@
   .mo-editor-library-apps {
     :where(& > :not(:last-child)) {
       margin-block-start: 0;
-      margin-block-end: var(--mo-ref-space-250);
+      margin-block-end: var(--mo-ref-space-300);
     }
     padding-inline: var(--mo-ref-space-200);
   }
   .mo-editor-library-apps > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-250);
   }
+  /* What a row ends with (icon buttons, a drop-down, a switch) stands 16 px from the row's end edge, as the list item's own trailing space (Material 3, Lists: Specs). */
   .mo-editor-library-row-actions {
     display: flex;
     flex-shrink: 0;
-    padding-inline-end: var(--mo-ref-space-100);
-  }
-  .mo-editor-library-under {
-    display: flex;
-    gap: var(--mo-ref-space-300);
-  }
-  .mo-editor-library-under-address {
-    display: none;
-    min-inline-size: 0;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    @media (width >= 52.5rem) {
-      display: block;
-    }
-  }
-  .mo-editor-library-under-status {
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    @media (width >= 52.5rem) {
-      margin-inline-start: auto;
-      flex-shrink: 0;
-      text-align: right;
-    }
-  }
-  .mo-editor-library-status {
-    margin-inline-end: var(--mo-ref-space-100);
-    font-weight: 500;
-    color: var(--mo-sys-color-primary);
+    gap: var(--mo-ref-space-100);
+    padding-inline-end: var(--mo-ref-space-200);
   }
   .mo-editor-library-row-trail {
     display: flex;
     flex-shrink: 0;
     align-items: center;
+    padding-inline-end: var(--mo-ref-space-200);
+  }
+  .mo-editor-app-add-actions {
+    display: flex;
+    padding-inline-end: var(--mo-ref-space-200);
   }
   /* The slot of the drop-down, empty on a row without subpages, so the eyes line up. */
   .mo-editor-library-row-unfold {
+    display: flex;
     flex-shrink: 0;
+    justify-content: flex-end;
     inline-size: 3rem;
-    padding-inline-end: var(--mo-ref-space-75);
   }
   .mo-editor-library-row-eye {
     align-items: center;
@@ -608,8 +524,6 @@
     text-align: center;
   }
   .mo-editor-media-file-name {
-    font-size: 0.75rem;
-    line-height: 1rem;
     word-break: break-all;
     color: var(--mo-sys-color-on-surface-variant);
   }
@@ -619,18 +533,15 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
-  /* The round mark at a tile's top-left corner: always while selecting, else on hover and focus. */
+  /* The theme's Checkbox at a tile's top-left corner: always while selecting, else on hover and focus. */
   .mo-editor-media-tile-mark {
     position: absolute;
     inset-block-start: 0;
-    left: 0;
-    display: flex;
-    inline-size: var(--mo-ref-space-600);
-    block-size: var(--mo-ref-space-600);
-    align-items: center;
-    justify-content: center;
-    transition-property: opacity;
-    transition-duration: var(--mo-sys-motion-spring-default-effects-duration);
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
   }
   .mo-editor-media-tile-mark-on {
     opacity: 1;
@@ -648,78 +559,24 @@
       opacity: 1;
     }
   }
-  .mo-editor-media-tile-check {
-    display: flex;
-    inline-size: var(--mo-ref-space-300);
-    block-size: var(--mo-ref-space-300);
-    align-items: center;
-    justify-content: center;
-    border-radius: calc(infinity * 1px);
-    box-shadow: 0 0 0 2px var(--mo-sys-color-surface);
-  }
-  .mo-editor-media-tile-check-on {
-    background-color: var(--mo-sys-color-primary);
-    color: var(--mo-sys-color-on-primary);
-  }
-  .mo-editor-media-tile-check-off {
-    border: 2px solid var(--mo-sys-color-outline);
-    background-color: var(--mo-sys-color-surface);
-  }
-  .mo-editor-media-count {
-    margin-block-start: var(--mo-comp-editor-rhythm-150);
-    display: flex;
-  }
-  .mo-editor-media-chips {
-    margin-block-start: var(--mo-comp-editor-rhythm-150);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mo-ref-space-100);
-  }
   .mo-editor-media-group {
-    margin-block-start: var(--mo-comp-editor-rhythm-200);
+    margin-block-start: var(--mo-ref-space-200);
   }
-  .mo-editor-media-group-title {
-    margin-block-end: var(--mo-ref-space-100);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 500;
-    color: var(--mo-sys-color-on-surface-variant);
-  }
+  /* A docked toolbar (Material 3: the whole width, at the bottom) in the sheet's body: out over the body's side padding, and down to the sheet's bottom edge. */
   .mo-editor-media-pick-bar {
     position: sticky;
-    inset-block-end: 0;
-    display: flex;
+    inset-block-end: calc(-1 * var(--mo-ref-space-200));
+    margin-inline: calc(-1 * var(--mo-sys-grid-margin));
+    margin-block-end: calc(-1 * var(--mo-ref-space-200));
     justify-content: flex-end;
-    background-color: var(--mo-sys-color-surface-container-low);
-    padding-block: var(--mo-comp-editor-rhythm-150);
   }
   .mo-editor-media-providers {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
   }
-  .mo-editor-media-label {
-    display: block;
-    font-weight: 500;
-  }
-  .mo-editor-media-name-row {
-    --mo-comp-row-gap: var(--mo-ref-space-50);
-    min-block-size: 2.75rem;
-  }
-  .mo-editor-media-name-ending {
-    margin-inline-end: var(--mo-ref-space-50);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-  .mo-editor-media-name-text {
-    overflow-wrap: break-word;
-    color: var(--mo-sys-color-on-surface-variant);
-  }
   .mo-editor-media-saved-as {
     margin-block-start: var(--mo-ref-space-50);
-  }
-  .mo-editor-media-used-title {
-    margin-block-end: var(--mo-ref-space-50);
-    font-weight: 500;
   }
   .mo-editor-media-files {
     @media (width >= 37.5rem) {
@@ -735,14 +592,12 @@
   .mo-editor-media-details > :not(:last-child, :has(+ [data-fold-section])) {
     margin-block-end: var(--mo-comp-editor-rhythm-200);
   }
+  /* A docked toolbar at the bottom of the screen: the whole width, out over the screen's side margin. */
   .mo-editor-media-file-tools {
     position: sticky;
     inset-block-end: 0;
-    margin-inline: calc(var(--mo-ref-space-200) * -1);
+    margin-inline: calc(-1 * var(--mo-sys-grid-margin));
     margin-block-start: var(--mo-ref-space-300);
-    @media (width >= 37.5rem) {
-      margin-inline: calc(var(--mo-ref-space-300) * -1);
-    }
   }
   .mo-editor-media-muted {
     color: var(--mo-sys-color-on-surface-variant);

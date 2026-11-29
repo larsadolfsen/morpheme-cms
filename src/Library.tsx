@@ -70,7 +70,9 @@ import {
   ColorSwatches,
   IconSwatches,
   ListItem,
+  LeadingImage,
   useAtLeast,
+  ChipSet,
 } from './ui';
 import { openAtSeo } from './EntryForm';
 import { isRated } from './SeoScores';
@@ -88,6 +90,8 @@ import { useListDrafts } from './listDraft';
 import { ownListsOf } from './ownLists';
 import { isOver, untilTime } from '../lib/notice.mjs';
 import { safeImageSrc } from '../lib/safe-url.mjs';
+import { initials } from '../lib/initials.mjs';
+import { SiteAvatar } from './themeUi';
 import { hiddenFromSearch, isUnlisted } from '../lib/status.mjs';
 import { savedTheme, setTheme, shownMode, type Theme } from './theme';
 import { saveDensity, savedDensity, setDensity, type Density } from './density';
@@ -101,16 +105,7 @@ import { restorable } from './Deleted';
 import { activeApps, kindsOffered, tabsOf } from './apps';
 import { appPartsIn, DeveloperRow } from './AppList';
 import { kindLists } from './BlockParts';
-import {
-  chosenPack,
-  chosenTheme,
-  ThemeImage,
-  ThemeStoreButtons,
-  themeInstalled,
-  themePending,
-  themeUpdateOf,
-  useThemeCatalog,
-} from './ThemeStore';
+import { chosenPack, chosenTheme, ThemeStoreButtons, themeInstalled, themePending, themeUpdateOf, useThemeCatalog } from './ThemeStore';
 import { STANDARD_THEME, STORE_ROUTE, INSTALLED_ROUTE } from './store';
 import { REDIRECTS_ROUTE } from './Redirects';
 import { MOTION_SCHEMES, schemeInUse, type MotionScheme } from '../lib/motion';
@@ -141,7 +136,7 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'footer') return { label: parts.footer, href: '#global/footer', count: null };
   if (id === 'side-column') return { label: parts.sideColumn, href: '#global/side-column', count: null };
   if (id === 'colors') return { label: parts.styleColor, href: '#style/color', count: null };
-  // The seven pages of Style (a flat section of the main menu): #style/<name>.
+  // The seven pages of Style (a section of the main menu, opened from its row): #style/<name>.
   if (id.startsWith('style-')) {
     const page = id.slice('style-'.length);
     const label = {
@@ -352,7 +347,7 @@ export function Themes({ env, files }: { env: Env; files: RepoFile[] }) {
             <ListItem
               key={x.id}
               href={`#appearance/themes/${x.id}`}
-              leading={<ThemeImage src={x.icon} />}
+              leading={<LeadingImage src={x.icon} alt="" />}
               headline={x.name}
               supporting={t.library.themeByline(x.version, x.author)}
               truncate
@@ -408,13 +403,16 @@ export function IconPacks({ env, files }: { env: Env; files: RepoFile[] }) {
               key={x.id}
               selected={x.id === chosen}
               trailing={x.samples.length ? <IconSwatches icons={x.samples} label={t.library.iconPackSamples(x.name)} /> : undefined}
+              lines={from || status ? 3 : undefined}
               onClick={() => choose(x.id, x.name)}
               headline={x.name}
               supporting={
                 <>
                   {t.library.iconPackByline(x.author, x.license)}
-                  {from && <span className="mo-editor-library-line">{t.library.iconPackFrom(from)}</span>}
-                  {status && <span className="mo-editor-library-line">{status}</span>}
+                  {from && <br />}
+                  {from && t.library.iconPackFrom(from)}
+                  {status && <br />}
+                  {status}
                 </>
               }
             />
@@ -501,11 +499,13 @@ export function MotionSchemes({ env, files }: { env: Env; files: RepoFile[] }) {
             key={scheme}
             selected={scheme === chosen}
             onClick={() => choose(scheme)}
+            lines={scheme === ofTheme ? 3 : undefined}
             headline={t.library.motionSchemes[scheme]}
             supporting={
               <>
                 {t.library.motionHints[scheme]}
-                {scheme === ofTheme && <span className="mo-editor-library-line">{t.library.motionOfTheme}</span>}
+                {scheme === ofTheme && <br />}
+                {scheme === ofTheme && t.library.motionOfTheme}
               </>
             }
           />
@@ -766,13 +766,13 @@ export function Blocks({ files }: { files: RepoFile[] }) {
         className="mo-editor-library-toolbar"
       />
       {chips.length > 0 && (
-        <div className="mo-editor-library-filters">
+        <ChipSet label={t.library.filter}>
           {chips.map((c) => (
             <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
               {c.label}
             </InputChip>
           ))}
-        </div>
+        </ChipSet>
       )}
       {!inGroups.length ? (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
@@ -893,7 +893,7 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
       <LocalePicker />
       <NotificationChoices files={files} />
       <Group>
-        <ListItem tone="accent" onClick={onLogout} leading={<MaterialIcon name="logout" size={20} />} headline={t.library.logOut} />
+        <ListItem onClick={onLogout} leading={<MaterialIcon name="logout" size={20} />} headline={t.library.logOut} />
       </Group>
     </Screen>
   );
@@ -1477,7 +1477,6 @@ export function List({
   // The items of the menu whose pages under them are shown; all closed at first, kept in this browser.
   const [openBranches, setOpenBranches] = useState(() => savedOpen(collection));
   const orderable = collection.kind === 'folder' && collection.orderable && !q;
-
   function pickSort(s: Sort) {
     setSort(s);
     try {
@@ -1562,7 +1561,7 @@ export function List({
         {...(path ? selection.row(path) : {})}
         href={item.href}
         leading={ring(item)}
-        {...(!scores && item.versions ? pictureOf(item, collection.id === 'blog') : {})}
+        {...(!scores && item.versions ? pictureOf(item) : {})}
         headline={item.title}
         supporting={
           item.versions
@@ -1719,13 +1718,13 @@ export function List({
         />
       )}
       {!appTab && chips.length > 0 && (
-        <div className="mo-editor-library-filters">
+        <ChipSet label={t.library.filter}>
           {chips.map((c) => (
             <InputChip key={c.key} removeLabel={t.library.removeFilter(c.label)} onRemove={c.clear}>
               {c.label}
             </InputChip>
           ))}
-        </div>
+        </ChipSet>
       )}
       {!appTab && tree && (
         <>
@@ -1769,18 +1768,34 @@ export function List({
 }
 
 /** A page's or post's leading part: its share image, else a square with its icon, the same size and corners (the image itself and its corner are ListItem's). */
-function pictureOf(item: Item, post: boolean): Record<string, unknown> {
+function pictureOf(item: Item): Record<string, unknown> {
   if (!item.file) return {};
   const src = item.image ? safeImageSrc(item.image) : '';
   if (src) return { leadingImage: { src } };
-  return { icon: materialIcon(post ? 'article' : 'description') };
+  // No image: the Avatar part with the title's first letters, as large and as round as the image thumbnail, so every row is as high and the
+  // titles start at one place, every one in the same light colour (theme/styles/ui/avatar.css).
+  return {
+    leadingMedia: (
+      <span aria-hidden="true">
+        <SiteAvatar className="mo-avatar-placeholder">{initials(item.title)}</SiteAvatar>
+      </span>
+    ),
+  };
 }
 
 /** The line under a page's or post's name: its versions (and its address from a computer's width), the full time of a scheduled version as the tooltip. */
 function versionLine(item: Item, address?: boolean) {
   if (!item.versions) return under(item, { address, text: '' });
   const { text, title } = item.versions;
-  return under(item, { address, text: <span title={title}>{text}</span>, plain: true });
+  return under(item, {
+    address,
+    text: (
+      <span className="mo-editor-library-under-status" title={title}>
+        {text}
+      </span>
+    ),
+    plain: true,
+  });
 }
 
 /** Hidden is an icon at the right of the row, not a button. */
@@ -1796,18 +1811,22 @@ const hiddenIcon = (item: Item) =>
  * one with an empty line (owner, 25 Nov 2026: "List items only with one line should not be styled like it has two"). A row
  * gets its second line when it has something to say in it, and not before. */
 function under(item: Item, { address, text, plain }: { address?: boolean; text?: ReactNode; plain?: boolean }) {
-  const status = item.status && !plain ? <span className="mo-editor-library-status">{item.status}</span> : null;
+  const status = item.status && !plain ? item.status : null;
   const line = text === false || text === '' || text == null ? null : text;
   if (!address && !status && !line) return undefined;
-  return (
-    <span className="mo-editor-library-under">
-      {address && <span className="mo-editor-library-under-address">{item.path}</span>}
-      <span className="mo-editor-library-under-status">
-        {status}
-        {line}
-      </span>
-    </span>
-  );
+  // One line of the List part's supporting text: the address, the status and the time, with a middle dot between them.
+  // The status keeps its own name, so a check (and a test) can read it apart from the address.
+  const parts: ReactNode[] = [
+    address && item.path,
+    status && <span className="mo-editor-library-under-status">{status}</span>,
+    line,
+  ].filter((part): part is ReactNode => !!part);
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' · '}
+      {part}
+    </Fragment>
+  ));
 }
 
 // The time a page was last saved, under its name (none until it has come: the row has one line until then).
@@ -1839,13 +1858,13 @@ function TreeRows({
           <Fragment key={key}>
             <ListItem
               href={item.href || undefined}
-              tone={item.href ? undefined : 'muted'}
+              disabled={!item.href}
               // Indented 20 dp under the item it is under: the step is added to the container's own start padding, which an inline value would replace.
               style={
                 depth ? { paddingInlineStart: `calc(var(--mo-comp-list-list-item-leading-space, 0px) + ${depth * 1.25}rem)` } : undefined
               }
               leading={ring?.(item)}
-              {...(!ring && item.versions ? pictureOf(item, false) : {})}
+              {...(!ring && item.versions ? pictureOf(item) : {})}
               headline={item.title}
               supporting={item.href ? versionLine(item, wide) : t.library.pageGone}
               truncate

@@ -30,6 +30,11 @@ import * as announce from '../announce.mjs';
 import * as announceFlows from '../announce-flows.mjs';
 import { PHONE_FLOWS, FLOWS, SITE_FLOW, runFlow, runSiteFlow } from '../keyboard-flows.mjs';
 
+/** The WCAG scans (the axe scan, the keyboard walk and flows, the screen reader walk and flows) run only when WCAG_CHECKS=1 (owner, 27 Nov 2026: WCAG 2.2 is
+ * not a rule for the site, the theme or the editor until the base theme, roadmap 0.27.3). CI does not set it; the base theme turns them back on by setting it.
+ * The units stay registered, so their numbers and times do not move. */
+const wcagOn = () => process.env.WCAG_CHECKS === '1';
+
 /** Keyboard focus is visible (Modern Web Guidance, `accessibility`: "Don't disable browser native focus indicators without providing a
  * replacement ... at least 3:1", WCAG 2.4.7 and 1.4.11; the 13 `outline: none` of the theme and the editor, A1 of the audit of 15 Nov 2026).
  * Tabs through every stop of a screen; at each one it takes a picture of the element and 12 px around it focused and unfocused, and
@@ -112,11 +117,16 @@ async function checkFocusIndicators(width, hash) {
     if (FOCUS_ALLOW.some((allowed) => allowed.match.test(info.name))) continue;
     if (changed < 12 || best < 3) await sharp(focused).toFile(join(shots, `focus-${width}-${stops}.png`));
     if (changed < 12) problems.push(`${label}: ${info.name} shows no indicator when it has the keyboard focus`);
-    else if (best < 3)
+    // The 3:1 measure is WCAG 1.4.11: printed, never failed (owner, 27 Nov 2026), until the base theme turns WCAG back on with WCAG_CHECKS=1.
+    else if (best < 3 && wcagOn())
       shortfall(
         '1.4.11',
         'focus-ring',
         `${label}: the focus indicator of ${info.name} (${info.key}) has ${best.toFixed(2)}:1 contrast, under 3:1`,
+      );
+    else if (best < 3)
+      console.log(
+        `${label}: the focus indicator of ${info.name} (${info.key}) has ${best.toFixed(2)}:1 contrast, under 3:1 (measured, not failed)`,
       );
   }
   if (stops < 5) problems.push(`${label}: only ${stops} stops were checked`);
@@ -162,7 +172,16 @@ async function checkStartGaps(width, height) {
   await page.waitForSelector('.mo-editor-start-cards');
   await page.waitForTimeout(500);
   const gaps = await page.evaluate(() => {
-    const boxes = [...document.querySelectorAll('.mo-editor-start-cards > *:not(.mo-editor-stack-200), .mo-editor-dashboard-grid > *')]
+    const boxes = [
+      ...document.querySelectorAll(
+        '.mo-editor-start-cards > *:not(.mo-editor-stack-200, .mo-editor-start-cards), .mo-editor-dashboard-grid > *',
+      ),
+    ]
+      .filter(
+        (e) =>
+          !e.parentElement.parentElement?.classList.contains('mo-editor-start-cards') ||
+          e.parentElement.classList.contains('mo-editor-dashboard-grid'),
+      )
       .map((e) => e.getBoundingClientRect())
       .filter((b) => b.height > 0)
       .sort((a, b) => a.top - b.top);
@@ -249,8 +268,8 @@ const SURFACE_ROLES = [
   ['Page', 'body', 'surface', ''],
   ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
   ['Dashboard widget (outlined card)', '.mo-editor-widget-list.mo-is-outlined, .mo-editor-widget-text.mo-is-outlined', 'surface', ''],
-  ['Card, filled', '.mo-card.mo-is-filled', 'surface-container-highest', ''],
-  ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', ''],
+  ['Card, filled', '.mo-card.mo-is-filled', 'surface-container-highest', 'developer/parts/ui'],
+  ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
   ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container', 'developer/parts/ui'],
@@ -487,6 +506,208 @@ async function checkStyleMenu(width, height) {
   await page.close();
 }
 
+/** Style is a section with a chevron, like Globals (owner, 26 Nov 2026: "Styles items should be a sublist like global. When on a submenu like global
+ * write name eg Globals, inverted is back."). On the first level Style is a row with a chevron and its seven pages are not listed; its row opens the
+ * list under a back row; the back row keeps the arrow (accessible name "Back to Main menu: <section>", which holds the visible text) and reads the section's name (Style, Globals), not "Back";
+ * the open screen is marked; the back row returns to the first level. From 1000 px the collapsed rail has one Style item that opens the drawer at its
+ * list. Material 3's Navigation drawer pages print nothing about a sub-level header (the nearest pattern is the header, Anatomy). */
+async function checkStyleSublist(width, height) {
+  const label = `${width}px style sublist`;
+  const wide = width >= 1000;
+  const names = ['Color', 'Elevation', 'Icons', 'Motion', 'Shape', 'Spacing', 'Typography'];
+  const hrefs = names.map((n) => `#style/${n.toLowerCase()}`);
+  const panel = '.mo-editor-main-drawer-panel';
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const go = async (hash) => {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await page.waitForTimeout(300);
+  };
+  const openDrawer = async () => {
+    if (await page.locator(`${panel} nav`).first().isVisible()) return;
+    await page
+      .locator(wide ? 'nav.mo-editor-main-rail button[aria-expanded]' : 'header button[aria-expanded]')
+      .first()
+      .click();
+    await page.waitForTimeout(600);
+  };
+  // What the drawer shows: the header's text and accessible name, and the visible rows.
+  const read = () =>
+    page.evaluate(
+      ({ panel, selector }) => {
+        const back = document.querySelector(`${panel} .mo-navigation-drawer__back`);
+        const visible = (e) => {
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        };
+        const typeOf = (e) => {
+          const c = e && getComputedStyle(e);
+          return c && [c.fontFamily, c.fontSize, c.fontWeight, c.lineHeight, c.letterSpacing].join(' | ');
+        };
+        return {
+          back:
+            back && visible(back)
+              ? {
+                  text: back.textContent.trim(),
+                  name: back.getAttribute('aria-label'),
+                  type: typeOf(back.querySelector('.mo-navigation-drawer__label')),
+                  title: typeOf(document.querySelector('h1[data-screen-title]')),
+                  target: Math.round(back.querySelector('.mo-navigation-drawer__icon').getBoundingClientRect().width),
+                  glyph: Math.round(back.querySelector('.mo-navigation-drawer__icon svg').getBoundingClientRect().width),
+                }
+              : null,
+          links: [...document.querySelectorAll(`${panel} nav a[href^="#style/"]`)].filter(visible).map((a) => ({
+            href: a.getAttribute('href'),
+            text: a.textContent.trim(),
+            current: a.getAttribute('aria-current'),
+            icon: !!a.querySelector('.mo-navigation-drawer__icon svg'),
+          })),
+          rows: [...document.querySelectorAll(`${panel} nav ${selector}`)].filter(visible).map((e) => e.textContent.trim()),
+        };
+      },
+      { panel, selector: 'button.mo-navigation-drawer__item' },
+    );
+  const press = async (text) => {
+    await page.locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: text }).first().click();
+    await page.waitForTimeout(400);
+  };
+
+  // 1. The first level: a Style row, and no Style page listed.
+  await go('');
+  await openDrawer();
+  let got = await read();
+  if (got.back) problems.push(`${label}: the first level shows a back row ("${got.back.text}")`);
+  if (!got.rows.some((r) => r === 'Style'))
+    problems.push(`${label}: the first level has no Style row with a chevron (${got.rows.join(', ')})`);
+  if (got.links.length) problems.push(`${label}: the first level lists Style pages (${got.links.map((l) => l.href).join(', ')})`);
+
+  // 1b. The drawer's scrolling lists draw no scrollbar (M3 prints none) and still scroll: on a short screen the panel is higher than it
+  // shows, takes scrollTop, and no space is kept for a bar.
+  const full = await page.viewportSize();
+  await page.setViewportSize({ width, height: 300 });
+  await page.waitForTimeout(300);
+  const bars = await page.evaluate((panel) => {
+    const scrollers = [document.querySelector(panel), document.querySelector('.mo-editor-main-drawer-frame')]
+      .concat(document.querySelector('.mo-editor-main-rail .mo-nav-rail__items'))
+      .filter(Boolean);
+    return scrollers.map((e) => {
+      const before = e.scrollTop;
+      e.scrollTop = 40;
+      const moved = e.scrollTop !== before;
+      e.scrollTop = before;
+      return {
+        name: e.className.toString().split(' ')[0],
+        width: getComputedStyle(e).scrollbarWidth,
+        gutter: e.offsetWidth - e.clientWidth - e.clientLeft * 2,
+        scrolls: e.scrollHeight > e.clientHeight,
+        moved,
+      };
+    });
+  }, panel);
+  for (const b of bars) {
+    if (b.width !== 'none' || b.gutter !== 0)
+      problems.push(`${label}: ${b.name} shows a scrollbar (scrollbar-width ${b.width}, ${b.gutter}px)`);
+    if (b.scrolls && !b.moved) problems.push(`${label}: ${b.name} no longer scrolls`);
+  }
+  if (!bars.some((b) => b.scrolls)) problems.push(`${label}: no drawer list is high enough to scroll on a 300px screen`);
+  await page.setViewportSize(full);
+  await page.waitForTimeout(300);
+
+  // 2. Style opens its list, in order, each with an icon; the back row reads "Style" and is named "Back to Main menu: Style".
+  await press('Style');
+  got = await read();
+  if (got.links.map((l) => l.href).join() !== hrefs.join() || got.links.map((l) => l.text).join() !== names.join())
+    problems.push(`${label}: the Style list is ${got.links.map((l) => l.text).join(', ')} (should be ${names.join(', ')})`);
+  if (got.links.some((l) => !l.icon)) problems.push(`${label}: a Style row has no icon`);
+  if (!got.back) problems.push(`${label}: the Style list has no back row`);
+  else {
+    if (got.back.text !== 'Style') problems.push(`${label}: the back row reads "${got.back.text}" (should be "Style")`);
+    if (got.back.name !== 'Back to Main menu: Style')
+      problems.push(`${label}: the back row's name is "${got.back.name}" (should be "Back to Main menu: Style")`);
+  }
+  // The back row is set like the top bar: its name in the page title's type, its arrow a 48dp target with the 24dp icon.
+  if (got.back) {
+    if (got.back.type !== got.back.title)
+      problems.push(`${label}: the back row's type is "${got.back.type}", the page title's is "${got.back.title}"`);
+    if (got.back.target !== 48 || got.back.glyph !== 24)
+      problems.push(`${label}: the back arrow is ${got.back.target}px with a ${got.back.glyph}px icon (should be 48 and 24)`);
+  }
+  await page.screenshot({ path: join(shots, `style-sublist-${width}.png`) });
+
+  // 3. A page of Style is marked in the list, and the drawer opens at Style on it (Escape or the back row first closes the list).
+  await go('style/shape');
+  await openDrawer();
+  got = await read();
+  const marked = got.links.filter((l) => l.current === 'page').map((l) => l.href);
+  if (marked.join() !== '#style/shape')
+    problems.push(`${label} #style/shape: the marked rows are "${marked.join(', ')}" (should be #style/shape)`);
+
+  // 4. The back row returns to the first level.
+  await page.locator(`${panel} .mo-navigation-drawer__back`).first().click();
+  await page.waitForTimeout(400);
+  got = await read();
+  if (got.back || got.links.length) problems.push(`${label}: the back row does not return to the first level`);
+
+  // 5. Globals reads its own name, not "Back".
+  await press('Globals');
+  got = await read();
+  if (got.back?.text !== 'Globals') problems.push(`${label}: the back row of Globals reads "${got.back?.text}" (should be "Globals")`);
+  if (got.back?.name !== 'Back to Main menu: Globals') problems.push(`${label}: Globals' back row is named "${got.back?.name}"`);
+
+  // 5b. Escape and the back row return the focus to the section that opened the list, for every section, with the focus ring showing.
+  await go('');
+  await openDrawer();
+  const focused = () =>
+    page.evaluate(() => {
+      const a = document.activeElement;
+      return a && { text: a.textContent.trim(), visible: a.matches(':focus-visible') };
+    });
+  for (const section of ['Content', 'Business', 'Style', 'Globals']) {
+    for (const how of ['Escape', 'back row']) {
+      await page
+        .locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: new RegExp(`^${section}$`) })
+        .first()
+        .focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      if (how === 'Escape') await page.keyboard.press('Escape');
+      else {
+        await page.locator(`${panel} .mo-navigation-drawer__back`).first().focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForTimeout(400);
+      const f = await focused();
+      if (f?.text !== section)
+        problems.push(`${label}: after ${how} from ${section} the focus is on "${f?.text}" (should be "${section}")`);
+      else if (!f.visible) problems.push(`${label}: after ${how} from ${section} the focus ring does not show`);
+    }
+  }
+
+  // 6. The rail: one Style item, no Style page in it; it opens the drawer at its list.
+  if (wide) {
+    await page.locator(`${panel} > :first-child button[aria-expanded="true"]`).first().click();
+    await page.waitForTimeout(600);
+    const rail = await page.evaluate(() =>
+      [...document.querySelectorAll('nav.mo-editor-main-rail .mo-nav-rail__item')]
+        .filter((e) => e.getBoundingClientRect().width > 0)
+        .map((e) => ({ tag: e.tagName, text: e.textContent.trim(), href: e.getAttribute('href') })),
+    );
+    const styleItems = rail.filter((r) => r.text === 'Style');
+    if (styleItems.length !== 1 || styleItems[0].tag !== 'BUTTON')
+      problems.push(
+        `${label}: the rail has ${styleItems.length} Style items (should be one button): ${rail.map((r) => r.text).join(', ')}`,
+      );
+    if (rail.some((r) => r.href?.startsWith('#style/'))) problems.push(`${label}: the rail lists a Style page`);
+    await page.locator('nav.mo-editor-main-rail .mo-nav-rail__item', { hasText: 'Style' }).first().click();
+    await page.waitForTimeout(600);
+    got = await read();
+    if (got.back?.text !== 'Style' || got.links.length !== names.length)
+      problems.push(`${label}: the rail's Style item does not open the drawer at the Style list`);
+  }
+  await page.close();
+}
+
 /** Settings lists the seven screens A-Z, the cog is the last item at the bottom of the menu (drawer, rail) and is marked on Settings' screens only. */
 async function checkSettingsAndMenu(width, height) {
   const label = `${width}px`;
@@ -582,14 +803,13 @@ async function checkSettingsAndMenu(width, height) {
     const sections = items.filter((i) => i.tag === 'BUTTON').length;
     const links = items.filter((i) => i.tag === 'A').map((i) => i.href);
     // Under "Apps": Store, then the pages of the installed connectors, plugins and themes, and no app installed.
+    // Style is a section with its own list, like Globals: the first level has its row (a button), and its seven pages are on the second level
+    // (checkStyleSublist).
     const appRows = ['#settings/appstore', '#installed/connectors', '#installed/plugins', '#appearance/themes'];
-    // Style is a labelled section of seven pages, each its own page with no Style screen in between (C20): Color, Elevation, Icons, Motion,
-    // Shape, Spacing, Typography.
-    const styleRows = ['color', 'elevation', 'icons', 'motion', 'shape', 'spacing', 'typography'].map((n) => `#style/${n}`);
-    const apps = ['#', ...styleRows, ...appRows, '#settings'];
-    if (sections !== 3 || links.join() !== apps.join())
+    const apps = ['#', ...appRows, '#settings'];
+    if (sections !== 4 || links.join() !== apps.join())
       problems.push(
-        `${label} menu: the first level has ${sections} sections and the links ${links.join(', ')} (should be 3 and ${apps.join(', ')})`,
+        `${label} menu: the first level has ${sections} sections and the links ${links.join(', ')} (should be 4 and ${apps.join(', ')})`,
       );
     // Each row under "Apps" has an icon.
     const noIcon = await page.evaluate(
@@ -600,14 +820,6 @@ async function checkSettingsAndMenu(width, height) {
       { d: drawer, appRows },
     );
     if (noIcon.length) problems.push(`${label} menu: no icon on ${noIcon.join(', ')}`);
-    const styleNoIcon = await page.evaluate(
-      ({ d, styleRows }) =>
-        [...document.querySelectorAll(styleRows.map((h) => `${d} a[href="${h}"]`).join(', '))]
-          .filter((a) => !a.querySelector('.mo-navigation-drawer__icon svg'))
-          .map((a) => a.getAttribute('href')),
-      { d: drawer, styleRows },
-    );
-    if (styleNoIcon.length) problems.push(`${label} menu: no icon on ${styleNoIcon.join(', ')}`);
     checkCog(label, 'menuen', items, height);
   } else {
     // The modal drawer: open it with the top bar's button.
@@ -1096,7 +1308,7 @@ async function checkMorpheme(page, state) {
  * or the computer (1280 px); a screen of the list is checked on its own, so a shard that runs the unit checks every screen. */
 async function checkA11y(page, width, hash) {
   // Only in the CMS repository: a site that installed the package has no axe-core, and the allowlist is the demo's (scripts/a11y.mjs, scanRuns).
-  if (!scanRuns()) return;
+  if (!wcagOn() || !scanRuns()) return;
   const viewport = width < 600 ? 'phone' : 'computer';
   const place = `#${hash}`;
   // The screen settles first: a list or a sheet that is still drawing would be a finding that is gone a moment later.
@@ -1115,7 +1327,7 @@ async function checkA11y(page, width, hash) {
  * it runs after the screen's other checks; the screen is left without focus. */
 async function checkKeyboard(page, width, hash) {
   // Only in the CMS repository: the allowlist is the demo's (scripts/keyboard.mjs, keyboardRuns).
-  if (!keyboardRuns()) return;
+  if (!wcagOn() || !keyboardRuns()) return;
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   const { findings } = await walk(page);
@@ -1128,7 +1340,7 @@ async function checkKeyboard(page, width, hash) {
  * other content items, the pages other units make for themselves (`zz-check-page.md` …) among them, are not. */
 async function checkAnnounce(page, width, hash) {
   // Only in the CMS repository: the allowlist is the demo's (scripts/announce.mjs, announceRuns).
-  if (!announce.announceRuns()) return false;
+  if (!wcagOn() || !announce.announceRuns()) return false;
   if (!announce.announceWalks(hash)) return false;
   await page.waitForTimeout(300);
   const { findings } = await announce.walk(page);
@@ -1139,7 +1351,7 @@ async function checkAnnounce(page, width, hash) {
 /** The main flows with what is announced recorded (scripts/announce-flows.mjs): A, B, C, F, I, J, K and L at the computer, A, B, F and J also at the phone (375 px).
  * The speech log goes to announce-log.txt (ANNOUNCE_LOG); CI keeps it. */
 async function checkAnnounceFlows(width) {
-  if (!announce.announceRuns()) return;
+  if (!wcagOn() || !announce.announceRuns()) return;
   for (const flow of announceFlows.FLOWS) {
     if (width < 600 && !announceFlows.PHONE_FLOWS.includes(flow)) continue;
     const { findings, errors, lines } = await announceFlows.runAnnounceFlow(browser, site, flow, width);
@@ -1151,7 +1363,7 @@ async function checkAnnounceFlows(width) {
 
 /** The main flows by keyboard (scripts/keyboard-flows.mjs): A to I at the computer, A, B and F also at the phone (375 px). */
 async function checkKeyboardFlows(width) {
-  if (!keyboardRuns()) return;
+  if (!wcagOn() || !keyboardRuns()) return;
   for (const flow of FLOWS) {
     if (width < 600 && !PHONE_FLOWS.includes(flow)) continue;
     const { findings, errors } = await runFlow(browser, site, flow, width);
@@ -1351,7 +1563,7 @@ export function register(unit) {
         next = found;
       }
       // Every block is walked by the screen reader check on its demo Blocks page, also one the links above did not reach (scripts/announce.mjs).
-      if (announce.announceRuns())
+      if (wcagOn() && announce.announceRuns())
         for (const hash of announce.blockPagesLeft(announced)) {
           route = hash;
           await page.evaluate((h) => (location.hash = h), hash);
@@ -1362,6 +1574,7 @@ export function register(unit) {
     });
     unit(`checkSettingsAndMenu ${width}`, () => checkSettingsAndMenu(width, height));
     unit(`checkStyleMenu ${width}`, () => checkStyleMenu(width, height));
+    unit(`checkStyleSublist ${width}`, () => checkStyleSublist(width, height));
     unit(`checkDashboardEdit ${width}`, () => checkDashboardEdit(width, height));
   }
 

@@ -22,11 +22,7 @@
 }
 
 :where(:root) {
-  /* The menus and the toolbar of the text: Material 3's menu surface and shadow (elevation level 2). */
-  --mo-comp-editor-menu-surface: var(--mo-sys-color-surface-container-lowest);
-  --mo-comp-editor-menu-shadow: var(--mo-sys-elevation-level2-shadow);
-
-  /* The room a screen leaves above its footer for the FAB (Screen.tsx data-clearance): the FAB's 56 dp and its 16 dp margins. */
+  /* The room a screen leaves under its footer for the FAB (Screen.tsx data-clearance): the FAB's 56 dp and its 16 dp margin. */
   --mo-comp-fab-room: 4.5rem;
 
   /* How a check went (CheckList: the SEO rating), as PageSpeed shows it: the mark before a check that is fine and one
@@ -57,23 +53,16 @@
   --mo-comp-google-icon-ring: #dadce0;
   --mo-comp-google-icon-letter: #202124;
 
-  /* The dotted frame round an H2 section of a page or blog post (sectionFrame.ts): its line, the space between the line and
-     the text, the space above a section, and the space between two parts inside it (em: it scales with the part's text). */
-  --mo-comp-editor-section-frame: 2px dotted var(--mo-comp-block-line);
+  /* The dotted line of an H2 section of a page or blog post (sectionFrame.ts, 1 dp in outline-variant, the divider's): the space between the
+     line and the text, and the space above a section (the 4 dp grid). */
   --mo-comp-editor-section-pad: 1rem;
   --mo-comp-editor-section-gap: 2rem;
-  --mo-comp-editor-section-rhythm: 0.625em;
 
-  /* The frame the editor draws round a block (the dotted line of .mo-site-block-card): it hangs this far outside the text column on each side, a fixed outset
+  /* The frame the editor draws round a block (the line of .mo-site-block-card, M3 outlined card: 1 dp): it hangs this far outside the text column on each side, a fixed outset
      (4 dp grid), and the block's own content stays on the column's edge, as on the site. The line's width is part of the outset: the padding inside the
      line is the outset less the line. The text field's padding (--mo-comp-editor-pad-x) is at least the outset, so the frame is never clipped by the text field. */
   --mo-comp-editor-frame-outset: 0.5rem;
-  --mo-comp-editor-frame-line: 1.5px;
-
-  /* A form's "on this page" area (SectionPane in ui.tsx) against the window's end edge: its width (the card is as wide as the navigation drawer), the card in it
-     stands --mo-sys-section-pane-gap in from the end edge and from the window's top edge. */
-  --mo-sys-section-pane-width: calc(var(--mo-comp-navigation-drawer-width, 22.5rem) + var(--mo-sys-section-pane-gap));
-  --mo-sys-section-pane-gap: 2rem;
+  --mo-comp-editor-frame-line: 1px;
 
   /* The side panel of a block's fields and the section settings (BlockDialog's standard side sheet from expanded, BottomSheet
      `panel` in ui.tsx from large): M3's side sheet is 400dp (25rem) wide at most; where the window is narrower it is half
@@ -99,6 +88,7 @@
 .mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-focus]::before,
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below]::before {
   border-block-start-color: var(--mo-sys-color-primary);
+  border-block-start-width: 2px;
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
   position: relative;
@@ -116,12 +106,24 @@
   inset-inline: 0;
 }
 
-/* Helping lines hidden (the bar's grid button, MarkdownEditor.tsx): the resting dotted lines of sections and blocks go; the focus, hover and selection lines stay. */
+/* Helping lines hidden (the bar's grid button, MarkdownEditor.tsx): the resting dotted lines of sections and blocks go; the focus, hover and selection lines stay.
+   A section's start line that marks the focus (data-section-focus, data-section-focus-below) is a focus line only while the text has the focus (:focus-visible,
+   above); without it, it is a resting line like the others and goes too. */
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror:not(:focus-visible) > [data-section-part='start']::before {
+  border-block-start-color: transparent;
+}
 .mo-editor-text-box[data-guides='off']
   .mo-editor-text
   .ProseMirror
   > [data-section-part='start']:not([data-section-focus], [data-section-focus-below])::before {
   border-block-start-color: transparent;
+}
+/* The 2px the start line is drawn in is only there for the line, so it goes with it (the page keeps the section rhythm only); a focus line drawn then starts at the edge. */
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror > [data-section-part='start'] {
+  border-block-start-width: 0;
+}
+.mo-editor-text-box[data-guides='off'] .mo-editor-text .ProseMirror > [data-section-part='start']::before {
+  inset-block-start: 0;
 }
 .mo-editor-text-box[data-guides='off']
   .mo-editor-text
@@ -182,17 +184,17 @@
 .mo-editor-text .ProseMirror > [data-section-part='start'] {
   position: relative;
   margin-block-start: var(--mo-comp-editor-section-gap);
-  border-block-start: 2px solid transparent;
+  border-block-start: 1px solid transparent;
   padding-block-start: var(--mo-comp-editor-section-pad);
 }
 /* The line is full width (the owner, 25 Nov 2026): it reaches out of the text field's padding to both edges, drawn in the border's place. */
 .mo-editor-text .ProseMirror > [data-section-part='start']::before {
   content: '';
   position: absolute;
-  inset: -2px 0 auto;
+  inset: -1px 0 auto;
   block-size: 0;
   pointer-events: none;
-  border-block-start: var(--mo-comp-editor-section-frame);
+  border-block-start: 1px dotted var(--mo-sys-color-outline-variant);
 }
 /* A coloured section's box is inset, so its line reaches out of the box to the field's edges. */
 .mo-editor-text .ProseMirror > [data-section-part='start'][data-section-box]::before {
@@ -216,11 +218,11 @@
 .mo-editor-text .ProseMirror > [data-section-box] {
   margin-block: 0;
   padding-inline: var(--mo-comp-editor-section-pad);
-  padding-block: var(--mo-comp-editor-section-rhythm);
+  padding-block: var(--mo-ref-space-50);
 }
 
 .mo-editor-text .ProseMirror > :is(ul, ol)[data-section-box] {
-  padding-inline-start: calc(var(--mo-comp-editor-section-pad) + 1.625em);
+  padding-inline-start: calc(var(--mo-comp-editor-section-pad) + 1.5rem);
 }
 
 .mo-editor-text .ProseMirror > :is([data-section-box='start'], [data-section-box='only']) {
@@ -248,7 +250,7 @@
   border-radius: 0;
 }
 .mo-editor-text .ProseMirror > :is(ul, ol)[data-section-box][data-section-width='full'] {
-  padding-inline-start: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad) + 1.625em);
+  padding-inline-start: calc(var(--mo-comp-editor-pad-x) + var(--mo-comp-editor-section-pad) + 1.5rem);
 }
 /* flow-root: the first section's negative margin stays on the section, it does not collapse into the text's own. */
 .mo-editor-text .ProseMirror {
@@ -386,9 +388,10 @@
   overflow-wrap: anywhere;
   border-radius: var(--mo-sys-shape-corner-small);
   background: var(--mo-sys-color-surface-container-high);
-  padding: 0 0.4em;
+  padding: var(--mo-ref-space-50);
   font-family: ui-monospace, monospace;
-  font-size: 0.8em;
+  font-size: var(--mo-sys-typescale-body-small-size);
+  line-height: var(--mo-sys-typescale-body-small-line-height);
   color: var(--mo-sys-color-on-surface-variant);
 }
 
@@ -407,7 +410,7 @@
 /* Every Save row is the theme's standard bottom sheet (ActionSheet in ui.tsx): the screen leaves room under its last field so
    nothing is hidden behind it. */
 :root:has(.mo-editor-save-bar) .mo-editor-screen {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  padding-bottom: max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
 }
 
 /* A focused control scrolls clear of the bars that stay on the screen: their heights are measured by useScrollClearance (ui.tsx;
@@ -415,11 +418,6 @@
 :root {
   scroll-padding-block-start: var(--mo-editor-clearance-top, 0px);
   scroll-padding-block-end: var(--mo-editor-clearance-bottom, 0px);
-}
-
-/* Only the page and post editor (outside Material 3) keeps its focus ring in `primary`; every other screen takes M3's `secondary` (theme/styles/base.css). */
-:root:has(.mo-editor-text-box) {
-  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -446,48 +444,17 @@
   .mo-editor-tooltip {
     position-anchor: --editor-tooltip;
     position-area: block-end;
-    inset: var(--mo-comp-tooltip-gap, 0.25rem) 0.5rem 0.5rem;
+    inset: var(--mo-comp-tooltip-gap, var(--mo-ref-space-50)) 0.5rem 0.5rem;
     position-try-fallbacks: flip-block;
   }
 }
 
-/* The field that keeps a form from being saved (WrongField in fields.tsx): the edge of the theme's text field
-   (.mo-text-field__input, its edge a box-shadow) in the accent colour, flashing gently three times; around the whole field
-   when it has no box of its own (an image, icons, a switcher). It stays until the next try or a change. */
-.mo-editor-wrong .mo-text-field__input {
-  box-shadow:
-    inset 0 0 0 2px var(--mo-sys-color-primary),
-    0 0 0 3px color-mix(in srgb, var(--mo-sys-color-primary) 25%, transparent);
-}
-
-.mo-editor-wrong:not(:has(.mo-text-field__input)) {
-  border-radius: var(--mo-sys-shape-corner-large);
-  outline: 2px solid var(--mo-sys-color-primary);
-  outline-offset: 6px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mo-editor-wrong .mo-text-field__input {
-    animation: editor-flash 0.8s ease-in-out 3;
-  }
-
-  .mo-editor-wrong:not(:has(.mo-text-field__input)) {
-    animation: editor-flash-around 0.8s ease-in-out 3;
-  }
-}
-
-@keyframes editor-flash {
-  50% {
-    box-shadow:
-      inset 0 0 0 1px var(--mo-sys-color-outline-variant),
-      0 0 0 3px transparent;
-  }
-}
-
-@keyframes editor-flash-around {
-  50% {
-    outline-color: transparent;
-  }
+/* A block of the text that keeps a page from being saved (an empty block, showBlock in MarkdownEditor.tsx) is marked by the error
+   role, as a text field's edge is in its error state; it stays until the next try. A field of a form is the field's own error state. */
+.mo-editor-wrong {
+  border-radius: var(--mo-sys-shape-corner-medium);
+  outline: 2px solid var(--mo-sys-color-error);
+  outline-offset: 4px;
 }
 
 /* A sheet that is dragged up by its top on a phone (SheetTitle in ui.tsx) is as tall as the screen allows
@@ -547,26 +514,6 @@
   .mo-editor-reveal {
     animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
   }
-
-  .mo-editor-fade-in {
-    opacity: 0;
-    transition:
-      opacity var(--mo-sys-motion-spring-default-effects),
-      scale var(--mo-sys-motion-spring-default-spatial);
-  }
-
-  .mo-editor-fade-in[data-loaded] {
-    opacity: 1;
-  }
-
-  /* In the base layer, so a rule on the button itself still decides. */
-  @layer base {
-    :is(button, a):not(:disabled, .ProseMirror *) {
-      transition:
-        background-color var(--mo-sys-motion-spring-fast-effects),
-        color var(--mo-sys-motion-spring-fast-effects);
-    }
-  }
 }
 
 @keyframes editor-sheet-in {
@@ -605,18 +552,10 @@
   }
 }
 
-/* The editor's drawers keep one width through their levels and sections (the layout beside them counts on it: --mo-sys-section-pane-width and
+/* The editor's drawers keep one width through their levels and sections (the layout beside them counts on it: the pane's width and
    the columns); the theme's drawer hugs its content (the expanded rail). An editor-only choice (docs/material-deviations.md, N6). */
 .mo-editor-main-drawer-panel {
   --mo-comp-navigation-drawer-width: min(22.5rem, calc(100vw - 3.5rem));
-}
-
-.mo-editor-main-rail {
-  --mo-comp-nav-rail-padding: 0.5rem 0.5rem 1.5rem;
-}
-
-.mo-editor-main-rail .mo-nav-rail__header {
-  margin-bottom: 1rem;
 }
 
 @keyframes editor-pop {
@@ -640,35 +579,37 @@
 }
 
 :root:has(.mo-editor-save-bar) .mo-snackbar__stack {
-  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
 }
 
 /* The screen's main actions (FabMenu in ui.tsx) at the bottom right, above the content; the messages above them. */
 .mo-editor-fab {
+  --mo-editor-fab-margin: 1rem;
   position: fixed;
-  right: calc(1rem + env(safe-area-inset-right));
-  /* Stands 16 dp above the footer while the footer is in the window (--mo-comp-editor-fab-lift, fabPresence.tsx useFabLift). */
-  bottom: max(calc(1rem + env(safe-area-inset-bottom)), calc(var(--mo-comp-editor-fab-lift, 0px) + 1rem));
+  right: calc(var(--mo-editor-fab-margin) + env(safe-area-inset-right));
+  /* The window's margin above the bottom edge, or above a bar that stays there (the Save bar: its height is measured by useScrollClearance). */
+  bottom: calc(var(--mo-editor-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
   z-index: 30;
 }
 
-/* A FAB whose action runs or cannot be used now (FabAction.busy, .disabled): dimmed, and nothing to press. */
+/* A FAB whose action runs or cannot be used now (FabAction.busy, .disabled): nothing to press. */
 .mo-editor-fab :is(.mo-extended-fab, .mo-fab):disabled {
   opacity: 0.38;
   pointer-events: none;
 }
 
 :root:has(.mo-editor-fab) .mo-snackbar__stack {
-  bottom: max(calc(6rem + env(safe-area-inset-bottom)), calc(var(--mo-comp-editor-fab-lift, 0px) + 5rem));
+  bottom: calc(5rem + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
 }
 
-/* While a form's save bar is up (FormFrame.tsx) the FAB stands above it, so it does not cover Save; the messages above both. */
-:root:has(.mo-editor-save-bar) .mo-editor-fab {
-  bottom: max(calc(6.5rem + env(safe-area-inset-bottom)), calc(var(--mo-comp-editor-fab-lift, 0px) + 1rem));
-}
-
-:root:has(.mo-editor-save-bar):has(.mo-editor-fab) .mo-snackbar__stack {
-  bottom: calc(11.5rem + env(safe-area-inset-bottom));
+@media (width >= 37.5rem) {
+  :root {
+    /* The FAB's 56 dp and its 24 dp margin at the window's layout margin. */
+    --mo-comp-fab-room: 5rem;
+  }
+  .mo-editor-fab {
+    --mo-editor-fab-margin: 1.5rem;
+  }
 }
 
 /* From medium the navigation rail stands at the start edge of the window (MainMenu.tsx), so the messages are in the middle of
@@ -677,44 +618,20 @@
    stand beside the rail and the drawer, so they need no room. */
 @media (width >= 37.5rem) {
   .mo-snackbar__stack {
-    padding-left: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+    padding-inline-start: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
   }
   .mo-editor-save-bar {
-    left: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+    inset-inline-start: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
     width: auto;
   }
 }
 @media (width >= 52.5rem) {
   :root[data-sidebar='open'] .mo-snackbar__stack {
-    padding-left: var(--mo-comp-navigation-drawer-width, 22.5rem);
+    padding-inline-start: var(--mo-comp-navigation-drawer-width, 22.5rem);
   }
   :root[data-sidebar='open'] .mo-editor-save-bar {
-    left: var(--mo-comp-navigation-drawer-width, 22.5rem);
+    inset-inline-start: var(--mo-comp-navigation-drawer-width, 22.5rem);
   }
-}
-
-/* The type of the "on this page" card (SectionPane and SectionList in ui.tsx), from the theme's type roles: the small
-   caption, the form's name under it, and a section's name (the one in view in medium weight). */
-.mo-editor-section-pane-caption {
-  font-size: var(--mo-sys-typescale-label-small-size);
-  line-height: var(--mo-sys-typescale-label-small-line-height);
-  font-weight: var(--mo-sys-typescale-label-small-weight);
-  letter-spacing: var(--mo-sys-typescale-label-small-tracking);
-}
-.mo-editor-section-pane-title {
-  font-size: var(--mo-sys-typescale-headline-small-size);
-  line-height: var(--mo-sys-typescale-headline-small-line-height);
-  font-weight: var(--mo-sys-typescale-headline-small-weight);
-  letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
-}
-.mo-editor-section-list-item {
-  font-size: var(--mo-sys-typescale-body-medium-size);
-  line-height: var(--mo-sys-typescale-body-medium-line-height);
-  font-weight: var(--mo-sys-typescale-body-medium-weight);
-  letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-}
-.mo-editor-section-list-item[aria-current='location'] {
-  font-weight: var(--mo-sys-typescale-label-medium-weight);
 }
 
 /* The content column (.mo-editor-column: Screen.tsx's tabs row and its main) stands centred on the window, not in the space
@@ -762,13 +679,13 @@
    there is room), and the save bar ends where the area begins. */
 @media (width >= 75rem) {
   :root:has(.mo-editor-section-pane:not([hidden] *)) {
-    --mo-sys-column-end: var(--mo-sys-section-pane-width);
+    --mo-sys-column-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
   }
   .mo-editor-content:has(.mo-editor-section-pane:not([hidden] *)) {
-    padding-inline-end: var(--mo-sys-section-pane-width);
+    padding-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
   }
   :root:has(.mo-editor-section-pane:not([hidden] *)) .mo-editor-save-bar {
-    right: var(--mo-sys-section-pane-width);
+    inset-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + var(--mo-ref-space-200));
   }
 
   /* BottomSheet's `panel` (.mo-editor-side-panel): the theme's modal side sheet at the window's end edge, the full window
@@ -804,11 +721,11 @@
     margin-inline: auto;
   }
   :root[data-side-panel] .mo-editor-save-bar {
-    right: var(--mo-comp-side-panel-width);
+    inset-inline-end: var(--mo-comp-side-panel-width);
   }
   /* The screen's create button stands beside the pane, not on it (a redirect or a new list opens the pane from it). */
   :root[data-side-panel] .mo-editor-fab {
-    right: calc(var(--mo-comp-side-panel-width) + 1rem + env(safe-area-inset-right));
+    right: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + env(safe-area-inset-right));
   }
   /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
      stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
@@ -853,7 +770,7 @@ html {
 }
 
 /* A block of the site in the text (Book an appointment, Testimonials …; MarkdownEditor.tsx): the block as it
-   looks on the site (src/apps/<app>/blocks/, previews.tsx) in a thin, dashed square frame, not text. Tapping it opens a row
+   looks on the site (src/apps/<app>/blocks/, previews.tsx) in a thin, solid square frame, not text. Tapping it opens a row
    of icons on it with what can be done with it. The frame stands out a little to the sides, so the block
    lines up with the text. A image in the text is a card like it (in its paragraph). */
 .mo-editor-text .mo-site-block {
@@ -876,10 +793,10 @@ html {
   width: calc(100% + 2 * var(--mo-comp-editor-frame-outset));
   margin-inline: calc(-1 * var(--mo-comp-editor-frame-outset));
   position: relative;
-  /* The dotted outline is a Card's: its corner radius and padding, the theme's tokens (the same fallbacks as .mo-card), so the action row, the items and the
+  /* The outline is an outlined Card's: 1 px solid outline-variant, its corner radius and padding, the theme's tokens (the same fallbacks as .mo-card), so the action row, the items and the
      add button line up inside it. */
-  border-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
-  border: var(--mo-comp-editor-frame-line) dashed color-mix(in srgb, var(--mo-sys-color-on-surface-variant) 45%, transparent);
+  border-radius: var(--mo-sys-shape-corner-medium);
+  border: var(--mo-comp-editor-frame-line) solid var(--mo-sys-color-outline-variant);
   padding-block: var(--mo-comp-card-padding, 1rem);
   padding-inline: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
   text-align: left;
@@ -937,27 +854,35 @@ html {
 
 .mo-editor-text .mo-site-block-handle {
   position: absolute;
-  top: 0.25rem;
-  /* The block's top left corner (owner, 16 Nov): the one place to drag a block. A 48 dp touch target, drawn inside the frame, its edge 24 dp in from the frame's left
+  top: 0.5rem;
+  /* The block's top left corner (owner, 16 Nov): the one place to drag a block. Drawn 40 dp, 4 dp in from the 48 dp target's edge, which is 24 dp in from the frame's left
      edge, where the selection mark's 48 dp target (centred on the outline's corner curve) ends, so the two never overlap (the card is the frame outset wider than the block on each side). */
   left: calc(
-    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem -
+    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem + 0.25rem -
       var(--mo-comp-editor-frame-outset)
   );
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--mo-sys-color-surface) 80%, transparent);
+  background: var(--mo-sys-color-surface);
   color: var(--mo-sys-color-on-surface-variant);
   cursor: grab;
   touch-action: none;
   transition: opacity var(--mo-sys-motion-spring-default-effects);
+}
+
+/* The handle is drawn 40 dp (Material 3's small icon button); its target is the part's own 48 dp on a touch and 44 dp for a mouse (--mo-sys-target-size,
+   theme/styles/ui/target-size.css), an invisible area out from its middle. */
+.mo-editor-text .mo-site-block-handle::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - var(--mo-sys-target-size)) / 2);
 }
 
 /* The active block's action row (blockRow.ts): inside the block's dotted outline (the card), at the top of its padding, 48 dp high, with the drag handle at its start, in the card's flow so
@@ -980,7 +905,7 @@ html {
 .mo-editor-text .mo-site-block-row-hover {
   position: absolute;
   z-index: 1;
-  inset-block-start: calc(1.5px + var(--mo-comp-card-gap, 0.5rem));
+  inset-block-start: calc(var(--mo-comp-editor-frame-line) + var(--mo-comp-card-gap, 0.5rem));
   inset-inline: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
   pointer-events: none;
 }
@@ -1023,7 +948,7 @@ html {
 
 /* A button that cannot be used (a block that cannot move further): shown, in its place, with the reason; the theme's disabled look, no state layer. */
 .mo-editor-text .mo-site-block-row [data-row][aria-disabled] {
-  opacity: 0.35;
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
   cursor: default;
 }
 
@@ -1033,7 +958,7 @@ html {
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
-  top: calc(1.5px + var(--mo-comp-card-gap, 0.5rem));
+  top: calc(1.5px + var(--mo-comp-card-gap, 0.5rem) + 0.25rem);
   opacity: 1;
 }
 
@@ -1043,7 +968,7 @@ html {
 
 /* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
 .mo-editor-text .mo-site-block-handle[aria-disabled] {
-  color: color-mix(in srgb, var(--mo-sys-color-on-surface) 38%, transparent);
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
   cursor: default;
 }
 
@@ -1086,9 +1011,9 @@ html {
   justify-content: center;
   inline-size: 1.5rem;
   block-size: 1.5rem;
-  /* Part of the dotted outline it sits on: the same line (width, style and colour), on the surface the line is drawn on, with no shadow. */
+  /* Part of the outline it sits on: the same line (width, style and colour), on the surface the line is drawn on, with no shadow. */
   box-sizing: border-box;
-  border: 1.5px dashed color-mix(in srgb, var(--mo-sys-color-on-surface-variant) 45%, transparent);
+  border: var(--mo-comp-editor-frame-line) solid var(--mo-sys-color-outline-variant);
   border-radius: 50%;
   background: var(--mo-sys-color-surface);
   color: transparent;
@@ -1127,8 +1052,13 @@ html {
 
 /* The lifted box is the dotted outline with its row inside it, with its corners. */
 .mo-editor-text .mo-site-block-dragging > .mo-site-block-card {
-  box-shadow: var(--mo-sys-elevation-level4-shadow);
-  background: var(--mo-sys-color-surface);
+  /* Material 3's dragged state: elevation level 3 and a 16 % on-surface state layer. */
+  box-shadow: var(--mo-sys-elevation-level3-shadow);
+  background: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-dragged-state-layer-opacity) * 100%),
+    var(--mo-sys-color-surface)
+  );
 }
 
 .mo-editor-text .mo-site-part-drop-above {
@@ -1139,12 +1069,11 @@ html {
   box-shadow: 0 3px 0 0 var(--mo-sys-color-primary);
 }
 
-/* A block in focus shows it with its own outline: a 2 px line in the focus colour, the primary role (a section on a colour swaps it to its
-   on-colour). */
+/* A block in focus shows Material 3's focus ring (md.sys.state.focus-indicator: secondary, 3 dp, 2 dp outside). */
 .mo-editor-text .mo-site-block-card:focus-visible,
 .mo-editor-text .mo-site-block-card:has(> .mo-site-block-card-button:focus-visible) {
-  outline: 2px dotted var(--mo-sys-color-primary);
-  outline-offset: 2px;
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
 }
 
 .mo-editor-text .mo-site-block-hidden-badge {
@@ -1177,57 +1106,8 @@ html {
 }
 .mo-editor-text .mo-site-block-inline:focus-within {
   border-color: var(--mo-sys-color-primary);
-  outline: 2px dotted var(--mo-sys-color-primary);
-  outline-offset: 2px;
-}
-
-/* The contextual menu of a block typed in place (contextualMenu.ts): over the block on a computer, docked above the keyboard on a phone; every
-   button a 48 dp target. */
-.mo-editor-contextual-menu {
-  position: fixed;
-  z-index: 40;
-  display: flex;
-  max-width: calc(100vw - 1rem);
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.125rem;
-  border: 1px solid var(--mo-sys-color-outline-variant);
-  border-radius: var(--mo-sys-shape-corner-extra-large);
-  background: var(--mo-comp-editor-menu-surface);
-  padding: 0.25rem;
-  box-shadow: var(--mo-comp-editor-menu-shadow);
-}
-
-.mo-editor-contextual-menu[hidden] {
-  display: none;
-}
-
-.mo-editor-contextual-menu button {
-  display: inline-flex;
-  min-width: 3rem;
-  height: 3rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  border-radius: var(--mo-sys-shape-corner-full);
-  padding-inline: 0.75rem;
-  font-size: var(--mo-sys-typescale-body-medium-size);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.mo-editor-contextual-menu button:hover,
-.mo-editor-contextual-menu button:focus-visible,
-.mo-editor-contextual-menu button[aria-expanded='true'] {
-  background: var(--mo-sys-color-surface-container-high);
-}
-
-/* Keyboard focus: the editor's 2 px ring in the primary role (a state layer alone is under 3:1 against the bar). */
-.mo-editor-contextual-menu button:focus-visible {
-  outline: 2px solid var(--mo-sys-color-primary);
-  outline-offset: 2px;
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
 }
 
 /* A field typed in a row: no frame of its own, the text of the row as the site draws it, and the height of its text. */
@@ -1255,10 +1135,10 @@ html {
   outline: none;
 }
 
-/* A row typed in place shows its focus: the editor's 2 px primary ring (owner, 15 Nov 2026), on a click as well as the keyboard. */
+/* A row typed in place shows Material 3's focus ring. */
 .mo-editor-text .mo-editor-inline-list-field:focus-visible {
-  outline: 2px solid var(--mo-sys-color-primary);
-  outline-offset: 2px;
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
   border-radius: var(--mo-sys-shape-corner-extra-small);
 }
 
@@ -1286,19 +1166,23 @@ html {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.125rem;
+  gap: var(--mo-ref-space-50);
 }
 
+/* A field's name: body small (12/16, 400) in on-surface-variant. */
 .mo-editor-text .mo-editor-inline-field-name {
   color: var(--mo-sys-color-on-surface-variant);
-  font-size: var(--mo-sys-typescale-body-small-size, 0.75rem);
+  font-size: var(--mo-sys-typescale-body-small-size);
+  line-height: var(--mo-sys-typescale-body-small-line-height);
+  font-weight: var(--mo-sys-typescale-body-small-weight);
 }
 
 /* A List that reads a list: the line that says which, over its rows. */
 .mo-editor-text .mo-editor-inline-list-from {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--mo-ref-space-100);
   color: var(--mo-sys-color-on-surface-variant);
   font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
 
 /* A dynamic block that can pick the fields of its list: a text button for each part of a row (top line, bottom line, icon, link). */
@@ -1315,6 +1199,14 @@ html {
   display: none;
 }
 
+/* An Expandable list in the page editor stays inside the block's box: the theme moves a plain list out by the layer room on each side (so the site's text keeps the text
+   edges); here the block's outline is the edge, so the list takes the box's width and the rows keep their own inner padding. */
+.mo-editor-text .mo-block-accordion.mo-editor-inline-segmented {
+  margin-inline: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
 /* The row being typed in has a dotted line round it in the text's own colour (3:1 on every section colour, unlike the section frame's quiet line); the empty row of an empty list is faded. */
 .mo-editor-text .mo-editor-inline-list-row-active {
   outline: 2px dotted color-mix(in srgb, currentColor 70%, transparent);
@@ -1324,15 +1216,21 @@ html {
 .mo-editor-text .mo-editor-inline-list-row-next:not(.mo-editor-inline-list-row-active) {
   opacity: 0.55;
 }
-/* The chip over Cards that are a carousel on phones: in place they are typed stacked, so the choice is not forgotten. */
+/* The chip over the Carousel block typed in place (InlineCarousel.tsx): it names the block, whose items are typed stacked. */
 .mo-editor-text .mo-editor-inline-cards-chip {
-  display: inline-block;
-  margin-bottom: 0.5rem;
-  border-radius: var(--mo-sys-shape-corner-full);
-  padding: 2px 10px;
-  background: var(--mo-sys-color-secondary-container);
-  color: var(--mo-sys-color-on-secondary-container);
-  font-size: var(--mo-sys-typescale-body-small-size);
+  /* The assist chip (md.comp.assist-chip): 32 dp high, corner small, 16 dp sides, label large in on-surface, a 1 dp outline-variant line. */
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 2rem;
+  margin-bottom: var(--mo-ref-space-100);
+  border: 1px solid var(--mo-sys-color-outline-variant);
+  border-radius: var(--mo-sys-shape-corner-small);
+  padding-inline: 1rem;
+  color: var(--mo-sys-color-on-surface);
+  font-size: var(--mo-sys-typescale-label-large-size);
+  line-height: var(--mo-sys-typescale-label-large-line-height);
+  font-weight: var(--mo-sys-typescale-label-large-weight);
 }
 /* A card's media that is set: the media, and a button laid over it (its sibling, as a control may not hold another); a tap changes it (Cards, InlineCards.tsx). */
 .mo-editor-text .mo-editor-inline-card-media-box {
@@ -1351,33 +1249,10 @@ html {
   text-align: start;
   cursor: pointer;
 }
-.mo-editor-text .mo-editor-inline-list-slot[aria-pressed='true'] {
-  background: var(--mo-sys-color-secondary-container);
-  color: var(--mo-sys-color-on-secondary-container);
-}
-/* A card's buttons while it is active: the text of each is typed on the button itself (InlineCards.tsx), drawn as a tonal pill. */
+/* A card's buttons while it is active: the text of each is typed on the button itself (InlineCards.tsx), drawn in the theme button of its style. */
 .mo-editor-text .mo-editor-inline-card-button {
   display: inline-flex;
-  min-width: 6rem;
-  min-height: 2.5rem;
   align-items: center;
-  border-radius: var(--mo-sys-shape-corner-full);
-  padding-inline: 1rem;
-  background: var(--mo-sys-color-secondary-container);
-  color: var(--mo-sys-color-on-secondary-container);
-}
-/* A card's next button: empty and quiet (on-surface-variant, not an opacity, which kept it under 3:1) until it is made (Cards, InlineCards.tsx). */
-.mo-editor-text .mo-editor-inline-card-next-button {
-  color: var(--mo-sys-color-on-surface-variant);
-}
-
-.mo-editor-inline-list-slot {
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  border-radius: var(--mo-sys-shape-corner-full);
-  color: var(--mo-sys-color-on-surface-variant);
 }
 
 .mo-editor-inline-list-slot[data-icon-color] {
@@ -1389,120 +1264,10 @@ html {
   color: var(--mo-comp-block-text);
 }
 
-/* The chosen icon's tile in the grid is filled with the picked color (Text, without one) and its icon is read on it. */
-[data-icon-grid] {
-  --mo-sys-tile-fill: var(--mo-sys-color-on-surface);
-  --mo-sys-tile-on: var(--mo-sys-color-surface);
-}
-[data-icon-grid][data-icon-color='primary'] {
-  --mo-sys-tile-fill: var(--mo-sys-color-primary);
-  --mo-sys-tile-on: var(--mo-sys-color-on-primary);
-}
-[data-icon-grid][data-icon-color='secondary'] {
-  --mo-sys-tile-fill: var(--mo-sys-color-secondary);
-  --mo-sys-tile-on: var(--mo-sys-color-on-secondary);
-}
-[data-icon-grid][data-icon-color='tertiary'] {
-  --mo-sys-tile-fill: var(--mo-sys-color-tertiary);
-  --mo-sys-tile-on: var(--mo-sys-color-on-tertiary);
-}
-[data-icon-grid] .mo-icon-button[aria-pressed='true'] {
-  background: var(--mo-sys-tile-fill);
-  color: var(--mo-sys-tile-on);
-}
-
-/* The icon picker's grid draws its icons in the color picked in the Icon color field (IconPicker, iconColor); the chosen one keeps its own colors. */
-[data-icon-grid][data-icon-color] .mo-icon-button:not([aria-pressed='true']) {
-  color: var(--mo-comp-icon-color);
-}
-
-.mo-editor-inline-list-slot:hover,
-.mo-editor-inline-list-slot:focus-visible {
-  background: var(--mo-sys-color-surface-container-high);
-}
-
-/* Keyboard focus: the editor's 2 px ring in the primary role (the state layer alone is about 1.2:1 against the row). */
-.mo-editor-inline-list-slot:focus-visible {
-  outline: 2px solid var(--mo-sys-color-primary);
-  outline-offset: 2px;
-}
-
-/* Inside a filled button the ring is drawn on the button's own container, which is the ring role's colour (1:1). It takes the button's
-   on-colour instead (the same tokens the theme's filled button uses for its label), so it holds on every section colour, light and dark. */
-.mo-button.mo-is-filled .mo-editor-inline-list-slot:focus-visible {
-  outline-color: var(--mo-comp-button-filled-label-text-color, var(--mo-comp-block-on-accent));
-}
-
-/* Where the browser has CSS anchor positioning the menu is placed by the theme's rules for a dropdown menu (ui.css, under the
-   button from its start; the other side when there is no room), with the button as its anchor (Menu in ui.tsx names it). Here
-   only what the editor's menus add: a field's menu (`attached`) is at least as wide as the field and grows from its end edge;
-   a bar menu (`popup`) always opens downwards (it scrolls when it is too high, the script sets its height from the visible
-   screen) and has its leading (`start`) or trailing (`end`) edge on the button's. */
-@supports (position-area: block-end) and (width: anchor-size(width)) {
-  .mo-editor-menu[data-menu-attached] {
-    width: max-content;
-    min-width: anchor-size(width);
-    max-width: max(anchor-size(width), var(--mo-comp-menu-width, 18rem));
-    position-area: block-end span-inline-start;
-    inset: var(--mo-comp-dropdown-menu-gap, 0.25rem) 0 0.5rem 0.5rem;
-  }
-  .mo-editor-menu[data-menu-popup] {
-    position-try-fallbacks: none;
-  }
-  .mo-editor-menu[data-menu-popup='end'] {
-    position-area: block-end span-inline-start;
-    inset: var(--mo-comp-dropdown-menu-gap, 0.25rem) 0 0.5rem 0.5rem;
-  }
-}
-
-/* On a phone the text's box (bar and body) is 354 dp wide at 375 px (352 inside its 1 dp edges), 10.5 dp from each edge instead of the screen's 16 dp (owner decision, 14 Nov:
-   eight 44 dp icons fit). A deviation from M3's 16 dp margin (docs/material-deviations.md). */
-@media (width < 37.5rem) {
-  .mo-editor-text-box {
-    margin-inline: -0.34375rem;
-  }
-}
-
-/* The text's toolbar (MarkdownEditor.tsx, Toolbar in ui.tsx): the box's top edge, in the box's own surface. */
-.mo-editor-tools {
-  --mo-comp-toolbar-docked-container-color: var(--mo-comp-editor-menu-surface);
-}
-
-/* The text box's own side lines run up behind the toolbar when it sticks, so the two cut-outs outside its rounded top corners are
-   filled in the page's surface (the same one the body has): the curve is clean, with no line past it. */
-.mo-editor-tools::before,
-.mo-editor-tools::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  width: var(--mo-sys-shape-corner-medium);
-  height: var(--mo-sys-shape-corner-medium);
-  pointer-events: none;
-}
-
-.mo-editor-tools::before {
-  left: -1px;
-  background: radial-gradient(
-    circle at 100% 100%,
-    transparent var(--mo-sys-shape-corner-medium),
-    var(--mo-sys-color-surface) var(--mo-sys-shape-corner-medium)
-  );
-}
-
-.mo-editor-tools::after {
-  right: -1px;
-  background: radial-gradient(
-    circle at 0 100%,
-    transparent var(--mo-sys-shape-corner-medium),
-    var(--mo-sys-color-surface) var(--mo-sys-shape-corner-medium)
-  );
-}
-
-/* The bar is one row, 44 dp high: the tools of the place at the left, Undo, Redo, Insert block and the `⋮` at the right end, no divider between them. It never scrolls (textBar.mjs picks what is
-   on it; the rest is in the `⋮` menu). The buttons are 44 by 44 dp with no gap between them (owner decision, 13 Nov), the idle tools stand at the
-   leading edge, and the groups are boxes in a row (their buttons are the bar's). */
+/* Menus are placed by the theme's rules for a dropdown menu (ui.css, under the button, the other side when there is no room), the menu's width
+   112 to 280 dp by the part. */
+/* The text's bar is Material 3's docked toolbar: 64 dp, the container surface-container (the theme's), the box's card corner on its top. */
 .mo-editor-tools.mo-toolbar {
-  min-height: 2.75rem;
   justify-content: flex-start;
 }
 
@@ -1523,6 +1288,8 @@ html {
   display: flex;
   flex: none;
   align-items: center;
+  /* The `⋮` stands the toolbar's 8 dp after Insert block, as every tool does after the one before it (a tool's width in the plan includes it, textBar.mjs). */
+  gap: var(--mo-ref-space-100);
 }
 
 /* Undo, Redo, Insert block and the `⋮` stand at the right end in every place, with no divider (owner decision, 14 Nov). */
@@ -1539,6 +1306,7 @@ html {
 
 .mo-editor-tools-group {
   display: flex;
+  gap: var(--mo-ref-space-100);
   flex: none;
   align-items: center;
 }
@@ -1557,6 +1325,11 @@ html {
   color: var(--mo-comp-icon-button-standard-icon-color, var(--mo-comp-block-text));
 }
 
+/* Disabled (Alignment beside a block): on-surface at 38 %, as the standard icon buttons beside it (M3 States: "Disabled state layer opacity 0.38"). */
+.mo-toolbar__menu-button:disabled {
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity, 0.38);
+}
+
 /* Only drawn: the taps go to the card. */
 .mo-editor-text .mo-site-block-preview {
   pointer-events: none;
@@ -1573,18 +1346,19 @@ html {
 
 /* A section of a fixed page in the type of the site's pages, not that of the text. */
 .mo-editor-text .mo-site-block-section {
-  font-size: 1.0625rem;
-  line-height: 1.5;
+  font-size: var(--mo-sys-typescale-body-large-size);
+  line-height: var(--mo-sys-typescale-body-large-line-height);
 }
 
 .mo-editor-text .mo-site-block-lines {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0 0.25rem;
+  gap: var(--mo-ref-space-50);
+  padding: var(--mo-ref-space-50);
   color: var(--mo-sys-color-on-surface-variant);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
+  font-weight: var(--mo-sys-typescale-body-medium-weight);
 }
 
 /* A fixed page's text as on the site (data-look, looksOf in sections.mjs): the headings of the
@@ -1622,8 +1396,7 @@ html {
   line-height: 1.75rem;
 }
 
-.mo-editor-text .ProseMirror > [data-look~='section-intro'],
-.mo-editor-text .ProseMirror > [data-look~='page-intro'] {
+.mo-editor-text .ProseMirror > [data-look~='section-intro'] {
   max-width: 52ch;
   color: var(--mo-sys-color-on-surface-variant);
   font-size: 1.125rem;
@@ -1691,25 +1464,19 @@ html {
     font-size: 1.875rem;
     line-height: 1.375;
   }
-
-  .mo-editor-text .ProseMirror > [data-look~='page-intro'] {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-  }
 }
 
-/* A block hidden on the site: faded and grey. */
+/* A block hidden on the site: Material 3's disabled content, 38 % (md.sys.state: disabled), with no grey filter. */
 .mo-editor-text .mo-site-block-hidden .mo-site-block-preview {
-  opacity: 0.4;
-  filter: grayscale(1);
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
 }
 
 /* A text with blocks (a page, a fixed page's sections): the cards close together, with the free line
    between two of them to write in: thin, until the cursor is in it (mo-editor-gap-here, MarkdownEditor.tsx)
    or the pointer over it, when it opens up and says so. */
 .mo-editor-spaced {
-  /* The hints are the text's own colour (a section's on-colour, or the page's) at placeholder emphasis (85%, for 4.5:1 on every section colour), never a fixed grey. */
-  --mo-comp-editor-hint-color: color-mix(in srgb, currentColor 85%, transparent);
+  /* The hints are the placeholder's colour, on-surface-variant (the section's remapped role on a section colour). */
+  --mo-comp-editor-hint-color: var(--mo-sys-color-on-surface-variant);
 }
 
 .mo-editor-spaced .mo-site-block {
@@ -1720,9 +1487,9 @@ html {
   margin-block: 0;
   border-radius: var(--mo-sys-shape-corner-small);
   padding-inline: 0;
-  padding-block: 0.25rem;
-  font-size: 0.875rem;
-  line-height: 0.5rem;
+  padding-block: var(--mo-ref-space-25);
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-ref-space-100);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1732,7 +1499,7 @@ html {
 }
 
 .mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child) {
-  line-height: 1.5rem;
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
 
 .mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child)::before {
@@ -1744,7 +1511,7 @@ html {
 
 @media (hover: hover) {
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover {
-    line-height: 1.5rem;
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
 
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover::before {
@@ -1823,14 +1590,16 @@ dialog {
 
 /* Buttons typed in place: the label is typed on the button itself, which has the width of its text; the default buttons shown while the block has none of its own. */
 .mo-editor-text .mo-editor-inline-buttons .mo-editor-inline-button .mo-editor-inline-list-field,
-.mo-editor-text .mo-editor-inline-plans .mo-block-pricecards__plan-buttons .mo-editor-inline-list-field {
+.mo-editor-text .mo-editor-inline-plans .mo-block-pricecards__plan-buttons .mo-editor-inline-list-field,
+.mo-editor-text .mo-editor-inline-card-button .mo-editor-inline-list-field {
   width: auto;
   min-width: 3ch;
   text-align: center;
 }
 
 .mo-editor-text .mo-editor-inline-buttons .mo-editor-inline-button .mo-editor-inline-list-slot,
-.mo-editor-text .mo-editor-inline-plans .mo-block-pricecards__plan-buttons .mo-editor-inline-list-slot {
+.mo-editor-text .mo-editor-inline-plans .mo-block-pricecards__plan-buttons .mo-editor-inline-list-slot,
+.mo-editor-text .mo-editor-inline-card-button .mo-editor-inline-list-slot {
   color: inherit;
 }
 
@@ -1903,7 +1672,7 @@ dialog {
 }
 
 .mo-editor-text .mo-editor-inline-table-box .mo-editor-inline-table-cell-active {
-  outline: var(--mo-comp-editor-section-frame);
+  outline: 2px dotted var(--mo-comp-block-line);
   outline-offset: -2px;
 }
 
@@ -1940,33 +1709,6 @@ dialog {
   min-height: 2.5rem;
   align-items: center;
   gap: 0.5rem;
-}
-
-/* The select-all box of the swapped top bar (SelectionBar.tsx): a 48 px target with its name after it, only the box on a
-   phone (the name stays for a screen reader). */
-.mo-editor-selection-bar-all {
-  align-items: center;
-  min-height: 3rem;
-  min-width: 3rem;
-  padding-inline: 0.5rem 0.75rem;
-  border-radius: var(--mo-sys-shape-corner-full);
-}
-.mo-editor-selection-bar-all .mo-checkbox__box {
-  margin: 0;
-}
-@media (width < 37.5rem) {
-  .mo-editor-selection-bar-all .mo-checkbox__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .mo-editor-selection-bar-all {
-    gap: 0;
-    padding-inline: 0.5rem;
-  }
 }
 
 /* The screen's own top padding (24 px, 32 px from a medium window up) takes the step too, from the medium width. */
@@ -2021,12 +1763,12 @@ dialog {
 .mo-editor-crop-page-main,
 .mo-editor-block-page-main {
   /* The Save row is the theme's standard bottom sheet (ActionSheet), fixed over the layer: the content ends above it. */
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  padding-bottom: max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
 }
 @media (width >= 37.5rem) {
   .mo-editor-crop-page-main,
   .mo-editor-block-page-main {
-    padding: 1.5rem 1.5rem calc(5.5rem + env(safe-area-inset-bottom));
+    padding: 1.5rem 1.5rem max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px));
   }
 }
 /* A block's fields on a compact window (BlockDialog.tsx): the crop page's layer and column (the rules above), with the fields scrolling inside
@@ -2043,7 +1785,7 @@ dialog {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--mo-ref-space-150);
   min-height: 0;
 }
 .mo-editor-crop-view-area {
@@ -2051,7 +1793,7 @@ dialog {
   flex: 1;
   min-height: 10rem;
   overflow: hidden;
-  border-radius: var(--mo-shape-corner-medium, 0.75rem);
+  border-radius: var(--mo-sys-shape-corner-medium);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -2078,30 +1820,33 @@ dialog {
    the blank part of the stage keeps the page's colour. */
 .mo-editor-crop-view-shade {
   position: absolute;
-  background: var(
-    --mo-comp-dialog-scrim,
-    color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-sys-color-on-surface)) 50%, transparent)
-  );
+  background: var(--mo-comp-dialog-scrim, var(--mo-sys-color-scrim-overlay));
   pointer-events: none;
 }
+/* The theme's focus indicator (its tokens: thickness, colour and outer offset). */
 .mo-editor-crop-view-frame:focus-visible {
-  outline: 2px solid var(--mo-sys-color-primary);
-  outline-offset: 4px;
+  outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+  outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
 }
 .mo-editor-crop-view-hint {
   margin: 0;
   color: var(--mo-sys-color-on-surface-variant);
-  font-size: var(--mo-sys-typescale-body-small-size, 0.75rem);
+  font-size: var(--mo-sys-typescale-body-small-size);
+  line-height: var(--mo-sys-typescale-body-small-line-height);
+  letter-spacing: var(--mo-sys-typescale-body-small-tracking);
   text-align: center;
 }
 .mo-editor-crop-view-label {
-  margin: 0 0 0.5rem;
-  font-weight: 500;
+  margin: 0 0 var(--mo-ref-space-100);
+  font-size: var(--mo-sys-typescale-title-small-size);
+  line-height: var(--mo-sys-typescale-title-small-line-height);
+  font-weight: var(--mo-sys-typescale-title-small-weight);
+  letter-spacing: var(--mo-sys-typescale-title-small-tracking);
 }
 /* One row that scrolls sideways below medium; from medium the chips wrap. */
 .mo-editor-crop-view-ratios {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--mo-ref-space-100);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -2111,7 +1856,7 @@ dialog {
 .mo-editor-crop-view-zoom {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--mo-ref-space-50);
 }
 @media (width >= 37.5rem) {
   .mo-editor-crop-view-ratios {
@@ -2148,14 +1893,6 @@ dialog {
   inset-block-start: calc(env(safe-area-inset-top) + var(--mo-comp-editor-visual-top, 0px));
 }
 
-/* The skip link (topBarSlot.tsx, the theme's .mo-skip-link): the editor's unlayered link styles would drop its pill, so it is set again here,
-   above the navigation and the bars (z-index of the drawer and the top bar are below 50). */
-.mo-skip-link:focus {
-  background-color: var(--mo-sys-color-primary);
-  color: var(--mo-sys-color-on-primary);
-  z-index: 50;
-}
-
 /* The <main> the skip link focuses (topBarSlot.tsx) is no control, so it draws no ring of its own; the next Tab shows the ring of the control it
    reaches. */
 main[tabindex='-1']:focus {
@@ -2171,24 +1908,39 @@ main[tabindex='-1']:focus {
 }
 
 /* The editor's own screens keep their icon buttons 48 px (a target they owe, checked in block-bar.mjs, page-rows.mjs and search-and-palette.mjs): the top bar,
-   the action row of the active block and the command palette's field row. Material's small icon button is 40 dp with a 48 dp target, and the theme draws
+   and the command palette's field row; the page editor's action row is Material's small icon button as the theme draws it. Material's small icon button is 40 dp with a 48 dp target, and the theme draws
    no target area beyond the container yet; the theme's own parts, and so the editor's gallery of them, keep the 40 dp. */
 .mo-editor-screen-bar,
-.mo-site-block-row,
 [data-search-controlled] .mo-search-view__header {
   --mo-comp-icon-button-small-container-height: 3rem;
 }
 
-/* The lead: the text's first paragraph, drawn as the site draws it (site-page.css `.mo-page__text > p:first-child` for a page, the post's
-   `mo-type-lead`): the lead's size, line height, weight and tracking; a page's lead is also muted and 52ch wide. The field says which
-   (`data-lead-style`); a page with a column beside its text has no lead on the site, so none here. */
-.mo-editor-text[data-lead-style] .ProseMirror > p[data-lead] {
-  font-size: var(--mo-sys-typescale-lead-size);
-  line-height: var(--mo-sys-typescale-lead-line-height);
-  font-weight: var(--mo-sys-typescale-lead-weight);
-  letter-spacing: var(--mo-sys-typescale-lead-tracking);
+/* The Carousel block typed in place (InlineCarousel.tsx): its items stacked, as the site draws them with Show all (blocks/carousel.css): two by two from 600 px; a plain item is a 3:2 tile. */
+.mo-editor-text .mo-editor-inline-carousel {
+  display: grid;
+  gap: var(--mo-comp-carousel-gap, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.mo-editor-text[data-lead-style='page'] .ProseMirror > p[data-lead] {
-  color: var(--mo-sys-color-on-surface-variant);
-  max-inline-size: 52ch;
+@media (width >= 37.5rem) {
+  .mo-editor-text .mo-editor-inline-carousel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item {
+  min-height: 12rem;
+  aspect-ratio: 3 / 2;
+}
+.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-box {
+  position: absolute;
+  inset: 0;
+}
+.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-view {
+  height: 100%;
+}
+.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-slots {
+  position: relative;
+  z-index: 1;
+  margin: 0.5rem;
 }

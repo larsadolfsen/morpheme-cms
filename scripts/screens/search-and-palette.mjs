@@ -2,7 +2,7 @@ import { openEditor } from '../built-site.mjs';
 import { PACK, browser, problems, site } from './support/context.mjs';
 import { acornProblem } from './support/icon-pack.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
-import { pressInsert } from './support/shared.mjs';
+import { chooseKind, pressInsert } from './support/shared.mjs';
 
 /** The theme's search view driven by React (theme/ui/Search.tsx, SearchView; the command palette's view, spec docs/superpowers/specs/2026-11-13-command-palette-and-context-menus-design.md,
  * sections 4.1, 4.5 and 4.7) on "Parts" › "UI components" (NavigationRestParts.tsx), on a phone and a computer, in English and Danish: it opens as a modal <dialog> with the focus in its
@@ -286,9 +286,9 @@ async function checkCommandPalette(width) {
   });
   if (!homeBar.bar || (isMaterialTheme() && Math.abs(homeBar.height - 56) > 0.5))
     problems.push(`${label}: the start screen has no 56 px search bar (${JSON.stringify(homeBar)})`);
-  // M3 specs, Measurements: an unfocused search bar is 24dp from the screen's edge (on a phone, in the page; from medium it stands in the top bar).
-  if (isMaterialTheme() && touch && Math.abs(homeBar.left - 24) > 0.5)
-    problems.push(`${label}: the phone's search bar is ${homeBar.left} dp from the edge, not 24 (M3 specs)`);
+  // M3 specs, Measurements: an unfocused search bar is 24dp from the screen's edge, but the page's 16dp margins win on a phone (SV6, owner 21 Nov 2026: the bar is 358 wide at 390; from medium it stands in the top bar).
+  if (isMaterialTheme() && touch && Math.abs(homeBar.left - 16) > 0.5)
+    problems.push(`${label}: the phone's search bar is ${homeBar.left} dp from the edge, not 16 (the page margin, SV6)`);
   if (homeBar.icon) problems.push(`${label}: the start screen also has the search icon button`);
   const view = page.locator('[data-search-controlled] [data-search-view-open]');
   const input = view.locator('input[role=combobox]');
@@ -823,6 +823,7 @@ async function checkIconSearch(width, height) {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('First');
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot').first().tap();
+  await chooseKind(page, 'Icon');
   const picker = page.getByRole('group', { name: 'Icon', exact: true }).last();
   await picker.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the icon picker did not open`));
   const first = await picker.getByRole('button').count();

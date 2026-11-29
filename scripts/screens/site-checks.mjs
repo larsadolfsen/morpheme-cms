@@ -92,10 +92,10 @@ async function checkHints() {
   }
 }
 
-/** The footer links are the one named exception to the 44/48 px target checks of this file: they are exactly 36 px high by the owner's decision (14 Nov 2026, "Make the footer links 36px high clickable"), a deviation from M3's 48dp target allowed in the editor's workspace (docs/material-deviations.md, "Footer links"). No other check here skips them; this one asserts the number, so the exception is as narrow as the owner's 36 (35 or 37 fails, and so does a link narrower than its label plus 24 px). */
-const FOOTER_LINK_HEIGHT = 36;
+/** The footer links have a target at least 48 px high (task 13, batch 2, test 9; M3: "For most platforms, consider making touch targets at least 48 x 48dp"). The old 36 px exception (FL1) is gone. */
+const FOOTER_LINK_HEIGHT = 48;
 
-/** The editor's footer links (Support, System status, the legal links, Licenses) are exactly 36 px high at 320, 375 (touch) and 1280 px, as wide as their label plus 24 px of their own padding, never overlapping, with no sideways scroll; the lines of a wrapped row are 8px apart or more; the dividers are 16 px high and centred on the row. */
+/** The editor's footer links (Support, System status, the legal links, Licenses) are at least 48 px high at 320, 375 (touch) and 1280 px, as wide as their label plus 24 px of their own padding, never overlapping, with no sideways scroll; the lines of a wrapped row are 8px apart or more; the row has no vertical dividers (owner, 27 Nov 2026). */
 async function checkFooterTargets(width, touch) {
   const page = await browser.newPage({ viewport: { width, height: touch ? 800 : 900 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px footer links: ${e.message}`));
@@ -110,18 +110,15 @@ async function checkFooterTargets(width, touch) {
       range.selectNodeContents(text);
       return { name: a.textContent.trim(), ...box(a), labelWidth: range.getBoundingClientRect().width };
     });
-    const dividers = [...document.querySelectorAll('footer nav [data-divider]')].map((d) => ({
-      ...box(d),
-      visible: getComputedStyle(d).visibility !== 'hidden',
-    }));
+    const dividers = document.querySelectorAll('footer nav [data-divider], footer nav [role=separator], footer nav hr').length;
     return { links, dividers, scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   const boxes = got.links;
   if (boxes.length < 4) problems.push(`${width}px footer links: only ${boxes.length} found`);
   for (const b of boxes) {
-    if (Math.abs(b.height - FOOTER_LINK_HEIGHT) > 0.5)
+    if (b.height < FOOTER_LINK_HEIGHT - 0.5)
       problems.push(
-        `${width}px footer link "${b.name}": ${b.height}px high, should be exactly ${FOOTER_LINK_HEIGHT}px (owner's exception to M3's 48dp)`,
+        `${width}px footer link "${b.name}": ${b.height}px high, should be at least ${FOOTER_LINK_HEIGHT}px (M3's 48dp target)`,
       );
     if (b.width < b.labelWidth + 24 - 0.5)
       problems.push(`${width}px footer link "${b.name}": ${b.width}px wide, should be its label (${b.labelWidth}px) plus 24px of padding`);
@@ -135,11 +132,7 @@ async function checkFooterTargets(width, touch) {
       if (sameLine && a.left < b.left && a.right > b.left + 0.5)
         problems.push(`${width}px footer links "${a.name}" and "${b.name}" overlap`);
     }
-  for (const d of got.dividers.filter((x) => x.visible)) {
-    if (Math.abs(d.height - 16) > 0.5) problems.push(`${width}px footer divider is ${d.height}px high, not 16`);
-    const row = boxes.find((l) => Math.abs(l.top + l.height / 2 - (d.top + d.height / 2)) < 1);
-    if (!row) problems.push(`${width}px footer divider is not centred on a link`);
-  }
+  if (got.dividers) problems.push(`${width}px footer links: ${got.dividers} vertical divider(s) between them, should be none`);
   if (got.scrolls) problems.push(`${width}px footer: the page scrolls sideways`);
   await page.close();
 }
@@ -252,9 +245,48 @@ async function checkMenuDrawerWidth(width) {
   await page.close();
 }
 
+/** Every content image of the site has its blurred preview as its background (owner, 28 Nov 2026), drawn from the HTML: with JavaScript off, each image of the pages below that is not a logo, an icon, an avatar, a list's thumbnail or a fetched video still has a `data:` image as its background, and none loads a file from another address (the CSP's `img-src` stays as it is). */
+async function checkImagePreviews() {
+  const label = 'content image previews';
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, locale: 'en-US' });
+  const page = await context.newPage();
+  const paths = [
+    '/',
+    '/blocks/cards/',
+    '/blocks/image-grid/',
+    '/blocks/blog-posts/',
+    '/blocks/carousel/',
+    '/blog/',
+    '/edit-your-website-from-your-phone/',
+  ];
+  let seen = 0;
+  for (const path of paths) {
+    const response = await page.goto(new URL(path, site).href).catch(() => null);
+    if (!response || response.status() >= 400) continue; // a site without the demo's pages
+    const missing = await page.evaluate(() =>
+      [...document.querySelectorAll('img')]
+        .filter((img) => !/\.svg(\?|$)/.test(img.getAttribute('src') ?? ''))
+        .filter((img) => !img.closest('header, footer, nav'))
+        .filter(
+          (img) =>
+            !img.matches(
+              '.mo-avatar, .mo-chip__image, .mo-block-testimonials__testimonial-picture, .mo-block-video__facade-image, [class*="mo-list__item"]',
+            ),
+        )
+        .map((img) => ({ src: img.getAttribute('src'), background: getComputedStyle(img).backgroundImage })),
+    );
+    seen += 1;
+    for (const m of missing.filter((m) => !/^url\("?data:image\//.test(m.background)))
+      problems.push(`${label}: ${path} ${m.src} has no blurred preview (background: ${m.background.slice(0, 40)})`);
+  }
+  if (!seen) console.log(`${label}: skipped, the site has none of the demo's pages.`);
+  await context.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
+  unit('checkImagePreviews', () => checkImagePreviews());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));

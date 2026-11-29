@@ -24,9 +24,17 @@
     margin-block-start: var(--mo-comp-editor-rhythm-200);
   }
 
+  /* Material 3, dialogs: the supporting text is body medium in on-surface-variant. */
+  .mo-editor-ask-text,
+  .mo-editor-ask-note {
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+    color: var(--mo-sys-color-on-surface-variant);
+  }
   .mo-editor-ask-note {
     margin-block-start: var(--mo-ref-space-50);
-    color: var(--mo-sys-color-on-surface-variant);
   }
 
   .mo-editor-ask-notes {
@@ -52,7 +60,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -61,7 +68,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -71,7 +77,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -90,7 +95,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -108,16 +112,16 @@
   }
 
   .mo-editor-ask-title {
-    margin-block-end: var(--mo-ref-space-100);
-    font-weight: 500;
-    font-size: var(--mo-sys-typescale-body-large-size);
-    line-height: var(--mo-sys-typescale-body-large-line-height);
-    letter-spacing: var(--mo-sys-typescale-body-large-tracking);
+    margin-block-end: var(--mo-ref-space-200);
+    color: var(--mo-sys-color-on-surface);
+    font-size: var(--mo-sys-typescale-headline-small-size);
+    line-height: var(--mo-sys-typescale-headline-small-line-height);
+    font-weight: var(--mo-sys-typescale-headline-small-weight);
+    letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
   }
 
   .mo-editor-author-name {
     display: block;
-    font-weight: 500;
   }
 
   .mo-editor-author-role {
@@ -131,21 +135,15 @@
 
   .mo-editor-block-label {
     margin-block-end: var(--mo-ref-space-100);
-    font-weight: 500;
-  }
-
-  .mo-editor-body-text {
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .mo-editor-byline-lines {
-    line-height: 1.375;
+    font-size: var(--mo-sys-typescale-title-small-size);
+    line-height: var(--mo-sys-typescale-title-small-line-height);
+    font-weight: var(--mo-sys-typescale-title-small-weight);
+    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
   }
 
   .mo-editor-colors-columns {
     display: grid;
-    gap: var(--mo-ref-space-250);
+    gap: var(--mo-ref-space-300);
     & > * {
       min-inline-size: 0;
     }
@@ -183,20 +181,18 @@
   }
 
   .mo-editor-crop-ratio-box {
-    border-radius: 3px;
+    border-radius: var(--mo-sys-shape-corner-extra-small);
     border-style: solid;
-    border-width: 1.5px;
+    border-width: 1px;
     border-color: currentcolor;
   }
 
   .mo-editor-field-title {
     margin-block-end: var(--mo-ref-space-50);
     display: block;
-    font-weight: 500;
   }
 
   .mo-editor-filter-row {
-    margin-block-start: calc(var(--mo-ref-space-100) * -1);
     margin-block-end: var(--mo-comp-editor-rhythm-300);
     display: flex;
     flex-wrap: wrap;
@@ -225,7 +221,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -234,7 +229,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -244,7 +238,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -263,7 +256,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -302,7 +294,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -311,7 +302,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -321,7 +311,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -340,7 +329,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -374,7 +362,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -383,7 +370,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -393,7 +379,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -412,7 +397,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -431,7 +415,7 @@
 
   :where(.mo-editor-flow-5 > :not(:last-child)) {
     margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-flow-5
     > :not(
@@ -446,7 +430,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -455,7 +438,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -465,7 +447,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -484,7 +465,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -518,7 +498,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -527,7 +506,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -537,7 +515,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -556,7 +533,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -600,22 +576,10 @@
     }
   }
 
-  .mo-editor-image-result {
-    display: block;
-    aspect-ratio: 1 / 1;
-    inline-size: 100%;
-    overflow: hidden;
-    border-radius: 0.5rem;
-    background-color: var(--mo-sys-color-surface-container-high);
-    &:disabled {
-      opacity: 60%;
-    }
-  }
-
   .mo-editor-image-results {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--mo-ref-space-75);
+    gap: var(--mo-ref-space-100);
     & > * {
       min-inline-size: 0;
     }
@@ -628,7 +592,6 @@
   @media (width >= 52.5rem) {
     .mo-editor-image-results {
       grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-      gap: var(--mo-ref-space-100);
     }
   }
 
@@ -648,16 +611,6 @@
     row-gap: var(--mo-comp-editor-rhythm-150);
   }
 
-  .mo-editor-license-none {
-    padding-inline: var(--mo-ref-space-200);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-
-  .mo-editor-license-note {
-    margin-block-end: var(--mo-comp-editor-rhythm-150);
-    padding-inline: var(--mo-ref-space-200);
-  }
-
   .mo-editor-license-paragraph {
     margin-block-end: var(--mo-ref-space-150);
     padding-inline: var(--mo-ref-space-200);
@@ -672,7 +625,7 @@
     display: block;
     block-size: auto;
     inline-size: 100%;
-    border-radius: 0.75rem;
+    border-radius: var(--mo-sys-shape-corner-medium);
   }
 
   .mo-editor-menu-sample {
@@ -695,12 +648,6 @@
     max-inline-size: 20rem;
   }
 
-  .mo-editor-no-match {
-    margin-block-end: var(--mo-comp-editor-rhythm-400);
-    padding-inline: var(--mo-ref-space-50);
-    color: var(--mo-sys-color-on-surface-variant);
-  }
-
   .mo-editor-note-article {
     margin-block-end: var(--mo-ref-space-400);
     max-inline-size: 65ch;
@@ -711,7 +658,7 @@
   }
   :where(.mo-editor-note-article > :not(:last-child)) {
     margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-note-article
     > :not(
@@ -726,7 +673,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -735,7 +681,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -745,7 +690,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -764,7 +708,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -785,23 +728,16 @@
     display: block;
     aspect-ratio: 3/2;
     inline-size: 100%;
-    border-radius: 0.75rem;
+    border-radius: var(--mo-sys-shape-corner-medium);
     object-fit: cover;
   }
 
   .mo-editor-note-section {
-    border-block-start-style: solid;
-    border-block-start-width: 1px;
-    border-color: var(--mo-sys-color-outline-variant);
-    padding-block-start: var(--mo-ref-space-250);
-    &:first-of-type {
-      border-block-start-width: 0;
-      padding-block-start: var(--mo-ref-space-0);
-    }
+    padding-block-start: var(--mo-ref-space-0);
   }
   :where(.mo-editor-note-section > :not(:last-child)) {
     margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-note-section
     > :not(
@@ -816,7 +752,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -825,7 +760,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -835,7 +769,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -854,7 +787,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -871,17 +803,10 @@
     margin-block-end: var(--mo-comp-editor-rhythm-250);
   }
 
-  .mo-editor-note-title {
-    font-size: 1.5rem;
-    line-height: 2rem;
-  }
-
   .mo-editor-notes {
     margin-block-end: var(--mo-ref-space-300);
     max-inline-size: 65ch;
     padding-inline: var(--mo-ref-space-200);
-    font-size: 1rem;
-    line-height: 1.5;
     &:not(:first-child) {
       margin-block-start: var(--mo-ref-space-400);
     }
@@ -903,7 +828,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -912,7 +836,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -922,7 +845,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -941,7 +863,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -972,11 +893,7 @@
   }
 
   .mo-editor-part-name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 500;
-    color: var(--mo-sys-color-primary);
+    color: var(--mo-sys-color-on-surface);
   }
 
   /* PartsShown.tsx PartSub: a subheading and the row under it. */
@@ -1011,7 +928,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -1020,7 +936,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -1030,7 +945,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -1049,7 +963,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -1102,7 +1015,7 @@
   }
   :where(.mo-editor-post-head > :not(:last-child)) {
     margin-block-start: 0;
-    margin-block-end: var(--mo-ref-space-250);
+    margin-block-end: var(--mo-ref-space-300);
   }
   .mo-editor-post-head
     > :not(
@@ -1117,7 +1030,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -1126,7 +1038,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -1136,7 +1047,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -1155,7 +1065,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -1174,17 +1083,17 @@
 
   .mo-editor-post-meta {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    column-gap: var(--mo-ref-space-300);
+    flex-direction: column;
+    align-items: stretch;
     row-gap: var(--mo-ref-space-200);
-    border-block-start-style: solid;
-    border-block-start-width: 1px;
-    border-color: var(--mo-sys-color-outline-variant);
-    padding-block-start: var(--mo-comp-editor-rhythm-200);
-    & > * {
-      min-inline-size: 12rem;
-      flex: 1 1 0%;
+    @media (width >= 37.5rem) {
+      flex-direction: row;
+      align-items: flex-start;
+      column-gap: var(--mo-ref-space-300);
+      & > * {
+        flex: 1 1 0%;
+        min-inline-size: 0;
+      }
     }
   }
 
@@ -1212,25 +1121,15 @@
       & > p {
         flex: 1 1 auto;
         margin: 0;
-        font-size: 0.875rem;
-        line-height: 1.25rem;
       }
     }
   }
 
-  .mo-editor-primary-text {
-    color: var(--mo-sys-color-primary);
-  }
-
+  /* The read-only notice: the theme's outlined card, set in from the window's edge by the window's margin. */
   .mo-editor-read-only-bar {
-    background-color: var(--mo-sys-color-primary);
-    padding-inline: var(--mo-ref-space-200);
-    padding-block: var(--mo-ref-space-150);
-    padding-block-start: calc(0.75rem + env(safe-area-inset-top));
-    text-align: center;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--mo-sys-color-on-primary);
+    margin: var(--mo-ref-space-200);
+    margin-block-start: calc(var(--mo-ref-space-200) + env(safe-area-inset-top));
+    color: var(--mo-sys-color-on-surface);
   }
 
   .mo-editor-sample-columns {
@@ -1257,10 +1156,6 @@
     padding: var(--mo-ref-space-100);
     margin: calc(-1 * var(--mo-ref-space-100));
   }
-  /* A part in a sample row has the room of the row's gap round it, so its tap area (theme/styles/ui/target-size.css) stops half way to the next part. */
-  .mo-editor-sample-row > * {
-    --mo-sys-target-gap: var(--mo-ref-space-200);
-  }
   /* Below another part the stack's own space (--mo-ref-space-200) still holds between the two rows' content. */
   .mo-editor-sample-stack-4 > .mo-editor-sample-row:not(:last-child) {
     margin-block-end: calc(var(--mo-ref-space-200) - var(--mo-ref-space-100));
@@ -1286,7 +1181,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -1295,7 +1189,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -1305,7 +1198,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -1324,7 +1216,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -1361,7 +1252,6 @@
       .mo-editor-field-hint,
       .mo-editor-field-label,
       .mo-editor-field-title,
-      .mo-editor-filter-chips,
       .mo-editor-filter-row,
       .mo-editor-first-run,
       .mo-editor-group,
@@ -1370,7 +1260,6 @@
       .mo-editor-intro,
       .mo-editor-library-apps,
       .mo-editor-library-empty,
-      .mo-editor-library-filters,
       .mo-editor-library-section,
       .mo-editor-library-toolbar,
       .mo-editor-license-note,
@@ -1380,7 +1269,6 @@
       .mo-editor-main-drawer-divider,
       .mo-editor-media-group-title,
       .mo-editor-media-used-title,
-      .mo-editor-no-match,
       .mo-editor-note,
       .mo-editor-note-article,
       .mo-editor-notes,
@@ -1399,7 +1287,6 @@
       .mo-editor-screen-search-bar,
       .mo-editor-screen-title-actions,
       .mo-editor-section,
-      .mo-editor-section-pane-title,
       .mo-editor-selection-dividers,
       .mo-editor-settings-group,
       .mo-editor-settings-section,
@@ -1416,10 +1303,6 @@
     margin-block-end: var(--mo-comp-editor-rhythm-300);
   }
 
-  .mo-editor-scroll-target {
-    scroll-margin-block-start: 6rem;
-  }
-
   .mo-editor-settings-block {
     display: block;
   }
@@ -1428,10 +1311,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-settings-dashboard-grid {
-    --mo-comp-grid-columns: 2;
   }
 
   .mo-editor-settings-group {
@@ -1446,10 +1325,6 @@
 
   .mo-editor-settings-inset {
     padding-inline: var(--mo-ref-space-200);
-  }
-
-  .mo-editor-settings-muted {
-    color: var(--mo-sys-color-on-surface-variant);
   }
 
   .mo-editor-settings-parts-list {
@@ -1470,12 +1345,10 @@
   }
 
   .mo-editor-settings-strong {
-    font-weight: 500;
-  }
-
-  .mo-editor-settings-trailing {
-    flex-shrink: 0;
-    padding-inline-end: var(--mo-ref-space-75);
+    font-size: var(--mo-sys-typescale-title-medium-size);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
+    font-weight: var(--mo-sys-typescale-title-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
 
   .mo-editor-settings-wrap {
@@ -1491,7 +1364,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--mo-ref-space-250);
+    gap: var(--mo-ref-space-300);
     padding-inline: var(--mo-ref-space-300);
     padding-block-end: env(safe-area-inset-bottom);
     text-align: center;
@@ -1501,20 +1374,8 @@
   .mo-editor-signin-icon {
     inline-size: 5rem;
     block-size: 5rem;
-    border-radius: 1.375rem;
-    box-shadow: var(--mo-sys-panel-shadow);
-  }
-
-  .mo-editor-signin-title {
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 600;
-  }
-
-  .mo-editor-small-note {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--mo-sys-color-on-surface-variant);
+    border-radius: var(--mo-sys-shape-corner-large);
+    box-shadow: var(--mo-sys-elevation-level1-shadow);
   }
 
   @media (width >= 37.5rem) {
@@ -1525,44 +1386,21 @@
     }
   }
 
-  .mo-editor-store-icon {
-    inline-size: var(--mo-ref-space-450);
-    block-size: var(--mo-ref-space-450);
-    flex-shrink: 0;
-    border-radius: var(--mo-comp-block-radius-small);
-  }
-
-  .mo-editor-target-icon {
-    margin-block-start: var(--mo-ref-space-50);
-    flex-shrink: 0;
-  }
-
-  .mo-editor-target-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--mo-ref-space-75);
-  }
-
   .mo-editor-text-anchor {
     scroll-margin-block-start: calc(1rem + env(safe-area-inset-top));
   }
 
   .mo-editor-text-area {
     max-inline-size: none;
-    border-end-start-radius: var(--mo-sys-shape-corner-medium);
-    border-end-end-radius: var(--mo-sys-shape-corner-medium);
-    border-inline-style: solid;
-    border-inline-width: 1px;
-    border-block-end-style: solid;
-    border-block-end-width: 1px;
-    border-color: var(--mo-sys-color-outline-variant);
     padding-inline: var(--mo-sys-grid-margin);
-    padding-block: var(--mo-comp-editor-rhythm-200);
+    padding-block: var(--mo-ref-space-200);
   }
 
+  /* The text's box is Material 3's outlined card: surface, a 1 dp outline-variant line, the medium corner (12 dp). */
   .mo-editor-text-surface {
+    border: 1px solid var(--mo-sys-color-outline-variant);
     border-radius: var(--mo-sys-shape-corner-medium);
-    background-color: var(--mo-sys-color-surface-container-lowest);
+    background-color: var(--mo-sys-color-surface);
   }
 
   .mo-editor-tight-row {
@@ -1576,10 +1414,7 @@
     z-index: 10;
     border-start-start-radius: var(--mo-sys-shape-corner-medium);
     border-start-end-radius: var(--mo-sys-shape-corner-medium);
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--mo-sys-color-outline-variant);
-    padding-block-end: var(--mo-comp-toolbar-docked-padding-block);
+    border-block-start: 0;
   }
 
   .mo-editor-two-columns {
@@ -1597,36 +1432,38 @@
 
   .mo-editor-used-title {
     margin-block-end: var(--mo-ref-space-50);
-    font-weight: 500;
+    font-size: var(--mo-sys-typescale-title-small-size);
+    line-height: var(--mo-sys-typescale-title-small-line-height);
+    font-weight: var(--mo-sys-typescale-title-small-weight);
+    letter-spacing: var(--mo-sys-typescale-title-small-tracking);
   }
 
+  /* A widget's frame in edit mode is the theme's elevated Card (Cards, Specs: 16 dp left/right padding, 8 dp between cards): its controls stand at the top
+     start and top end, and the content is inside the card's padding. */
   .mo-editor-widget-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--mo-ref-space-100);
-    padding-inline: var(--mo-ref-space-50);
   }
 
-  .mo-editor-widget-body {
-    padding-inline: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-widget-card {
-    position: relative;
-    border-radius: var(--mo-comp-block-radius);
-    background-color: var(--mo-sys-color-surface-container-low);
-    padding-block-end: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-widget-lifted {
+  /* While it is dragged it stands in front of the other cards (Cards, Guidelines: "it appears in front of all elements, except app bars and navigation"). */
+  .mo-editor-widget-card.mo-is-dragged {
     z-index: 10;
-    box-shadow: var(--mo-sys-elevation-level4-shadow);
   }
 
+  /* The card under the dragged one: the dragged state's layer (16 %) and a 1 dp outline in the outline role (Material 3 is silent: the nearest pattern). */
   .mo-editor-widget-target {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-color: var(--mo-sys-color-primary);
+    position: relative;
+    outline: 1px solid var(--mo-sys-color-outline);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: var(--mo-sys-state-dragged-state-layer-opacity);
+      pointer-events: none;
+    }
   }
 }

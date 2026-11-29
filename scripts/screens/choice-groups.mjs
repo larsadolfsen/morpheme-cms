@@ -158,8 +158,8 @@ async function checkChoiceGroupFields(width, locale) {
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
     const name = await card.evaluate((el) => (el.querySelector(':scope > .mo-site-block-card-button') ?? el).getAttribute('aria-label'));
-    // At the top of the screen, clear of the save bar over the bottom (a phone).
-    await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    // In the middle of the screen, clear of the docked text bar (64 dp, Material 3) over the top and the save bar over the bottom (a phone).
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(200);
     await (touch ? card.tap({ timeout: 5000 }) : card.click({ timeout: 5000 })).catch(() =>
       problems.push(`${label}: the ${name} block could not be selected`),
@@ -237,9 +237,9 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    // Blog posts 1, Testimonials 1, Cards 4, Image grid 3, List - Expand 2 (the Segmented list is a List - Expand): the fixture's blocks in their order.
-    // List and List - Expand have two, Design and Leading (what leads the rows, one choice for the block as the media of Cards); every other block has one.
-    const expected = [1, 1, 4, 3, 2][i];
+    // Blog posts 1, Testimonials 1, Cards 3, Image grid 3, Expandable list 2 (the Segmented list is an Expandable list): the fixture's blocks in their order.
+    // List and Expandable list have two, Design and Leading (what leads the rows, one choice for the block as the media of Cards); every other block has one.
+    const expected = [1, 1, 3, 3, 2][i];
     if (groups.length !== expected)
       problems.push(
         `${label} ${name}: ${groups.length} choice groups in its settings, not ${expected} (${groups.map((g) => g.name).join(', ')})`,

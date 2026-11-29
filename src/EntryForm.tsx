@@ -41,7 +41,7 @@ import { isOver, untilTime } from '../lib/notice.mjs';
 import { splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './registry';
 import { useAnnounce } from './useAnnounce';
-import { FieldInput, Fields, HeadImage, HeadTitle, useWrongField, WrongField, type FieldContext } from './fields';
+import { BLOCK_PROBLEM, FieldInput, Fields, HeadImage, HeadTitle, useWrongField, WrongField, type FieldContext } from './fields';
 import { SearchPreview } from './SearchPreview';
 import { searchedAs } from './googleResult.mjs';
 import {
@@ -368,13 +368,6 @@ function Form({
   const withFields = sectionsWithFields(collection.fields, (name) => sectionOf(collection, name), fieldShown);
   const has = (id: Section) => withFields.has(id);
   const post = collection.id === 'blog';
-  // The text's first paragraph is drawn as the site draws the lead: a post's, or a page's with a single column (a page with a column beside its
-  // text, and the front page, have none; short texts neither).
-  const leadStyle = post
-    ? 'post'
-    : collection.blocks && !front && !hasSidebar(templateOf({ template: values.template }, offered))
-      ? 'page'
-      : undefined;
   const sections: NavigationItem[] = [
     ...(has('settings') ? [{ id: 'settings', label: post ? t.forms.sections.postSettings : t.forms.sections.pageSettings }] : []),
     { id: 'content', label: t.forms.sections.content },
@@ -848,6 +841,7 @@ function Form({
     const [wrongBlock] = blockProblems(body, template, front ? frontLeads : undefined);
     if (wrongBlock) {
       goTo('content', textBox.current);
+      window.dispatchEvent(new Event(BLOCK_PROBLEM));
       return notify({ text: wrongBlock, error: true });
     }
     let next = `---\n${yaml}\n---\n${body}`;
@@ -1319,9 +1313,9 @@ function Form({
     <header className="mo-editor-post-head" data-post-head>
       <HeadTitle field={titleField} value={values.title} onChange={(v) => onTitle(String(v ?? ''))} />
       {author.name && (
-        <p className="mo-editor-byline-lines">
-          <span className="mo-editor-author-name">{author.name}</span>
-          {author.role && <span className="mo-editor-author-role">{author.role}</span>}
+        <p>
+          <span className="mo-type-title-small mo-editor-author-name">{author.name}</span>
+          {author.role && <span className="mo-type-body-medium mo-editor-author-role">{author.role}</span>}
         </p>
       )}
       <div className="mo-editor-flow-4">
@@ -1396,7 +1390,7 @@ function Form({
                   <FoldSection {...sectionProps('content')} fixed>
                     {post ? postHead : fieldsIn(collection, 'content').map(field)}
                     <div ref={textBox} className="mo-editor-text-anchor">
-                      <span className="mo-editor-field-title">{t.forms.text}</span>
+                      <span className="mo-type-title-small mo-editor-field-title">{t.forms.text}</span>
                       <MarkdownEditor
                         key={era}
                         ref={text}
@@ -1416,7 +1410,6 @@ function Form({
                         }
                         sections={front}
                         frame
-                        lead={leadStyle}
                         onPreview={showPreview}
                         viewOnSite={isNew ? undefined : url}
                       />
@@ -1478,7 +1471,7 @@ function Form({
                 </>
               }
               pane={
-                <SectionPane caption={t.forms.sections.title} title={formTitle}>
+                <SectionPane title={formTitle}>
                   <SectionList title={t.forms.sections.title} items={sections} value={section} onChange={pick} />
                 </SectionPane>
               }

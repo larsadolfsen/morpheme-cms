@@ -1,10 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
-import { ROOT, blocksOf, browser, has, problems, shots, site } from './support/context.mjs';
-import { onTestPage, pressInsert } from './support/shared.mjs';
+import { ROOT, browser, has, problems, shots, site } from './support/context.mjs';
+import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
-import { pageLanguage } from './support/page-language.mjs';
 import { shortfall } from './support/statement.mjs';
 
 /** The Image grid typed in place: `Add images` asks for several images of the Library (a tap selects, the button under them says how many it adds), puts them in the block as picked images, and a tap on an image opens its sheet with the text of its own, which the card then has as its alt text. */
@@ -76,6 +75,7 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(300);
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Image"]').click();
   await page.waitForTimeout(1000);
+  await chooseKind(page, 'Image');
   await page
     .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
     .first()
@@ -124,10 +124,17 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(800);
   const square = await picture();
   if (square?.ratio !== 1) problems.push(`${label}: after 1:1 the card's image box is ${square?.ratio}, not square`);
-  // Crop in the bar: the crop view of the block's ratio only, no ratio chips; Save puts the ratio and the crop after the image's address.
-  await tap(page.locator('.mo-editor-inline-list-row [data-field="title"]').first());
+  // Crop: the crop view of the block's ratio only, no ratio chips; Save puts the ratio and the crop after the image's address.
+  // Crop is in the image's sheet, which a tap on the card's image opens (B11, B12); the bar has no image tools.
+  await page
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet button[aria-label="Close"]')
+    .last()
+    .click({ timeout: 2000 })
+    .catch(() => {});
   await page.waitForTimeout(400);
-  await tap(page.locator('.mo-editor-tools-context button[aria-label="Crop"]').first());
+  await tap(page.locator('.mo-editor-inline-card-media').first());
+  await page.waitForTimeout(700);
+  await tap(page.locator('dialog[open], .mo-editor-side-sheet').last().getByRole('button', { name: 'Crop', exact: true }));
   await page
     .waitForSelector('dialog.mo-editor-crop-page[open]', { timeout: 8000 })
     .catch(() => problems.push(`${label}: Crop did not open the crop page`));
@@ -147,6 +154,110 @@ async function checkCardImage(width, height = 800) {
   );
   if (!/transform/.test(cut)) problems.push(`${label}: the saved crop is not drawn on the card (style "${cut}")`);
   await page.screenshot({ path: join(shots, `card-image-${width}.png`) });
+  await page.close();
+}
+
+/** The media sheet of a card (0.19.8 plan, section 4; B6, B11, B12): a tap on the card's image selects the block and opens the image's sheet in one tap, on the image,
+ * with Change media, Change image, Crop, Alt text and Remove under it and no list of kinds; Change media shows the kinds as a radio list; the text bar has no image tools;
+ * from a keyboard Enter and Space on the image do the same, Escape closes the sheet and the focus is back on the image with the block still selected. */
+async function checkMediaSheet(width, height = 800) {
+  const phone = width < 600;
+  const label = `${width}px media sheet`;
+  if (!has('src/data/files')) return void console.log(`${label}: skipped, the site has no images in its Library, which the demo has.`);
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Hello');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await pressInsert(page, phone ? 'tap' : 'click');
+  await page.locator('dialog[open] button', { hasText: 'Show content and actions in cards.' }).first().click();
+  await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
+  await page.keyboard.type('One');
+  await page.waitForTimeout(300);
+  await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Image"]').click();
+  await page.waitForTimeout(1000);
+  // Nothing is set yet: one tap opens the sheet at the radio list of kinds.
+  const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet input[type=radio]').count();
+  if (firstKinds < 3) problems.push(`${label}: a media slot with nothing set did not open the radio list of kinds (${firstKinds})`);
+  await chooseKind(page, 'Image');
+  await page
+    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .first()
+    .click();
+  await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
+  await page.locator('dialog[open] [data-media-tile]').first().click();
+  await page.waitForTimeout(800);
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const close = async () => {
+    await page
+      .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet [data-side-sheet-close]')
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => {});
+    await page.waitForTimeout(500);
+  };
+  const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
+  await close();
+  // Nothing else is selected: a tap in the text above leaves the block.
+  await page.locator('.ProseMirror p').first().click();
+  await page.waitForTimeout(400);
+  const media = page.locator('.mo-editor-inline-card-media').first();
+  await media[phone ? 'tap' : 'click']();
+  await page.waitForTimeout(900);
+  const state = await page.evaluate(() => ({
+    row: !!document.querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)'),
+    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet'),
+    tools: [...document.querySelectorAll('.mo-editor-tools-context button')].map(
+      (b) => b.getAttribute('aria-label') || b.textContent.trim(),
+    ),
+  }));
+  if (!state.open) problems.push(`${label}: one tap on a card's image did not open its sheet`);
+  if (!state.row) problems.push(`${label}: one tap on a card's image did not select the block (no action row)`);
+  const have = await names();
+  for (const name of ['Change media', 'Change image', 'Crop', 'Alt text', 'Remove'])
+    if (!have.includes(name)) problems.push(`${label}: the image's sheet has no ${name} (${have.join(', ')})`);
+  if (await sheet().locator('input[type=radio]').count()) problems.push(`${label}: the kinds of media show before Change media is pressed`);
+  if (!(await sheet().locator('.mo-editor-media-panel-preview img').count()))
+    problems.push(`${label}: the sheet does not show the selected image`);
+  for (const name of ['Replace', 'Change image', 'Crop', 'Alt text', 'Delete'])
+    if (state.tools.includes(name)) problems.push(`${label}: the text bar still has the image tool ${name}`);
+  // After a mouse or touch tap the focus comes back to the image when the sheet closes, as it does from the keyboard.
+  await close();
+  if (!(await media.evaluate((m) => document.activeElement === m)))
+    problems.push(
+      `${label}: after closing the sheet by a tap the focus is not on the image (${await page.evaluate(() => document.activeElement?.tagName + '.' + document.activeElement?.className)})`,
+    );
+  await media[phone ? 'tap' : 'click']();
+  await page.waitForTimeout(900);
+  await sheet().getByRole('button', { name: 'Change media', exact: true }).click();
+  await page.waitForTimeout(400);
+  const kinds = await sheet().locator('input[type=radio]').count();
+  if (kinds < 3) problems.push(`${label}: Change media shows ${kinds} kinds, not a radio list of the kinds`);
+  await close();
+  if (!phone) {
+    // Keyboard: Enter and Space open the sheet, Escape closes it and the focus is back on the image, the block still selected.
+    for (const key of ['Enter', 'Space']) {
+      await media.focus();
+      await page.keyboard.press(key);
+      await page.waitForTimeout(700);
+      if (!(await page.locator('.mo-editor-side-sheet, dialog[open]').count()))
+        problems.push(`${label}: ${key} on the image did not open the sheet`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(600);
+      const back = await page.evaluate(() => ({
+        onImage: document.activeElement?.classList.contains('mo-editor-inline-card-media') ?? false,
+        row: !!document.querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)'),
+        ring: document.activeElement ? getComputedStyle(document.activeElement).outlineStyle !== 'none' : false,
+      }));
+      if (!back.onImage) problems.push(`${label}: after Escape (${key}) the focus is not on the image`);
+      if (!back.row) problems.push(`${label}: after Escape (${key}) the block is not selected`);
+    }
+  }
+  await page.screenshot({ path: join(shots, `media-sheet-${width}.png`) });
   await page.close();
 }
 
@@ -397,259 +508,6 @@ async function checkCardIconText(width, height, scheme) {
   await page.close();
 }
 
-/** Cards that are a carousel (`phone`, on the demo's Blocks page; since 0.19.8 on every screen size): at 375 px the row scrolls sideways with one card whole and the next peeking in, as Material 3's uncontained carousel is measured (gap 8, 8 above and below, 16 from the edge, corners 28), labelled, with no page indicator (M3 prints none); each layout the block offers (`layout`: multi-browse, hero, center-aligned hero, full-screen) is on the page, its items with M3's 28dp corners, and `Show all` is under every one but the full-screen one; `Show all` stacks the cards in place and `Show fewer` returns them, focus kept; the arrow keys move between the cards. At 840 and 1280 px it is the same row, with more cards in view (the hero keeps one small item), `Show all` under it, and a full-screen carousel is the hero. */
-async function checkCardsCarousel(width, height) {
-  const label = `${width}px cards carousel`;
-  const phone = width < 600;
-  // A full-screen carousel is a hero from 840 px and in landscape (FULL_SCREEN_AS_HERO); below that, in portrait, it is one item at a time.
-  const stillFullScreen = width < 840 && height > width;
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  if (!(await onTestPage(page, label))) return page.close();
-  const root = page.locator('[data-cards-carousel]').first();
-  if (!(await root.count())) return (problems.push(`${label}: no Cards carousel on the Blocks page`), page.close());
-  await root.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  // The page is in the site's language, whatever the browser's: the expected texts are the site's own, from its language files. The language is the
-  // served `<html lang>`: the live attribute is rewritten to the browser's locale by the site's client script.
-  const { lang, live, where } = await pageLanguage(page);
-  // The browser is en-US, the site's language is not necessarily: the live attribute must equal the served one (the client script must not rewrite it).
-  if (live !== lang) problems.push(`${label}: the live <html lang> is "${live}" but the server sent "${lang}"`);
-  const say = blocksOf(lang).cards;
-  const m = await root.evaluate((el) => {
-    const row = el.querySelector('[data-carousel-items]');
-    const items = [...el.querySelectorAll('[data-carousel-item]')];
-    const rowBox = row.getBoundingClientRect();
-    const [a, b] = items.map((i) => i.getBoundingClientRect());
-    const rs = getComputedStyle(row);
-    const show = el.querySelector('[data-cards-show-all]');
-    return {
-      display: rs.display,
-      overflowX: rs.overflowX,
-      scrolls: row.scrollWidth > row.clientWidth + 1,
-      gap: rs.columnGap,
-      padTop: rs.paddingTop,
-      padBottom: rs.paddingBottom,
-      padLeft: rs.paddingLeft,
-      firstLeft: Math.round(a.left - rowBox.left),
-      widths: items.map((i) => Math.round(i.getBoundingClientRect().width)),
-      // The card fills its item even with a short text (a flex item would shrink to its text and leave an empty gap).
-      cardWidths: items.map((i) => {
-        const card = i.querySelector('.mo-block-cards__card');
-        const saved = [...card.querySelectorAll('p')].map((p) => [p, p.textContent]);
-        saved.forEach(([p]) => (p.textContent = 'Short'));
-        const w = Math.round(card.getBoundingClientRect().width);
-        saved.forEach(([p, t]) => (p.textContent = t));
-        return w;
-      }),
-      gaps: items.slice(1).map((i, n) => Math.round(i.getBoundingClientRect().left - items[n].getBoundingClientRect().right)),
-      firstRight: Math.round(a.right),
-      secondLeft: Math.round(b.left),
-      radius: getComputedStyle(items[0].querySelector('.mo-block-cards__card')).borderTopLeftRadius,
-      indicators: el.querySelectorAll('[data-carousel-indicator], [data-carousel-dot]').length,
-      items: items.length,
-      showAll: getComputedStyle(show.closest('.mo-block-cards__show-all')).display,
-      region: el.querySelector('[role="region"]')?.getAttribute('aria-label') ?? null,
-      itemLabels: items.map((i) => i.getAttribute('aria-label')),
-      pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
-    };
-  });
-  if (phone) {
-    if (m.overflowX !== 'auto' || !m.scrolls) problems.push(`${label}: the row does not scroll sideways (${m.overflowX}, ${m.scrolls})`);
-    if (m.firstRight > width || m.secondLeft >= width)
-      problems.push(`${label}: the first card is not whole with the next peeking in (${m.firstRight}, ${m.secondLeft})`);
-    if (isMaterialTheme() && m.gap !== '8px') problems.push(`${label}: the gap is ${m.gap}, not 8px`);
-    if (isMaterialTheme() && (m.padTop !== '8px' || m.padBottom !== '8px'))
-      problems.push(`${label}: the padding above and below is ${m.padTop} and ${m.padBottom}, not 8px`);
-    if (isMaterialTheme() && m.padLeft !== '16px') problems.push(`${label}: the leading padding is ${m.padLeft}, not 16px`);
-    // A card is the carousel's item and takes M3's item shape: extra-large, 28dp (Carousel, Specs: md.comp.carousel-item.container.shape; owner, 24 Nov 2026: "Follow md3").
-    if (isMaterialTheme() && m.radius !== '28px')
-      problems.push(`${label}: the card's corners are ${m.radius}, not Material 3's 28px for a carousel item`);
-    // Uncontained (M3): every item is as wide as the others, no empty gap between them, and the next one peeks in.
-    if (new Set(m.widths).size !== 1) problems.push(`${label}: the cards are not all as wide (${m.widths})`);
-    if (m.cardWidths.some((w, i) => w !== m.widths[i]))
-      problems.push(`${label}: a card is narrower than its item with a short text (${m.cardWidths} in ${m.widths}), leaving an empty gap`);
-    if (m.widths[0] < width * 0.6) problems.push(`${label}: the first card is only ${m.widths[0]}px of ${width}px`);
-    if (isMaterialTheme() && m.gaps.some((g) => g !== 8)) problems.push(`${label}: the gaps between the cards are ${m.gaps}, not 8px`);
-    if (isMaterialTheme() && m.firstLeft !== 16) problems.push(`${label}: the first card is ${m.firstLeft}px from the edge, not 16px`);
-    if (isMaterialTheme() && m.indicators)
-      problems.push(`${label}: the carousel has a page indicator, which Material 3's carousel does not have`);
-    if (!m.region) problems.push(`${label}: the carousel has no label`);
-    if (m.itemLabels.join() !== m.itemLabels.map((_, i) => say.slideOf(i + 1, m.items)).join())
-      problems.push(
-        `${label}: the cards are labelled "${m.itemLabels}", not "${say.slideOf('n', m.items)}" (the page's language is "${lang}", read from ${where})`,
-      );
-    if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
-    // The arrow keys move between the cards.
-    await root.locator('[data-carousel-item]').first().focus();
-    await page.keyboard.press('ArrowRight');
-    const at = await root.evaluate((el) =>
-      [...el.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')),
-    );
-    if (at !== 1) problems.push(`${label}: ArrowRight moved the focus to card ${at}, not card 1`);
-    await page.screenshot({ path: join(shots, `cards-carousel-${width}.png`) });
-  } else {
-    // 0.19.8: the carousel is on every screen size, so a computer shows the row too, not the grid (owner: carousels on every screen size).
-    if (m.display !== 'flex') problems.push(`${label}: on a computer the carousel is not a row (${m.display})`);
-    if (m.overflowX !== 'auto') problems.push(`${label}: on a computer the row does not scroll sideways (${m.overflowX})`);
-    if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
-  }
-  // "Show all" is under the carousel at every width (M3, Carousel, Accessibility) and stacks the cards in place.
-  const button = root.locator('[data-cards-show-all]');
-  const shown = (await button.textContent())?.trim();
-  if (shown !== say.showAll)
-    problems.push(`${label}: the button says "${shown}", not "${say.showAll}" (the page's language is "${lang}", read from ${where})`);
-  await button.click();
-  await page.waitForTimeout(300);
-  const open = await root.evaluate((el) => ({
-    expanded: el.hasAttribute('data-expanded'),
-    grid: getComputedStyle(el.querySelector('[data-carousel-items]')).display,
-    text: el.querySelector('[data-cards-show-all]').textContent.trim(),
-    pressed: el.querySelector('[data-cards-show-all]').getAttribute('aria-expanded'),
-    focus: document.activeElement === el.querySelector('[data-cards-show-all]'),
-  }));
-  if (!open.expanded || open.grid !== 'grid' || open.text !== say.showFewer || open.pressed !== 'true' || !open.focus)
-    problems.push(
-      `${label}: "Show all" did not stack the cards in place with focus kept, or the button did not say "${say.showFewer}" (${JSON.stringify(open)}; the page's language is "${lang}", read from ${where})`,
-    );
-  await button.click();
-  await page.waitForTimeout(300);
-  if (await root.evaluate((el) => el.hasAttribute('data-expanded'))) problems.push(`${label}: "Show fewer" did not return the carousel`);
-  // Every layout the block offers is on the page (the rows of the demo's Cards page), each measured as Material 3 prints it.
-  const layouts = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-cards-carousel]')].map((el) => {
-      const c = el.querySelector('[data-carousel]');
-      const row = el.querySelector('[data-carousel-items]');
-      const first = el.querySelector('[data-carousel-item]');
-      const mask = el.querySelector('[data-carousel-mask]');
-      const rb = row.getBoundingClientRect();
-      const fb = first.getBoundingClientRect();
-      return {
-        layout:
-          (c.getAttribute('data-carousel-layout') ?? 'uncontained') +
-          (c.getAttribute('data-carousel-alignment') === 'center' ? '-center' : ''),
-        scrolls: row.scrollWidth > row.clientWidth + 1,
-        radius: getComputedStyle(mask ?? first.firstElementChild).borderTopLeftRadius,
-        itemWidth: Math.round(fb.width),
-        widths: [...el.querySelectorAll('[data-carousel-item]')].map((i) => Math.round(i.getBoundingClientRect().width)),
-        itemLeft: Math.round(fb.left),
-        rowLeft: Math.round(rb.left),
-        rowWidth: Math.round(rb.width),
-        showAll: (() => {
-          const b = el.querySelector('[data-cards-show-all]');
-          return !!b && getComputedStyle(b.closest('.mo-block-cards__show-all')).display !== 'none';
-        })(),
-        indicators: el.querySelectorAll('[data-carousel-indicator], [data-carousel-dot]').length,
-        count: el.querySelectorAll('[data-carousel-item]').length,
-      };
-    }),
-  );
-  for (const want of ['uncontained', 'multi-aspect-ratio', 'multi-browse', 'hero', 'hero-center', 'full-screen'])
-    if (!layouts.some((l) => l.layout === want)) problems.push(`${label}: no ${want} Cards carousel on the Blocks page`);
-  for (const l of layouts) {
-    const at = `${label} (${l.layout})`;
-    if (l.count >= 8 && !l.scrolls) problems.push(`${at}: the row does not scroll sideways`);
-    if (isMaterialTheme() && l.indicators) problems.push(`${at}: it has a page indicator, which Material 3's carousel does not`);
-    // Full-screen items go edge to edge without corners on a phone (the theme's M3 rule); every other item has the 28dp item shape.
-    if (isMaterialTheme() && !(stillFullScreen && l.layout === 'full-screen') && l.radius !== '28px')
-      problems.push(`${at}: the item's corners are ${l.radius}, not 28px`);
-    // M3, Carousel, Accessibility: a Show all button below the carousel, at every width. A full-screen one shows it from 840 px, where it is the hero.
-    const wantShow = !(stillFullScreen && l.layout === 'full-screen');
-    if (l.showAll !== wantShow) problems.push(`${at}: ${l.showAll ? 'it has' : 'it has no'} "Show all" (wanted: ${wantShow})`);
-    if (phone) {
-      // Multi-aspect ratio: leading padding 16dp, the cards of different widths (each as wide as its image's aspect ratio makes it).
-      if (l.layout === 'multi-aspect-ratio') {
-        if (l.itemLeft !== 16 || l.rowLeft !== 0) problems.push(`${at}: the first item is ${l.itemLeft}px from the edge, not 16px`);
-        if (new Set(l.widths).size < 3)
-          problems.push(`${at}: the items have the same width (${l.widths.join(', ')}px), not their images' aspect ratios`);
-      }
-      if (['multi-browse', 'hero', 'hero-center'].includes(l.layout) && (l.itemLeft !== 16 || l.rowLeft !== 0))
-        problems.push(
-          `${at}: the first item is ${l.itemLeft}px from the edge (the row starts at ${l.rowLeft}px), not 16px from the screen's edge`,
-        );
-      if (l.layout === 'full-screen' && Math.abs(l.itemWidth - l.rowWidth) > 1)
-        problems.push(`${at}: a full-screen item is ${l.itemWidth}px of the row's ${l.rowWidth}px`);
-    }
-    if (l.layout === 'hero' && l.itemWidth <= l.rowWidth / 3)
-      problems.push(`${at}: the hero's large item is only ${l.itemWidth}px of ${l.rowWidth}px`);
-  }
-  // Down from a card leaves the carousel to its own `Show all` (M3, Accessibility: "use the up and down arrow keys to leave the carousel"), in every carousel
-  // with one, not to the next carousel's first card; Up goes to the control before the carousel.
-  const carousels = page.locator('[data-cards-carousel]');
-  for (let i = 0; i < (await carousels.count()); i++) {
-    const one = carousels.nth(i);
-    const kind = await one.evaluate((el) => el.querySelector('[data-carousel]')?.getAttribute('data-carousel-layout') ?? 'uncontained');
-    if (
-      !(await one
-        .locator('[data-cards-show-all]')
-        .evaluate((b) => getComputedStyle(b.closest('.mo-block-cards__show-all')).display !== 'none'))
-    )
-      continue;
-    await one.scrollIntoViewIfNeeded();
-    const card = one.locator('[data-carousel-item]').first();
-    await card.evaluate((el) => (el.querySelector('a[href], button') ?? el).focus());
-    await page.keyboard.press('ArrowDown');
-    const onShowAll = await one.evaluate((el) => document.activeElement === el.querySelector('[data-cards-show-all]'));
-    if (!onShowAll)
-      problems.push(`${label} (${kind}, carousel ${i + 1}): Down from a card did not move the focus to that carousel's "Show all"`);
-  }
-  // Center-aligned hero (M3, Specs: "at least one large item and two small items"): scrolled to the start it is small, large, small, and to the end it is small, large with room after it, not a large
-  // card flush against an edge (M3 is silent on the ends of the scroll: the last item rests in the middle, as the first one does).
-  const centre = page.locator('[data-cards-carousel]:has([data-carousel-alignment="center"])').first();
-  if (await centre.count()) {
-    await centre.scrollIntoViewIfNeeded();
-    for (const at of ['start', 'end']) {
-      await centre
-        .locator('[data-carousel-items]')
-        .evaluate((row, to) => row.scrollTo({ left: to === 'start' ? 0 : row.scrollWidth, behavior: 'instant' }), at);
-      await page.waitForTimeout(400);
-      const { seen, rowMid } = await centre.evaluate((el) => {
-        const row = el.querySelector('[data-carousel-items]').getBoundingClientRect();
-        // A mask keeps the large width; the theme shrinks it with its inset on both sides.
-        const seen = [...el.querySelectorAll('[data-carousel-mask]')]
-          .map((m) => {
-            const b = m.getBoundingClientRect();
-            const inset = parseFloat(m.style.getPropertyValue('--mo-comp-carousel-mask-inset')) || 0;
-            return { left: b.left + inset, right: b.right - inset };
-          })
-          // Whole items: a card peeking in at the other end does not count.
-          .filter((b) => b.left >= row.left - 1 && b.right <= row.right + 1);
-        return { seen, rowMid: (row.left + row.right) / 2 };
-      });
-      const widths = seen.map((b) => Math.round(b.right - b.left));
-      // At the start the first item is the small one, then the large one, centred, and a small one after it; at the end the last item is the large one, centred, with the
-      // small one before it and room after it for the small one that no item fills (the row's padding, not a drawn part).
-      const big = at === 'start' ? 1 : seen.length - 1;
-      const mid = seen[big] ? (seen[big].left + seen[big].right) / 2 : NaN;
-      const shape = at === 'start' ? seen.length === 3 : seen.length === 2;
-      if (!(shape && widths[big] > widths[big - 1] && (at === 'end' || widths[2] < widths[1]) && Math.abs(mid - rowMid) <= 1))
-        problems.push(
-          `${label} (hero-center): at the ${at} the visible items are ${widths.join(', ')}px wide (the large one's centre ${Math.round(mid)}, the carousel's ${Math.round(rowMid)}), not ${at === 'start' ? 'a small, one large one centred and a small one' : 'a small one and the last, large one centred'}`,
-        );
-    }
-  }
-  // A card's media (image or video still) sits flush against the card's top and sides: no padding or margin above it.
-  const flush = await page.evaluate(() =>
-    [...document.querySelectorAll('.mo-block-cards__card')].flatMap((card) => {
-      const media = card.querySelector(
-        '.mo-block-cards__card-picture, .mo-block-cards__card-video, .mo-block-cards__card .mo-card__media-slot',
-      );
-      if (!media) return [];
-      const c = card.getBoundingClientRect();
-      const m = media.getBoundingClientRect();
-      const border = parseFloat(getComputedStyle(card).borderTopWidth);
-      const gaps = [m.top - c.top - border, m.left - c.left - border, c.right - border - m.right].map((n) => Math.round(n * 10) / 10);
-      return gaps.some((g) => Math.abs(g) > 0.5)
-        ? [
-            `${card.querySelector('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline')?.textContent}: top, left, right gaps ${gaps}`,
-          ]
-        : [];
-    }),
-  );
-  for (const f of flush) problems.push(`${label}: a card's media is not flush with the card (${f})`);
-  await page.close();
-}
-
 /** The spacing of a "Cards" block on the site (the demo's Blocks page), at 375 and 1280 px: one rule for stacked cards, a grid and the carousel. Material 3 prints 16dp left and right padding and "8dp max" between cards (m3.material.io/components/cards/specs, Measurements), and is silent inside a card, so the room there is on the 4dp half-step and the 8dp grid: the media or icon to the headline 16, the headline to the subhead 4, to the text 8, the text to the link 16. Fails on the old 2, 6 and 20 px. */
 /** The posts of every Blog posts block on the system's test page (a list and the newest large over the list; picked, by category, all) read as one text
  * group (Material 3 Lists: the overline stands directly over the headline, and is label small): in each row the date and reading time are one line, label
@@ -738,7 +596,6 @@ async function checkCardsSpacing(width, height) {
     const iconCard = cards.find((c) => c.querySelector('.mo-block-cards__card-icon'));
     const colGap = cards.length > 1 ? px(r(cards[1]).left - r(cards[0]).right) : null;
     const rowGap = cards.length > 2 ? px(r(cards[2]).top - r(cards[0]).bottom) : null;
-    const carousel = document.querySelector('[data-cards-carousel] [data-carousel-items]');
     return {
       css: ls.rowGap,
       cols: ls.gridTemplateColumns.split(' ').length,
@@ -746,7 +603,6 @@ async function checkCardsSpacing(width, height) {
       colGap,
       rowGap,
       padding: getComputedStyle(cards[0]).paddingLeft,
-      carouselGap: carousel ? getComputedStyle(carousel).columnGap : null,
       iconCard: iconCard && within(iconCard),
       subheadCard: subheadCard && within(subheadCard),
       linkCard: linkCard && within(linkCard),
@@ -764,8 +620,6 @@ async function checkCardsSpacing(width, height) {
   }
   want('the gap in the CSS', m.css, `${gutter}px`);
   want('the card padding', m.padding, '16px');
-  // The phone carousel scrolls its cards 8px apart (Material 3's carousel); from medium it is the grid, with the same 8px.
-  if (m.carouselGap) want('the carousel gap', m.carouselGap, '8px');
   want("the room from a card's edge to its text on the left", m.iconCard.left, 16);
   want("the room from a card's edge to its text on the right", m.iconCard.right, 16);
   want('the icon to the headline', m.iconCard.mediaToTitle, 16);
@@ -813,13 +667,12 @@ async function checkCardMediaCorners(width, height) {
         flush:
           Math.round(m.getBoundingClientRect().left - card.getBoundingClientRect().left) === border &&
           Math.round(card.getBoundingClientRect().right - m.getBoundingClientRect().right) === border,
-        carousel: !!m.closest('.mo-block-cards__carousel'),
       };
     }),
   );
   if (media.length < 2) problems.push(`${label}: only ${media.length} pictures and videos were measured on the Cards page`);
   for (const m of media) {
-    const what = `${m.kind} in a ${m.card} card${m.carousel ? ' in the carousel' : ''}`;
+    const what = `${m.kind} in a ${m.card} card`;
     if (m.bl !== m.cardRadius || m.br !== m.cardRadius)
       problems.push(`${label}: the ${what} has bottom corners ${m.bl}/${m.br}, not the card's ${m.cardRadius}`);
     if (m.tl > m.cardRadius || m.tr > m.cardRadius || m.tl < m.cardRadius - m.border - 0.5)
@@ -1141,6 +994,23 @@ async function checkIconColor(width, height, scheme = 'light') {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('First');
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot').first().click();
+  // A row with no media and no kind chosen opens its sheet at the kinds of media (B6): choosing Icon shows the icon picker. List has Icon chosen by default, so its picker shows at once.
+  const iconKind = page.getByRole('radio', { name: 'Icon', exact: true }).last();
+  if (
+    await iconKind.waitFor({ timeout: 2000 }).then(
+      () => true,
+      () => false,
+    )
+  )
+    await iconKind.click();
+  else if (
+    !(await page
+      .getByRole('group', { name: 'Icon', exact: true })
+      .last()
+      .isVisible()
+      .catch(() => false))
+  )
+    problems.push(`${label}: the media sheet has no Icon kind`);
   const picker = page.getByRole('group', { name: 'Icon', exact: true }).last();
   await picker.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the icon picker did not open`));
   // With no icon picked the Icon color row is there (Text chosen, the default), and no tile of the grid is selected, not even the cross of No icon.
@@ -1338,6 +1208,7 @@ async function checkIconColor(width, height, scheme = 'light') {
 
 export function register(unit) {
   for (const width of [375, 1280]) unit(`checkCardImage ${width}`, () => checkCardImage(width));
+  for (const width of [375, 1280]) unit(`checkMediaSheet ${width}`, () => checkMediaSheet(width, width < 600 ? 740 : 900));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],
@@ -1353,14 +1224,10 @@ export function register(unit) {
   ])
     unit(`checkCardDivider ${width}`, () => checkCardDivider(width, height));
   unit('checkCardsElevation 768', () => checkCardsElevation(768, 1024));
-  unit('checkCardsCarousel 768', () => checkCardsCarousel(768, 900));
-  unit('checkCardsCarousel 600', () => checkCardsCarousel(600, 900));
-  unit('checkCardsCarousel 840', () => checkCardsCarousel(840, 900));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],
   ]) {
-    unit(`checkCardsCarousel ${width}`, () => checkCardsCarousel(width, height));
     unit(`checkCardsSpacing ${width}`, () => checkCardsSpacing(width, height));
     unit(`checkCardGutter ${width}`, () => checkCardGutter(width, height));
     unit(`checkCardMediaCorners ${width}`, () => checkCardMediaCorners(width, height));
