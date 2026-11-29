@@ -328,7 +328,10 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls. The mask's move (transform) is written too: a scroll-driven animation
   // starts a frame or more after it is made (400 ms on a slow phone), and until then the row would show the clip without the move: the small item beyond the screen.
   function settleDriven() {
-    const shapes = shapesAt(row!.scrollLeft);
+    // Account for scroll-padding when calculating shapes at settled position
+    const rawScrollLeft = row!.scrollLeft;
+    const adjustedScrollLeft = rawScrollLeft - parseInt(getComputedStyle(row!).scrollPaddingInlineStart || '0');
+    const shapes = shapesAt(adjustedScrollLeft);
     items.forEach((item, i) => {
       const mask = masks[i];
       const w = written[i];
