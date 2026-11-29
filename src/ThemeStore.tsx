@@ -11,7 +11,19 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
-import { Button, EmptyNote, Group, GroupTitle, ImageCarousel, SupportingText, ListItem, plainListClass } from './ui';
+import {
+  Button,
+  EmptyNote,
+  Group,
+  GroupTitle,
+  ImageCarousel,
+  LeadingImage,
+  ScoreRing,
+  SupportingText,
+  ListItem,
+  plainListClass,
+} from './ui';
+import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
 import { ConflictError, type RepoFile } from './github';
 import type { Env } from './App';
 import { ask } from './ask';
@@ -37,11 +49,6 @@ import { materialIcon } from './icon';
 
 /** A theme's page (installed, or in the store). */
 export const themeHref = (id: string) => `#appearance/themes/${id}`;
-
-/** A theme's image (its theme.json's icon), where a row has its icon. */
-export function ThemeImage({ src }: { src: string }) {
-  return <img src={src} alt="" className="mo-editor-store-icon" />;
-}
 
 /** The store's themes for a screen: null while they are read, 'failed' when they could not be. */
 export function useThemeCatalog(env: Env): ShownTheme[] | null | 'failed' {
@@ -221,7 +228,15 @@ function useThemeActions(env: Env) {
 export function allThemes(catalog: ShownTheme[] | null | 'failed') {
   const store = Array.isArray(catalog) ? catalog : [];
   return [
-    ...store.map((x) => ({ id: x.id, name: x.name, author: x.author, version: x.version, icon: x.icon, words: x.words })),
+    ...store.map((x) => ({
+      id: x.id,
+      name: x.name,
+      author: x.author,
+      version: x.version,
+      icon: x.icon,
+      score: ringScoreOf(x),
+      words: x.words,
+    })),
     ...themes
       .filter((x) => !store.some((s) => s.id === x.id))
       .map((x) => ({
@@ -230,6 +245,10 @@ export function allThemes(catalog: ShownTheme[] | null | 'failed') {
         author: x.author,
         version: x.version,
         icon: x.icon,
+        score: (() => {
+          const a = statementOf(x.accessibility);
+          return a.state === 'measured' ? a.score : undefined;
+        })(),
         words: [x.name, x.author, ...Object.values(x.description ?? {}), ...Object.values(x.highlights ?? {}).flat()]
           .join(' ')
           .toLowerCase(),
@@ -243,10 +262,11 @@ export function ThemeRow({ of }: { of: ReturnType<typeof allThemes>[number] }) {
   return (
     <ListItem
       href={themeHref(of.id)}
-      leading={<ThemeImage src={of.icon} />}
+      leading={<LeadingImage src={of.icon} alt="" />}
       headline={of.name}
       supporting={t.library.themeByline(of.version, of.author)}
       truncate
+      trailing={of.score === undefined ? undefined : <ScoreRing score={of.score} label={t.library.themeA11yScoreLabel(of.score)} />}
       count={themeInstalled(of.id) && (themePending(of.id) ? t.apps.pending : t.apps.installed)}
       arrow
     />

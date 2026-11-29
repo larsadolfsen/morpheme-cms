@@ -4,6 +4,11 @@
 export const ours = {
   tokens: [
     {
+      token: '--mo-comp-list-item-inset-end',
+      reason:
+        'The divider inset on the right of a list item (M3 Lists > Specs: 24 dp; 16 dp on the left is --mo-comp-divider-inset); M3 prints it on its specs page only, not as a token.',
+    },
+    {
       token: '--mo-comp-divider-inset',
       reason:
         'The inset divider\'s distance from each edge (M3: "inset dividers, which don\'t run the full width", 16 dp); md.comp.divider holds only thickness and color.',
@@ -87,6 +92,21 @@ export const ours = {
       token: '--mo-sys-state-pressed-state-layer-color',
       reason:
         "The state layer's colour as one of our tokens; M3 holds states as an opacity token (md.sys.state.*.state-layer-opacity) and takes the colour from the part's role.",
+    },
+    {
+      token: '--mo-comp-avatar-container-color',
+      reason:
+        "M3 prints the leading avatar on its Lists page, not as a component with tokens; the avatar's colour, corner and label tokens are read with a role as their fallback (avatar.css), and the placeholder thumbnail of the page list (task 24, owner 27 Nov 2026) sets them from M3's primary tonal palette.",
+    },
+    {
+      token: '--mo-comp-avatar-container-shape',
+      reason:
+        "M3 prints the leading avatar on its Lists page, not as a component with tokens; the avatar's colour, corner and label tokens are read with a role as their fallback (avatar.css), and the placeholder thumbnail of the page list (task 24, owner 27 Nov 2026) sets them from M3's primary tonal palette.",
+    },
+    {
+      token: '--mo-comp-avatar-label-text-color',
+      reason:
+        "M3 prints the leading avatar on its Lists page, not as a component with tokens; the avatar's colour, corner and label tokens are read with a role as their fallback (avatar.css), and the placeholder thumbnail of the page list (task 24, owner 27 Nov 2026) sets them from M3's primary tonal palette.",
     },
     {
       token: '--mo-comp-avatar-size',
@@ -449,6 +469,11 @@ export const ours = {
       reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
     },
     {
+      token: '--mo-comp-navigation-rail-surface',
+      reason:
+        "The collapsed rail's container: the Navigation rail page prints its Container role as Surface container (Specs, Color) while md.comp.nav-rail.collapsed.container.color is surface; the part reads this token.",
+    },
+    {
       token: '--mo-comp-navigation-drawer-bleed-default',
       reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
     },
@@ -793,7 +818,10 @@ export const ours = {
       token: '--mo-sys-state-focus-indicator-color',
       reason: 'The focus indicator colour; M3 prints the width and offset, not a colour token.',
     },
-    { token: '--mo-sys-typescale-lead-*', reason: "The lead paragraph's type scale: a step M3 has not got." },
+    {
+      token: '--mo-sys-typescale-lead-*',
+      reason: "The lead paragraph's type scale: a step M3 has not got. Kept for later (owner, 27 Nov 2026); nothing uses it.",
+    },
     {
       token: '--mo-sys-typescale-label-large-prominent-weight',
       reason: 'The prominent weight of the large label; M3 prints it on its Expressive type scale page.',
@@ -902,6 +930,11 @@ export const ours = {
   classes: [
     { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },
     { class: 'mo-arrow-link', reason: 'A site link with an arrow; a site part, not an M3 component.' },
+    {
+      class: 'mo-avatar-placeholder',
+      reason:
+        "The placeholder thumbnail of the page list (task 24): the Avatar part at the list image's size and corner, in one light tone of the primary palette.",
+    },
     { class: 'mo-avatar', reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.' },
     { class: 'mo-back-link', reason: 'A site link; a site part.' },
     { class: 'mo-blog*', reason: "The blog's pages and lists; a site part, not an M3 component." },

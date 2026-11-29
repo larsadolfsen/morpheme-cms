@@ -22,7 +22,11 @@ import { fetchLiveRecord, hashOf, keyOf, readRecord, RECORD_NAME, takeFromLive, 
 
 const ROOT = process.cwd();
 const IMAGES = path.join(ROOT, 'public/images');
-const SOURCES = [{ dir: 'uploads', out: 'uploads/' }];
+// `editions`: the demo's photographs that the Library does not list (demo/README.md); a site without that folder has none.
+const SOURCES = [
+  { dir: 'uploads', out: 'uploads/' },
+  { dir: 'editions', out: 'editions/' },
+];
 const OUT_DIR = path.join(ROOT, 'public/images/_r');
 const MANIFEST = path.join(ROOT, 'src/data/image-manifest.json');
 const WIDTHS = [160, 480, 800, 1200];
@@ -116,7 +120,9 @@ async function make({ file, url, outBase }) {
     written++;
   }
   entries[`_s/${shareRel}`] = shareKey;
-  return { url, entries, entry: { width, height, variants, share: `/images/_s/${shareRel}` } };
+  // A blurred preview, 20 px wide (about 300 bytes), inlined where an image is drawn so its colours and shape show before the file arrives (a block's `placeholder`).
+  const blur = `data:image/webp;base64,${(await sharp(file).resize({ width: 20 }).webp({ quality: 20 }).toBuffer()).toString('base64')}`;
+  return { url, entries, entry: { width, height, variants, share: `/images/_s/${shareRel}`, blur } };
 }
 
 // A small pool: the images are made side by side, and sharp's own threads (sharp.concurrency()) are counted, so the machine is not oversubscribed.

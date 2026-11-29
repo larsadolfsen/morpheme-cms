@@ -16,6 +16,7 @@ import { select } from '../../../lib/affected.mjs';
 export const AREAS = [
   'block-bar',
   'cards',
+  'carousel',
   'choice-groups',
   'demo-names',
   'density',
@@ -24,6 +25,7 @@ export const AREAS = [
   'inline-blocks',
   'lists',
   'page-rows',
+  'scroll-fields',
   'scroll-time-picker',
   'search-and-palette',
   'sections',
@@ -54,7 +56,7 @@ export const CORE_UNITS = [
 ];
 
 /** What draws or measures a block: the areas a change to a block's look must reach. */
-const BLOCKS = ['inline-blocks', 'lists', 'cards', 'tables', 'sections', 'block-bar', 'page-rows', 'site-checks'];
+const BLOCKS = ['inline-blocks', 'lists', 'cards', 'carousel', 'tables', 'sections', 'block-bar', 'page-rows', 'site-checks'];
 
 const s = (names) => new RegExp(`^src/(?:${names})\\.(?:tsx?|mjs|css)$`);
 
@@ -94,6 +96,7 @@ export const RULES = [
   // module and the list; the site's part (check-a11y.mjs) is its own command, in the job `demo`.
   [/^scripts\/(a11y\.mjs|a11y-allowlist\.json)$/, ['start-screens']],
   [/^scripts\/check-a11y\.mjs$/, 'none'],
+  [/^scripts\/accessibility\.mjs$/, 'none'],
   // The keyboard check (plan 2026-11-20-0-19-3-keyboard): the walk and the flows run in start-screens.mjs (the units `screens 390`, `screens 1280` and
   // `checkKeyboardFlows`), which read the shared modules and the list; its own command (check-keyboard.mjs) is not read by a unit.
   [/^scripts\/(keyboard\.mjs|keyboard-flows\.mjs|keyboard-allowlist\.json)$/, ['start-screens']],
@@ -117,6 +120,7 @@ export const RULES = [
   // catch-all at the end of this group.
   [/^src\/Inline(Table)\.tsx$/, ['tables', 'inline-blocks']],
   [/^src\/Inline(Cards|ImageGrid|PriceCards|Testimonials|Posts)\.tsx$/, ['cards', 'inline-blocks', 'lists']],
+  [/^src\/InlineCarousel\.tsx$/, ['carousel', 'cards', 'inline-blocks']],
   [/^src\/Inline(List|Expand|LiveList|Steps|Buttons|Notice|Video|Single)\.tsx$/, ['inline-blocks', 'lists']],
   [/^src\/(Inline\w*|inline\w*)\.(tsx?|mjs)$/, BLOCKS],
   [
@@ -141,7 +145,10 @@ export const RULES = [
   ],
   [s('EntryForm|FormFrame|DataForm|formSection\\w*'), ['forms', 'sheets']],
   [s('choiceSamples'), ['choice-groups']],
-  [s('time-picker|timePicker|TimePicker|scroll-field|scrollTime|PickerParts'), ['scroll-time-picker']],
+  [
+    s('time-picker|timePicker|TimePicker|scroll-field|scrollField|ScrollField|scrollTime|PickerParts'),
+    ['scroll-time-picker', 'scroll-fields'],
+  ],
   [/^src\//, 'all'],
 
   // The default theme: a block's own folder reaches the areas that draw blocks; everything shared (styles, tokens, ui, layouts,

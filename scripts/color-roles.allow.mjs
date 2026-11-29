@@ -4,10 +4,7 @@
 const REST =
   'to fix in the last batch (the rest of the colour allowlist, section colours spec batch 3): a role or an M3 opacity token instead of the mix';
 export const allow = [
-  { file: 'src/editor-forms.css', rule: 'mix', max: 1, why: REST },
-  { file: 'src/editor-screens.css', rule: 'mix', max: 1, why: REST },
-  { file: 'src/editor-ui.css', rule: 'mix', max: 3, why: REST },
-  { file: 'src/editor.css', rule: 'mix', max: 11, why: REST },
+  { file: 'src/editor.css', rule: 'mix', max: 5, why: REST },
   { file: 'src/pagePreview.tsx', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/blocks/panel.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/blocks/prose.css', rule: 'mix', max: 1, why: REST },
@@ -18,7 +15,7 @@ export const allow = [
   { file: 'theme/styles/tokens/material/comp/list.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/ui/comp/button.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/tokens/ui/comp/icon-button.css', rule: 'mix', max: 1, why: REST },
-  { file: 'theme/styles/tokens/ui/comp/menu.css', rule: 'mix', max: 5, why: REST },
+  { file: 'theme/styles/tokens/ui/comp/menu.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/ui/bottom-sheet.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/ui/buttons.css', rule: 'mix', max: 5, why: REST },
   { file: 'theme/styles/ui/chips.css', rule: 'mix', max: 2, why: REST },

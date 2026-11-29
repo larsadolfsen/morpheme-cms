@@ -48,7 +48,7 @@ import type { SiteData } from '@site/editor';
 import { ask, closeChanged } from './ask';
 import MarkdownEditor, { type MarkdownHandle } from './MarkdownEditor';
 import { IMAGE, useBlockDialog } from './BlockDialog';
-import PagePicker, { PageListItem } from './PagePicker';
+import PagePicker, { PageListItem, PageSheet } from './PagePicker';
 import SectionsField from './SectionsField';
 import { leaveTo } from './FormFrame';
 import { shownAt } from './images';
@@ -137,10 +137,14 @@ const joined = (base: string, name: string | number) => (base ? `${base}.${name}
 
 /** The field that keeps a form from being saved (problemAt in check.ts), when it was found (a new
  * number each time, so it is shown again on the next try), and how to stop showing it: the item of a
- * list it is in is opened, it is scrolled to and its border flashes (.mo-editor-wrong in editor.css),
- * until it is changed. Every form has it (useWrongField). */
+ * list it is in is opened, it is scrolled to and has the focus, and it shows Material 3's error state (the text field's own, or
+ * the problem in error under a field with no box: FormField), until it is changed. Every form has it (useWrongField). */
 export type Wrong = { path: string; at: number; clear: () => void };
 export const WrongField = createContext<Wrong | null>(null);
+
+/** The page's Save found a problem in a block: told to the block's open sheet (BlockDialog), which marks its own field (useWrongField's `mark`) so the person sees which
+ * one it is where the field is, as when the sheet's own Save stops there. */
+export const BLOCK_PROBLEM = 'morpheme:block-problem';
 
 /** A form that cannot be saved as it is: the reason as a message at the front (`say`, the form's
  * notify; also over a sheet) and the field marked (WrongField, which the form's fields are put
@@ -155,12 +159,16 @@ export function useWrongField(say: (text: string) => void, open?: (path: string)
   const stop = (found: Problem | Problem[] | null) => {
     const all = Array.isArray(found) ? found : found ? [found] : [];
     const problem = all[0] ?? null;
-    if (problem) open?.(problem.path);
-    setWrong(problem && { path: problem.path, at: Date.now() });
+    mark(problem);
     if (problem) say(all.length > 1 ? `${t.common.problems(all.length)}. ${problem.text}` : problem.text);
     return !!problem;
   };
-  return { field, stop };
+  // Only the marking, for a form whose message was given elsewhere (the page's Save found the problem in a block whose sheet is open beside it).
+  const mark = (problem: Problem | null) => {
+    if (problem) open?.(problem.path);
+    setWrong(problem && { path: problem.path, at: Date.now() });
+  };
+  return { field, stop, mark };
 }
 
 // A field marked when it keeps the form from being saved (WrongField): its path, the element to mark (`box`), and its
@@ -170,14 +178,10 @@ function useMarked<T extends HTMLElement>(props: Props) {
   const wrong = useContext(WrongField);
   const here = wrong?.path === path;
   const box = useRef<T>(null);
-  // The class is set here, not by React, so the flashing starts again on each try.
+  // Each try scrolls to the field and focuses it again; the error state itself is drawn by the field.
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
-    el.classList.remove('mo-editor-wrong');
-    if (!here) return;
-    void el.offsetWidth;
-    el.classList.add('mo-editor-wrong');
+    if (!el || !here) return;
     el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     // Focus goes to the first field that is wrong, so a screen reader says its name and its problem (3.3.1); the scroll above is the one that moves.
     el.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select, [contenteditable=true], [role=textbox], button')?.focus({
@@ -290,6 +294,32 @@ function pageGroups(field: Field, context: FieldContext, options = context.relat
     : [{ title: t.forms.pages, options }];
 }
 
+/** The sheet with the pages of a field that picks a page, open at once (a block typed in place, a row's link button). */
+export function FieldPageSheet({
+  field,
+  value,
+  title,
+  onPick,
+  onClosed,
+}: {
+  field: Field;
+  value: string;
+  title: string;
+  onPick: (value: string) => void;
+  onClosed: () => void;
+}) {
+  return (
+    <PageSheet
+      value={value}
+      title={title}
+      groups={pageGroups(field, useContext(Fields)!)}
+      required={field.required}
+      onChange={onPick}
+      onClosed={onClosed}
+    />
+  );
+}
+
 /** Fields that pick a page (`relation` to pages) as the rows of a list (Group), each with its name and the page picked,
  * that open the sheet with the pages, titled with its name and its hint under it (PageListItem): "Default pages"
  * (Part.rows). Marked as the other fields are (WrongField). */
@@ -346,7 +376,8 @@ function FieldControl({ field, value, onChange }: Props) {
   // does or what is wrong under it, how much it should have at most); the other fields have their name over them.
   // An alt text with no text of its own shows the Library's text for the image beside it, and says that it is used.
   const around = useContext(AroundHere);
-  const library = field.libraryText ? context.libraryAlt?.(String(around?.value?.[field.libraryText] ?? '')) : undefined;
+  const imageName = [field.libraryText ?? []].flat().find((n) => String(around?.value?.[n] ?? '').trim());
+  const library = imageName ? context.libraryAlt?.(String(around?.value?.[imageName] ?? '')) : undefined;
   const fromLibrary = shownLibraryAlt(library, text);
   const inField: InField = {
     label: field.label,
@@ -631,6 +662,7 @@ function FieldControl({ field, value, onChange }: Props) {
       label={field.label}
       htmlFor={id}
       hint={hintOf(field, text)}
+      problem={wrongHere ? found?.line : undefined}
       count={field.max ? { length: text.length, max: field.max } : undefined}
     >
       {control}
@@ -652,6 +684,18 @@ export function ObjectFields({ field, value, onChange }: Props) {
   );
 }
 
+// A select's options that need a choice next to it (Option.only) only while it is made, or the option is the chosen one.
+function offeredOf(field: Field, fields: Field[], value: Record<string, unknown>, around?: Around): Field {
+  if (field.type !== 'select' || !field.options?.some((o) => o.only)) return field;
+  const chosen = String(value[field.name] ?? '');
+  return {
+    ...field,
+    options: field.options.filter(
+      (o) => !o.only || o.value === chosen || inUse({ name: '', label: '', type: 'string', only: o.only }, fields, value, around),
+    ),
+  };
+}
+
 // The fields of an object, in order.
 export function FieldList({
   fields,
@@ -663,6 +707,17 @@ export function FieldList({
   onChange: (v: unknown) => void;
 }) {
   const around = useContext(AroundHere);
+  const context = useContext(Fields);
+  // A switch over another field (Field.switchFor): On while that field has a value; On picks its first choice, Off empties it.
+  const asSwitch = (f: Field) => {
+    if (!f.switchFor) return { value: value[f.name], change: (v: unknown) => onChange({ ...value, [f.name]: v }) };
+    const target = fields.find((x) => x.name === f.switchFor);
+    const first = (target?.to && context?.relations[target.to]?.[0]?.value) || '';
+    return {
+      value: String(value[f.switchFor] ?? '').trim() !== '',
+      change: (on: unknown) => onChange({ ...value, [f.switchFor!]: on ? first : '' }),
+    };
+  };
   return (
     <AroundHere.Provider value={{ fields, value, around }}>
       {fields
@@ -675,7 +730,7 @@ export function FieldList({
                 <Label hint={f.heading.hint}>{f.heading.label}</Label>
               </div>
             )}
-            <FieldInput field={f} value={value[f.name]} onChange={(v) => onChange({ ...value, [f.name]: v })} />
+            <FieldInput field={offeredOf(f, fields, value, around)} value={asSwitch(f).value} onChange={asSwitch(f).change} />
           </Fragment>
         ))}
     </AroundHere.Provider>
@@ -827,7 +882,7 @@ function Links({ field, value, onChange }: Props) {
   return (
     <LinkList
       field={field}
-      value={(value ?? []) as Record<string, unknown>[]}
+      value={(Array.isArray(value) ? value : []) as Record<string, unknown>[]}
       onChange={(v) => {
         if (Number.isInteger(index)) wrong?.clear();
         onChange(v);
@@ -924,7 +979,7 @@ export function ListInput({
       </FoldList>
       {/* No more than `maxItems` (the action bar's two buttons). */}
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
-        <Button kind="outlined" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
+        <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}
         </Button>
       )}
@@ -1087,7 +1142,6 @@ export function MenuList({
           return (
             <ListItem
               key={i}
-              tone={depth ? 'sub' : undefined}
               onClick={() => edit(i)}
               headline={nameOf(item) || t.forms.empty}
               truncate

@@ -9,7 +9,6 @@ import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { t } from '../../i18n';
-import { headFields } from '../head';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { example } from './shared';
@@ -20,26 +19,27 @@ export default defineBlock({
   icon: materialIcon('cards'),
   hint: t.blocks.cards.hint,
   edit: { to: 'blocks/cards', text: t.blocks.cards.edit },
-  // Typed in place (InlineCards.tsx): the headline, the subhead and the text where they stand; the media, the page and the buttons are picked in
-  // the card's sheet from the slots (the first card's has the block's one media choice), the design and colour in the block's (Edit).
+  // Typed in place (InlineCards.tsx): the headline, the subhead and the text where they stand; the media is picked from its slots (the first
+  // card's has the block's one media choice), the page and the buttons on the card itself (its action row), the design and colour in the block's (Edit).
+  // No sheet of the card: the block's settings (Edit) hold only what applies to every card.
   inline: {
     item: 'items',
     fields: ['title', 'subhead', 'text'],
     media: ['icon', 'iconColor', 'image', 'alt', 'video'],
     blockMedia: ['media'],
-    settings: ['href', 'buttons', 'divider'],
+    link: 'href',
+    onItem: ['buttons', 'divider'],
+    barLink: false,
     blockSettings: true,
     texts: {
       addAbove: t.blocks.cards.addAbove,
       addBelow: t.blocks.cards.addBelow,
       link: t.blocks.cards.link,
       row: t.blocks.cards.cardMenu,
-      settings: t.blocks.cards.cardSettings,
       icon: t.blocks.cards.media,
     },
   },
   fields: [
-    ...headFields,
     // Material 3's three cards; outlined is the empty choice (the cards from before there was a choice).
     {
       name: 'design',
@@ -50,35 +50,6 @@ export default defineBlock({
         { label: t.blocks.cards.designOutlined, value: '', icon: materialIcon('square') },
         { label: t.blocks.cards.designFilled, value: 'filled', icon: materialIcon('circle') },
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
-      ],
-    },
-    // How the cards show on a phone: stacked (the empty choice), or swiped sideways in a carousel (uncontained, Material 3's layout for
-    // text-heavy items). Larger screens show the cards together either way. Fewer than two cards is never a carousel (view.ts).
-    {
-      name: 'phone',
-      label: t.blocks.cards.phone,
-      type: 'select',
-      segments: true,
-      hint: t.blocks.cards.phoneHint,
-      options: [
-        { label: t.blocks.cards.phoneStacked, value: '' },
-        { label: t.blocks.cards.phoneCarousel, value: 'carousel', hint: t.blocks.cards.phoneVariantHint },
-      ],
-    },
-    // The carousel's layout, Material 3's (m3.material.io/components/carousel): uncontained is the empty choice, so a site saved before the
-    // choice keeps its look. Shown only with the carousel; each layout is a version of the block of its own under Blocks (`versions`).
-    {
-      name: 'layout',
-      label: t.blocks.cards.layout,
-      type: 'select',
-      versions: true,
-      only: { field: 'phone', is: ['carousel'] },
-      options: [
-        { label: t.blocks.cards.layoutUncontained, value: '' },
-        { label: t.blocks.cards.layoutMultiBrowse, value: 'multi-browse', hint: t.blocks.cards.layoutMultiBrowseHint },
-        { label: t.blocks.cards.layoutHero, value: 'hero', hint: t.blocks.cards.layoutHeroHint },
-        { label: t.blocks.cards.layoutHeroCenter, value: 'hero-center', hint: t.blocks.cards.layoutHeroCenterHint },
-        { label: t.blocks.cards.layoutFullScreen, value: 'full-screen', hint: t.blocks.cards.layoutFullScreenHint },
       ],
     },
     // A filled card is Material's surface container until another container is picked.

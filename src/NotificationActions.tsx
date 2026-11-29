@@ -22,7 +22,7 @@ export default function NotificationActions({
 }) {
   return selected ? (
     <SelectionBar kind="buttons" count={selected} onClose={onUnselect}>
-      <Button kind="text" icon={materialIcon('delete')} onClick={onDelete}>
+      <Button kind="outlined" tone="error" icon={materialIcon('delete')} onClick={onDelete}>
         {t.library.deleteSelected(selected)}
       </Button>
     </SelectionBar>

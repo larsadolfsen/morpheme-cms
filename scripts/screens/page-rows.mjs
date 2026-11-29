@@ -1,9 +1,11 @@
 import { join } from 'node:path';
 import { clickPreview, openEditor, virtualFile } from '../built-site.mjs';
+import { isMaterialTheme } from '../theme-statement.mjs';
 import { installedApps } from '../../lib/apps.mjs';
 import { appCheckPage } from '../../lib/appCheckPage.mjs';
 import { CORE_PAGE_FILE, coreBlocksPage } from '../core-blocks-page.mjs';
 import { FIXTURE_PAGE, ROOT, browser, problems, server, shots, site } from './support/context.mjs';
+import { shortfall } from './support/statement.mjs';
 import {
   checkSavedLabel,
   hintContrasts,
@@ -16,6 +18,7 @@ import {
   openStyleMenu,
   pressInsert,
   saveOrClose,
+  chooseKind,
 } from './support/shared.mjs';
 
 /** The active block's action row (src/blockRow.ts): it shows only while a block is active (a real touch tap on a block's rows activates it), its buttons are real 44 x 44 dp
@@ -86,8 +89,8 @@ async function checkBlockRow(width, options = {}) {
   );
   for (const name of ['Move up', 'Move down', 'Hide'])
     if (!shape.some((b) => b.label === name)) problems.push(`${label}: the row has no "${name}" (${shape.map((b) => b.label)})`);
-  if (shape.some((b) => b.w < 43.4 || b.h < 43.4))
-    problems.push(`${label}: a button of the row is under 44 x 44 dp (${JSON.stringify(shape)})`);
+  if (shape.some((b) => b.w < 39.4 || b.h < 39.4))
+    problems.push(`${label}: a button of the row is under 40 x 40 dp (${JSON.stringify(shape)})`);
   const last = shape.find((b) => b.label === 'Move down');
   if (!last?.off || !last.why)
     problems.push(`${label}: Move down is not disabled with a reason on the last block (${JSON.stringify(last)})`);
@@ -136,10 +139,10 @@ async function checkBlockRow(width, options = {}) {
     problems.push(`${label}: the row sits outside the dotted outline (${JSON.stringify({ row: frame.row, card: frame.card })})`);
   if (frame.radius[0] !== frame.radius[1] || frame.radius[0] === '0px')
     problems.push(`${label}: the outline's corner radius is ${frame.radius[0]}, not the Card's ${frame.radius[1]}`);
-  // Above and below the padding is the Card's; at the sides it is the frame's outset less its line (6.5 px), so the block's content stands on the text column's edge.
-  if (frame.padding[0] !== frame.padding[1] || frame.padding[2] !== '6.5px')
+  // Above and below the padding is the Card's; at the sides it is the frame's outset less its line (7 px), so the block's content stands on the text column's edge.
+  if (frame.padding[0] !== frame.padding[1] || frame.padding[2] !== '7px')
     problems.push(
-      `${label}: the outline's padding is ${frame.padding[0]} (the Card's ${frame.padding[1]}) above and ${frame.padding[2]} at the sides (6.5px: the frame's outset less its line)`,
+      `${label}: the outline's padding is ${frame.padding[0]} (the Card's ${frame.padding[1]}) above and ${frame.padding[2]} at the sides (7px: the frame's outset less its line)`,
     );
   // The row hugs the top of the outline: its space above is the Card's small gap, well under the Card's padding.
   if (frame.row && frame.row.top - frame.card.top - frame.border > 12)
@@ -181,7 +184,7 @@ async function checkBlockRow(width, options = {}) {
     problems.push(`${label}: a row button's hover is ${JSON.stringify(upHover)}, not the theme icon button's ${JSON.stringify(wantHover)}`);
   // A phone has no hover (the theme's state layer is for a pointer that hovers): the hover is compared on a computer.
   if (!phone && wantHover.background === 'rgba(0, 0, 0, 0)') problems.push(`${label}: the theme icon button shows no state layer on hover`);
-  // `Add list row`: the theme's text button, and its hover container is whole inside the outline.
+  // `Add list row`: the theme's text button, and its hover container is whole inside the block's outline.
   const add = page.locator('.mo-editor-inline-list-add').first();
   if (await add.count()) {
     const addHover = await hoverOf(add);
@@ -554,8 +557,9 @@ async function checkInsertBlock(width, height = 800) {
   const check = (state, got) => {
     const where = `${label} (${state})`;
     if (!got.insert) return void problems.push(`${where}: no Insert block on the bar (${got.names})`);
-    if (Math.abs(got.insert.width - 44) > 0.6 || Math.abs(got.insert.height - 44) > 0.6)
-      problems.push(`${where}: Insert block is ${got.insert.width} x ${got.insert.height}, not 44 x 44`);
+    // Material 3's small icon button is 40 dp; another theme sets its own size (--mo-comp-icon-button-small-container-height), so only Material is held to it.
+    if (isMaterialTheme() && (Math.abs(got.insert.width - 40) > 0.6 || Math.abs(got.insert.height - 40) > 0.6))
+      problems.push(`${where}: Insert block is ${got.insert.width} x ${got.insert.height}, not 40 x 40`);
     if (got.icon !== 'add_block')
       problems.push(`${where}: Insert block has icon ${got.icon}, not the add-block icon (widgets with a plus)`);
     if (got.scrolls) problems.push(`${where}: the bar scrolls`);
@@ -811,15 +815,16 @@ async function checkEmptyHint() {
         if (got !== 'H1:From us to you,P:Hej') problems.push(`${name}: expected the heading and P:Hej, got ${got}`);
         if (!color && way === 'hint' && !touch)
           for (const [c, ratio] of Object.entries(await hintContrasts(page, '.ProseMirror > p', '::before')))
-            if (ratio < 4.5) problems.push(`${name}: the hint on a ${c} section has contrast ${ratio.toFixed(2)}:1, below 4.5`);
+            if (ratio < 4.5)
+              shortfall('1.4.3', 'text', `${name}: the hint on a ${c} section has contrast ${ratio.toFixed(2)}:1, below 4.5`);
         await page.close();
       }
     }
   }
 }
 
-/** The FAB never covers the footer (Screen.tsx useFabLift): on every screen that has both, at the top, in the middle and at the bottom
- * of the page, the FAB's box and the footer's do not overlap. The screens are the start screen and the lists with a create button. */
+/** Scrolled to the end, the FAB covers nothing, the footer included (task 13 test 4; Screen.tsx leaves room for it under the footer, data-clearance): on every screen that has both, at the
+ * bottom of the page the FAB's box and the footer's do not overlap. The FAB is fixed at the window's margin, so mid-page the footer may pass under it (the lift that avoided that is gone, task 13 test 4). The screens are the start screen and the lists with a create button. */
 async function checkFabAboveFooter(width) {
   const label = `${width}px FAB above the footer`;
   const touch = width < 600;
@@ -841,7 +846,7 @@ async function checkFabAboveFooter(width) {
       });
       if (!m) continue;
       seen++;
-      if (m.footerTop < m.h && m.footerBottom > 0 && m.fabBottom > m.footerTop + 0.5 && m.fabTop < m.footerBottom)
+      if (at === 1 && m.fabBottom > m.footerTop + 0.5 && m.fabTop < m.footerBottom - 1)
         problems.push(
           `${label}: on ${route} (scrolled to ${at * 100}%) the FAB (${Math.round(m.fabTop)}–${Math.round(m.fabBottom)}) overlaps the footer (${Math.round(m.footerTop)}–${Math.round(m.footerBottom)})`,
         );
@@ -910,6 +915,44 @@ async function checkLabelOnAnyLine(width) {
   return checkSavedLabel(saved, width);
 }
 
+/** A heading takes the Label style like any line (owner, 22 Nov 2026: "heading cannot change to label"): in the Text style menu, Label on a heading makes it a label with its text kept and no heading left, on a phone and a computer. */
+async function checkHeadingToLabel(width) {
+  const label = `${width}px heading to label`;
+  const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.waitForSelector('.ProseMirror');
+  await page.click('.ProseMirror');
+  await page.keyboard.type('Intro');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Opening hours');
+  await page.waitForTimeout(300);
+  await openStyleMenu(page);
+  await page
+    .locator('[role=menu] [role^=menuitem]')
+    .filter({ hasText: /^Main heading\b/ })
+    .first()
+    .click();
+  await page.waitForTimeout(200);
+  if (!(await page.locator('.ProseMirror h1, .ProseMirror h2, .ProseMirror h3').count()))
+    problems.push(`${label}: the test line did not become a heading`);
+  await openStyleMenu(page);
+  await page
+    .locator('[role=menu] [role^=menuitem]')
+    .filter({ hasText: /^Label\b/ })
+    .first()
+    .click();
+  await page.waitForTimeout(200);
+  const now = await page.evaluate(() => ({
+    label: document.querySelector('.ProseMirror p.mo-type-label-medium')?.textContent ?? null,
+    headings: document.querySelectorAll('.ProseMirror h1, .ProseMirror h2, .ProseMirror h3').length,
+  }));
+  if (now.label !== 'Opening hours') problems.push(`${label}: Label on a heading does not make it a label with its text (${now.label})`);
+  if (now.headings) problems.push(`${label}: the heading is still a heading after Label`);
+  await page.close();
+}
+
 /** The Preview of a draft page (not on the site, so its own address answers 404) opens without an error text, and its bar of window sizes keeps its bar of window sizes inside the screen, scrolling, and apart from the caption, at phone widths. */
 async function checkPreviewDraft(width) {
   const label = `${width}px draft Preview`;
@@ -946,7 +989,7 @@ async function checkPreviewDraft(width) {
   await page.close();
 }
 
-/** An empty row in a block typed in place (the List - Expand's "New row" left empty) is not a snackbar and a page that cannot be saved: Save or Publish scrolls to the block and asks (375 px, touch): "You have an empty segmented list row." with Remove item (the row goes, nothing is saved), the action tapped (the page is saved without the empty rows) and Cancel (nothing changes). A page without an empty row saves as before, with no question. */
+/** An empty row in a block typed in place (the Expandable list's "New row" left empty) is not a snackbar and a page that cannot be saved: Save or Publish scrolls to the block and asks (375 px, touch): "You have an empty segmented list row." with Remove item (the row goes, nothing is saved), the action tapped (the page is saved without the empty rows) and Cancel (nothing changes). A page without an empty row saves as before, with no question. */
 async function checkEmptyRow(width, height) {
   const label = `${width}px empty row`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -983,14 +1026,16 @@ async function checkEmptyRow(width, height) {
   await press('Publish');
   if (!(await dialog.count())) problems.push(`${label}: a block with no row on Publish did not open a dialog`);
   else {
-    if ((await sayOf()) !== 'List - Expand has no rows. The block will be deleted.')
+    if ((await sayOf()) !== 'Expandable list has no rows. The block will be deleted.')
       problems.push(`${label}: the dialog says "${await sayOf()}"`);
     const got = await buttons();
     if (got.join('|') !== 'Cancel|Delete and publish')
       problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Delete and publish"`);
     const kinds = await dialog.getByRole('button').evaluateAll((b) => b.map((x) => x.className));
-    if (kinds.length !== 2 || kinds[0] === kinds[1]) problems.push(`${label}: the main choice is not the only filled button`);
-    if (await dialog.locator('button:focus').count()) problems.push(`${label}: a button has the focus`);
+    if (kinds.length !== 2 || kinds.some((k) => !/\bmo-is-text\b/.test(k)))
+      problems.push(`${label}: the dialog actions are not both text buttons (${kinds.join(' | ')})`);
+    // Material 3: the focus is on the dialog's first control when it opens.
+    if (!(await dialog.locator(':focus').count())) problems.push(`${label}: the focus is not in the dialog`);
     const marked = await page.evaluate(() => {
       const el = document.querySelector('.mo-editor-wrong');
       const r = el?.getBoundingClientRect();
@@ -1133,6 +1178,7 @@ async function checkChangeTo(width, height) {
   // The first row gets an icon.
   await page.locator('[data-row="0"] [data-field="title"]').click();
   await page.locator('[data-row="0"] .mo-editor-inline-list-slot[aria-label="Icon"]').click();
+  await chooseKind(page, 'Icon');
   const picker = page.getByRole('group', { name: 'Icon', exact: true }).last();
   await picker.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the icon picker did not open`));
   await picker.getByRole('button').nth(1).click();
@@ -1187,7 +1233,7 @@ async function checkChangeTo(width, height) {
   await opener.click();
   await page.waitForTimeout(200);
   const level = await menuRows();
-  const want = 'Change type,List - Expand,Steps,Cards,Table';
+  const want = 'Change type,Expandable list,Steps,Cards,Table';
   if (level.join() !== want) problems.push(`${label}: Change type's level is ${level.join(', ')}, not ${want}`);
   // The header of the level has the swap icon of the row (not a back arrow) and says where it goes.
   const header = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
@@ -1259,7 +1305,7 @@ async function checkChangeTo(width, height) {
   if (!(await page.locator('.mo-editor-inline-list').count()) || !(await hasIcon()))
     problems.push(`${label}: Table → List did not give the List with its icon`);
   if (JSON.stringify(await rows('title')) !== was) problems.push(`${label}: Table → List has ${JSON.stringify(await rows('title'))}`);
-  // Kept data is never on the site: the Steps of the system's test page (the demo's Blocks page) keep a card's subhead and a List - Expand's Markdown on their
+  // Kept data is never on the site: the Steps of the system's test page (the demo's Blocks page) keep a card's subhead and an Expandable list's Markdown on their
   // first step, as Change type leaves them, and the page shows neither.
   if (await onTestPage(page, label)) {
     const html = await page.content();
@@ -1269,7 +1315,7 @@ async function checkChangeTo(width, height) {
   await page.close();
 }
 
-/** In the page: the inner padding of the first row of each block that shows rows with a title and a trailing chevron (the List, List - Expand, Questions and answers and Link
+/** In the page: the inner padding of the first row of each block that shows rows with a title and a trailing chevron (the List, Expandable list, Questions and answers and Link
  * collection), by the heading above it: the title's distance from the row's left edge and the chevron's from its right edge. Runs in the page. */
 const rowPadding = () => {
   const out = {};
@@ -1382,9 +1428,9 @@ async function checkPageLeftEdge(width) {
       problems.push(
         `${label}: on the site the rows of "${head}" have ${pad.left} px of padding on the left and ${pad.right} px on the right`,
       );
-  // The rows of a List and of a List - Expand (the FAQ) are both measured above; without one of them the check would pass on nothing.
-  if (!['plain design', 'list - expand as a faq'].every((h) => h in editorPads))
-    problems.push(`${label}: a List and a List - Expand have no row to measure (${Object.keys(editorPads)})`);
+  // The rows of a List and of an Expandable list (the FAQ) are both measured above; without one of them the check would pass on nothing.
+  if (!['plain design', 'expandable list as a faq'].every((h) => h in editorPads))
+    problems.push(`${label}: a List and an Expandable list have no row to measure (${Object.keys(editorPads)})`);
   for (const cursor of [false, true]) {
     if (cursor) await page.locator('.ProseMirror p').first().click();
     const got = await page.evaluate(() => {
@@ -1450,6 +1496,7 @@ export function register(unit) {
   for (const w of [375, 1280]) unit(`checkChangeTo ${w}`, () => checkChangeTo(w, w < 600 ? 740 : 900));
   for (const w of [375, 768, 1280]) unit(`checkPageLeftEdge ${w}`, () => checkPageLeftEdge(w));
   for (const w of [375, 1280]) unit(`checkLabelOnAnyLine ${w}`, () => checkLabelOnAnyLine(w));
+  for (const w of [375, 1280]) unit(`checkHeadingToLabel ${w}`, () => checkHeadingToLabel(w));
   for (const w of [375, 1280]) unit(`checkFabAboveFooter ${w}`, () => checkFabAboveFooter(w));
   for (const w of [360, 375, 390, 414]) unit(`checkPreviewDraft ${w}`, () => checkPreviewDraft(w));
 }

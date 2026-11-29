@@ -10,6 +10,7 @@ import {
   daCms,
   daCommon,
   daDashboard,
+  daForms,
   daLibrary,
   fallbackAt,
   missingIcon,
@@ -21,12 +22,18 @@ import {
   shownItems,
   site,
 } from './support/context.mjs';
-import { allowedKeys, collect, compare, keysOf, problemsOf, readAllowlist, scan, scanRuns, unnamedViolations } from '../a11y.mjs';
-import { activeStatement } from '../theme-statement.mjs';
+import { allowedKeys, collect, compare, keysOf, problemsOf, readAllowlist, scan, scanRuns, codeViolations } from '../a11y.mjs';
+import { activeTheme, isMaterialTheme } from '../theme-statement.mjs';
+import { shortfall } from './support/statement.mjs';
 import { judge, keyboardRuns, viewportOf, walk } from '../keyboard.mjs';
 import * as announce from '../announce.mjs';
 import * as announceFlows from '../announce-flows.mjs';
 import { PHONE_FLOWS, FLOWS, SITE_FLOW, runFlow, runSiteFlow } from '../keyboard-flows.mjs';
+
+/** The WCAG scans (the axe scan, the keyboard walk and flows, the screen reader walk and flows) run only when WCAG_CHECKS=1 (owner, 27 Nov 2026: WCAG 2.2 is
+ * not a rule for the site, the theme or the editor until the base theme, roadmap 0.27.3). CI does not set it; the base theme turns them back on by setting it.
+ * The units stay registered, so their numbers and times do not move. */
+const wcagOn = () => process.env.WCAG_CHECKS === '1';
 
 /** Keyboard focus is visible (Modern Web Guidance, `accessibility`: "Don't disable browser native focus indicators without providing a
  * replacement ... at least 3:1", WCAG 2.4.7 and 1.4.11; the 13 `outline: none` of the theme and the editor, A1 of the audit of 15 Nov 2026).
@@ -110,8 +117,17 @@ async function checkFocusIndicators(width, hash) {
     if (FOCUS_ALLOW.some((allowed) => allowed.match.test(info.name))) continue;
     if (changed < 12 || best < 3) await sharp(focused).toFile(join(shots, `focus-${width}-${stops}.png`));
     if (changed < 12) problems.push(`${label}: ${info.name} shows no indicator when it has the keyboard focus`);
+    // The 3:1 measure is WCAG 1.4.11: printed, never failed (owner, 27 Nov 2026), until the base theme turns WCAG back on with WCAG_CHECKS=1.
+    else if (best < 3 && wcagOn())
+      shortfall(
+        '1.4.11',
+        'focus-ring',
+        `${label}: the focus indicator of ${info.name} (${info.key}) has ${best.toFixed(2)}:1 contrast, under 3:1`,
+      );
     else if (best < 3)
-      problems.push(`${label}: the focus indicator of ${info.name} (${info.key}) has ${best.toFixed(2)}:1 contrast, under 3:1`);
+      console.log(
+        `${label}: the focus indicator of ${info.name} (${info.key}) has ${best.toFixed(2)}:1 contrast, under 3:1 (measured, not failed)`,
+      );
   }
   if (stops < 5) problems.push(`${label}: only ${stops} stops were checked`);
   await page.close();
@@ -144,6 +160,203 @@ async function checkUpdatesCard(width, height) {
   if (box.buttons.some((b) => !inside(b))) problems.push(`${label} start: a button of the "New in" card is outside the card`);
   if (box.cells.some((c) => c.top < box.card.bottom - 1)) problems.push(`${label} start: the "New in" card overlaps the widgets under it`);
   await page.close();
+}
+
+/** The start screen's cards (the notices, the first-run card and the dashboard) stand one card gap apart, 8px (M3 Cards, Specs), with nothing
+ * larger between the version card and the next one. On a phone every card is in one column, so every gap down the column is the same. */
+async function checkStartGaps(width, height) {
+  const label = `${width}px start gaps`;
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.waitForSelector('.mo-editor-start-cards');
+  await page.waitForTimeout(500);
+  const gaps = await page.evaluate(() => {
+    const boxes = [
+      ...document.querySelectorAll(
+        '.mo-editor-start-cards > *:not(.mo-editor-stack-200, .mo-editor-start-cards), .mo-editor-dashboard-grid > *',
+      ),
+    ]
+      .filter(
+        (e) =>
+          !e.parentElement.parentElement?.classList.contains('mo-editor-start-cards') ||
+          e.parentElement.classList.contains('mo-editor-dashboard-grid'),
+      )
+      .map((e) => e.getBoundingClientRect())
+      .filter((b) => b.height > 0)
+      .sort((a, b) => a.top - b.top);
+    const out = [];
+    for (let i = 1; i < boxes.length; i++)
+      if (boxes[i].left < boxes[i - 1].right && boxes[i].top >= boxes[i - 1].bottom - 1)
+        out.push(Math.round(boxes[i].top - boxes[i - 1].bottom));
+    return out;
+  });
+  if (gaps.some((g) => g !== 8)) problems.push(`${label}: the gaps between the cards are ${gaps.join(', ')} px, not all 8`);
+  await page.close();
+}
+
+/** The main navigation (the rail, and the standard drawer it opens into) is drawn in M3's surface container, not in the page's own colour
+ * (Navigation rail, Specs, Color: the Container role is "Surface container"; 0.19.7, owner, 25 Nov 2026: the rail lost its colour again
+ * when 0.19.5 dropped the editor's override and the part fell back to the surface). Measures the computed background of the rail's frame
+ * and of the open drawer against probes painted with the two roles: it must equal --mo-sys-color-surface-container and differ from
+ * --mo-sys-color-surface. Light and dark. */
+async function checkMainNavColor(width, height) {
+  const label = `${width}px main navigation colour`;
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
+    page.on('pageerror', (e) => problems.push(`${label} ${scheme}: ${e.message}`));
+    await openEditor(page, site);
+    await page.waitForSelector('.mo-editor-main-rail-frame, .mo-navigation-drawer__standard, .mo-editor-main-drawer-frame', {
+      state: 'attached',
+    });
+    await page.waitForTimeout(500);
+    const measure = () =>
+      page.evaluate(() => {
+        const paint = (role) => {
+          const probe = document.createElement('div');
+          probe.style.cssText = `position:fixed;inline-size:1px;block-size:1px;background:var(--mo-sys-color-${role})`;
+          document.body.append(probe);
+          const c = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return c;
+        };
+        const bg = (sel) => {
+          const e = document.querySelector(sel);
+          return e && e.getBoundingClientRect().width > 0 ? getComputedStyle(e).backgroundColor : null;
+        };
+        return {
+          container: paint('surface-container'),
+          surface: paint('surface'),
+          rail: bg('.mo-editor-main-rail-frame'),
+          drawer: bg('.mo-navigation-drawer__standard'),
+        };
+      });
+    const found = [];
+    let m = await measure();
+    if (m.rail) found.push(['the rail', m.rail]);
+    if (m.drawer) found.push(['the drawer', m.drawer]);
+    if (width >= 600 && !m.drawer) {
+      // Open the drawer (the menu button in the rail) to measure it as well.
+      await page
+        .locator('nav.mo-editor-main-rail button, .mo-editor-main-rail-frame button')
+        .first()
+        .click({ timeout: 3000 })
+        .catch(() => {});
+      await page.waitForTimeout(600);
+      m = await measure();
+      if (m.drawer) found.push(['the open drawer', m.drawer]);
+    }
+    if (!found.length) problems.push(`${label} ${scheme}: neither the rail nor the drawer was found`);
+    for (const [what, color] of found) {
+      if (color === m.surface)
+        problems.push(`${label} ${scheme}: ${what} is ${color}, the page's own surface colour; M3's role is surface-container`);
+      else if (color !== m.container) problems.push(`${label} ${scheme}: ${what} is ${color}, not surface-container (${m.container})`);
+    }
+    await page.close();
+  }
+}
+
+/** Every surface keeps its Material 3 container role (the drawer and rail lost theirs twice: 0.19.5 and 0.19.7). Each row is one variant or state of a
+ * component with its own selector, the role M3's Specs page prints for it and the page that shows it; a variant that differs on purpose is its own
+ * row (the full-screen search view is Surface container low, the divided one high; a standard bottom sheet at side-sheet width is a side sheet).
+ * The colors page's preview shows the site's own colours in both schemes, so it is not measured, and the docked search view only draws while open. Measured light and dark at 1280: the computed background of every visible match must equal the role painted on a probe in the same page. */
+const SURFACE_ROLES = [
+  // [component and variant, selector, role, hash that shows it]
+  ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container', ''],
+  ['Navigation rail frame', '.mo-editor-main-rail-frame', 'surface-container', ''],
+  ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
+  ['Page', 'body', 'surface', ''],
+  ['Search bar', '.mo-search-bar', 'surface-container-high', ''],
+  ['Dashboard widget (outlined card)', '.mo-editor-widget-list.mo-is-outlined, .mo-editor-widget-text.mo-is-outlined', 'surface', ''],
+  ['Card, filled', '.mo-card.mo-is-filled', 'surface-container-highest', 'developer/parts/ui'],
+  ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', 'developer/parts/ui'],
+  ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
+  ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
+  ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container', 'developer/parts/ui'],
+  ['Top app bar, scrolled', '.mo-top-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
+  ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
+  ['Toolbar, docked', '.mo-toolbar.mo-is-standard', 'surface-container', 'developer/parts/ui'],
+  ['Card, outlined (not selected)', '.mo-card.mo-is-outlined:not(.mo-is-selected)', 'surface', 'developer/parts/ui'],
+  ['Card, outlined selected', '.mo-card.mo-is-outlined.mo-is-selected', 'secondary-container', 'developer/parts/ui'],
+  ['Side sheet, standard', '.mo-sheet__container.mo-is-side:not(.mo-sheet__modal)', 'surface', 'developer/parts/ui'],
+  ['Side sheet, modal', '.mo-sheet__modal', 'surface-container-low', 'developer/parts/ui'],
+  ['Bottom sheet', '.mo-sheet__container.mo-is-bottom:not([data-wide="side-sheet"])', 'surface-container-low', 'developer/parts/ui'],
+  [
+    'Bottom sheet, standard at side-sheet width (a side sheet)',
+    '.mo-sheet__container.mo-is-bottom[data-wide="side-sheet"]',
+    'surface',
+    'developer/parts/ui',
+  ],
+  ['Dialog', '.mo-dialog:not(.mo-is-full-screen)', 'surface-container-high', 'developer/parts/ui'],
+  ['Menu', '.mo-menu:not(.mo-is-vibrant):not(:has(> .mo-menu__group:first-child))', 'surface-container-low', 'developer/parts/ui'],
+  ['Menu, vibrant', '.mo-menu.mo-is-vibrant:not(:has(> .mo-menu__group:first-child))', 'tertiary-container', 'developer/parts/ui'],
+  [
+    'Menu group (gap between groups)',
+    '.mo-menu:not(.mo-is-vibrant):not(.mo-menu__groups-divider) > .mo-menu__group',
+    'surface-container-low',
+    'developer/parts/ui',
+  ],
+  [
+    'Search view, full screen (dialog)',
+    '.mo-search:not(.mo-is-divided) > dialog.mo-search-view',
+    'surface-container-low',
+    'developer/parts/ui',
+  ],
+  [
+    'Search view, divided style (dialog)',
+    '.mo-search.mo-is-divided > dialog.mo-search-view',
+    'surface-container-high',
+    'developer/parts/ui',
+  ],
+  ['Scroll field list', '.mo-scroll-field__list', 'surface-container-lowest', 'developer/parts/ui'],
+];
+
+async function checkSurfaceRoles(width, height) {
+  const label = `${width}px surface roles`;
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
+    page.on('pageerror', (e) => problems.push(`${label} ${scheme}: ${e.message}`));
+    await openEditor(page, site);
+    await page.waitForSelector('.mo-top-app-bar', { state: 'attached' });
+    for (const hash of [...new Set(SURFACE_ROLES.map((r) => r[3]))]) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForTimeout(900);
+      const rows = SURFACE_ROLES.filter((r) => r[3] === hash).map(([name, selector, role]) => ({ name, selector, role }));
+      const out = await page.evaluate((rows) => {
+        const paint = (role) => {
+          const probe = document.createElement('div');
+          probe.style.cssText = `position:fixed;inline-size:1px;block-size:1px;background:var(--mo-sys-color-${role})`;
+          document.body.append(probe);
+          const c = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return c;
+        };
+        return rows.map((r) => {
+          const seen = new Set();
+          for (const e of document.querySelectorAll(r.selector)) {
+            const b = e.getBoundingClientRect();
+            // A closed dialog and a hidden panel have no box: only what is drawn is measured.
+            if (b.width > 0 && b.height > 0) seen.add(getComputedStyle(e).backgroundColor);
+          }
+          return { ...r, expected: paint(r.role), seen: [...seen] };
+        });
+      }, rows);
+      for (const r of out) {
+        // A row that matches nothing drawn would pass for ever: every row but the rail (it shows at a phone width; checkMainNavColor measures it) needs one.
+        if (!r.seen.length && r.name !== 'Navigation rail frame')
+          problems.push(`${label} ${scheme} #${hash || 'start'}: ${r.name} (${r.selector}) matched nothing drawn`);
+        for (const c of r.seen)
+          if (c !== r.expected) {
+            // Material keeps the hard check; on any other theme the unit does not run (the colours are the site owner's, chosen in the colour editor).
+            if (isMaterialTheme())
+              problems.push(
+                `${label} ${scheme} #${hash || 'start'}: ${r.name} (${r.selector}) is ${c}, M3's role is ${r.role} (${r.expected})`,
+              );
+          }
+      }
+    }
+    await page.close();
+  }
 }
 
 /** Why the site can't update itself shows on the start screen (BlockedUpdateNotice.tsx, reasons in src/cmsBlocked.mjs), in each state the Worker's
@@ -251,6 +464,250 @@ async function checkStartSubtitle() {
   }
 }
 
+/** Style (C20): the main menu's section of seven pages. Each item opens its own page at #style/<name> with its title, the old addresses
+ * land on the new ones, and Icons names Material Symbols only. */
+async function checkStyleMenu(width, height) {
+  const label = `${width}px style menu`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const go = async (hash) => {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await page.waitForTimeout(300);
+  };
+  const names = {
+    color: 'Color',
+    elevation: 'Elevation',
+    icons: 'Icons',
+    motion: 'Motion',
+    shape: 'Shape',
+    spacing: 'Spacing',
+    typography: 'Typography',
+  };
+  for (const [name, title] of Object.entries(names)) {
+    await go(`style/${name}`);
+    const heading = await page.evaluate(
+      () => document.querySelector('main h1, main [role=heading][aria-level="1"], header h1')?.textContent?.trim() ?? '',
+    );
+    if (heading !== title) problems.push(`${label} #style/${name}: the page's title is "${heading}" (should be "${title}")`);
+  }
+  for (const [old, now] of [
+    ['company/colors', 'style/color'],
+    ['appearance/motion', 'style/motion'],
+    ['developer/parts/values', 'style/color'],
+  ]) {
+    await go(old);
+    const hash = await page.evaluate(() => location.hash);
+    if (hash !== `#${now}`) problems.push(`${label} #${old}: lands on ${hash} (should be #${now})`);
+  }
+  await go('style/icons');
+  const text = await page.evaluate(() => document.querySelector('main')?.textContent ?? '');
+  if (/phosphor|lucide/i.test(text)) problems.push(`${label} #style/icons: names Phosphor or Lucide`);
+  await page.close();
+}
+
+/** Style is a section with a chevron, like Globals (owner, 26 Nov 2026: "Styles items should be a sublist like global. When on a submenu like global
+ * write name eg Globals, inverted is back."). On the first level Style is a row with a chevron and its seven pages are not listed; its row opens the
+ * list under a back row; the back row keeps the arrow (accessible name "Back to Main menu: <section>", which holds the visible text) and reads the section's name (Style, Globals), not "Back";
+ * the open screen is marked; the back row returns to the first level. From 1000 px the collapsed rail has one Style item that opens the drawer at its
+ * list. Material 3's Navigation drawer pages print nothing about a sub-level header (the nearest pattern is the header, Anatomy). */
+async function checkStyleSublist(width, height) {
+  const label = `${width}px style sublist`;
+  const wide = width >= 1000;
+  const names = ['Color', 'Elevation', 'Icons', 'Motion', 'Shape', 'Spacing', 'Typography'];
+  const hrefs = names.map((n) => `#style/${n.toLowerCase()}`);
+  const panel = '.mo-editor-main-drawer-panel';
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const go = async (hash) => {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await page.waitForTimeout(300);
+  };
+  const openDrawer = async () => {
+    if (await page.locator(`${panel} nav`).first().isVisible()) return;
+    await page
+      .locator(wide ? 'nav.mo-editor-main-rail button[aria-expanded]' : 'header button[aria-expanded]')
+      .first()
+      .click();
+    await page.waitForTimeout(600);
+  };
+  // What the drawer shows: the header's text and accessible name, and the visible rows.
+  const read = () =>
+    page.evaluate(
+      ({ panel, selector }) => {
+        const back = document.querySelector(`${panel} .mo-navigation-drawer__back`);
+        const visible = (e) => {
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        };
+        const typeOf = (e) => {
+          const c = e && getComputedStyle(e);
+          return c && [c.fontFamily, c.fontSize, c.fontWeight, c.lineHeight, c.letterSpacing].join(' | ');
+        };
+        return {
+          back:
+            back && visible(back)
+              ? {
+                  text: back.textContent.trim(),
+                  name: back.getAttribute('aria-label'),
+                  type: typeOf(back.querySelector('.mo-navigation-drawer__label')),
+                  title: typeOf(document.querySelector('h1[data-screen-title]')),
+                  target: Math.round(back.querySelector('.mo-navigation-drawer__icon').getBoundingClientRect().width),
+                  glyph: Math.round(back.querySelector('.mo-navigation-drawer__icon svg').getBoundingClientRect().width),
+                }
+              : null,
+          links: [...document.querySelectorAll(`${panel} nav a[href^="#style/"]`)].filter(visible).map((a) => ({
+            href: a.getAttribute('href'),
+            text: a.textContent.trim(),
+            current: a.getAttribute('aria-current'),
+            icon: !!a.querySelector('.mo-navigation-drawer__icon svg'),
+          })),
+          rows: [...document.querySelectorAll(`${panel} nav ${selector}`)].filter(visible).map((e) => e.textContent.trim()),
+        };
+      },
+      { panel, selector: 'button.mo-navigation-drawer__item' },
+    );
+  const press = async (text) => {
+    await page.locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: text }).first().click();
+    await page.waitForTimeout(400);
+  };
+
+  // 1. The first level: a Style row, and no Style page listed.
+  await go('');
+  await openDrawer();
+  let got = await read();
+  if (got.back) problems.push(`${label}: the first level shows a back row ("${got.back.text}")`);
+  if (!got.rows.some((r) => r === 'Style'))
+    problems.push(`${label}: the first level has no Style row with a chevron (${got.rows.join(', ')})`);
+  if (got.links.length) problems.push(`${label}: the first level lists Style pages (${got.links.map((l) => l.href).join(', ')})`);
+
+  // 1b. The drawer's scrolling lists draw no scrollbar (M3 prints none) and still scroll: on a short screen the panel is higher than it
+  // shows, takes scrollTop, and no space is kept for a bar.
+  const full = await page.viewportSize();
+  await page.setViewportSize({ width, height: 300 });
+  await page.waitForTimeout(300);
+  const bars = await page.evaluate((panel) => {
+    const scrollers = [document.querySelector(panel), document.querySelector('.mo-editor-main-drawer-frame')]
+      .concat(document.querySelector('.mo-editor-main-rail .mo-nav-rail__items'))
+      .filter(Boolean);
+    return scrollers.map((e) => {
+      const before = e.scrollTop;
+      e.scrollTop = 40;
+      const moved = e.scrollTop !== before;
+      e.scrollTop = before;
+      return {
+        name: e.className.toString().split(' ')[0],
+        width: getComputedStyle(e).scrollbarWidth,
+        gutter: e.offsetWidth - e.clientWidth - e.clientLeft * 2,
+        scrolls: e.scrollHeight > e.clientHeight,
+        moved,
+      };
+    });
+  }, panel);
+  for (const b of bars) {
+    if (b.width !== 'none' || b.gutter !== 0)
+      problems.push(`${label}: ${b.name} shows a scrollbar (scrollbar-width ${b.width}, ${b.gutter}px)`);
+    if (b.scrolls && !b.moved) problems.push(`${label}: ${b.name} no longer scrolls`);
+  }
+  if (!bars.some((b) => b.scrolls)) problems.push(`${label}: no drawer list is high enough to scroll on a 300px screen`);
+  await page.setViewportSize(full);
+  await page.waitForTimeout(300);
+
+  // 2. Style opens its list, in order, each with an icon; the back row reads "Style" and is named "Back to Main menu: Style".
+  await press('Style');
+  got = await read();
+  if (got.links.map((l) => l.href).join() !== hrefs.join() || got.links.map((l) => l.text).join() !== names.join())
+    problems.push(`${label}: the Style list is ${got.links.map((l) => l.text).join(', ')} (should be ${names.join(', ')})`);
+  if (got.links.some((l) => !l.icon)) problems.push(`${label}: a Style row has no icon`);
+  if (!got.back) problems.push(`${label}: the Style list has no back row`);
+  else {
+    if (got.back.text !== 'Style') problems.push(`${label}: the back row reads "${got.back.text}" (should be "Style")`);
+    if (got.back.name !== 'Back to Main menu: Style')
+      problems.push(`${label}: the back row's name is "${got.back.name}" (should be "Back to Main menu: Style")`);
+  }
+  // The back row is set like the top bar: its name in the page title's type, its arrow a 48dp target with the 24dp icon.
+  if (got.back) {
+    if (got.back.type !== got.back.title)
+      problems.push(`${label}: the back row's type is "${got.back.type}", the page title's is "${got.back.title}"`);
+    if (got.back.target !== 48 || got.back.glyph !== 24)
+      problems.push(`${label}: the back arrow is ${got.back.target}px with a ${got.back.glyph}px icon (should be 48 and 24)`);
+  }
+  await page.screenshot({ path: join(shots, `style-sublist-${width}.png`) });
+
+  // 3. A page of Style is marked in the list, and the drawer opens at Style on it (Escape or the back row first closes the list).
+  await go('style/shape');
+  await openDrawer();
+  got = await read();
+  const marked = got.links.filter((l) => l.current === 'page').map((l) => l.href);
+  if (marked.join() !== '#style/shape')
+    problems.push(`${label} #style/shape: the marked rows are "${marked.join(', ')}" (should be #style/shape)`);
+
+  // 4. The back row returns to the first level.
+  await page.locator(`${panel} .mo-navigation-drawer__back`).first().click();
+  await page.waitForTimeout(400);
+  got = await read();
+  if (got.back || got.links.length) problems.push(`${label}: the back row does not return to the first level`);
+
+  // 5. Globals reads its own name, not "Back".
+  await press('Globals');
+  got = await read();
+  if (got.back?.text !== 'Globals') problems.push(`${label}: the back row of Globals reads "${got.back?.text}" (should be "Globals")`);
+  if (got.back?.name !== 'Back to Main menu: Globals') problems.push(`${label}: Globals' back row is named "${got.back?.name}"`);
+
+  // 5b. Escape and the back row return the focus to the section that opened the list, for every section, with the focus ring showing.
+  await go('');
+  await openDrawer();
+  const focused = () =>
+    page.evaluate(() => {
+      const a = document.activeElement;
+      return a && { text: a.textContent.trim(), visible: a.matches(':focus-visible') };
+    });
+  for (const section of ['Content', 'Business', 'Style', 'Globals']) {
+    for (const how of ['Escape', 'back row']) {
+      await page
+        .locator(`${panel} nav button.mo-navigation-drawer__item`, { hasText: new RegExp(`^${section}$`) })
+        .first()
+        .focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      if (how === 'Escape') await page.keyboard.press('Escape');
+      else {
+        await page.locator(`${panel} .mo-navigation-drawer__back`).first().focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForTimeout(400);
+      const f = await focused();
+      if (f?.text !== section)
+        problems.push(`${label}: after ${how} from ${section} the focus is on "${f?.text}" (should be "${section}")`);
+      else if (!f.visible) problems.push(`${label}: after ${how} from ${section} the focus ring does not show`);
+    }
+  }
+
+  // 6. The rail: one Style item, no Style page in it; it opens the drawer at its list.
+  if (wide) {
+    await page.locator(`${panel} > :first-child button[aria-expanded="true"]`).first().click();
+    await page.waitForTimeout(600);
+    const rail = await page.evaluate(() =>
+      [...document.querySelectorAll('nav.mo-editor-main-rail .mo-nav-rail__item')]
+        .filter((e) => e.getBoundingClientRect().width > 0)
+        .map((e) => ({ tag: e.tagName, text: e.textContent.trim(), href: e.getAttribute('href') })),
+    );
+    const styleItems = rail.filter((r) => r.text === 'Style');
+    if (styleItems.length !== 1 || styleItems[0].tag !== 'BUTTON')
+      problems.push(
+        `${label}: the rail has ${styleItems.length} Style items (should be one button): ${rail.map((r) => r.text).join(', ')}`,
+      );
+    if (rail.some((r) => r.href?.startsWith('#style/'))) problems.push(`${label}: the rail lists a Style page`);
+    await page.locator('nav.mo-editor-main-rail .mo-nav-rail__item', { hasText: 'Style' }).first().click();
+    await page.waitForTimeout(600);
+    got = await read();
+    if (got.back?.text !== 'Style' || got.links.length !== names.length)
+      problems.push(`${label}: the rail's Style item does not open the drawer at the Style list`);
+  }
+  await page.close();
+}
+
 /** Settings lists the seven screens A-Z, the cog is the last item at the bottom of the menu (drawer, rail) and is marked on Settings' screens only. */
 async function checkSettingsAndMenu(width, height) {
   const label = `${width}px`;
@@ -341,15 +798,18 @@ async function checkSettingsAndMenu(width, height) {
   const drawer = '.mo-editor-main-drawer-panel nav';
   if (width >= 1000) {
     // The standard drawer is open: four sections, the start screen and the cog, and the cog last, at the bottom.
+    await scrollMenuToEnd(page);
     const items = await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`);
     const sections = items.filter((i) => i.tag === 'BUTTON').length;
     const links = items.filter((i) => i.tag === 'A').map((i) => i.href);
     // Under "Apps": Store, then the pages of the installed connectors, plugins and themes, and no app installed.
+    // Style is a section with its own list, like Globals: the first level has its row (a button), and its seven pages are on the second level
+    // (checkStyleSublist).
     const appRows = ['#settings/appstore', '#installed/connectors', '#installed/plugins', '#appearance/themes'];
     const apps = ['#', ...appRows, '#settings'];
-    if (sections !== 3 || links.join() !== apps.join())
+    if (sections !== 4 || links.join() !== apps.join())
       problems.push(
-        `${label} menu: the first level has ${sections} sections and the links ${links.join(', ')} (should be 3 and ${apps.join(', ')})`,
+        `${label} menu: the first level has ${sections} sections and the links ${links.join(', ')} (should be 4 and ${apps.join(', ')})`,
       );
     // Each row under "Apps" has an icon.
     const noIcon = await page.evaluate(
@@ -365,6 +825,7 @@ async function checkSettingsAndMenu(width, height) {
     // The modal drawer: open it with the top bar's button.
     await page.locator('header').getByRole('button', { name: '\u00c5bn menuen' }).first().click();
     await page.waitForTimeout(600);
+    await scrollMenuToEnd(page);
     checkCog(label, 'menuen', await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`), height);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
@@ -379,7 +840,7 @@ async function checkSettingsAndMenu(width, height) {
     ['developer/caching', true],
     ['developer/parts', true],
     ['developer/parts/editor', true],
-    ['company/colors', false],
+    ['style/color', false],
     ['global/header', false],
     ['global/footer', false],
     ['global/side-column', false],
@@ -399,6 +860,7 @@ async function checkSettingsAndMenu(width, height) {
     await go('');
     await page.click('.mo-editor-main-drawer-panel > :first-child button[aria-expanded="true"]');
     await page.waitForTimeout(600);
+    await scrollMenuToEnd(page);
     checkCog(label, 'skinnen', await page.evaluate(shownItems, 'nav.mo-editor-main-rail .mo-nav-rail__item'), height);
     const railCurrent = (hash) =>
       go(hash).then(() =>
@@ -406,7 +868,7 @@ async function checkSettingsAndMenu(width, height) {
       );
     if ((await railCurrent('developer/caching')) !== 'page')
       problems.push(`${label} the rail #developer/caching: the cog must be selected`);
-    for (const hash of ['company/colors', 'global/header', 'licenses'])
+    for (const hash of ['style/color', 'global/header', 'licenses'])
       if ((await railCurrent(hash)) === 'page') problems.push(`${label} the rail #${hash}: the cog must not be selected`);
     if ((await railCurrent('list/pages')) === 'page') problems.push(`${label} the rail #list/pages: the cog must not be selected`);
     await page.screenshot({ path: join(shots, 'rail.png') });
@@ -598,6 +1060,22 @@ async function checkDashboardEdit(width, height) {
       `${label}: Blog rhythm's settings did not open and save through the sheet, at the step "${step}" (${e.message.split('\n')[0]}; ${shown})`,
     );
   }
+  // The sheet must be closed before the next part: close it with its own Cancel button (never a blanket Escape). If it stays
+  // open, stop here with a problem that names the step, so the failure is not a timeout on "Add widget" behind the sheet.
+  if (await rhythmSheet.isVisible().catch(() => false)) {
+    await rhythmSheet
+      .getByRole('button', { name: daCommon.cancel, exact: true })
+      .click({ timeout: 2000 })
+      .catch(() => {});
+    await rhythmSheet.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    if (await rhythmSheet.isVisible().catch(() => false)) {
+      problems.push(
+        `${label}: Blog rhythm's settings sheet is still open after the step "${step}", so "${daDashboard.addWidget}" was not run`,
+      );
+      await adding.close();
+      return;
+    }
+  }
   await addButton.click();
   await sheet
     .waitFor({ state: 'visible', timeout: 5000 })
@@ -641,6 +1119,15 @@ async function checkDashboardEdit(width, height) {
 }
 
 // The cog is the last of `items` (shown, from the top) and at the bottom of the screen.
+/** Scrolls the main menu (the drawer, its modal panel or the rail) to its end, so the cog, the last item, is in the window. */
+const scrollMenuToEnd = (page) =>
+  page.evaluate(() => {
+    for (const el of document.querySelectorAll(
+      '.mo-editor-main-drawer-frame, .mo-editor-main-rail-frame, .mo-editor-main-drawer-panel, .mo-nav-rail__items, dialog nav',
+    ))
+      el.scrollTo({ top: el.scrollHeight, behavior: 'instant' });
+  });
+
 function checkCog(label, where, items, height) {
   const cog = items.find((i) => i.href === '#settings');
   if (!cog) return problems.push(`${label} ${where}: the cog (#settings) is missing or hidden`);
@@ -768,7 +1255,7 @@ const keyStates = {
 // The screens that show the key: where each is (its address after the "#", CMS_ROUTE in CmsPage.tsx for "Morpheme").
 const keyScreens = { appstore: 'settings/appstore', morpheme: 'morpheme' };
 // "Morpheme" in every state: the version, the problems and the notes are text (CMS_STATUS in built-site.mjs), every list row
-// has an action (a link or a button), and Update and the connection work. The one row without an action of its own is the
+// has an action (a link or a button), and Try again and the connection work. The one row without an action of its own is the
 // store connection's "Connected to Morpheme" (it shows the state; its button "Disconnect" is beside it, and the
 // key states above check that it is there), so that row is left out. The status lines (a problem or a note, `.mo-editor-status-line`,
 // a list row with an icon and text) are text only and are left out too.
@@ -777,6 +1264,8 @@ async function checkMorpheme(page, state) {
   for (const x of [
     `Version ${CMS_STATUS.running}`,
     'Version 99.0.0 er klar',
+    daCms.failedBuild('99.0.0'),
+    daCms.seeBuild('99.0.0'),
     'Hjemmesiden har intet GitHub-token',
     'A made-up note for the checks.',
   ])
@@ -801,8 +1290,8 @@ async function checkMorpheme(page, state) {
       () => true,
       () => false,
     );
-  await page.getByRole('button', { name: daCms.update, exact: true }).click();
-  if (!(await posted)) problems.push(`morpheme (${state}): Update does not send a POST to /api/cms/update`);
+  await page.getByRole('button', { name: daCms.tryAgain, exact: true }).click();
+  if (!(await posted)) problems.push(`morpheme (${state}): Try again does not send a POST to /api/cms/update`);
   // The connection: Connect makes the site connected (the fake store flips on the POST).
   if (state === 'open') {
     await page.getByRole('button', { name: da.connect, exact: true }).click();
@@ -819,14 +1308,14 @@ async function checkMorpheme(page, state) {
  * or the computer (1280 px); a screen of the list is checked on its own, so a shard that runs the unit checks every screen. */
 async function checkA11y(page, width, hash) {
   // Only in the CMS repository: a site that installed the package has no axe-core, and the allowlist is the demo's (scripts/a11y.mjs, scanRuns).
-  if (!scanRuns()) return;
+  if (!wcagOn() || !scanRuns()) return;
   const viewport = width < 600 ? 'phone' : 'computer';
   const place = `#${hash}`;
   // The screen settles first: a list or a sheet that is still drawing would be a finding that is gone a moment later.
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  const found = keysOf(unnamedViolations(await scan(page), activeStatement().statement), place, viewport);
+  const found = keysOf(codeViolations(await scan(page), activeTheme()), place, viewport);
   if (process.env.A11Y_COLLECT) return collect(process.env.A11Y_COLLECT, found);
   const allowed = allowedKeys(readAllowlist(), (p) => p === place);
   for (const key of [...allowed.keys()]) if (!key.endsWith(`\t${viewport}`)) allowed.delete(key);
@@ -838,7 +1327,7 @@ async function checkA11y(page, width, hash) {
  * it runs after the screen's other checks; the screen is left without focus. */
 async function checkKeyboard(page, width, hash) {
   // Only in the CMS repository: the allowlist is the demo's (scripts/keyboard.mjs, keyboardRuns).
-  if (!keyboardRuns()) return;
+  if (!wcagOn() || !keyboardRuns()) return;
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   const { findings } = await walk(page);
@@ -851,7 +1340,7 @@ async function checkKeyboard(page, width, hash) {
  * other content items, the pages other units make for themselves (`zz-check-page.md` …) among them, are not. */
 async function checkAnnounce(page, width, hash) {
   // Only in the CMS repository: the allowlist is the demo's (scripts/announce.mjs, announceRuns).
-  if (!announce.announceRuns()) return false;
+  if (!wcagOn() || !announce.announceRuns()) return false;
   if (!announce.announceWalks(hash)) return false;
   await page.waitForTimeout(300);
   const { findings } = await announce.walk(page);
@@ -862,7 +1351,7 @@ async function checkAnnounce(page, width, hash) {
 /** The main flows with what is announced recorded (scripts/announce-flows.mjs): A, B, C, F, I, J, K and L at the computer, A, B, F and J also at the phone (375 px).
  * The speech log goes to announce-log.txt (ANNOUNCE_LOG); CI keeps it. */
 async function checkAnnounceFlows(width) {
-  if (!announce.announceRuns()) return;
+  if (!wcagOn() || !announce.announceRuns()) return;
   for (const flow of announceFlows.FLOWS) {
     if (width < 600 && !announceFlows.PHONE_FLOWS.includes(flow)) continue;
     const { findings, errors, lines } = await announceFlows.runAnnounceFlow(browser, site, flow, width);
@@ -874,7 +1363,7 @@ async function checkAnnounceFlows(width) {
 
 /** The main flows by keyboard (scripts/keyboard-flows.mjs): A to I at the computer, A, B and F also at the phone (375 px). */
 async function checkKeyboardFlows(width) {
-  if (!keyboardRuns()) return;
+  if (!wcagOn() || !keyboardRuns()) return;
   for (const flow of FLOWS) {
     if (width < 600 && !PHONE_FLOWS.includes(flow)) continue;
     const { findings, errors } = await runFlow(browser, site, flow, width);
@@ -887,7 +1376,109 @@ async function checkKeyboardFlows(width) {
   problems.push(...judge(findings, `flow ${SITE_FLOW}`, viewportOf(width)).map((line) => `${width}px ${line}`));
 }
 
+/** The strip from Save until the website has the save (BuildProgress.tsx, plan 2026-11-25-0-19-8, task 12): "Saved. Publishing" with the theme's
+ * progress bar (named, role progressbar) under the top bar, then "Live" (determinate, gone by itself) or, when the build fails, "Not live" with
+ * the build's link and Dismiss, the failure message of the save still there. Nothing scrolls the page sideways and the strip stays in the width.
+ * `outcome`: what Cloudflare's build of the save does (the poll of deploy.ts waitForSite is 10 seconds). */
+async function checkBuildProgress(width, outcome) {
+  const label = `${width}px save progress (${outcome})`;
+  const text = daApp.buildProgress;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'da-DK' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  let commitsSeen = 0;
+  await page.route('**/api/github/commit', (r) => {
+    commitsSeen++;
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ commit: 'saved-commit', blobs: {} }) });
+  });
+  await page.route('**/api/autosave**', (r) =>
+    r.request().method() === 'GET'
+      ? r.fulfill({ status: 404, body: '' })
+      : r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'off' }) }),
+  );
+  // The build's answer: the site's version.json names the saved commit (live) or an old one, and the build's check run says failure or not.
+  await page.route('**/editor/version.json', (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ commit: outcome === 'live' ? 'saved-commit' : 'old-commit', editor: 'x' }),
+    }),
+  );
+  await page.route('**/api/github/graphql', async (r) => {
+    const body = r.request().postData() || '';
+    if (!body.includes('checkSuites')) return r.fallback();
+    const nodes = outcome === 'failed' ? [{ conclusion: 'FAILURE', app: { slug: 'cloudflare-workers-and-pages' } }] : [];
+    return r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { repository: { object: { checkSuites: { nodes } } } } }),
+    });
+  });
+  await page.goto(`${site}/editor/#src/content/pages/zz-check-page.md`);
+  await page.waitForSelector('.ProseMirror p', { timeout: 30_000 });
+  await page.click('.ProseMirror p');
+  await page.keyboard.press('End');
+  await page.keyboard.type(' saved for the progress');
+  // Publish (a draft's save does not go to the website, so it has no progress to show).
+  await page.getByRole('button', { name: daForms.versions.publish, exact: true }).click();
+  const strip = page.locator('.mo-editor-build-progress');
+  await strip.waitFor({ timeout: 10_000 }).catch(async () => {
+    problems.push(
+      `${label}: no strip after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
+    );
+  });
+  if (!(await strip.count())) return page.close();
+  const state = () =>
+    strip.evaluate((el) => ({
+      step: el.dataset.step,
+      text: el.querySelector('p')?.textContent,
+      bar: el.querySelector('[role="progressbar"]')
+        ? {
+            name: el.querySelector('[role="progressbar"]').getAttribute('aria-label'),
+            now: el.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),
+          }
+        : null,
+      links: [...el.querySelectorAll('a[href]')].map((a) => [a.textContent, a.getAttribute('href')]),
+      buttons: [...el.querySelectorAll('button')].map((b) => b.textContent),
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 || el.scrollWidth > el.clientWidth + 1,
+    }));
+  const first = await state();
+  if (first.step !== 'publishing' || first.text !== text.publishing)
+    problems.push(`${label}: first the strip says "${first.text}" (${first.step}), not "${text.publishing}"`);
+  if (!first.bar || first.bar.name !== text.label || first.bar.now !== null)
+    problems.push(
+      `${label}: while publishing the progress bar is ${JSON.stringify(first.bar)}, not an indeterminate one named "${text.label}"`,
+    );
+  if (first.wide) problems.push(`${label}: the strip scrolls the page sideways`);
+  const step = outcome === 'live' ? 'live' : 'not-live';
+  await page.waitForSelector(`.mo-editor-build-progress[data-step="${step}"]`, { timeout: 30_000 }).catch(() => {});
+  const last = await state();
+  if (last.step !== step) problems.push(`${label}: after the build the strip is "${last.step}", not ${step}`);
+  else if (outcome === 'live') {
+    if (last.text !== text.live || last.bar?.now !== '100')
+      problems.push(`${label}: Live shows "${last.text}" and bar ${JSON.stringify(last.bar)}`);
+    await page
+      .waitForSelector('.mo-editor-build-progress', { state: 'detached', timeout: 10_000 })
+      .catch(() => problems.push(`${label}: Live does not go away by itself`));
+  } else {
+    if (last.text !== text.notLive) problems.push(`${label}: Not live says "${last.text}"`);
+    if (last.bar) problems.push(`${label}: Not live still shows a progress bar`);
+    if (!last.links.some(([name, href]) => name === text.seeBuild && /\/commit\/saved-commit\/checks$/.test(href)))
+      problems.push(`${label}: no "${text.seeBuild}" link to the build's checks (${JSON.stringify(last.links)})`);
+    if (!last.buttons.includes(text.dismiss)) problems.push(`${label}: no ${text.dismiss} button`);
+    if (last.wide) problems.push(`${label}: Not live scrolls the page sideways`);
+    await strip.getByRole('button', { name: text.dismiss, exact: true }).click();
+    await page
+      .waitForSelector('.mo-editor-build-progress', { state: 'detached', timeout: 3000 })
+      .catch(() => problems.push(`${label}: ${text.dismiss} does not close the strip`));
+  }
+  await page.close();
+}
+
 export function register(unit) {
+  for (const [width, outcome] of [
+    [390, 'failed'],
+    [1280, 'live'],
+  ])
+    unit(`checkBuildProgress ${width} ${outcome}`, () => checkBuildProgress(width, outcome));
   for (const [width, height] of [
     [390, 844],
     [1280, 900],
@@ -909,7 +1500,7 @@ export function register(unit) {
         '',
         'settings',
         'developer/parts',
-        'company/colors',
+        'style/color',
         'global/header',
         'global/side-column',
         'licenses',
@@ -972,7 +1563,7 @@ export function register(unit) {
         next = found;
       }
       // Every block is walked by the screen reader check on its demo Blocks page, also one the links above did not reach (scripts/announce.mjs).
-      if (announce.announceRuns())
+      if (wcagOn() && announce.announceRuns())
         for (const hash of announce.blockPagesLeft(announced)) {
           route = hash;
           await page.evaluate((h) => (location.hash = h), hash);
@@ -982,6 +1573,8 @@ export function register(unit) {
       await page.close();
     });
     unit(`checkSettingsAndMenu ${width}`, () => checkSettingsAndMenu(width, height));
+    unit(`checkStyleMenu ${width}`, () => checkStyleMenu(width, height));
+    unit(`checkStyleSublist ${width}`, () => checkStyleSublist(width, height));
     unit(`checkDashboardEdit ${width}`, () => checkDashboardEdit(width, height));
   }
 
@@ -1012,6 +1605,20 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkUpdatesCard ${width}`, () => checkUpdatesCard(width, height));
+
+  for (const [width, height] of [
+    [375, 800],
+    [1280, 900],
+  ])
+    unit(`checkStartGaps ${width}`, () => checkStartGaps(width, height));
+
+  for (const [width, height] of [
+    [800, 800],
+    [1280, 900],
+  ])
+    unit(`checkMainNavColor ${width}`, () => checkMainNavColor(width, height));
+
+  unit('checkSurfaceRoles 1280', () => checkSurfaceRoles(1280, 900));
 
   for (const [width, height] of [
     [375, 800],

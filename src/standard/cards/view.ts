@@ -8,14 +8,13 @@ import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
-import { headOf, type HeadView } from '../head';
 import { textOf, type Button } from '../buttons/fields';
 import { kindOf, type ButtonView } from '../buttons/view';
 import { viewOf as videoViewOf, type VideoView } from '../video/view';
 import shared from './shared';
 import { cutOf, DEFAULT_RATIO, ratioProp } from './cut.mjs';
 
-export { DEFAULT_RATIO, ratioProp };
+export { DEFAULT_RATIO, ratioProp } from './cut.mjs';
 
 export type CardMedia = 'none' | 'icon' | 'image' | 'video';
 export type LinkCard = {
@@ -26,7 +25,7 @@ export type LinkCard = {
   iconColor?: string;
   /** Its image, with the part to show (percent: left, top, width, height) when the card has one made for the block's ratio. */
   image?: Image & { crop?: number[] };
-  /** The block's one aspect ratio for the images (3:2 unless set), the same on every card. */
+  /** The aspect ratio of the card's image: the block's (3:2 unless set). */
   ratio?: string;
   video?: VideoView;
   title: string;
@@ -40,28 +39,12 @@ export type LinkCard = {
   /** A line between the text and the buttons (Divider); only on a card with buttons. */
   divider?: boolean;
 };
-export type CardsView = HeadView & {
+export type CardsView = {
   design?: string;
   color?: string;
-  /** 'carousel': swiped sideways on a phone (two cards or more); else stacked. */
-  phone?: 'carousel';
-  /** The carousel's Material 3 layout (carouselLayouts, below); none is the uncontained layout. */
-  layout?: CardsLayout;
   more: string;
   items: LinkCard[];
 };
-
-/** The cards on a phone as the block says: a carousel needs two cards at least. */
-export const phoneOf = (props: Record<string, any>): 'carousel' | undefined =>
-  props.phone === 'carousel' && Array.isArray(props.items) && props.items.length >= 2 ? 'carousel' : undefined;
-
-/** The layouts of the cards' carousel besides the uncontained one (the empty choice, which every site saved before the choice has), as Material 3 names them. */
-export const cardsLayouts = ['multi-browse', 'hero', 'hero-center', 'full-screen'] as const;
-export type CardsLayout = (typeof cardsLayouts)[number];
-
-/** The carousel's layout as the block says; none (uncontained) without a carousel or for a choice that is not offered. */
-export const layoutOf = (props: Record<string, any>): CardsLayout | undefined =>
-  phoneOf(props) ? cardsLayouts.find((l) => l === props.layout) : undefined;
 
 /** A card as its field writes it. */
 export type LinkCardProps = {
@@ -130,11 +113,8 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
   });
 
 export const viewOf: ViewOf<CardsView> = (props, data) => ({
-  ...headOf(props),
   design: props.design || undefined,
   color: props.design === 'filled' ? props.color || undefined : undefined,
-  phone: phoneOf(props),
-  layout: layoutOf(props),
   more: sharedIn(data.site, 'cards', shared.values).more,
   items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
 });

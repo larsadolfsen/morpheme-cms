@@ -7,6 +7,8 @@ export const forms = {
   /** The sections of a page's or a post's form, in its navigation drawer (EntryForm.tsx): its name, the text, and the
    * first, with a page's title, status and template (a post's status). */
   sections: { title: 'Sections', content: 'Content', pageSettings: 'Page settings', postSettings: 'Post settings' },
+  /** The section at the end of a page's or post's form that holds what cannot be undone: Discard, Discard draft, Delete. */
+  danger: 'Danger',
   otherFields: 'Other fields',
   seo: 'Search engines',
   /** The section after it: the image, title and description when the page is shared, under a preview of how a link
@@ -144,6 +146,7 @@ export const forms = {
     unpublishText: (post: boolean) =>
       `The ${post ? 'post' : 'page'} leaves the website and becomes a draft. Changes that wait to be published stay.`,
     discardTitle: 'Discard your changes?',
+    discardDraftTitle: 'Discard the draft?',
     /** `published`: the page or post has a published version to go back to; else it goes back to its last saved version. */
     discardText: (post: boolean, published: boolean) =>
       `The ${post ? 'post' : 'page'} goes back to its ${published ? 'published' : 'last saved'} version.`,
@@ -177,7 +180,7 @@ export const forms = {
       `Another ${post ? 'post' : 'page'} has this title. Save with the suggested title, or write your own.`,
     titleStillTaken: 'Another file has that title too. Try this one, or write your own.',
     titleLabel: 'Title',
-    /** An empty row in a block typed in place when the page is saved; `name`: the block ("List - Expand"), `word`: its row ("row"). */
+    /** An empty row in a block typed in place when the page is saved; `name`: the block ("Expandable list"), `word`: its row ("row"). */
     emptyRow: (name: string, word: string) => `You have an empty ${name.toLowerCase()} ${word}.`,
     removeItem: 'Remove item',
     /** A block typed in place with no row at all when the page is saved; `items`: its rows ("rows"). */
@@ -254,6 +257,10 @@ export const forms = {
   /** A value that is not among the choices (a removed page). */
   missing: (value: string) => `${value} (doesn’t exist)`,
   changeImage: 'Change image',
+  /** The media sheet's action that picks another kind of media (icon, avatar, image). */
+  changeMedia: 'Change media',
+  /** The legend of the list of kinds of media. */
+  mediaKind: 'Kind of media',
   pickImage: 'Select image',
   add: 'Add',
   noneFound: 'No results',

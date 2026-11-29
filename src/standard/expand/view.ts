@@ -1,4 +1,4 @@
-// What "List - Expand" shows (its view, drawn by the theme's View.tsx): its head, its rows (an icon, a heading, a text and a page),
+// What "Expandable list" shows (its view, drawn by the theme's View.tsx): its head, its rows (an icon, a heading, a text and a page),
 // that fold out (closed to begin with, one open at a time with `only`), its design (the rows on the page, or each on its own surface: `card`)
 // and the text button under the last row. In the editor: viewOf; on the site: load.ts.
 import { siteT } from '../../i18n';
@@ -11,7 +11,6 @@ export { cutAt, maxRowsOf } from '../rows/maxRows.mjs';
 import type { ViewOf } from '../view';
 import { editorRows } from '../rows/view';
 import { withRows } from '../rows/rows.mjs';
-import { headOf, type HeadView } from '../head';
 import { columnsOf, type ColumnsView } from '../columns';
 import { leadingOf, listSettings, type ListRow, type ListRowProps, type ListView } from '../list/view';
 import { shownAt } from '../../images';
@@ -39,8 +38,7 @@ export type PageRowView = { label: string; text: string; href: string; link: str
 /** A row of the folding list the theme draws (theme/blocks/expand/Accordion.tsx): a row with its text as HTML, or a page's row (PageRow, a site's own). */
 export type AccordionRow = FoldRow | { label: string; page: PageRowView };
 
-export type ExpandView = HeadView &
-  ColumnsView &
+export type ExpandView = ColumnsView &
   Pick<ListView, 'design' | 'max' | 'button' | 'showMore'> & {
     /** The rows folded out: closed, one open at a time when `group`. */
     group?: string;
@@ -81,7 +79,6 @@ export const expandOf = (
 ): ExpandView => {
   const items = ((props.items ?? []) as ListRowProps[]).map((r) => ({ ...r, leading: props.leading })) as ListRow[];
   return {
-    ...headOf(props),
     ...columnsOf(props),
     ...listSettings(props),
     several: props.only === false,

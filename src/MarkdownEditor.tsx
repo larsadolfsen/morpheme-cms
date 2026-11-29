@@ -45,7 +45,7 @@ import { liftListItem } from '@milkdown/kit/prose/schema-list';
 import { lift } from '@milkdown/kit/prose/commands';
 import { listKindOf, styleOf } from './styleKind.mjs';
 import { listRows, styleRows } from './styleMenu.mjs';
-import { planBar, toolWidth } from './textBar.mjs';
+import { planBar } from './textBar.mjs';
 import { sizeListText, sizeOfList } from './listSize.mjs';
 import { HTML, insertBlock, makeEditor, markdownOf, partsOf, siteBlockSchema, spacing } from './markdown.mjs';
 import { firstHeading, topHeadings } from './firstHeading.mjs';
@@ -54,9 +54,10 @@ import { headingChoices } from '../lib/heading-levels.mjs';
 import { TEXT_COLORS, colorClass } from '../lib/text-colors.mjs';
 import { sectionAttrs, sectionHeading, sectionSettingsOf, setSection } from './sectionState.mjs';
 import { sectionFrame } from './sectionFrame';
-import { IMAGE, reachField, type BlockAsk, type EditFocus, type LiveBlock, type SheetTarget } from './BlockDialog';
+import { IMAGE, reachField, type BlockAsk, type EditFocus, type LiveBlock, type RowSpec, type SheetTarget } from './BlockDialog';
 import { cropView } from './CropView';
-import { ratioProp } from './standard/cards/view';
+import { Icon } from './icon';
+import { aspectProp, layoutOf, ratioProp } from './standard/carousel/view';
 import { askLink } from './LinkSheet';
 import { atLeastNow, Menu, MenuDivider, MenuItem, Toolbar, ToolbarButton } from './ui';
 import { editsInPanel, liveSheet } from './sheetPlacement.mjs';
@@ -170,9 +171,6 @@ type Props = {
   frame?: boolean;
   /** A page's or post's `Preview` (pagePreview.tsx): a main tool of the bar, before Undo, and in its `⋮` when the contextual tools fill it. */
   onPreview?: () => void;
-  /** The first paragraph is drawn as the site draws the lead (editor.css, `data-lead-style`): a page's (muted and 52ch wide) or a post's; none
-   * for a page with a column beside its text, which has no lead on the site. Only a text with the section frame (pages and posts). */
-  lead?: 'page' | 'post';
   /** The page's address on the site, for `View on site` in the bar's `⋮` (its last group); none for a page that is not on the site yet. */
   viewOnSite?: string;
 };
@@ -1016,6 +1014,13 @@ function cardBar(
 ) {
   const owner = {};
   let selected = false;
+  // What Delete or Backspace does on the card itself: its Remove.
+  const removal =
+    own.remove ??
+    (() =>
+      items()
+        .find((it): it is CardItem => !!it && it.label === t.common.remove)
+        ?.action(true));
   const show = () => {
     const all = items().filter((it): it is CardItem => !!it);
     // The row (blockRow.ts) has Move up, Move down, Hide or Show and, Settings (when it has any: the item with `row: 'settings'`); the bar's `⋮` has the rest.
@@ -1038,12 +1043,6 @@ function cardBar(
   };
   const escape = (e: KeyboardEvent) => {
     // Delete or Backspace on the selected card itself does what its Remove does.
-    const removal =
-      own.remove ??
-      (() =>
-        items()
-          .find((it): it is CardItem => !!it && it.label === t.common.remove)
-          ?.action(true));
     if ((e.key === 'Delete' || e.key === 'Backspace') && document.activeElement === card) {
       e.preventDefault();
       leave();
@@ -1097,7 +1096,16 @@ function cardBar(
     document.addEventListener('pointercancel', unlock, { capture: true, once: true });
     timer = window.setTimeout(unlock, 1000);
   });
+  // Delete or Backspace on the focused card removes it, selected or not (a sheet closed on it leaves it focused and deselected).
+  card.addEventListener('keydown', (e) => {
+    if ((e.key !== 'Delete' && e.key !== 'Backspace') || e.defaultPrevented || document.activeElement !== card) return;
+    e.preventDefault();
+    leave();
+    removal();
+  });
   card.addEventListener('click', () => {
+    // The card takes the focus first (a mouse press does not give it), so a sheet it opens gives the focus back to it.
+    card.focus({ preventScroll: true });
     tap?.();
     select();
   });
@@ -1264,6 +1272,16 @@ function sheetTarget(view: EditorView, index: number): SheetTarget | null {
   return open ? { index, type, props, open } : null;
 }
 
+// The media of an item as the top of its sheet shows it: the image, the icon, or the video's mark.
+function mediaPreview(row: Record<string, unknown>, kind: string) {
+  if (['image', 'avatar', 'square', 'landscape'].includes(kind)) {
+    const src = safeImageSrc(shownAt(splitPicture(String(row.image ?? '')).src));
+    return src ? <img src={src} alt="" className="mo-keep" /> : undefined;
+  }
+  if (kind === 'video') return <Icon name="videocam" size={48} />;
+  return row.icon ? <Icon name={String(row.icon)} size={48} /> : undefined;
+}
+
 // An image in the text as a card like a block's, cut to its format, with a menu to change it
 // (another image, its description for screen readers, its format), move it with its paragraph and
 // remove it.
@@ -1304,7 +1322,7 @@ function imageCard(
     const at = getPos();
     const live = () => (at === undefined ? null : liveImage(view, at));
     const keep = at === undefined ? undefined : { at: sheetIndexAt(view.state.doc, at), start };
-    const props = await sheet()?.edit(IMAGE, imagePropsOf(node), false, live, focus, keep);
+    const props = await sheet()?.edit(IMAGE, imagePropsOf(node), false, live, focus, keep, remove);
     const pos = getPos();
     if (!props || pos === undefined) return;
     view.dispatch(
@@ -1315,68 +1333,14 @@ function imageCard(
     const pos = getPos();
     if (pos === undefined) return;
     view.dispatch(view.state.tr.delete(pos, pos + node.nodeSize));
+    // The sheet that held Remove is closed and the card is gone: the focus goes back to the text, not to the page.
+    view.focus();
     announceRemoved(t.text.blockRemoved(t.text.image));
   };
-  // Crop: the crop view over the page; Save puts the new aspect ratio and crop after the image's address (crop.mjs).
-  const cropIt = async () => {
-    const next = await cropView({ src, format: format ?? '', crop });
-    const pos = getPos();
-    if (!next || pos === undefined) return;
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: joinPicture(src, next.format, next.crop, decorative) }),
-    );
-  };
-  // From medium the image's sheet is the live side panel (liveSheet): Change image and Alt text use it, with its Alt text field focused. Below medium the
-  // short sheet for the alt text is used (BlockAsk.alt).
-  const inLivePanel = () => liveSheet('fields', atLeastNow('medium'));
-  // Change image: another from the Library in its place, starting as Original (no format or crop, image tools spec decision 5) with no alt text of its own.
-  // From medium the new image is selected again and its live sheet opens at the Alt text field; below it the short sheet for its alt text comes first
-  // (Skip keeps it without), then the new image is selected again, with its tools on the bar.
-  const change = async () => {
-    const chosen = await pick()?.();
-    if (!chosen) return;
-    const own = inLivePanel()
-      ? { alt: '', decorative: false }
-      : ((await sheet()?.alt({ src: chosen, alt: '', decorative: false }, 'new')) ?? { alt: '', decorative: false });
-    const pos = getPos();
-    if (pos === undefined) return;
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, {
-        ...node.attrs,
-        src: joinPicture(chosen, '', null, own.decorative),
-        alt: own.alt.trim(),
-      }),
-    );
-    // The node view is drawn again for the new image: its sheet is opened by the new view's card (selected by the same place).
-    const next = view.nodeDOM(pos) as CardHost | null;
-    next?.select?.();
-    if (inLivePanel()) next?.describe?.('alt');
-  };
-  // Alt text: from medium the live sheet's Alt text field; below it the short sheet (Cancel and Save) for its text and whether it is decorative.
-  const editAlt = async () => {
-    if (inLivePanel()) return void describe('alt');
-    const own = await sheet()?.alt({ src, alt: node.attrs.alt ?? '', decorative }, 'edit');
-    const pos = getPos();
-    if (!own || pos === undefined) return;
-    view.dispatch(
-      view.state.tr.setNodeMarkup(pos, undefined, {
-        ...node.attrs,
-        src: joinPicture(src, format ?? '', crop, own.decorative),
-        alt: own.alt.trim(),
-      }),
-    );
-  };
-  // The image's tools on the bar (image tools spec, section 4), in this order; Alt text is a text button.
-  const tools = (): BarAction[] => [
-    { kind: 'change-image', label: t.forms.changeImage, action: () => void change() },
-    // Crop opens the crop view (not in a Banner's text or on a fixed page, where the sheet has no aspect ratio either).
-    ...(sheet()?.canCrop === false ? [] : [{ kind: 'crop' as const, label: t.text.crop, action: () => void cropIt() }]),
-    { kind: 'alt-text', label: t.blocks.picture.alt, text: true, action: () => void editAlt() },
-    { kind: 'remove', label: t.common.remove, action: remove },
-  ];
+  // The image's tools (Change image, Crop, Alt text, Remove) are in its sheet, not on the bar (B12); a tap opens the sheet on any screen (B11).
   (dom as CardHost).describe = (focus) => void describe(focus);
   reopens.set(dom, (values) => void describe(undefined, values));
-  // From medium an image's sheet is the live side panel: a tap opens it (owner, image tools spec 1b.2), and the row has no Settings (the panel is open).
+  // From medium the sheet is the live side panel, so the row has no Settings there.
   const inPanelNow = () => editsInPanel(atLeastNow('medium'), true);
   const close = cardBar(
     view,
@@ -1391,8 +1355,8 @@ function imageCard(
         ...moves(view, pos === undefined ? null : view.state.doc.resolve(pos).index(0), sheet()?.template?.locked),
       ];
     },
-    () => inPanelNow() && void describe(),
-    { tools, remove },
+    () => void describe(),
+    { remove },
   );
   return { dom, update: () => false, stopEvent: () => true, ignoreMutation: () => true, destroy: close };
 }
@@ -1815,14 +1779,19 @@ function blockCard(
   let focus: Focus | null = null;
   // A grid (the Table): the column of the active cell.
   let col: number | null = null;
-  // A folding block (Questions and answers, List - Expand): the rows the owner opened or closed with the chevron, by row. A view state only: it is
+  // A folding block (Questions and answers, Expandable list): the rows the owner opened or closed with the chevron, by row. A view state only: it is
   // not in the block's content, the Markdown or undo, and typing redraws the block without losing it. A row not here is open while it is the active one.
   const folds: Record<number, boolean> = {};
   // Its tools in the text's one bar (blockBar.ts), made below: shown while a row is active.
   let bar: { refresh: (shown: boolean) => void; destroy: () => void } | null = null;
   let syncRow: (open: boolean) => void = () => {};
+  let mediaIsSet: (row: number) => boolean = () => true;
+  // A block whose item link is picked straight from its link button (no sheet of the item): the row's link slot calls it.
+  let linkTo: ((row: number) => void) | null = null;
   // The row whose icon picker is open instead of its settings.
   let iconOf: number | null = null;
+  // The media sheet of that row (MediaPanel.tsx): its media and actions, the kinds of media (nothing set yet and no kind chosen, or Change media), the media's own picker, or Alt text.
+  let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
   const settings = () => {
     iconOf = null;
     dynOpen = false;
@@ -1922,9 +1891,10 @@ function blockCard(
               else folds[row] = open;
               draw();
             }}
-            onSettings={settings}
+            onSettings={(row) => (linkTo ? linkTo(row) : settings())}
             onEdit={() => void edit()}
             onRow={(spec) => asker()?.row(spec, true)}
+            onPick={(field, value, title) => asker()?.page(field, value, title) ?? Promise.resolve(null)}
             onProps={(patch) => {
               const here = at();
               if (here)
@@ -1933,8 +1903,10 @@ function blockCard(
                 );
             }}
             onIcon={(row) => {
-              // The row's icon slot, also on a row that is not active: the row becomes the active one and its icon picker opens at once, not the settings.
+              // The row's media, also on a row that is not active: the row becomes the active one and its media sheet opens at once, not the settings: on
+              // its media when it is set, else on the kinds of media (unless a kind is already chosen, as the List default icon, or was just chosen on the slot: its own picker).
               iconOf = row;
+              mediaMode = mediaIsSet(row) ? 'panel' : 'kinds';
               if (active !== row) change({ active: row, focus: null });
               syncRow(true);
             }}
@@ -2109,17 +2081,26 @@ function blockCard(
     const rowFieldsOf = (names: string[]) =>
       (single ? block!.fields : (block?.fields.find((f) => f.name === spec!.item)?.fields ?? [])).filter((f) => names.includes(f.name));
     // The settings (link and small heading) and the icon picker, which the row's icon slot opens.
-    const itemNames = spec!.settings ?? (spec!.link ? [spec!.link] : []);
+    // A block with only a `link` (a List's row) opens the page picker straight from the link button; no sheet of the row comes first.
+    const itemNames = spec!.settings ?? [];
+    const linkName = spec!.settings ? undefined : spec!.link;
     const slotNames = spec!.media ?? (spec!.icon ? [spec!.icon] : []);
     const itemFields = rowFieldsOf(itemNames);
     // The icon slot of a List opens the icon picker; a card's media sheet has the media fields (what it shows, the icon picker open at once), and the first card's has the
     // block's one media choice for every card too (`blockMedia`).
-    const iconFields = rowFieldsOf(slotNames).map((f) => ({ ...f, iconsOpen: true }));
+    const iconFields = rowFieldsOf(slotNames.filter((n) => n !== spec!.itemMedia)).map((f) => ({ ...f, iconsOpen: true }));
     const blockNames = spec!.blockMedia ?? [];
     const blockFields = (block?.fields ?? []).filter((f) => blockNames.includes(f.name));
     // The block's own values that the item's fields depend on (a card's icon, image or video by the block's media).
-    const blockValue = () =>
-      Object.fromEntries(blockNames.map((n) => [n, node.attrs.props[n] ?? blockFields.find((f) => f.name === n)?.default ?? '']));
+    const blockValue = () => ({
+      ...Object.fromEntries(blockNames.map((n) => [n, node.attrs.props[n] ?? blockFields.find((f) => f.name === n)?.default ?? ''])),
+      // An item's media choice (the Carousel) depends on the block's layout (its aspect ratio only in the multi-aspect ratio layout).
+      ...(spec!.itemMedia
+        ? layoutOf(node.attrs.props) === 'multi-aspect-ratio'
+          ? { layout: 'uncontained', multiAspectRatio: 'true' }
+          : { layout: layoutOf(node.attrs.props) }
+        : {}),
+    });
     // The row's other values are under them, read only (a button's text for its style's sample, choiceSamples.tsx); a save writes the
     // named fields alone (setFields).
     const valueOf = (row: Row, names: string[]) => ({
@@ -2148,6 +2129,15 @@ function blockCard(
               setField(items, i, n, typeof v[n] === 'boolean' || Array.isArray(v[n]) ? v[n] : String(v[n] ?? ''), spec!.fields[0]),
             list,
           );
+    // The row's link: the sheet with the pages opens at once; a pick (or No page) is written to the row, closing it changes nothing.
+    const pickLink = async (i: number) => {
+      const field = linkName ? rowFieldsOf([linkName])[0] : undefined;
+      if (!field || !linkName) return;
+      const picked = await asker()?.page(field, String(rows()[i]?.[linkName] ?? ''), field.label);
+      if (picked === null || picked === undefined) return;
+      setItems(setFields(rows(), i, [linkName], { [linkName]: picked }));
+    };
+    if (linkName) linkTo = (row) => void pickLink(row);
     // The block's props with its own media choice changed (from the first card's sheet) and the items changed, in one step.
     const setBlockAndItems = (items: Row[], v: BlockProps) => {
       const here = at();
@@ -2208,69 +2198,7 @@ function blockCard(
           : []),
       ];
     };
-    // A card with an image (Cards, media Image): the image's tools on the bar, as for an image in the text (image tools spec, section 6): Change image,
-    // Crop (the block's one aspect ratio, no chips), Alt text and Remove. From medium the card's media sheet is the live side panel, with its Alt text field
-    // focused; below it the short alt text sheet is used.
-    const cardImageTools = (): BarAction[] => {
-      const list = rows();
-      if (spec!.grid || single || isDynamic() || active === null || node.attrs.props.media !== 'image' || !spec!.media?.includes('image'))
-        return [];
-      const i = active;
-      const address = String(list[i]?.image ?? '');
-      if (!address) return [];
-      const ratio = ratioProp(node.attrs.props);
-      const own = splitPicture(address);
-      const put = (patch: Row) =>
-        setItems(
-          rows().map((r, j) =>
-            j === i ? (Object.fromEntries(Object.entries({ ...r, ...patch }).filter(([, v]) => v !== '' && v !== undefined)) as Row) : r,
-          ),
-        );
-      // From medium the card's media sheet opens live beside it at its Alt text field.
-      const openAlt = () => {
-        iconOf = i;
-        dynOpen = false;
-        syncRow(true);
-        reachField(t.blocks.picture.alt);
-      };
-      const live = () => atLeastNow('medium');
-      return [
-        {
-          kind: 'change-image',
-          label: t.forms.changeImage,
-          action: async () => {
-            const chosen = await pick()?.();
-            if (!chosen) return;
-            // A new image starts as the middle part in the block's ratio (no words), with no alt text of its own.
-            const text = live()
-              ? { alt: '', decorative: false }
-              : ((await asker()?.alt({ src: chosen, alt: '', decorative: false }, 'new')) ?? { alt: '', decorative: false });
-            put({ image: chosen, alt: text.decorative ? '' : text.alt.trim() });
-            if (live()) openAlt();
-          },
-        },
-        {
-          kind: 'crop',
-          label: t.text.crop,
-          action: async () => {
-            const next = await cropView({ src: own.src, format: ratio, crop: own.format === ratio ? own.crop : null, ratios: [ratio] });
-            if (next) put({ image: joinPicture(own.src, next.format, next.crop) });
-          },
-        },
-        {
-          kind: 'alt-text',
-          label: t.blocks.picture.alt,
-          text: true,
-          action: async () => {
-            if (live()) return openAlt();
-            const text = await asker()?.alt({ src: own.src, alt: String(list[i]?.alt ?? ''), decorative: false }, 'edit');
-            if (text) put({ alt: text.decorative ? '' : text.alt.trim() });
-          },
-        },
-        { kind: 'remove', label: t.common.remove, action: () => put({ image: '', alt: '' }) },
-      ];
-    };
-    const rowActions = (): BarAction[] => [...cardImageTools(), ...itemActions()];
+    const rowActions = (): BarAction[] => itemActions();
     const itemActions = (): BarAction[] => {
       const list = rows();
       if (spec!.grid) return gridActions(spec!.grid, list as unknown as string[][]);
@@ -2300,8 +2228,8 @@ function blockCard(
       const i = active;
       const go = (items: Row[], to: number) => change({ items, active: to, focus: { row: to, field: spec!.fields[0] } });
       return [
-        ...(itemNames.length && spec!.barLink !== false
-          ? [{ kind: 'link' as const, label: spec!.texts.link ?? '', action: settings }]
+        ...((itemNames.length || linkName) && spec!.barLink !== false
+          ? [{ kind: 'link' as const, label: spec!.texts.link ?? '', action: itemNames.length ? settings : () => void pickLink(i) }]
           : []),
         ...(spec!.max === undefined || list.length < spec!.max
           ? [
@@ -2315,7 +2243,7 @@ function blockCard(
     };
     // The dynamic settings: where the rows come from (the block's `Rows from`, tags and How many, its own fields), live in the panel or sheet.
     // Only a block with `Rows from` has them. Switching to a list sets the typed rows aside (they stay in the file) and offers Undo.
-    const dynamicNames = ['from', 'tags', 'howMany', 'button'];
+    const dynamicNames = ['dynamic', 'from', 'tags', 'howMany', 'button'];
     const dynamicFields = (block?.fields ?? []).filter((f) => dynamicNames.includes(f.name));
     const canDynamic = dynamicFields.some((f) => f.name === 'from');
     const isDynamic = () => !!sourceOf(node.attrs.props.from);
@@ -2344,7 +2272,8 @@ function blockCard(
             delete next.tags;
             delete next.map;
           }
-          dropped = !was && !!now && rows().some((r) => !isEmptyRow(r));
+          // Typed rows set aside by turning the switch On stay offered for Undo while another list is picked.
+          if (!was && now) dropped = rows().some((r) => !isEmptyRow(r));
           if (!now) dropped = false;
           setProps(next);
         },
@@ -2414,7 +2343,7 @@ function blockCard(
         ? undefined
         : isDynamic()
           ? openDynamic
-          : itemNames.length || slotNames.length
+          : itemNames.length
             ? settings
             : spec!.blockSettings === true
               ? () => void edit()
@@ -2446,10 +2375,137 @@ function blockCard(
     // sheet that Edit opens (`open`: a row's slot or Edit; else only an open sheet is updated).
     syncRow = (open) => {
       const sheet = asker();
-      if (sheet && active !== null && !dynOpen && (itemNames.length || slotNames.length)) sheet.row(specOf(active), open || !compact());
+      // A block with no item settings (a List) has the panel only for a slot's picker (the icon or image): no row settings.
+      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
+        sheet.row(specOf(active), open || !compact());
+    };
+    // The media sheet of a row (B6, B11, B12): the media as it is, with Change media and Change icon or Change image (for an image also Crop, Alt text and
+    // Remove) under it; the kinds of media as a radio list when nothing is set yet or after Change media.
+    // The kind of media is the block's one choice (the Cards), or the item's own (the Carousel: empty is an image).
+    const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
+    const kindOf = (i = 0) =>
+      spec!.itemMedia
+        ? String(rows()[i]?.[spec!.itemMedia] || 'image')
+        : String(node.attrs.props[kindField?.name ?? ''] ?? kindField?.default ?? '');
+    const isImageKind = (k: string) => ['image', 'avatar', 'square', 'landscape'].includes(k);
+    mediaIsSet = (i) => {
+      const r = rows()[i] ?? {};
+      const k = kindOf(i);
+      return k === 'none' ? false : k === 'video' ? !!r.video : isImageKind(k) ? !!r.image : !!r.icon;
+    };
+    const putRow = (i: number, patch: Row) =>
+      setItems(
+        rows().map((r, j) =>
+          j === i ? (Object.fromEntries(Object.entries({ ...r, ...patch }).filter(([, v]) => v !== '' && v !== undefined)) as Row) : r,
+        ),
+      );
+    const mediaSpecOf = (i: number): RowSpec => {
+      const r = rows()[i] ?? {};
+      const k = kindOf(i);
+      const again = () => {
+        syncRow(true);
+      };
+      const own = splitPicture(String(r.image ?? ''));
+      const reopen = (mode: typeof mediaMode) => {
+        mediaMode = mode;
+        again();
+      };
+      const kinds = {
+        label: t.forms.mediaKind,
+        name: 'mo-media-kind',
+        value: k,
+        options: (kindField.options ?? [])
+          .map((o) => ({ label: o.label, value: spec!.itemMedia && o.value === '' ? 'image' : o.value }))
+          // An item that is not a card has an image or a video (the Carousel); an icon or none is for a card.
+          .filter((o) => !spec!.itemMedia || r.card === true || (o.value !== 'icon' && o.value !== 'none')),
+        onChange: (value: string) => {
+          if (spec!.itemMedia) setItems(setFields(rows(), i, [spec!.itemMedia], { [spec!.itemMedia]: value === 'image' ? '' : value }));
+          else setItems(rows(), { [kindField.name]: value });
+          mediaMode = value === 'none' ? 'panel' : 'pick';
+          again();
+        },
+      };
+      const value = { ...valueOf(r, slotNames), ...blockValue() };
+      const base = { headline: spec!.texts.icon ?? '', value };
+      if (mediaMode === 'kinds') return { ...base, fields: [], onChange: () => {}, media: { kinds } };
+      if (mediaMode === 'pick' || !mediaIsSet(i))
+        return {
+          ...base,
+          fields: iconFields,
+          onChange: (v: BlockProps) => {
+            setItems(setFields(rows(), i, slotNames, v));
+            // A picked image or video shows in the panel again, with its actions; a picked icon stays in the picker, where its color is chosen.
+            if (v.image || v.video) mediaMode = 'panel';
+            if (mediaMode === 'panel') again();
+          },
+          media: { actions: [{ label: t.forms.changeMedia, action: () => reopen('kinds') }] },
+        };
+      const image = isImageKind(k);
+      // The format an image is cut to: the block's one ratio (the Cards), or in the Carousel the block's ratio (a card's image; the multi-aspect ratio layout: a card's image is cut to the item's aspect, a plain item shows the whole image, uncut); a plain item's image fills it, nothing to cut.
+      const ratioNow =
+        k !== 'image' || spec!.grid
+          ? ''
+          : !spec!.itemMedia
+            ? ratioProp(node.attrs.props)
+            : layoutOf(node.attrs.props) === 'multi-aspect-ratio'
+              ? r.card === true
+                ? aspectProp(r.aspect)
+                : '' // a plain item shows the whole image: nothing is cut
+              : r.card === true
+                ? ratioProp(node.attrs.props)
+                : '';
+      // The Alt text view is the panel with the Alt text field under it: the media's actions stay.
+      const altView = mediaMode === 'alt';
+      return {
+        ...base,
+        // The Alt text view also has the item's aspect ratio in the multi-aspect ratio layout (its `only` hides it elsewhere).
+        fields: altView ? iconFields.filter((f) => f.name === 'alt' || (!!spec!.itemMedia && f.name === 'aspect')) : [],
+        onChange: altView ? (v: BlockProps) => setItems(setFields(rows(), i, slotNames, v)) : () => {},
+        media: {
+          preview: mediaPreview(r, k),
+          actions: [
+            { label: t.forms.changeMedia, action: () => reopen('kinds') },
+            image
+              ? {
+                  label: t.forms.changeImage,
+                  action: async () => {
+                    const chosen = await pick()?.();
+                    if (!chosen) return;
+                    // A new image starts as the middle part in the block's ratio (no words), with no alt text of its own.
+                    putRow(i, { image: chosen, alt: '' });
+                    reopen('alt');
+                  },
+                }
+              : k === 'video'
+                ? // A video's link and its Thumbnail (the Video block's own field) are in the picker view.
+                  { label: t.blocks.video.changeUrl, action: () => reopen('pick') }
+                : { label: t.forms.changeIcon, action: () => reopen('pick') },
+            ...(image && ratioNow
+              ? [
+                  {
+                    label: t.text.crop,
+                    action: async () => {
+                      const next = await cropView({
+                        src: own.src,
+                        format: ratioNow,
+                        crop: own.format === ratioNow ? own.crop : null,
+                        ratios: [ratioNow],
+                      });
+                      if (next) putRow(i, { image: joinPicture(own.src, next.format, next.crop) });
+                    },
+                  },
+                ]
+              : []),
+            // A video has Alt text only while it has a thumbnail (the Video block's rule).
+            ...(image || (k === 'video' && !!r.thumbnail) ? [{ label: t.blocks.picture.alt, action: () => reopen('alt') }] : []),
+            ...(image ? [{ label: t.common.remove, kind: 'text' as const, action: () => putRow(i, { image: '', alt: '' }) }] : []),
+          ],
+        },
+      };
     };
     const specOf = (i: number) => {
       const row = rows()[i] ?? {};
+      if (iconOf === i && spec!.media && kindField) return mediaSpecOf(i);
       if (iconOf === i)
         return {
           headline: spec!.texts.icon ?? '',
@@ -2571,23 +2627,7 @@ function blockCard(
 }
 
 export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
-  {
-    value,
-    onChange,
-    addImage,
-    blocks,
-    sheet: sheetProp,
-    short,
-    h1,
-    startFocused,
-    onH1,
-    looks,
-    sections,
-    frame,
-    onPreview,
-    viewOnSite,
-    lead,
-  },
+  { value, onChange, addImage, blocks, sheet: sheetProp, short, h1, startFocused, onH1, looks, sections, frame, onPreview, viewOnSite },
   ref,
 ) {
   const spaced = !!blocks;
@@ -2643,6 +2683,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   const [colorAt, setColorAt] = useState<HTMLElement | null>(null);
   // The bar's width, in dp, measured with a ResizeObserver (never a timer): how many tools fit (textBar.mjs).
   const [barWidth, setBarWidth] = useState(0);
+  // The theme's small icon button in dp (textBar.mjs, ICON): a theme may draw it larger than Material's 40 dp, and the bar plans with the drawn size.
+  const [iconSize, setIconSize] = useState(40);
   // The alignment button that opened its menu, while it is open.
   const [alignAt, setAlignAt] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -3458,7 +3500,17 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   }, [noBlock, settingsShown, activeNames, levelNames]);
   useLayoutEffect(() => {
     const bar = toolbar.current!;
-    const measure = () => setBarWidth(bar.clientWidth);
+    // The bar's inside width (planBar, textBar.mjs): the client width less the docked bar's own side padding, which the tools do not get.
+    const measure = () => {
+      const style = getComputedStyle(bar);
+      setBarWidth(bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height, 2.5rem)';
+      bar.appendChild(probe);
+      const size = probe.getBoundingClientRect().width;
+      probe.remove();
+      if (size > 0) setIconSize(size);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(bar);
@@ -3478,6 +3530,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     spare: spareIds,
     more: blockMenu.length > 0 || settingsShown || !!viewOnSite,
     widths: textWidths,
+    icon: iconSize,
   });
   // The bar's motion (barMotion.mjs): the contextual tools slide in from the left and push the main tools right when a context starts, slide out
   // when it ends, and fade in place from one context to another. FLIP: the new layout is measured, then the old place is animated from, with the
@@ -3646,7 +3699,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         key={id}
         icon={icon}
         label={label}
-        text={text ? { width: toolWidth(id, textWidths) } : undefined}
+        text={text ? { width: textWidths[id] } : undefined}
         selected={on ? active.includes(on) : pressed}
         disabled={disabled}
         reason={reason}
@@ -3850,7 +3903,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       </Menu>
       <div
         ref={root}
-        data-lead-style={lead}
         className={`mo-editor-text mo-prose mo-editor-text-area ${short ? 'mo-editor-text-short' : ''} ${spaced ? 'mo-editor-spaced' : ''}`}
         style={
           {

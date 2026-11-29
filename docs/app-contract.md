@@ -56,6 +56,7 @@ Rules:
 
 - `editor.ts` holds the app's code for the editor. It has full access.
 - `texts.json` holds the app's texts in the other languages, under the keys of today's `texts.ts`.
+- **Default language.** A store app needs en-US for every text; other languages, da-DK included, are optional and never warned or failed. A site's own app (in `src/apps/`, no store record) may set `defaultLanguage` in `defineApp` (`"da-DK"`) and may have no en-US at all: the untranslated-texts warning and `check:content` list a text only when it lacks the app's default language (en-US when it sets none).
 
 ### Screenshot keywords
 
@@ -135,7 +136,7 @@ The version functions (`publish`, `schedule`, `unpublish`, `discard` and `saveDr
 
 ### Public imports
 
-Contract 8 lists what a theme or an app may import from `@morphemecms/cms`. The list is `PUBLIC_IMPORTS` in `lib/public-imports.mjs`, and this section carries the same list (`npm run check:imports` fails if they differ). 0.21.1 pre-builds the editor, and theme and app editor code is then built apart and meets the editor through an import map made from this list, so only these specifiers are there. Any other path of `@morphemecms/cms` (screens, `src/store`, `src/ui`, `src/registry`, `pages/`, `worker/`), any `virtual:*` module and any deeper path into a standard block than the files named here is refused: `check:imports` names the file, the line, the specifier and the nearest allowed one, and the store does not offer an item that imports outside the list at contract 8. Adding a specifier later is additive; removing or moving one raises the contract.
+Contract 8 lists what a theme or an app may import from `@morphemecms/cms`. The list is `PUBLIC_IMPORTS` in `lib/public-imports.mjs`, and this section carries the same list (`npm run check:imports` fails if they differ). 0.21.1 pre-builds the editor, and theme and app editor code is then built apart and meets the editor through an import map made from this list, so only these specifiers are there. Any other path of `@morphemecms/cms` (screens, `src/store`, `src/registry`, `pages/`, `worker/`), any `virtual:*` module and any deeper path into a standard block than the files named here is refused: `check:imports` names the file, the line, the specifier and the nearest allowed one, and the store does not offer an item that imports outside the list at contract 8. Adding a specifier later is additive; removing or moving one raises the contract.
 
 A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/blocks/…`, `@theme/components/…`, `@theme/layouts/…`, `@theme/editor/…`, `@site/…`, `@data/…`, `@app/self` and relative paths. They are not CMS modules and are not in the list. The theme's shared parts are there for an app block too, by Material 3's names: for example the divider (`@theme/ui/Divider`: `Divider`, `dividerClass`; the class `.mo-divider` with `.mo-is-inset`, `.mo-is-middle-inset` and `.mo-is-vertical`; the tokens `--mo-comp-divider-thickness` and `--mo-comp-divider-color`). A hook or an after-build step still imports only the three modules of *Imports*.
 
@@ -155,6 +156,8 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/buttons/fields`
 - `@morphemecms/cms/src/standard/cards/view`
 - `@morphemecms/cms/src/standard/cards/load`
+- `@morphemecms/cms/src/standard/carousel/view`
+- `@morphemecms/cms/src/standard/carousel/load`
 - `@morphemecms/cms/src/standard/checklist/view`
 - `@morphemecms/cms/src/standard/checklist/load`
 - `@morphemecms/cms/src/standard/cookies/view`
@@ -181,6 +184,13 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/testimonials/load`
 - `@morphemecms/cms/src/standard/video/view`
 - `@morphemecms/cms/src/standard/video/load`
+
+**The editor's parts.**
+
+- `@morphemecms/cms/src/apps`
+- `@morphemecms/cms/src/ui`
+- `@morphemecms/cms/src/when`
+- `@morphemecms/cms/src/ask`
 
 **Icons and texts.**
 
@@ -210,6 +220,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/site/categories`
 - `@morphemecms/cms/site/apps`
 - `@morphemecms/cms/site/defineSite.mjs`
+- `@morphemecms/cms/site/tracking.client`
 
 **Helpers.**
 
@@ -233,6 +244,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/lib/dynamic-colors`
 - `@morphemecms/cms/lib/hooks`
 - `@morphemecms/cms/lib/versions.mjs`
+- `@morphemecms/cms/lib/appDefinition.mjs`
 
 ### Limits
 

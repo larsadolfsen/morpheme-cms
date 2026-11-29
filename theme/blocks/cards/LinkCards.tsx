@@ -6,11 +6,9 @@
 // `className`: the site's own classes on the list, e.g. its margin.
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
-import type { CardsLayout, LinkCard } from '@morphemecms/cms/src/standard/cards/view';
-import { siteT } from '@morphemecms/cms/src/i18n';
+import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
+import { previewStyle } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
-import Button from '@theme/ui/Button';
-import Carousel from '@theme/ui/Carousel';
 import Video from '@theme/blocks/video/View';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
 
@@ -35,7 +33,7 @@ export function CardMedia({ card }: { card: LinkCard }) {
           style={card.ratio && card.ratio !== '3:2' ? { aspectRatio: card.ratio.replace(':', ' / ') } : undefined}
         >
           <img
-            style={card.image.crop ? cutStyle(card.image.crop) : undefined}
+            style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
             src={card.image.src}
             srcSet={card.image.srcset}
             sizes={card.image.srcset ? sizes : undefined}
@@ -67,7 +65,7 @@ function mediaOf(card: LinkCard) {
     return (
       <MediaBox ratio={w && h ? w / h : 3 / 2}>
         <img
-          style={card.image.crop ? cutStyle(card.image.crop) : undefined}
+          style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
           src={card.image.src}
           srcSet={card.image.srcset}
           sizes={card.image.srcset ? sizes : undefined}
@@ -89,26 +87,16 @@ export default function LinkCards({
   more,
   design,
   color,
-  phone,
-  layout,
-  label,
   className,
 }: {
   items: LinkCard[];
   more: string;
   design?: string;
   color?: string;
-  /** 'carousel': on a phone (below 600 px) the cards are swiped sideways, with `Show all` under them (not in the full-screen layout); larger screens show them together. */
-  phone?: string;
-  /** The carousel's Material 3 layout: uncontained without one. */
-  layout?: CardsLayout;
-  /** What the carousel is called for screen readers. */
-  label?: string;
   className?: string;
 }) {
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
   const colored = type === 'filled' && color ? `mo-block-cards__${color}` : undefined;
-  const say = siteT.blocks.cards;
   const cardOf = (card: LinkCard) => {
     const parts = {
       kind: type,
@@ -134,32 +122,6 @@ export default function LinkCards({
       <Card {...parts} actions={card.buttons.length > 0 ? <Buttons buttons={card.buttons} /> : undefined} divider={card.divider} />
     );
   };
-  if (phone === 'carousel' && items.length >= 2)
-    return (
-      <div className={['mo-block-cards__carousel', colored, className].filter(Boolean).join(' ')} data-cards-carousel="">
-        <Carousel
-          layout={layout === 'hero-center' ? 'hero' : layout}
-          alignment={layout === 'hero-center' ? 'center' : 'start'}
-          label={label || say.cardsLabel}
-          roleDescription={say.carousel}
-          itemRoleDescription={say.slide}
-          items={items.map((card, i) => ({
-            key: String(i),
-            label: say.slideOf(i + 1, items.length),
-            content: cardOf(card),
-            // A card with a page is one link and one with buttons has them to focus; a text-only card is reached itself.
-            focusable: !card.href && card.buttons.length === 0,
-          }))}
-        />
-        {layout !== 'full-screen' && (
-          <div className="mo-block-cards__show-all">
-            <Button kind="text" aria-expanded="false" data-cards-show-all="" data-all={say.showAll} data-fewer={say.showFewer}>
-              {say.showAll}
-            </Button>
-          </div>
-        )}
-      </div>
-    );
   return (
     <ul className={['mo-block-cards', colored, className].filter(Boolean).join(' ')}>
       {items.map((card, i) => (

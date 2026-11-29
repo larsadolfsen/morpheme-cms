@@ -45,6 +45,7 @@ import {
   siteCardClass,
   siteListClass,
   siteListClasses,
+  SiteList,
   SiteListItem,
   SiteListItemLeadingIcon,
   SiteMenu,
@@ -63,6 +64,7 @@ import {
   SiteFabMenu,
   SiteIconButton,
   SiteLoadingIndicator,
+  SiteCircularProgressIndicator,
   SiteSearchBar,
   SiteSearchBarButton,
   SiteNavigationDrawer,
@@ -79,6 +81,7 @@ import {
   siteFocusNavigationDrawerItem,
   SiteButtonGroup,
   SiteChoiceGroup,
+  SiteRadioButton,
   SiteSideSheet,
   SiteTab,
   SiteTabs,
@@ -98,7 +101,7 @@ import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
 import { useRegisterFab } from './fabPresence';
 import { InEditor, type ButtonKind, type IconButtonKind } from './standard/view';
-import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon } from './icon';
+import { SvgFile, Icon as MaterialIcon, materialIcon, type IconComponent as Icon, type IconRef } from './icon';
 import { filterIconNames, ICON_CATEGORIES, iconLabel, inIconCategory } from '../lib/materialIcon.mjs';
 import { countries, countryName, dialCodes, flagOf, regionOf } from './countries';
 import { byText } from './schema';
@@ -111,6 +114,7 @@ import { menuLayout } from '../lib/menu-layout.mjs';
 import { nextInMenu } from '../lib/menuTypeAhead.mjs';
 import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
+import { scoreOf } from '../lib/score.mjs';
 
 // The parts Material 3 has (a button, an icon button, a chip, a carousel …) are the theme's UI parts
 // (packages/editor/theme/ui/, through themeUi.ts), the same the site draws, in the theme's design (its ui.css and
@@ -130,6 +134,8 @@ export type ButtonSize = 'small';
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
   kind?: ButtonKind;
   size?: ButtonSize;
+  /** `error`: a danger button (it deletes or removes), outlined or filled in the error role. */
+  tone?: 'error';
   /** Before the text. */
   icon?: Icon;
   /** Its action runs: disabled, and after a moment a loading indicator. */
@@ -299,13 +305,13 @@ export function ToolbarButton({
   return (
     <>
       {menu === undefined ? (
-        <SiteIconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} style={toolbarSize} {...own} />
+        <SiteIconButton ref={ref} icon={Glyph ? <Glyph /> : <></>} label={label} selected={selected} {...own} />
       ) : (
         <SiteButton
           kind="text"
           size="xsmall"
           icon={Glyph && <Glyph />}
-          trailingIcon={<MaterialIcon name="keyboard_arrow_down" size={12} />}
+          trailingIcon={<MaterialIcon name="keyboard_arrow_down" size={18} />}
           aria-label={label}
           className="mo-toolbar__menu-button"
           style={toolbarMenuSize}
@@ -319,8 +325,7 @@ export function ToolbarButton({
   );
 }
 
-/** The theme's toolbar (Material 3's, docked) with the text's tools (MarkdownEditor.tsx), close round them, without the
- * line a docked one has over it; `className` places it. */
+/** The theme's toolbar (Material 3's docked toolbar, 64 dp) with the text's tools (MarkdownEditor.tsx); `className` places it. */
 export function Toolbar({
   ref,
   label,
@@ -333,45 +338,16 @@ export function Toolbar({
   children: ReactNode;
 }) {
   return (
-    <SiteToolbar ref={ref} label={label} kind="docked" className={className} style={closeToolbar}>
+    <SiteToolbar ref={ref} label={label} kind="docked" className={className}>
       {children}
     </SiteToolbar>
   );
 }
 
-// The text's toolbar: the room round its tools and the box's own line on its top edge too. The docked rule draws its
-// top edge from these two variables, so the edge is the same line as the sides (MarkdownEditor.tsx) whichever of the two
-// rules wins, and never the theme's "no line" (0), which left the top edge and the rounded top corners open.
-const closeToolbar = {
-  '--mo-comp-toolbar-gap': '0',
-  '--mo-comp-toolbar-docked-padding-block': '0',
-  '--mo-comp-toolbar-docked-padding-inline': '0',
-  '--mo-comp-divider-thickness': '1px',
-  '--mo-comp-divider-color': 'var(--mo-sys-color-outline-variant)',
-} as CSSProperties;
-
-// A tool's size in the text's bar: 44 by 44 dp with a 20 dp icon, outside the user's density choice (owner decision, 13 Nov; docs/material-deviations.md).
-// A text tool (Alt text): as high as the icon buttons, the label in the middle of its planned width, no wrap.
-const toolbarTextSize = {
-  minHeight: '2.75rem',
-  justifyContent: 'center',
-  paddingInline: '0',
-  whiteSpace: 'nowrap',
-} as CSSProperties;
-const toolbarSize = {
-  '--mo-comp-icon-button-small-container-height': '2.75rem',
-  '--mo-comp-icon-button-small-icon-size': '1.25rem',
-} as CSSProperties;
-// A tool with a menu there: as high as the others, its icon where an icon button's is (0.625rem in from its start) and
-// the arrow close after it, not a text button's room round a label it does not have (as over the selection, editor.css).
-const toolbarMenuSize = {
-  width: '2.75rem',
-  minHeight: '2.75rem',
-  justifyContent: 'center',
-  paddingInline: '0.125rem',
-  gap: '0.125rem',
-  '--mo-comp-button-small-icon-size': '1.25rem',
-} as CSSProperties;
+// A tool with a text or a menu in the bar keeps the width its place in the plan has (48 dp, the icon button's target, textBar.mjs); the
+// buttons' own sizes, icon sizes and density are the theme's (Material 3: small icon button 40 dp, icon 24 dp, target 48 dp).
+const toolbarTextSize = { minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', whiteSpace: 'nowrap' } as CSSProperties;
+const toolbarMenuSize = { width: '3rem', minHeight: '2.5rem', justifyContent: 'center', paddingInline: '0', gap: '0' } as CSSProperties;
 
 // ---------------------------------------------------------------------------------------------------
 // Tooltips
@@ -454,7 +430,7 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   return {
     on,
     tip: (
-      <span ref={tip} popover="manual" aria-hidden className="mo-is-plain mo-editor-tooltip">
+      <span ref={tip} popover="manual" role="tooltip" aria-hidden className="mo-is-plain mo-editor-tooltip">
         {text}
       </span>
     ),
@@ -488,7 +464,9 @@ export function TextField({
   invalid,
   invalidFallback,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement> & InField & Invalid & { invalidFallback?: string; ref?: Ref<HTMLInputElement> }) {
+}: InputHTMLAttributes<HTMLInputElement> &
+  InField &
+  Invalid & { invalidFallback?: string; suffix?: string; trailing?: ReactNode; ref?: Ref<HTMLInputElement> }) {
   return (
     <SiteTextField
       label={label}
@@ -590,10 +568,13 @@ export function DateTimeField({
 }: InField & { id: string; value: string; onChange: (value: string) => void }) {
   const [day = '', time = ''] = value.split('T');
   const join = (d: string, h: string) => (d ? `${d}T${h || '00:00'}` : '');
+  // One column while the field's own box is narrow, two when it has room: a container query, so a side panel in a wide window stacks too.
   return (
     <div className="mo-editor-date-time-field">
-      <DatePicker id={id} {...field} value={day} onChange={(d) => onChange(join(d, time))} />
-      <TimePicker id={`${id}-time`} value={time.slice(0, 5)} onChange={(h) => onChange(join(day, h))} />
+      <div className="mo-editor-date-time-field-row">
+        <DatePicker id={id} {...field} value={day} onChange={(d) => onChange(join(d, time))} />
+        <TimePicker id={`${id}-time`} value={time.slice(0, 5)} onChange={(h) => onChange(join(day, h))} />
+      </div>
     </div>
   );
 }
@@ -889,13 +870,7 @@ export function ColorField({
         }}
       />
       <ColorText id={id} value={value} onChange={onChange} />
-      <BottomSheet
-        ref={dialog}
-        tabIndex={-1}
-        aria-label={label}
-        onClick={(e) => e.target === dialog.current && close()}
-        className="mo-editor-focus-quiet"
-      >
+      <BottomSheet ref={dialog} tabIndex={-1} aria-label={label} onClick={(e) => e.target === dialog.current && close()}>
         {opened > 0 && (
           <ColorSheet key={opened} id={id} title={label} value={value} swatches={swatches} onChange={onChange} onClose={close} />
         )}
@@ -910,21 +885,32 @@ export function Label({ htmlFor, children, hint }: { htmlFor?: string; children:
   return (
     <>
       {htmlFor ? (
-        <label htmlFor={htmlFor} className="mo-editor-field-label mo-editor-field-label-block">
+        <label htmlFor={htmlFor} className="mo-type-label-large mo-editor-field-label mo-editor-field-label-block">
           {children}
         </label>
       ) : (
-        <p className="mo-editor-field-label">{children}</p>
+        <p className="mo-type-label-large mo-editor-field-label">{children}</p>
       )}
-      {hint && <span className="mo-editor-field-hint">{hint}</span>}
+      {hint && <SupportingText className="mo-editor-field-hint">{hint}</SupportingText>}
     </>
   );
 }
 
 /** Small muted text under a field or a part: what it does, what happens. */
-export function SupportingText({ id, children, className = '' }: { id?: string; children: ReactNode; className?: string }) {
+export function SupportingText({
+  id,
+  children,
+  className = '',
+  medium,
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+  /** Body medium (14/20), the List part's supporting text, instead of body small. */
+  medium?: boolean;
+}) {
   return (
-    <span id={id} className={`mo-editor-supporting-text ${className}`}>
+    <span id={id} className={`${medium ? 'mo-type-body-medium' : 'mo-type-body-small'} mo-editor-supporting-text ${className}`}>
       {children}
     </span>
   );
@@ -936,7 +922,7 @@ export function CloseButton({ onClick }: { onClick: () => void }) {
   return <IconButton icon={materialIcon('close')} label={t.common.close} onClick={onClick} className="mo-editor-close-button" />;
 }
 
-/** A message at the top of a screen about what it shows (an earlier version of a page): the theme's filled card with a
+/** A message at the top of a screen about what it shows (an earlier version of a page): the theme's outlined card with a
  * title, a text, and what can be done about it (a small button). With `onClose` it can be closed: the close button in
  * its top end corner (what was updated since the last visit, on the start screen). */
 export function Notice({
@@ -955,13 +941,13 @@ export function Notice({
 }) {
   return (
     <SiteCard
-      kind="filled"
+      kind="outlined"
       role={role === 'alert' ? undefined : role}
       className={onClose ? 'mo-editor-gapped-100 mo-editor-notice mo-editor-notice-closable' : 'mo-editor-gapped-100 mo-editor-notice'}
     >
       {role === 'alert' && <Announce text={`${title} ${nodeText(children)}`} urgent />}
-      <p className="mo-editor-notice-title">{title}</p>
-      <div className="mo-editor-notice-text">{children}</div>
+      <p className="mo-type-title-small mo-editor-notice-title">{title}</p>
+      <div className="mo-type-body-medium mo-editor-notice-text">{children}</div>
       {action}
       {onClose && <CloseButton onClick={onClose} />}
     </SiteCard>
@@ -1095,24 +1081,21 @@ export function FormField({
   label: string;
   htmlFor?: string;
   hint?: ReactNode;
-  /** What is wrong, under the field; `id` is the field's aria-describedby. */
-  problem?: { id: string; text: string };
+  /** What is wrong with a field that has no box of its own (an image, icons, a choice of cards): its name and this line are in the
+   * error role, and the line stands in place of the hint, as in the theme's text field in its error state. */
+  problem?: string;
   count?: { length: number; max: number };
   children: ReactNode;
 }) {
   return (
-    <div>
-      <Label htmlFor={htmlFor} hint={hint}>
+    <div className={problem ? 'mo-editor-has-problem' : undefined}>
+      <Label htmlFor={htmlFor} hint={problem ? undefined : hint}>
         {label}
       </Label>
       {children}
-      {problem && (
-        <p id={problem.id} className="mo-editor-field-problem">
-          {problem.text}.
-        </p>
-      )}
+      {problem && <SupportingText className="mo-editor-error-text">{problem}</SupportingText>}
       {count && (
-        <p className={`mo-editor-field-count ${count.length > count.max ? 'mo-editor-accent-text' : 'mo-editor-muted-text'}`}>
+        <p className={`mo-editor-field-count ${count.length > count.max ? 'mo-editor-error-text' : 'mo-editor-muted-text'}`}>
           {count.length} / {count.max}
         </p>
       )}
@@ -1124,27 +1107,35 @@ export function FormField({
  * on and off (Show/Hide) is a SwitchRow instead. */
 export function Checkbox({
   label,
+  hideLabel,
   hint,
   checked,
   indeterminate,
   className,
+  tabIndex,
   onChange,
 }: {
   label: string;
+  /** Only a screen reader says the name (a box in a bar that names it), as on the Switch. */
+  hideLabel?: boolean;
   hint?: ReactNode;
   checked: boolean;
   /** Neither ticked nor not: some of the choices it stands over are ticked. */
   indeterminate?: boolean;
   className?: string;
+  /** -1 for a box that only shows what another control already does (a tile's mark). */
+  tabIndex?: -1;
   onChange: (checked: boolean) => void;
 }) {
   return (
     <SiteCheckbox
       label={label}
+      hideLabel={hideLabel}
       supporting={hint}
       checked={checked}
       indeterminate={indeterminate}
       className={className}
+      tabIndex={tabIndex}
       onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
     />
   );
@@ -1155,7 +1146,7 @@ export function FieldGroup({ label, hint, children }: { label: string; hint?: Re
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className={`${siteCardClass('outlined')} mo-editor-rhythm-250 mo-editor-field-group`}>
-      <h3 id={id} className="mo-editor-field-group-title">
+      <h3 id={id} className="mo-type-title-medium mo-editor-field-group-title">
         {label}
       </h3>
       {hint && <SupportingText>{hint}</SupportingText>}
@@ -1188,7 +1179,7 @@ export function SlotButton({
   children,
 }: {
   label: string;
-  onClick: () => void;
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
   /** One of several kinds, and the one that is chosen. */
   pressed?: boolean;
   /** It opens something below it, shown or not. */
@@ -1199,19 +1190,16 @@ export function SlotButton({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className="mo-editor-inline-list-slot"
-      aria-label={label}
-      aria-pressed={pressed}
+    <SiteIconButton
+      icon={children as IconRef}
+      label={label}
+      selected={pressed}
       aria-expanded={expanded}
       aria-controls={controls}
       data-icon-color={iconColor}
-      title={label}
+      className="mo-editor-inline-list-slot"
       onClick={onClick}
-    >
-      {children}
-    </button>
+    />
   );
 }
 
@@ -1334,12 +1322,13 @@ export function IconPicker({
               </ChipSet>
             </div>
           )}
-          <div role="group" aria-label={label} data-icon-grid data-icon-color={iconColor} className="mo-editor-icon-picker-grid">
+          <div role="group" aria-label={label} data-icon-color={iconColor} className="mo-editor-icon-picker-grid">
             {hits.slice(0, shown).map((o) => (
               <ChoiceTile
                 key={o.value || 'none'}
                 selected={o.value !== '' && o.value === value}
                 label={o.label}
+                iconColor={iconColor}
                 onClick={() => {
                   onChange(o.value);
                   if (!startOpen) setOpen(false);
@@ -1419,7 +1408,7 @@ export function FoldItem({
       leading={
         <MaterialIcon
           name="keyboard_arrow_right"
-          size={14}
+          size={20}
           className={`mo-keep mo-editor-fold-arrow ${open ? 'mo-editor-fold-arrow-open' : ''}`}
         />
       }
@@ -1574,7 +1563,7 @@ export function MultiChoice({
         ))}
         {!full && (
           <Button
-            kind="outlined"
+            kind="text"
             icon={materialIcon('add')}
             aria-haspopup="dialog"
             onClick={() => {
@@ -1619,22 +1608,11 @@ export function MultiChoice({
   );
 }
 
-/** A link to another screen, with an arrow after it (under a field's name: where it is edited). */
-export function ArrowLink({
-  href,
-  onClick,
-  className = 'mo-editor-accent-text',
-  children,
-}: {
-  href: string;
-  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
-  className?: string;
-  children: ReactNode;
-}) {
+/** A link to another screen (under a field's name: where it is edited): the theme's link, in the text's own type role. */
+export function ArrowLink({ className = '', children, ...rest }: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { href: string }) {
   return (
-    <a href={href} className={`mo-editor-arrow-link ${className}`} onClick={onClick}>
+    <a className={`mo-link ${className}`.trim()} {...rest}>
       {children}
-      <MaterialIcon name="arrow_forward" size={14} />
     </a>
   );
 }
@@ -1787,13 +1765,23 @@ export function ChoiceTile({
   selected,
   label,
   onClick,
+  iconColor,
   children,
 }: {
   selected: boolean;
   label: string;
   onClick: () => void;
+  /** The color role a picked icon is drawn in (src/iconColor.ts): the selected tile takes it (and its on-role) through the part's tokens, and the rest draw their icons in it. */
+  iconColor?: string;
   children: ReactElement<{ size?: number; className?: string }>;
 }) {
+  // Set through the icon button's own tokens: selected, inverse surface (M3: outlined toggle), or the picked role and its on-role.
+  const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
+  const style = {
+    '--mo-comp-icon-button-outlined-selected-surface': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
+    '--mo-comp-icon-button-outlined-selected-text': role ? `var(--mo-sys-color-on-${role})` : 'var(--mo-sys-color-inverse-on-surface)',
+    ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
+  } as CSSProperties;
   return (
     <SiteIconButton
       icon={children}
@@ -1803,6 +1791,7 @@ export function ChoiceTile({
       shape="square"
       selected={selected}
       className="mo-editor-choice-tile-image"
+      style={style}
       onClick={onClick}
     />
   );
@@ -1900,31 +1889,16 @@ export function ChoiceCards<T extends string>({
   const name = useId();
   return (
     <fieldset>
-      <legend className="mo-editor-field-label">{label}</legend>
+      <legend className="mo-type-label-large mo-editor-field-label">{label}</legend>
       {hint && <SupportingText className="mo-editor-choice-hint">{hint}</SupportingText>}
       <div className="mo-grid mo-editor-choice-cards">
         {options.map(({ value: v, label: text, icon: Glyph, disabled }) => {
           const chosen = v === value;
           return (
-            <label
-              key={v}
-              className={`${siteCardClass('outlined')} mo-editor-choice-card ${
-                disabled ? 'mo-editor-choice-card-disabled' : chosen ? 'mo-editor-choice-card-chosen' : 'mo-editor-choice-card-idle'
-              }`}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={v}
-                checked={chosen}
-                disabled={disabled}
-                onChange={() => onChange(v)}
-                className="mo-visually-hidden"
-              />
-              {Glyph && <Glyph size={32} aria-hidden="true" />}
-              <span>{text}</span>
-              {chosen && <MaterialIcon name="check" size={16} aria-hidden="true" className="mo-editor-choice-card-check" />}
-            </label>
+            <div key={v} className={`${siteCardClass('outlined')} mo-editor-choice-card`} onClick={() => !disabled && onChange(v)}>
+              {Glyph && <Glyph size={24} aria-hidden="true" />}
+              <SiteRadioButton label={text} name={name} value={v} checked={chosen} disabled={disabled} onChange={() => onChange(v)} />
+            </div>
           );
         })}
       </div>
@@ -1935,21 +1909,8 @@ export function ChoiceCards<T extends string>({
 // ---------------------------------------------------------------------------------------------------
 // Rows
 
-/** The classes of the rows under a row in a list (a submenu): the theme's list, indented along a line, the text a little
- * lighter. */
-export const subListClass = `${siteListClass} mo-editor-sub-list`;
-
-/** What a row looks like besides the theme's list item: `accent`, a row that does something (Log out), in the accent
- * colour; `delete`, the row that deletes what a screen shows, alone in a Group at the bottom, in the middle in the error
- * colour; `muted`, grey (what cannot be opened: a page that is gone); `sub`, a row under a row (a submenu), its text a
- * little lighter. */
-export type RowTone = 'accent' | 'delete' | 'muted' | 'sub';
-const toneClass: Record<RowTone, string> = {
-  accent: 'mo-editor-accent-text',
-  delete: 'mo-editor-row-delete',
-  muted: 'mo-editor-muted-text',
-  sub: 'mo-editor-row-sub',
-};
+/** The classes of the rows under a row in a list (a submenu): the theme's list, with the List part's own inset. */
+export const subListClass = siteListClass;
 
 /** A row in a list (Group, listClass): the theme's list item (Material 3's ListItem), with the editor's icons. A link
  * (`href`), a button (`onClick`) or only shown; its icon before it (`icon`, a Phosphor icon or one drawn; `iconSelected`:
@@ -1957,15 +1918,13 @@ const toneClass: Record<RowTone, string> = {
  * (`headline`) and what is under it (`supporting`; `truncate`: each on one line, cut off), how many at the right
  * (`count`), the arrow of a row that opens something (`arrow`, or another icon: what a tap does) or anything there
  * (`trailing`), the buttons beside it (`actions`: the arrows, Remove, a switch) and what is in its <li> after it
- * (`children`: a sheet it opens, a text it folds out); `tone`: RowTone. `selectable`: on a phone a long press selects it
+ * (`children`: a sheet it opens, a text it folds out); `selectable`: on a phone a long press selects it
  * (`onSelectedChange`), and while its list is `selecting` a tap does; its selection checkbox is the theme's ListItem's. The rest (aria-…, ref, style, onClick on a link) on the row. */
 export function ListItem({
   icon: shownIcon,
   iconSelected: shownSelected,
   arrow,
   count,
-  tone,
-  className,
   ...item
 }: {
   icon?: Icon | ReactElement<{ size?: number; className?: string }>;
@@ -1986,8 +1945,6 @@ export function ListItem({
   selectable?: boolean;
   selecting?: boolean;
   onSelectedChange?: (selected: boolean) => void;
-  tone?: RowTone;
-  className?: string;
 } & Record<string, unknown>) {
   let icon = shownIcon;
   let iconSelected = shownSelected;
@@ -1998,8 +1955,19 @@ export function ListItem({
       ? (item.leading.props as { icon?: Icon; selected?: boolean; children?: ReactNode })
       : null;
   if (made) {
-    icon = made.icon ?? ((made.children || <span className="mo-editor-icon-placeholder" />) as ReactElement<{ size?: number }>);
+    icon = made.icon ?? (made.children as ReactElement<{ size?: number }> | undefined);
     iconSelected = made.selected;
+    item.leading = undefined;
+  }
+  // A LeadingImage or a LeadingToken is the part's own leading image (56 dp) or media slot.
+  if (isValidElement(item.leading) && item.leading.type === LeadingImage) {
+    item.leadingImage = {
+      src: safeImageSrc((item.leading.props as { src: string }).src),
+      alt: (item.leading.props as { alt?: string }).alt,
+    };
+    item.leading = undefined;
+  } else if (isValidElement(item.leading) && item.leading.type === LeadingToken) {
+    item.leadingMedia = item.leading;
     item.leading = undefined;
   }
   const Lead = icon && !isValidElement(icon) ? (icon as Icon) : null;
@@ -2016,7 +1984,6 @@ export function ListItem({
       leadingIconSelected={iconSelected}
       trailingSupporting={some(count)}
       trailingIcon={Arrow ? <Arrow /> : undefined}
-      className={[tone && toneClass[tone], className].filter(Boolean).join(' ') || undefined}
     />
   );
 }
@@ -2259,11 +2226,10 @@ export function Menu({
           // The button has the focus again (the dialog does it too where the browser does, but not for a touch).
           if (anchor?.isConnected) openerOf(anchor)?.focus();
         }}
-        className="mo-editor-focus-quiet"
       >
         <SheetTitle title={label} onClose={() => sheet.current?.close()} />
         <SheetList div>
-          <SiteMenu role="menu" aria-label={label} className="mo-editor-menu-full">
+          <SiteMenu role="menu" aria-label={label}>
             {children}
           </SiteMenu>
         </SheetList>
@@ -2275,7 +2241,7 @@ export function Menu({
       ref={menu}
       role="menu"
       aria-label={label}
-      className="mo-editor-menu mo-dropdown-menu__menu mo-editor-focus-quiet"
+      className="mo-editor-menu mo-dropdown-menu__menu"
       popover="manual"
       data-menu-attached={attached ? '' : undefined}
       data-menu-popup={popup}
@@ -2516,7 +2482,7 @@ export function SheetActions({
 // ---------------------------------------------------------------------------------------------------
 // The preview of a block
 
-/** How a block looks on the site, with what is in it now, in a dashed frame: it can be used as on
+/** How a block looks on the site, with what is in it now, in an outlined card: it can be used as on
  * the site (a text unfolds, a slider slides), but a link in it goes nowhere, so the editor stays open.
  * (The card of a block in the text is not this: a tap there opens its menu.) */
 export function Preview({ children }: { children: ReactNode }) {
@@ -2524,7 +2490,7 @@ export function Preview({ children }: { children: ReactNode }) {
     <div
       role="region"
       aria-label={t.common.preview}
-      className="mo-site-block-preview mo-is-not-prose mo-editor-block-preview"
+      className={`${siteCardClass('outlined')} mo-site-block-preview mo-is-not-prose mo-editor-block-preview`}
       onClickCapture={(e) => {
         if ((e.target as HTMLElement).closest('a[href]')) e.preventDefault();
       }}
@@ -2550,7 +2516,7 @@ export function ColorsPreview({ colors, title }: { colors: Record<string, string
   return (
     <div style={vars} aria-label={title} role="img" className="mo-editor-rhythm-150 mo-editor-colors-preview">
       <p className="mo-type-body-large mo-editor-colors-preview-heading">{p.heading}</p>
-      <p className="mo-editor-colors-preview-hint">{p.text}</p>
+      <SupportingText medium>{p.text}</SupportingText>
       <p>
         <span className="mo-link">{p.link}</span>
       </p>
@@ -2649,13 +2615,7 @@ export function ColorTiles({ colors, label }: { colors: ColorTile[]; label: stri
           );
         })}
       </ul>
-      <BottomSheet
-        ref={dialog}
-        tabIndex={-1}
-        aria-label={tile?.name}
-        onClick={(e) => e.target === dialog.current && close()}
-        className="mo-editor-focus-quiet"
-      >
+      <BottomSheet ref={dialog} tabIndex={-1} aria-label={tile?.name} onClick={(e) => e.target === dialog.current && close()}>
         {editing.opened > 0 && tile?.onChange && (
           <ColorSheet
             key={editing.opened}
@@ -2821,21 +2781,24 @@ export function ChoiceRow({
   headline,
   supporting,
   trailing,
+  lines,
   onClick,
 }: {
   selected: boolean;
   headline: ReactNode;
   supporting?: ReactNode;
   trailing?: ReactNode;
+  /** Three, when the supporting text has two lines. */
+  lines?: 3;
   onClick: () => void;
 }) {
   return (
     <ListItem
       onClick={onClick}
       aria-pressed={selected}
-      tone={selected ? 'accent' : undefined}
       headline={headline}
       supporting={supporting}
+      lines={lines}
       trailing={
         <span className="mo-row mo-editor-choice-row">
           {trailing}
@@ -2856,6 +2819,10 @@ export const listClass = siteListClasses('segmented');
 /** The classes of a list without surfaces (the theme's standard list): a row or two that stand on the page, AccountRow. */
 export const plainListClass = siteListClasses('standard');
 
+/** The standard list with Material 3's inset dividers between its rows: 16 dp from the left edge, 24 dp from the right (Lists > Specs; the
+ * theme draws no line in a standard list until one asks for `middle-inset`). */
+export const dividedListClass = siteListClasses('standard', 'middle-inset');
+
 /** The small heading over a Group, and over what stands as one (the themes on Account): in Material 3's title small, as
  * written (not in capitals, Material 2's subheader), muted as a group's heading in a sheet (SheetGroupTitle). */
 export function GroupTitle({ children }: { children: ReactNode }) {
@@ -2867,22 +2834,15 @@ export function GroupTitle({ children }: { children: ReactNode }) {
 export const startRipples = siteRipples;
 
 /** Something on its way that takes a moment (Saving, Loading the versions): the theme's loading indicator (Material 3's),
- * as big as the text, before what it is. */
+ * at the size the part has, before what it is. */
 export function LoadingIndicator({ children }: { children: ReactNode }) {
   return (
     <span className="mo-editor-loading">
-      <SiteLoadingIndicator label="" aria-hidden style={inText} />
+      <SiteLoadingIndicator label="" aria-hidden />
       {children}
     </span>
   );
 }
-
-// The theme's loading indicator as big as the text it is before, in its colour (on a filled button too).
-const inText = {
-  '--mo-comp-loading-indicator-active-indicator-size': '1.25em',
-  '--mo-comp-loading-indicator-shape-size': '1.125em',
-  '--mo-comp-loading-indicator-active-indicator-color': 'currentColor',
-} as CSSProperties;
 
 // The plain text of a node, for what a screen reader is told (a loading line is text).
 const nodeText = (node: ReactNode): string =>
@@ -2921,7 +2881,7 @@ export function EmptyNote({ item, busy, children }: { item?: boolean; busy?: boo
  * not be read. `alert`: read by screen readers as soon as it is shown. */
 export function ProblemNote({ alert, children }: { alert?: boolean; children: ReactNode }) {
   return (
-    <div className="mo-editor-problem-note">
+    <div className="mo-type-body-medium mo-editor-problem-note">
       {alert && <Announce text={nodeText(children)} urgent />}
       {children}
     </div>
@@ -2959,43 +2919,47 @@ export function FoldSection({
   if (fixed) open = true;
   return (
     <section ref={ref} aria-labelledby={`${id}-title`} data-fold-section="" className="mo-editor-fold-section">
-      <h2>
-        {fixed ? (
-          <span id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
-            <span className="mo-fill mo-editor-fold-title-text">{title}</span>
-          </span>
-        ) : (
-          <button
-            type="button"
-            id={`${id}-title`}
-            aria-expanded={open}
-            aria-controls={`${id}-body`}
-            className="mo-type-title-large mo-editor-fold-toggle"
-            onClick={onToggle}
+      {fixed ? (
+        <h2 id={`${id}-title`} className="mo-type-title-large mo-editor-fold-title">
+          {title}
+        </h2>
+      ) : (
+        // The List part's expanding item (Material 3's List - Expand): its header is the item, its caret the button.
+        <SiteList expand kind="standard" aria-label={title}>
+          <SiteListItem
+            expand
+            expandOpen={open}
+            expandToggle={{ label: title, onToggle }}
+            expandProps={{
+              onClick: (e: MouseEvent<HTMLElement>) => {
+                const target = e.target instanceof Element ? e.target : null;
+                if (target?.closest('.mo-list__item-expand-summary') && !target.closest('.mo-list__item-expand-button')) onToggle();
+              },
+            }}
+            headline={<span id={`${id}-title`}>{title}</span>}
           >
-            <span className="mo-fill mo-editor-fold-title-text">{title}</span>
-            <MaterialIcon
-              name="keyboard_arrow_down"
-              size={20}
-              aria-hidden="true"
-              className={`mo-keep mo-editor-section-arrow ${open ? 'mo-editor-arrow-flipped' : ''}`}
-            />
-          </button>
-        )}
-      </h2>
-      <div id={`${id}-body`} hidden={!open} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
-        {children}
-      </div>
+            <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
+              {children}
+            </div>
+          </SiteListItem>
+        </SiteList>
+      )}
+      {fixed && (
+        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
+          {children}
+        </div>
+      )}
+      <SiteDivider />
     </section>
   );
 }
 
 /** Rows in the theme's segmented list, under a small heading: the start screen, the lists. Never with a note under it. */
-export function Group({ title, children }: { title?: string; children: ReactNode }) {
+export function Group({ title, children, dividers }: { title?: string; children: ReactNode; dividers?: boolean }) {
   return (
     <section className="mo-editor-section">
       {title && <GroupTitle>{title}</GroupTitle>}
-      <ul className={listClass}>{children}</ul>
+      <ul className={dividers ? dividedListClass : listClass}>{children}</ul>
     </section>
   );
 }
@@ -3004,31 +2968,18 @@ export function Group({ title, children }: { title?: string; children: ReactNode
  * share that is fine) in a ring, green from 90, orange from 50, else red, with the title under it; then those that can be
  * done better (a red triangle before each) and those that are fine (a green dot), each under its name and number
  * (editor.css: --editor-status-*). A row with a `fix` folds out to it (how to do it better). Material 3 has none, so it
- * has its own name. Never with a note under it. The ring fills up to the score when it comes into view, and its number
- * counts up with it. */
+ * has its own name. Never with a note under it. The ring fills up to the score when it comes into view. */
 export type Check = { ok: boolean; text: string; fix?: string };
 
 // The ring's colours for each status, as whole class names.
 const statusTones = {
-  good: {
-    fill: 'mo-editor-check-good-fill',
-    stroke: 'mo-editor-check-good-stroke',
-    text: 'mo-editor-check-good-text',
-  },
-  average: {
-    fill: 'mo-editor-check-average-fill',
-    stroke: 'mo-editor-check-average-stroke',
-    text: 'mo-editor-check-average-text',
-  },
-  bad: {
-    fill: 'mo-editor-check-bad-fill',
-    stroke: 'mo-editor-check-bad-stroke',
-    text: 'mo-editor-check-bad-text',
-  },
+  good: { ring: 'mo-editor-score-good', mark: 'mo-editor-check-good-mark', icon: 'check_circle' },
+  average: { ring: 'mo-editor-score-average', mark: 'mo-editor-check-average-mark', icon: 'warning' },
+  bad: { ring: 'mo-editor-score-bad', mark: 'mo-editor-check-bad-mark', icon: 'error' },
 };
 
-/** The score of checks from 0 to 100: the share that is fine (100 with none). */
-export const scoreOf = (items: Check[]) => (items.length ? Math.round((items.filter((i) => i.ok).length / items.length) * 100) : 100);
+/** The score of checks from 0 to 100: the share that is fine (100 with none). The function is `lib/score.mjs`, which `morpheme accessibility` imports too. */
+export { scoreOf };
 const toneOf = (score: number) => statusTones[score >= 90 ? 'good' : score >= 50 ? 'average' : 'bad'];
 
 /** A score from 0 to 100 in a small ring, in the colours of CheckList's (green from 90, orange from 50, else red), at
@@ -3037,22 +2988,9 @@ const toneOf = (score: number) => statusTones[score >= 90 ? 'good' : score >= 50
 export function ScoreRing({ score, label, onClick }: { score: number; label: string; onClick?: () => void }) {
   const tone = toneOf(score);
   return (
-    <span role="img" aria-label={label} onClick={onClick} className="mo-keep mo-editor-score-ring">
-      <svg viewBox="0 0 36 36" aria-hidden="true" className="mo-editor-score-ring-svg">
-        <circle cx="18" cy="18" r="15.9155" className={tone.fill} />
-        <circle
-          cx="18"
-          cy="18"
-          r="15.9155"
-          fill="none"
-          strokeWidth="3"
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray={`${score} 100`}
-          className={tone.stroke}
-        />
-      </svg>
-      <span aria-hidden="true" className={`mo-editor-score-ring-value ${tone.text}`}>
+    <span onClick={onClick} className={`mo-keep mo-editor-score-ring ${tone.ring}`}>
+      <SiteCircularProgressIndicator value={score / 100} label={label} />
+      <span aria-hidden="true" className="mo-type-label-large mo-editor-score-ring-value">
         {score}
       </span>
     </span>
@@ -3076,37 +3014,10 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
   const good = items.filter((i) => i.ok);
   const score = scoreOf(items);
   const tone = toneOf(score);
-  // The number counts up with the ring (from what it shows to the score, over the ring's 1.2 s, easing out), and goes
-  // on to a new score the same way; at once for those who want less motion.
-  const [shown, setShown] = useState(0);
-  const from = useRef(0);
-  useEffect(() => {
-    if (!seen) return;
-    const start = from.current;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || start === score) {
-      from.current = score;
-      return setShown(score);
-    }
-    const t0 = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / 1200);
-      const value = Math.round(start + (score - start) * (1 - (1 - p) ** 3));
-      from.current = value;
-      setShown(value);
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [seen, score]);
-  const mark = (ok: boolean) =>
-    ok ? (
-      <span aria-hidden="true" className="mo-keep mo-editor-check-good-dot" />
-    ) : (
-      <svg aria-hidden="true" viewBox="0 0 12 12" className="mo-keep mo-editor-check-bad-mark">
-        <path d="M6 1 11.5 11H.5Z" />
-      </svg>
-    );
+  const mark = (ok: boolean) => {
+    const own = statusTones[ok ? 'good' : 'bad'];
+    return <MaterialIcon name={own.icon} size={20} className={`mo-keep ${own.mark}`} />;
+  };
   const row = (item: Check) => {
     const shown = open === item.text;
     const text = (
@@ -3125,7 +3036,7 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
         trailing={
           <MaterialIcon
             name="keyboard_arrow_down"
-            size={18}
+            size={20}
             className={`mo-keep mo-editor-fold-arrow ${shown ? 'mo-editor-arrow-flipped' : ''}`}
           />
         }
@@ -3136,31 +3047,17 @@ export function CheckList({ title, items }: { title?: string; items: Check[] }) 
       <ListItem key={item.text} leading={mark(item.ok)} headline={text} />
     );
   };
-  // The ring: its circle is 2πr = 100 long (r = 15.9155), so the score is how much of it is drawn.
+  // The ring fills (the part's own motion) when it comes into view; the number shows the score at once.
   return (
     <div>
       <div className="mo-stack mo-editor-score">
-        <div ref={ring} className="mo-editor-score-ring-large">
-          <svg viewBox="0 0 36 36" aria-hidden="true" className="mo-editor-score-ring-svg">
-            <circle cx="18" cy="18" r="15.9155" className={tone.fill} />
-            <circle
-              cx="18"
-              cy="18"
-              r="15.9155"
-              fill="none"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={`${seen ? score : 0} 100`}
-              className={`mo-editor-score-arc ${seen && score > 0 ? '' : 'mo-editor-score-arc-hidden'} ${tone.stroke}`}
-            />
-          </svg>
-          <span aria-hidden="true" className={`mo-type-display-small mo-editor-score-ring-value-large ${tone.text}`}>
-            {shown}
+        <div ref={ring} className={`mo-editor-score-ring-large ${tone.ring}`}>
+          <SiteCircularProgressIndicator value={seen ? score / 100 : 0} label={t.common.check.score(good.length, items.length)} />
+          <span aria-hidden="true" className="mo-type-display-small mo-editor-score-ring-value-large">
+            {score}
           </span>
         </div>
-        {title && <h3 className="mo-type-title-large mo-editor-score-title">{title}</h3>}
-        <span className="mo-visually-hidden">{t.common.check.score(good.length, items.length)}</span>
+        {title && <h3 className="mo-type-title-large">{title}</h3>}
       </div>
       {bad.length > 0 && <Group title={`${t.common.check.notOk} (${bad.length})`}>{bad.map(row)}</Group>}
       {good.length > 0 && <Group title={`${t.common.check.ok} (${good.length})`}>{good.map(row)}</Group>}
@@ -3183,9 +3080,9 @@ export function SharePreview({ image, domain, title, description }: { image: str
         onLoad={(e) => setTall(e.currentTarget.naturalHeight >= e.currentTarget.naturalWidth)}
       />
       <figcaption className="mo-editor-gapped-25 mo-editor-share-preview-text">
-        <span className="mo-truncate mo-editor-share-preview-domain">{domain}</span>
-        <span className="mo-clamp-2 mo-editor-share-preview-title">{title}</span>
-        <span className="mo-clamp-2 mo-editor-share-preview-description">{description}</span>
+        <span className="mo-truncate mo-type-label-small mo-editor-share-preview-domain">{domain}</span>
+        <span className="mo-clamp-2 mo-type-title-small mo-editor-share-preview-title">{title}</span>
+        <span className="mo-clamp-2 mo-type-body-medium mo-editor-share-preview-description">{description}</span>
       </figcaption>
     </figure>
   );
@@ -3346,7 +3243,7 @@ export function SideSheet({
       backLabel={backLabel}
       className="mo-editor-reveal mo-editor-selection-pane"
     >
-      <div className="mo-editor-rhythm-250">{children}</div>
+      {children}
     </SiteSideSheet>
   );
 }
@@ -3354,9 +3251,9 @@ export function SideSheet({
 /** One entry of a SectionList: its id, its name and optionally the theme's Badge (how many are new there; or a dot). */
 export type NavigationItem = { id: string; label: string; badge?: number | boolean };
 
-/** The sections of a long form (a page's, a post's: Content, Page settings, History …) as an "on this page" list, as on
- * m3.material.io: plain text, no icons and no surface; the one in view (`value`) in the accent colour and medium
- * weight (`aria-current="location"`). A tap calls `onChange` with its id (EntryForm scrolls to it). Optionally the theme's
+/** The sections of a long form (a page's, a post's: Content, Page settings, History …) as an "on this page" list: the theme's list
+ * rows, one line each, no icons. The one in view (`value`, `aria-current="location"`) is marked as Material 3's navigation drawer marks its
+ * active item (the list item's selected look). A tap calls `onChange` with its id (EntryForm scrolls to it). Optionally the theme's
  * Badge after the name. `title` names the navigation. In a SectionPane. */
 export function SectionList({
   title,
@@ -3371,36 +3268,32 @@ export function SectionList({
 }) {
   return (
     <nav aria-label={title}>
-      <ul className="mo-stack mo-editor-section-list">
+      <SheetList>
         {items.map(({ id, label, badge }) => (
-          <li key={id}>
-            <button
-              type="button"
-              aria-current={id === value ? 'location' : undefined}
-              onClick={() => onChange(id)}
-              className="mo-editor-section-list-item mo-row mo-editor-section-list-link"
-            >
-              <span className="mo-editor-section-list-label">{label}</span>
-              {badge ? <SiteBadge count={badge === true ? undefined : badge} /> : null}
-            </button>
-          </li>
+          <ListItem
+            key={id}
+            headline={label}
+            truncate
+            selected={id === value}
+            aria-current={id === value ? 'location' : undefined}
+            count={badge ? <SiteBadge count={badge === true ? undefined : badge} /> : undefined}
+            onClick={() => onChange(id)}
+          />
         ))}
-      </ul>
+      </SheetList>
     </nav>
   );
 }
 
-/** The "on this page" card at the end of a long form on large and wider screens: the theme's outlined card, as tall as
- * its content (it scrolls inside only when that is taller than the window), with the small `caption`
- * (Sections), the form's `title` under it and the form's SectionList (`children`). It stays in view while the form
- * scrolls. Its place is FormColumns' `pane`, against the window's end edge; below large it is not drawn. */
-export function SectionPane({ caption, title, children }: { caption: string; title: string; children: ReactNode }) {
+/** The "on this page" area at the end of a long form on large and wider screens: the theme's standard side sheet, with the
+ * form's `title` as its headline and the form's SectionList (`children`). It stays in view while the form scrolls, and
+ * scrolls inside only when it is taller than the window. Its place is FormColumns' `pane`, against the window's end edge; below
+ * large it is not drawn. */
+export function SectionPane({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className={`${siteCardClass('outlined')} mo-editor-section-pane-card`}>
-      <p className="mo-editor-section-pane-caption mo-editor-section-pane-caption">{caption}</p>
-      <h2 className="mo-editor-section-pane-title mo-editor-section-pane-title">{title}</h2>
+    <SiteSideSheet headline={title} className="mo-editor-section-pane-sheet">
       {children}
-    </div>
+    </SiteSideSheet>
   );
 }
 
@@ -3504,7 +3397,7 @@ function MainDrawerMenuButton({ onClick, header }: { onClick: () => void; header
           {close}
         </div>
       )}
-      <SiteDivider />
+      <SiteDivider kind="middle-inset" />
     </>
   );
 }
@@ -3517,7 +3410,7 @@ function MainDrawerBody({ label, footer, children }: { label: string; footer?: R
       <div>{children}</div>
       {footer && (
         <div className="mo-editor-main-footer">
-          <SiteDivider kind="middle-inset" className="mo-editor-main-drawer-divider" />
+          <SiteDivider kind="middle-inset" />
           {footer}
         </div>
       )}
@@ -3695,15 +3588,19 @@ export function MainDrawerSectionItem({
   icon: Glyph,
   label,
   selected,
+  section,
   onClick,
 }: {
   icon: Icon;
   label: string;
   selected?: boolean;
+  /** The section's id: the way back from its list puts the focus on this button. */
+  section?: string;
   onClick: () => void;
 }) {
   return (
     <SiteNavigationDrawerItem
+      data-section={section}
       active={selected}
       aria-current={selected ? 'true' : undefined}
       icon={<Glyph weight={selected ? 'fill' : 'regular'} />}
@@ -3788,7 +3685,18 @@ export function MainDrawerSubitem({ href, label, selected }: { href: string; lab
 /** One level of the main drawer (the first, or a section's list). Every level stays in the page; the ones not `shown` are
  * `hidden`, so out of the accessibility tree and the focus order. A level takes the focus when it is shown after a change of
  * level (`focus`: `list`, the first item under the back row, or `top`, the section it came from). */
-export function MainDrawerLevel({ shown = true, focus, children }: { shown?: boolean; focus?: 'list' | 'top'; children: ReactNode }) {
+export function MainDrawerLevel({
+  shown = true,
+  focus,
+  from,
+  children,
+}: {
+  shown?: boolean;
+  focus?: 'list' | 'top';
+  /** With `top`: the id of the section whose list was left; its button takes the focus. */
+  from?: string;
+  children: ReactNode;
+}) {
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = el.current;
@@ -3796,9 +3704,11 @@ export function MainDrawerLevel({ shown = true, focus, children }: { shown?: boo
     const target =
       focus === 'list'
         ? root.querySelector<HTMLElement>('.mo-navigation-drawer__item:not(.mo-navigation-drawer__back), .mo-navigation-drawer__subitem')
-        : (root.querySelector<HTMLElement>('[data-active]') ?? root.querySelector<HTMLElement>('.mo-navigation-drawer__item'));
+        : ((from ? root.querySelector<HTMLElement>(`[data-section="${CSS.escape(from)}"]`) : null) ??
+          root.querySelector<HTMLElement>('[data-active]') ??
+          root.querySelector<HTMLElement>('.mo-navigation-drawer__item'));
     target?.focus();
-  }, [shown, focus]);
+  }, [shown, focus, from]);
   return (
     <div ref={el} hidden={!shown} className={shown ? 'mo-contents' : undefined}>
       {children}
@@ -3921,7 +3831,7 @@ export function FormColumns({
   side?: ReactNode;
   cards?: boolean;
   sticky?: boolean;
-  /** A SectionPane, on large and wider screens against the window's end edge under the top bar (--mo-sys-section-pane-width
+  /** A SectionPane, on large and wider screens against the window's end edge under the top bar (the side sheet's width and a margin
    * wide, in an absolute strip along the content that its card sticks in while the form scrolls; editor.css lets the content column keep clear of it); below large nothing.
    * Instead of first and side. */
   pane?: ReactNode;
@@ -3954,11 +3864,10 @@ export function LeadingIcon({ icon: Glyph, selected = false, children }: { icon?
   );
 }
 
-/** An image before a name in a row, as a ListItem's `leading` (Material's leading image): small and square, with the
- * corners of a field, beside its row's first two lines, as an icon; the image a page's colours came from ("Colors" ›
- * "Pages"). `alt` empty when the row's text says what it is. */
-export function LeadingImage({ src, alt = '' }: { src: string; alt?: string }) {
-  return <img src={safeImageSrc(src)} alt={alt} loading="lazy" className="mo-editor-token-image" />;
+/** An image before a name in a row, as a ListItem's `leading` (the List part's leading image, 56 dp, set by the part): the image a
+ * page's colours came from ("Colors" › "Pages"). `alt` empty when the row's text says what it is. */
+export function LeadingImage(_: { src: string; alt?: string }) {
+  return null;
 }
 
 /** What a design token is, for the sample of it before its row ("Parts" › "Values", Tokens.tsx). */
@@ -3971,7 +3880,7 @@ export type TokenKind = 'shape' | 'elevation' | 'font' | 'color';
  * colour (color). Material 3 has none; the editor's own. */
 export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: string; weight?: string }) {
   return (
-    <span className="mo-editor-token-sample" aria-hidden="true">
+    <span className="mo-list__item-image mo-editor-token-sample" aria-hidden="true">
       {kind === 'shape' && <span className="mo-editor-token-shape" style={{ borderTopLeftRadius: value }} />}
       {kind === 'elevation' && <span className="mo-editor-token-elevation" style={{ boxShadow: value }} />}
       {kind === 'font' && (
@@ -4033,8 +3942,41 @@ export function useScrollClearance(edge: 'top' | 'bottom', selector: string, act
 /** The theme's dialog (Material 3's), in the middle of the screen over its scrim, on a <dialog> (`ref`; opened with
  * showModal): a question (ask.tsx). */
 export function Dialog({ ref, className, children, ...rest }: DialogHTMLAttributes<HTMLDialogElement> & { ref?: Ref<HTMLDialogElement> }) {
+  // Material 3: when the dialog opens, focus moves into it, to its first interactive control (an `autofocus` one first).
+  const own = useCallback(
+    (el: HTMLDialogElement | null) => {
+      if (typeof ref === 'function') ref(el);
+      else if (ref) ref.current = el;
+      let watch: MutationObserver | undefined;
+      if (el) {
+        // The content of a dialog such as ask() is drawn just after showModal, so the first control is looked for again on each change until one has the focus.
+        const focusFirst = () => {
+          if (!el.open) return;
+          // A control inside already has the focus: leave it (the person may be typing); on the dialog itself or on the page, move it in.
+          const at = document.activeElement;
+          if (at && at !== el && el.contains(at)) return;
+          const first =
+            el.querySelector<HTMLElement>('[autofocus]:not(:disabled)') ??
+            el.querySelector<HTMLElement>(
+              'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+            );
+          if (!first) return;
+          first.focus();
+        };
+        watch = new MutationObserver(focusFirst);
+        watch.observe(el, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
+        focusFirst();
+      }
+      return () => {
+        watch?.disconnect();
+        if (typeof ref === 'function') ref(null);
+        else if (ref) ref.current = null;
+      };
+    },
+    [ref],
+  );
   return (
-    <dialog ref={ref} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
+    <dialog ref={own} className={[siteDialogModalClass, className].filter(Boolean).join(' ')} {...rest}>
       <SiteDialog className="mo-editor-dialog-padding">{children}</SiteDialog>
     </dialog>
   );
@@ -4439,7 +4381,6 @@ export function Filters({
       <BottomSheet
         ref={dialog}
         tabIndex={-1}
-        className="mo-editor-focus-quiet"
         aria-label={title}
         onClick={(e) => e.target === dialog.current && close()}
         onClose={(e) => {
