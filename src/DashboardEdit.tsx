@@ -139,7 +139,7 @@ export type DashboardEditing = ReturnType<typeof useDashboard>;
 export function DashboardAction({ dash }: { dash: DashboardEditing }) {
   if (dash.load.status !== 'ready' || !dash.editing) return null;
   return (
-    <Button kind="tonal" busy={dash.saving} data-dashboard-handoff="done" onClick={() => void dash.done()}>
+    <Button kind="text" busy={dash.saving} data-dashboard-handoff="done" onClick={() => void dash.done()}>
       {t.dashboard.done}
     </Button>
   );

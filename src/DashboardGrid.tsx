@@ -67,7 +67,7 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
         role="alert"
         title={t.dashboard.notLoaded}
         action={
-          <Button kind="tonal" onClick={dash.reload}>
+          <Button kind="text" onClick={dash.reload}>
             {t.dashboard.tryAgain}
           </Button>
         }
@@ -87,7 +87,7 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
         <>
           <div>
             <Button
-              kind="tonal"
+              kind="text"
               icon={materialIcon('add')}
               disabled={(dash.draft?.widgets.length ?? 0) >= MAX_WIDGETS}
               onClick={() => setAdding(true)}
