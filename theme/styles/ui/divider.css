@@ -2,7 +2,7 @@
   Dividers (Divider.tsx, dividerClass; m3.material.io/components/divider): .mo-divider, an <hr>, from edge to edge, with
   .mo-divider.mo-is-inset (in from the start) or .mo-divider.mo-is-middle-inset (in from both sides), and .mo-divider.mo-is-vertical (top to
   bottom, between things side by side).
-    --mo-comp-divider-color, --mo-comp-divider-thickness, --mo-comp-divider-inset   the line, and how far in an inset one starts
+    --mo-comp-divider-color, --mo-comp-divider-thickness, --mo-comp-divider-inset, --mo-comp-divider-margin-bottom, --mo-comp-divider-margin-right
   Moved here from ui.css with its rules unchanged; imported by base.css right after ui.css, in the same layer. No other rule matches a .mo-divider,
   so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
 */
@@ -12,6 +12,7 @@
     flex-shrink: 0;
     height: 0;
     margin: 0;
+    margin-block-end: var(--mo-comp-divider-margin-bottom, 0.5rem);
     border: 0;
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
@@ -25,13 +26,15 @@
     align-self: stretch;
     width: 0;
     height: auto;
+    margin-block-end: 0;
+    margin-inline-end: var(--mo-comp-divider-margin-right, 0.5rem);
     border-top: 0;
     border-inline-start: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
   :where(.mo-divider).mo-is-vertical:where(.mo-divider).mo-is-inset {
-    margin: var(--mo-comp-divider-inset, 1rem) 0 0;
+    margin: var(--mo-comp-divider-inset, 1rem) var(--mo-comp-divider-margin-right, 0.5rem) 0 0;
   }
   :where(.mo-divider).mo-is-vertical:where(.mo-divider).mo-is-middle-inset {
-    margin: var(--mo-comp-divider-inset, 1rem) 0;
+    margin: var(--mo-comp-divider-inset, 1rem) var(--mo-comp-divider-margin-right, 0.5rem);
   }
 }
