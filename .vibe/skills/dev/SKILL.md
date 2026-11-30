@@ -2,14 +2,30 @@
 
 ## Overview
 
-This skill provides development utilities specifically for working with Cloudflare Workers previews in the Morpheme CMS project.
+This skill provides comprehensive development utilities for Morpheme CMS, organized into two subskills:
 
-## Key Features
+1. **Development**: Guidelines for component implementation and CSS usage
+2. **PR including preview**: Workflow for creating pull requests with previews
 
-1. **Automatic Preview Opening**: Previews open automatically when workers are created
-2. **Preview Management**: List and manage worker previews
-3. **Browser Integration**: Open previews directly from your development environment
-4. **Comprehensive Testing**: Full test coverage for all utilities
+See the respective sections below for detailed information.
+
+## Subskills
+
+### 1. Development
+
+See `SKILL_DEVELOPMENT.md` for:
+- Component implementation guidelines
+- CSS tokens and class naming conventions
+- Theme block investigation patterns
+- Best practices for Morpheme development
+
+### 2. PR including preview
+
+See `SKILL_PR_PREVIEW.md` for:
+- Pull request workflow with previews
+- Feature branch management
+- Preview testing procedures
+- Merge approval process
 
 ## Usage Instructions
 
@@ -65,12 +81,12 @@ The skill automatically:
 
 ## Development Workflow
 
-1. **Create a new feature branch**: `git checkout -b dev-preview-utils`
-2. **Implement changes**: Use the preview utilities
-3. **Test locally**: Run `npm test`
-4. **Push to remote**: `git push origin dev-preview-utils`
-5. **Create preview**: The preview will open automatically
-6. **Review and merge**: After approval, merge into main branch
+1. **Create a new feature branch**: `git checkout -b feature-name`
+2. **Implement changes**: Follow component guidelines from Development subskill
+3. **Test locally**: Run tests and verify with previews
+4. **Push to remote**: `git push origin feature-name`
+5. **Create preview**: Preview opens automatically on Cloudflare Workers
+6. **Review and merge**: Use PR including preview workflow
 
 ## Best Practices
 
