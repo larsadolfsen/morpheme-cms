@@ -3,8 +3,10 @@
 import type { ComponentType } from 'react';
 import InlineList from './InlineList';
 import type { BlockData, BlockProps } from './blocks';
+import type { Field } from './schema';
 import type { RowSpec } from './BlockDialog';
 import InlineCards from './InlineCards';
+import InlineCarousel from './InlineCarousel';
 import InlineTable from './InlineTable';
 import InlineNotice from './InlineNotice';
 import InlineVideo from './InlineVideo';
@@ -39,6 +41,8 @@ export type InlineViewProps = {
   onIcon: (item: number) => void;
   /** Changes the block's own props (a card's media kind). */
   onProps: (patch: BlockProps) => void;
+  /** Opens the page sheet for a relation field (a button's page, or what its target opens): the value picked, or null when the sheet was closed. */
+  onPick?: (field: Field, value: string, title: string) => Promise<string | null>;
   /** Opens the block's Edit sheet (a block with a setting that is not typed in place, like the FAQ's button page). */
   onEdit?: () => void;
   /** Opens a sheet of settings for something in the block that is not an item (the Image grid's image: its text), or closes it with null. */
@@ -48,6 +52,7 @@ export type InlineViewProps = {
 export const inlineViews: Record<string, ComponentType<InlineViewProps>> = {
   list: InlineList as ComponentType<InlineViewProps>,
   cards: InlineCards,
+  carousel: InlineCarousel,
   table: InlineTable,
   notice: InlineNotice,
   video: InlineVideo,

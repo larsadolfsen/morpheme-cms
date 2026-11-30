@@ -65,8 +65,8 @@ export const styleChecks = [
   ['cards', 'design', ''],
   ['cards', 'color', ''],
   ['cards', 'media', 'icon'],
-  ['cards', 'phone', ''],
-  ['cards', 'layout', ''],
+  ['carousel', 'layout', 'multi-browse'],
+  ['carousel', 'design', ''],
   ['list', 'design', '', 'rows/listParts.ts'],
   ['expand', 'design', '', 'rows/listParts.ts'],
   ['posts', 'design', ''],
@@ -119,6 +119,7 @@ export function styleProblems(text, dir = join(root, 'src/standard')) {
 export const blockPages = {
   buttons: { title: 'Buttons', kind: 'basic', types: ['buttons'], via: '@theme/ui/Button' },
   cards: { title: 'Cards', kind: 'basic', types: ['cards', 'notice'], via: '@theme/ui/Card' },
+  carousel: { title: 'Carousel', kind: 'basic', types: ['carousel'], via: '@theme/ui/Carousel' },
   lists: { title: 'Lists', kind: 'basic', types: ['list', 'expand'], via: '@theme/ui/List' },
   steps: { title: 'Steps', kind: 'basic', types: ['steps'], via: '<ol' },
   tables: { title: 'Tables', kind: 'basic', types: ['table', 'cookies'], via: '<table' },
@@ -217,9 +218,10 @@ export function pageProblems({ index, pages }, registry = blockPages, check = { 
     if (new RegExp(`\\n# ${page.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n+\\[All blocks\\]\\(/blocks/\\)\\n`).test(text))
       problems.push(`${blockPageFile(slug)} starts with the link back to the index; its first paragraph says what the page shows.`);
     for (const [, type, props = ''] of examplesOf(text)) {
-      if (page.kind !== 'sections' && !page.types.includes(type))
+      const here = page.types.includes(type);
+      if (page.kind !== 'sections' && !here)
         problems.push(
-          `An example of "${type}" is on the "${page.title}" page; it belongs on "${registry[home.get(type)]?.title ?? 'no page'}".`,
+          `An example of "${type}" is on the "${page.title}" page; it belongs on "${registry[home.get(type)]?.title || 'no page'}".`,
         );
       const key = `${type}${props}`;
       if (page.kind !== 'sections' && seen.has(key))

@@ -5,11 +5,14 @@
 import Screen from './Screen';
 import { CMS_ROUTE } from './CmsPage';
 import { ReleaseNotes } from './ReleaseNotes';
-import { EmptyNote, Group, LinkButton, ListItem } from './ui';
+import { ArrowLink, EmptyNote, Group, ListItem } from './ui';
 import { runningLine, runningNotes } from './bundledNotes';
 import { versionLines } from '../lib/releaseNotes.mjs';
 import { t } from './i18n';
 import { materialIcon } from './icon';
+
+const ArrowBack = materialIcon('arrow_back');
+const ArrowForward = materialIcon('arrow_forward');
 
 /** Every line, newest first, and those older than the running one. */
 const lines = () => versionLines(runningNotes);
@@ -18,7 +21,7 @@ const earlier = () => lines().filter(({ line }) => line !== runningLine);
 const lineHref = (line: string) => (line === runningLine ? `#${CMS_ROUTE}` : `#${CMS_ROUTE}/${line}`);
 
 /** At the bottom of a line's notes: back to the newer line (←) and forward to the older one (→), as "Earlier versions"
- * lists them: small buttons with the line's number ("← 0.14", "→ 0.12"; "Morpheme 0.14" for screen readers), so both
+ * lists them: links with the line's number ("← 0.14", "→ 0.12"; "Morpheme 0.14" for screen readers), so both
  * fit on a phone, each icon before its label, as Material 3 places it. */
 export function LineNav({ line }: { line: string }) {
   const all = lines();
@@ -30,28 +33,18 @@ export function LineNav({ line }: { line: string }) {
   return (
     <nav aria-label={t.cms.otherVersions} className="mo-editor-version-nav">
       {newer ? (
-        <LinkButton
-          kind="outlined"
-
-          href={lineHref(newer.line)}
-          icon={materialIcon('arrow_back')}
-          aria-label={t.library.cmsVersion(newer.line)}
-        >
+        <ArrowLink href={lineHref(newer.line)} aria-label={t.library.cmsVersion(newer.line)} className="mo-editor-arrow-link">
+          <ArrowBack aria-hidden="true" />
           {newer.line}
-        </LinkButton>
+        </ArrowLink>
       ) : (
         <span />
       )}
       {older && (
-        <LinkButton
-          kind="outlined"
-
-          href={lineHref(older.line)}
-          icon={materialIcon('arrow_forward')}
-          aria-label={t.library.cmsVersion(older.line)}
-        >
+        <ArrowLink href={lineHref(older.line)} aria-label={t.library.cmsVersion(older.line)} className="mo-editor-arrow-link">
           {older.line}
-        </LinkButton>
+          <ArrowForward aria-hidden="true" />
+        </ArrowLink>
       )}
     </nav>
   );

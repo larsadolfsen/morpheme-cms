@@ -21,11 +21,10 @@ const self = join(root, 'node_modules/@morphemecms/cms');
 const types = (arg) => execFileSync(process.execPath, [join(root, 'scripts/types.mjs'), ...arg], { cwd: root, stdio: 'inherit' });
 types(['write']);
 try {
-  const pack = JSON.parse(
+  const packJson = JSON.parse(
     execFileSync(npm[0], [...npm.slice(1), 'pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8' }),
   );
-  const entry = Array.isArray(pack) ? pack[0] : pack.files ? pack : Object.values(pack)[0];
-  const files = entry?.files ?? [];
+  const files = (Array.isArray(packJson) ? packJson[0] : Object.values(packJson)[0])?.files ?? [];
   rmSync(self, { recursive: true, force: true });
   for (const { path } of files) {
     mkdirSync(dirname(join(self, path)), { recursive: true });

@@ -67,6 +67,71 @@ export async function openStyleMenu(page) {
     .click();
 }
 
+/** The bar's buttons whose target (the part's invisible ::after area, theme/styles/ui/target-size.css) is under the part's own size: 48 dp on a touch, 44 for a mouse. A button is drawn 40 dp (Material 3's small icon button); its target is what is tapped. */
+export async function barSmallTargets(page, phone) {
+  const need = phone ? 47.4 : 43.4;
+  return page.evaluate((min) => {
+    const target = (b) => {
+      const a = getComputedStyle(b, '::after');
+      const own = b.getBoundingClientRect();
+      return { w: Math.max(own.width, parseFloat(a.width) || 0), h: Math.max(own.height, parseFloat(a.height) || 0) };
+    };
+    return [...document.querySelectorAll('.mo-editor-tools button:not([hidden])')]
+      .map((b) => ({ label: b.getAttribute('aria-label'), ...target(b) }))
+      .filter((t) => t.w < min || t.h < min)
+      .map((t) => `${t.label} ${t.w}x${t.h}`);
+  }, need);
+}
+
+/**
+ * A tool that is on the bar or, where the bar has no room for it, in the ⋮ menu (planBar, src/textBar.mjs: the M3 docked toolbar keeps 16 dp of padding
+ * on each side, so the tools that do not fit are in the ⋮). It answers like the locator of a bar button: `count()`, and `first()` with `isDisabled`,
+ * `getAttribute` and `click`. A menu it opens to look is closed again with the ⋮ button (Escape would let a block's selection go).
+ */
+export function barOrMore(page, name) {
+  const bar = page.locator('.mo-editor-tools').getByRole('button', { name });
+  const more = page.locator('.mo-editor-tools [aria-label="More"]:visible');
+  const item = page.locator('[role=menu][aria-label="More"]').getByRole('menuitem', { name });
+  const close = async () => {
+    if (await item.count()) {
+      await more.first().click();
+      await page.waitForTimeout(150);
+    }
+  };
+  const target = async () => {
+    if (await bar.count()) return { el: bar.first(), menu: false };
+    if (!(await more.count())) return null;
+    if (!(await item.count())) {
+      await more.first().click();
+      await menusSettled(page);
+    }
+    return (await item.count()) ? { el: item.first(), menu: true } : null;
+  };
+  return {
+    async count() {
+      const t = await target();
+      if (t?.menu) await close();
+      return t ? 1 : 0;
+    },
+    first: () => ({
+      isDisabled: async () => {
+        const t = await target();
+        if (!t) return true;
+        const off = (await t.el.isDisabled()) || (await t.el.getAttribute('aria-disabled')) === 'true';
+        if (t.menu) await close();
+        return off;
+      },
+      getAttribute: async (attribute) => {
+        const t = await target();
+        const value = t ? await t.el.getAttribute(attribute) : null;
+        if (t?.menu) await close();
+        return value;
+      },
+      click: async () => (await target()).el.click(),
+    }),
+  };
+}
+
 /** What the bar and its ⋮ menu hold now: `bar` its buttons (name, title, icon, size, pressed), `more` the rows of the ⋮ menu (opened and closed again by its button, so the cursor stays in its field). */
 export async function barTools(page) {
   const bar = await page.evaluate(() =>
@@ -97,14 +162,29 @@ export async function barTools(page) {
         height: x.getBoundingClientRect().height,
       })),
     );
+    // The button closes the menu (the bar and the block stay as they were: Escape would let a block's selection go). Its closing click can open it again in the
+    // same press: then Escape closes it and keeps it closed.
+    const menu = page.locator('[role=menu][aria-label="More"]');
     await button.first().click();
+    await menusSettled(page);
+    if (await menu.isVisible().catch(() => false)) await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden', timeout: 5000 });
+    await menusSettled(page);
   }
   return { bar, more, names: [...bar.map((b) => b.label), ...more.map((m) => m.label)] };
 }
 
 /** Waits until the menus that are opening have stopped (the theme's menu is a popover that scales in from 97%), so a size read is the real one. */
 export function menusSettled(page) {
-  return page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+  // (Not an animation tied to a scroll position: it has no end in time.)
+  return page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => !(typeof ScrollTimeline === 'function' && a.timeline instanceof ScrollTimeline))
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
 }
 
 /** The contrast (WCAG) of a hint line (a pseudo-element of the element, which must be in the page: it is waited for) on each section colour, with the section's own colours set on the element as sectionFrame.ts does. */
@@ -328,10 +408,10 @@ export async function checkSavedLabel(page, width) {
 export const inlineBlocks = [
   { name: 'list', hint: 'Show text and images in a list.', add: 'Add list row', rowLink: true },
   { name: 'steps', hint: 'Show the steps in order.', add: 'Add step', noEdit: true },
-  { name: 'expand', hint: 'Show list items that expand and collapse.', add: 'Add list row', rowLink: true, surface: true },
+  { name: 'expand', hint: 'Show list items that expand and collapse.', add: 'Add list row', noRowLink: true, surface: true },
   { name: 'cards', hint: 'Show content and actions in cards.', add: 'Add card', surface: true, start: 3 },
-  { name: 'pricecards', hint: 'Show prices and what they include.', add: 'Add price card', surface: true, field: 'name' },
-  { name: 'buttons', hint: 'Prompt actions with buttons.', add: 'Add button', surface: true, field: 'label' },
+  { name: 'pricecards', hint: 'Show prices and what they include.', add: 'Add price card', surface: true, noEdit: true, field: 'name' },
+  { name: 'buttons', hint: 'Prompt actions with buttons.', add: 'Add button', surface: true, field: 'label', noEdit: true },
   // An app's block (the demo's Inline example app): typed in place from its own Inline.tsx, not from the editor's list of views.
   { name: 'tickets', hint: 'Rows with a heading and a text, typed where they stand.', add: 'Add ticket' },
   // (Only a site that has the demo's app: another site does not have the block.)
@@ -350,12 +430,19 @@ export const inlineSingles = [
   { name: 'video', hint: 'Play a video from YouTube or Vimeo.', field: 'title', text: 'My film', slot: false },
 ];
 
-/** Waits until every animation and transition that ends has ended, and the fonts are loaded, so a check reads the settled geometry (a slower runner would catch the spring `transition: padding` of a button, or a row's layer, half way). Looping ones (`iterations: Infinity`, a spinner) are left running, as they never finish; new animations that start while it waits are waited for too. Nothing is skipped or loosened: a check measures the same, once the page is at rest. */
+/** Waits until every animation and transition that ends has ended, and the fonts are loaded, so a check reads the settled geometry (a slower runner would catch the spring `transition: padding` of a button, or a row's layer, half way). Looping ones (`iterations: Infinity`, a spinner) and ones tied to a scroll position (`ScrollTimeline`) are left running, as they never finish in time; new animations that start while it waits are waited for too. Nothing is skipped or loosened: a check measures the same, once the page is at rest. */
 export async function animationsSettled(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     for (let round = 0; round < 10; round++) {
-      const running = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+      // Not those tied to a scroll position (a carousel's items): they have no end in time, so `finished` never comes while the row stands where it is.
+      const running = document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.effect?.getComputedTiming().iterations !== Infinity &&
+            !(typeof ScrollTimeline === 'function' && a.timeline instanceof ScrollTimeline),
+        );
       if (!running.length) break;
       await Promise.all(running.map((a) => a.finished.catch(() => {})));
       // One frame, so a transition that the end of this one starts has begun and is in the next round.
@@ -406,3 +493,15 @@ export const ratioOf = `
       const front = pixel(markCss, 'rgb(' + back + ')', opacity);
       return (Math.max(lum(front), lum(back)) + 0.05) / (Math.min(lum(front), lum(back)) + 0.05);
     };`;
+
+/** A media slot that has nothing set opens its sheet at the radio list of kinds (the plan's B6): chooses one by its name, when the list is there. */
+export async function chooseKind(page, name) {
+  const radio = page.getByRole('radio', { name, exact: true }).last();
+  if (
+    await radio.waitFor({ timeout: 2000 }).then(
+      () => true,
+      () => false,
+    )
+  )
+    await radio.click();
+}
