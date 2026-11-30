@@ -1,7 +1,10 @@
 # CLAUDE.md
 
 **Morpheme is a blazingly fast and user-friendly CMS built for modern coding** (owner, 19 Nov 2026). Weigh every choice
-against it.
+against it, in this order (owner, 27 Nov 2026: "First user > developers/llms > income"): first the people who use it (site owners and
+writers), then vibe coders, people who build
+with AI and are not developers, and the AI they use (owner, 27 Nov 2026: "Vibe coders are not developers! This means it must be simple
+for them"), then income.
 
 The rules every agent session in `@morphemecms/cms` follows. `AGENTS.md` points here. A `README.md` is written for
 people: no agent reads one for rules, and no rule lives in one.
@@ -17,7 +20,7 @@ in one place only, so never work from memory of a skill.
 | `checks` | you choose which checks to run before a push, or a CI job fails |
 | `qa` | the PM starts a QA session to test a pull request or a version on its Preview, or a spec or pull request gets its test list |
 | `junior-developer` | a developer session hands a mechanical step (a rename from a map, snapshots, finding every use) to a Haiku helper |
-| `material-3` | a spec or a change touches any part of the site or the editor, or deviates from Material 3 |
+| `material-3` | a spec or a change touches anything a person sees (the site, the theme, any editor screen, the page and post editor included), or deviates from Material 3 |
 | `pm` | the owner makes the session the project manager (`/pm <version>`), or the orchestrator merges while no PM runs |
 | `architect` | the owner makes the session the Architect (formerly the CTO), or asks where the product, the code, the process or the roadmap should go next |
 | `theme` | you build, change or check a theme (Material, Venus, a store or a site's theme) |
@@ -184,13 +187,18 @@ tokens follows every section colour by itself. `npm run check:editor-colors` fai
 reasons), `npm run check:color-roles` on a mix of a role or a role declared as anything but another role (its allowlist,
 `scripts/color-roles.allow.mjs`, only shrinks), and `check:screens` checks text, placeholder, slot icons and outline of every entry of `inlineBlocks` on every section colour.
 
-### Accessibility: WCAG 2.2 AA
+### Accessibility: not a rule until the base theme
 
-Only the **base theme** (0.22.3) adheres to **WCAG 2.2 level AA** (owner, 26 Nov 2026: "Base theme adheres to wcag. Not others."). Other themes are measured
-and scored (the SEO score wheel, on their page and in the store), never failed; our code's behaviour (keyboard, a focus ring drawn at all, names, roles, states and status
-messages) is checked on every theme (owner, 25 Nov 2026). Where Material 3 and WCAG differ, **Material 3 wins** (owner, 21 Nov 2026: "we follow MD3 even if it does not comply
-with accessibility"). This replaces the aim of 19 Nov 2026 for the sites and the editor, and the rule of 21 Nov 2026 that the page and post editor always meets WCAG 2.2 AA
-(skill `material-3`, rule 6). The rules: skill `theme`, section 5.
+Owner, 27 Nov 2026: "We agreed upon ignoring wcag until base theme!", then "Stop treating wcag add a rule". Until the base theme
+(roadmap 0.27.3) WCAG 2.2 is no rule for the site, the theme or the editor: a part takes Material 3's value as printed, a change may
+fall short of WCAG, and no spec, test or review asks for it. `check:a11y`, `check:keyboard`, `check:announce` and `check:contrast` are
+not required before a push or a merge (skill `checks`). The base theme, built on Material 3 and meeting WCAG 2.2 AA everywhere, brings
+the rule back (`docs/superpowers/specs/2026-11-21-base-theme-notes.md`). This replaces the owner's rule of 19 Nov 2026 (the sites and
+the editor meet WCAG 2.2 AA, and a change never lowers it) and the page and post editor's own AA rule of 21 Nov 2026.
+
+Two things are not affected: 0.22 Page accessibility, which rates a writer's content as advice (owner, 27 Nov 2026: "1 keep it"), and
+what is built already, a theme's `accessibility.json` and its statement on the theme page
+(`docs/superpowers/specs/2026-11-21-theme-accessibility-statement-design.md`), which keep working; no theme is asked to fill it in.
 
 ### Icons are Material Symbols
 
@@ -238,7 +246,7 @@ All wording in UI components, buttons and fields follows Material 3's *Global wr
 
 ### Material 3 everywhere
 
-Owner, 26 Nov 2026: "Everything in the editor should follow md3." The page and post editor (its bar, overflow menu, text and block menus) has no exception any more: the site and the whole editor follow Material 3. This replaces the owner's words of 13 Nov 2026 ("We follow MD3 everywhere except the editor.") and 21 Nov 2026 (only the page and post editor excepted). Every design choice follows what m3.material.io prints, read from the real pages,
-never from memory. Load the skill `material-3` before a spec or a change that touches such a part. An older decision, spec or rule
+Owner, 26 Nov 2026: "Everything in the editor should follow md3". This ends the exception of 13 and 21 Nov 2026 ("We follow MD3 everywhere except the editor", then only the page and post editor's bar, overflow menu, text and block menus): the page and post editor follows Material 3 like the editor's other screens and the site, and its remaining deviations end in batch 9 of 0.19.8's task 13 (`plans/2026-11-25-0-19-8.md`). Every design choice follows what m3.material.io prints, read from the real pages,
+never from memory. Load the skill `material-3` before a spec or a change that touches a part a person sees. An older decision, spec or rule
 that differs from what M3 prints does not carry over (owner, 21 Nov 2026): M3 wins, and the session reports the old source
 (`material-3`, rule 6).

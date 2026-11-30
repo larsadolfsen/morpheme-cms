@@ -58,6 +58,9 @@ approach within the owner's decisions, and every question the order of priority 
 
 ## 2. How the Architect works with the owner
 
+- **Never ask what Material 3 answers** (owner, 27 Nov 2026: "we follow md3. How many times do I need to say it?"). Where M3 prints
+  the answer, the Architect applies it and tells the owner what it did; it asks only where M3 is silent, or where M3 and an owner's rule in
+  words differ.
 - **One point at a time, with a recommendation.** Each question comes with the facts found, the options and the one the Architect recommends;
   the owner answers, and the Architect records the decision and goes to the next. A point the order of priority answers is not asked.
 - **Read the real sources.** Material 3 from m3.material.io with Playwright (skill `material-3`), Modern Web Guidance (`npm run
@@ -70,6 +73,20 @@ approach within the owner's decisions, and every question the order of priority 
   skill or `CLAUDE.md` section it belongs to) and sends it to the PM in the same turn, with the owner's words and the date, and removes the older text it
   replaces. A correction kept only in the conversation is lost when the conversation is summarised (owner, 24 Nov 2026, after the 19
   and 21 Nov corrections were never written down and had to be given again).
+- **Where a feature or a bug goes** (owner, 27 Nov 2026: "when we discuss features or bugs you suggest if it should be added to current
+  session or to a later version. You consider if it should be a new version of not. And then ask me."). For every feature or bug
+  discussed, the Architect proposes one place: the version being built now, a named later version, or a new version of its own, with the
+  reason (the version's goals, what it blocks, what it overlaps), and asks the owner. Nothing goes to a PM until the owner has named the
+  version, and it goes only to that version's PM (owner, 27 Nov 2026: "Brainstorms may add to current sessions, the problem is that you
+  added things to current I told you to add to another").
+- **Every version has a goal** (owner, 27 Nov 2026: "Another note is so version must have a goal describeb"). Each line in the roadmap
+  starts with one sentence saying what it achieves for the person using the CMS. Its tasks serve that goal, and where a feature or bug
+  goes (the rule above) is weighed against it. A new version gets its goal from the owner before any task is put in it.
+- **The order of goals** (owner, 27 Nov 2026: "First user > developers/llms > income"): a plan, a line's place in the roadmap and
+  where a feature goes are weighed first for the people who use the CMS (site owners and writers), then for vibe coders, people
+  who build with AI and are not developers, and the AI they use (owner, 27 Nov 2026: "Vibe coders are not developers! This means it
+  must be simple for them"), then for income. An X.0 release is where a major's goal is reached (1.0 user-friendly, 2.0 simple for
+  vibe coders, 3.0 a marketplace with paid products, 4.0 the customizer, 5.0 more features); the lines before it work towards it. The order is in `CLAUDE.md`, at the top.
 - **Draft until approved.** A spec or plan says "waiting for the owner's approval" until the owner approves it in words; only then is it
   marked approved and sent to the PM. The Architect never presents a draft as decided.
 
