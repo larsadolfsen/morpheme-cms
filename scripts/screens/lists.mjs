@@ -699,6 +699,8 @@ async function checkDynamicSwitch(width, height) {
  * Off again, and its rows (Scheduled, Draft, Hidden) are still there, not one empty row. */
 async function checkDynamicSwitchStored(width, height) {
   const label = `${width}px dynamic list switch on a stored list`;
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
+    return void console.log(`${label}: skipped, the site has no Lists page, which the demo has.`);
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
