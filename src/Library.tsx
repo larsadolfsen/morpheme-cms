@@ -1728,11 +1728,11 @@ export function List({
       )}
       {!appTab && tree && (
         <>
-          <Group title={t.library.menu} dividers>
+          <Group title={t.library.menu}>
             <TreeRows branches={tree.menu} depth={0} open={openBranches} toggle={toggleBranch} ring={scores ? ring : undefined} />
           </Group>
           {tree.rest.length > 0 && (
-            <Group title={t.library.notInMenu} dividers>
+            <Group title={t.library.notInMenu}>
               <TreeRows
                 branches={tree.rest.map((item) => ({ key: item.href, item, children: [] }))}
                 depth={0}
@@ -1751,7 +1751,6 @@ export function List({
         groups.map((g) => (
           <Group
             key={g.key || 'all'}
-            dividers={markdown}
             title={g.key ? (sort === 'type' || sort === 'az' || sort === 'za' ? g.key : dateName(g.key)) : undefined}
           >
             {g.items.map(listRow)}
