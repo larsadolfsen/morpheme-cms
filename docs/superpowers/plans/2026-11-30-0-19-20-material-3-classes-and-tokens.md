@@ -1,6 +1,6 @@
 # 0.19.20 Material Design 3 Classes & Tokens Standardization (plan)
 
-**Status**: Planned for release **0.19.20** (owner instruction, 30 Nov 2026: *"plan this in 0.19.20"*).
+**Status**: Ready for release **0.19.20** (owner instruction, 30 Nov 2026: *"plan this in 0.19.20"*).
 **Target Branch**: `feature/0.19.20-m3-standardization`, cut from `main` when 0.19.19 is released; PM `/pm 0.19.20`.
 **Version**: `0.19.20` set in `package.json`, `package-lock.json`, and `starter/package.json`.
 **Goal**: Follow Google Material Design 3 (MD3) 100%, prefixing all classes and tokens with `mo-`, establishing a zero-guesswork standardized system that vibe coders and AI agents can rely on.
@@ -28,7 +28,7 @@ This fundamentally streamlines the implementation and keeps the surface area min
 - **No Deprecation Aliases or Shims**: Never keep transitional aliases like `export const plainListClass = standardListClass` or `designPlain: 'Standard'`. Legacy aliases pollute IDE autocompletion and confuse vibe coders and LLMs.
 - **Drop Old Token Aliases in Place**: Remove backward-compatibility fallbacks in CSS (such as `--mo-comp-list-item-two-line-min-height`). Every component and token file only defines and references the canonical M3 name (`--mo-comp-list-list-item-two-line-container-height`).
 - **In-Place Hard Migration**: Every call site across `src/`, `theme/`, `lib/`, and `demo/` is migrated directly to the canonical MD3 name in the same batch.
-- **Drop Complex AST Tools & Legacy Maps**: Do not build custom AST migration tools or maintain `scripts/m3-names.json` / `scripts/renamed-tokens.json` as backwards-compatibility layers. Instead, migrate files in-place and rely on `check:m3-tokens`, `check:mo-names`, and `check:types` as the sole enforcement gate.
+- **Drop Complex AST Tools & Legacy Maps**: Do not build custom AST migration tools or maintain `scripts/m3-names.json` / `scripts/renamed-tokens.json` as backwards-compatibility layers. Instead, migrate files in-place and rely on `check:m3-names`, `check:m3-tokens`, `check:mo-names`, and `check:types` as the sole enforcement gate.
 - **Prune Duplicate "Ours" Lists**: Merge and prune `scripts/m3-names.ours.mjs` and `scripts/m3-tokens.ours.mjs` into one minimal `scripts/m3-tokens.ours.mjs`, deleting custom `--mo-comp-*` tokens that duplicate M3 roles or state layers.
 
 ---
@@ -65,7 +65,7 @@ Component anatomy in MD3 contains clear sub-elements. In Morpheme, subparts alre
 
 ---
 
-## 3. Master MD3 Catalog (All 36 Components)
+## 3. Master MD3 Catalog (All 37 Components)
 
 Every component implemented in Morpheme CMS links directly to all 4 tabs of the official Material Design 3 specification:
 
@@ -92,7 +92,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-icon-button-*`, `--mo-comp-outlined-icon-button-*`
 - **Floating Action Button (FAB)**:
   - [Overview](https://m3.material.io/components/floating-action-button/overview) | [Specs](https://m3.material.io/components/floating-action-button/specs) | [Guidelines](https://m3.material.io/components/floating-action-button/guidelines) | [Accessibility](https://m3.material.io/components/floating-action-button/accessibility)
-  - Class: `.mo-fab`, `.mo-fab--small`, `.mo-fab--large`, `.mo-fab--surface`
+  - Class: `.mo-fab`, `.mo-is-small`, `.mo-is-large`, `.mo-is-surface`
   - Tokens: `--mo-comp-fab-*`, `--mo-comp-fab-surface-*`
 - **Extended FAB**:
   - [Overview](https://m3.material.io/components/extended-fab/overview) | [Specs](https://m3.material.io/components/extended-fab/specs) | [Guidelines](https://m3.material.io/components/extended-fab/guidelines) | [Accessibility](https://m3.material.io/components/extended-fab/accessibility)
@@ -112,7 +112,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*`
 - **Lists** (Standard & Segmented):
   - [Overview](https://m3.material.io/components/lists/overview) | [Specs](https://m3.material.io/components/lists/specs) | [Guidelines](https://m3.material.io/components/lists/guidelines) | [Accessibility](https://m3.material.io/components/lists/accessibility)
-  - Class: `.mo-list`, `.mo-list__segmented`, `.mo-list-item`, `.mo-list-item__headline`, `.mo-list-item__supporting-text`, `.mo-list-item__leading-avatar`
+  - Class: `.mo-list`, `.mo-is-segmented`, `.mo-list-item`, `.mo-list-item__headline`, `.mo-list-item__supporting-text`, `.mo-list-item__leading-avatar`
   - Tokens: `--mo-comp-list-*`, `--mo-comp-list-list-item-*`
 - **Menus**:
   - [Overview](https://m3.material.io/components/menus/overview) | [Specs](https://m3.material.io/components/menus/specs) | [Guidelines](https://m3.material.io/components/menus/guidelines) | [Accessibility](https://m3.material.io/components/menus/accessibility)
@@ -144,7 +144,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 ### 3.3 Navigation & App Bars (7 components)
 - **Top App Bar** (Small, Centered, Medium, Large):
   - [Overview](https://m3.material.io/components/top-app-bar/overview) | [Specs](https://m3.material.io/components/top-app-bar/specs) | [Guidelines](https://m3.material.io/components/top-app-bar/guidelines) | [Accessibility](https://m3.material.io/components/top-app-bar/accessibility)
-  - Class: `.mo-top-app-bar`, `.mo-top-app-bar__small`, `.mo-top-app-bar__medium`, `.mo-top-app-bar__large`
+  - Class: `.mo-top-app-bar`, `.mo-is-small`, `.mo-is-medium`, `.mo-is-large`, `.mo-is-centered`
   - Tokens: `--mo-comp-top-app-bar-*`
 - **Navigation Bar**:
   - [Overview](https://m3.material.io/components/navigation-bar/overview) | [Specs](https://m3.material.io/components/navigation-bar/specs) | [Guidelines](https://m3.material.io/components/navigation-bar/guidelines) | [Accessibility](https://m3.material.io/components/navigation-bar/accessibility)
@@ -160,7 +160,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-navigation-rail-*`, `--mo-comp-nav-rail-*`
 - **Tabs** (Primary & Secondary):
   - [Overview](https://m3.material.io/components/tabs/overview) | [Specs](https://m3.material.io/components/tabs/specs) | [Guidelines](https://m3.material.io/components/tabs/guidelines) | [Accessibility](https://m3.material.io/components/tabs/accessibility)
-  - Class: `.mo-tabs`, `.mo-tabs__primary`, `.mo-tabs__secondary`, `.mo-tabs__tab`
+  - Class: `.mo-tabs`, `.mo-is-primary`, `.mo-is-secondary`, `.mo-tabs__tab`
   - Tokens: `--mo-comp-primary-navigation-tab-*`, `--mo-comp-secondary-navigation-tab-*`
 - **Toolbars**:
   - [Overview](https://m3.material.io/components/toolbars/overview) | [Specs](https://m3.material.io/components/toolbars/specs) | [Guidelines](https://m3.material.io/components/toolbars/guidelines) | [Accessibility](https://m3.material.io/components/toolbars/accessibility)
@@ -173,7 +173,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 
 ---
 
-### 3.4 Selection & Form Inputs (8 components)
+### 3.4 Selection & Form Inputs (9 components)
 - **Checkbox**:
   - [Overview](https://m3.material.io/components/checkbox/overview) | [Specs](https://m3.material.io/components/checkbox/specs) | [Guidelines](https://m3.material.io/components/checkbox/guidelines) | [Accessibility](https://m3.material.io/components/checkbox/accessibility)
   - Class: `.mo-checkbox`, `.mo-checkbox__input`
@@ -184,7 +184,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-assist-chip-*`, `--mo-comp-filter-chip-*`, `--mo-comp-input-chip-*`, `--mo-comp-suggestion-chip-*`
 - **Date Pickers** (Docked & Modal):
   - [Overview](https://m3.material.io/components/date-pickers/overview) | [Specs](https://m3.material.io/components/date-pickers/specs) | [Guidelines](https://m3.material.io/components/date-pickers/guidelines) | [Accessibility](https://m3.material.io/components/date-pickers/accessibility)
-  - Class: `.mo-date-picker`, `.mo-date-picker__docked`, `.mo-date-picker__modal`
+  - Class: `.mo-date-picker`, `.mo-is-docked`, `.mo-is-modal`
   - Tokens: `--mo-comp-date-picker-*`, `--mo-comp-date-picker-docked-*`, `--mo-comp-date-picker-modal-*`
 - **Radio Button**:
   - [Overview](https://m3.material.io/components/radio-button/overview) | [Specs](https://m3.material.io/components/radio-button/specs) | [Guidelines](https://m3.material.io/components/radio-button/guidelines) | [Accessibility](https://m3.material.io/components/radio-button/accessibility)
@@ -220,7 +220,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-badge-*`
 - **Progress Indicators** (Linear & Circular):
   - [Overview](https://m3.material.io/components/progress-indicators/overview) | [Specs](https://m3.material.io/components/progress-indicators/specs) | [Guidelines](https://m3.material.io/components/progress-indicators/guidelines) | [Accessibility](https://m3.material.io/components/progress-indicators/accessibility)
-  - Class: `.mo-progress-indicator`, `.mo-is-linear`, `.mo-is-circular`
+  - Class: `.mo-linear-progress-indicator`, `.mo-circular-progress-indicator`
   - Tokens: `--mo-comp-linear-progress-indicator-*`, `--mo-comp-progress-indicator-*`
 - **Loading Indicator**:
   - [Overview](https://m3.material.io/components/loading-indicator/overview) | [Specs](https://m3.material.io/components/loading-indicator/specs) | [Guidelines](https://m3.material.io/components/loading-indicator/guidelines) | [Accessibility](https://m3.material.io/components/loading-indicator/accessibility)
@@ -263,12 +263,12 @@ Each batch is delivered as a verified pull request into `feature/0.19.20-m3-stan
 
 | Batch | Title | Components Covered (37 total) | Scope & Key Actions | Verification Gates |
 | :--- | :--- | :--- | :--- | :--- |
-| **01** | Tooling & Setup (Clean Slate) | — | Cut `feature/0.19.20-m3-standardization`, bump version to `0.19.20`. Drop AST migration scripts. Merge and prune duplicate exception lists (`scripts/m3-names.ours.mjs` + `scripts/m3-tokens.ours.mjs`) into one minimal file, deleting custom tokens duplicating M3 roles. Set up `check:m3-tokens`, `check:mo-names`, `check:types` as sole gates. | `check:source`, `static` |
+| **01** | Tooling & Setup (Clean Slate) | — | Cut `feature/0.19.20-m3-standardization`, bump version to `0.19.20`. Drop AST migration scripts. Merge and prune duplicate exception lists (`scripts/m3-names.ours.mjs` + `scripts/m3-tokens.ours.mjs`) into one minimal file, deleting custom tokens duplicating M3 roles. Set up `check:m3-names`, `check:m3-tokens`, `check:mo-names`, `check:types` as sole gates. | `check:source`, `static` |
 | **02** | Actions & Buttons | **8 components**:<br>• Buttons<br>• Button Groups<br>• Segmented Buttons<br>• Split Button<br>• Icon Buttons<br>• FAB<br>• Extended FAB<br>• FAB Menu | Standardize classes (`.mo-button`, `.mo-button-group`, `.mo-segmented-button`, `.mo-split-button`, `.mo-icon-button`, `.mo-fab`, `.mo-extended-fab`, `.mo-fab-menu`). Align height tokens with M3 Expressive (32, 40, 56, 96, 136 dp). Migrate all button call sites in-place. | `check:fast`, demo `/blocks/buttons/` |
-| **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | Add typed `actionsAlign?: 'start' \| 'end' \| 'between' \| 'vertical'` prop to `Card.tsx`. Delete `plainListClass`, `designPlain`, and list token shims in-place across the repository. Standard list is baseline default; segmented list is `.mo-list.mo-list__segmented`. Full-screen dialog on phone below 600dp. | `check:fast`, demo `/blocks/cards/`, demo `/blocks/lists/` |
-| **04** | Navigation & App Bars | **7 components**:<br>• Top App Bar<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | Standardize navigation indicators to M3 `--mo-sys-color-secondary-container`. Docked & floating toolbars. Search Bar and Search View token parity. Resolve active indicator allowances in `scripts/m3-tokens.allow.mjs`. | `check:fast`, editor navigation screens |
-| **05** | Selection & Form Inputs | **9 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Scroll Fields<br>• Chips | Switch unselected icon 16dp, selected 24dp. Slider track shape full corner (`--mo-sys-shape-corner-full`), value indicator `inverse-on-surface`. Scroll Fields minimum width scales (`.mo-is-small`, `.mo-is-medium`, `.mo-is-large`). Text field and chip state tokens. Migrate all form call sites in-place. | `check:fast`, editor form controls |
-| **06** | Feedback, Communication, Parity & Reference | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | Zero out `scripts/m3-tokens.allow.mjs` (0 remaining allowances). Generate CI-verified vibe-coding reference (`docs/vibe-coding-reference.md`) listing all 37 components and 7 style foundations, typed props, `.mo-*` classes, and primary tokens. | Full `npm run check` |
+| **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | Add typed `actionsAlign?: 'start' \| 'end' \| 'between' \| 'vertical'` prop to `Card.tsx`. Delete `plainListClass`, `designPlain`, and list token shims in-place across the repository. Standard list is baseline default; segmented list is `.mo-list.mo-is-segmented`. Full-screen dialog on phone below 600dp. | `check:fast`, demo `/blocks/cards/`, demo `/blocks/lists/` |
+| **04** | Navigation & App Bars | **7 components**:<br>• Top App Bar<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | Standardize navigation indicators to M3 `--mo-sys-color-secondary-container`. Top App Bar sizes (`.mo-is-small`, `.mo-is-medium`, `.mo-is-large`, `.mo-is-centered`). Tabs variants (`.mo-is-primary`, `.mo-is-secondary`). Docked & floating toolbars. Search Bar and Search View token parity. Resolve active indicator allowances in `scripts/m3-tokens.allow.mjs`. | `check:fast`, editor navigation screens |
+| **05** | Selection & Form Inputs | **9 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Scroll Fields<br>• Chips | Date Pickers variants (`.mo-is-docked`, `.mo-is-modal`). Switch unselected icon 16dp, selected 24dp. Slider track shape full corner (`--mo-sys-shape-corner-full`), value indicator `inverse-on-surface`. Scroll Fields minimum width scales (`.mo-is-small`, `.mo-is-medium`, `.mo-is-large`). Text field and chip state tokens. Migrate all form call sites in-place. | `check:fast`, editor form controls |
+| **06** | Feedback, Communication, Parity & Reference | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | Progress Indicators roots (`.mo-linear-progress-indicator`, `.mo-circular-progress-indicator`). Zero out `scripts/m3-tokens.allow.mjs` (0 remaining allowances). Generate CI-verified vibe-coding reference (`docs/vibe-coding-reference.md`) listing all 37 components and 7 style foundations, typed props, `.mo-*` classes, and primary tokens. | Full `npm run check` |
 
 ---
 
@@ -276,7 +276,7 @@ Each batch is delivered as a verified pull request into `feature/0.19.20-m3-stan
 
 To empower vibe coders and AI agents to work with zero guesswork, Batch 06 delivers a CI-verified single reference document (`docs/vibe-coding-reference.md`). 
 
-Instead of searching through 36 separate MD3 specification pages or 90 token files, vibe coders and LLMs can consult one cheat-sheet containing:
+Instead of searching through 37 separate MD3 specification pages or 90 token files, vibe coders and LLMs can consult one cheat-sheet containing:
 1. Every component exported by `src/ui.tsx` and `theme/ui/`.
 2. Its complete TypeScript props interface (e.g. `CardProps` with `actionsAlign`).
 3. Its canonical rendered HTML/CSS classes (root, subparts, variants, states).
