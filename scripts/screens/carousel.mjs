@@ -583,7 +583,11 @@ async function checkCarouselFirstPaint(width, height) {
     window.__paint = [];
     const t0 = performance.now();
     const tick = () => {
-      const rows = [...document.querySelectorAll('[data-carousel][data-carousel-layout] [data-carousel-items]')];
+      const rows = [
+        ...document.querySelectorAll(
+          '[data-carousel][data-carousel-layout="multi-browse"] [data-carousel-items], [data-carousel][data-carousel-layout="hero"] [data-carousel-items]',
+        ),
+      ];
       if (rows.length) {
         window.__paint.push({
           t: Math.round(performance.now() - t0),

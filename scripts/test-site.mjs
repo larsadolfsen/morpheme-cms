@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
 
 /** What is not copied: what is built from the site, other tools' folders and what is only the site's history. */
@@ -49,6 +50,10 @@ export function buildTestSite(root, files, copies = []) {
   const copy = copySite(root, files, copies);
   const remove = () => rmSync(copy, { recursive: true, force: true });
   try {
+    if (copies.length > 0) {
+      const resp = fileURLToPath(new URL('responsive-images.mjs', import.meta.url));
+      execFileSync(process.execPath, [resp], { cwd: copy, stdio: 'inherit' });
+    }
     const dist = join(copy, 'dist');
     execFileSync(process.execPath, [binOf('astro', 'astro', copy), 'build', '--outDir', dist], {
       cwd: copy,
