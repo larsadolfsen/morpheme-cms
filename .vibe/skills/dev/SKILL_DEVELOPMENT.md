@@ -1,86 +1,48 @@
 # Development Subskill
 
-## Overview
+Guidelines for building and styling features in Morpheme CMS under a 24k memory budget.
 
-Guidelines for developing components and pages using Morpheme CMS.
+## Hard Rule: No Own Components
 
-## Key Rules
+Owner rule: **Developers do not invent their own components.**
+Every control and surface (button, chip, field, sheet, dialog, card, menu, bar) is the theme's existing component used through `src/ui.tsx` (or `theme/ui/`).
 
-1. **Use mo components, tokens, and classes** - Never write your own CSS or custom components
-2. **Investigate existing components** - Always explore theme/blocks/* before creating new ones
-3. **Follow token naming conventions** - Use --mo- prefixes for shared values
-4. **Use mo- class names** - All classes must start with mo- prefix
-5. **Component investigation** - Check View.tsx files and UI components
+- Look in `theme/ui/` and `src/ui.tsx` first.
+- If a component is missing or deviates from Material 3: **Stop and tell the PM/owner**. State the screen, what is needed, the closest existing component, and the M3 URL.
+- Never write your own classes, markup, or CSS for a control or surface on one screen.
+- Never add screen-specific variants.
 
-## Implementation Guidelines
+## Classes & Tokens
 
-### Finding Component Information
+### Classes
+- Every class starts with the `mo-` prefix (`docs/class-names.md`).
+- Component: `.mo-<component>`
+- Part: `.mo-<component>__<part>`
+- State: `.mo-is-<state>`
+- Condition: `.mo-has-<what>`
+- Block: `.mo-block-<type>`
+- **No Tailwind**: Never use utility classes, `@apply`, `theme()`, or `@theme`.
 
-Look into `theme/blocks/*` for implementation details:
-```bash
-# Find all block folders
-tree theme/blocks/
+### CSS Custom Properties
+- Shared values use `--mo-*` tokens (`theme/styles/tokens/`).
+- Never create a custom property if a `--mo-*` token already exists.
+- Component tokens: `--mo-comp-<component>-*`
+- System tokens: `--mo-sys-*`
+- Reference tokens: `--mo-ref-*`
 
-# Read a specific block's View.tsx
-cat theme/blocks/carousel/View.tsx
+### Colors in Editor-Drawn Parts
+- Colors in editor block parts (`src/editor.css`, `src/Inline*.tsx`) come ONLY from `--mo-*` role tokens and `currentColor`.
+- Never hardcode hex/rgb values.
+- Never use `color-mix` on role tokens (only allowed for M3 state layers and shadows).
 
-# Check UI components
-ls theme/ui/
-```
+## Material 3 & Icons
 
-### Token and Class System
+- Priority order: 1 Modern Web Guidance, 2 Material 3 Expressive, 3 Material 3, 4 Material 2 with M3 styling.
+- Icons: Material Symbols only via `<Icon name="..." />` (`src/icon.tsx`). Never import Phosphor or Lucide.
+- Accessibility: WCAG 2.2 AA is **not** a gate until the base theme (0.27.3). Do not block changes on WCAG checks.
 
-**Tokens:**
-- Shared values use --mo- tokens (docs/css-tokens.md)
-- Material 3 tokens are theme-specific: --mo-theme-*
-- Never duplicate names that already have --mo- prefixes
+## Token-Saving Development Practices (24k Memory)
 
-**Classes:**
-- All classes start with mo- prefix (docs/class-names.md)
-- Component classes: mo-\<component>
-- Part classes: mo-\<component>__\<part>
-- State classes: mo-is-\<state>
-- What classes: mo-has-\<what>
-- Block types: mo-block-\<type>
-
-### Development Workflow
-
-1. **Investigate existing components** in theme/blocks/*
-2. **Check CSS tokens** in theme/styles/tokens/
-3. **Use mo classes and tokens** in implementations
-4. **Test with preview URLs** before pushing to main branch
-5. **Get approval** before merging changes
-
-## Examples
-
-### Carousel Implementation
-```tsx
-// Correct: Using mo classes
-<div className="mo-carousel">
-  <div className="mo-carousel__item">Content</div>
-</div>
-
-// Incorrect: Custom classes
-<div className="custom-carousel">
-  <div className="carousel-item">Content</div>
-</div>
-```
-
-### Token Usage
-```css
-/* Correct: Using mo tokens */
-.color { color: var(--mo-sys-color-primary); }
-.shadow { box-shadow: var(--mo-elevation-8-shadow); }
-
-/* Incorrect: Custom properties */
-.color { color: var(--primary-color); }
-.shadow { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-```
-
-## Best Practices
-
-- Always investigate existing components before creating new ones
-- Use CSS tokens for colors, shadows, and elevations
-- Follow mo- class naming conventions
-- Test implementations with preview URLs
-- Get approval before merging to main branch
+- View specific line ranges instead of entire files: `view_file` with `StartLine`/`EndLine`.
+- Run `npm run check:fast -- --screens none` while developing to get instant feedback without screen test overhead.
+- Keep edits localized and contiguous.

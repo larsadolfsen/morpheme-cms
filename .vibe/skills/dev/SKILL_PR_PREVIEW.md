@@ -1,135 +1,63 @@
-# PR including preview Subskill
+# PR & Preview Subskill
 
-## Overview
+Workflow for creating pull requests, testing with previews, and handing off to the PM.
 
-Workflow for creating pull requests with Cloudflare Workers previews in Morpheme CMS.
+## Preview Architecture in Morpheme CMS
 
-## Key Features
+1. **How Previews Work**:
+   - The demo site runs on the Cloudflare Worker `morpheme-demo` (`https://morpheme-demo.larsadolfsen.workers.dev/`).
+   - For pull requests, Cloudflare automatically deploys a branch preview and comments on the PR.
+   - For local preview testing: `npm run build` or `npm run check:preview`.
 
-1. **Automatic Preview Opening**: Previews open automatically when workers are created
-2. **Preview Management**: List and manage worker previews
-3. **Browser Integration**: Open previews directly from development environment
-4. **Comprehensive Testing**: Full test coverage for preview utilities
-
-## Usage Instructions
-
-### Basic Operations
-
-```typescript
-// Get all preview URLs
-const previews = await getPreviewUrls();
-
-// Open a specific preview
-await openPreviewUrl("https://morpheme-demo.larsadolfsen.workers.dev/");
-
-// Automatic opening when workers are created
-await autoOpenPreview("morpheme-cms");
-```
-
-### Development Workflow
-
-1. **Create a new feature branch**: `git checkout -b feature-name`
-2. **Implement changes**: Follow component guidelines from Development subskill
-3. **Test locally**: Run tests and verify with previews
-4. **Push to remote**: `git push origin feature-name`
-5. **Preview opens automatically** on Cloudflare Workers
-6. **Review and merge**: Get approval before merging to main branch
-
-## Implementation Details
-
-The skill implements:
-- Cloudflare Developer Platform integration
-- Browser plugin for URL opening
-- Pattern matching for worker filtering
-- Comprehensive error handling
-- Automatic preview opening
-
-## Testing
-
-Run tests with:
-```bash
-npm test
-# or
-node run-tests.ts
-```
-
-## Configuration
-
-The skill automatically:
-- Uses the morpheme-demo worker URL
-- Opens previews in your default browser
-- Filters workers by name pattern
-- Handles errors gracefully
-
-## Requirements
-
-- Cloudflare Developer Platform connector
-- Browser plugin
-- Node.js 18+
-- TypeScript 5+
-
-## Best Practices
-
-- Work in feature branches
-- Test changes before pushing
-- Use automatic preview opening
-- Review previews before merging
-- Clean up old previews regularly
-
-## Troubleshooting
-
-If previews don't open automatically:
-1. Check Cloudflare connector is configured
-2. Verify browser plugin is installed
-3. Ensure worker names match the pattern
-4. Check console for errors
+2. **Crucial Preview Rule (Site vs. Editor)**:
+   - **Site changes**: Tested via the Cloudflare preview link.
+   - **Editor changes**: The owner **cannot sign in on a preview**! Never rely on a preview link for editor changes. Instead, take after-screenshots of the changed screens (mobile + desktop, light theme) and link them in a PR comment (see `CLAUDE.md`, *Screenshots in the pull request*).
 
 ## Pull Request Workflow
 
-### Creating a PR with Preview
+1. **Branch from base**:
+   ```bash
+   git checkout -b feature/<name>
+   ```
 
-```bash
-# 1. Create feature branch
-git checkout -b feature-name
+2. **Implement & test locally**:
+   ```bash
+   npm run check:fast -- --screens none
+   npm test
+   ```
 
-# 2. Implement changes following Development guidelines
-npm run dev
+3. **Add a changeset**:
+   ```bash
+   npx changeset
+   ```
+   Choose patch or minor, and write a 1-sentence English description.
 
-# 3. Test locally
-npm test
+4. **Run final local check**:
+   ```bash
+   npm run check
+   ```
+   Must be 100% green before pushing.
 
-# 4. Push to remote
-git push origin feature-name
+5. **Push and create PR**:
+   ```bash
+   git push origin <branch-name>
+   gh pr create --title "<Title>" --body-file - <<'EOF'
+   ### Summary
+   [Summary in English]
 
-# 5. Preview opens automatically on Cloudflare Workers
-#    URL: https://morpheme-demo.larsadolfsen.workers.dev/
+   ### Components
+   - [Component]: existing
 
-# 6. Create pull request with preview link
-gh pr create --web
+   ### How to test
+   1. [Step 1]
+   2. [Expected result]
 
-# 7. Get approval and merge
-```
+   ### Preview
+   - [Preview URL or note about editor screenshots]
+   EOF
+   ```
 
-### Preview Management
-
-```typescript
-// List all active previews
-const activePreviews = await listActivePreviews();
-
-// Open a specific preview
-await openPreview("feature-name");
-
-// Close old previews
-await closePreview("old-feature");
-
-// Get preview status
-const status = await getPreviewStatus("feature-name");
-```
-
-## Examples
-
-See the examples in `examples/preview-management.ts` for advanced patterns.
-
-## License
-
-MIT
+6. **Handoff to PM**:
+   - Send message to PM: `ready: <branch>, <what changed>, local check green`.
+   - Never merge your own PR.
+   - Never release a version.
