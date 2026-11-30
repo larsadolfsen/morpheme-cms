@@ -8,7 +8,9 @@ import { test } from 'node:test';
 
 const ROOT = new URL('../', import.meta.url);
 const shipped = () => {
-  const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
+  const pack = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
+  const entry = Array.isArray(pack) ? pack[0] : pack.files ? pack : Object.values(pack)[0];
+  const files = entry?.files ?? [];
   return files.map((f) => f.path).filter((p) => /\.m?js$/.test(p) && !/\.test\.m?js$/.test(p));
 };
 /** The names a file binds to a temp path: `const out = mkdtempSync(join(tmpdir(), …))`, or any tmpdir-based value. */

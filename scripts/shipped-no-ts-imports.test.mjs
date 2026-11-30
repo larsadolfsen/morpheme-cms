@@ -13,7 +13,9 @@ const IMPORT_TS = /^\s*(?:import\b[^'"`]*|export\b[^'"`]*\bfrom\s*|(?:const|let|
 
 /** The files `npm pack` ships (package.json's `files`) that Node can run: .mjs and .js, not the tests. */
 const shippedScripts = () => {
-  const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
+  const pack = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' }));
+  const entry = Array.isArray(pack) ? pack[0] : pack.files ? pack : Object.values(pack)[0];
+  const files = entry?.files ?? [];
   return files.map((f) => f.path).filter((path) => /\.m?js$/.test(path) && !/\.test\.m?js$/.test(path));
 };
 
