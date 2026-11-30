@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { avatarOf, initialsOf } from '../lib/account.mjs';
 import type { Viewer } from './github';
-import { ListItem, plainListClass } from './ui';
+import { ListItem, standardListClass } from './ui';
 
 /** The user's avatar, name (`user.name`, or the login) and `supporting` under it, each on one line; a link when `href` is set, and `actions` (an icon button) at its end. */
 export function AccountRow({ user, supporting, href, actions }: { user: Viewer; supporting?: string; href?: string; actions?: ReactNode }) {
@@ -22,7 +22,7 @@ export function AccountRow({ user, supporting, href, actions }: { user: Viewer; 
     };
   }, [src]);
   return (
-    <ul className={plainListClass}>
+    <ul className={standardListClass}>
       <ListItem
         href={href}
         leadingAvatar={loaded ? { src } : initials}

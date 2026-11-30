@@ -48,7 +48,7 @@
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
   /* A list of setting rows (.mo-setting-list, the editor's settings screens): each row is a list item, at least one line
-     high (--mo-comp-list-list-item-container-height) or, with a line under its name, two (--mo-comp-list-md-comp-list-list-item-two-line-container-height), with the
+     high (--mo-comp-list-list-item-container-height) or, with a line under its name, two (--mo-comp-list-list-item-two-line-container-height), with the
      list item's padding, so the rows stand apart the same way; what sets a row is centred on it. A button after the
      rows (.mo-setting-list__action) has its icon at the left edge of the names. */
   .mo-setting-list > .mo-setting-row {
@@ -62,7 +62,10 @@
   .mo-setting-list > .mo-setting-row:has(.mo-setting-row__supporting) {
     min-height: max(
       var(--mo-sys-target-size),
-      calc(var(--mo-comp-list-md-comp-list-list-item-two-line-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step))
+      calc(
+        var(--mo-comp-list-list-item-two-line-container-height, var(--mo-comp-list-md-comp-list-list-item-two-line-container-height)) +
+          var(--mo-sys-density) * var(--mo-sys-density-step)
+      )
     );
   }
   .mo-setting-list > .mo-setting-row > :not(.mo-setting-row__text) {

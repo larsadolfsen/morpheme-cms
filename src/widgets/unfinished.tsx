@@ -12,7 +12,7 @@ import { unfinishedOf } from '../unfinished.mjs';
 import { useStartData } from '../startData';
 import type { WidgetProps } from '../widgets';
 import { SiteCard } from '../themeUi';
-import { ListItem, LinkButton, keep, plainListClass } from '../ui';
+import { ListItem, LinkButton, keep, standardListClass } from '../ui';
 
 /** How many drafts the card shows. */
 const shown = 3;
@@ -54,7 +54,7 @@ export function UnfinishedWidget({ editing }: WidgetProps) {
         {t.library.unfinishedTitle}
       </h2>
       {rows.length ? (
-        <ul className={plainListClass}>
+        <ul className={standardListClass}>
           {rows.slice(0, shown).map((row) => (
             <ListItem
               key={row.path}

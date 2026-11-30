@@ -8,7 +8,7 @@ import { ask } from './ask';
 import { assistants, disconnect, type Assistants as State, type Connection } from './assistantList';
 import { lastUsedOf } from './assistantsCall';
 import { backFrom } from './site';
-import { Button, EmptyNote, Group, GroupTitle, ListItem, plainListClass, ProblemNote, SupportingText } from './ui';
+import { Button, EmptyNote, Group, GroupTitle, ListItem, standardListClass, ProblemNote, SupportingText } from './ui';
 import { locale, t } from './i18n';
 import { snackbar } from '../lib/snackbar';
 import { materialIcon } from './icon';
@@ -73,7 +73,7 @@ export default function Assistants() {
           <GroupTitle>{t.assistants.connectTitle}</GroupTitle>
           <div className="mo-editor-settings-inset">
             <SupportingText>{t.assistants.connectText}</SupportingText>
-            <ul className={plainListClass}>
+            <ul className={standardListClass}>
               <ListItem
                 headline={<code aria-label={t.assistants.address}>{state.address}</code>}
                 truncate

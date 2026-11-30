@@ -35,6 +35,8 @@ export {
   ListItemLeadingIcon as SiteListItemLeadingIcon,
   listClass as siteListClass,
   listClasses as siteListClasses,
+  standardListClass as siteStandardListClass,
+  segmentedListClass as siteSegmentedListClass,
 } from '@theme/ui/List';
 /** The theme's navigation parts (the header's), for "Parts" › "UI components" (NavigationParts.tsx). */
 /** The app bar (Material 3's name); SiteTopAppBar is the same, its old name, kept until a later THEME_API removes it. */
