@@ -3369,6 +3369,7 @@ function MainRail({ label, onOpen, footer, children }: { label: string; onOpen: 
       <SiteNavigationRail
         label={label}
         menuLabel={t.library.openMenu}
+        menuIcon="left_panel_open"
         expanded={false}
         onExpandedChange={onOpen}
         className="mo-editor-main-rail mo-editor-main-rail"
@@ -3732,7 +3733,7 @@ export function MenuButton({
 }) {
   return (
     <IconButton
-      icon={open ? materialIcon('left_panel_open') : materialIcon('left_panel_open')}
+      icon={open ? materialIcon('left_panel_close') : materialIcon('left_panel_open')}
       label={label}
       aria-expanded={open}
       className={className}

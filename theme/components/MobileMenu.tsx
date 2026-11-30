@@ -123,7 +123,7 @@ export default function MobileMenu({
   return (
     <>
       <IconButton
-        icon="list"
+        icon="menu"
         label={texts.open}
         onClick={show}
         aria-expanded={open}

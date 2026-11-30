@@ -48,6 +48,7 @@ export const navigationRailScrimClass = 'mo-nav-rail__scrim';
 export default function NavigationRail({
   label,
   menuLabel,
+  menuIcon = 'menu',
   expanded,
   modality = 'standard',
   expandedBehavior = 'collapse',
@@ -61,6 +62,7 @@ export default function NavigationRail({
 }: {
   label: string;
   menuLabel: string;
+  menuIcon?: string;
   expanded?: boolean;
   modality?: NavigationRailModality;
   expandedBehavior?: NavigationRailExpandedBehavior;
@@ -88,7 +90,7 @@ export default function NavigationRail({
           data-navigation-rail-menu={onExpandedChange ? undefined : ''}
           onClick={onExpandedChange && (() => onExpandedChange(!expanded))}
         >
-          <Svg name="list" size={24} />
+          <Svg name={menuIcon} size={24} />
           <Svg name="keyboard_arrow_left" size={24} />
         </button>
         {fab && <ExtendedFab {...fab} collapsed={!expanded} />}
