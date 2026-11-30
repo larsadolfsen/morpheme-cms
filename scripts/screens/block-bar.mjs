@@ -1439,6 +1439,8 @@ async function checkImageGridTap(width) {
  * must follow it (scroll down as the finger goes up) with no frame that scrolls it back by more than the closing moved it. */
 async function checkRowSwipeScrolls(width = 375) {
   const label = `${width}px swipe after a row was opened`;
+  if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
+    return void console.log(`${label}: skipped, the site has no Lists page, which the demo has.`);
   const page = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
