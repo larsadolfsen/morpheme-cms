@@ -14,6 +14,14 @@ export const ours = [
       'The inset divider\'s distance from each edge (M3 Cards, Guidelines: "inset dividers", 16 dp); md.comp.divider holds only thickness and color.',
   },
   {
+    token: '--mo-comp-divider-margin-bottom',
+    reason: 'M3 divider specs (Measurements): bottom margin 8dp; md.comp.divider holds only thickness and color.',
+  },
+  {
+    token: '--mo-comp-divider-margin-right',
+    reason: 'M3 divider specs (Measurements): right margin 8dp; md.comp.divider holds only thickness and color.',
+  },
+  {
     token: '--mo-comp-block-*',
     reason:
       "A block's own token (the blocks' look: colours, radii, gutters, widths); blocks are not M3 components (spec 2026-11-20-material-3-names-design.md, rule 4).",
