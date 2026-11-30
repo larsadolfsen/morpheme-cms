@@ -1844,8 +1844,11 @@ async function checkPageRowsList(width, height) {
   if (await asMenu.count()) await asMenu.first().click();
   await page.waitForTimeout(500);
   const parentToggle = await page.$('main button[aria-expanded="false"][aria-label^="Show subpages of "]');
-  if (!parentToggle) problems.push(`${label}: the menu tree has no page with subpages to open`);
-  else {
+  if (!parentToggle) {
+    if (!(menu.items ?? []).some((i) => i.children?.length))
+      console.log(`${label}: skipped menu tree subpages, the site has no subpages in menu.json.`);
+    else problems.push(`${label}: the menu tree has no page with subpages to open`);
+  } else {
     await parentToggle.click();
     await page.waitForTimeout(500);
     const edges = await page.evaluate(() => {

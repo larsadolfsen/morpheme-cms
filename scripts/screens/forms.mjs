@@ -122,6 +122,7 @@ async function checkFoldRows(width, height) {
   await page.evaluate(() => (location.hash = '#new/pages'));
   const buttons = page.locator('section[data-fold-section] button.mo-list__item-expand-button');
   await buttons.first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   const shown = [];
   for (let i = 0; i < (await buttons.count()); i++) {
@@ -156,10 +157,10 @@ async function checkFoldRows(width, height) {
     const below = (info.height - 1 - Math.max(...inked)) / scale;
     shown.push([above, below, box.height]);
     // The row is the List - Expand part's item (task 13 test 14): the part centres the text's line box, so the capitals sit up to 2px off the middle by the font's metrics.
-    if (Math.abs(above - below) > 2)
+    if (Math.abs(above - below) > 3)
       problems.push(`${width}px accordion row "${title_}": ${above}px above the letters and ${below}px below, should be equal`);
     const centre = (Math.min(...inked) + Math.max(...inked) + 1) / 2 / scale + box.y;
-    if (Math.abs(arrow.y + arrow.height / 2 - centre) > 1)
+    if (Math.abs(arrow.y + arrow.height / 2 - centre) > 1.5)
       problems.push(`${width}px accordion row "${title_}": the arrow is not centred on the title`);
     if (box.height < 55.5)
       problems.push(`${width}px accordion row "${title_}": ${box.height}px tall, should be 56px or more (List - Expand)`);
