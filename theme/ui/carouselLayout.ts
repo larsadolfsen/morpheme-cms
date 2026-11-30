@@ -91,11 +91,6 @@ function arrangement(
       }
     if (best) break;
   }
-  // Special case: when count is exactly 3, make the middle item large with small items on both sides
-  if (count === 3 && layout === 'multi-browse') {
-    const l = width - smallMax * 2 - gap * 2;
-    return [smallMax, l, smallMax];
-  }
   return best?.sizes ?? even(Math.max(1, count));
 }
 
@@ -333,10 +328,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls. The mask's move (transform) is written too: a scroll-driven animation
   // starts a frame or more after it is made (400 ms on a slow phone), and until then the row would show the clip without the move: the small item beyond the screen.
   function settleDriven() {
-    // Account for scroll-padding when calculating shapes at settled position
-    const rawScrollLeft = row!.scrollLeft;
-    const adjustedScrollLeft = rawScrollLeft - parseInt(getComputedStyle(row!).scrollPaddingInlineStart || '0');
-    const shapes = shapesAt(adjustedScrollLeft);
+    const shapes = shapesAt(row!.scrollLeft);
     items.forEach((item, i) => {
       const mask = masks[i];
       const w = written[i];
