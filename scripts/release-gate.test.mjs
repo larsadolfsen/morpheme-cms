@@ -253,7 +253,8 @@ test('UNSHIPPED overlaps nothing in package.json `files` or in npm pack', () => 
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
-  const packed = JSON.parse(out)[0].files.map((f) => f.path);
+  const parsed = JSON.parse(out);
+  const packed = (Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]).files.map((f) => f.path);
   assert.ok(packed.length > 0);
   for (const p of packed) assert.ok(!isUnshipped(p, EMPTY_CS), `npm pack ships ${p}, which UNSHIPPED says is never shipped`);
 });

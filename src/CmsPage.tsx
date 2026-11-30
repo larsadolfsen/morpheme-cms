@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import { MorphemeConnection } from './MorphemeConnection';
 import { ReleaseNotes, type VersionNotes } from './ReleaseNotes';
-import { Button, EmptyNote, ListItem, plainListClass, ProblemNote } from './ui';
+import { ArrowLink, Button, EmptyNote, ListItem, plainListClass, ProblemNote, SupportingText } from './ui';
 import { backFrom } from './site';
 import { cmsView } from './cmsView.mjs';
 import { runningLine, runningNotes } from './bundledNotes';
@@ -20,16 +20,17 @@ import { materialIcon, type IconComponent as Icon } from './icon';
 
 export const CMS_ROUTE = 'morpheme';
 
-type Problem = 'unreachable' | 'cannot-write' | 'no-token' | 'no-kv' | 'not-managed' | 'slow-undo';
-type UpdateState = 'waiting' | 'undoing' | 'done' | 'undone' | 'stuck';
+type Problem = 'unreachable' | 'cannot-write' | 'no-token' | 'no-kv' | 'not-managed' | 'slow-undo' | 'no-preview';
+type UpdateState = 'trying' | 'waiting' | 'undoing' | 'done' | 'undone' | 'stuck';
 type View = {
   running: string;
   checkedAt: string | null;
   latest: string | null;
   notes: VersionNotes[];
-  action: 'update' | 'try-again' | null;
+  action: 'try-again' | null;
   npmCommand: string | null;
-  update: { state: UpdateState; to: string; at: string } | null;
+  update: { state: UpdateState; to: string; at: string; buildUrl: string | null } | null;
+  failed: { version: string; reason: string; buildUrl: string | null; retryAt: number | null } | null;
   problems: Problem[];
   blocked: Blocked | null;
 };
@@ -51,15 +52,27 @@ async function readStatus(): Promise<Status> {
   return json;
 }
 
-/** Why the site does not take the newer version by itself, or nothing. */
-const reasonOf = (view: View) =>
-  view.action === 'update' ? t.cms.major : view.action === 'try-again' && view.latest ? t.cms.skipped(view.latest) : null;
+/** Why the newer version is not installed: it did not build (or not in time, or could not be saved), the website as it was. */
+const failedText = (failed: NonNullable<View['failed']>) =>
+  failed.reason === 'cannot-merge'
+    ? t.cms.failedMerge(failed.version)
+    : failed.reason === 'build-failed'
+      ? t.cms.failedBuild(failed.version)
+      : t.cms.failedNoAnswer(failed.version);
+
+/** The build's page on GitHub, as a text link under a failed or stuck update. */
+const BuildLink = ({ href, version }: { href: string | null; version: string }) =>
+  href ? (
+    <ArrowLink href={href} target="_blank" rel="noreferrer">
+      {t.cms.seeBuild(version)}
+    </ArrowLink>
+  ) : null;
 
 /** A line of the status text, with its icon only where the icon means something (a warning, an update). */
-function StatusLine({ icon: Glyph, tone, children }: { icon?: Icon; tone?: 'accent'; children: ReactNode }) {
+function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boolean; children: ReactNode }) {
   return (
-    <ul className={`${plainListClass} mo-editor-status-line`}>
-      <ListItem tone={tone} icon={Glyph} headline={children} lines={3} />
+    <ul className={`${plainListClass} mo-editor-status-line`} data-error={error || undefined}>
+      <ListItem icon={Glyph} headline={children} lines={3} />
     </ul>
   );
 }
@@ -69,10 +82,11 @@ function UpdateStatus({ update }: { update: NonNullable<View['update']> }) {
   const bad = update.state === 'undone' || update.state === 'stuck';
   return (
     <div>
-      <StatusLine icon={bad ? materialIcon('error') : undefined} tone={bad ? 'accent' : undefined}>
+      <StatusLine icon={bad ? materialIcon('error') : undefined} error={bad}>
         {t.cms[update.state](update.to)}
       </StatusLine>
-      <p className="mo-editor-small-note">{when(new Date(update.at))}</p>
+      <SupportingText medium>{when(new Date(update.at))}</SupportingText>
+      {update.state === 'stuck' && <BuildLink href={update.buildUrl} version={update.to} />}
     </div>
   );
 }
@@ -114,7 +128,6 @@ export default function CmsPage() {
     }
   }
 
-  const reason = view && reasonOf(view);
   // The running minor line's versions; the older lines are on pages of their own (EarlierVersions).
   const yourLine = runningNotes.filter((entry) => minorOf(entry.version) === runningLine);
   return (
@@ -129,53 +142,58 @@ export default function CmsPage() {
               <LineNav line={runningLine} />
             </>
           )}
-          <section className="mo-editor-notes">
+          <section className="mo-editor-notes mo-type-body-large">
             <div>
               <p>{t.cms.running(view.running)}</p>
-              {!view.latest && <p className="mo-editor-small-note">{t.cms.upToDate}</p>}
-              <p className="mo-editor-small-note">{view.checkedAt ? t.cms.checked(when(new Date(view.checkedAt))) : t.cms.notChecked}</p>
+              {!view.latest && <SupportingText medium>{t.cms.upToDate}</SupportingText>}
+              <SupportingText medium>{view.checkedAt ? t.cms.checked(when(new Date(view.checkedAt))) : t.cms.notChecked}</SupportingText>
             </div>
             {view.update && <UpdateStatus update={view.update} />}
             {view.latest && (
               <div>
-                <StatusLine icon={materialIcon('stars')} tone="accent">
-                  {t.cms.available(view.latest)}
-                </StatusLine>
-                {reason && <p className="mo-editor-small-note">{reason}</p>}
+                <StatusLine icon={materialIcon('stars')}>{t.cms.available(view.latest)}</StatusLine>
+                {view.failed && (
+                  <>
+                    <StatusLine icon={materialIcon('error')} error>
+                      {failedText(view.failed)}
+                    </StatusLine>
+                    {view.failed.retryAt !== null && (
+                      <SupportingText medium>{t.cms.nextTry(when(new Date(view.failed.retryAt)))}</SupportingText>
+                    )}
+                    <BuildLink href={view.failed.buildUrl} version={view.failed.version} />
+                  </>
+                )}
               </div>
             )}
             {view.npmCommand && (
               <div>
                 <p>{t.cms.needsNpm}</p>
-                <p className="mo-editor-small-note">
-                  <code>{view.npmCommand}</code>
-                </p>
+                <ul className={plainListClass}>
+                  <ListItem headline={<code>{view.npmCommand}</code>} truncate />
+                </ul>
               </div>
             )}
             {(view.blocked?.kind === 'contract' || view.blocked?.kind === 'unsafe-code') && (
-              <StatusLine icon={materialIcon('error')} tone="accent">
+              <StatusLine icon={materialIcon('error')} error>
                 {blockedText(view.blocked)}
               </StatusLine>
             )}
             {view.blocked?.kind === 'unsafe-code' && (
-              <p className="mo-editor-small-note">
+              <ul className={plainListClass}>
                 {view.blocked.lines.map((line) => (
-                  <code key={line}>
-                    {line}
-                    <br />
-                  </code>
+                  <ListItem key={line} headline={<code>{line}</code>} truncate />
                 ))}
-              </p>
+              </ul>
             )}
             {view.problems.map((kind) => (
-              <StatusLine key={kind} icon={materialIcon('error')} tone="accent">
+              <StatusLine key={kind} icon={materialIcon('error')} error>
                 {t.cms[kindText[kind]]}
               </StatusLine>
             ))}
           </section>
           {view.action && view.latest && (
             <Button kind="filled" disabled={busy} onClick={() => void update(view.latest!)}>
-              {view.action === 'update' ? t.cms.update : t.cms.tryAgain}
+              {t.cms.tryAgain}
             </Button>
           )}
           {view.notes.length > 0 && <ReleaseNotes title={t.cms.whatsNew} entries={view.notes} />}
@@ -187,11 +205,12 @@ export default function CmsPage() {
   );
 }
 
-const kindText: Record<Problem, 'unreachable' | 'cannotWrite' | 'noToken' | 'noKv' | 'notManaged' | 'slowUndo'> = {
+const kindText: Record<Problem, 'unreachable' | 'cannotWrite' | 'noToken' | 'noKv' | 'notManaged' | 'slowUndo' | 'noPreview'> = {
   unreachable: 'unreachable',
   'cannot-write': 'cannotWrite',
   'no-token': 'noToken',
   'no-kv': 'noKv',
   'not-managed': 'notManaged',
   'slow-undo': 'slowUndo',
+  'no-preview': 'noPreview',
 };

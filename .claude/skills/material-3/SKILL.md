@@ -1,12 +1,13 @@
 ---
 name: material-3
-description: Use before writing a spec or making a change that touches the site, the theme Material or any screen outside the page and post editor's bar and menus, or that may deviate from Material Design 3 - "M3", "MD3", "Material", "m3.material.io", "component", "token", "deviation". Says how to read and quote the real M3 pages and how to record a deviation.
+description: Use before writing a spec or making a change that touches the site, the theme Material or any screen of the editor, or that may deviate from Material Design 3 - "M3", "MD3", "Material", "m3.material.io", "component", "token", "deviation". Says how to read and quote the real M3 pages and how to record a deviation.
 ---
 
 # Following Material 3
 
-Announce "Using material-3". Owner, 13 Nov 2026: "We follow MD3 everywhere except the editor. You need to look up every
-page and check it. I don't want to tell you more times to follow MD3."
+Announce "Using material-3". Owner, 13 Nov 2026: "You need to look up every
+page and check it. I don't want to tell you more times to follow MD3." Owner, 26 Nov 2026: "Everything in the editor should follow md3." (It replaces the
+13 Nov "except the editor" and the 21 Nov exception for the page and post editor's bar and menus.)
 
 1. Every design choice follows what m3.material.io prints: the site, the theme, the editor's screens and the page and post editor
    (its bar, overflow menu, text and block menus) (owner, 26 Nov 2026: "Everything in the editor should follow md3"). The exception of 13 and 21 Nov 2026 for the page and post
@@ -29,14 +30,14 @@ page and check it. I don't want to tell you more times to follow MD3."
 6. **Old decisions do not carry over** (owner, 21 Nov 2026: "I am worried about old wrong decisions about md3 carries over"). A
    decision, deviation, spec, plan, skill rule, allowlist reason or code comment from before 21 Nov 2026 that differs from what M3
    prints is not a reason to differ. Read the M3 page; if the old source disagrees with it, M3 wins, and you tell your PM which
-   source is wrong (the PM tells the CTO, who corrects it). A difference stands only where `docs/material-deviations.md` gives it a
-   status the owner set on or after 21 Nov 2026 that keeps it, or it is in the page and post editor's bar and menus.
+   source is wrong (the PM tells the Architect, who corrects it). A difference stands only where `docs/material-deviations.md` gives it a
+   status the owner set on or after 21 Nov 2026 that keeps it. The editor workspace is no reason any more (owner, 26 Nov 2026).
 7. Dialogs are only for short messages (owner, 15 Nov 2026: "Dialogs are only for short messages, not for settings."): a short
    message, a confirmation or a single short choice. Settings or a form with several controls are a standard side sheet from 600 dp
    (B3, being checked against M3 in 0.19.6). Below 600 dp the existing pages stay until 0.20.0, which makes them M3's full-screen
    dialog (B2, owner 21 Nov 2026); a new view does not copy the page pattern, it asks the PM.
 
-Wording follows M3's word choice (`CLAUDE.md`, *Word choice*). A theme's own look is the skill `site-editor-theme`.
+Wording follows M3's word choice (`CLAUDE.md`, *Word choice*). A theme's own look is the skill `theme`.
 
 ## Reading the real pages
 

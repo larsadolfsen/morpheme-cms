@@ -47,7 +47,7 @@ import {
 } from './ui';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './check';
-import { EditLink, FieldList, useWrongField, WrongField } from './fields';
+import { BLOCK_PROBLEM, EditLink, FieldList, FieldPageSheet, useWrongField, WrongField } from './fields';
 import { HTML } from './markdown.mjs';
 import { byText, type Field, type Template } from './schema';
 import { preview, siteBlocks } from './registry';
@@ -55,6 +55,7 @@ import { apps } from './site';
 import { headed, letterOf } from './Sheet';
 import { cropView, type Cut } from './CropView';
 import { shownAt } from './images';
+import MediaPanel, { type MediaPanelSpec } from './MediaPanel';
 import { t } from './i18n';
 import { snackbar } from '../lib/snackbar';
 import { choose as askChoice, closeChanged } from './ask';
@@ -115,6 +116,7 @@ export type BlockAsk = {
     live?: () => LiveBlock | null,
     focus?: EditFocus,
     keep?: KeepAt,
+    remove?: () => void,
   ) => Promise<BlockProps | null>;
   /** The page whose sheets keep a hidden copy below medium (sheetCopy.mjs); undefined: none kept (another form, or not known yet). */
   copy?: string;
@@ -128,6 +130,9 @@ export type BlockAsk = {
     image: { src: string; alt: string; decorative: boolean },
     mode: 'new' | 'edit',
   ) => Promise<{ alt: string; decorative: boolean } | null>;
+  /** The sheet with the pages, open at once, for an item's link (a row's link button): the address picked ('' is no page), null when it is closed
+   * without a pick. No sheet of the item comes first. */
+  page: (field: Field, value: string, title: string) => Promise<string | null>;
   /** The settings of the section the cursor is in (its colour, null: none, an H2's image and its description, and the width); the new
    * ones, or null when cancelled. image: the section can have an image (an H2's); width: it can have a width (an H1's or H2's). live: as
    * `edit`'s. */
@@ -157,6 +162,8 @@ export type RowSpec = {
   onChange: (value: BlockProps) => void;
   /** The sheet is closed once the value is changed (the icon picker: a pick is all it asks). */
   closes?: boolean;
+  /** The media panel over the fields: the media as it is and its actions (MediaPanel.tsx). */
+  media?: MediaPanelSpec;
 };
 
 /** The link of a live sheet to its block (or section heading) in the text (MarkdownEditor.tsx). */
@@ -270,8 +277,12 @@ export function useBlockDialog(
   const offerMade = useRef<string | undefined>(undefined);
   const headingId = useId();
   const answer = useRef<(a: Answer) => void>(() => {});
+  // An image's Remove, in its sheet (B12): what takes the image out of the text; set by `edit` for an image in the text.
+  const removeImage = useRef<(() => void) | null>(null);
   // The row settings shown now (the `row` step).
   const rowSpec = useRef<RowSpec | null>(null);
+  // The page sheet of an item's link, open now (the `page` of the asker): the field, its value, its title and where the answer goes.
+  const [pageAsk, setPageAsk] = useState<{ field: Field; value: string; title: string; end: (v: string | null) => void } | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   // What is open now (set at once, where `open` follows a render later), the look it has, when the last one has closed
   // (a new one waits for it), and what had the focus before (back to it from a standard side sheet).
@@ -428,6 +439,7 @@ export function useBlockDialog(
 
   // Answer and close (the side sheet slides out first; the next one waits for `closing`).
   const done = (a: Answer) => {
+    removeImage.current = null;
     answer.current(a);
     answer.current = () => {};
     openNow.current = null;
@@ -465,8 +477,23 @@ export function useBlockDialog(
   };
 
   /** The fields of the block's sheet (the gear): the ones typed where the block stands (a list's heading and subheading) are not repeated. */
-  const settingsFields = (b: NonNullable<typeof block>) =>
-    typedInPlace(b) && b.inline?.single && b.inline.blockSettings ? b.fields.filter((f) => !b.inline!.fields.includes(f.name)) : b.fields;
+  const settingsFields = (b: NonNullable<typeof block>) => {
+    const inline = b.inline;
+    if (!typedInPlace(b) || !inline?.blockSettings) return b.fields;
+    if (inline.single) return b.fields.filter((f) => !inline.fields.includes(f.name));
+    // The items are edited on the items (owner, 22 Nov 2026, B5): Block settings holds only what applies to the whole block. The list of
+    // items is left out when every field of an item is typed, picked in a slot or picked from the link button.
+    const own = new Set([
+      ...inline.fields,
+      ...(inline.media ?? []),
+      ...(inline.settings ?? []),
+      ...(inline.onItem ?? []),
+      ...(inline.kept ?? []),
+      ...(inline.link ? [inline.link] : []),
+      ...(inline.icon ? [inline.icon] : []),
+    ]);
+    return b.fields.filter((f) => f.name !== inline.item || !(f.fields ?? []).every((x) => own.has(x.name)));
+  };
 
   const asker: BlockAsk = {
     list,
@@ -493,12 +520,15 @@ export function useBlockDialog(
       if (!openNow.current && !show_) return;
       rowSpec.current = spec;
       if (!openNow.current) {
-        trigger.current = null;
+        // A button that opened it (an item's media or icon) has the focus back when it closes; a field typed in keeps it (keepFocus).
+        const at = document.activeElement;
+        trigger.current = at instanceof HTMLButtonElement ? at : null;
         show({ step: 'row' });
       }
       setValues(spec.value);
     },
-    edit: async (type, props, isNew = false, linked, focus, keep) => {
+    edit: async (type, props, isNew = false, linked, focus, keep, remove) => {
+      removeImage.current = type === IMAGE && remove ? remove : null;
       const fields = blockOf(type)?.fields ?? [];
       if (focus === 'alt') reachField(t.blocks.picture.alt);
       // A block on the page with what a field it has no value for means; a new one with the defaults; a hidden copy put back with its values.
@@ -537,6 +567,13 @@ export function useBlockDialog(
         } else if (a?.choice === 'discard') dropCopy(copy);
       });
     },
+    page: (field, value, title) =>
+      new Promise((resolve) => {
+        setPageAsk((was) => {
+          was?.end(null);
+          return { field, value, title, end: resolve };
+        });
+      }),
     alt: async (picture, mode) => {
       const a = await ask({ step: 'alt', mode }, { src: picture.src, alt: picture.alt, decorative: picture.decorative });
       return a ? { alt: String(a.props.alt ?? ''), decorative: a.props.decorative === true } : null;
@@ -624,6 +661,13 @@ export function useBlockDialog(
   }
 
   const block = open?.step === 'fields' ? blockOf(open.type) : undefined;
+  // The page's Save stopped at a block: this one's field is marked when it is the one that is wrong.
+  useEffect(() => {
+    if (!block) return;
+    const marked = () => wrongField.mark(problemAt(block.fields, values));
+    window.addEventListener(BLOCK_PROBLEM, marked);
+    return () => window.removeEventListener(BLOCK_PROBLEM, marked);
+  });
   // The blocks to choose from (not a section of text, which is written in the text), with the image
   // when it is offered, in alphabetical order and as far as the search finds them. Only those the
   // template allows, and not one the text has as many of as it may.
@@ -669,15 +713,18 @@ export function useBlockDialog(
             ? block.label
             : t.blocks.insert;
   const rowFields = open?.step === 'row' && rowSpec.current && (
-    <FieldList
-      fields={rowSpec.current.fields}
-      value={values}
-      onChange={(v) => {
-        setValues(v as BlockProps);
-        rowSpec.current?.onChange(v as BlockProps);
-        if (rowSpec.current?.closes) done(null);
-      }}
-    />
+    <>
+      {rowSpec.current.media && <MediaPanel spec={rowSpec.current.media} />}
+      <FieldList
+        fields={rowSpec.current.fields}
+        value={values}
+        onChange={(v) => {
+          setValues(v as BlockProps);
+          rowSpec.current?.onChange(v as BlockProps);
+          if (rowSpec.current?.closes) done(null);
+        }}
+      />
+    </>
   );
   const sectionSettings = (
     <SectionSettings
@@ -716,7 +763,7 @@ export function useBlockDialog(
       {block!.type === IMAGE && crop && !data.page && !!values.src && (
         // The aspect ratio is one row: its value and an arrow; it opens the crop view over the sheet, and Save there brings the new ratio and crop
         // back here (the sheet's own Save keeps them in the page: one change, one Save).
-        <ul className="mo-editor-block-dialog-list">
+        <ul>
           <ListItem
             headline={t.media.crop.ratio}
             count={String(values.format ?? '') || t.media.crop.original}
@@ -731,6 +778,18 @@ export function useBlockDialog(
             }}
           />
         </ul>
+      )}
+      {block!.type === IMAGE && removeImage.current && (
+        <Button
+          kind="text"
+          onClick={() => {
+            const remove = removeImage.current;
+            done(null);
+            remove?.();
+          }}
+        >
+          {t.common.remove}
+        </Button>
       )}
       {problem && <ProblemNote>{problem}</ProblemNote>}
     </>
@@ -900,6 +959,22 @@ export function useBlockDialog(
         </dialog>
       )}
       {pane.portal}
+      {pageAsk && (
+        <FieldPageSheet
+          key={pageAsk.title + pageAsk.value}
+          field={pageAsk.field}
+          value={pageAsk.value}
+          title={pageAsk.title}
+          onPick={(v) => {
+            pageAsk.end(v);
+            setPageAsk(null);
+          }}
+          onClosed={() => {
+            pageAsk.end(null);
+            setPageAsk(null);
+          }}
+        />
+      )}
     </>
   );
   return [asker, element];
