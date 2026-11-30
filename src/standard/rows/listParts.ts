@@ -86,14 +86,14 @@ export const listRowFields = ({ buttons, pageTitle }: { buttons?: boolean; pageT
 ];
 
 /** The design of a list (`design`, owner, 16 Nov 2026): the rows on the page, or each row on its own surface, a card (Material 3's standard and
- * segmented styles). No value is the plain design. The same for List and Expandable list. */
+ * segmented styles). No value is the standard design. The same for List and Expandable list. */
 export const designField: Field = {
   name: 'design',
   label: t.blocks.list.design,
   type: 'select',
   segments: true,
   options: [
-    { label: t.blocks.list.designPlain, value: '', icon: materialIcon('table_rows') },
+    { label: t.blocks.list.designStandard, value: '', icon: materialIcon('table_rows') },
     { label: t.blocks.list.designSegmented, value: 'segmented', icon: materialIcon('grid_view') },
   ],
 };

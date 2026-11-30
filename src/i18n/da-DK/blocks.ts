@@ -132,7 +132,8 @@ export const blocks: Messages['blocks'] = {
     foldRow: 'Udvid række',
     /** The design of a list: rows on the page, or each row on its own surface (a card). */
     design: 'Design',
-    designPlain: 'Almindelig',
+    designStandard: 'Standard',
+    designPlain: 'Standard',
     designSegmented: 'Segmenteret',
     leading: 'Medie',
     leadingIcon: 'Ikon',

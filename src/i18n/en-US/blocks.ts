@@ -148,9 +148,10 @@ export const blocks = {
     rowOf: (n: number, total: number) => `Row ${n} of ${total}`,
     /** The caret of a row that folds out (Expandable list typed in place); its state is `aria-expanded`. */
     foldRow: 'Expand row',
-    /** The design of a list: rows on the page (plain), or each row on its own surface (segmented). */
+    /** The design of a list: rows on the page (standard), or each row on its own surface (segmented). */
     design: 'Design',
-    designPlain: 'Plain',
+    designStandard: 'Standard',
+    designPlain: 'Standard',
     designSegmented: 'Segmented',
     /** What leads the rows, one choice for the block as the media of Cards: an icon, an avatar, a square image or a landscape image. */
     leading: 'Media',

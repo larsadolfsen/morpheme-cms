@@ -1376,11 +1376,11 @@ export function ImagePick({ id, src, onPick, onRemove }: { id?: string; src?: st
   );
 }
 
-/** A list of items (the theme's segmented list, listClass), each a FoldItem that folds out to its fields
+/** A list of items (the theme's segmented list, segmentedListClass), each a FoldItem that folds out to its fields
  * (the questions of a block). */
 export function FoldList({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) {
   return (
-    <ul ref={ref} className={listClass}>
+    <ul ref={ref} className={segmentedListClass}>
       {children}
     </ul>
   );
@@ -2812,12 +2812,17 @@ export function ChoiceRow({
 // ---------------------------------------------------------------------------------------------------
 // Lists of rows
 
-/** The classes of a list of rows (in Group, and alone in a sheet: where an image is used): the theme's segmented list
- * (Material 3 Expressive's), each row on its own surface. */
-export const listClass = siteListClasses('segmented');
+/** The classes of a standard list without surfaces (the theme's standard list, Material 3 baseline): items stand on what the list stands on. */
+export const standardListClass = siteListClasses('standard');
 
-/** The classes of a list without surfaces (the theme's standard list): a row or two that stand on the page, AccountRow. */
-export const plainListClass = siteListClasses('standard');
+/** The classes of a segmented list (Material 3 Expressive): each row on its own surface container. */
+export const segmentedListClass = siteListClasses('segmented');
+
+/** The default list class: standard list (Material 3 baseline). In Group / FoldList where segmented rows are used, use segmentedListClass. */
+export const listClass = standardListClass;
+
+/** The former name for standardListClass, kept for backwards compatibility. */
+export const plainListClass = standardListClass;
 
 /** The standard list with Material 3's inset dividers between its rows: 16 dp from the left edge, 24 dp from the right (Lists > Specs; the
  * theme draws no line in a standard list until one asks for `middle-inset`). */
@@ -2959,7 +2964,7 @@ export function Group({ title, children, dividers }: { title?: string; children:
   return (
     <section className="mo-editor-section">
       {title && <GroupTitle>{title}</GroupTitle>}
-      <ul className={dividers ? dividedListClass : listClass}>{children}</ul>
+      <ul className={dividers ? dividedListClass : segmentedListClass}>{children}</ul>
     </section>
   );
 }

@@ -1,10 +1,10 @@
 // The row on the Morpheme page (#morpheme) that says the site is connected to Morpheme, with the Morpheme logo, and under it the button "Disconnect from Morpheme" (asks first).
-// Exposes StoreConnectedRow({ site, onDisconnected }); uses ListItem, LeadingIcon, Button, plainListClass (ui.tsx), MorphemeLogo, ask (ask.tsx), snackbar (lib/snackbar.ts) and disconnect (storeConnection.ts).
+// Exposes StoreConnectedRow({ site, onDisconnected }); uses ListItem, LeadingIcon, Button, standardListClass (ui.tsx), MorphemeLogo, ask (ask.tsx), snackbar (lib/snackbar.ts) and disconnect (storeConnection.ts).
 import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
 import { disconnect } from './storeConnection';
-import { Button, LeadingIcon, ListItem, plainListClass } from './ui';
+import { Button, LeadingIcon, ListItem, standardListClass } from './ui';
 import { MorphemeLogo } from './MorphemeLogo';
 import { t } from './i18n';
 
@@ -23,7 +23,7 @@ export function StoreConnectedRow({ site, onDisconnected }: { site: string; onDi
   }
   return (
     <>
-      <ul className={plainListClass}>
+      <ul className={standardListClass}>
         <ListItem
           leading={
             <LeadingIcon>

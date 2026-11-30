@@ -23,8 +23,8 @@
       "--mo-comp-filled-card-container-shape",
       "--mo-comp-outlined-card-container-shape"
     ],
-    "--mo-comp-list-item-two-line-min-height": "--mo-comp-list-md-comp-list-list-item-two-line-container-height",
-    "--mo-comp-list-item-three-line-min-height": "--mo-comp-list-md-comp-list-list-item-three-line-container-height",
+    "--mo-comp-list-item-two-line-min-height": "--mo-comp-list-list-item-two-line-container-height",
+    "--mo-comp-list-item-three-line-min-height": "--mo-comp-list-list-item-three-line-container-height",
     "--mo-comp-list-item-padding-block": ["--mo-comp-list-list-item-top-space", "--mo-comp-list-list-item-bottom-space"],
     "--mo-comp-list-item-padding-inline": ["--mo-comp-list-list-item-leading-space", "--mo-comp-list-list-item-trailing-space"],
     "--mo-comp-list-item-gap": "--mo-comp-list-list-item-between-space",
