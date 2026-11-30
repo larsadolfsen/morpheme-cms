@@ -83,23 +83,22 @@ function usePageSheet({ value, groups, required, title, hint, onChange }: Sheet)
       />
       {tools.chips}
       <SheetList div>
-        {!required && !q && !tools.filtered && (
-          <ul>
+        {!required &&
+          !q &&
+          !tools.filtered && [
+            <SheetGroupTitle key="title">{t.forms.noPage}</SheetGroupTitle>,
             <Choice role="option" selected={!value} onClick={() => pick('')}>
               <span className={value ? 'mo-editor-muted' : ''}>{t.forms.noPage}</span>
-            </Choice>
-          </ul>
-        )}
+            </Choice>,
+          ]}
         {found.map((g) => (
           <section key={g.title} className="mo-editor-sheet-group">
             {groups.length > 1 && <SheetGroupTitle>{g.title}</SheetGroupTitle>}
-            <ul>
-              {g.options.map((o) => (
-                <Choice key={o.value} role="option" selected={o.value === value} onClick={() => pick(o.value)}>
-                  {o.label}
-                </Choice>
-              ))}
-            </ul>
+            {g.options.map((o) => (
+              <Choice key={o.value} role="option" selected={o.value === value} onClick={() => pick(o.value)}>
+                {o.label}
+              </Choice>
+            ))}
           </section>
         ))}
         {!found.length && <EmptyNote>{t.forms.noPages}</EmptyNote>}

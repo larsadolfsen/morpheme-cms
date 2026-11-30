@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import { MorphemeConnection } from './MorphemeConnection';
 import { ReleaseNotes, type VersionNotes } from './ReleaseNotes';
-import { Button, EmptyNote, ListItem, plainListClass, ProblemNote } from './ui';
+import { Button, EmptyNote, ListItem, listClass, ProblemNote } from './ui';
 import { backFrom } from './site';
 import { cmsView } from './cmsView.mjs';
 import { runningLine, runningNotes } from './bundledNotes';
@@ -58,7 +58,7 @@ const reasonOf = (view: View) =>
 /** A line of the status text, with its icon only where the icon means something (a warning, an update). */
 function StatusLine({ icon: Glyph, tone, children }: { icon?: Icon; tone?: 'accent'; children: ReactNode }) {
   return (
-    <ul className={`${plainListClass} mo-editor-status-line`}>
+    <ul className={`${listClass} mo-editor-status-line`}>
       <ListItem tone={tone} icon={Glyph} headline={children} lines={3} />
     </ul>
   );

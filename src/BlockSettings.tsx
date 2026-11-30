@@ -22,7 +22,6 @@ import {
   Choice,
   Filters,
   Group,
-  plainListClass,
   listClass,
   SupportingText,
   Preview,
@@ -455,7 +454,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   // What the sheet shows, in the side sheet from 600 dp and in the sheet from the bottom below it.
   const sheetBody = (shown: NonNullable<typeof sheet>) => (
     <>
-      <ul className={plainListClass}>
+      <ul className={listClass}>
         <ListItem icon={shown.icon} headline={shown.about} lines={3} />
       </ul>
       {shown.looks}

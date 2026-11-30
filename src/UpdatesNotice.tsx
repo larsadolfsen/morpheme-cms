@@ -19,7 +19,7 @@ import { keepStored, SEEN, storedSeen } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard, SiteTooltip } from './themeUi';
 import { Svg } from './icon';
-import { Button, LinkButton, ListItem, plainListClass } from './ui';
+import { Button, LinkButton, ListItem, listClass } from './ui';
 import { CMS_ROUTE } from './CmsPage';
 import { LICENSES_ROUTE } from './Licenses';
 import { appHref } from './AppList';
@@ -150,7 +150,7 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
         </div>
       </div>
       {updatedApps.length > 0 && (
-        <ul className={`${plainListClass} mo-editor-updates-notice-apps`}>
+        <ul className={`${listClass} mo-editor-updates-notice-apps`}>
           {updatedApps.map(({ app, version }) => (
             <ListItem
               key={app.id}

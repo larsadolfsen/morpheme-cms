@@ -55,7 +55,7 @@ import {
   Group,
   IconButton,
   LeadingIcon,
-  plainListClass,
+  listClass,
   SearchRow,
   useKept,
   ConnectedButtons,
@@ -519,7 +519,7 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
 
   return (
     <Screen title={of.name} wide back={backToThemes}>
-      <ul className={`${plainListClass} mo-editor-list-head`}>
+      <ul className={`${listClass} mo-editor-list-head`}>
         <ListItem
           leadingImage={{ src: of.icon }}
           headline={of.name}
