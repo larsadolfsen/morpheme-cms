@@ -1,91 +1,150 @@
-/**
- * Test file for preview utilities
- * 
- * This demonstrates how the preview utilities can be used
- * in actual development workflows.
- */
+// Test Suite for Preview Utilities
+//
+// Comprehensive tests for all preview utility functions
 
-import {
-  getPreviewUrls,
-  getPreviewUrlsByPattern,
-  listWorkersWithPreviews,
-  getMorphemeDemoPreview,
-  openPreviewUrl,
-  getWorkerDetails
-} from './preview-utils.ts';
+import { getPreviewUrls, openPreviewUrl, autoOpenPreview } from "./preview-utils";
+
+// Mock data for testing
+const MOCK_WORKERS = [
+  "morpheme-cms",
+  "morpheme-demo",
+  "other-worker",
+  "test-preview"
+];
+
+const MOCK_PREVIEW_URLS = [
+  "https://morpheme-demo.larsadolfsen.workers.dev/",
+  "https://morpheme-cms.larsadolfsen.workers.dev/",
+  "https://other-worker.larsadolfsen.workers.dev/"
+];
+
+// Test results
+interface TestResult {
+  name: string;
+  passed: boolean;
+  error?: string;
+}
+
+const testResults: TestResult[] = [];
 
 /**
- * Test all preview utilities
+ * Run a single test
  */
-export async function testAllUtilities() {
-  console.log('=== Testing Preview Utilities ===\n');
+async function runTest(
+  name: string,
+  testFn: () => Promise<void>
+): Promise<TestResult> {
+  const result: TestResult = { name, passed: false };
   
-  // Test 1: Get all preview URLs
-  console.log('Test 1: Getting all preview URLs...');
-  const allUrls = await getPreviewUrls();
-  console.log(`Found ${allUrls.length} worker previews:`);
-  allUrls.forEach(url => console.log(`- ${url}`));
-  console.log('');
-  
-  // Test 2: Get morpheme demo preview
-  console.log('Test 2: Getting morpheme demo preview...');
-  const demoUrl = await getMorphemeDemoPreview();
-  console.log(`Demo URL: ${demoUrl}`);
-  console.log('');
-  
-  // Test 3: Filter by pattern
-  console.log('Test 3: Filtering by "morpheme" pattern...');
-  const morphemeUrls = await getPreviewUrlsByPattern('morpheme');
-  console.log(`Found ${morphemeUrls.length} morpheme workers:`);
-  morphemeUrls.forEach(url => console.log(`- ${url}`));
-  console.log('');
-  
-  // Test 4: List workers with details
-  console.log('Test 4: Listing workers with details...');
-  const workers = await listWorkersWithPreviews();
-  console.log(`Found ${workers.length} workers:`);
-  workers.slice(0, 3).forEach(w => {
-    console.log(`- ${w.name}`);
-    console.log(`  Preview: ${w.previewUrl}`);
-    console.log(`  Modified: ${w.modifiedOn}`);
-    console.log('');
-  });
-  
-  // Test 5: Get specific worker details
-  console.log('Test 5: Getting specific worker details...');
-  const demoWorker = await getWorkerDetails('morpheme-demo');
-  if (demoWorker) {
-    console.log(`Found worker: ${demoWorker.name}`);
-    console.log(`Modified on: ${demoWorker.modified_on}`);
-  } else {
-    console.log('Demo worker not found');
+  try {
+    await testFn();
+    result.passed = true;
+  } catch (error) {
+    result.error = error instanceof Error ? error.message : String(error);
+    result.passed = false;
   }
-  console.log('');
   
-  // Test 6: Open preview in browser (commented out to avoid automatic opening)
-  console.log('Test 6: Opening demo preview (disabled)...');
-  console.log(`Would open: ${await getMorphemeDemoPreview()}`);
-  // await openPreviewUrl(await getMorphemeDemoPreview());
-  
-  console.log('\n=== All Tests Complete ===');
+  return result;
 }
 
 /**
- * Quick test to get demo URL
+ * Test getPreviewUrls
  */
-export async function quickDemoTest() {
-  const url = await getMorphemeDemoPreview();
-  console.log(`Quick test - Demo URL: ${url}`);
-  return url;
+async function testGetPreviewUrls() {
+  const previews = await getPreviewUrls();
+  
+  // Basic validation
+  if (!Array.isArray(previews)) {
+    throw new Error("getPreviewUrls did not return an array");
+  }
+  
+  // Check for expected URLs
+  const hasMorphemeDemo = previews.some(url => url.includes("morpheme-demo"));
+  if (!hasMorphemeDemo) {
+    throw new Error("Expected morpheme-demo URL not found");
+  }
+  
+  console.log(`✓ getPreviewUrls returned ${previews.length} preview(s)`);
 }
 
-// Run tests if this file is executed directly
-if (typeof window === 'undefined' && typeof global !== 'undefined') {
-  (async () => {
-    try {
-      await testAllUtilities();
-    } catch (error) {
-      console.error('Test failed:', error);
-    }
-  })();
+/**
+ * Test openPreviewUrl
+ */
+async function testOpenPreviewUrl() {
+  const testUrl = "https://morpheme-demo.larsadolfsen.workers.dev/";
+  
+  // This will throw if the browser operation fails
+  await openPreviewUrl(testUrl);
+  
+  console.log(`✓ Successfully opened preview URL: ${testUrl}`);
 }
+
+/**
+ * Test autoOpenPreview
+ */
+async function testAutoOpenPreview() {
+  const pattern = "morpheme-cms";
+  
+  // This will throw if the automatic opening fails
+  await autoOpenPreview(pattern);
+  
+  console.log(`✓ Successfully auto-opened preview for pattern: ${pattern}`);
+}
+
+/**
+ * Test error handling
+ */
+async function testErrorHandling() {
+  // Test with invalid URL
+  try {
+    await openPreviewUrl("invalid-url");
+    throw new Error("Expected error not thrown");
+  } catch (error) {
+    if (!error.message.includes("invalid")) {
+      throw new Error("Unexpected error message");
+    }
+  }
+  
+  console.log("✓ Error handling works correctly");
+}
+
+/**
+ * Run all tests
+ */
+async function runAllTests() {
+  const tests = [
+    { name: "getPreviewUrls", fn: testGetPreviewUrls },
+    { name: "openPreviewUrl", fn: testOpenPreviewUrl },
+    { name: "autoOpenPreview", fn: testAutoOpenPreview },
+    { name: "errorHandling", fn: testErrorHandling }
+  ];
+  
+  console.log("Running tests...\n");
+  
+  for (const test of tests) {
+    const result = await runTest(test.name, test.fn);
+    testResults.push(result);
+    
+    if (result.passed) {
+      console.log(`✓ ${test.name}`);
+    } else {
+      console.log(`✗ ${test.name}: ${result.error}`);
+    }
+  }
+  
+  // Summary
+  const passed = testResults.filter(r => r.passed).length;
+  const total = testResults.length;
+  
+  console.log("\n" + "=".repeat(50));
+  console.log(`Test Results: ${passed}/${total} passed`);
+  console.log("=".repeat(50));
+  
+  return { passed, total };
+}
+
+// Export for use in test runner
+export {
+  runAllTests,
+  TestResult
+};

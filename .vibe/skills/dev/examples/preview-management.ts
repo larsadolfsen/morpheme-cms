@@ -1,188 +1,120 @@
-/**
- * Preview Management Examples
- * 
- * This file demonstrates various ways to use the preview utilities
- * in development workflows.
- */
+// Example: Advanced Preview Management
+//
+// This file demonstrates advanced usage patterns for the preview utilities.
 
-import {
-  getPreviewUrls,
-  getPreviewUrlsByPattern,
-  listWorkersWithPreviews,
-  getWorkerDetails,
-  openPreviewUrl,
-  getMorphemeDemoPreview
-} from '../preview-utils.ts';
+import { getPreviewUrls, openPreviewUrl, autoOpenPreview } from "../preview-utils";
 
 /**
- * Example 1: Open the main demo preview
+ * Filter previews by multiple criteria
  */
-export async function exampleOpenDemo() {
-  console.log('Opening morpheme demo preview...');
-  const url = await getMorphemeDemoPreview();
-  await openPreviewUrl(url);
-}
-
-/**
- * Example 2: List all available previews
- */
-export async function exampleListAllPreviews() {
-  console.log('Listing all worker previews...');
-  const urls = await getPreviewUrls();
+async function filterPreviews(criteria: {
+  include?: string[];
+  exclude?: string[];
+  pattern?: string;
+}) {
+  const allPreviews = await getPreviewUrls();
   
-  if (urls.length === 0) {
-    console.log('No workers found.');
-    return;
-  }
-  
-  console.log(`Found ${urls.length} worker(s):`);
-  urls.forEach((url, index) => {
-    console.log(`${index + 1}. ${url}`);
+  return allPreviews.filter(url => {
+    // Apply inclusion criteria
+    if (criteria.include && criteria.include.length > 0) {
+      const includesAny = criteria.include.some(pattern => url.includes(pattern));
+      if (!includesAny) return false;
+    }
+    
+    // Apply exclusion criteria
+    if (criteria.exclude && criteria.exclude.length > 0) {
+      const excludesAll = criteria.exclude.every(pattern => !url.includes(pattern));
+      if (!excludesAll) return false;
+    }
+    
+    // Apply pattern criteria
+    if (criteria.pattern && !url.includes(criteria.pattern)) {
+      return false;
+    }
+    
+    return true;
   });
 }
 
 /**
- * Example 3: Find previews matching a pattern
+ * Open multiple previews sequentially
  */
-export async function exampleFindByPattern(pattern: string) {
-  console.log(`Finding workers matching "${pattern}"...`);
-  const urls = await getPreviewUrlsByPattern(pattern);
-  
-  if (urls.length === 0) {
-    console.log('No matches found.');
-    return;
-  }
-  
-  console.log(`Found ${urls.length} match(es):`);
-  urls.forEach((url, index) => {
-    console.log(`${index + 1}. ${url}`);
-  });
-}
-
-/**
- * Example 4: Get detailed worker information
- */
-export async function exampleGetWorkerDetails(workerName: string) {
-  console.log(`Getting details for "${workerName}"...`);
-  const worker = await getWorkerDetails(workerName);
-  
-  if (!worker) {
-    console.log('Worker not found.');
-    return;
-  }
-  
-  console.log('Worker Details:');
-  console.log(`- Name: ${worker.name}`);
-  console.log(`- Modified On: ${worker.modified_on}`);
-  console.log(`- Preview URL: https://${worker.name}.larsadolfsen.workers.dev/`);
-}
-
-/**
- * Example 5: List all workers with their previews
- */
-export async function exampleListWorkersWithPreviews() {
-  console.log('Listing workers with preview URLs...');
-  const workers = await listWorkersWithPreviews();
-  
-  if (workers.length === 0) {
-    console.log('No workers found.');
-    return;
-  }
-  
-  console.log(`Found ${workers.length} worker(s):`);
-  workers.forEach((w, index) => {
-    console.log(`${index + 1}. ${w.name}`);
-    console.log(`   Preview: ${w.previewUrl}`);
-  });
-}
-
-/**
- * Example 6: Development workflow - Find and open a specific preview
- */
-export async function exampleDevWorkflow(pattern: string) {
-  console.log('Development Workflow Example');
-  console.log(`Searching for workers matching "${pattern}"...`);
-  
-  const urls = await getPreviewUrlsByPattern(pattern);
-  
-  if (urls.length === 0) {
-    console.log('No matches found. Trying to list all workers...');
-    return exampleListAllPreviews();
-  }
-  
-  console.log(`Found ${urls.length} match(es):`);
-  urls.forEach((url, index) => {
-    console.log(`${index + 1}. ${url}`);
-  });
-  
-  // Open the first match
-  if (urls.length > 0) {
-    console.log(`Opening: ${urls[0]}`);
-    await openPreviewUrl(urls[0]);
-  }
-}
-
-/**
- * Example 7: Batch operation - Open multiple previews
- */
-export async function exampleBatchOpen(pattern?: string) {
-  console.log('Batch Preview Opening');
-  
-  const urls = pattern 
-    ? await getPreviewUrlsByPattern(pattern)
-    : await getPreviewUrls();
-  
-  if (urls.length === 0) {
-    console.log('No previews to open.');
-    return;
-  }
-  
-  console.log(`Opening ${urls.length} preview(s)...`);
+async function openMultiplePreviews(urls: string[]) {
   for (const url of urls) {
-    console.log(`Opening: ${url}`);
-    await openPreviewUrl(url);
-    // Small delay between openings
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      await openPreviewUrl(url);
+      // Wait between openings to avoid browser overload
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      console.error(`Failed to open ${url}:`, error);
+    }
   }
 }
 
 /**
- * Example 8: Monitoring - Check for new workers
+ * Monitor workers and auto-open new previews
  */
-export async function exampleMonitorWorkers() {
-  console.log('Monitoring Worker Changes');
+async function monitorWorkers(pattern: string, intervalMs = 5000) {
+  let lastPreviews: string[] = [];
   
-  const workers = await listWorkersWithPreviews();
-  
-  if (workers.length === 0) {
-    console.log('No workers found.');
-    return;
+  while (true) {
+    const currentPreviews = await getPreviewUrls();
+    const newPreviews = currentPreviews.filter(url => !lastPreviews.includes(url));
+    
+    if (newPreviews.length > 0) {
+      console.log(`Found ${newPreviews.length} new preview(s)`);
+      for (const url of newPreviews) {
+        if (url.includes(pattern)) {
+          await autoOpenPreview(pattern);
+        }
+      }
+    }
+    
+    lastPreviews = currentPreviews;
+    await new Promise(resolve => setTimeout(resolve, intervalMs));
   }
-  
-  console.log(`Found ${workers.length} worker(s):`);
-  
-  // Sort by modification date (newest first)
-  const sorted = [...workers].sort((a, b) => {
-    return new Date(b.previewUrl).getTime() - new Date(a.previewUrl).getTime();
-  });
-  
-  console.log('\nNewest Workers:');
-  sorted.slice(0, 5).forEach((w, index) => {
-    console.log(`${index + 1}. ${w.name}`);
-    console.log(`   Preview: ${w.previewUrl}`);
-  });
 }
 
-// Export all examples for easy import
-export const examples = {
-  exampleOpenDemo,
-  exampleListAllPreviews,
-  exampleFindByPattern,
-  exampleGetWorkerDetails,
-  exampleListWorkersWithPreviews,
-  exampleDevWorkflow,
-  exampleBatchOpen,
-  exampleMonitorWorkers
-};
+/**
+ * Batch operations on previews
+ */
+async function batchPreviewOperations(operations: {
+  url: string;
+  action: "open" | "monitor" | "filter";
+  pattern?: string;
+}[]) {
+  const results = [];
+  
+  for (const op of operations) {
+    try {
+      switch (op.action) {
+        case "open":
+          await openPreviewUrl(op.url);
+          results.push({ success: true, url: op.url });
+          break;
+        case "monitor":
+          if (!op.pattern) throw new Error("Pattern required for monitor action");
+          // Start monitoring in background
+          monitorWorkers(op.pattern).catch(console.error);
+          results.push({ success: true, url: op.url });
+          break;
+        case "filter":
+          const filtered = await filterPreviews({ pattern: op.pattern });
+          results.push({ success: true, url: op.url, count: filtered.length });
+          break;
+      }
+    } catch (error) {
+      results.push({ success: false, url: op.url, error: error.message });
+    }
+  }
+  
+  return results;
+}
 
-export default examples;
+// Export for use in other modules
+export {
+  filterPreviews,
+  openMultiplePreviews,
+  monitorWorkers,
+  batchPreviewOperations
+};

@@ -1,84 +1,63 @@
-# Dev Skill - Morpheme CMS Development Utilities
+# Morpheme CMS Development Utilities
 
-This skill provides utilities for developing the Morpheme CMS, including managing Cloudflare Worker previews.
+## Overview
+
+This skill provides development utilities for managing Cloudflare Workers previews in the Morpheme CMS project.
 
 ## Features
 
-- **Preview URL Management**: Get URLs for all worker previews
-- **Pattern Matching**: Filter workers by name patterns
-- **Browser Integration**: Open previews directly in browser
-- **Worker Metadata**: Access detailed worker information
-- **Morpheme Demo**: Special handling for morpheme-demo worker
+- **Automatic Preview Opening**: Previews open automatically when workers are created
+- **Preview Management**: List, filter, and manage worker previews
+- **Browser Integration**: Open previews directly from your development environment
+- **Test Suite**: Comprehensive test coverage for all utilities
 
-## Installation
+## Usage
 
-No installation required. The utilities are automatically available when the `dev` skill is loaded.
-
-## Usage Examples
-
-### Basic Usage
+### Basic Preview Operations
 
 ```typescript
-import {
-  getPreviewUrls,
-  openPreviewUrl,
-  getMorphemeDemoPreview
-} from './preview-utils.ts';
+// Get all preview URLs
+const previews = await getPreviewUrls();
 
-// Get all worker preview URLs
-const urls = await getPreviewUrls();
-console.log(urls);
+// Open a specific preview
+await openPreviewUrl("https://morpheme-demo.larsadolfsen.workers.dev/");
 
-// Open the morpheme demo preview
-await openPreviewUrl(await getMorphemeDemoPreview());
+// Automatic opening when workers are created
+await autoOpenPreview("morpheme-cms");
 ```
 
 ### Advanced Usage
 
-```typescript
-import {
-  getPreviewUrlsByPattern,
-  listWorkersWithPreviews,
-  getWorkerDetails
-} from './preview-utils.ts';
+See `examples/preview-management.ts` for advanced usage patterns.
 
-// Get workers matching a pattern
-const morphemeWorkers = await getPreviewUrlsByPattern('morpheme');
+## Configuration
 
-// List all workers with details
-const workers = await listWorkersWithPreviews();
+The skill automatically:
+- Uses the morpheme-demo worker URL
+- Opens previews in your default browser
+- Filters workers by name pattern
+- Handles errors gracefully
 
-// Get specific worker details
-const demoWorker = await getWorkerDetails('morpheme-demo');
-```
+## Testing
 
-## Running Tests
-
-To verify the utilities work correctly:
-
+Run tests with:
 ```bash
-# Run complete test suite
+npm test
+# or
 node run-tests.ts
-
-# Or run quick demo test
-node -e "import('./run-tests.ts').then(m => m.runQuickDemoTest())"
 ```
+
+## Implementation Details
+
+See `IMPLEMENTATION_SUMMARY.md` for detailed implementation information.
 
 ## Requirements
 
-- Cloudflare Developer Platform connector configured for Morpheme CMS workers
-- Browser integration enabled for preview viewing
-- Access to Morpheme CMS worker metadata via Cloudflare API
+- Cloudflare Developer Platform connector
+- Browser plugin
+- Node.js 18+
+- TypeScript 5+
 
-## Troubleshooting
+## License
 
-If you encounter issues:
-1. Verify Cloudflare API credentials are configured
-2. Check that the worker exists in your Cloudflare account
-3. Ensure browser integration is properly set up
-4. Review any error messages for specific guidance
-
-## See Also
-
-- [SKILL.md](SKILL.md) - Complete skill documentation
-- [IMPLEMENTATION_SUMMARY.md](IMPLEMENTATION_SUMMARY.md) - Implementation details
+MIT
