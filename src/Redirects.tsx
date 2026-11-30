@@ -35,6 +35,7 @@ import {
   ListItem,
   IconButton,
   atLeastNow,
+  ChipSet,
 } from './ui';
 import { usePane } from './PaneHost';
 import type { Env } from './App';
@@ -252,7 +253,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
   async function remove(from: string) {
     if (!all) return;
     const via = entries.filter((e) => e.from !== from && e.to.split('#')[0] === from).length;
-    const sure = await ask(t.redirects.deleteAsk(from, via), t.common.delete);
+    const sure = await ask(t.redirects.deleteAsk(from, via), t.common.delete, true);
     if (!sure) return;
     // First straight to where it ends, so those that went on through it keep going there.
     const flat = flatten(all);
@@ -273,7 +274,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
   async function removeSelected() {
     if (!all || !selection.count) return;
     const froms = selection.keys;
-    if (!(await ask(t.redirects.deleteManyAsk(froms.length), t.common.delete))) return;
+    if (!(await ask(t.redirects.deleteManyAsk(froms.length), t.common.delete, true))) return;
     // First straight to where each ends, so those that went on through a deleted one keep going there.
     const flat = flatten(all);
     if (typeof flat === 'string') return env.notify({ text: flat, error: true });
@@ -419,7 +420,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
             : undefined
       }
     >
-      <p className="mo-editor-intro">{tab === 'redirects' ? t.redirects.intro : t.redirects.missing.intro}</p>
+      <p className="mo-type-body-medium mo-editor-intro">{tab === 'redirects' ? t.redirects.intro : t.redirects.missing.intro}</p>
       <SearchRow
         value={query}
         onChange={setQuery}
@@ -450,11 +451,11 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         className="mo-editor-settings-group"
       />
       {tab === 'redirects' && shownPage && (
-        <div className="mo-editor-filter-row">
+        <ChipSet label={t.library.filter}>
           <InputChip removeLabel={t.library.removeFilter(pageName)} onRemove={() => setPage('')}>
             {pageName}
           </InputChip>
-        </div>
+        </ChipSet>
       )}
       {problem && <ProblemNote>{problem}</ProblemNote>}
       {!files && !problem && <EmptyNote busy>{t.redirects.loading}</EmptyNote>}
@@ -497,12 +498,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
                   {...selection.row(e.from)}
                   onClick={() => open({ from: e.from, to: e.to, isNew: false })}
                   headline={e.from}
-                  supporting={
-                    <span className="mo-editor-target-row">
-                      <Icon name="arrow_forward" size={14} className="mo-editor-target-icon" />
-                      <span className="mo-editor-settings-wrap">{name(e.to)}</span>
-                    </span>
-                  }
+                  supporting={`→ ${name(e.to)}`}
                 />
               ))}
             </Group>

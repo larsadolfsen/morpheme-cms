@@ -32,6 +32,7 @@ import {
   SheetBody,
   ListItem,
   SideSheet,
+  EmptyNote,
   useAtLeast,
 } from './ui';
 import { ConflictError, type RepoFile } from './github';
@@ -468,7 +469,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             ))}
           </ul>
         ) : (
-          <p className="mo-editor-settings-muted">{shown.none}</p>
+          <EmptyNote>{shown.none}</EmptyNote>
         )}
       </div>
     </>
@@ -504,14 +505,14 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
       <div className="mo-editor-split">
         <div className="mo-fill">
           {!found.length && !(sort === 'group' && inGroups.some((g) => g.empty)) ? (
-            <p className="mo-editor-no-match">{t.common.noMatch}</p>
+            <EmptyNote>{t.common.noMatch}</EmptyNote>
           ) : sort === 'group' ? (
             inGroups
               .filter((g) => g.rows.length || g.empty)
               .map((g) => (
                 <Group key={g.title} title={g.title}>
                   {g.rows.map((r) => r.node)}
-                  {g.empty && <ListItem tone="muted" headline={t.blockSettings.noBlocks} />}
+                  {g.empty && <ListItem disabled headline={t.blockSettings.noBlocks} />}
                 </Group>
               ))
           ) : (

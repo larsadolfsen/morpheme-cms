@@ -47,5 +47,11 @@ export function coreTestSite(root) {
   const files = { [CORE_PAGE_FILE]: coreBlocksPage() };
   for (const name of existsSync(library) ? readdirSync(library) : [])
     if (!existsSync(`${root}/src/data/files/${name}`)) files[`src/data/files/${name}`] = readFileSync(`${library}/${name}`, 'utf8');
-  return { files, copies: [{ from: here('../demo/public/images/uploads'), to: 'public/images/uploads' }] };
+  return {
+    files,
+    copies: [
+      { from: here('../demo/public/images/uploads'), to: 'public/images/uploads' },
+      { from: here('../demo/public/images/editions'), to: 'public/images/editions' },
+    ],
+  };
 }

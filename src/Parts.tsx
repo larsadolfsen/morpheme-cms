@@ -71,6 +71,7 @@ import {
   MenuRow,
   SectionList,
   SectionPane,
+  SupportingText,
 } from './ui';
 import { FieldList, Fields, useWrongField, WrongField, type FieldContext } from './fields';
 import { newValue, problemAt } from './check';
@@ -135,6 +136,15 @@ const GROUPS = (['buttons', 'fields', 'choices', 'lists', 'sheets', 'messages', 
   title: t.parts.filter.group[id],
 }));
 
+/** The sample page frame's text: body-large (16/24 px) in the theme's typeface, read from an element of this document that has the role (the frame is a page of its own, so no custom property reaches it). */
+function sampleFrameStyle() {
+  const probe = document.body.appendChild(document.createElement('span'));
+  probe.className = 'mo-type-body-large';
+  const { fontFamily, fontSize, lineHeight, fontWeight } = getComputedStyle(probe);
+  probe.remove();
+  return `font: ${fontWeight} ${fontSize}/${lineHeight} ${fontFamily}; padding: 1.5rem`.replaceAll('"', "'");
+}
+
 export default function Parts({ env }: { env: Env }) {
   const [sort, setSort] = useState('newest');
   const [filter, setFilter] = useState('');
@@ -177,7 +187,7 @@ export default function Parts({ env }: { env: Env }) {
   return (
     <Screen title={t.parts.screens.editor} back={{ href: '#developer/parts', label: t.common.parts.editorParts }}>
       <div className="mo-editor-flow-10">
-        <p className="mo-editor-settings-muted">{t.parts.intro('packages/editor/src/ui.tsx')}</p>
+        <SupportingText medium>{t.parts.intro('packages/editor/src/ui.tsx')}</SupportingText>
         <PartsShown groups={GROUPS} keep="parts">
           <PartGroup group="buttons">
             <Part name="ToolbarButton" use={use.toolbarButton}>
@@ -189,7 +199,7 @@ export default function Parts({ env }: { env: Env }) {
             </Part>
 
             <Part name="ArrowLink" use={use.arrowLink}>
-              <ArrowLink href="#company/colors">{sample.editColors}</ArrowLink>
+              <ArrowLink href="#style/color">{sample.editColors}</ArrowLink>
             </Part>
           </PartGroup>
 
@@ -465,23 +475,8 @@ export default function Parts({ env }: { env: Env }) {
                 <GroupTitle>{sample.rows}</GroupTitle>
                 <ul className={listClass}>
                   <ListItem headline={sample.versionNow} />
-                  <ListItem tone="muted" headline={t.library.pageGone} />
-                  <ListItem
-                    tone="accent"
-                    onClick={() => {}}
-                    leading={<MaterialIcon name="logout" size={20} />}
-                    headline={t.library.logOut}
-                  />
-                  <ListItem
-                    tone="delete"
-                    onClick={() => {}}
-                    headline={
-                      <span className="mo-editor-settings-inline-row">
-                        <MaterialIcon name="delete" size={18} />
-                        {t.common.delete}
-                      </span>
-                    }
-                  />
+                  <ListItem disabled headline={t.library.pageGone} />
+                  <ListItem onClick={() => {}} leading={<MaterialIcon name="logout" size={20} />} headline={t.library.logOut} />
                 </ul>
               </section>
             </Part>
@@ -520,7 +515,7 @@ export default function Parts({ env }: { env: Env }) {
                   href="#developer/parts/editor"
                   headline={sample.pages}
                   actions={
-                    <span className="mo-editor-settings-trailing">
+                    <>
                       <UnfoldButton
                         open={unfolded}
                         count={3}
@@ -528,14 +523,14 @@ export default function Parts({ env }: { env: Env }) {
                         title={unfolded ? t.library.hideSubpages : t.library.showSubpages}
                         onClick={() => setUnfolded(!unfolded)}
                       />
-                    </span>
+                    </>
                   }
                 />
                 {unfolded && (
                   <li className="mo-editor-below">
                     <ul className={subListClass}>
                       {[1, 2, 3].map((n) => (
-                        <ListItem key={n} tone="sub" href="#developer/parts/editor" headline={sample.subpage(n)} />
+                        <ListItem key={n} href="#developer/parts/editor" headline={sample.subpage(n)} />
                       ))}
                     </ul>
                   </li>
@@ -693,7 +688,7 @@ export default function Parts({ env }: { env: Env }) {
                 <PageFrame
                   title={sample.aPage}
                   width={390}
-                  html={`<!doctype html><html><body style="font: 18px/1.5 system-ui; padding: 24px"><h1>${sample.aPage}</h1><p>${sample.pageText}</p></body></html>`}
+                  html={`<!doctype html><html><body style="${sampleFrameStyle()}"><h1>${sample.aPage}</h1><p>${sample.pageText}</p></body></html>`}
                 />
               </BottomSheet>
             </Part>
@@ -701,7 +696,7 @@ export default function Parts({ env }: { env: Env }) {
 
           <PartGroup group="messages">
             <Part name="Notice" use={use.notice}>
-              <Notice title={sample.noticeTitle} action={<Button kind="outlined">{sample.noticeAction}</Button>}>
+              <Notice title={sample.noticeTitle} action={<Button kind="text">{sample.noticeAction}</Button>}>
                 {sample.noticeText}
               </Notice>
             </Part>
@@ -752,7 +747,7 @@ export default function Parts({ env }: { env: Env }) {
 
             <Part name="SectionList, SectionPane" use={use.sectionList}>
               <div className="mo-editor-narrow-xs">
-                <SectionPane caption={t.forms.sections.title} title={examples.pages[0]}>
+                <SectionPane title={examples.pages[0]}>
                   <SectionList title={t.forms.sections.title} items={sectionItems} value={sectionPicked} onChange={setSectionPicked} />
                 </SectionPane>
               </div>
@@ -864,7 +859,7 @@ function fieldTypes(): FieldType[] {
         { name: 'phone', label: sample.phone, type: 'string', phone: '+45', digitsInPairs: 8 },
         { name: 'keyword', label: f.keyword, type: 'string', chips: 'one' },
         { name: 'keywords', label: f.keywords, type: 'string', chips: 'many' },
-        { name: 'linkText', label: f.linkText, type: 'string', edit: { to: 'company/colors', text: f.editColors } },
+        { name: 'linkText', label: f.linkText, type: 'string', edit: { to: 'style/color', text: f.editColors } },
       ],
     },
     {
@@ -1081,7 +1076,7 @@ function FieldTypes({ env }: { env: Env }) {
     <Fields.Provider value={context}>
       <WrongField.Provider value={wrongField.field}>
         <PartGroup group="fieldTypes">
-          {intro && <p className="mo-editor-settings-muted">{f.intro('packages/editor/src/fields.tsx')}</p>}
+          {intro && <SupportingText medium>{f.intro('packages/editor/src/fields.tsx')}</SupportingText>}
           {types.map((type) => (
             <Part key={type.name} name={type.name} use={type.use}>
               <div className="mo-editor-flow-5">

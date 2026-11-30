@@ -17,6 +17,7 @@ test('starter/.gitattributes forces LF in every checkout', () => {
 test('the npm package ships starter/.gitattributes', () => {
   const run = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: pkgDir, encoding: 'utf8', shell: true });
   assert.equal(run.status, 0, run.stderr);
-  const [{ files }] = JSON.parse(run.stdout);
+  const parsed = JSON.parse(run.stdout);
+  const files = (Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]).files;
   assert.ok(files.some((f) => f.path === 'starter/.gitattributes'));
 });

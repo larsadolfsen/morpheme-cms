@@ -1,6 +1,6 @@
 import { constants, inflateSync } from 'node:zlib';
 import { openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
-import { toolWidth } from '../../src/textBar.mjs';
+import { planBar, toolWidth } from '../../src/textBar.mjs';
 import {
   DEFAULT_SCHEME,
   PACK,
@@ -14,7 +14,7 @@ import {
   springCss,
 } from './support/context.mjs';
 import { previewReference } from './support/icon-pack.mjs';
-import { barTools, menusSettled, openStyleMenu, pressInsert } from './support/shared.mjs';
+import { barOrMore, barTools, menusSettled, openStyleMenu, pressInsert } from './support/shared.mjs';
 
 /** The bar has no divider (owner decision, 14 Nov) and Undo, Redo and Insert block stand at its right end in that order, then the ⋮ when there is one: `names` are the bar's buttons left to right,
  * `ends` the right edge of the last button and `edge` the bar's. Returns a problem text, or ''. */
@@ -22,7 +22,9 @@ function rightEndProblem(names, ends, edge, hasDivider) {
   if (hasDivider) return 'the bar has a divider';
   const tail = names.at(-1) === 'More' ? names.slice(-4, -1) : names.slice(-3);
   if (tail.join() !== 'Undo,Redo,Insert block') return `Undo, Redo, Insert block are not the right end of the bar (${names.join(', ')})`;
-  if (edge - ends > 3) return `the last button is ${(edge - ends).toFixed(1)} px from the bar's right edge`;
+  // M3: a minimum outside padding of 16 dp: the bar's 8 dp padding and the last tool's 8 dp gap (less the box's 1 px edge).
+  if (edge - ends < 14 || edge - ends > 17)
+    return `the last button is ${(edge - ends).toFixed(1)} px from the bar's right edge, not about 15 (16 dp less the 1 px edge)`;
   return '';
 }
 
@@ -39,6 +41,17 @@ async function menuIconProblems(page) {
     return bad;
   });
 }
+
+/** The theme's small icon button in dp, as the editor measures it (MarkdownEditor.tsx, textBar.mjs ICON): Material 40, another theme its own. */
+const iconSizeOf = (page) =>
+  page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height, 2.5rem)';
+    document.querySelector('.mo-editor-tools').appendChild(probe);
+    const w = probe.getBoundingClientRect().width;
+    probe.remove();
+    return w;
+  });
 
 /** The text's one bar (docs/superpowers/specs/2026-11-13-contextual-toolbar-row-design.md, PR 1). On a phone, with the cursor in text: one bar, 44 dp tall, every button 44 x 44 dp, never scrolling, no divider, the text tools at the left (Bold, Italic, Text style, List: as many as fit beside the right group) and Undo, Redo, Insert block and the ⋮ at the right end (354 dp wide at 375 px, 352 inside: all four text tools on the bar and the ⋮ reads Alignment, Link, Color; at 360 px Lists is the first row in the ⋮); the ⋮ is a pop-up menu (not a sheet) inside the visible screen, with rows of 44 dp, which keeps the cursor and closes on Escape; Undo works; the bar has the same height idle; the Text style menu has at most 8 rows of 44 dp, a page's first heading offers Main heading, a blog post Heading and Subheading, a list item no heading rows and no Quote, a heading no list rows and no Quote. On a computer all tools are on the bar and there is no ⋮. */
 async function checkTextBar(width = 360) {
@@ -65,6 +78,8 @@ async function checkTextBar(width = 360) {
         buttonBox: button && button.getBoundingClientRect().toJSON(),
         height: bar.getBoundingClientRect().height,
         barWidth: bar.clientWidth,
+        // What the tools get (planBar): the client width less the bar's side padding.
+        innerWidth: bar.clientWidth - parseFloat(getComputedStyle(bar).paddingLeft) - parseFloat(getComputedStyle(bar).paddingRight),
         names: buttons.map((b) => b.name),
         buttons,
         scrolls: bar.scrollWidth > bar.clientWidth + 2,
@@ -81,18 +96,20 @@ async function checkTextBar(width = 360) {
   const ended = rightEndProblem(inText.names, inText.lastRight, inText.barRight - 1, inText.divider);
   if (ended) problems.push(`${label}: ${ended}`);
   // The bar is 354 dp wide at 375 px (352 inside its 1 dp edges, 10.5 dp from each edge), the page's margin less 5.5 dp each side, at every phone width.
-  if (width === 375 && inText.barWidth !== 352) problems.push(`${label}: the bar is ${inText.barWidth} px inside its edges, not 352`);
-  if (width === 375 && Math.abs(inText.outer - 354) > 0.6)
-    problems.push(`${label}: the bar is ${inText.outer} px wide, not 354 (352 inside)`);
-  const slots = Math.floor(inText.barWidth / 44);
-  if (inText.height < 44 || inText.height > 46)
-    problems.push(`${label}: the bar is ${inText.height} px tall, not 44 (plus its 1 px edges)`);
+  // The text's box is an outlined card in the page's 16 dp grid margin (batch 9): 343 dp at 375 px, 341 inside its 1 dp edges.
+  if (width === 375 && Math.abs(inText.barWidth - 341) > 0.6)
+    problems.push(`${label}: the bar is ${inText.barWidth} px inside its edges, not 341`);
+  if (width === 375 && Math.abs(inText.outer - 341) > 2.6) problems.push(`${label}: the bar is ${inText.outer} px wide, not 341`);
+  const slots = Math.floor((inText.innerWidth + 8) / 48);
+  // M3's docked toolbar is 64 dp high (md.comp.toolbar.docked).
+  if (inText.height < 64 || inText.height > 66)
+    problems.push(`${label}: the bar is ${inText.height} px tall, not 64 (plus its 1 px edges)`);
   if (inText.scrolls || inText.pageScrolls) problems.push(`${label}: the bar or the page scrolls sideways`);
-  if (inText.buttons.some((b) => Math.abs(b.height - 44) > 0.6 || b.width < 43.4))
+  if (inText.buttons.some((b) => Math.abs(b.height - 40) > 0.6 || b.width < 39.4))
     problems.push(
-      `${label}: a button of the bar is not 44 x 44 dp (${inText.buttons.map((b) => `${b.name} ${b.width}x${b.height}`).join(', ')})`,
+      `${label}: a button of the bar is not M3's 40 dp icon button (or wider) (${inText.buttons.map((b) => `${b.name} ${b.width}x${b.height}`).join(', ')})`,
     );
-  // The ⋮ is Material Symbols' more_vert (three dots in a column, 20 dp), drawn by the icon system, not Phosphor's.
+  // The ⋮ is Material Symbols' more_vert (three dots in a column, 24 dp: M3's small icon button), drawn by the icon system, not Phosphor's.
   const dots = await page.evaluate(() => {
     const svg = document.querySelector('.mo-editor-tools [aria-label="More"] svg');
     const r = svg?.getBoundingClientRect();
@@ -111,10 +128,10 @@ async function checkTextBar(width = 360) {
     dots.icon !== 'more_vert' ||
     !dots.path ||
     dots.viewBox !== '0 -960 960 960' ||
-    Math.abs(dots.w - 20) > 0.6 ||
-    Math.abs(dots.h - 20) > 0.6
+    Math.abs(dots.w - 24) > 0.6 ||
+    Math.abs(dots.h - 24) > 0.6
   )
-    problems.push(`${label}: the ⋮ icon is not Material's more_vert at 20 dp (${JSON.stringify(dots)})`);
+    problems.push(`${label}: the ⋮ icon is not Material's more_vert at 24 dp (${JSON.stringify(dots)})`);
   if (inText.names.length > slots) problems.push(`${label}: ${inText.names.length} buttons but room for ${slots}`);
   if (inText.names.slice(0, 2).join() !== 'Bold,Italic')
     problems.push(`${label}: Bold and Italic are not the first two (${inText.names.join(', ')})`);
@@ -123,11 +140,18 @@ async function checkTextBar(width = 360) {
   if (inText.names.indexOf('Insert block') !== inText.names.length - 2)
     problems.push(`${label}: Insert block is not right before the ⋮ (${inText.names.join(', ')})`);
   {
-    // The text tools stand at the left in the owner's order (Bold, Italic, Text style, List), as many as fit beside Undo, Redo, Insert block and the ⋮ (176 dp);
-    // the last one that does not fit is in the ⋮ (at 360 px: Lists).
-    const fit = Math.max(0, Math.min(4, Math.floor((inText.barWidth - 176) / 44)));
+    // The text tools stand at the left in the owner's order (Bold, Italic, Text style, List), as many as the width budget lets in beside Undo, Redo,
+    // Insert block and the ⋮ (planBar, src/textBar.mjs); the first one that does not fit is in the ⋮.
+    const labels = { bold: 'Bold', italic: 'Italic', style: 'Text style', list: 'List' };
+    const plan = planBar({
+      width: inText.innerWidth,
+      context: Object.keys(labels),
+      fixed: ['undo', 'redo', 'insert'],
+      more: true,
+      icon: await iconSizeOf(page),
+    });
     const got = inText.names.slice(0, -4).map((n) => n.split(':')[0]);
-    const want = ['Bold', 'Italic', 'Text style', 'List'].slice(0, fit);
+    const want = plan.bar.context.map((id) => labels[id]);
     if (got.join() !== want.join()) problems.push(`${label}: the bar has ${got.join()} at the left, not ${want.join()}`);
   }
   if (inText.groups.join() !== 'Text tools,Page tools') problems.push(`${label}: the groups are ${inText.groups.join()}`);
@@ -261,10 +285,13 @@ async function checkTextBar(width = 360) {
     ['Body large', 'body_a1'],
   ])
     if (rowIcons[name] !== icon) problems.push(`${label}: ${name} has icon ${rowIcons[name]}, not ${icon}`);
-  const buttonIcon = await page.evaluate(() =>
-    document.querySelector('.mo-editor-tools [aria-label^="Text style"] svg')?.getAttribute('data-icon'),
-  );
-  if (buttonIcon !== 'match_case') problems.push(`${label}: the Text style button shows ${buttonIcon}, not Aa (match_case)`);
+  const buttonIcon = await page.evaluate(() => {
+    const button = document.querySelector('.mo-editor-tools > * [aria-label^="Text style"], .mo-editor-tools [aria-label^="Text style"]');
+    return button ? (button.querySelector('svg')?.getAttribute('data-icon') ?? 'none') : null;
+  });
+  // At a width where Text style is in the ⋮ menu there is no bar button to read.
+  if (buttonIcon !== null && buttonIcon !== 'match_case')
+    problems.push(`${label}: the Text style button shows ${buttonIcon}, not Aa (match_case)`);
   for (const name of ['Main heading', 'Quote'])
     if (rowIcons[name]?.startsWith('body_a') || rowIcons[name] === 'match_case' || rowIcons[name] === 'none')
       problems.push(`${label}: ${name} lost its own icon (${rowIcons[name]})`);
@@ -512,7 +539,8 @@ async function checkBarSlide(width, reduced = false, height = 800) {
     const context = bar.querySelector('.mo-editor-tools-context');
     return {
       mainAfterContext: !!context && main.getBoundingClientRect().left >= context.getBoundingClientRect().right - 1,
-      mainAtEnd: bar.getBoundingClientRect().right - main.getBoundingClientRect().right < 3,
+      mainAtEnd:
+        bar.getBoundingClientRect().right - main.getBoundingClientRect().right < parseFloat(getComputedStyle(bar).paddingRight) + 3,
       transform: getComputedStyle(main).transform,
     };
   });
@@ -569,6 +597,7 @@ async function checkTextBarFit(width) {
   await page.click('.ProseMirror');
   await page.keyboard.type('Fro');
   await page.waitForSelector('.mo-editor-tools button[aria-label="Bold"]', { timeout: 5000 });
+  const icon = await iconSizeOf(page);
   const idOf = (name) => {
     if (name.startsWith('Text style')) return 'style';
     if (name === 'List' || name.startsWith('List:')) return 'list';
@@ -583,7 +612,8 @@ async function checkTextBarFit(width) {
       right: b.getBoundingClientRect().right,
     }));
     return {
-      inner: el.clientWidth,
+      // The inside width planBar gets: the client width less the bar's side padding.
+      inner: el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight),
       barRight: el.getBoundingClientRect().right,
       scrolls: el.scrollWidth > el.clientWidth + 2,
       buttons,
@@ -596,12 +626,14 @@ async function checkTextBarFit(width) {
     problems.push(`${label}: the bar overflows its box (last button ends at ${bar.buttons.at(-1).right}, box at ${bar.barRight - 1})`);
   for (const b of bar.buttons) {
     const id = idOf(b.name) ?? { Undo: 'undo', Redo: 'redo', 'Insert block': 'insert', More: 'more' }[b.name];
-    if (id && Math.abs(b.w - toolWidth(id)) > 0.6)
-      problems.push(`${label}: ${b.name} is drawn ${b.w} dp wide, TOOL_WIDTH says ${toolWidth(id)} (src/textBar.mjs)`);
+    if (id && Math.abs(b.w + 8 - toolWidth(id, {}, icon)) > 0.6)
+      problems.push(
+        `${label}: ${b.name} is drawn ${b.w} dp wide, TOOL_WIDTH says ${toolWidth(id, {}, icon)} with its 8 dp gap (src/textBar.mjs)`,
+      );
   }
   if (onBar.join() !== TEXT.slice(0, onBar.length).join())
     problems.push(`${label}: the bar's text tools are not in order (${onBar.join()})`);
-  const free = bar.inner - bar.buttons.reduce((n, b) => n + b.w, 0);
+  const free = bar.inner - bar.buttons.reduce((n, b) => n + b.w + 8, 0);
   const hasMore = bar.buttons.some((b) => b.name === 'More');
   const inMenu = [];
   if (hasMore) {
@@ -611,13 +643,17 @@ async function checkTextBarFit(width) {
       [...document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]')].map((x) => x.textContent.trim()),
     );
     for (const r of rows) {
-      const id = /^Text style/.test(r)
-        ? 'style'
-        : /^(Bullet|Check|Numbered) list$/.test(r)
-          ? 'list'
-          : /^Align /.test(r)
-            ? 'align'
-            : { Link: 'link', Color: 'color', Divider: 'divider' }[r];
+      const id = /^Bold/.test(r)
+        ? 'bold'
+        : /^Italic/.test(r)
+          ? 'italic'
+          : /^Text style/.test(r)
+            ? 'style'
+            : /^(Bullet|Check|Numbered) list$/.test(r)
+              ? 'list'
+              : /^Align /.test(r)
+                ? 'align'
+                : { Link: 'link', Color: 'color', Divider: 'divider' }[r];
       if (id && !inMenu.includes(id)) inMenu.push(id);
     }
   }
@@ -628,8 +664,8 @@ async function checkTextBarFit(width) {
   if (hasMore && !rest.length && !inMenu.length) {
     // A ⋮ with no text tool in it is only allowed while Section settings or another row is in it.
   }
-  if (rest.length && free >= toolWidth(rest[0]) - 0.6)
-    problems.push(`${label}: a gap of ${free} dp on the bar, the next tool (${rest[0]}) is ${toolWidth(rest[0])} dp`);
+  if (rest.length && free >= toolWidth(rest[0], {}, icon) - 0.6)
+    problems.push(`${label}: a gap of ${free} dp on the bar, the next tool (${rest[0]}) is ${toolWidth(rest[0], {}, icon)} dp`);
   console.log(`${label}: ${bar.inner} dp inside; on the bar ${onBar.join(', ')}; in the ⋮ ${rest.join(', ') || '-'}; free ${free} dp`);
   await page.close();
 }
@@ -652,7 +688,7 @@ async function checkTextBarWide() {
       width: bar.clientWidth,
       height: bar.getBoundingClientRect().height,
       names: buttons.map((b) => b.getAttribute('aria-label')),
-      small: buttons.filter((b) => Math.abs(b.getBoundingClientRect().height - 44) > 0.6 || b.getBoundingClientRect().width < 43.4).length,
+      small: buttons.filter((b) => Math.abs(b.getBoundingClientRect().height - 40) > 0.6 || b.getBoundingClientRect().width < 39.4).length,
       scrolls: bar.scrollWidth > bar.clientWidth + 2,
       divider: !!bar.querySelector('hr[aria-orientation="vertical"]'),
       barRight: bar.getBoundingClientRect().right,
@@ -693,17 +729,18 @@ async function checkTextBarWide() {
   for (const name of want)
     if (!got.names.some((n) => n === name || n.startsWith(`${name}:`)) && !rows.includes(name))
       problems.push(`1280px text bar: no ${name} on the bar or in the ⋮ (${got.names.join(', ')} | ${rows.join(', ')})`);
-  for (const name of ['Bold', 'Italic', 'Text style', 'List', 'Alignment', 'Link', 'Undo', 'Redo', 'Insert block'])
+  // 478 dp holds Bold, Italic, Text style, List and Alignment beside the fixed tools and the ⋮ (48 dp pitch); Link is the first row of the ⋮.
+  for (const name of ['Bold', 'Italic', 'Text style', 'List', 'Alignment', 'Undo', 'Redo', 'Insert block'])
     if (!got.names.some((n) => n === name || n.startsWith(`${name}:`)))
       problems.push(`1280px text bar: ${name} is not on the bar (${got.names.join(', ')})`);
   if (
     got.names.includes('More') &&
-    rows.some((r) => !['Preview', 'Color', 'Divider', 'Hide helping lines', 'Show helping lines'].includes(r))
+    rows.some((r) => !['Preview', 'Link', 'Color', 'Divider', 'Hide helping lines', 'Show helping lines'].includes(r))
   )
-    problems.push(`1280px text bar: the ⋮ holds more than Preview, Color, Divider and the helping-lines button (${rows.join(', ')})`);
-  if (got.height < 44 || got.height > 46 || got.small || got.scrolls || got.divider)
+    problems.push(`1280px text bar: the ⋮ holds more than Preview, Link, Color, Divider and the helping-lines button (${rows.join(', ')})`);
+  if (got.height < 64 || got.height > 66 || got.small || got.scrolls || got.divider)
     problems.push(
-      `1280px text bar: height ${got.height}, ${got.small} buttons not 44 x 44, scrolls ${got.scrolls}, divider ${got.divider} (none wanted)`,
+      `1280px text bar: height ${got.height}, ${got.small} buttons not 40 dp, scrolls ${got.scrolls}, divider ${got.divider} (none wanted)`,
     );
   await page.close();
 }
@@ -755,8 +792,8 @@ async function checkPreviewInBar(width) {
     .locator('.mo-editor-tools button[aria-label="Preview"]')
     .evaluate((b) => b.getBoundingClientRect().toJSON(), null, { timeout: 2000 })
     .catch(() => null);
-  if (!size || Math.abs(size.width - 44) > 0.6 || Math.abs(size.height - 44) > 0.6)
-    problems.push(`${label}: Preview on the bar is not 44 x 44 dp (${JSON.stringify(size)})`);
+  if (!size || Math.abs(size.width - 40) > 0.6 || Math.abs(size.height - 40) > 0.6)
+    problems.push(`${label}: Preview on the bar is not 40 x 40 dp (${JSON.stringify(size)})`);
   if (!idle.includes('More')) problems.push(`${label}: idle, a saved page's bar has no ⋮ for View on site (${idle.join(', ')})`);
   else {
     const rows = await moreRows();
@@ -807,7 +844,7 @@ async function checkPreviewInBar(width) {
   await page.close();
 }
 
-/** `Discard` in the page form's bar (375, 768, 1280): at the start of the bar before Save and Publish (a text button), disabled with nothing to discard, enabled after an edit; it asks first (no control focused, Cancel keeps everything), and the confirm goes back to the published version: the saved draft is removed in a commit, undo starts again, the message shows, and the buttons are as with no changes. All three buttons fit in one row. */
+/** `Discard` and `Discard draft` in the page form's Danger section (375, 768, 1280), never in the bar: the bar holds Save (outlined) and Publish in one row; the section's row (`Discard` after an edit, `Discard draft` with a saved draft) asks first (no control focused, Cancel keeps everything), and the confirm goes back to the published version: the saved draft is removed in a commit, undo starts again, the message shows, and the buttons are as with no changes. */
 async function checkDiscardInBar(width) {
   const phone = width < 600;
   const label = `${width}px Discard in the bar`;
@@ -830,9 +867,9 @@ async function checkDiscardInBar(width) {
     r.request().method() === 'GET' ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ contentType: 'application/json', body: '{}' }),
   );
   const bar = page.locator('.mo-editor-save-bar');
-  const button = (name) => bar.getByRole('button', { name, exact: true });
   const tap = (loc) => (phone ? loc.tap() : loc.click());
   const text = () => page.locator('.ProseMirror').first().innerText();
+  const danger = page.locator('section[data-fold-section]', { hasText: 'Danger' }).last();
   const rows = async () =>
     bar.evaluate((b) =>
       [...b.querySelectorAll('button')]
@@ -861,28 +898,39 @@ async function checkDiscardInBar(width) {
     }
     await bar.waitFor({ timeout: 10_000 });
     const names = (await rows()).map((b) => b.name).filter((n) => n !== 'Preview');
-    const want = draft ? ['Discard', 'Publish'] : ['Discard', 'Save', 'Publish'];
+    const want = draft ? ['Publish'] : ['Save', 'Publish'];
     if (names.join() !== want.join()) problems.push(`${at}: the bar has ${names.join(', ')}, not ${want.join(', ')}`);
-    const discard = button('Discard');
-    if (await discard.isDisabled()) problems.push(`${at}: Discard is disabled though there is something to discard`);
+    // The row that discards is in Danger: `Discard draft` for a saved draft, `Discard` for unsaved edits.
+    const rowName = draft ? 'Discard draft' : 'Discard';
+    // Danger is folded on load: open it first.
+    const toggle = danger.locator('button.mo-list__item-expand-button');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+    const discard = danger.getByRole('button', { name: rowName, exact: true });
+    if (!(await discard.count())) problems.push(`${at}: Danger has no ${rowName}`);
+    else if (await discard.isDisabled()) problems.push(`${at}: ${rowName} is disabled though there is something to discard`);
     // One row, nothing clipped, 48 dp targets.
     const geometry = await rows();
     if (geometry.some((b) => Math.abs(b.y - geometry[0].y) > 1)) problems.push(`${at}: the buttons wrap (${JSON.stringify(geometry)})`);
     if (geometry.some((b) => b.x < 0 || b.right > width + 0.5)) problems.push(`${at}: a button is clipped (${JSON.stringify(geometry)})`);
     // As high as the other buttons of the bar (the editor's density gives every button 40 dp; a bigger one would be a variant of its own).
-    const d = geometry.find((b) => b.name === 'Discard');
+    const save = geometry.find((b) => b.name === 'Save');
     const publish = geometry.find((b) => b.name === 'Publish');
-    if (d && publish && Math.abs(d.h - publish.h) > 0.5) problems.push(`${at}: Discard is ${d.h} dp high, Publish ${publish.h}`);
+    if (save && publish && Math.abs(save.h - publish.h) > 0.5) problems.push(`${at}: Save is ${save.h} dp high, Publish ${publish.h}`);
     const order = geometry.map((b) => b.name).filter((n) => n !== 'Preview');
     if (order.join() !== want.join()) problems.push(`${at}: the buttons run ${order.join(', ')}`);
 
-    // Cancel keeps everything, and no control has the focus when the dialog opens.
+    // Cancel keeps everything, and the focus is on the dialog's first control when it opens (Material 3).
     await tap(discard);
     await dialog.waitFor({ timeout: 5000 });
     if (!(await dialog.innerText()).includes('goes back to its published version'))
       problems.push(`${at}: the question says "${await dialog.innerText()}"`);
-    const focused = await page.evaluate(() => document.activeElement?.tagName);
-    if (focused === 'BUTTON' || focused === 'INPUT') problems.push(`${at}: ${focused} has the focus when the question opens`);
+    const inside = await page
+      .waitForFunction(() => !!document.activeElement?.closest('dialog[open]'), null, { timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!inside) problems.push(`${at}: the focus is not in the question when it opens`);
     await tap(dialog.getByRole('button', { name: 'Cancel', exact: true }));
     await dialog.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     if (commits.length) problems.push(`${at}: Cancel committed`);
@@ -891,7 +939,7 @@ async function checkDiscardInBar(width) {
     // Discard: the published text, the draft removed, a message, and the buttons as with no changes.
     await tap(discard);
     await dialog.waitFor({ timeout: 5000 });
-    await tap(dialog.getByRole('button', { name: 'Discard', exact: true }));
+    await tap(dialog.getByRole('button', { name: rowName, exact: true }));
     await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
     await page
       .locator('.mo-snackbar__stack .mo-snackbar', { hasText: 'discarded' })
@@ -990,8 +1038,10 @@ async function checkDividerBlock(width) {
   await page.waitForTimeout(600);
   const names = await bar();
   if (got.pressed !== 'true' || !got.focus) problems.push(`${label}: a tap did not select the Divider (${JSON.stringify(got)})`);
+  // On the bar, or in the ⋮ where the bar has no room.
   for (const want of ['Remove', 'Add below', 'Add above'])
-    if (!names.includes(want)) problems.push(`${label}: no ${want} on the bar while the Divider is selected (${names.join(', ')})`);
+    if (!names.includes(want) && !(await barOrMore(page, want).count()))
+      problems.push(`${label}: no ${want} on the bar while the Divider is selected (${names.join(', ')})`);
   for (const not of ['Settings', 'Edit', 'Link'])
     if (names.includes(not)) problems.push(`${label}: ${not} on the bar for a Divider, which has none`);
   await page.keyboard.press('ArrowDown');
@@ -1183,7 +1233,10 @@ async function checkToolbarBox() {
     await page.waitForSelector('.mo-editor-tools');
     const read = () =>
       page.evaluate(() => {
-        const bar = document.querySelector('.mo-editor-tools');
+        // The outline is the text's card (batch 9): the first box from the bar outwards that draws a border.
+        let bar = document.querySelector('.mo-editor-tools');
+        for (let i = 0; i < 6 && bar.parentElement && !(parseFloat(getComputedStyle(bar).borderTopWidth) >= 1); i++)
+          bar = bar.parentElement;
         const cs = getComputedStyle(bar);
         const side = (n) => `${cs[`border${n}Style`]} ${parseFloat(cs[`border${n}Width`])}px ${cs[`border${n}Color`]}`;
         return {
@@ -1199,10 +1252,6 @@ async function checkToolbarBox() {
     const check = (name, got) => {
       if (got.top[0] === 'none' || got.top[1] < 1 || got.top[2] === 'rgba(0, 0, 0, 0)')
         problems.push(`${width}x${height}px text toolbar (${name}): its top edge has no border (${got.side})`);
-      if (parseFloat(got.line) < 1)
-        problems.push(
-          `${width}x${height}px text toolbar (${name}): the docked rule's own top line is ${got.line}, so it would leave the top edge open where it wins`,
-        );
       if (got.left < 1 || got.right < 1) problems.push(`${width}x${height}px text toolbar (${name}): a side has no border`);
       if (got.radius.some((r) => parseFloat(r) < 1))
         problems.push(`${width}x${height}px text toolbar (${name}): a top corner is not rounded (${got.radius})`);

@@ -184,6 +184,16 @@ function ButtonParts() {
                     {screens.withIcon}
                   </SiteButton>
                 </Example>
+                <Example label={screens.errorOutlined} flat>
+                  <SiteButton kind="outlined" tone="error" icon="delete" data-error-tone="outlined">
+                    {screens.errorOutlined}
+                  </SiteButton>
+                </Example>
+                <Example label={screens.errorFilled} flat>
+                  <SiteButton tone="error" icon="delete" data-error-tone="filled">
+                    {screens.errorFilled}
+                  </SiteButton>
+                </Example>
                 {buttonKinds.map((k) => (
                   <Example key={k} label={`${kinds[k]}, ${screens.disabled}`} flat>
                     <SiteButton kind={k} disabled>
@@ -438,15 +448,9 @@ function CardParts() {
         <Preview>
           <div className="mo-editor-parts-cards">
             {cardKinds.map((k) => (
-              <SiteCard key={k} kind={k}>
-                <p className="mo-editor-parts-card-title">{say.kinds[k]}</p>
-                <p className="mo-editor-parts-card-text">{say.text}</p>
-              </SiteCard>
+              <SiteCard key={k} kind={k} headline={say.kinds[k]} supporting={say.text} />
             ))}
-            <SiteCard href="">
-              <p className="mo-editor-parts-card-title">{say.link}</p>
-              <p className="mo-editor-parts-card-text">{say.text}</p>
-            </SiteCard>
+            <SiteCard href="" headline={say.link} supporting={say.text} />
             {cardKinds.map((k) => (
               <Example key={`${k}-parts`} label={say.kinds[k]} flat>
                 <SiteCard
@@ -473,10 +477,7 @@ function CardParts() {
             <SiteCard href="" kind="filled" headline={say.anatomy.headline} subhead={say.link} supporting={say.anatomy.supporting} />
             <SiteCard kind="outlined" selected headline={say.anatomy.headline} supporting={say.anatomy.supporting} />
             {cardKinds.map((k) => (
-              <SiteCard key={k} kind={k} dragged>
-                <p className="mo-editor-parts-card-title">{`${say.kinds[k]} · ${screens.dragged}`}</p>
-                <p className="mo-editor-parts-card-text">{say.text}</p>
-              </SiteCard>
+              <SiteCard key={k} kind={k} dragged headline={`${say.kinds[k]} · ${screens.dragged}`} supporting={say.text} />
             ))}
           </div>
         </Preview>
@@ -618,7 +619,7 @@ function CardParts() {
               <SiteListItem control={{ type: 'switch' }} leadingIcon="dark_mode" headline={switchItem} />
               <SiteListItem href="" disabled leadingIcon="location_on" headline={lists.disabled} />
             </SiteList>
-            {/* The "expand" kind (Material's "List - Expand"): items that fold out, one open at a time; the second one open. */}
+            {/* The "expand" kind (Material's "Expandable list"): items that fold out, one open at a time; the second one open. */}
             <SiteList expand aria-label={lists.expand[0]}>
               {lists.expand.map((h, i) => (
                 <SiteListItem key={h} expand expandName="parts-list-expand" expandOpen={i === 1 ? true : undefined} headline={h}>

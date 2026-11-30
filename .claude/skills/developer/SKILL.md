@@ -48,6 +48,8 @@ All of it, before the first edit.
 Every pull request, whatever the change:
 
 - Its description has the **Components** line (the hard rule above).
+- Its description has a **How to test** section (skill `qa`, section 2): the spec's tests, and one more for anything you built that
+  the spec has no test for; a single fix without a spec writes its own. A change nobody sees says `How to test: nothing visible`.
 - It has its changeset (`changesets`) and its `check` job is green on the current head.
 - **It adds no code-scanning alert** (owner, 21 Nov 2026: "we need to fix these as they occur"). CodeQL scans the pull request; an
   alert it finds in your change is fixed in the same pull request, by fixing the code, never by a dismissal or a comment that
@@ -106,7 +108,8 @@ Owner rule, 15 Nov 2026. When the change is finished and `npm run check` is gree
 or re-run CI on your own. Send the PM one message, `ready: <branch>, <what changed>, local check green`, and wait. Only on
 the PM's "your slot" do you push (or merge `origin/<base>` and push, or open the pull request); that message carries the owner's permission
 (owner, 20 Nov 2026: "The pm has my permission to tell Dev sessions to push"), so you push without asking the owner again. Then report the link and
-the head sha once `check` is green. While you wait you may merge the base locally and run `npm run check`; never the full `check:screens` (skill `checks`). The first push
+the head sha once `check` is green. The PM then has a QA session run your **How to test** on the Preview
+(skill `qa`); a `fail` comes back to you to fix, and QA runs again on the new Preview. While you wait you may merge the base locally and run `npm run check`; never the full `check:screens` (skill `checks`). The first push
 of a new session follows the same rule: check in first. The PM keeps the order (`pm` skill, section 5, *Ready queue*, and section 6, *CI slots*).
 
 ## 3c. While you work: `npm run check:fast`
@@ -119,12 +122,13 @@ Run `npm run check:fast` while you build (after each step): it runs only the che
 Rules from before 21 Nov 2026 hold only where they match what M3 prints; where they differ, M3 wins (skill `material-3`, rule 6).
 Short forms, for a developer to know before reading the specs. A rule changes only where it lives.
 
-- **Dialog.** As M3 prints (owner, 21 Nov 2026, replacing the 15 Nov rule): the actions are text buttons, the confirming one
+- **Dialog.** As M3 prints (owner, 21 Nov 2026, replacing the 15 Nov rule): a dialog's actions are text buttons (Material 3; owner, 27 Nov 2026), the confirming one
   closest to the edge, and focus goes to the first control when the dialog opens (`src/ask.tsx` is the editor's one pattern; it
   and `src/BlockDialog.tsx` change in 0.19.6; audit #1126).
 - **Save on a phone.** Every `Save` goes in the bottom bar, and that bar is the standard bottom sheet, with no custom
   design (`docs/material-deviations.md`, *The editor's bars*, EB1, and *A block's sheet on a phone*, B1). **Ends in 0.20.0**
   (owner, 21 Nov 2026): below 600 dp a form is M3's full-screen dialog, with Save in its header.
+- **Inline editing first** (owner, 26 Nov 2026: "from now on always inline editing where it makes sense"). In the page and post editor, what belongs to one item of a block (a row, a card, a price card: its text, media, link and buttons) is typed or picked where it stands, never in a sheet; a row of an Expandable list has no link, only icon or image, title, text and buttons (owner, 26 Nov 2026), and the inline add actions (`Add list row`, `Add button`, `Add card`) follow Material 3's buttons: a text button for a low-priority inline add action, an outlined button for medium emphasis (owner, 27 Nov 2026: "agree"); *Block settings* holds only what applies to the whole block (`plans/2026-11-22-0-19-7-ui-fixes.md`, B5). A sheet stays only where inline cannot work (a long form, a choice with several controls); the pull request says why.
 - **Dialogs are only for short messages** (owner, 15 Nov): a dialog is a short message, a confirmation or a single short choice. Settings or a form with several controls are the theme's standard side sheet beside the page from 600 dp and a page below 600 dp (`docs/material-deviations.md`, B3).
 - **Pages on a phone.** Below 600 dp no view is a full-screen dialog or a side sheet: each is a page with a back arrow in
   the top app bar, and Back with unsaved changes asks "Keep your changes?" (`docs/material-deviations.md`, B2). The
