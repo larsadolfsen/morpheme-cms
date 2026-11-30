@@ -4,13 +4,16 @@
 
 Migrate standard lists in editor screens to M3 Expressive Segmented Lists
 
-Replaced `plainListClass` with `listClass` throughout the codebase to use segmented lists as per M3 Expressive specifications. Updated the following files:
+Replace plainListClass with listClass throughout the codebase to use segmented lists instead of standard flat lists. This aligns with Material Design 3 Expressive guidelines.
+
+## Files Changed
 
 - src/AccountRow.tsx
 - src/AddWidget.tsx
 - src/AppConnection.tsx
 - src/AppList.tsx
 - src/Assistants.tsx
+- src/BlockDialog.tsx
 - src/BlockSettings.tsx
 - src/CmsPage.tsx
 - src/FirstRun.tsx
@@ -23,11 +26,11 @@ Replaced `plainListClass` with `listClass` throughout the codebase to use segmen
 - src/widgets/continue.tsx
 - src/widgets/unfinished.tsx
 - src/Parts.tsx
-- src/BlockDialog.tsx
 
-All lists now render with proper segmented list styling including:
-- Surface containers for each item
-- Subtle vertical gaps between items
-- Shape morphing with large outer corners and small inner corners
-- Proper padding and spacing
-- Support for M3 state layers (hover, focus, pressed, selected)
+## Changes Made
+
+1. Updated imports to use `listClass` instead of `plainListClass`
+2. Fixed duplicate import in BlockSettings.tsx
+3. Fixed JSX syntax error in PagePicker.tsx
+4. Replaced raw `<ul>` tags with proper list rendering using `listClass`
+5. All changes maintain existing functionality while upgrading to M3 segmented lists
