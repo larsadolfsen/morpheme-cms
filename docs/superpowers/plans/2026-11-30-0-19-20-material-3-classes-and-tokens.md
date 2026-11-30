@@ -206,6 +206,10 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - [Overview](https://m3.material.io/components/time-pickers/overview) | [Specs](https://m3.material.io/components/time-pickers/specs) | [Guidelines](https://m3.material.io/components/time-pickers/guidelines) | [Accessibility](https://m3.material.io/components/time-pickers/accessibility)
   - Class: `.mo-time-picker`, `.mo-time-input`
   - Tokens: `--mo-comp-time-picker-*`, `--mo-comp-time-input-*`
+- **Scroll Fields**:
+  - [Overview](https://m3.material.io/components/scroll-fields/overview) | [Specs](https://m3.material.io/components/scroll-fields/specs) | [Guidelines](https://m3.material.io/components/scroll-fields/guidelines) | [Accessibility](https://m3.material.io/components/scroll-fields/accessibility)
+  - Class: `.mo-scroll-field`, `.mo-scroll-field__list`, `.mo-scroll-field__item`, `.mo-is-small`, `.mo-is-medium`, `.mo-is-large`, `.mo-is-input`
+  - Tokens: `--mo-comp-scroll-field-*`
 
 ---
 
@@ -233,18 +237,38 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 
 ---
 
-## 4. Execution Batches (All 36 Components Covered)
+### 3.6 The 7 MD3 Style Foundations (Styles Sidebar)
+Every visual style in Morpheme CMS maps directly to MD3's 7 foundation categories:
+
+1. **Color** ([Overview](https://m3.material.io/styles/color/overview) | [Specs](https://m3.material.io/styles/color/the-color-system/color-roles)):
+   - System tokens: `--mo-sys-color-primary`, `on-primary`, `primary-container`, `on-primary-container`, `surface-container-lowest` to `surface-container-highest`, `outline`, `outline-variant`.
+2. **Elevation** ([Overview](https://m3.material.io/styles/elevation/overview) | [Specs](https://m3.material.io/styles/elevation/tokens)):
+   - System tokens: `--mo-sys-elevation-level0` through `--mo-sys-elevation-level5` (color & shadow).
+3. **Icons** ([Overview](https://m3.material.io/styles/icons/overview)):
+   - Exclusively Material Symbols via shared `<Icon>` and `<Svg>`.
+4. **Motion** ([Overview](https://m3.material.io/styles/motion/overview) | [Specs](https://m3.material.io/styles/motion/easing-and-duration)):
+   - System tokens: `--mo-sys-motion-easing-*`, `--mo-sys-motion-duration-*`.
+5. **Shape** ([Overview](https://m3.material.io/styles/shape/overview) | [Specs](https://m3.material.io/styles/shape/shape-scale-tokens)):
+   - System tokens: `--mo-sys-shape-corner-none` (0), `extra-small` (4dp), `small` (8dp), `medium` (12dp), `large` (16dp), `extra-large` (28dp), `full` (9999px).
+6. **Spacing** ([Overview](https://m3.material.io/foundations/layout/grids-spacing/spacing)):
+   - Reference tokens: `--mo-ref-space-*` (50, 100, 200, 300, 400...), Grid tokens `--mo-comp-grid-columns`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`.
+7. **Typography** ([Overview](https://m3.material.io/styles/typography/overview) | [Specs](https://m3.material.io/styles/typography/type-scale-tokens)):
+   - System tokens: `--mo-sys-typescale-*` covering 5 roles (`display`, `headline`, `title`, `body`, `label`) across 3 sizes (`large`, `medium`, `small`) for `-size`, `-line-height`, `-weight`, `-tracking`.
+
+---
+
+## 4. Execution Batches (All 37 Components Covered)
 
 Each batch is delivered as a verified pull request into `feature/0.19.20-m3-standardization`. Zero backward-compatibility shims are added; all usages are migrated directly in-place.
 
-| Batch | Title | Components Covered (36 total) | Scope & Key Actions | Verification Gates |
+| Batch | Title | Components Covered (37 total) | Scope & Key Actions | Verification Gates |
 | :--- | :--- | :--- | :--- | :--- |
 | **01** | Tooling & Setup (Clean Slate) | — | Cut `feature/0.19.20-m3-standardization`, bump version to `0.19.20`. Drop AST migration scripts. Merge and prune duplicate exception lists (`scripts/m3-names.ours.mjs` + `scripts/m3-tokens.ours.mjs`) into one minimal file, deleting custom tokens duplicating M3 roles. Set up `check:m3-tokens`, `check:mo-names`, `check:types` as sole gates. | `check:source`, `static` |
 | **02** | Actions & Buttons | **8 components**:<br>• Buttons<br>• Button Groups<br>• Segmented Buttons<br>• Split Button<br>• Icon Buttons<br>• FAB<br>• Extended FAB<br>• FAB Menu | Standardize classes (`.mo-button`, `.mo-button-group`, `.mo-segmented-button`, `.mo-split-button`, `.mo-icon-button`, `.mo-fab`, `.mo-extended-fab`, `.mo-fab-menu`). Align height tokens with M3 Expressive (32, 40, 56, 96, 136 dp). Migrate all button call sites in-place. | `check:fast`, demo `/blocks/buttons/` |
 | **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | Add typed `actionsAlign?: 'start' \| 'end' \| 'between' \| 'vertical'` prop to `Card.tsx`. Delete `plainListClass`, `designPlain`, and list token shims in-place across the repository. Standard list is baseline default; segmented list is `.mo-list.mo-list__segmented`. Full-screen dialog on phone below 600dp. | `check:fast`, demo `/blocks/cards/`, demo `/blocks/lists/` |
 | **04** | Navigation & App Bars | **7 components**:<br>• Top App Bar<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | Standardize navigation indicators to M3 `--mo-sys-color-secondary-container`. Docked & floating toolbars. Search Bar and Search View token parity. Resolve active indicator allowances in `scripts/m3-tokens.allow.mjs`. | `check:fast`, editor navigation screens |
-| **05** | Selection & Form Inputs | **8 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Chips | Switch unselected icon 16dp, selected 24dp. Slider track shape full corner (`--mo-sys-shape-corner-full`), value indicator `inverse-on-surface`. Text field and chip state tokens. Migrate all form call sites in-place. | `check:fast`, editor form controls |
-| **06** | Feedback, Communication, Parity & Reference | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | Zero out `scripts/m3-tokens.allow.mjs` (0 remaining allowances). Generate CI-verified vibe-coding reference (`docs/vibe-coding-reference.md`) listing all 36 components, typed props, `.mo-*` classes, and primary tokens. | Full `npm run check` |
+| **05** | Selection & Form Inputs | **9 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Scroll Fields<br>• Chips | Switch unselected icon 16dp, selected 24dp. Slider track shape full corner (`--mo-sys-shape-corner-full`), value indicator `inverse-on-surface`. Scroll Fields minimum width scales (`.mo-is-small`, `.mo-is-medium`, `.mo-is-large`). Text field and chip state tokens. Migrate all form call sites in-place. | `check:fast`, editor form controls |
+| **06** | Feedback, Communication, Parity & Reference | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | Zero out `scripts/m3-tokens.allow.mjs` (0 remaining allowances). Generate CI-verified vibe-coding reference (`docs/vibe-coding-reference.md`) listing all 37 components and 7 style foundations, typed props, `.mo-*` classes, and primary tokens. | Full `npm run check` |
 
 ---
 
