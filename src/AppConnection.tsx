@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
-import { Button, GroupTitle, ListItem, plainListClass, SupportingText, TextField } from './ui';
+import { Button, GroupTitle, ListItem, listClass, SupportingText, TextField } from './ui';
 import type { SiteApp } from './apps';
 import { t } from './i18n';
 
@@ -49,7 +49,7 @@ export default function AppConnection({ app }: { app: SiteApp }) {
   return (
     <section className="mo-editor-group">
       <GroupTitle>{t.apps.mcpConnectsTo(state.host)}</GroupTitle>
-      <ul className={plainListClass}>
+      <ul className={listClass}>
         <ListItem
           headline={ready ? t.apps.mcpConnected : state.needsSignIn ? t.apps.mcpNeedsSignIn : t.apps.mcpConnectsTo(state.host)}
           supporting={t.apps.mcpUses(state.tools.join(', '))}

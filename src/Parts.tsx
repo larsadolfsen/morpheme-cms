@@ -635,7 +635,7 @@ export default function Parts({ env }: { env: Env }) {
                 <SheetTitle title={sample.aSheet} onClose={() => dialog.current?.close()} />
                 <SheetList div>
                   <SheetGroupTitle>{sample.group}</SheetGroupTitle>
-                  <ul>
+                  <ul className={listClass}>
                     {['a', 'b', 'c'].map((v) => (
                       <Option key={v} selected={picked === v} onClick={() => setPicked(v)}>
                         {sample.option(v.toUpperCase())}

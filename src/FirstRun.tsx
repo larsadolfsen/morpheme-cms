@@ -8,7 +8,7 @@ import { entriesOf } from './entries.mjs';
 import { keepStored, readStored } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard } from './themeUi';
-import { CloseButton, ListItem, plainListClass } from './ui';
+import { CloseButton, ListItem, listClass } from './ui';
 import { materialIcon } from './icon';
 
 export const FIRST_RUN_CLOSED = 'editor-first-run-closed';
@@ -36,7 +36,7 @@ export function FirstRunCard({ files }: { files: RepoFile[] }) {
           setClosed(true);
         }}
       />
-      <ul className={plainListClass}>
+      <ul className={listClass}>
         {rows.map((r) => (
           <ListItem key={r.key} href={r.href} icon={r.icon} headline={r.label} arrow />
         ))}
