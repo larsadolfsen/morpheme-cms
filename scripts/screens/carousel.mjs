@@ -669,7 +669,8 @@ async function checkCarouselRest(width, height) {
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth + 1) return null;
       // A full-screen carousel is drawn as a hero from 840 px and in landscape (carouselLayout.ts swaps its class), and then rests as a hero does.
-      const declared = carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained');
+      const declared =
+        carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained');
       const layout =
         (declared === 'full-screen' && carousel.classList.contains('mo-is-hero') ? 'hero' : declared) +
         (carousel.dataset.carouselAlignment === 'center' ? '-center' : '');
@@ -729,6 +730,9 @@ async function checkCarouselRest(width, height) {
         firstLeft: starts[0].left,
         // A row only a few px wider than the screen (all its items fit between the 16 px paddings) has nothing to slide out.
         slides: row.scrollWidth - row.clientWidth > 32,
+        sw: row.scrollWidth,
+        cw: row.clientWidth,
+        lefts: starts.map((i) => Math.round(i.left)).join(','),
         leftTouch: mid.some((i) => i.left <= 1 && i.right > 1),
         rightTouch: mid.some((i) => i.right >= vw - 1 && i.left < vw - 1),
         lastRight: end[end.length - 1].right,
@@ -746,7 +750,8 @@ async function checkCarouselRest(width, height) {
     if (Math.abs(r.firstLeft - (full ? 0 : 16)) > 1)
       problems.push(`${at}: first item rests ${r.firstLeft} px from the left, not ${full ? 0 : 16}`);
     if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
-    if (r.slides && !r.rightTouch) fail(`${at}: scrolled part-way, no item reaches the screen's right edge`);
+    if (r.slides && !r.rightTouch)
+      fail(`${at}: scrolled part-way, no item reaches the screen's right edge (row ${r.sw}/${r.cw} px, items at ${r.lefts})`);
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);
