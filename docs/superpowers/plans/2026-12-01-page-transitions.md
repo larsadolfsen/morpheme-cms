@@ -36,7 +36,7 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 | Site | A page in the header menu to another (top level) | Top level | Today's cross-fade (`site-page.css`, `@view-transition`), on the effects spring instead of `--mo-sys-ease`. It keeps the content colours' soft change. |
 | Site | Deeper: a list or card to its page, blog to post, page to sub-page | Forward and backward | Cross-document View Transition with types `forward`/`backward`, set in `pagereveal` from the Navigation API: a link to a deeper path (more segments) is `forward`; browser Back (`traverse` to an earlier entry) or a shallower path is `backward`. The new page slides in from the inline end with a fade; back reverses it. |
 | Site | A card or image to the page it opens, when that page shows the same image first | Container transform | The same `view-transition-name` on the card's image and the page's first image. Later step (needs the two to match); falls back to Forward. |
-| Site | The carousel's Show all page (a vertically scrolling page of all items, owner, 1 Dec 2026: "We follow md3"), the Lightbox, any full-screen page opened from a block | Forward and backward (open and close) | Same-document `startViewTransition` with types. Show all plan: `plans/2026-12-01-carousel-show-all-page.md`. |
+| Site | The carousel's Show all page (a page, not a dialog, with no address: owner, 1 Dec 2026; Back closes it through a history entry with no address change, as for the Lightbox), and the Lightbox's open and close | Forward and backward | Same-document `startViewTransition` with types. Show all plan: `plans/2026-12-01-carousel-show-all-page.md`. |
 | Site | Next or previous inside the Lightbox, a carousel's items, tabs | Lateral | Slide, no fade. The carousel already scrolls; the Lightbox and tabs slide. |
 | Site | Menu drawer, sheets, dialogs, menus, snackbars, cookie banner | Enter and exit | The theme's own components (`theme/ui`), each as M3 prints its motion. No View Transition. |
 | Site | Images below the fold | (none) | The blurred preview of 0.19.8 (#1322) already. |
@@ -77,12 +77,10 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
   - Lateral: `Lightbox`, `Carousel`, `Tabs`.
   - These are not wrapped in a View Transition.
 - **Page bars.** `TopAppBar` (`small`, a back arrow `IconButton` with `Icon` `arrow_back`, mirrored for right to left) with its
-  `--mo-comp-top-app-bar-*` tokens, or the full-screen dialog's header tokens on a page opened from a block.
+  `--mo-comp-top-app-bar-*` tokens, also on a page view opened from a block (the Show all page: a page, not a dialog).
 - **New shared code, not components.** The site's `theme/styles/transitions.css` and `theme/ui/transitions.ts`, and the editor's
-  `src/transitions.ts`. These hold keyframes on `transform` and `opacity` only, and the direction types.
+  `src/transitions.ts`, and the site's page view (`theme/ui/pageView.ts`, the Show all page). These hold keyframes on `transform` and `opacity` only, and the direction types.
 - **Missing, to add to the theme first (owner's yes):**
-  - The page kind of `Dialog`, needed by the carousel's Show all page (`plans/2026-12-01-carousel-show-all-page.md`, *Tokens and
-    components*).
   - A skeleton loader component (M3 *Skeleton loaders*; the theme has none, and `ProgressIndicator` is not one) with its
     `--mo-comp-skeleton-*` tokens. Batch 5 waits for it.
 
