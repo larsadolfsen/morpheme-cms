@@ -132,6 +132,11 @@ export const ours = [
     token: '--mo-comp-card-text-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
   },
+  {
+    token: '--mo-comp-carousel-rest-strip',
+    reason:
+      'The 16 dp strip on each side of a carousel at rest, where no neighbour shows (owner, 29 Nov 2026); M3 prints it as a margin, not a token.',
+  },
   { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
   {
     token: '--mo-comp-carousel-dot-colour',

@@ -134,6 +134,29 @@ const mix = (a: State, b: State, t: number): State => ({
   focal: a.focal,
 });
 
+/** Marks the carousel `root` (data-carousel-moving) from the first scroll event of its row to scrollend (or, where a browser has no scrollend, 150 ms after the last
+ * scroll event); gives back what stops it. At rest only whole items show inside the strips at the row's sides, while it moves items slide out through them (carousel.css).
+ * Every layout, so the editor's and the site's scripts both call it. */
+export function trackMoving(root: HTMLElement): () => void {
+  const row = root.querySelector<HTMLElement>('[data-carousel-items]');
+  if (!row) return () => {};
+  let rest = 0;
+  const still = () => root.removeAttribute('data-carousel-moving');
+  const onMove = () => {
+    if (!root.hasAttribute('data-carousel-moving')) root.setAttribute('data-carousel-moving', '');
+    clearTimeout(rest);
+    if (!('onscrollend' in row)) rest = window.setTimeout(still, 150);
+  };
+  row.addEventListener('scroll', onMove, { passive: true });
+  row.addEventListener('scrollend', still);
+  return () => {
+    row.removeEventListener('scroll', onMove);
+    row.removeEventListener('scrollend', still);
+    clearTimeout(rest);
+    still();
+  };
+}
+
 /** Lays out the carousel `root` (its [data-carousel-items] and their masks) in its layout (data-carousel-layout) and
  * alignment (data-carousel-alignment) as it scrolls and is resized; gives back what stops it. A full-screen one is a hero from 840 dp and in landscape. */
 export function carouselLayout(root: HTMLElement): () => void {

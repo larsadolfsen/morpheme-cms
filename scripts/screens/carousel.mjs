@@ -491,11 +491,13 @@ async function checkCarouselEdgeToEdge(width, height) {
     checked++;
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
-    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) clips its row at the padding (${r.clip})`);
+    // At rest the row is clipped to its 16 px padding, so no neighbour shows in the strips; items reach the screen's edges only while it moves (checkCarouselRest).
+    if (!/^inset\(0(px)? 16px\)$/.test(r.clip) && !/^inset\(0px 16px 0px 16px\)$/.test(r.clip))
+      problems.push(`${label}: carousel ${k} (${r.layout}) is not clipped to its 16 px padding at rest (${r.clip})`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
-    if (!r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's left edge once scrolled`);
-    if (!r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's right edge once scrolled`);
+    if (r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the left edge at rest`);
+    if (r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the right edge at rest`);
   }
   if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
@@ -650,6 +652,71 @@ async function checkCarouselFirstPaint(width, height) {
   await page.close();
 }
 
+/** At rest no neighbour shows in the 16 px strips (owner, 1 Dec 2026): at the start, at a few rests in the middle and at the end the strips at both sides of the row hold nothing of any item (the same pixels with the items hidden), and while the row moves it is not clipped, so items slide out through the screen's edges. */
+async function checkRestStrips(page, idx, at, width) {
+  const place = (x) =>
+    page.evaluate(
+      async ([i, x]) => {
+        const row = document.querySelectorAll('[data-carousel-items]')[i];
+        row.scrollIntoView({ block: 'center' });
+        const room = row.scrollWidth - row.clientWidth;
+        const left = x === 'end' ? room : Math.round(room * x);
+        row.scrollTo({ left, behavior: 'instant' });
+        await new Promise((res) => setTimeout(res, 1000));
+        const box = row.getBoundingClientRect();
+        const carousel = row.closest('[data-carousel]');
+        return {
+          cls: carousel.className,
+          top: box.top,
+          height: box.height,
+          moving: carousel.hasAttribute('data-carousel-moving'),
+          clip: getComputedStyle(row).clipPath,
+        };
+      },
+      [idx, x],
+    );
+  const hide = (on) =>
+    page.evaluate(
+      ([i, on]) => {
+        document.querySelectorAll('[data-carousel-items]')[i].style.visibility = on ? 'hidden' : '';
+      },
+      [idx, on],
+    );
+  for (const x of [0, 0.3, 0.55, 0.8, 'end']) {
+    const r = await place(x);
+    if (r.moving || r.clip === 'none') {
+      problems.push(`${at}: at rest (${x}) the row is still clipped off (moving=${r.moving}, clip-path ${r.clip}, carousel ${r.cls})`);
+      continue;
+    }
+    const vw = width;
+    for (const [left, name] of [
+      [0, 'left'],
+      [vw - 16, 'right'],
+    ]) {
+      const clip = { x: left, y: Math.max(0, r.top), width: 16, height: Math.max(1, Math.min(r.height, 800)) };
+      const withItems = await page.screenshot({ clip });
+      await hide(true);
+      const without = await page.screenshot({ clip });
+      await hide(false);
+      if (!withItems.equals(without))
+        problems.push(`${at}: at rest (${x}) something of a neighbouring item is drawn in the ${name} 16 px strip`);
+    }
+  }
+  // While it moves nothing clips the row: an item is cut by the screen's edge.
+  const during = await page.evaluate(async (i) => {
+    const row = document.querySelectorAll('[data-carousel-items]')[i];
+    const carousel = row.closest('[data-carousel]');
+    row.scrollTo({ left: 0, behavior: 'instant' });
+    await new Promise((res) => setTimeout(res, 500));
+    const room = row.scrollWidth - row.clientWidth;
+    row.scrollTo({ left: room, behavior: 'smooth' });
+    await new Promise((res) => setTimeout(res, 120));
+    return { moving: carousel.hasAttribute('data-carousel-moving'), clip: getComputedStyle(row).clipPath };
+  }, idx);
+  if (!during.moving || during.clip !== 'none')
+    problems.push(`${at}: while it moves the row is clipped (moving=${during.moving}, clip-path ${during.clip})`);
+}
+
 /** Every carousel on the Blocks page, whatever its layout (read from the page, so a layout added later is checked too), rests and slides as Material 3 prints (owner, 28 Nov 2026: "All the
  * carousels should stick to right", "So it should check it for all"): the row spans the viewport; the first item rests 16 dp from the left (a full-screen one at 0); scrolled part-way,
  * an item reaches the screen's left edge and another the right edge, nothing is cut at the page margin; scrolled to the end, the last item's right edge is 16 dp from the right
@@ -668,8 +735,11 @@ async function checkCarouselRest(width, height) {
       if (!carousel || carousel.closest('[data-expanded]')) return null;
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth + 1) return null;
+      // A full-screen carousel is drawn as a hero from 840 px and in landscape (carouselLayout.ts swaps its class), and then rests as a hero does.
+      const declared =
+        carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained');
       const layout =
-        (carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained')) +
+        (declared === 'full-screen' && carousel.classList.contains('mo-is-hero') ? 'hero' : declared) +
         (carousel.dataset.carouselAlignment === 'center' ? '-center' : '');
       const vw = innerWidth;
       row.scrollIntoView({ block: 'center' });
@@ -701,9 +771,13 @@ async function checkCarouselRest(width, height) {
         mid.push(...items.map(shown));
       }
       if (!keyline) {
-        row.scrollLeft = Math.round(items[0].getBoundingClientRect().width / 2);
-        await settle();
-        mid.push(...items.map(shown));
+        // An item is cut by the right edge at some scroll positions only (the row may be only a little wider than the screen): try a few.
+        const room = row.scrollWidth - row.clientWidth;
+        for (const part of [0.5, 0.25, 0.75]) {
+          row.scrollLeft = Math.min(Math.round(items[0].getBoundingClientRect().width * part), Math.round(room * part));
+          await settle();
+          mid.push(...items.map(shown));
+        }
       }
       row.scrollLeft = row.scrollWidth;
       await settle();
@@ -718,10 +792,17 @@ async function checkCarouselRest(width, height) {
         .map((i) => Math.round((i.right - i.left) * 10) / 10);
       return {
         layout,
+        inBlock: !!carousel.closest('.mo-block-carousel'),
         vw,
         rowLeft: box.left,
         rowRight: box.right,
         firstLeft: starts[0].left,
+        // A row only a few px wider than the screen (all its items fit between the 16 px paddings) has nothing to slide out.
+        slides: row.scrollWidth - row.clientWidth > 32,
+        gap: starts.length > 1 ? starts[1].left - starts[0].right : 8,
+        sw: row.scrollWidth,
+        cw: row.clientWidth,
+        lefts: starts.map((i) => Math.round(i.left)).join(','),
         leftTouch: mid.some((i) => i.left <= 1 && i.right > 1),
         rightTouch: mid.some((i) => i.right >= vw - 1 && i.left < vw - 1),
         lastRight: end[end.length - 1].right,
@@ -731,6 +812,7 @@ async function checkCarouselRest(width, height) {
     }, k);
     if (!r) continue;
     seen.add(r.layout);
+    if (r.layout !== 'full-screen' && r.inBlock) await checkRestStrips(page, k, `${label}: ${r.layout} carousel ${k}`, width);
     const at = `${label}: ${r.layout} carousel ${k}`;
     const fail = (msg) => problems.push(msg);
     const full = r.layout === 'full-screen';
@@ -738,19 +820,23 @@ async function checkCarouselRest(width, height) {
       problems.push(`${at}: row is ${r.rowLeft}..${r.rowRight} of ${r.vw} px, not edge to edge`);
     if (Math.abs(r.firstLeft - (full ? 0 : 16)) > 1)
       problems.push(`${at}: first item rests ${r.firstLeft} px from the left, not ${full ? 0 : 16}`);
-    if (!r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
-    if (!r.rightTouch) fail(`${at}: scrolled part-way, no item reaches the screen's right edge`);
+    if (!full && Math.abs(r.gap - 8) > 1) problems.push(`${at}: the first two items are ${r.gap} px apart, not 8`);
+    if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
+    if (r.slides && !r.rightTouch)
+      fail(`${at}: scrolled part-way, no item reaches the screen's right edge (row ${r.sw}/${r.cw} px, items at ${r.lefts})`);
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);
-    if (r.layout === 'hero') {
+    // How the last items read (small, medium, large) is Material 3's phone picture; larger screens show more large items and have their own rules (the larger-screens plan).
+    const shapes = width < 600;
+    if (shapes && r.layout === 'hero') {
       const [a, b] = r.lastThree.slice(-2);
       if (r.lastThree.length < 2 || !(a <= 57 && b >= r.largest - 2))
         fail(
           `${at}: at the end the last visible items are ${r.lastThree.join(', ')} px wide, not a small one and then the large one (large is ${r.largest})`,
         );
     }
-    if (r.layout === 'multi-browse') {
+    if (shapes && r.layout === 'multi-browse') {
       const [a, b, c] = r.lastThree;
       const ok = r.lastThree.length === 3 && a <= 57 && b > a + 2 && b < c - 2 && c >= r.largest - 2;
       if (!ok)
@@ -1640,9 +1726,9 @@ async function checkCarouselMixedRow(width, height) {
         problems.push(
           `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
         );
-    // Full-screen shows one item edge to edge, and M3 prints no peek for it.
-    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1))
-      problems.push(`${label}: ${name}: no next item peeks at the right edge`);
+    // Full-screen shows one item edge to edge, and M3 prints no peek for it. At rest the whole items end 16 px before the screen's edge and the next item starts in or after that strip (it shows only while the row moves).
+    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw - 16 + 1))
+      problems.push(`${label}: ${name}: no next item follows the last whole one at the right edge`);
     if (process.env.MIXED_DEBUG)
       console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
@@ -1889,7 +1975,7 @@ export function register(unit) {
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
-  for (const w of [360, 390, 412]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
+  for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));
   unit('checkCarousel 840', () => checkCarousel(840, 900));

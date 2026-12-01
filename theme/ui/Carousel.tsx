@@ -25,6 +25,7 @@ import { useOnSite } from '@morphemecms/cms/src/standard/view';
 import {
   aspectOf,
   carouselLayout,
+  trackMoving,
   scriptedLayouts,
   scrollFor,
   shownItem,
@@ -83,6 +84,8 @@ export default function Carousel({
     () => (root.current && scriptedLayouts.includes(layout) ? carouselLayout(root.current) : undefined),
     [layout, alignment, items.length],
   );
+  // The strips at the row's sides show items only while it moves (carousel.css).
+  useEffect(() => (root.current ? trackMoving(root.current) : undefined), [layout, items.length]);
   // With focusable items the row is no tab stop; where nothing in it can take focus (the editor's previews draw the items inert) it is one again.
   const [stop, setStop] = useState(!itemsFocusable);
   useEffect(() => {
