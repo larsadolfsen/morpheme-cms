@@ -62,6 +62,14 @@ slide. PM 0.19.9 hands it out.
    1 Dec 2026: "We don't look at other themes right now. We will do it when we create the new base theme"); no `theme.json` key and no
    `THEME_API` raise in 0.19.8.
 
+7. **Enter and exit, by M3's rules** (`/styles/motion/easing-and-duration/applying-easing-and-duration`, read 1 Dec 2026; gap 27 of
+   `specs/2026-12-01-m3-gap-register.md`). M3 calls its easing types "no longer maintained" and says "Products should migrate" to
+   springs, so we keep only its rules for choosing, mapped to the springs: what enters or stays uses the `default` spring (`slow` is not
+   used for navigation, *Tokens and components*); what exits, is dismissed or collapses uses `fast` ("Transitions that exit, dismiss, or collapse an element use
+   shorter durations"); a small area uses `fast`, a large one `default` ("Scaling duration with the size of a transition
+   area gives a consistent sense of speed"). Every component that comes and goes (Dialog, Lightbox, sheets, menus, snackbar, drawer,
+   FAB menu) gets an exit as well as an enter by this rule.
+
 ## Tokens and components
 
 Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed value, no new component where one exists.
