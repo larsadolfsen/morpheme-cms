@@ -11,9 +11,9 @@
    migration script"). The rename maps and AST scripts go (batch 01), and `lib/migrate-code-maps.mjs` no longer rewrites a site's themes
    and apps for these names. Instead, every theme and app the owner has (`morpheme-apps`: Venus and the store apps; Sara's own app
    *Sara* in her site's repository) gets a new version with the new names, and `THEME_API`/`APP_API` are raised so an old theme or app
-   is named, not silently broken. Each batch lists what it renames in Venus and the apps. **Venus is fixed in 0.19.11** (owner, 1 Dec
-   2026: "Let's fix Venus in 0.19.11"), the version after this one; until then a site on Venus (Sara's) does not take 0.19.10, because
-   the raised `THEME_API` holds its update back.
+   is named, not silently broken. Each batch lists what it renames in Venus and the apps. **Venus, the store apps and *Sara* are fixed
+   in 0.19.11** (owner, 1 Dec 2026: "Let's fix Venus in 0.19.11", then "Together with Venus in 0.19.11"), the version after this one;
+   until then a site with any of them (Sara's) does not take 0.19.10, because the raised `THEME_API`/`APP_API` holds its update back.
 2. **The M3 facts, read from the real pages with Playwright on 1 Dec 2026** (Architect), and from `docs/m3-tokens`:
    - Confirmed: every component page linked here exists, *Scroll fields* included. Segmented buttons: "no longer recommended in the
      Material 3 expressive update … use the connected button group instead". FAB: "Small FAB size is no longer recommended", "Surface
