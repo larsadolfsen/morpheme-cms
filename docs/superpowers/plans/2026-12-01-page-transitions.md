@@ -3,10 +3,8 @@
 Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (after the carousel's Show all page,
 `plans/2026-12-01-carousel-show-all-page.md`, which becomes one case of this plan). Written by the Architect. No code here.
 
-**Version: 0.19.9** (owner, 1 Dec 2026: "0.19.8", then the new gaps moved to 0.19.9 and "Finish the carouselle in 0.19.8 including show
-all"). One piece stays in 0.19.8: the carousel's Show all page slides in and out (Forward and backward, same-document), so 0.19.8 builds
-the first part of rule 1's shared code (`theme/styles/transitions.css`, `theme/ui/transitions.ts`) for that page only. Batch 2 of 0.19.9
-reuses it for the Lightbox. PM 0.19.9 hands the rest out.
+**Version: 0.19.9, all batches** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"). 0.19.8 has none: its Show all page opens and closes at once, and batch 2 gives it its
+slide. PM 0.19.9 hands it out.
 
 ## What we follow
 
@@ -97,8 +95,8 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 ## Order (batches)
 
 1. **Site, Forward and backward plus Top level** (the table's first two rows), with the spring timing for today's fade.
-2. **Site, same-document**: the Lightbox's open and close, plus Lateral in the Lightbox, on the shared code 0.19.8 built for the
-   Show all page.
+2. **Site, same-document**: the carousel's Show all page (built in 0.19.8 without a slide) and the Lightbox's open and close, plus
+   Lateral in the Lightbox.
 3. **Editor, Top level and Forward and backward**, with Lateral for tabs.
 4. **Container transform** on the site (card or image to its page).
 5. **Skeleton loaders** in the editor, where measured loading shows one.

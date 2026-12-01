@@ -50,9 +50,8 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    owner's springs (`var(--motion-spatial-…)`, `var(--motion-effects)`), never a duration or curve of our own. M3's transition page
    still gives easing and duration, so the spring stands in for it.
    **Reduced motion** (`prefers-reduced-motion: reduce`): no slide, and the page and the Lightbox appear at once.
-   The slide is built in 0.19.8 as the first part of the shared transitions code (`theme/styles/transitions.css`,
-   `theme/ui/transitions.ts`; `plans/2026-12-01-page-transitions.md`, rule 1), for this page only; the Lightbox's open and close
-   use it in 0.19.9 (owner, 1 Dec 2026: "Finish the carouselle in 0.19.8 including show all").
+   **Not in 0.19.8** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"): in 0.19.8 the page opens and closes at once, with no transition and no `transitions.css` or
+   `transitions.ts`. The slide above comes in 0.19.9 (`plans/2026-12-01-page-transitions.md`, batch 2).
 5. **Focus and keys.** On open, focus goes to the page's title (the app bar's headline, `tabindex="-1"`), as a new page would start.
    The back arrow closes it, and so do the phone's and the browser's Back. Focus then returns to the arrow or `Show all` that opened
    it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.
