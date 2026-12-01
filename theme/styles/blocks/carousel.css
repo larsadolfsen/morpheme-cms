@@ -233,6 +233,27 @@
     clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
     transition: clip-path var(--mo-sys-motion-spring-default-effects);
   }
+  /* A carousel in the text (Testimonials; owner, 1 Dec 2026, the same rest rule): its items rest 16 dp in from the row's edges and only whole items show in the strips at rest, as in
+     the Carousel block. Directly in the page's text column, from 600 px, the row also reaches the screen's edges (the same inset as the block's, the column being the page's) and slides
+     its items out through them; in a coloured section the row keeps the section's edges. */
+  .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)) .mo-carousel__items {
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+  }
+  .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)):not([data-carousel-moving]) .mo-carousel__items {
+    clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
+  }
+  @media (width >= 37.5rem) {
+    body:has(.mo-page__text > .mo-carousel.mo-is-in-text) {
+      overflow-x: clip;
+    }
+    .mo-page__text > .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)) {
+      --mo-comp-carousel-inset: calc(max(0px, (100vw - var(--mo-comp-block-page-width)) / 2) + var(--mo-comp-block-gutter));
+    }
+    .mo-page__text > .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)) .mo-carousel__items {
+      margin-inline: calc(-1 * var(--mo-comp-carousel-inset, 0px));
+    }
+  }
   /* M3, Carousel, Accessibility (the page's picture): `Show all` stands under the row at its right, its label on the edge of the content (the row's 16dp padding), not centred. */
   .mo-js .mo-block-carousel__show-all {
     display: flex;

@@ -1931,6 +1931,88 @@ async function checkCarouselWidthCap(width, height) {
   await page.close();
 }
 
+/** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, the row clipped to
+ * that padding at rest so nothing of a neighbour shows in the 16 px strips (the same pixels with the items hidden), no clip while it moves, and, directly in the page's text column from 600 px, the row
+ * reaches the screen's edges. */
+async function checkCarouselInTextRest(width, height) {
+  const label = `${width}px in-text carousel rest`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  let checked = 0;
+  for (const path of ['/blocks/testimonials/', '/blocks/section-colours/']) {
+    const response = await page.goto(new URL(path, site).href).catch(() => null);
+    if (!response || response.status() >= 400) {
+      problems.push(`${label}: ${path} did not open`);
+      continue;
+    }
+    await page.waitForTimeout(800);
+    const n = await page.locator('.mo-carousel.mo-is-in-text [data-carousel-items]').count();
+    for (let k = 0; k < n; k++) {
+      const at = `${label}: ${path} carousel ${k}`;
+      const info = await page.evaluate(async (idx) => {
+        const row = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx];
+        row.scrollIntoView({ block: 'center' });
+        row.style.scrollSnapType = 'none';
+        await new Promise((res) => setTimeout(res, 700));
+        const box = row.getBoundingClientRect();
+        const first = row.querySelector('[data-carousel-item]').getBoundingClientRect();
+        return {
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          height: box.height,
+          first: first.left,
+          room: row.scrollWidth - row.clientWidth,
+          direct: !!row.closest('.mo-carousel').parentElement.matches('.mo-page__text'),
+          clip: getComputedStyle(row).clipPath,
+          vw: innerWidth,
+        };
+      }, k);
+      if (info.room <= 1) continue;
+      checked++;
+      if (Math.abs(info.first - info.left - 16) > 1)
+        problems.push(`${at}: the first item rests ${info.first - info.left} px from the row's left edge, not 16`);
+      if (info.direct && width >= 600 && (Math.abs(info.left) > 1 || Math.abs(info.right - info.vw) > 1))
+        problems.push(`${at}: the row is ${info.left}..${info.right} of ${info.vw} px, not edge to edge`);
+      for (const x of [0, 0.5, 1]) {
+        const clip = await page.evaluate(
+          async ([idx, x]) => {
+            const row = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx];
+            row.scrollTo({ left: Math.round((row.scrollWidth - row.clientWidth) * x), behavior: 'instant' });
+            await new Promise((res) => setTimeout(res, 900));
+            return getComputedStyle(row).clipPath;
+          },
+          [k, x],
+        );
+        if (clip === 'none') problems.push(`${at}: at rest (${x}) the row is not clipped to its padding`);
+        const rect = await page.evaluate((idx) => {
+          const b = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].getBoundingClientRect();
+          return { left: b.left, right: b.right, top: b.top, height: b.height };
+        }, k);
+        for (const [sx, name] of [
+          [Math.floor(rect.left) + 1, 'left'],
+          [Math.ceil(rect.right - 16) + 1, 'right'],
+        ]) {
+          const area = { x: Math.max(0, sx), y: Math.max(0, rect.top), width: 14, height: Math.max(1, Math.min(rect.height, 600)) };
+          const withItems = await page.screenshot({ clip: area });
+          await page.evaluate(
+            (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.visibility = 'hidden'),
+            k,
+          );
+          const without = await page.screenshot({ clip: area });
+          await page.evaluate(
+            (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.visibility = ''),
+            k,
+          );
+          if (!withItems.equals(without)) problems.push(`${at}: at rest (${x}) something of an item is drawn in the ${name} 16 px strip`);
+        }
+      }
+    }
+  }
+  if (!checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
+  await page.close();
+}
+
 export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
@@ -1975,6 +2057,7 @@ export function register(unit) {
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
+  for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));
