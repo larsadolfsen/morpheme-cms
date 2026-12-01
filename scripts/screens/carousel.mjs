@@ -779,9 +779,9 @@ async function checkCarouselRest(width, height) {
           mid.push(...items.map(shown));
         }
       }
-      // Multi-browse and hero: every item has a rest where it is the large one (the owner, 1 Dec 2026: "Between these two positions we need [Golden hour] to be large").
+      // Multi-browse: every item has a rest where it is the large one (the owner, 1 Dec 2026: "Between these two positions we need [Golden hour] to be large").
       const turns = [];
-      if (keyline && !layout.endsWith('-center')) {
+      if (layout === 'multi-browse') {
         const room = row.scrollWidth - row.clientWidth;
         for (let i = 0; i < items.length; i++) {
           const want = Math.round(items[i].offsetLeft - items[0].offsetLeft);

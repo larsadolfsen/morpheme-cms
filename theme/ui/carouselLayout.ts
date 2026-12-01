@@ -259,10 +259,10 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     // Every item gets its turn as the first large one (M3: "items automatically change size and snap into place"; the owner, 1 Dec 2026: "Between these two positions we need
     // [Golden hour] to be large"). Without more room the row ends where the last item stands in the mirrored arrangement, a few px after the last item that rests as the first large
     // one, so a swipe skipped that item. The row gets trailing room up to the next item's rest, and the step from the last such rest to the end is the whole move to the mirrored
-    // arrangement: one item, like every other step. The final items cannot all be first (the end shows them together: M3 Specs, "Leading/trailing padding 16dp"): they follow it.
+    // arrangement: one item, like every other step. Multi-browse only: Hero and Full-screen keep their range (QA, 1 Dec 2026). The final items cannot all be first (the end shows them together: M3 Specs, "Leading/trailing padding 16dp"): they follow it.
     extra = 0;
     stride = large + gap;
-    if (!reduce.matches && max > 0 && items.length > 1) {
+    if (layout === 'multi-browse' && !reduce.matches && max > 0 && items.length > 1) {
       const next = at.map((a) => a - lead).find((x) => x >= max - 1);
       if (next !== undefined && next > max) {
         extra = next - max;
