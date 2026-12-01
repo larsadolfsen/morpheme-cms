@@ -1128,7 +1128,8 @@ async function checkCarousel(width, height) {
         return {
           seen,
           rowMid: (row.left + row.right) / 2,
-          endEdge: row.right - (parseFloat(getComputedStyle(el.querySelector('[data-carousel-items]')).paddingInlineEnd) || 0),
+          // 16 dp from the row's right edge (its padding grows by the room the last stop needs, so it is not the end edge).
+          endEdge: row.right - 16,
         };
       });
       const widths = seen.map((b) => Math.round(b.right - b.left));
