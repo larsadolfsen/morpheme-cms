@@ -1620,9 +1620,7 @@ async function checkCarouselMixedRow(width, height) {
         const box = li.getBoundingClientRect();
         const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
         const facade = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
-        const play = li.querySelector(
-          '.mo-block-video__facade [class*="play"], .mo-block-video__facade button, .mo-block-video__facade svg',
-        );
+        const play = li.querySelector('.mo-block-video__facade button, .mo-block-video__facade svg');
         return {
           x: box.left,
           w: box.width,
