@@ -1649,6 +1649,72 @@ async function checkCarouselMixedRow(width, height) {
   await page.close();
 }
 
+/** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, a video and an item with a page do not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+async function checkCarouselImageTap(width, height) {
+  const label = `${width}px carousel image tap`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const root = page.locator('.mo-block-carousel:has([data-carousel-image])').first();
+  if (!(await root.count())) {
+    problems.push(`${label}: no carousel with a plain image on the Blocks page`);
+    return page.close();
+  }
+  await root.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const dialog = root.locator('dialog[data-lightbox]');
+  const open = () => dialog.evaluate((d) => d.open);
+  // A video and an item with a page do not open the viewer.
+  const others = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-carousel__item[href])').first();
+  if (await others.count()) {
+    const before = await page.evaluate(() => location.href);
+    await others.evaluate((el) => el.querySelector('a').addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await others.locator('a.mo-block-carousel__item').click({ force: true });
+    if (await page.locator('dialog[data-lightbox][open]').count()) problems.push(`${label}: an item with a page opens the viewer`);
+    if ((await page.evaluate(() => location.href)) !== before) problems.push(`${label}: the page address changed on a prevented click`);
+  }
+  const image = root.locator('.mo-block-carousel__item[data-carousel-image]').first();
+  await image.scrollIntoViewIfNeeded();
+  await image.click();
+  if (!(await open())) {
+    problems.push(`${label}: a tap on a plain image does not open the viewer`);
+    return page.close();
+  }
+  const count = (await dialog.locator('[data-lightbox-count]').textContent())?.trim() ?? '';
+  if (!/^\d+\D+\d+$/.test(count)) problems.push(`${label}: the viewer's count reads "${count}"`);
+  await page.waitForTimeout(400);
+  const m = await dialog.evaluate((d) => {
+    const vw = document.documentElement.clientWidth;
+    const items = [...d.querySelectorAll('.mo-lightbox__item')].map((li) => li.getBoundingClientRect());
+    const first = d.querySelector('.mo-lightbox__item img')?.getBoundingClientRect();
+    return {
+      vw,
+      items: items.length,
+      firstLeft: items[0]?.left,
+      firstWidth: items[0]?.width,
+      gap: items[1] ? items[1].left - items[0].right : null,
+      imgW: first?.width,
+    };
+  });
+  if (!m.items) problems.push(`${label}: the viewer has no images`);
+  if (width < 600) {
+    // The index of the tapped image may be later than the first: the items are laid out in a row, so measure the one in view.
+    if (Math.round(m.firstWidth) !== m.vw)
+      problems.push(`${label}: a viewer slide is ${Math.round(m.firstWidth)}px wide on a ${m.vw}px screen (edge to edge)`);
+    if (m.gap !== null && Math.round(m.gap) !== 16)
+      problems.push(`${label}: the gap between viewer slides is ${Math.round(m.gap)}px, not 16`);
+  }
+  await page.keyboard.press('Escape');
+  await page
+    .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
+    .catch(() => {
+      problems.push(`${label}: Escape does not close the viewer`);
+    });
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('[data-carousel-item]'))))
+    problems.push(`${label}: the focus does not go back to the carousel item`);
+  await page.close();
+}
+
 /** No item is wider than the screen (the owner, 28 Nov 2026): in every multi-aspect ratio carousel on the Blocks page (images, videos, mixed, uncontained) each item is at most the carousel's width, which is the screen minus both margins on a phone, and the page does not scroll sideways. */
 async function checkCarouselWidthCap(width, height) {
   const label = `${width}px carousel width cap`;
@@ -1683,6 +1749,7 @@ export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselImageTap ${w}`, () => checkCarouselImageTap(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));

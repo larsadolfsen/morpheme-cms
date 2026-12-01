@@ -39,6 +39,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let from: HTMLElement | null = null;
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const rtl = () => getComputedStyle(el).direction === 'rtl';
+  // One image's step along the track: its width and the gap to the next (a phone has a 16 dp gap).
+  const stride = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
 
   // The count, and the buttons at the first and the last image.
   function show(index: number) {
@@ -51,7 +53,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   // The image `index` in view: by scrolling the track to it.
   function go(index: number, behavior: ScrollBehavior) {
     const at = moved(index, 0, total);
-    track.scrollTo({ left: (rtl() ? -1 : 1) * at * track.clientWidth, behavior });
+    track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior });
     show(at);
   }
 
@@ -108,7 +110,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const at = indexAt(track.scrollLeft, track.clientWidth, total);
+      const at = indexAt(track.scrollLeft, stride(), total);
       if (at !== current) show(at);
     });
   });

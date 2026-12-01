@@ -91,6 +91,10 @@
     color: var(--mo-comp-theme-on-scrim-colour);
     text-decoration: none;
   }
+  /* A plain image opens full screen on a tap. */
+  .mo-block-carousel__item[data-carousel-image] {
+    cursor: zoom-in;
+  }
   .mo-block-carousel__item.mo-has-no-media {
     justify-content: space-between;
     color: var(--mo-sys-color-on-surface);

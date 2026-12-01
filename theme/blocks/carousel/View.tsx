@@ -16,6 +16,7 @@ import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui
 import Carousel from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
+import Lightbox from '@theme/ui/Lightbox';
 
 /** The image of an item cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
 const cutStyle = ([x, y, w]: number[]) => ({
@@ -97,6 +98,8 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
   const type: CardKind = cardKinds.find((k) => k === view.design) ?? 'outlined';
   const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color}` : undefined;
   const hasCards = items.some((item) => item.card);
+  // The images a tap opens full screen: the plain ones that have no page.
+  const viewable = items.some((item) => !item.card && !item.href && item.media === 'image' && item.image?.src);
 
   // An item that is a card: the Card component in the block's variant, its media at the top (the image cut to the part chosen, or the video with its play button).
   const cardOf = (item: CarouselItem, i: number) => {
@@ -178,7 +181,12 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
           {body}
         </Link>
       );
-    return <div className={own}>{body}</div>;
+    // A plain image with no page opens full screen on a tap (script.ts); a video plays and an item with a page opens it.
+    return (
+      <div className={own} {...(image && image.src ? { 'data-carousel-image': '', 'data-caption': item.title || undefined } : {})}>
+        {body}
+      </div>
+    );
   };
 
   return (
@@ -219,6 +227,15 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
           focusable: !item.href && item.buttons.length === 0,
         }))}
       />
+      {viewable && (
+        <Lightbox
+          label={say.viewer}
+          closeLabel={say.close}
+          previousLabel={say.previous}
+          nextLabel={say.next}
+          data-position={say.position}
+        />
+      )}
       {!header && (
         <div className="mo-block-carousel__show-all">
           <Button kind="text" aria-expanded="false" data-carousel-show-all="" data-all={say.showAll} data-fewer={say.showFewer}>

@@ -3,7 +3,46 @@
 // items in place and back (focus stays on the button), and the arrow keys, which move focus from one item to the next or the one before
 // (the items are not tab stops except through their link or first button, and a text-only item itself). Run on every page by the theme's
 // Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without such a block it does nothing.
+import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
+
 export default function carouselBlock() {
+  // A tap on a plain image (no page, not a video, not a card) opens the carousel's images full screen, at the one tapped (the Lightbox, as the image grid's).
+  const viewers = new WeakMap<HTMLElement, LightboxControls>();
+  const imageOf = (el: HTMLElement): LightboxImage => {
+    const img = el.querySelector<HTMLImageElement>('img')!;
+    return {
+      src: img.getAttribute('src') ?? img.currentSrc,
+      srcset: img.getAttribute('srcset') ?? undefined,
+      sizes: img.getAttribute('srcset') ? '100vw' : undefined,
+      width: Number(img.getAttribute('width')) || undefined,
+      height: Number(img.getAttribute('height')) || undefined,
+      alt: img.alt,
+      caption: el.dataset.caption || undefined,
+    };
+  };
+  const view = (tapped: HTMLElement) => {
+    const root = tapped.closest<HTMLElement>('[data-carousel-block]');
+    const el = root?.querySelector<HTMLDialogElement>('dialog[data-lightbox]');
+    if (!root || !el) return false;
+    let viewer = viewers.get(root);
+    if (!viewer) viewers.set(root, (viewer = lightbox(el, { count: el.dataset.position ?? '{index} of {total}' })));
+    const images = [...root.querySelectorAll<HTMLElement>('[data-carousel-image]')];
+    viewer.open(images.map(imageOf), Math.max(0, images.indexOf(tapped)), tapped.closest<HTMLElement>('[data-carousel-item]') ?? tapped);
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const mouse = e as MouseEvent;
+    if (mouse.defaultPrevented || mouse.button !== 0 || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+    const tapped = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-image]');
+    if (tapped && view(tapped)) e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const item = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-item]');
+    const tapped = item?.querySelector<HTMLElement>('[data-carousel-image]');
+    if (item && tapped && e.target === item && view(tapped)) e.preventDefault();
+  });
+
   document.addEventListener('click', (e) => {
     const button = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-carousel-show-all]');
     const root = button?.closest<HTMLElement>('[data-carousel-block]');

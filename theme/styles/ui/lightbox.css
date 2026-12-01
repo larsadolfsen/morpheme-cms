@@ -120,6 +120,13 @@
       height: 100%;
       border-radius: 0;
     }
+    /* Edge to edge (M3 Full-screen carousel): no padding round an image and 16 dp between two. */
+    .mo-lightbox__track {
+      gap: 1rem;
+    }
+    .mo-lightbox__item {
+      padding: 0;
+    }
     .mo-lightbox__previous:not(:focus-visible),
     .mo-lightbox__next:not(:focus-visible) {
       opacity: 0;

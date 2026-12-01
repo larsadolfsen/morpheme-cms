@@ -577,6 +577,11 @@ export const blocks: Messages['blocks'] = {
     showFewer: 'Vis færre',
     showAllOf: (header: string) => `Vis alle ${header}`,
     showFewerOf: (header: string) => `Vis færre ${header}`,
+    viewer: 'Billeder',
+    close: 'Luk',
+    previous: 'Forrige billede',
+    next: 'Næste billede',
+    position: '{index} af {total}',
     more: 'Linktekst',
     moreText: 'Læs mere',
     example: [
