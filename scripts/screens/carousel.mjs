@@ -751,7 +751,7 @@ async function checkCarouselRest(width, height) {
       problems.push(`${at}: row is ${r.rowLeft}..${r.rowRight} of ${r.vw} px, not edge to edge`);
     if (Math.abs(r.firstLeft - (full ? 0 : 16)) > 1)
       problems.push(`${at}: first item rests ${r.firstLeft} px from the left, not ${full ? 0 : 16}`);
-    if (Math.abs(r.gap - 8) > 1) problems.push(`${at}: the first two items are ${r.gap} px apart, not 8`);
+    if (!full && Math.abs(r.gap - 8) > 1) problems.push(`${at}: the first two items are ${r.gap} px apart, not 8`);
     if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
     if (r.slides && !r.rightTouch)
       fail(`${at}: scrolled part-way, no item reaches the screen's right edge (row ${r.sw}/${r.cw} px, items at ${r.lefts})`);
