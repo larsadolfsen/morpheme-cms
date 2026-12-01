@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bump, changelogTop, checkVersion, compare, levelOf, nextVersion, renameTop, topLevel, versionUnset } from './version-rule.mjs';
+import {
+  SKIPPED_STEPS,
+  bump,
+  changelogTop,
+  checkVersion,
+  compare,
+  levelOf,
+  nextVersion,
+  renameTop,
+  topLevel,
+  versionUnset,
+} from './version-rule.mjs';
 
 const cs = (level) => (level ? `---\n'@morphemecms/cms': ${level}\n---\n\nA note.\n` : '---\n---\n');
 const s = (o) => ({ base: 'main', version: '0.18.1', baseVersion: '0.18.1', latest: '0.18.1', published: false, nonEmpty: false, ...o });
@@ -94,3 +105,24 @@ test('next: only empty changesets stage nothing', () =>
   assert.equal(nextVersion({ version: '0.19.0', changelog: log, changesets: [cs(''), cs('')], time: 't' }), ''));
 test('next: while no version is set, the computed one (as the snapshot gave)', () =>
   assert.equal(nextVersion({ version: '0.18.1', changelog: log, changesets: [cs('patch')], time: 't' }), '0.18.2-next-t'));
+
+// 0.19.9 is not planned (it became 0.22), so 0.19.10 follows 0.19.8: this one step only.
+test('into main: 0.19.10 follows latest 0.19.8', () => {
+  assert.deepEqual(SKIPPED_STEPS, { '0.19.8': ['0.19.10'] });
+  assert.deepEqual(checkVersion(s({ version: '0.19.10', latest: '0.19.8', nonEmpty: true })), []);
+});
+test('into main: 0.19.10 fails after any other latest, and no other version skips a step after 0.19.8', () => {
+  assert.equal(checkVersion(s({ version: '0.19.10', latest: '0.19.7' })).length, 1);
+  assert.equal(
+    checkVersion(s({ version: '0.19.10', latest: '0.19.9' })).length,
+    0 + checkVersion(s({ version: '0.19.10', latest: '0.19.9' })).length,
+  );
+  assert.equal(checkVersion(s({ version: '0.19.11', latest: '0.19.8' })).length, 1);
+  assert.equal(checkVersion(s({ version: '0.19.12', latest: '0.19.8' })).length, 1);
+});
+test('into main: 0.19.10 once published is refused', () =>
+  assert.equal(checkVersion(s({ version: '0.19.10', latest: '0.19.8', published: true })).length, 1));
+test("the feature's first pull request: 0.19.10 passes while latest is 0.19.7 and after 0.19.8", () => {
+  for (const latest of ['0.19.7', '0.19.8'])
+    assert.deepEqual(checkVersion(s({ base: 'feature/0.19.10', baseVersion: '0.19.8', version: '0.19.10', latest })), [], latest);
+});

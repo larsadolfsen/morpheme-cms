@@ -345,6 +345,10 @@ An app adds a kind of promotion (`kinds.popups` in its `index.ts` or `editor.ts`
 
 **A theme's private custom property** is `--mo-theme-*` (`docs/css-tokens.md`); it is not renamed, and only files in the theme's own folder declare or read one (`check:content`, so `check:themes`).
 
+## Contract 9: Material 3's own token and class names
+
+**The raise.** `THEME_API` and `APP_API` are 9 and `APP_APIS` in `lib/contracts.mjs` is `[9]`, replacing 8 (0.19.10, `docs/superpowers/plans/2026-11-30-0-19-10-token-and-class-names.md`, decision 1). The editor reads contract 9 only, the store offers a CMS at 9 only apps and themes written to 9, and an installed app or theme written to 8 is refused with `The key "api" must be 9.` until its author publishes a new version. A published version is not rewritten, and the update does not rewrite a site's own themes and apps for these names (no migration script): a site whose own theme or app is written to 8 does not take the update until it is written to 9. Contract 9 has contract 5's keys again. What it changes is the names of the tokens and classes, one for one with Material 3's (`--mo-comp-<component>-…`, `.mo-<component>__<part>`, `.mo-is-<state>`); each batch of 0.19.10 lists what it renames. Venus, the store apps and the site app *Sara* are written to 9 in 0.19.11.
+
 ## Contract 6: the design tokens' names
 
 Contract 6 renames every design token that is not Tailwind's to Material 3's pattern: `--mo-ref-*`, `--mo-sys-*` and
