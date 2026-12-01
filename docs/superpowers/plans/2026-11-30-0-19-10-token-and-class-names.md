@@ -10,8 +10,10 @@
 1. **No migration script; Venus and the apps are fixed instead** (owner, 1 Dec 2026: "We need to fix Venus and apps, but we don't need a
    migration script"). The rename maps and AST scripts go (batch 01), and `lib/migrate-code-maps.mjs` no longer rewrites a site's themes
    and apps for these names. Instead, every theme and app the owner has (`morpheme-apps`: Venus and the store apps; Sara's own app
-   *Sara* in her site's repository) gets a new version with the new names, released with 0.19.10, and `THEME_API`/`APP_API` are raised
-   so an old theme or app is named, not silently broken. Each batch lists what it renames in Venus and the apps.
+   *Sara* in her site's repository) gets a new version with the new names, and `THEME_API`/`APP_API` are raised so an old theme or app
+   is named, not silently broken. Each batch lists what it renames in Venus and the apps. **Venus is fixed in 0.19.11** (owner, 1 Dec
+   2026: "Let's fix Venus in 0.19.11"), the version after this one; until then a site on Venus (Sara's) does not take 0.19.10, because
+   the raised `THEME_API` holds its update back.
 2. **The M3 facts, read from the real pages with Playwright on 1 Dec 2026** (Architect), and from `docs/m3-tokens`:
    - Confirmed: every component page linked here exists, *Scroll fields* included. Segmented buttons: "no longer recommended in the
      Material 3 expressive update … use the connected button group instead". FAB: "Small FAB size is no longer recommended", "Surface
@@ -25,8 +27,8 @@
      32 dp and *extra extra large* 48 dp (`/styles/shape/corner-radius-scale`); motion is M3's physics system with springs, which
      "is replacing the previous system based on easing and duration" (`/styles/motion/overview`), as the owner's motion rule already
      has; three foundation links were dead or moved (color roles, shape overview, shape scale).
-3. **0.19.9.** Nothing is planned as 0.19.9 now (the former 0.19.9 became 0.22 on 27 Nov 2026). Open: whether this version is numbered
-   0.19.10 with batch 01's version-rule change, or 0.19.9 without it.
+3. **0.19.9.** Nothing is planned as 0.19.9 (the former 0.19.9 became 0.22 on 27 Nov 2026). This version stays 0.19.10 (owner, 1 Dec 2026,
+   with Venus in 0.19.11), so batch 01 changes the version rule to allow the step from 0.19.8.
 
 ---
 
