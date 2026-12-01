@@ -26,24 +26,33 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    accessible way to see all items without horizontal scrolling. B (the Lightbox opened on the first item) still shows one item at a
    time sideways, so it does not meet that requirement.
    - Not chosen, **B**: the arrow and `Show all` would have opened the Lightbox at the first item, with no page.
-3. **The page.** The theme's `Dialog` as a page at every width (its page kind, which must be added first: *Tokens and components*, *Missing*): a small app bar with a
-   back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none). Below it are the items in the theme's grid
-   (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards, *Display: Carousel*) shows its cards in the same grid,
-   and a tap does what a tap on the card does. No new component: if the full-screen Dialog or the app bar lacks something, the dev
-   stops and tells the PM (skill `developer`).
+3. **The page: a page, not a dialog** (owner, 1 Dec 2026: "This is not a dialog"; M3: "a dedicated vertically-scrolling page").
+   It is a view of the page it is on, with an address of its own. It is not a `Dialog`, a sheet or a new kind of either, at every width.
+   - On open, the page's own content (header, main, footer) is hidden and made `inert`. The Show all view takes the window: a
+     `TopAppBar` `kind="small"` with a back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none), and
+     below it the items in the theme's grid (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards,
+     *Display: Carousel*) shows its cards in the same grid, and a tap does what a tap on the card does.
+   - **Its address.** Opening it pushes one history entry with the carousel's anchor and `/all` in the hash (`#<anchor>/all`), so the
+     phone's Back, the browser's Back and a shared link all work. A link to that address opens the page directly.
+   - **No second copy in the HTML.** The view uses the carousel's own items, laid out as the grid, so the page doesn't grow by a second
+     set of images.
+   - No new component. The behaviour is shared code (`theme/ui/pageView.ts`, open, close, address, focus), not a component, and the
+     carousel's `script.ts` calls it. If the `TopAppBar` or the grid lacks something, the dev stops and tells the PM (skill `developer`).
+   - *Not chosen:* a page built at build time for each carousel (its own path, cross-document). It would add pages to the build, the
+     sitemap and the editor's preview for the same items.
 4. **Motion.** Opening and closing is *Forward and backward*: the page slides in from the inline end, with the fade M3 prints for
    Android, and Back slides it out the same way. Moving between items in the Lightbox is *Lateral*: a slide with no fade. Both use the
    owner's springs (`var(--motion-spatial-…)`, `var(--motion-effects)`), never a duration or curve of our own. M3's transition page
    still gives easing and duration, so the spring stands in for it.
    **Reduced motion** (`prefers-reduced-motion: reduce`): no slide, and the page and the Lightbox appear at once.
-5. **Focus and keys.** On open, focus goes to the back arrow. `Escape` and the back arrow close the page, and focus returns to the arrow
-   or `Show all` that opened it. Closing the Lightbox returns focus to the item tapped on the page.
-6. **The phone's Back button closes the page.** It is a page, not the Lightbox (the owner said no phone Back for the Lightbox, and that
-   stands): opening it adds one history entry (`history.pushState`, the address unchanged), and Back, `popstate`, closes it. Closing it by
-   the arrow or `Escape` goes `history.back()` so no entry is left.
+5. **Focus and keys.** On open, focus goes to the page's title (the app bar's headline, `tabindex="-1"`), as a new page would start.
+   The back arrow closes it, and so do the phone's and the browser's Back. Focus then returns to the arrow or `Show all` that opened
+   it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.
+6. **Back.** The back arrow goes `history.back()`. Back (`popstate`, or `hashchange` from a shared link) closes the view. The
+   owner's earlier "no phone Back for the Lightbox" stands for the Lightbox.
 7. **What goes.** The in-place Show all goes: the row no longer expands. Removed: `aria-expanded`, `data-fewer`, the "Show fewer" texts
    (`showFewer`, en-US and da-DK, *Vis færre*), #1333's guard for a swipe and a resize while expanded, and its CSS. Kept: `showAll`
-   (*Vis alle*) and `showAllOf(header)` as the buttons' names. The buttons get `aria-haspopup="dialog"`. A `Back` text comes from the
+   (*Vis alle*) and `showAllOf(header)` as the buttons' names. The buttons are links to the view's address (`<a href="#<anchor>/all">` drawn as the `IconButton` and the text `Button`), so they work as links. A `Back` text comes from the
    existing editor or site texts if one exists; otherwise it is added in both languages (skill `site-editor-writing` for the site's
    texts rule).
 8. **The editor.** The preview draws the arrow and `Show all` as on the site and opens the page in the preview the same way the
@@ -58,25 +67,20 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 | :--- | :--- | :--- |
 | The arrow next to the header | `IconButton` (standard) with `Icon` `arrow_forward` (mirrored for right to left) | the icon button's own `--mo-comp-icon-button-*` |
 | `Show all` under the row | `Button` `kind="text"` | the button's own `--mo-comp-button-*` |
-| The page's surface | `Dialog` `kind="full-screen"`. **Missing, see below.** | `--mo-comp-full-screen-dialog-container-color`, `-container-shape`, `-container-elevation`; scrim `--mo-sys-color-scrim` |
-| The page's bar: back arrow and title | `TopAppBar` `kind="small"`, `leading` an `IconButton` with `Icon` `arrow_back`, title = the header or `Show all` | `--mo-comp-full-screen-dialog-header-*` (container colour, height, headline size, line height, weight, tracking, colour, icon colour, `on-scroll-container-color` and `-elevation` when the grid scrolls under it) |
+| The page | none: a view of the page (`theme/ui/pageView.ts`, shared code) | the page's own surface: `--mo-sys-color-surface` (the `body` background, `theme/styles/base.css`), text `--mo-sys-color-on-surface`, `--mo-sys-color-on-surface-variant` |
+| The page's bar: back arrow and title | `TopAppBar` `kind="small"`, `leading` an `IconButton` with `Icon` `arrow_back` (mirrored for right to left), title = the header or `Show all` | `--mo-comp-top-app-bar-surface`, `-height`, `-padding`, `-gap`, `-headline-color`, `-small-headline-font-size`, `-headline-weight`, `-headline-letter-spacing`; scrolled under: `-stuck-surface`, `-stuck-shadow`, `-stuck-line` |
 | The items | the theme's grid `.mo-staggered-grid`; media as the Image grid draws it (`CardMedia`), cards as `Card` in the block's variant | `--mo-comp-grid-columns`, `--mo-comp-grid-gap`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`; corners `--mo-sys-shape-corner-*` as the card variant has them |
 | Tap an item | `Lightbox` (`theme/ui/Lightbox.tsx`, `lightboxControl.ts`) | `--mo-comp-lightbox-surface`, `--mo-comp-lightbox-ink` |
 | Hover, focus, pressed on items and buttons | the components' own state layers | `--mo-sys-state-{hover,focus,pressed}-state-layer-*`, focus ring `--mo-sys-state-focus-indicator-*` |
-| Colours inside | the on-colours of the surface | `--mo-sys-color-surface`, `--mo-sys-color-on-surface`, `--mo-sys-color-on-surface-variant` |
 | Open, close, Lateral | the shared transitions (`plans/2026-12-01-page-transitions.md`, rule 1) | `--mo-sys-motion-spring-default-spatial` and its `-duration` (slide), `--mo-sys-motion-spring-default-effects` and its `-duration` (fade) |
 | Spacing | none of its own: the grid's and the bar's tokens | `--mo-ref-space-*` only where a token above does not cover it |
 
-**Missing, to add to the theme first (owner's yes, skill `developer`):** `Dialog`'s full-screen kind is full-screen only below 600 dp.
-From 600 dp it becomes the basic dialog, because M3 says full-screen dialogs "are for compact breakpoints only". M3's Show all is "a
-dedicated vertically-scrolling page", not a dialog, so it needs a page at every width. Proposal: a `kind="page"` on the theme's `Dialog`.
-It is the same modal `<dialog>`, its focus and `Escape`, and the full-screen header with a back arrow, at every width. It is shown in the
-component gallery, and it is the editor's B2 page on the site. Until the owner says yes, the page is built at the compact width only.
+**Missing:** nothing. The page, its bar, the grid and the Lightbox exist. The only new code is the shared page-view behaviour, which is not a component.
 
 ## Checks
 
-- `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow, `Escape` and `popstate`; focus
-  returns; no history entry is left; reduced motion skips the slide.
+- `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow and `popstate`, open directly from a
+  shared `#<anchor>/all` address; focus returns; Back leaves no extra entry; reduced motion skips the slide.
 - `check:screens`: the page open on a phone and a computer, with and without a header, and the Lightbox opened from it. Add the units to
   the carousel's area file (skill `checks`).
 - The demo's `/blocks/carousel/` (and the Cards carousel's page) show both kinds of carousel. Before and after screenshots in the pull
