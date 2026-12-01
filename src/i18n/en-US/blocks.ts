@@ -630,6 +630,12 @@ export const blocks = {
     showFewer: 'Show fewer',
     showAllOf: (header: string) => `Show all ${header}`,
     showFewerOf: (header: string) => `Show fewer ${header}`,
+    /** The full-screen viewer a tap on an image opens (the Lightbox), in the site's language. */
+    viewer: 'Images',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    position: '{index} of {total}',
     /** The shared text ("Blocks" › "Carousel"), and what it starts as on a site in this language. */
     more: 'Link text',
     moreText: 'Read more',

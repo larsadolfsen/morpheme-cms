@@ -1649,6 +1649,172 @@ async function checkCarouselMixedRow(width, height) {
   await page.close();
 }
 
+/** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, an item with a page does not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+async function checkCarouselImageTap(width, height) {
+  const label = `${width}px carousel image tap`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const root = page.locator('.mo-block-carousel:has([data-carousel-image])').first();
+  if (!(await root.count())) {
+    problems.push(`${label}: no carousel with a plain image on the Blocks page`);
+    return page.close();
+  }
+  await root.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const dialog = root.locator('dialog[data-lightbox]');
+  const open = () => dialog.evaluate((d) => d.open);
+  // An item with a page does not open the viewer.
+  const others = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-carousel__item[href])').first();
+  if (await others.count()) {
+    const before = await page.evaluate(() => location.href);
+    await others.evaluate((el) => el.querySelector('a').addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await others.locator('a.mo-block-carousel__item').click({ force: true });
+    if (await page.locator('dialog[data-lightbox][open]').count()) problems.push(`${label}: an item with a page opens the viewer`);
+    if ((await page.evaluate(() => location.href)) !== before) problems.push(`${label}: the page address changed on a prevented click`);
+  }
+  const image = root.locator('.mo-block-carousel__item[data-carousel-image]').first();
+  await image.scrollIntoViewIfNeeded();
+  await image.click();
+  if (!(await open())) {
+    problems.push(`${label}: a tap on a plain image does not open the viewer`);
+    return page.close();
+  }
+  const count = (await dialog.locator('[data-lightbox-count]').textContent())?.trim() ?? '';
+  if (!/^\d+\D+\d+$/.test(count)) problems.push(`${label}: the viewer's count reads "${count}"`);
+  await page.waitForTimeout(400);
+  const m = await dialog.evaluate((d) => {
+    const vw = document.documentElement.clientWidth;
+    const items = [...d.querySelectorAll('.mo-lightbox__item')].map((li) => li.getBoundingClientRect());
+    const first = d.querySelector('.mo-lightbox__item img')?.getBoundingClientRect();
+    return {
+      vw,
+      items: items.length,
+      firstLeft: items[0]?.left,
+      firstWidth: items[0]?.width,
+      gap: items[1] ? items[1].left - items[0].right : null,
+      imgW: first?.width,
+    };
+  });
+  if (!m.items) problems.push(`${label}: the viewer has no images`);
+  if (width < 600) {
+    // The index of the tapped image may be later than the first: the items are laid out in a row, so measure the one in view.
+    if (Math.round(m.firstWidth) !== m.vw)
+      problems.push(`${label}: a viewer slide is ${Math.round(m.firstWidth)}px wide on a ${m.vw}px screen (edge to edge)`);
+    if (m.gap !== null && Math.round(m.gap) !== 16)
+      problems.push(`${label}: the gap between viewer slides is ${Math.round(m.gap)}px, not 16`);
+  }
+  await page.keyboard.press('Escape');
+  await page
+    .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
+    .catch(() => {
+      problems.push(`${label}: Escape does not close the viewer`);
+    });
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('[data-carousel-item]'))))
+    problems.push(`${label}: the focus does not go back to the carousel item`);
+  await page.close();
+}
+
+/** A tap on a video opens it in the Lightbox (owner, 1 Dec 2026): the video is in the viewer's slide, plays there (its address has autoplay, only for the one in view), is shown whole (its box inside the slide, in its own proportions) and the row's own play button did not start it; Escape closes and the focus goes back. */
+async function checkCarouselVideoTap(width, height) {
+  const label = `${width}px carousel video tap`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const root = page.locator('.mo-block-carousel:has([data-carousel-video])').first();
+  if (!(await root.count())) {
+    problems.push(`${label}: no carousel with a plain video on the Blocks page`);
+    return page.close();
+  }
+  // Each case opens one video and closes it one way: a landscape video closed with Escape, a portrait one (multi-aspect carousel) closed with the Close button.
+  const cases = [
+    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'Escape' },
+    {
+      name: 'portrait video',
+      pick: () => page.locator('[data-carousel-video][data-aspect="0.5625"]').first(),
+      close: 'button',
+    },
+    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'button' },
+  ];
+  for (const c of cases) {
+    const tag = `${label} (${c.name}, closed with ${c.close})`;
+    const video = c.pick();
+    if (!(await video.count())) {
+      problems.push(`${tag}: no such video on the Blocks page`);
+      continue;
+    }
+    const block = video.locator('xpath=ancestor::*[@data-carousel-block][1]');
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const dialog = block.locator('dialog[data-lightbox]');
+    await video.scrollIntoViewIfNeeded();
+    await video.locator('a[data-video]').click();
+    if (!(await dialog.evaluate((d) => d.open))) {
+      problems.push(`${tag}: a tap on a video does not open the viewer`);
+      continue;
+    }
+    if (await video.locator('iframe').count()) problems.push(`${tag}: the video started in the row, not in the viewer`);
+    await page.waitForTimeout(600);
+    const m = await dialog.evaluate((d) => {
+      const frames = [...d.querySelectorAll('iframe[data-src]')];
+      const on = frames.filter((f) => f.getAttribute('src'));
+      const f = on[0];
+      const slide = f?.closest('li')?.getBoundingClientRect();
+      const box = f?.getBoundingClientRect();
+      const wrap = f?.closest('.mo-lightbox__video')?.getBoundingClientRect();
+      const want = Number(f?.closest('.mo-lightbox__video')?.style.getPropertyValue('--mo-comp-lightbox-ratio')) || 16 / 9;
+      return {
+        frames: frames.length,
+        playing: on.length,
+        src: f?.getAttribute('src') ?? '',
+        inside:
+          !!slide &&
+          box.left >= slide.left - 1 &&
+          box.right <= slide.right + 1 &&
+          box.top >= slide.top - 1 &&
+          box.bottom <= slide.bottom + 1,
+        ratio: box ? box.width / box.height : 0,
+        want,
+        wide: box?.width ?? 0,
+        fills: !!box && !!wrap && Math.abs(box.width - wrap.width) < 1.5 && Math.abs(box.height - wrap.height) < 1.5,
+      };
+    });
+    const arrows = await dialog.evaluate((d) =>
+      [...d.querySelectorAll('.mo-lightbox__previous, .mo-lightbox__next')].map((b) => ({
+        shown: getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden' && b.getClientRects().length > 0,
+      })),
+    );
+    if (width < 600 && arrows.some((a) => a.shown))
+      problems.push(`${tag}: Previous or Next is drawn or focusable on a phone (swipe is the way)`);
+    if (width >= 840 && !arrows.some((a) => a.shown)) problems.push(`${tag}: no Previous or Next on a computer`);
+    if (!m.frames) problems.push(`${tag}: the viewer has no video`);
+    else {
+      if (m.playing !== 1) problems.push(`${tag}: ${m.playing} videos are loaded in the viewer, not only the one in view`);
+      if (!/autoplay=1/.test(m.src)) problems.push(`${tag}: the video in the viewer does not play at once (${m.src})`);
+      if (c.name === 'portrait video' && m.want >= 1)
+        problems.push(`${tag}: the video picked is not portrait (ratio ${m.want.toFixed(2)})`);
+      if (!m.inside) problems.push(`${tag}: the video is cropped by its slide`);
+      if (!m.fills) problems.push(`${tag}: the video's frame does not fill its box`);
+      if (Math.abs(m.ratio - m.want) > 0.02)
+        problems.push(`${tag}: the video is drawn ${m.ratio.toFixed(2)}, not ${m.want.toFixed(2)} (its own proportions)`);
+      if (m.wide < 200) problems.push(`${tag}: the video is only ${Math.round(m.wide)} px wide`);
+    }
+    if (c.close === 'Escape') await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: /close/i }).first().click();
+    await page
+      .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
+      .catch(() => problems.push(`${tag}: ${c.close} does not close the viewer`));
+    await page.waitForTimeout(300);
+    if (await dialog.locator('iframe').count()) problems.push(`${tag}: the video stays in the closed viewer`);
+    const focus = await page.evaluate(() => {
+      const a = document.activeElement;
+      return { onItem: !!a?.closest('[data-carousel-item]'), what: a ? `${a.tagName.toLowerCase()}.${a.className}` : 'nothing' };
+    });
+    if (!focus.onItem) problems.push(`${tag}: the focus does not go back to the carousel item (it is on ${focus.what})`);
+  }
+  await page.close();
+}
+
 /** No item is wider than the screen (the owner, 28 Nov 2026): in every multi-aspect ratio carousel on the Blocks page (images, videos, mixed, uncontained) each item is at most the carousel's width, which is the screen minus both margins on a phone, and the page does not scroll sideways. */
 async function checkCarouselWidthCap(width, height) {
   const label = `${width}px carousel width cap`;
@@ -1683,6 +1849,8 @@ export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselImageTap ${w}`, () => checkCarouselImageTap(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselVideoTap ${w}`, () => checkCarouselVideoTap(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));

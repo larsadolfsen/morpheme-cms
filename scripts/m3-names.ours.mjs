@@ -857,6 +857,10 @@ export const ours = {
     { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
     { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
     { token: '--mo-comp-icon-color', reason: "The colour of an icon in its part's context." },
+    {
+      token: '--mo-comp-lightbox-ratio',
+      reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
+    },
     { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
     { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {
