@@ -779,6 +779,19 @@ async function checkCarouselRest(width, height) {
           mid.push(...items.map(shown));
         }
       }
+      // Multi-browse and hero: every item has a rest where it is the large one (the owner, 1 Dec 2026: "Between these two positions we need [Golden hour] to be large").
+      const turns = [];
+      if (keyline && !layout.endsWith('-center')) {
+        const room = row.scrollWidth - row.clientWidth;
+        for (let i = 0; i < items.length; i++) {
+          const want = Math.round(items[i].offsetLeft - items[0].offsetLeft);
+          row.scrollLeft = Math.min(room, want);
+          await settle(250);
+          const own = shown(items[i]);
+          // `final`: the row ends before this item can be first (several large items fit): it rests in the end arrangement.
+          turns.push({ i, width: own.right - own.left, left: own.left, right: own.right, final: want >= room - 1 });
+        }
+      }
       row.scrollLeft = row.scrollWidth;
       await settle();
       const end = items.map(shown);
@@ -807,6 +820,7 @@ async function checkCarouselRest(width, height) {
         rightTouch: mid.some((i) => i.right >= vw - 1 && i.left < vw - 1),
         lastRight: end[end.length - 1].right,
         largest,
+        turns,
         lastThree,
       };
     }, k);
@@ -824,6 +838,14 @@ async function checkCarouselRest(width, height) {
     if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
     if (r.slides && !r.rightTouch)
       fail(`${at}: scrolled part-way, no item reaches the screen's right edge (row ${r.sw}/${r.cw} px, items at ${r.lefts})`);
+    // Item i rests large. Up to the last item it starts 16 px from the left edge; the final items follow the end arrangement (M3, Specs: 16dp trailing padding), so the last one ends 16 px from the right.
+    r.turns.forEach((t, i) => {
+      const at1 = `${at}: item ${i + 1}`;
+      if (Math.abs(t.width - r.largest) > 1)
+        problems.push(`${at1} never rests large (${Math.round(t.width)} px, the large one is ${Math.round(r.largest)})`);
+      else if (!t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
+        problems.push(`${at1} rests large ${Math.round(t.left)} px from the left, not 16`);
+    });
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);

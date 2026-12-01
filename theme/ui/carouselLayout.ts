@@ -192,6 +192,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   const masks = items.map((item) => item.querySelector<HTMLElement>('[data-carousel-mask]'));
   let start: State, normal: State, end: State, large: number;
   let lead = 0;
+  let extra = 0;
+  let stride = 0;
   let toStart = 0;
   let toEnd = 0;
   // Read once in measure(), never per frame: reading offsetLeft or scrollWidth after the last frame's style writes forces a layout in the middle of a scroll.
@@ -254,6 +256,22 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     const first = items[0]?.offsetLeft ?? 0;
     at = items.map((item) => item.offsetLeft - first);
     max = row!.scrollWidth - row!.clientWidth;
+    // Every item gets its turn as the first large one (M3: "items automatically change size and snap into place"; the owner, 1 Dec 2026: "Between these two positions we need
+    // [Golden hour] to be large"). Without more room the row ends where the last item stands in the mirrored arrangement, a few px after the last item that rests as the first large
+    // one, so a swipe skipped that item. The row gets trailing room up to the next item's rest, and the step from the last such rest to the end is the whole move to the mirrored
+    // arrangement: one item, like every other step. The final items cannot all be first (the end shows them together: M3 Specs, "Leading/trailing padding 16dp"): they follow it.
+    extra = 0;
+    stride = large + gap;
+    if (!reduce.matches && max > 0 && items.length > 1) {
+      const next = at.map((a) => a - lead).find((x) => x >= max - 1);
+      if (next !== undefined && next > max) {
+        extra = next - max;
+        row!.style.paddingInlineEnd = `${padEnd + extra}px`;
+        max += extra;
+      }
+      end = { ...end, offsets: end.offsets.map((o) => o - extra) };
+      toEnd = Math.min(toEnd, stride);
+    }
     written.forEach((w) => (w.shift = w.inset = w.mask = NaN));
     drive();
     update();
@@ -433,7 +451,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     }
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), update()));
   };
-  const onReduce = () => (drive(), update());
+  const onReduce = () => (measure(), drive(), update());
   row.addEventListener('scroll', onScroll, { passive: true });
   reduce.addEventListener('change', onReduce);
   const resized = new ResizeObserver(() => measure());
@@ -452,6 +470,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     root.removeAttribute('data-carousel-ready');
     row.style.removeProperty('--mo-comp-carousel-item-width');
     row.style.scrollPaddingInlineStart = '';
+    row.style.paddingInlineEnd = '';
     items.forEach((item, i) => {
       item.style.removeProperty('--mo-comp-carousel-mask');
       masks[i]?.style.removeProperty('transform');
