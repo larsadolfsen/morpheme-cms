@@ -21,13 +21,11 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
 
 1. **The arrow and `Show all` do the same thing.** Both open the page (owner's ask covers the arrow; M3 gives the arrow "instead" of
    `Show all`, so a carousel without a header gets the same page from `Show all`).
-2. **Recommended: A, M3's Show all page.** A full-screen page that scrolls vertically and shows every item, with the header as its title.
+2. **Decided: A, M3's Show all page** (owner, 1 Dec 2026: "We follow md3"). A full-screen page that scrolls vertically and shows every item, with the header as its title.
    A tap on an image or video opens the Lightbox (the dev's current work) at that item. Why: it is what M3 prints, and it is the
    accessible way to see all items without horizontal scrolling. B (the Lightbox opened on the first item) still shows one item at a
    time sideways, so it does not meet that requirement.
-   - If the owner picks **B**, there is no page, no grid and no title bar. The arrow and `Show all` open the Lightbox at the first item,
-     and everything below about the page's content falls away. Focus return, reduced motion and the removal of the in-place Show all
-     stay the same.
+   - Not chosen, **B**: the arrow and `Show all` would have opened the Lightbox at the first item, with no page.
 3. **The page.** The theme's full-screen Dialog (its full-screen kind, back since 0.19.6) at every width, as a page: a small app bar with a
    back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none). Below it are the items in the theme's grid
    (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards, *Display: Carousel*) shows its cards in the same grid,
@@ -60,7 +58,3 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
 - The demo's `/blocks/carousel/` (and the Cards carousel's page) show both kinds of carousel. Before and after screenshots in the pull
   request.
 - Release note in English and Danish (skill `release-notes`), with a patch changeset into `feature/0.19.8`.
-
-## Open for the owner
-
-1. A (the Show all page, recommended) or B (the Lightbox on the first item)?

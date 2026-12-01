@@ -36,7 +36,7 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 | Site | A page in the header menu to another (top level) | Top level | Today's cross-fade (`site-page.css`, `@view-transition`), on the effects spring instead of `--mo-sys-ease`. It keeps the content colours' soft change. |
 | Site | Deeper: a list or card to its page, blog to post, page to sub-page | Forward and backward | Cross-document View Transition with types `forward`/`backward`, set in `pagereveal` from the Navigation API: a link to a deeper path (more segments) is `forward`; browser Back (`traverse` to an earlier entry) or a shallower path is `backward`. The new page slides in from the inline end with a fade; back reverses it. |
 | Site | A card or image to the page it opens, when that page shows the same image first | Container transform | The same `view-transition-name` on the card's image and the page's first image. Later step (needs the two to match); falls back to Forward. |
-| Site | The carousel's Show all page, the Lightbox, any full-screen page opened from a block | Forward and backward (open and close) | Same-document `startViewTransition` with types. Show all plan: `plans/2026-12-01-carousel-show-all-page.md`. |
+| Site | The carousel's Show all page (a vertically scrolling page of all items, owner, 1 Dec 2026: "We follow md3"), the Lightbox, any full-screen page opened from a block | Forward and backward (open and close) | Same-document `startViewTransition` with types. Show all plan: `plans/2026-12-01-carousel-show-all-page.md`. |
 | Site | Next or previous inside the Lightbox, a carousel's items, tabs | Lateral | Slide, no fade. The carousel already scrolls; the Lightbox and tabs slide. |
 | Site | Menu drawer, sheets, dialogs, menus, snackbars, cookie banner | Enter and exit | The theme's own components (`theme/ui`), each as M3 prints its motion. No View Transition. |
 | Site | Images below the fold | (none) | The blurred preview of 0.19.8 (#1322) already. |
@@ -57,8 +57,9 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 4. **Nothing waits for a transition.** Focus moves at once, as each component's own rule says. Input is not blocked. A transition never
    delays the first paint (`consistent-cross-document-transitions`: no render-blocking beyond the critical CSS of 0.19.8).
 5. **Direction follows the reading direction** (inline end is "forward"), so it is mirrored when the site's language is right to left.
-6. **Themes.** A theme may choose not to slide (a setting in its `theme.json`, `"transitions": "fade"`), never its own animation. That is
-   a theme-contract addition, so `THEME_API` is raised only if the version's contract work does it anyway.
+6. **Themes.** Not now: every site slides. What a theme may change about transitions is decided with the new base theme (owner,
+   1 Dec 2026: "We don't look at other themes right now. We will do it when we create the new base theme"); no `theme.json` key and no
+   `THEME_API` raise in 0.19.8.
 
 ## Order (batches)
 
@@ -76,7 +77,3 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 - `check:screens` units for the editor's screens after a move, so no screen is caught mid-slide.
 - The demo shows it. The owner sees it on the demo and on staging; a Preview can't show the editor.
 - Release notes in English and Danish.
-
-## Open for the owner
-
-1. Should a theme be allowed to turn sliding off (rule 6), or does every site slide?
