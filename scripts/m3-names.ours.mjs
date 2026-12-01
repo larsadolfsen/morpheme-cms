@@ -223,6 +223,11 @@ export const ours = {
       reason:
         "How high a contained carousel is; M3 prints no height token for the carousel, only the layouts' item widths on its specs page.",
     },
+    {
+      token: '--mo-comp-carousel-inset',
+      reason:
+        "How far the page's text is from the screen's edge on a wide screen, so a carousel reaches the edge; M3 prints no token for it.",
+    },
     { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
     {
       token: '--mo-comp-carousel-dot-colour',
