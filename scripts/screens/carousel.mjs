@@ -1649,6 +1649,60 @@ async function checkCarouselMixedRow(width, height) {
   await page.close();
 }
 
+/** A video that plays fills its whole item (owner, 1 Dec 2026, answer B): the player (the iframe that takes the facade's place) covers the item's media box with no bars, at its own 16:9 and centred, and the box keeps its size and clips what falls outside. The check cannot load YouTube (no network): it blocks the player's address and measures the iframe, so what the player draws inside its own box is not proven. */
+async function checkCarouselVideoCover(width, height) {
+  const label = `${width}px carousel playing video`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.route(/youtube|vimeo/, (route) => route.abort());
+  if (!(await onTestPage(page, label))) return page.close();
+  const total = await page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-video__facade[data-video])').count();
+  if (total < 6) problems.push(`${label}: ${total} video items in carousels on the Blocks page (expected one in each layout)`);
+  let checked = 0;
+  for (let n = 0; n < total; n++) {
+    // The nth one still waiting to be played: a played one no longer has its facade.
+    const item = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-video__facade[data-video])').first();
+    await item.scrollIntoViewIfNeeded();
+    // Marked, so that it stays the same item once its facade is gone.
+    await item.evaluate((el) => el.setAttribute('data-test-playing', ''));
+    const mark = page.locator('[data-test-playing]');
+    const media = mark.locator('.mo-block-carousel__item-media');
+    const rect = () =>
+      media.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { l: r.left, t: r.top, w: r.width, h: r.height, clip: getComputedStyle(el).overflow };
+      });
+    const before = await rect();
+    await mark.locator('a.mo-block-video__facade').evaluate((a) => a.click());
+    const frame = mark.locator('iframe');
+    if (!(await frame.count())) {
+      problems.push(`${label}: item ${n + 1}: a tap on the video does not put the player in place`);
+      await mark.evaluate((el) => el.removeAttribute('data-test-playing'));
+      continue;
+    }
+    await page.waitForTimeout(100);
+    const after = await rect();
+    const f = await frame.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left, t: r.top, w: r.width, h: r.height };
+    });
+    await mark.evaluate((el) => el.removeAttribute('data-test-playing'));
+    checked++;
+    const name = `item ${n + 1} (${Math.round(before.w)}x${Math.round(before.h)})`;
+    if (Math.abs(after.w - before.w) > 1 || Math.abs(after.h - before.h) > 1)
+      problems.push(`${label}: ${name}: the box is ${Math.round(after.w)}x${Math.round(after.h)} once the video plays`);
+    if (after.clip !== 'hidden') problems.push(`${label}: ${name}: the box does not clip the player (overflow ${after.clip})`);
+    if (f.l > after.l + 1 || f.t > after.t + 1 || f.l + f.w < after.l + after.w - 1 || f.t + f.h < after.t + after.h - 1)
+      problems.push(`${label}: ${name}: the player (${Math.round(f.w)}x${Math.round(f.h)}) does not cover the box: bars would show`);
+    if (Math.abs(f.w / f.h - 16 / 9) > 0.02)
+      problems.push(`${label}: ${name}: the player is ${Math.round(f.w)}x${Math.round(f.h)}, not 16:9 (stretched)`);
+    if (Math.abs(f.l + f.w / 2 - (after.l + after.w / 2)) > 1 || Math.abs(f.t + f.h / 2 - (after.t + after.h / 2)) > 1)
+      problems.push(`${label}: ${name}: the player is not centred on the box`);
+  }
+  if (!checked) problems.push(`${label}: no playing video was measured`);
+  await page.close();
+}
+
 /** No item is wider than the screen (the owner, 28 Nov 2026): in every multi-aspect ratio carousel on the Blocks page (images, videos, mixed, uncontained) each item is at most the carousel's width, which is the screen minus both margins on a phone, and the page does not scroll sideways. */
 async function checkCarouselWidthCap(width, height) {
   const label = `${width}px carousel width cap`;
@@ -1683,6 +1737,7 @@ export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselVideoCover ${w}`, () => checkCarouselVideoCover(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));

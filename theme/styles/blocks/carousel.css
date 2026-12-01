@@ -130,6 +130,23 @@
   .mo-block-carousel__item-media .mo-block-video__facade {
     display: flex;
   }
+  /* The played video fills the whole item with no bars (owner, 1 Dec 2026): the player (an iframe, 16:9) is scaled up to cover the item's box and centred, and the
+     item's box clips what falls outside, so in a portrait or narrow item the sides are cropped. The box is the size container, so the player's size follows it. */
+  .mo-block-carousel__item-media:has(iframe) {
+    container-type: size;
+  }
+  .mo-block-carousel__item-media iframe {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: max(100cqw, 100cqh * 16 / 9);
+    height: max(100cqh, 100cqw * 9 / 16);
+    max-width: none;
+    transform: translate(-50%, -50%);
+  }
+  [dir='rtl'] .mo-block-carousel__item-media iframe {
+    transform: translate(50%, -50%);
+  }
   .mo-block-carousel__item-icon {
     margin: 1rem 1rem 0;
     color: var(--mo-sys-color-primary);

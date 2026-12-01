@@ -56,6 +56,13 @@
     margin-block: 0;
     border-radius: 0;
   }
+  /* In a carousel item the played video covers the item's box (carousel.css says how; the text's 16:9 and full width above would win without this). */
+  .mo-prose .mo-block-carousel__item-media iframe {
+    aspect-ratio: auto;
+    width: max(100cqw, 100cqh * 16 / 9);
+    height: max(100cqh, 100cqw * 9 / 16);
+    max-width: none;
+  }
   .mo-prose .mo-block-video__facade svg {
     color: var(--mo-comp-block-accent);
     transition: transform var(--mo-sys-motion-spring-default-spatial);
