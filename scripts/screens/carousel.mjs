@@ -650,6 +650,71 @@ async function checkCarouselFirstPaint(width, height) {
   await page.close();
 }
 
+/** At rest no neighbour shows in the 16 px strips (owner, 1 Dec 2026): at the start, at a few rests in the middle and at the end the strips at both sides of the row hold nothing of any item (the same pixels with the items hidden), and while the row moves it is not clipped, so items slide out through the screen's edges. */
+async function checkRestStrips(page, idx, at, width) {
+  const place = (x) =>
+    page.evaluate(
+      async ([i, x]) => {
+        const row = document.querySelectorAll('[data-carousel-items]')[i];
+        row.scrollIntoView({ block: 'center' });
+        const room = row.scrollWidth - row.clientWidth;
+        const left = x === 'end' ? room : Math.round(room * x);
+        row.scrollTo({ left, behavior: 'instant' });
+        await new Promise((res) => setTimeout(res, 1000));
+        const box = row.getBoundingClientRect();
+        const carousel = row.closest('[data-carousel]');
+        return {
+          cls: carousel.className,
+          top: box.top,
+          height: box.height,
+          moving: carousel.hasAttribute('data-carousel-moving'),
+          clip: getComputedStyle(row).clipPath,
+        };
+      },
+      [idx, x],
+    );
+  const hide = (on) =>
+    page.evaluate(
+      ([i, on]) => {
+        document.querySelectorAll('[data-carousel-items]')[i].style.visibility = on ? 'hidden' : '';
+      },
+      [idx, on],
+    );
+  for (const x of [0, 0.3, 0.55, 0.8, 'end']) {
+    const r = await place(x);
+    if (r.moving || r.clip === 'none') {
+      problems.push(`${at}: at rest (${x}) the row is still clipped off (moving=${r.moving}, clip-path ${r.clip}, carousel ${r.cls})`);
+      continue;
+    }
+    const vw = width;
+    for (const [left, name] of [
+      [0, 'left'],
+      [vw - 16, 'right'],
+    ]) {
+      const clip = { x: left, y: Math.max(0, r.top), width: 16, height: Math.max(1, Math.min(r.height, 800)) };
+      const withItems = await page.screenshot({ clip });
+      await hide(true);
+      const without = await page.screenshot({ clip });
+      await hide(false);
+      if (!withItems.equals(without))
+        problems.push(`${at}: at rest (${x}) something of a neighbouring item is drawn in the ${name} 16 px strip`);
+    }
+  }
+  // While it moves nothing clips the row: an item is cut by the screen's edge.
+  const during = await page.evaluate(async (i) => {
+    const row = document.querySelectorAll('[data-carousel-items]')[i];
+    const carousel = row.closest('[data-carousel]');
+    row.scrollTo({ left: 0, behavior: 'instant' });
+    await new Promise((res) => setTimeout(res, 500));
+    const room = row.scrollWidth - row.clientWidth;
+    row.scrollTo({ left: room, behavior: 'smooth' });
+    await new Promise((res) => setTimeout(res, 120));
+    return { moving: carousel.hasAttribute('data-carousel-moving'), clip: getComputedStyle(row).clipPath };
+  }, idx);
+  if (!during.moving || during.clip !== 'none')
+    problems.push(`${at}: while it moves the row is clipped (moving=${during.moving}, clip-path ${during.clip})`);
+}
+
 /** Every carousel on the Blocks page, whatever its layout (read from the page, so a layout added later is checked too), rests and slides as Material 3 prints (owner, 28 Nov 2026: "All the
  * carousels should stick to right", "So it should check it for all"): the row spans the viewport; the first item rests 16 dp from the left (a full-screen one at 0); scrolled part-way,
  * an item reaches the screen's left edge and another the right edge, nothing is cut at the page margin; scrolled to the end, the last item's right edge is 16 dp from the right
@@ -725,6 +790,7 @@ async function checkCarouselRest(width, height) {
         .map((i) => Math.round((i.right - i.left) * 10) / 10);
       return {
         layout,
+        inBlock: !!carousel.closest('.mo-block-carousel'),
         vw,
         rowLeft: box.left,
         rowRight: box.right,
@@ -744,6 +810,7 @@ async function checkCarouselRest(width, height) {
     }, k);
     if (!r) continue;
     seen.add(r.layout);
+    if (r.layout !== 'full-screen' && r.inBlock) await checkRestStrips(page, k, `${label}: ${r.layout} carousel ${k}`, width);
     const at = `${label}: ${r.layout} carousel ${k}`;
     const fail = (msg) => problems.push(msg);
     const full = r.layout === 'full-screen';

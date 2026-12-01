@@ -35,4 +35,6 @@
 :root {
   /* How far a carousel reaches out to the edges of a phone's screen (ui.css): the page's gutter there (--mo-comp-theme-page-gutter, Container.astro). */
   --mo-comp-carousel-bleed: var(--mo-comp-theme-page-gutter);
+  /* The strip at each side of a resting carousel (M3, Carousel, Specs: 16dp leading and trailing padding): nothing of a neighbouring item is drawn in it at rest (blocks/carousel.css); while the row moves, items slide through it to the screen's edge. */
+  --mo-comp-carousel-rest-strip: 1rem;
 }

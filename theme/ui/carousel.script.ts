@@ -2,7 +2,7 @@
 // to an item, and a multi-browse or hero carousel's items grow and shrink as they pass (carouselLayout in
 // carouselLayout.ts). Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without a carousel
 // on the page it does nothing.
-import { carouselLayout, scrollFor, shownItem } from '@theme/ui/carouselLayout';
+import { carouselLayout, scrollFor, shownItem, trackMoving } from '@theme/ui/carouselLayout';
 
 export default function carousel() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,6 +14,7 @@ export default function carousel() {
     const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
     if (indicator) indicator.hidden = false;
     carouselLayout(carousel);
+    trackMoving(carousel);
 
     const go = (i: number) => row.scrollTo({ left: scrollFor(row, i), behavior: reduce ? 'auto' : 'smooth' });
     const update = () => {

@@ -217,6 +217,13 @@
       overflow-x: clip;
     }
   }
+  /* At rest (owner, 1 Dec 2026: "the next and previous card is visible. They shouldn't be") only whole items show inside the 16 dp strips: the row is clipped to its
+     padding, so no sliver of a neighbour (the gap, the next item's start) is drawn there. While it moves (carouselLayout.ts sets data-carousel-moving on the carousel
+     with the first scroll and takes it off at scrollend) the clip is off and items slide out through the screen's edges. Full-screen has no padding to clip. */
+  .mo-block-carousel .mo-carousel:where(:not(.mo-is-full-screen)):not([data-carousel-moving]) .mo-carousel__items {
+    clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
+    transition: clip-path var(--mo-sys-motion-spring-default-effects);
+  }
   /* M3, Carousel, Accessibility (the page's picture): `Show all` stands under the row at its right, its label on the edge of the content (the row's 16dp padding), not centred. */
   .mo-js .mo-block-carousel__show-all {
     display: flex;
