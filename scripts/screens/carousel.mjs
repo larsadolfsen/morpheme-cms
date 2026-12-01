@@ -1603,10 +1603,15 @@ async function checkCarouselMixedRow(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const count = await page.locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))').count();
-  if (count < 4) problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
+  const count = await page
+    .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+    .count();
+  if (count < 4)
+    problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
   for (let n = 0; n < count; n++) {
-    const root = page.locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))').nth(n);
+    const root = page
+      .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+      .nth(n);
     await root.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     const m = await root.evaluate((el) => {
@@ -1615,9 +1620,14 @@ async function checkCarouselMixedRow(width, height) {
         const box = li.getBoundingClientRect();
         const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
         const facade = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
-        const play = li.querySelector('.mo-block-video__facade [class*="play"], .mo-block-video__facade button, .mo-block-video__facade svg');
+        const play = li.querySelector(
+          '.mo-block-video__facade [class*="play"], .mo-block-video__facade button, .mo-block-video__facade svg',
+        );
         return {
-          x: box.left, w: box.width, video: !!facade, hasPlay: !!play,
+          x: box.left,
+          w: box.width,
+          video: !!facade,
+          hasPlay: !!play,
           dx: facade && media ? Math.max(Math.abs(facade.left - media.left), Math.abs(facade.right - media.right)) : null,
           dy: facade && media ? Math.max(Math.abs(facade.top - media.top), Math.abs(facade.bottom - media.bottom)) : null,
         };
@@ -1628,10 +1638,15 @@ async function checkCarouselMixedRow(width, height) {
     const videos = m.items.filter((i) => i.video);
     if (!videos.length) problems.push(`${label}: ${name} has no video item`);
     for (const [i, it] of videos.entries())
-      if (it.dx > 1 || it.dy > 1) problems.push(`${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`);
+      if (it.dx > 1 || it.dy > 1)
+        problems.push(
+          `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
+        );
     // Full-screen shows one item edge to edge, and M3 prints no peek for it.
-    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1)) problems.push(`${label}: ${name}: no next item peeks at the right edge`);
-    if (process.env.MIXED_DEBUG) console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
+    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1))
+      problems.push(`${label}: ${name}: no next item peeks at the right edge`);
+    if (process.env.MIXED_DEBUG)
+      console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
   await page.close();
 }
