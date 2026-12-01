@@ -27,16 +27,19 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    time sideways, so it does not meet that requirement.
    - Not chosen, **B**: the arrow and `Show all` would have opened the Lightbox at the first item, with no page.
 3. **The page: a page, not a dialog** (owner, 1 Dec 2026: "This is not a dialog"; M3: "a dedicated vertically-scrolling page").
-   It is a view of the page it is on, with an address of its own. It is not a `Dialog`, a sheet or a new kind of either, at every width.
+   It is a view of the page it is on, at every width, with **no address** (owner, 1 Dec 2026: "for seo reasons it shouldn't get a url"):
+   no route, path, query or hash, nothing in the sitemap and no link to it in the HTML. It is not a `Dialog`, a sheet or a new kind of either.
    - On open, the page's own content (header, main, footer) is hidden and made `inert`. The Show all view takes the window: a
      `TopAppBar` `kind="small"` with a back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none), and
      below it the items in the theme's grid (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards,
      *Display: Carousel*) shows its cards in the same grid, and a tap does what a tap on the card does.
-   - **Its address.** Opening it pushes one history entry with the carousel's anchor and `/all` in the hash (`#<anchor>/all`), so the
-     phone's Back, the browser's Back and a shared link all work. A link to that address opens the page directly.
+   - **Back without an address** (owner, 1 Dec 2026: "Yes" to the Architect's recommendation). Opening it pushes one history entry
+     with the address unchanged (`history.pushState({ moView: 'all' }, '')`), so the phone's and the browser's Back close it. A reload
+     or a shared link shows the normal page, because there is nothing in the address to open it from. On load, a leftover `moView`
+     state is cleared with `history.replaceState(null, '')`.
    - **No second copy in the HTML.** The view uses the carousel's own items, laid out as the grid, so the page doesn't grow by a second
-     set of images.
-   - No new component. The behaviour is shared code (`theme/ui/pageView.ts`, open, close, address, focus), not a component, and the
+     set of images, and search engines read the items once, in the carousel, as today.
+   - No new component. The behaviour is shared code (`theme/ui/pageView.ts`: open, close, history, focus), not a component, and the
      carousel's `script.ts` calls it. If the `TopAppBar` or the grid lacks something, the dev stops and tells the PM (skill `developer`).
    - *Not chosen:* a page built at build time for each carousel (its own path, cross-document). It would add pages to the build, the
      sitemap and the editor's preview for the same items.
@@ -48,11 +51,13 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
 5. **Focus and keys.** On open, focus goes to the page's title (the app bar's headline, `tabindex="-1"`), as a new page would start.
    The back arrow closes it, and so do the phone's and the browser's Back. Focus then returns to the arrow or `Show all` that opened
    it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.
-6. **Back.** The back arrow goes `history.back()`. Back (`popstate`, or `hashchange` from a shared link) closes the view. The
-   owner's earlier "no phone Back for the Lightbox" stands for the Lightbox.
+6. **Back, one level at a time** (owner, 1 Dec 2026: "Yes"). The back arrow goes `history.back()`, and Back (`popstate`) closes the
+   view. **The Lightbox now does the same**, which replaces the owner's earlier "no phone Back for the Lightbox": opening it pushes one
+   entry with no address change, and Back closes it. From a picture opened on the Show all page, Back returns to the Show all page, and
+   Back again to the carousel. Closing either one by its own button goes `history.back()`, so no entry is left behind.
 7. **What goes.** The in-place Show all goes: the row no longer expands. Removed: `aria-expanded`, `data-fewer`, the "Show fewer" texts
    (`showFewer`, en-US and da-DK, *Vis færre*), #1333's guard for a swipe and a resize while expanded, and its CSS. Kept: `showAll`
-   (*Vis alle*) and `showAllOf(header)` as the buttons' names. The buttons are links to the view's address (`<a href="#<anchor>/all">` drawn as the `IconButton` and the text `Button`), so they work as links. A `Back` text comes from the
+   (*Vis alle*) and `showAllOf(header)` as the buttons' names. The arrow and `Show all` are buttons (`<button>`), not links, so there is nothing for a crawler to follow. A `Back` text comes from the
    existing editor or site texts if one exists; otherwise it is added in both languages (skill `site-editor-writing` for the site's
    texts rule).
 8. **The editor.** The preview draws the arrow and `Show all` as on the site and opens the page in the preview the same way the
@@ -79,8 +84,8 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 
 ## Checks
 
-- `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow and `popstate`, open directly from a
-  shared `#<anchor>/all` address; focus returns; Back leaves no extra entry; reduced motion skips the slide.
+- `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow and `popstate`, a reload with the view
+  open shows the normal page; the address never changes; Back closes the Lightbox, then the view; focus returns; no entry is left; reduced motion skips the slide.
 - `check:screens`: the page open on a phone and a computer, with and without a header, and the Lightbox opened from it. Add the units to
   the carousel's area file (skill `checks`).
 - The demo's `/blocks/carousel/` (and the Cards carousel's page) show both kinds of carousel. Before and after screenshots in the pull
