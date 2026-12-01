@@ -6,9 +6,15 @@
 import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
 
 export default function carouselBlock() {
-  // A tap on a plain image (no page, not a video, not a card) opens the carousel's images full screen, at the one tapped (the Lightbox, as the image grid's).
+  // A tap on a plain image or video (no page, not a card) opens the carousel's images and videos full screen, at the one tapped (the Lightbox, as the image grid's); a video plays there, whole, with its own controls.
   const viewers = new WeakMap<HTMLElement, LightboxControls>();
   const imageOf = (el: HTMLElement): LightboxImage => {
+    if (el.dataset.carouselVideo)
+      return {
+        src: '',
+        alt: '',
+        video: { src: el.dataset.carouselVideo, title: el.dataset.title ?? '', ratio: Number(el.dataset.aspect) || undefined },
+      };
     const img = el.querySelector<HTMLImageElement>('img')!;
     return {
       src: img.getAttribute('src') ?? img.currentSrc,
@@ -26,20 +32,28 @@ export default function carouselBlock() {
     if (!root || !el) return false;
     let viewer = viewers.get(root);
     if (!viewer) viewers.set(root, (viewer = lightbox(el, { count: el.dataset.position ?? '{index} of {total}' })));
-    const images = [...root.querySelectorAll<HTMLElement>('[data-carousel-image]')];
+    const images = [...root.querySelectorAll<HTMLElement>('[data-carousel-image], [data-carousel-video]')];
     viewer.open(images.map(imageOf), Math.max(0, images.indexOf(tapped)), tapped.closest<HTMLElement>('[data-carousel-item]') ?? tapped);
     return true;
   };
-  document.addEventListener('click', (e) => {
-    const mouse = e as MouseEvent;
-    if (mouse.defaultPrevented || mouse.button !== 0 || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
-    const tapped = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-image]');
-    if (tapped && view(tapped)) e.preventDefault();
-  });
+  // Capture phase: a video's facade (Base.astro) would otherwise play the video in the row before this runs.
+  document.addEventListener(
+    'click',
+    (e) => {
+      const mouse = e as MouseEvent;
+      if (mouse.defaultPrevented || mouse.button !== 0 || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+      const tapped = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-image], [data-carousel-video]');
+      if (tapped && view(tapped)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const item = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-item]');
-    const tapped = item?.querySelector<HTMLElement>('[data-carousel-image]');
+    const tapped = item?.querySelector<HTMLElement>('[data-carousel-image], [data-carousel-video]');
     if (item && tapped && e.target === item && view(tapped)) e.preventDefault();
   });
 

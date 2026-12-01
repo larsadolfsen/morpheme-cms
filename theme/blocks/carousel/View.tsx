@@ -98,8 +98,10 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
   const type: CardKind = cardKinds.find((k) => k === view.design) ?? 'outlined';
   const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color}` : undefined;
   const hasCards = items.some((item) => item.card);
-  // The images a tap opens full screen: the plain ones that have no page.
-  const viewable = items.some((item) => !item.card && !item.href && item.media === 'image' && item.image?.src);
+  // The images and videos a tap opens full screen: the plain ones that have no page.
+  const viewable = items.some(
+    (item) => !item.card && !item.href && ((item.media === 'image' && item.image?.src) || (item.media === 'video' && item.video?.player)),
+  );
 
   // An item that is a card: the Card component in the block's variant, its media at the top (the image cut to the part chosen, or the video with its play button).
   const cardOf = (item: CarouselItem, i: number) => {
@@ -181,9 +183,15 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
           {body}
         </Link>
       );
-    // A plain image with no page opens full screen on a tap (script.ts); a video plays and an item with a page opens it.
+    // A plain image or video with no page opens full screen on a tap (script.ts), the video playing there; an item with a page opens it.
+    const tap =
+      image && image.src
+        ? { 'data-carousel-image': '', 'data-caption': item.title || undefined }
+        : video && video.player
+          ? { 'data-carousel-video': video.player, 'data-title': video.title, 'data-aspect': item.aspect }
+          : {};
     return (
-      <div className={own} {...(image && image.src ? { 'data-carousel-image': '', 'data-caption': item.title || undefined } : {})}>
+      <div className={own} {...tap}>
         {body}
       </div>
     );

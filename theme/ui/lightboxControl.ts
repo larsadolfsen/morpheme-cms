@@ -19,6 +19,8 @@ export type LightboxImage = {
   height?: number;
   alt: string;
   caption?: string;
+  /** A video instead of an image: the address that plays it (autoplay is added when it is the one in view), its title and its width / height (16:9 unless set). */
+  video?: { src: string; title: string; ratio?: number };
 };
 
 export type LightboxControls = {
@@ -48,6 +50,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (count) count.textContent = countText(texts.count, index, total);
     if (previous) previous.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
+    play(index);
   }
 
   // The image `index` in view: by scrolling the track to it.
@@ -61,7 +64,39 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     go(moved(current, delta, total), smooth());
   }
 
+  // A video plays only while it is the one in view: its address is set then and taken away when the track moves on (so a swipe stops it).
+  function play(index: number) {
+    const slides = [...track.children];
+    track.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((frame) => {
+      if (slides.indexOf(frame.closest('li')!) !== index) frame.removeAttribute('src');
+      else if (!frame.getAttribute('src')) {
+        const url = new URL(frame.dataset.src!, location.href);
+        url.searchParams.set('autoplay', '1');
+        frame.src = url.href;
+      }
+    });
+  }
+
+  function videoItem(image: LightboxImage) {
+    const li = document.createElement('li');
+    li.className = 'mo-lightbox__item';
+    const box = document.createElement('div');
+    box.className = 'mo-lightbox__video';
+    box.style.setProperty('--mo-comp-lightbox-ratio', String(image.video!.ratio || 16 / 9));
+    const frame = document.createElement('iframe');
+    frame.className = 'mo-lightbox__frame';
+    frame.dataset.src = image.video!.src;
+    frame.title = image.video!.title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.append(frame);
+    li.append(box);
+    return li;
+  }
+
   function item(image: LightboxImage, i: number) {
+    if (image.video) return videoItem(image);
     const li = document.createElement('li');
     li.className = 'mo-lightbox__item';
     const figure = document.createElement('figure');

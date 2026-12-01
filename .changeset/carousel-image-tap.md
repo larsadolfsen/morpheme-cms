@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-A tap on a plain image in a carousel opens it full screen; on a phone the full-screen images fill the screen edge to edge.
+A tap on a plain image or video in a carousel opens it full screen, and a video plays there; on a phone the full-screen items fill the screen edge to edge.

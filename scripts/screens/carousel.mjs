@@ -1649,7 +1649,7 @@ async function checkCarouselMixedRow(width, height) {
   await page.close();
 }
 
-/** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, a video and an item with a page do not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+/** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, an item with a page does not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -1664,7 +1664,7 @@ async function checkCarouselImageTap(width, height) {
   await page.waitForTimeout(800);
   const dialog = root.locator('dialog[data-lightbox]');
   const open = () => dialog.evaluate((d) => d.open);
-  // A video and an item with a page do not open the viewer.
+  // An item with a page does not open the viewer.
   const others = page.locator('.mo-block-carousel [data-carousel-item]:has(a.mo-block-carousel__item[href])').first();
   if (await others.count()) {
     const before = await page.evaluate(() => location.href);
@@ -1715,6 +1715,67 @@ async function checkCarouselImageTap(width, height) {
   await page.close();
 }
 
+/** A tap on a video opens it in the Lightbox (owner, 1 Dec 2026): the video is in the viewer's slide, plays there (its address has autoplay, only for the one in view), is shown whole (its box inside the slide, in its own proportions) and the row's own play button did not start it; Escape closes and the focus goes back. */
+async function checkCarouselVideoTap(width, height) {
+  const label = `${width}px carousel video tap`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const root = page.locator('.mo-block-carousel:has([data-carousel-video])').first();
+  if (!(await root.count())) {
+    problems.push(`${label}: no carousel with a plain video on the Blocks page`);
+    return page.close();
+  }
+  await root.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const dialog = root.locator('dialog[data-lightbox]');
+  const video = root.locator('[data-carousel-video]').first();
+  await video.scrollIntoViewIfNeeded();
+  await video.locator('a[data-video]').click();
+  if (!(await dialog.evaluate((d) => d.open))) {
+    problems.push(`${label}: a tap on a video does not open the viewer`);
+    return page.close();
+  }
+  if (await video.locator('iframe').count()) problems.push(`${label}: the video started in the row, not in the viewer`);
+  await page.waitForTimeout(600);
+  const m = await dialog.evaluate((d) => {
+    const frames = [...d.querySelectorAll('iframe[data-src]')];
+    const on = frames.filter((f) => f.getAttribute('src'));
+    const f = on[0];
+    const slide = f?.closest('li')?.getBoundingClientRect();
+    const box = f?.getBoundingClientRect();
+    const want = Number(f?.closest('.mo-lightbox__video')?.style.getPropertyValue('--mo-comp-lightbox-ratio')) || 16 / 9;
+    return {
+      frames: frames.length,
+      playing: on.length,
+      src: f?.getAttribute('src') ?? '',
+      inside:
+        !!slide && box.left >= slide.left - 1 && box.right <= slide.right + 1 && box.top >= slide.top - 1 && box.bottom <= slide.bottom + 1,
+      ratio: box ? box.width / box.height : 0,
+      want,
+      wide: box?.width ?? 0,
+    };
+  });
+  if (!m.frames) problems.push(`${label}: the viewer has no video`);
+  else {
+    if (m.playing !== 1) problems.push(`${label}: ${m.playing} videos are loaded in the viewer, not only the one in view`);
+    if (!/autoplay=1/.test(m.src)) problems.push(`${label}: the video in the viewer does not play at once (${m.src})`);
+    if (!m.inside) problems.push(`${label}: the video is cropped by its slide`);
+    if (Math.abs(m.ratio - m.want) > 0.02)
+      problems.push(`${label}: the video is drawn ${m.ratio.toFixed(2)}, not ${m.want.toFixed(2)} (its own proportions)`);
+    if (m.wide < 200) problems.push(`${label}: the video is only ${Math.round(m.wide)} px wide`);
+  }
+  await page.keyboard.press('Escape');
+  await page
+    .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
+    .catch(() => problems.push(`${label}: Escape does not close the viewer`));
+  await page.waitForTimeout(300);
+  if (await dialog.locator('iframe').count()) problems.push(`${label}: the video stays in the closed viewer`);
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('[data-carousel-item]'))))
+    problems.push(`${label}: the focus does not go back to the carousel item`);
+  await page.close();
+}
+
 /** No item is wider than the screen (the owner, 28 Nov 2026): in every multi-aspect ratio carousel on the Blocks page (images, videos, mixed, uncontained) each item is at most the carousel's width, which is the screen minus both margins on a phone, and the page does not scroll sideways. */
 async function checkCarouselWidthCap(width, height) {
   const label = `${width}px carousel width cap`;
@@ -1750,6 +1811,7 @@ export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselImageTap ${w}`, () => checkCarouselImageTap(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselVideoTap ${w}`, () => checkCarouselVideoTap(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));

@@ -2,6 +2,6 @@
   "id": "carousel-image-tap",
   "kind": "paragraph",
   "mark": "feature",
-  "title": "Billeder i karrusel",
-  "text": "Besøgende kan se et billede i en karrusel på tæt hold. Tryk på et billede for at åbne det i fuld skærm, og stryg til det næste. Videoer afspilles stadig, og et billede med et link åbner stadig linket. På en telefon fylder billederne i fuld skærm hele skærmen, også i Billedgitter."
+  "title": "Billeder og videoer i karrusel",
+  "text": "Besøgende kan se et billede eller en video i en karrusel på tæt hold. Tryk for at åbne i fuld skærm, og stryg til den næste; en video afspilles der med sine knapper. Et element med et link åbner stadig linket. På en telefon fylder elementerne i fuld skærm hele skærmen, også i Billedgitter."
 }

@@ -2,6 +2,6 @@
   "id": "carousel-image-tap",
   "kind": "paragraph",
   "mark": "feature",
-  "title": "Carousel images",
-  "text": "Visitors can look at a carousel image closely. Tap an image to open it full screen and swipe to the next one. Videos still play, and an image with a link still opens the link. On a phone, full-screen images, also in Image grid, fill the screen."
+  "title": "Carousel items",
+  "text": "Visitors can look at a carousel image or video closely. Tap an item to open it full screen and swipe to the next one; a video plays there with its controls. An item with a link still opens the link. On a phone, full-screen items, also in Image grid, fill the screen."
 }
