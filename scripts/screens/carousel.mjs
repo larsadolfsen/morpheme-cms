@@ -745,14 +745,16 @@ async function checkCarouselRest(width, height) {
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);
-    if (r.layout === 'hero') {
+    // How the last items read (small, medium, large) is Material 3's phone picture; larger screens show more large items and have their own rules (the larger-screens plan).
+    const shapes = width < 600;
+    if (shapes && r.layout === 'hero') {
       const [a, b] = r.lastThree.slice(-2);
       if (r.lastThree.length < 2 || !(a <= 57 && b >= r.largest - 2))
         fail(
           `${at}: at the end the last visible items are ${r.lastThree.join(', ')} px wide, not a small one and then the large one (large is ${r.largest})`,
         );
     }
-    if (r.layout === 'multi-browse') {
+    if (shapes && r.layout === 'multi-browse') {
       const [a, b, c] = r.lastThree;
       const ok = r.lastThree.length === 3 && a <= 57 && b > a + 2 && b < c - 2 && c >= r.largest - 2;
       if (!ok)
