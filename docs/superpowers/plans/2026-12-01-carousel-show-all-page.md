@@ -53,7 +53,7 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.
 6. **Back, one level at a time** (owner, 1 Dec 2026: "Yes"). The back arrow goes `history.back()`, and Back (`popstate`) closes the
    view. **The Lightbox now does the same**, which replaces the owner's earlier "no phone Back for the Lightbox": opening it pushes one
-   entry with no address change, and Back closes it. From a picture opened on the Show all page, Back returns to the Show all page, and
+   entry with no address change, and Back closes it. From an image opened on the Show all page, Back returns to the Show all page, and
    Back again to the carousel. Closing either one by its own button goes `history.back()`, so no entry is left behind.
 7. **What goes.** The in-place Show all goes: the row no longer expands. Removed: `aria-expanded`, `data-fewer`, the "Show fewer" texts
    (`showFewer`, en-US and da-DK, *Vis færre*), #1333's guard for a swipe and a resize while expanded, and its CSS. Kept: `showAll`
