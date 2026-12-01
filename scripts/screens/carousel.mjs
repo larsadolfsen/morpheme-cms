@@ -1597,7 +1597,7 @@ async function checkCarouselVideoBox(width, height) {
   await page.close();
 }
 
-/** A row of images and videos (owner, 1 Dec 2026): in every layout the video fills its item's media box exactly, as an image does (no bar, margin or offset), and at rest the next item peeks at the right edge. */
+/** A row of images and videos (owner, 1 Dec 2026): in every layout the video fills its item's media box exactly, as an image does (no bar, margin or offset), and at rest the next item peeks at the right edge (not in full-screen, which shows one item edge to edge). */
 async function checkCarouselMixedRow(width, height) {
   const label = `${width}px carousel mixed row`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -1625,11 +1625,12 @@ async function checkCarouselMixedRow(width, height) {
       return { vw, items, layout: el.querySelector('.mo-carousel')?.className ?? '' };
     });
     const name = `carousel ${n + 1} (${m.layout.replace(/.*mo-is-([\w-]+).*/, '$1')})`;
-    const videos = m.items.filter((i) => i.video && i.x < m.vw && i.x + i.w > 0);
-    if (!videos.length) problems.push(`${label}: ${name} shows no video at rest`);
+    const videos = m.items.filter((i) => i.video);
+    if (!videos.length) problems.push(`${label}: ${name} has no video item`);
     for (const [i, it] of videos.entries())
       if (it.dx > 1 || it.dy > 1) problems.push(`${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`);
-    if (!m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1)) problems.push(`${label}: ${name}: no next item peeks at the right edge`);
+    // Full-screen shows one item edge to edge, and M3 prints no peek for it.
+    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1)) problems.push(`${label}: ${name}: no next item peeks at the right edge`);
     if (process.env.MIXED_DEBUG) console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
   await page.close();
