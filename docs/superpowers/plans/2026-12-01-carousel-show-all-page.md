@@ -49,6 +49,30 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
 8. **The editor.** The preview draws the arrow and `Show all` as on the site and opens the page in the preview the same way the
    dev's Lightbox work opens the Lightbox there. Nothing new to edit: the header is typed in place as today.
 
+## Tokens and components
+
+Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed value, no new component where one exists.
+`check:color-roles`, `check:editor-colors`, `check:mo-names` and `check:css-tokens` apply.
+
+| Part | Component (`theme/ui`, through `src/ui.tsx` in the editor) | Tokens |
+| :--- | :--- | :--- |
+| The arrow next to the header | `IconButton` (standard) with `Icon` `arrow_forward` (mirrored for right to left) | the icon button's own `--mo-comp-icon-button-*` |
+| `Show all` under the row | `Button` `kind="text"` | the button's own `--mo-comp-button-*` |
+| The page's surface | `Dialog` `kind="full-screen"`. **Missing, see below.** | `--mo-comp-full-screen-dialog-container-color`, `-container-shape`, `-container-elevation`; scrim `--mo-sys-color-scrim` |
+| The page's bar: back arrow and title | `TopAppBar` `kind="small"`, `leading` an `IconButton` with `Icon` `arrow_back`, title = the header or `Show all` | `--mo-comp-full-screen-dialog-header-*` (container colour, height, headline size, line height, weight, tracking, colour, icon colour, `on-scroll-container-color` and `-elevation` when the grid scrolls under it) |
+| The items | the theme's grid `.mo-staggered-grid`; media as the Image grid draws it (`CardMedia`), cards as `Card` in the block's variant | `--mo-comp-grid-columns`, `--mo-comp-grid-gap`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`; corners `--mo-sys-shape-corner-*` as the card variant has them |
+| Tap an item | `Lightbox` (`theme/ui/Lightbox.tsx`, `lightboxControl.ts`) | `--mo-comp-lightbox-surface`, `--mo-comp-lightbox-ink` |
+| Hover, focus, pressed on items and buttons | the components' own state layers | `--mo-sys-state-{hover,focus,pressed}-state-layer-*`, focus ring `--mo-sys-state-focus-indicator-*` |
+| Colours inside | the on-colours of the surface | `--mo-sys-color-surface`, `--mo-sys-color-on-surface`, `--mo-sys-color-on-surface-variant` |
+| Open, close, Lateral | the shared transitions (`plans/2026-12-01-page-transitions.md`, rule 1) | `--mo-sys-motion-spring-default-spatial` and its `-duration` (slide), `--mo-sys-motion-spring-default-effects` and its `-duration` (fade) |
+| Spacing | none of its own: the grid's and the bar's tokens | `--mo-ref-space-*` only where a token above does not cover it |
+
+**Missing, to add to the theme first (owner's yes, skill `developer`):** `Dialog`'s full-screen kind is full-screen only below 600 dp.
+From 600 dp it becomes the basic dialog, because M3 says full-screen dialogs "are for compact breakpoints only". M3's Show all is "a
+dedicated vertically-scrolling page", not a dialog, so it needs a page at every width. Proposal: a `kind="page"` on the theme's `Dialog`.
+It is the same modal `<dialog>`, its focus and `Escape`, and the full-screen header with a back arrow, at every width. It is shown in the
+component gallery, and it is the editor's B2 page on the site. Until the owner says yes, the page is built at the compact width only.
+
 ## Checks
 
 - `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow, `Escape` and `popstate`; focus
