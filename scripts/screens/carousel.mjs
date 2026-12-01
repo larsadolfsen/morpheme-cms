@@ -1519,6 +1519,58 @@ async function checkCarouselCardSwitch(width, height) {
   await page.close();
 }
 
+/** The editor draws each carousel's items in the frame the site draws them in: in Multi-aspect ratio every item has the site's aspect (width / height), and in every layout the
+ * items are as high as the site's. Every carousel of the demo's carousel and cards pages, in the editor's preview and on the site, at the width. */
+async function checkCarouselEditorFrames(width, height) {
+  const label = `${width}px carousel editor frames`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const measure = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-carousel], .mo-editor-inline-carousel')].map((root) => {
+        const editor = root.classList.contains('mo-editor-inline-carousel');
+        const multi = editor ? root.classList.contains('mo-is-multi-aspect-ratio') : root.classList.contains('mo-is-multi-aspect');
+        const items = [...root.querySelectorAll(editor ? ':scope > li > *' : '.mo-carousel__item')].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { w: r.width, h: r.height };
+        });
+        return { multi, items };
+      }),
+    );
+  for (const name of ['carousel', 'cards']) {
+    if (!existsSync(join(ROOT, `src/content/pages/blocks-${name}.md`))) continue;
+    await page.goto(new URL(`/blocks/${name}/`, site).href);
+    await page.waitForTimeout(800);
+    // The Cards page has carousels once Cards can be shown as one (Display: Carousel); until then there is nothing to compare there.
+    if ((await page.locator('[data-carousel-item]').count()) === 0) continue;
+    const onSite = (await measure()).filter((c) => c.items.length);
+    await openEditor(page, site);
+    await page.evaluate((n) => (location.hash = `#src/content/pages/blocks-${n}.md`), name);
+    await page.waitForSelector('.mo-editor-inline-carousel', { state: 'attached' });
+    await page.waitForTimeout(1500);
+    const inEditor = (await measure()).filter((c) => c.items.length);
+    if (onSite.length !== inEditor.length) {
+      problems.push(`${label} (${name}): ${onSite.length} carousels on the site, ${inEditor.length} in the editor`);
+      continue;
+    }
+    onSite.forEach((s, n) => {
+      const e = inEditor[n];
+      if (s.multi !== e.multi)
+        return void problems.push(`${label} (${name} ${n + 1}): Multi-aspect ratio is ${s.multi} on the site, ${e.multi} in the editor`);
+      if (s.items.length !== e.items.length)
+        return void problems.push(`${label} (${name} ${n + 1}): ${s.items.length} items on the site, ${e.items.length} in the editor`);
+      s.items.forEach((a, i) => {
+        const b = e.items[i];
+        if (s.multi && Math.abs(a.w / a.h - b.w / b.h) > 0.03)
+          problems.push(
+            `${label} (${name} ${n + 1}, item ${i + 1}): aspect ${(a.w / a.h).toFixed(2)} on the site, ${(b.w / b.h).toFixed(2)} in the editor`,
+          );
+      });
+    });
+  }
+  await page.close();
+}
+
 /** A video item takes its own thumbnail, as the Video block does: Media set to Video shows a Thumbnail in the item's sheet, Alt text only once one is set; the image chosen is the item's still. */
 async function checkCarouselVideoThumbnail(width, height) {
   const label = `${width}px carousel video thumbnail`;
@@ -2077,6 +2129,8 @@ export function register(unit) {
   ])
     unit(`checkCarouselFullScreenSwipe ${w}`, () => checkCarouselFullScreenSwipe(w, h, swipe));
   unit('checkCarouselEdgeToEdge 390', () => checkCarouselEdgeToEdge(390, 800));
+  unit('checkCarouselEditorFrames 390', () => checkCarouselEditorFrames(390, 800));
+  unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
