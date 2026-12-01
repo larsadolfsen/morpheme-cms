@@ -727,6 +727,8 @@ async function checkCarouselRest(width, height) {
         rowLeft: box.left,
         rowRight: box.right,
         firstLeft: starts[0].left,
+        // A row only a few px wider than the screen (all its items fit between the 16 px paddings) has nothing to slide out.
+        slides: row.scrollWidth - row.clientWidth > 32,
         leftTouch: mid.some((i) => i.left <= 1 && i.right > 1),
         rightTouch: mid.some((i) => i.right >= vw - 1 && i.left < vw - 1),
         lastRight: end[end.length - 1].right,
@@ -743,8 +745,8 @@ async function checkCarouselRest(width, height) {
       problems.push(`${at}: row is ${r.rowLeft}..${r.rowRight} of ${r.vw} px, not edge to edge`);
     if (Math.abs(r.firstLeft - (full ? 0 : 16)) > 1)
       problems.push(`${at}: first item rests ${r.firstLeft} px from the left, not ${full ? 0 : 16}`);
-    if (!r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
-    if (!r.rightTouch) fail(`${at}: scrolled part-way, no item reaches the screen's right edge`);
+    if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
+    if (r.slides && !r.rightTouch) fail(`${at}: scrolled part-way, no item reaches the screen's right edge`);
     const wantRight = r.vw - (full ? 0 : 16);
     if (Math.abs(r.lastRight - wantRight) > 1)
       fail(`${at}: scrolled to the end, the last item's right edge is ${r.lastRight} px, not ${wantRight}`);
