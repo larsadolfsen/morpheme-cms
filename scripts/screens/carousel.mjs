@@ -703,9 +703,12 @@ async function checkCarouselRest(width, height) {
         mid.push(...items.map(shown));
       }
       if (!keyline) {
-        row.scrollLeft = Math.round(items[0].getBoundingClientRect().width / 2);
-        await settle();
-        mid.push(...items.map(shown));
+        // An item is cut by the right edge at some scroll positions only (the row may be only a little wider than the screen): try a few.
+        for (const part of [0.5, 0.25, 0.75]) {
+          row.scrollLeft = Math.round(items[0].getBoundingClientRect().width * part);
+          await settle();
+          mid.push(...items.map(shown));
+        }
       }
       row.scrollLeft = row.scrollWidth;
       await settle();
