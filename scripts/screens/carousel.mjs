@@ -668,8 +668,10 @@ async function checkCarouselRest(width, height) {
       if (!carousel || carousel.closest('[data-expanded]')) return null;
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth + 1) return null;
+      // A full-screen carousel is drawn as a hero from 840 px and in landscape (carouselLayout.ts swaps its class), and then rests as a hero does.
+      const declared = carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained');
       const layout =
-        (carousel.dataset.carouselLayout ?? (carousel.classList.contains('mo-is-multi-aspect') ? 'multi-aspect-ratio' : 'uncontained')) +
+        (declared === 'full-screen' && carousel.classList.contains('mo-is-hero') ? 'hero' : declared) +
         (carousel.dataset.carouselAlignment === 'center' ? '-center' : '');
       const vw = innerWidth;
       row.scrollIntoView({ block: 'center' });
@@ -1721,7 +1723,7 @@ export function register(unit) {
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
-  for (const w of [360, 390, 412]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
+  for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));
   unit('checkCarousel 600', () => checkCarousel(600, 900));
   unit('checkCarousel 840', () => checkCarousel(840, 900));
