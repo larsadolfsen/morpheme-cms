@@ -491,11 +491,13 @@ async function checkCarouselEdgeToEdge(width, height) {
     checked++;
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
-    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) clips its row at the padding (${r.clip})`);
+    // At rest the row is clipped to its 16 px padding, so no neighbour shows in the strips; items reach the screen's edges only while it moves (checkCarouselRest).
+    if (!/^inset\(0(px)? 16px\)$/.test(r.clip) && !/^inset\(0px 16px 0px 16px\)$/.test(r.clip))
+      problems.push(`${label}: carousel ${k} (${r.layout}) is not clipped to its 16 px padding at rest (${r.clip})`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
-    if (!r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's left edge once scrolled`);
-    if (!r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws no item at the screen's right edge once scrolled`);
+    if (r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the left edge at rest`);
+    if (r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the right edge at rest`);
   }
   if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
@@ -1724,9 +1726,9 @@ async function checkCarouselMixedRow(width, height) {
         problems.push(
           `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
         );
-    // Full-screen shows one item edge to edge, and M3 prints no peek for it.
-    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1))
-      problems.push(`${label}: ${name}: no next item peeks at the right edge`);
+    // Full-screen shows one item edge to edge, and M3 prints no peek for it. At rest the whole items end 16 px before the screen's edge and the next item starts in or after that strip (it shows only while the row moves).
+    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw - 16 + 1))
+      problems.push(`${label}: ${name}: no next item follows the last whole one at the right edge`);
     if (process.env.MIXED_DEBUG)
       console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
