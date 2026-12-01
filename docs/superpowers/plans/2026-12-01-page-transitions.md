@@ -3,6 +3,8 @@
 Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (after the carousel's Show all page,
 `plans/2026-12-01-carousel-show-all-page.md`, which becomes one case of this plan). Written by the Architect. No code here.
 
+**Version: 0.19.8, all batches** (owner, 1 Dec 2026: "0.19.8"). PM 0.19.8 hands it out.
+
 ## What we follow
 
 - **Material 3, Transition patterns** (`/styles/motion/transitions/transition-patterns`, read with Playwright 1 Dec 2026). It prints six
@@ -77,6 +79,4 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 
 ## Open for the owner
 
-1. Version: the Show all page stays in 0.19.8. Should the rest go to **0.23 Editor** (with app bars and sheets, which already move there),
-   to a version of its own, or batch 1 (site) earlier?
-2. Should a theme be allowed to turn sliding off (rule 6), or does every site slide?
+1. Should a theme be allowed to turn sliding off (rule 6), or does every site slide?
