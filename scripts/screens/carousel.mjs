@@ -1597,6 +1597,58 @@ async function checkCarouselVideoBox(width, height) {
   await page.close();
 }
 
+/** A row of images and videos (owner, 1 Dec 2026): in every layout the video fills its item's media box exactly, as an image does (no bar, margin or offset), and at rest the next item peeks at the right edge (not in full-screen, which shows one item edge to edge). */
+async function checkCarouselMixedRow(width, height) {
+  const label = `${width}px carousel mixed row`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const count = await page
+    .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+    .count();
+  if (count < 4)
+    problems.push(`${label}: ${count} mixed image and video carousels on the Blocks page (expected one for each fixed layout)`);
+  for (let n = 0; n < count; n++) {
+    const root = page
+      .locator('.mo-block-carousel:has(.mo-block-video__facade):has(.mo-block-carousel__item-media img):not(:has(.mo-is-multi-aspect))')
+      .nth(n);
+    await root.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const m = await root.evaluate((el) => {
+      const vw = document.documentElement.clientWidth;
+      const items = [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
+        const box = li.getBoundingClientRect();
+        const media = li.querySelector('.mo-block-carousel__item-media')?.getBoundingClientRect();
+        const facade = li.querySelector('.mo-block-video__facade')?.getBoundingClientRect();
+        const play = li.querySelector('.mo-block-video__facade button, .mo-block-video__facade svg');
+        return {
+          x: box.left,
+          w: box.width,
+          video: !!facade,
+          hasPlay: !!play,
+          dx: facade && media ? Math.max(Math.abs(facade.left - media.left), Math.abs(facade.right - media.right)) : null,
+          dy: facade && media ? Math.max(Math.abs(facade.top - media.top), Math.abs(facade.bottom - media.bottom)) : null,
+        };
+      });
+      return { vw, items, layout: el.querySelector('.mo-carousel')?.className ?? '' };
+    });
+    const name = `carousel ${n + 1} (${m.layout.replace(/.*mo-is-([\w-]+).*/, '$1')})`;
+    const videos = m.items.filter((i) => i.video);
+    if (!videos.length) problems.push(`${label}: ${name} has no video item`);
+    for (const [i, it] of videos.entries())
+      if (it.dx > 1 || it.dy > 1)
+        problems.push(
+          `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
+        );
+    // Full-screen shows one item edge to edge, and M3 prints no peek for it.
+    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw + 1))
+      problems.push(`${label}: ${name}: no next item peeks at the right edge`);
+    if (process.env.MIXED_DEBUG)
+      console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
+  }
+  await page.close();
+}
+
 /** No item is wider than the screen (the owner, 28 Nov 2026): in every multi-aspect ratio carousel on the Blocks page (images, videos, mixed, uncontained) each item is at most the carousel's width, which is the screen minus both margins on a phone, and the page does not scroll sideways. */
 async function checkCarouselWidthCap(width, height) {
   const label = `${width}px carousel width cap`;
@@ -1630,6 +1682,7 @@ async function checkCarouselWidthCap(width, height) {
 export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
+  for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));
