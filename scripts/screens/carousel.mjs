@@ -1726,53 +1726,92 @@ async function checkCarouselVideoTap(width, height) {
     problems.push(`${label}: no carousel with a plain video on the Blocks page`);
     return page.close();
   }
-  await root.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(800);
-  const dialog = root.locator('dialog[data-lightbox]');
-  const video = root.locator('[data-carousel-video]').first();
-  await video.scrollIntoViewIfNeeded();
-  await video.locator('a[data-video]').click();
-  if (!(await dialog.evaluate((d) => d.open))) {
-    problems.push(`${label}: a tap on a video does not open the viewer`);
-    return page.close();
+  // Each case opens one video and closes it one way: a landscape video closed with Escape, a portrait one (multi-aspect carousel) closed with the Close button.
+  const cases = [
+    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'Escape' },
+    {
+      name: 'portrait video',
+      pick: () => page.locator('[data-carousel-video][data-aspect="0.5625"]').first(),
+      close: 'button',
+    },
+    { name: 'landscape video', pick: () => root.locator('[data-carousel-video]').first(), close: 'button' },
+  ];
+  for (const c of cases) {
+    const tag = `${label} (${c.name}, closed with ${c.close})`;
+    const video = c.pick();
+    if (!(await video.count())) {
+      problems.push(`${tag}: no such video on the Blocks page`);
+      continue;
+    }
+    const block = video.locator('xpath=ancestor::*[@data-carousel-block][1]');
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const dialog = block.locator('dialog[data-lightbox]');
+    await video.scrollIntoViewIfNeeded();
+    await video.locator('a[data-video]').click();
+    if (!(await dialog.evaluate((d) => d.open))) {
+      problems.push(`${tag}: a tap on a video does not open the viewer`);
+      continue;
+    }
+    if (await video.locator('iframe').count()) problems.push(`${tag}: the video started in the row, not in the viewer`);
+    await page.waitForTimeout(600);
+    const m = await dialog.evaluate((d) => {
+      const frames = [...d.querySelectorAll('iframe[data-src]')];
+      const on = frames.filter((f) => f.getAttribute('src'));
+      const f = on[0];
+      const slide = f?.closest('li')?.getBoundingClientRect();
+      const box = f?.getBoundingClientRect();
+      const wrap = f?.closest('.mo-lightbox__video')?.getBoundingClientRect();
+      const want = Number(f?.closest('.mo-lightbox__video')?.style.getPropertyValue('--mo-comp-lightbox-ratio')) || 16 / 9;
+      return {
+        frames: frames.length,
+        playing: on.length,
+        src: f?.getAttribute('src') ?? '',
+        inside:
+          !!slide &&
+          box.left >= slide.left - 1 &&
+          box.right <= slide.right + 1 &&
+          box.top >= slide.top - 1 &&
+          box.bottom <= slide.bottom + 1,
+        ratio: box ? box.width / box.height : 0,
+        want,
+        wide: box?.width ?? 0,
+        fills: !!box && !!wrap && Math.abs(box.width - wrap.width) < 1.5 && Math.abs(box.height - wrap.height) < 1.5,
+      };
+    });
+    const arrows = await dialog.evaluate((d) =>
+      [...d.querySelectorAll('.mo-lightbox__previous, .mo-lightbox__next')].map((b) => ({
+        shown: getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden' && b.getClientRects().length > 0,
+      })),
+    );
+    if (width < 600 && arrows.some((a) => a.shown))
+      problems.push(`${tag}: Previous or Next is drawn or focusable on a phone (swipe is the way)`);
+    if (width >= 840 && !arrows.some((a) => a.shown)) problems.push(`${tag}: no Previous or Next on a computer`);
+    if (!m.frames) problems.push(`${tag}: the viewer has no video`);
+    else {
+      if (m.playing !== 1) problems.push(`${tag}: ${m.playing} videos are loaded in the viewer, not only the one in view`);
+      if (!/autoplay=1/.test(m.src)) problems.push(`${tag}: the video in the viewer does not play at once (${m.src})`);
+      if (c.name === 'portrait video' && m.want >= 1)
+        problems.push(`${tag}: the video picked is not portrait (ratio ${m.want.toFixed(2)})`);
+      if (!m.inside) problems.push(`${tag}: the video is cropped by its slide`);
+      if (!m.fills) problems.push(`${tag}: the video's frame does not fill its box`);
+      if (Math.abs(m.ratio - m.want) > 0.02)
+        problems.push(`${tag}: the video is drawn ${m.ratio.toFixed(2)}, not ${m.want.toFixed(2)} (its own proportions)`);
+      if (m.wide < 200) problems.push(`${tag}: the video is only ${Math.round(m.wide)} px wide`);
+    }
+    if (c.close === 'Escape') await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: /close/i }).first().click();
+    await page
+      .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
+      .catch(() => problems.push(`${tag}: ${c.close} does not close the viewer`));
+    await page.waitForTimeout(300);
+    if (await dialog.locator('iframe').count()) problems.push(`${tag}: the video stays in the closed viewer`);
+    const focus = await page.evaluate(() => {
+      const a = document.activeElement;
+      return { onItem: !!a?.closest('[data-carousel-item]'), what: a ? `${a.tagName.toLowerCase()}.${a.className}` : 'nothing' };
+    });
+    if (!focus.onItem) problems.push(`${tag}: the focus does not go back to the carousel item (it is on ${focus.what})`);
   }
-  if (await video.locator('iframe').count()) problems.push(`${label}: the video started in the row, not in the viewer`);
-  await page.waitForTimeout(600);
-  const m = await dialog.evaluate((d) => {
-    const frames = [...d.querySelectorAll('iframe[data-src]')];
-    const on = frames.filter((f) => f.getAttribute('src'));
-    const f = on[0];
-    const slide = f?.closest('li')?.getBoundingClientRect();
-    const box = f?.getBoundingClientRect();
-    const want = Number(f?.closest('.mo-lightbox__video')?.style.getPropertyValue('--mo-comp-lightbox-ratio')) || 16 / 9;
-    return {
-      frames: frames.length,
-      playing: on.length,
-      src: f?.getAttribute('src') ?? '',
-      inside:
-        !!slide && box.left >= slide.left - 1 && box.right <= slide.right + 1 && box.top >= slide.top - 1 && box.bottom <= slide.bottom + 1,
-      ratio: box ? box.width / box.height : 0,
-      want,
-      wide: box?.width ?? 0,
-    };
-  });
-  if (!m.frames) problems.push(`${label}: the viewer has no video`);
-  else {
-    if (m.playing !== 1) problems.push(`${label}: ${m.playing} videos are loaded in the viewer, not only the one in view`);
-    if (!/autoplay=1/.test(m.src)) problems.push(`${label}: the video in the viewer does not play at once (${m.src})`);
-    if (!m.inside) problems.push(`${label}: the video is cropped by its slide`);
-    if (Math.abs(m.ratio - m.want) > 0.02)
-      problems.push(`${label}: the video is drawn ${m.ratio.toFixed(2)}, not ${m.want.toFixed(2)} (its own proportions)`);
-    if (m.wide < 200) problems.push(`${label}: the video is only ${Math.round(m.wide)} px wide`);
-  }
-  await page.keyboard.press('Escape');
-  await page
-    .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
-    .catch(() => problems.push(`${label}: Escape does not close the viewer`));
-  await page.waitForTimeout(300);
-  if (await dialog.locator('iframe').count()) problems.push(`${label}: the video stays in the closed viewer`);
-  if (!(await page.evaluate(() => !!document.activeElement?.closest('[data-carousel-item]'))))
-    problems.push(`${label}: the focus does not go back to the carousel item`);
   await page.close();
 }
 

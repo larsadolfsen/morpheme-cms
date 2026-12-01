@@ -88,11 +88,14 @@
     width: min(100cqw, 100cqh * var(--mo-comp-lightbox-ratio, 1.778));
     aspect-ratio: var(--mo-comp-lightbox-ratio, 1.778);
   }
-  .mo-lightbox__frame {
+  /* The frame fills its box, which keeps the video's ratio; the prose's 16 / 9 for embeds (base.css) must not shrink a portrait video to a landscape strip. */
+  .mo-lightbox__video > .mo-lightbox__frame {
     display: block;
     width: 100%;
     height: 100%;
+    aspect-ratio: auto;
     border: 0;
+    border-radius: 0;
   }
   .mo-lightbox__caption {
     max-width: 40rem;
@@ -107,7 +110,7 @@
     line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem);
     text-align: center;
   }
-  /* Previous and Next: at the sides from medium; on a phone, where swiping is the way, they are out of sight and come back with the keyboard's focus. */
+  /* Previous and Next: at the sides from medium; on a phone, where swiping is the way, they are not drawn. */
   .mo-lightbox__previous,
   .mo-lightbox__next {
     position: absolute;
@@ -141,10 +144,10 @@
     .mo-lightbox__item {
       padding: 0;
     }
-    .mo-lightbox__previous:not(:focus-visible),
-    .mo-lightbox__next:not(:focus-visible) {
-      opacity: 0;
-      pointer-events: none;
+    /* M3 (Carousel): swipe on touch. The arrows are gone, not only faded: they take no focus and no tap (the arrow keys still move). */
+    .mo-lightbox__previous,
+    .mo-lightbox__next {
+      display: none;
     }
   }
   @media (width >= 37.5rem) {

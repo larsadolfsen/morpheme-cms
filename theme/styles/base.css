@@ -248,7 +248,7 @@
     border-radius: 0;
   }
   /* Video embeds (an embed that needs another size, an app's calendar, sets its own). */
-  .mo-prose :where(iframe) {
+  .mo-prose :where(iframe:not(.mo-lightbox__frame)) {
     width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;
