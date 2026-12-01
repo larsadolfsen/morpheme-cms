@@ -44,6 +44,11 @@ a proof or a screenshot asks the PM for it.
     not hand it to the owner as a question. (Why: on 1 Dec 2026 "All carousels need to be fixed" was relayed to every layout, though M3
     crops the image to the frame in every layout but multi-aspect ratio; the owner: "Stop for a second. Only when they are supposed to
     get their original width".)
+    Reading includes every page the read pages point to (a page that says "use the legacy easing and duration system" sends the
+    Architect to that system's page) and checking each "no gap" a subagent reports against the page itself. (Why: the 1 Dec 2026 page
+    transitions plan read the transition patterns page, which says transitions use the easing and duration system, but not that
+    system's page; its rules for enter, exit and size were missed until the owner pointed to it, and the audit agent's "Motion: no gaps"
+    had been taken unchecked.)
   - **Where a gap goes.** The Architect puts an M3 gap into the version that builds that part (the version being built now when its component
     is being built there) and tells the owner where it put it; the owner moves it if wanted. This is the exception to *Where a feature or
     a bug goes* (section 2).
