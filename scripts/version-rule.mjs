@@ -6,8 +6,8 @@
 //   node scripts/version-rule.mjs next                                 publish.yml, job `next`: prints the test version to stage, or nothing
 //
 // The check, on a pull request into `main` and on a feature's first pull request (into `feature/*`, package.json's version differs from the base's):
-//  - on a pull request into `main` (the merge gate), `version` above npm's `latest` is exactly one step above it (next patch, or next minor `.0`)
-//    and not published yet;
+//  - on a pull request into `main` (the merge gate), `version` above npm's `latest` is exactly one step above it (next patch, or next minor `.0`,
+//    or the one step of SKIPPED_STEPS: 0.19.10 after 0.19.8) and not published yet;
 //  - on a feature's first pull request, `version` above `latest` is not published and at most in the next minor's line (latest 0.18.1: 0.18.x or
 //    0.19.y, never 0.20.0): features are built side by side, so the version may be above the next one (owner, 20 Nov 2026);
 //  - `version` below `latest` fails;
@@ -22,6 +22,11 @@ export const PACKAGE = '@morphemecms/cms';
 /** From this `latest` on, a version equal to `latest` with a non-empty changeset fails (0.19.0 is the first version set when its feature started). */
 export const STRICT_FROM = '0.19.0';
 const ORDER = ['none', 'patch', 'minor', 'major'];
+/**
+ * The one step on a merge to `main` that is not the next patch or minor: nothing is planned as 0.19.9 (it became 0.22), so from `latest` 0.19.8 the
+ * line 0.19.10 may follow (owner, 1 Dec 2026; docs/superpowers/plans/2026-11-30-0-19-10-token-and-class-names.md). Keys are `latest`, values the extra versions.
+ */
+export const SKIPPED_STEPS = Object.freeze({ '0.19.8': ['0.19.10'] });
 
 /** The level a changeset's front matter gives @morphemecms/cms: none (an empty changeset), patch, minor or major. */
 export function levelOf(text) {
@@ -88,7 +93,7 @@ export function checkVersion({ base, version, baseVersion, latest, published, no
       return [
         `package.json says ${version}, but a feature's version is above npm's latest ${latest}, not published, and at most ${major}.${line}.x.`,
       ];
-  } else if (version !== patch && version !== minor)
+  } else if (version !== patch && version !== minor && !SKIPPED_STEPS[latest]?.includes(version))
     return [
       `package.json says ${version}, but a feature's version is exactly one step above npm's latest ${latest}: ${patch} (next patch) or ${minor} (next minor).`,
     ];

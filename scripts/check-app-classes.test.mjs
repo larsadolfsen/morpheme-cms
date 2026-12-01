@@ -22,7 +22,7 @@ function site(apps) {
 test('a contract-8 app that uses a mo- class the CMS lacks is refused, with the class and the file', () => {
   const root = site({
     mailchimp: {
-      api: 8,
+      api: 9,
       css: '.mo-mailchimp { color: red } .mo-card { gap: 1px }',
       code: 'export default () => <i className="mo-button mo-btn-tonal mo-signup" />;',
     },
@@ -36,7 +36,7 @@ test('a contract-8 app that uses a mo- class the CMS lacks is refused, with the 
 test('plain class names, custom properties and data attributes are not mo- classes', () => {
   const root = site({
     shop: {
-      api: 8,
+      api: 9,
       css: '.signup { color: var(--mo-sys-color-primary) } [data-mo-app] a { x: y }',
       code: '<i className="signup" data-mo-app="x" />',
     },
