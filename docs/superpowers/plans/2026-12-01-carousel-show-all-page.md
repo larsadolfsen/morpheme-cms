@@ -33,6 +33,8 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
      `TopAppBar` `kind="small"` with a back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none), and
      below it the items in the theme's grid (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards,
      *Display: Carousel*) shows its cards in the same grid, and a tap does what a tap on the card does.
+   - **Whole text.** Each item's title, subhead and text show in full here, with no one-line clamp, so the page is the way to read
+     what the carousel cuts off (M3, text truncation; `plans/2026-12-01-carousel-lightbox-m3-gaps.md`, 2).
    - **Back without an address** (owner, 1 Dec 2026: "Yes" to the Architect's recommendation). Opening it pushes one history entry
      with the address unchanged (`history.pushState({ moView: 'all' }, '')`), so the phone's and the browser's Back close it. A reload
      or a shared link shows the normal page, because there is nothing in the address to open it from. On load, a leftover `moView`

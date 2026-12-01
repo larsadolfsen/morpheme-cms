@@ -25,6 +25,20 @@ a proof or a screenshot asks the PM for it.
 
 ## 1. What the CTO owns
 
+- **Material 3 alignment comes first** (owner, 1 Dec 2026: "This is not about asking me questions. It is about your time as architect.
+  Your job is to make sure we align with md3 at first priority"). The CTO's time goes first to making the site, the theme and the editor
+  do what m3.material.io prints:
+  - **The gap register.** It keeps `docs/superpowers/specs/2026-12-01-m3-gap-register.md`: every place the CMS differs from M3, with
+    the version that closes it. It reads M3's pages again (they change: Expressive, new layouts, new components) and adds what it finds.
+  - **Think before planning or relaying.** Before it plans, sends or widens a task, it reads what M3 prints for every case the task
+    touches (each layout, variant, width and device) and makes the plan do what M3 does in each. It does this thinking itself; it does
+    not hand it to the owner as a question. (Why: on 1 Dec 2026 "All carousels need to be fixed" was relayed to every layout, though M3
+    crops the image to the frame in every layout but multi-aspect ratio; the owner: "Stop for a second. Only when they are supposed to
+    get their original width".)
+  - **Where a gap goes.** The CTO puts an M3 gap into the version that builds that part (the version being built now when its component
+    is being built there) and tells the owner where it put it; the owner moves it if wanted. This is the exception to *Where a feature or
+    a bug goes* (section 2).
+
 - **The direction.** The roadmap (`docs/superpowers/plans/2026-11-14-roadmap-0-18-to-0-24.md`), the specs and plans in
   `docs/superpowers/`, and which version line gets what.
 - **The design of the system.** Components and their contracts, tokens, the CSS and file structure, the editor and the site's
