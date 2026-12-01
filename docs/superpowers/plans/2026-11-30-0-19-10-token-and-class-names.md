@@ -5,18 +5,28 @@
 **Version**: `0.19.10` set in `package.json`, `package-lock.json`, and `starter/package.json`.
 **Goal**: Follow Google Material Design 3 (MD3) 100%, prefixing all classes and tokens with `mo-`, establishing a zero-guesswork standardized system that vibe coders and AI agents can rely on.
 
-## Open before a PM gets it (Architect, 1 Dec 2026)
+## Decided and checked (1 Dec 2026)
 
-1. **Updating sites.** `lib/migrate-code-maps.mjs` reads `scripts/m3-names.json` and `scripts/renamed-classes.json` to rewrite a site's own
-   themes and apps (Venus, Sara's app, store apps) on update; sites skip versions (rule *Removing a block or a stored form keeps its
-   migration*, skill `developer`), and 0.20's goal is safe updates from any version. Deleting the maps (section 1.2, batch 01) breaks a
-   site that updates from 0.19.5 or older. Proposal: no aliases in the CMS's own code, as the owner said, but the maps stay, every new
-   rename is added to them, and the names a theme or app uses change with a `THEME_API`/`APP_API` raise, as contract 8 did. Waits for the
-   owner.
-2. **M3 facts to read from the real pages** (skill `material-3`, Playwright), before the batch that needs them: the app bars' address
-   (the skills use `/components/app-bars/`, this plan `/components/top-app-bar/`); segmented buttons and the small and surface FAB
-   called deprecated (batch 02); *Scroll fields* (batch 05); every token name and dp value quoted here.
-3. **0.19.9.** Whether a 0.19.9 comes between 0.19.8 and this version (it decides batch 01's version-rule change).
+1. **No migration script; Venus and the apps are fixed instead** (owner, 1 Dec 2026: "We need to fix Venus and apps, but we don't need a
+   migration script"). The rename maps and AST scripts go (batch 01), and `lib/migrate-code-maps.mjs` no longer rewrites a site's themes
+   and apps for these names. Instead, every theme and app the owner has (`morpheme-apps`: Venus and the store apps; Sara's own app
+   *Sara* in her site's repository) gets a new version with the new names, released with 0.19.10, and `THEME_API`/`APP_API` are raised
+   so an old theme or app is named, not silently broken. Each batch lists what it renames in Venus and the apps.
+2. **The M3 facts, read from the real pages with Playwright on 1 Dec 2026** (Architect), and from `docs/m3-tokens`:
+   - Confirmed: every component page linked here exists, *Scroll fields* included. Segmented buttons: "no longer recommended in the
+     Material 3 expressive update … use the connected button group instead". FAB: "Small FAB size is no longer recommended", "Surface
+     color FABs are no longer recommended" (both "still available", so dropping them follows Expressive). Button heights 32, 40, 56, 96,
+     136 dp and FAB 56, 80, 96 dp (`md.comp.button.*.container.height`, `md.comp.fab*.container.height`). Switch icons 16 dp selected and
+     unselected. App bars: "Four variants: Search app bar, small, medium flexible, large flexible"; the old medium and large "are no
+     longer recommended"; centred text is an option of the small app bar, not a variant. Icon buttons: filled, tonal, outlined, standard.
+     Progress indicators: determinate and indeterminate, flat and wavy, thickness default 4 dp and variable. Tooltips: plain and rich.
+   - Corrected below: the app bars live at `/components/app-bars/` and their Expressive tokens are `md.comp.app-bar.*`, so
+     `--mo-comp-app-bar-*` (`top-app-bar` is the baseline set); the shape scale also has *large increased* 20 dp, *extra large increased*
+     32 dp and *extra extra large* 48 dp (`/styles/shape/corner-radius-scale`); motion is M3's physics system with springs, which
+     "is replacing the previous system based on easing and duration" (`/styles/motion/overview`), as the owner's motion rule already
+     has; three foundation links were dead or moved (color roles, shape overview, shape scale).
+3. **0.19.9.** Nothing is planned as 0.19.9 now (the former 0.19.9 became 0.22 on 27 Nov 2026). Open: whether this version is numbered
+   0.19.10 with batch 01's version-rule change, or 0.19.9 without it.
 
 ---
 
@@ -150,10 +160,10 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 ---
 
 ### 3.3 Navigation & App Bars (7 components)
-- **Top App Bar** (Small, Centered, Medium Flexible, Large Flexible, Search):
-  - [Overview](https://m3.material.io/components/top-app-bar/overview) | [Specs](https://m3.material.io/components/top-app-bar/specs) | [Guidelines](https://m3.material.io/components/top-app-bar/guidelines) | [Accessibility](https://m3.material.io/components/top-app-bar/accessibility)
-  - Class: `.mo-top-app-bar`, `.mo-is-small`, `.mo-is-medium`, `.mo-is-large`, `.mo-is-centered`, `.mo-is-search`
-  - Tokens: `--mo-comp-top-app-bar-*`
+- **App bars** (Search, Small, Medium flexible, Large flexible; centred text is an option of Small):
+  - [Overview](https://m3.material.io/components/app-bars/overview) | [Specs](https://m3.material.io/components/app-bars/specs) | [Guidelines](https://m3.material.io/components/app-bars/guidelines) | [Accessibility](https://m3.material.io/components/app-bars/accessibility)
+  - Class: `.mo-app-bar` (M3's name; replaces `.mo-top-app-bar`), `.mo-is-small`, `.mo-is-medium-flexible`, `.mo-is-large-flexible`, `.mo-is-search`, `.mo-is-centered` (small only)
+  - Tokens: `--mo-comp-app-bar-*` (M3 Expressive `md.comp.app-bar.*`; `md.comp.top-app-bar.*` is the baseline set)
 - **Navigation Bar**:
   - [Overview](https://m3.material.io/components/navigation-bar/overview) | [Specs](https://m3.material.io/components/navigation-bar/specs) | [Guidelines](https://m3.material.io/components/navigation-bar/guidelines) | [Accessibility](https://m3.material.io/components/navigation-bar/accessibility)
   - Class: `.mo-navigation-bar`, `.mo-navigation-bar__item`, `.mo-navigation-bar__active-indicator`
@@ -249,16 +259,16 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 ### 3.6 The 7 MD3 Style Foundations (Styles Sidebar)
 Every visual style in Morpheme CMS maps directly to MD3's 7 foundation categories:
 
-1. **Color** ([Overview](https://m3.material.io/styles/color/overview) | [Specs](https://m3.material.io/styles/color/the-color-system/color-roles)):
+1. **Color** ([Overview](https://m3.material.io/styles/color/overview) | [Color roles](https://m3.material.io/styles/color/roles/color-roles)):
    - System tokens: `--mo-sys-color-primary`, `on-primary`, `primary-container`, `on-primary-container`, `surface-container-lowest` to `surface-container-highest`, `outline`, `outline-variant`.
 2. **Elevation** ([Overview](https://m3.material.io/styles/elevation/overview) | [Specs](https://m3.material.io/styles/elevation/tokens)):
    - System tokens: `--mo-sys-elevation-level0` through `--mo-sys-elevation-level5` (color & shadow).
 3. **Icons** ([Overview](https://m3.material.io/styles/icons/overview)):
    - Exclusively Material Symbols via shared `<Icon>` and `<Svg>`.
-4. **Motion** ([Overview](https://m3.material.io/styles/motion/overview) | [Specs](https://m3.material.io/styles/motion/easing-and-duration)):
-   - System tokens: `--mo-sys-motion-easing-*`, `--mo-sys-motion-duration-*`.
-5. **Shape** ([Overview](https://m3.material.io/styles/shape/overview) | [Specs](https://m3.material.io/styles/shape/shape-scale-tokens)):
-   - System tokens: `--mo-sys-shape-corner-none` (0), `extra-small` (4dp), `small` (8dp), `medium` (12dp), `large` (16dp), `extra-large` (28dp), `full` (9999px).
+4. **Motion** ([Overview](https://m3.material.io/styles/motion/overview)):
+   - M3's motion physics system: its spring tokens (page *Spring tokens*, to be quoted when batch 06 is specified), which replace easing and duration (the owner's motion rule: only springs).
+5. **Shape** ([Overview](https://m3.material.io/styles/shape/overview-principles) | [Corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale)):
+   - System tokens: `--mo-sys-shape-corner-none` (0), `extra-small` (4dp), `small` (8dp), `medium` (12dp), `large` (16dp), `large-increased` (20dp), `extra-large` (28dp), `extra-large-increased` (32dp), `extra-extra-large` (48dp), `full`.
 6. **Spacing** ([Overview](https://m3.material.io/foundations/layout/grids-spacing/spacing)):
    - Reference tokens: `--mo-ref-space-*` (50, 100, 200, 300, 400...), Grid tokens `--mo-comp-grid-columns`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`.
 7. **Typography** ([Overview](https://m3.material.io/styles/typography/overview) | [Specs](https://m3.material.io/styles/typography/type-scale-tokens)):
@@ -275,7 +285,7 @@ Each batch is delivered as a verified pull request into `feature/0.19.10-m3-stan
 | **01** | Tooling & Setup (Clean Slate) | — | • Cut `feature/0.19.10-m3-standardization`, bump version to `0.19.10`, run `node scripts/starter.mjs`.<br>• Update `scripts/version-rule.mjs` and `scripts/version-rule.test.mjs` so jumping from `0.19.8` to `0.19.10` is explicitly permitted on merge to `main` (today the rule allows only one step above `latest`; not needed if a 0.19.9 is released first).<br>• Merge exception lists into `scripts/m3-names.ours.mjs` (which holds both tokens and classes). Update `scripts/check-m3-tokens.mjs` (+ test) to read `ours.tokens` from `scripts/m3-names.ours.mjs`, then delete `scripts/m3-tokens.ours.mjs` and `scripts/m3-tokens.renames.mjs`.<br>• Delete legacy rename maps and AST migration scripts (`scripts/m3-names.json`, `scripts/renamed-tokens.json`, `scripts/renamed-classes.json`, `scripts/rename-m3-classes.mjs`, `scripts/rename-tokens.mjs` and tests).<br>• Update `scripts/check-m3-names.mjs` (+ test) to remove `scripts/m3-names.json` and the `renamed` bucket.<br>• Retire `check:token-names` from `package.json` `check:source`, delete `scripts/check-token-names.mjs` (+ test).<br>• Update `scripts/mo-names.mjs` (+ test) to stop reading `scripts/renamed-classes.json`.<br>• Decouple `scripts/migrate-code-maps.mjs` / `lib/migrate-code*` from deleted JSON maps.<br>• Target real `ours` bloat: identify the 435 wildcards in `scripts/m3-names.ours.mjs` for per-batch pruning. | `check:m3-names`, `check:m3-tokens`, `check:mo-names`, `check:types`, `check:source`, `static` |
 | **02** | Actions & Buttons (M3 Expressive) | **8 components**:<br>• Buttons<br>• Button Groups<br>• Segmented Buttons<br>• Split Button<br>• Icon Buttons<br>• FAB<br>• Extended FAB<br>• FAB Menu | • Drop deprecated baseline variants: do NOT implement or keep `.mo-is-small` FAB, `.mo-is-surface` FAB, or `.mo-segmented-button` (M3 Expressive uses connected `ButtonGroup.tsx`, and `Fab.tsx` uses sizes 56 / 80 / 96 dp and 6 container tones).<br>• Verify Button Expressive height tokens (32, 40, 56, 96, 136 dp) in `theme/styles/tokens/material/comp/button.css`.<br>• Clear Batch 02 `fix` entries in `scripts/m3-render.allow.mjs`: Buttons container color, outlined tokens, icon sizes, line heights (keeping 8 TB6 `owner` entries for `tone="error"`); Icon button medium/xsmall container heights and spacing; FAB & Extended FAB secondary-container color and label text sizes.<br>• Prune `--mo-comp-button-*` and `--mo-comp-icon-button-*` wildcards and custom hover/surface tokens from `scripts/m3-names.ours.mjs`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/buttons/` |
 | **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | • Cards: Omit `actionsAlign` prop unless a concrete screen requires it (do not invent non-M3 props). Clear 2 `md.comp.outlined-card` `container.color` `fix` entries in `scripts/m3-render.allow.mjs`. Prune `--mo-comp-card-*` from `m3-names.ours.mjs`.<br>• Lists: Standardize segmented list from `.mo-list__segmented` to `.mo-list.mo-is-segmented`. Convert item state/variant classes (`__item-selected`, `__item-disabled`, `__item-dragged`, `__dividers-*`, `__expand`) to canonical `mo-is-*`.<br>• Delete internal helper `plainListClass` in `src/ui.tsx` and migrate ~14 call sites to standard list classes directly.<br>• Rename i18n label key `designPlain` → `designStandard` in `src/standard/rows/listParts.ts`, `src/i18n/en-US/blocks.ts`, and `src/i18n/da-DK/blocks.ts`.<br>• Prune `--mo-comp-list-item-*` wildcard and duplicate list tokens from `m3-names.ours.mjs`.<br>• Dialogs: Clear 4 `md.comp.dialog` min/max width `fix` entries in `scripts/m3-render.allow.mjs`. Leave editor subpages under existing owner rules.<br>• Menus, Carousel, Divider, Sheets: Prune `--mo-comp-menu-*` wildcard from `m3-names.ours.mjs`, replace remaining legacy `mo-dropdown-menu` with `mo-menu`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/cards/`, demo `/blocks/lists/` |
-| **04** | Navigation & App Bars | **7 components**:<br>• Top App Bar<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | • Top App Bar: Keep M3 Expressive kinds (`small`, `medium-flexible`, `large-flexible`, `search`). Standardize `.mo-top-app-bar__center` → `.mo-is-centered` and `.mo-top-app-bar__search` → `.mo-is-search`.<br>• Tabs: Verify `.mo-is-primary` / `.mo-is-secondary`.<br>• Navigation: Resolve the 3 navigation `fix` entries in `scripts/m3-tokens.allow.mjs`. Replace remaining legacy `mo-drawer` with `mo-navigation-drawer`. Prune `--mo-comp-navigation-drawer-*` wildcard.<br>• Clear 2 `md.comp.search` min/max width `fix` entries in `scripts/m3-render.allow.mjs`. | `check:fast`, `npm run build && npm run check:m3-render`, editor navigation screens |
+| **04** | Navigation & App Bars | **7 components**:<br>• App bars<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | • App bars: keep M3 Expressive kinds (`small`, `medium-flexible`, `large-flexible`, `search`); tokens `--mo-comp-app-bar-*`. Standardize `.mo-top-app-bar__center` → `.mo-is-centered` and `.mo-top-app-bar__search` → `.mo-is-search`.<br>• Tabs: Verify `.mo-is-primary` / `.mo-is-secondary`.<br>• Navigation: Resolve the 3 navigation `fix` entries in `scripts/m3-tokens.allow.mjs`. Replace remaining legacy `mo-drawer` with `mo-navigation-drawer`. Prune `--mo-comp-navigation-drawer-*` wildcard.<br>• Clear 2 `md.comp.search` min/max width `fix` entries in `scripts/m3-render.allow.mjs`. | `check:fast`, `npm run build && npm run check:m3-render`, editor navigation screens |
 | **05** | Selection & Form Inputs | **9 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Scroll Fields<br>• Chips | • Switch: Keep BOTH unselected and selected icon sizes at 16dp (`md.comp.switch.unselected.icon.size` = 16dp, `md.comp.switch.selected.icon.size` = 16dp; 24dp is the unselected handle width, not an icon).<br>• Slider: Pair `--mo-comp-slider-label-label-text-color: var(--mo-sys-color-inverse-on-surface)` with `--mo-comp-slider-label-container-color: var(--mo-sys-color-inverse-surface)` in `slider.css`. Resolve 1 slider entry in `scripts/m3-tokens.allow.mjs`.<br>• Date Pickers: Standardize `.mo-date-picker__modal` → `.mo-is-modal`.<br>• Scroll Fields: Keep `.mo-is-small`, `.mo-is-medium`, `.mo-is-large`.<br>• Text Fields & Chips: Clear `md.comp.input-chip` height and text field leading icon size `fix` entries in `scripts/m3-render.allow.mjs`. Prune `--mo-comp-text-field-*`. | `check:fast`, `npm run build && npm run check:m3-render`, editor form controls |
 | **06** | Feedback, Communication, Parity & Reference | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | • Progress Indicators: Standardize modifier classes (`__indeterminate`, `__wavy`, `__thick` → `.mo-is-indeterminate`, `.mo-is-wavy`, `.mo-is-thick`), prune circular progress wildcard.<br>• Zero Allowlists Gate:<br>  - `scripts/m3-tokens.allow.mjs`: 0 entries.<br>  - `scripts/m3-render.allow.mjs`: 0 `fix` entries (keep only 8 TB6 `owner` entries).<br>  - `scripts/m3-names.ours.mjs`: no component wildcards (`--mo-comp-*-*`), only true CMS additions.<br>• Vibe-Coding Reference: Add a generator + `--check` script wired into `check:source`. Single markdown document covering all 37 components and 7 style foundations.<br>• Final gates: Full `npm run check` AND `npm run check:m3-render`. | Full `npm run check`, `npm run check:m3-render` |
 
