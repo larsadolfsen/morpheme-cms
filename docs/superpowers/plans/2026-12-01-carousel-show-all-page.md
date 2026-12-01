@@ -26,7 +26,7 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    accessible way to see all items without horizontal scrolling. B (the Lightbox opened on the first item) still shows one item at a
    time sideways, so it does not meet that requirement.
    - Not chosen, **B**: the arrow and `Show all` would have opened the Lightbox at the first item, with no page.
-3. **The page.** The theme's full-screen Dialog (its full-screen kind, back since 0.19.6) at every width, as a page: a small app bar with a
+3. **The page.** The theme's `Dialog` as a page at every width (its page kind, which must be added first: *Tokens and components*, *Missing*): a small app bar with a
    back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none). Below it are the items in the theme's grid
    (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards, *Display: Carousel*) shows its cards in the same grid,
    and a tap does what a tap on the card does. No new component: if the full-screen Dialog or the app bar lacks something, the dev
