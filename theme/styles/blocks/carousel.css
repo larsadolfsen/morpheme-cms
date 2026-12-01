@@ -210,6 +210,11 @@
       padding-inline: 1rem;
       scroll-padding-inline: 1rem;
     }
+    /* The header's text stays in line with the first item (M3: "Headers should align with the leading edge"), which now rests 16 dp from the screen's edge. */
+    .mo-block-carousel:has(.mo-carousel:not(.mo-is-full-screen)) .mo-block-carousel__header {
+      margin-inline: calc(-1 * var(--mo-comp-carousel-inset, 0px));
+      padding-inline: 1rem;
+    }
     .mo-block-carousel {
       --mo-comp-carousel-inset: calc(max(0px, (100vw - var(--mo-comp-block-page-width)) / 2) + var(--mo-comp-block-gutter));
     }
