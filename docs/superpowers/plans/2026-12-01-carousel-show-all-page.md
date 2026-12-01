@@ -4,6 +4,7 @@ Owner, 1 Dec 2026 (relayed by PM 0.19.8): the arrow next to a carousel's header,
 "Can you make it a sliding page transition?". Written by the Architect for the carousel dev, after its current work (the padding rule, a tap
 opens the Lightbox for images and videos, the larger-screens plan). Version: **0.19.8**. It changes 0.19.8's own Carousel, and 0.19.10
 is token and class names only.
+It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan for all page transitions"): `plans/2026-12-01-page-transitions.md`.
 
 ## What Material 3 prints (read with Playwright, 1 Dec 2026)
 
