@@ -1,7 +1,7 @@
 # 0.19.10 Token and class names (plan)
 
 **Status**: Written 30 Nov 2026 as 0.19.20 (owner: *"plan this in 0.19.20"*, *"we do not have to have backwards compatibility. Not yet."*); renumbered 0.19.10 (owner, 1 Dec 2026: *"this is a version about fixing mo token and class names"*, *"It should be 0.19.10"*). Not ready for a PM until the open questions below are answered and the M3 facts are read from the real pages.
-**Target Branch**: `feature/0.19.10-m3-standardization`, cut from `main` after 0.19.8 is released; PM `/pm 0.19.10`.
+**Target Branch**: `feature/0.19.10-m3-standardization`, cut from `main` after 0.19.9 is released (0.19.9 comes first: owner, 1 Dec 2026, the new gaps moved to it); PM `/pm 0.19.10`.
 **Version**: `0.19.10` set in `package.json`, `package-lock.json`, and `starter/package.json`.
 **Goal**: Follow Google Material Design 3 (MD3) 100%, prefixing all classes and tokens with `mo-`, establishing a zero-guesswork standardized system that vibe coders and AI agents can rely on.
 
@@ -27,12 +27,13 @@
      32 dp and *extra extra large* 48 dp (`/styles/shape/corner-radius-scale`); motion is M3's physics system with springs, which
      "is replacing the previous system based on easing and duration" (`/styles/motion/overview`), as the owner's motion rule already
      has; three foundation links were dead or moved (color roles, shape overview, shape scale).
-3. **0.19.9.** Nothing is planned as 0.19.9 (the former 0.19.9 became 0.22 on 27 Nov 2026). This version stays 0.19.10 (owner, 1 Dec 2026,
-   with Venus in 0.19.11), so batch 01 changes the version rule to allow the step from 0.19.8.
+3. **0.19.9 comes first** (owner, 1 Dec 2026: "What about moving all the new gaps to 0.19.9, and then close 0.19.8 with what we
+   have"): page transitions and Lightbox zoom, released before this version, so 0.19.10 converts the names it adds too. The version
+   rule's skip from 0.19.8 to 0.19.10 (already merged into the feature, #1361) is then not used; it stays, as it does no harm.
 4. **Conversion only** (owner, 1 Dec 2026: "I don't want any coding in 0.19.10, only conversion"). 0.19.10 renames what exists to M3's
    names: tokens, classes, props and their values' names, the i18n keys that carry an old name, legacy class names (`mo-dropdown-menu`,
    `mo-drawer`) and duplicate tokens that stand in for an M3 role. The checks and scripts change only as far as the renames need (the
-   rename maps go, the checks read the new names) and batch 01's version-rule step, without which 0.19.10 can't be released. Nothing
+   rename maps go, the checks read the new names) and batch 01's version-rule step (already merged; unused once 0.19.9 is out, item 3). Nothing
    looks or works differently afterwards: no value changes, no variant dropped, no new check, script, token or document. Taken out of
    this plan (Architect, 1 Dec 2026):
    - **Values that differ from M3** (the `fix` entries in `scripts/m3-render.allow.mjs` and `scripts/m3-tokens.allow.mjs`: colours,
