@@ -731,6 +731,7 @@ async function checkCarouselRest(width, height) {
         firstLeft: starts[0].left,
         // A row only a few px wider than the screen (all its items fit between the 16 px paddings) has nothing to slide out.
         slides: row.scrollWidth - row.clientWidth > 32,
+        gap: starts.length > 1 ? starts[1].left - starts[0].right : 8,
         sw: row.scrollWidth,
         cw: row.clientWidth,
         lefts: starts.map((i) => Math.round(i.left)).join(','),
@@ -750,6 +751,7 @@ async function checkCarouselRest(width, height) {
       problems.push(`${at}: row is ${r.rowLeft}..${r.rowRight} of ${r.vw} px, not edge to edge`);
     if (Math.abs(r.firstLeft - (full ? 0 : 16)) > 1)
       problems.push(`${at}: first item rests ${r.firstLeft} px from the left, not ${full ? 0 : 16}`);
+    if (Math.abs(r.gap - 8) > 1) problems.push(`${at}: the first two items are ${r.gap} px apart, not 8`);
     if (r.slides && !r.leftTouch) fail(`${at}: scrolled part-way, no item reaches the screen's left edge`);
     if (r.slides && !r.rightTouch)
       fail(`${at}: scrolled part-way, no item reaches the screen's right edge (row ${r.sw}/${r.cw} px, items at ${r.lefts})`);
