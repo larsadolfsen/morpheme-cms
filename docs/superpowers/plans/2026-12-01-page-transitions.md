@@ -57,8 +57,9 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 4. **Nothing waits for a transition.** Focus moves at once, as each component's own rule says. Input is not blocked. A transition never
    delays the first paint (`consistent-cross-document-transitions`: no render-blocking beyond the critical CSS of 0.19.8).
 5. **Direction follows the reading direction** (inline end is "forward"), so it is mirrored when the site's language is right to left.
-6. **Themes.** A theme may choose not to slide (a setting in its `theme.json`, `"transitions": "fade"`), never its own animation. That is
-   a theme-contract addition, so `THEME_API` is raised only if the version's contract work does it anyway.
+6. **Themes.** Not now: every site slides. What a theme may change about transitions is decided with the new base theme (owner,
+   1 Dec 2026: "We don't look at other themes right now. We will do it when we create the new base theme"); no `theme.json` key and no
+   `THEME_API` raise in 0.19.8.
 
 ## Order (batches)
 
@@ -76,7 +77,3 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
 - `check:screens` units for the editor's screens after a move, so no screen is caught mid-slide.
 - The demo shows it. The owner sees it on the demo and on staging; a Preview can't show the editor.
 - Release notes in English and Danish.
-
-## Open for the owner
-
-1. Should a theme be allowed to turn sliding off (rule 6), or does every site slide?
