@@ -17,7 +17,7 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
   const entries = entriesOf(
     [
       file('src/content/pages/about.md', 'title: "About"'),
-      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: scheduled\npublishAt: "2026-12-01T08:00"\ndate: 2026-11-01'),
+      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\ndate: 2026-11-01'),
     ],
     collections,
   );
@@ -28,7 +28,7 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
       collection: 'blog',
       title: 'Hello',
       status: 'scheduled',
-      publishAt: '2026-12-01T08:00',
+      publishAt: '2099-01-01T08:00',
       date: '2026-11-01',
     },
   ]);
