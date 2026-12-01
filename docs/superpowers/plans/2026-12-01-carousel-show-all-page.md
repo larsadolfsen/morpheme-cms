@@ -26,7 +26,7 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    accessible way to see all items without horizontal scrolling. B (the Lightbox opened on the first item) still shows one item at a
    time sideways, so it does not meet that requirement.
    - Not chosen, **B**: the arrow and `Show all` would have opened the Lightbox at the first item, with no page.
-3. **The page.** The theme's full-screen Dialog (its full-screen kind, back since 0.19.6) at every width, as a page: a small app bar with a
+3. **The page.** The theme's `Dialog` as a page at every width (its page kind, which must be added first: *Tokens and components*, *Missing*): a small app bar with a
    back arrow (`Back`) and the carousel's header as its title (`Show all` when it has none). Below it are the items in the theme's grid
    (`.mo-staggered-grid`, the Image grid's look for media). A Cards carousel (Cards, *Display: Carousel*) shows its cards in the same grid,
    and a tap does what a tap on the card does. No new component: if the full-screen Dialog or the app bar lacks something, the dev
@@ -48,6 +48,30 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    texts rule).
 8. **The editor.** The preview draws the arrow and `Show all` as on the site and opens the page in the preview the same way the
    dev's Lightbox work opens the Lightbox there. Nothing new to edit: the header is typed in place as today.
+
+## Tokens and components
+
+Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed value, no new component where one exists.
+`check:color-roles`, `check:editor-colors`, `check:mo-names` and `check:css-tokens` apply.
+
+| Part | Component (`theme/ui`, through `src/ui.tsx` in the editor) | Tokens |
+| :--- | :--- | :--- |
+| The arrow next to the header | `IconButton` (standard) with `Icon` `arrow_forward` (mirrored for right to left) | the icon button's own `--mo-comp-icon-button-*` |
+| `Show all` under the row | `Button` `kind="text"` | the button's own `--mo-comp-button-*` |
+| The page's surface | `Dialog` `kind="full-screen"`. **Missing, see below.** | `--mo-comp-full-screen-dialog-container-color`, `-container-shape`, `-container-elevation`; scrim `--mo-sys-color-scrim` |
+| The page's bar: back arrow and title | `TopAppBar` `kind="small"`, `leading` an `IconButton` with `Icon` `arrow_back`, title = the header or `Show all` | `--mo-comp-full-screen-dialog-header-*` (container colour, height, headline size, line height, weight, tracking, colour, icon colour, `on-scroll-container-color` and `-elevation` when the grid scrolls under it) |
+| The items | the theme's grid `.mo-staggered-grid`; media as the Image grid draws it (`CardMedia`), cards as `Card` in the block's variant | `--mo-comp-grid-columns`, `--mo-comp-grid-gap`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`; corners `--mo-sys-shape-corner-*` as the card variant has them |
+| Tap an item | `Lightbox` (`theme/ui/Lightbox.tsx`, `lightboxControl.ts`) | `--mo-comp-lightbox-surface`, `--mo-comp-lightbox-ink` |
+| Hover, focus, pressed on items and buttons | the components' own state layers | `--mo-sys-state-{hover,focus,pressed}-state-layer-*`, focus ring `--mo-sys-state-focus-indicator-*` |
+| Colours inside | the on-colours of the surface | `--mo-sys-color-surface`, `--mo-sys-color-on-surface`, `--mo-sys-color-on-surface-variant` |
+| Open, close, Lateral | the shared transitions (`plans/2026-12-01-page-transitions.md`, rule 1) | `--mo-sys-motion-spring-default-spatial` and its `-duration` (slide), `--mo-sys-motion-spring-default-effects` and its `-duration` (fade) |
+| Spacing | none of its own: the grid's and the bar's tokens | `--mo-ref-space-*` only where a token above does not cover it |
+
+**Missing, to add to the theme first (owner's yes, skill `developer`):** `Dialog`'s full-screen kind is full-screen only below 600 dp.
+From 600 dp it becomes the basic dialog, because M3 says full-screen dialogs "are for compact breakpoints only". M3's Show all is "a
+dedicated vertically-scrolling page", not a dialog, so it needs a page at every width. Proposal: a `kind="page"` on the theme's `Dialog`.
+It is the same modal `<dialog>`, its focus and `Escape`, and the full-screen header with a back arrow, at every width. It is shown in the
+component gallery, and it is the editor's B2 page on the site. Until the owner says yes, the page is built at the compact width only.
 
 ## Checks
 

@@ -61,6 +61,31 @@ Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (afte
    1 Dec 2026: "We don't look at other themes right now. We will do it when we create the new base theme"); no `theme.json` key and no
    `THEME_API` raise in 0.19.8.
 
+## Tokens and components
+
+Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed value, no new component where one exists.
+`check:color-roles`, `check:editor-colors`, `check:mo-names` and `check:css-tokens` apply.
+
+- **Timing: the springs only.**
+  - Slides (Forward and backward, Lateral): `--mo-sys-motion-spring-default-spatial` with `--mo-sys-motion-spring-default-spatial-duration`.
+  - Fades (Top level, the fade in Forward): `--mo-sys-motion-spring-default-effects` with `-duration`.
+  - Small parts use the `fast` springs and full pages the `default` ones. `slow` is not used for navigation.
+- **What slides.** The page or screen (`::view-transition-old/new(root)`, or the named group of a page view). Its colours stay its own
+  tokens (`--mo-sys-color-surface`, the page's content colours), and nothing gets a colour, shadow or shape for the transition.
+- **Components that move by themselves keep their own motion and tokens.**
+  - Enter and exit: `Dialog`, `SideSheet`, `BottomSheet`, `Menu`, `Snackbar`, the navigation drawer, `FabMenu`.
+  - Lateral: `Lightbox`, `Carousel`, `Tabs`.
+  - These are not wrapped in a View Transition.
+- **Page bars.** `TopAppBar` (`small`, a back arrow `IconButton` with `Icon` `arrow_back`, mirrored for right to left) with its
+  `--mo-comp-top-app-bar-*` tokens, or the full-screen dialog's header tokens on a page opened from a block.
+- **New shared code, not components.** The site's `theme/styles/transitions.css` and `theme/ui/transitions.ts`, and the editor's
+  `src/transitions.ts`. These hold keyframes on `transform` and `opacity` only, and the direction types.
+- **Missing, to add to the theme first (owner's yes):**
+  - The page kind of `Dialog`, needed by the carousel's Show all page (`plans/2026-12-01-carousel-show-all-page.md`, *Tokens and
+    components*).
+  - A skeleton loader component (M3 *Skeleton loaders*; the theme has none, and `ProgressIndicator` is not one) with its
+    `--mo-comp-skeleton-*` tokens. Batch 5 waits for it.
+
 ## Order (batches)
 
 1. **Site, Forward and backward plus Top level** (the table's first two rows), with the spring timing for today's fade.
