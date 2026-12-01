@@ -80,9 +80,16 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
   `--mo-comp-top-app-bar-*` tokens, also on a page view opened from a block (the Show all page: a page, not a dialog).
 - **New shared code, not components.** The site's `theme/styles/transitions.css` and `theme/ui/transitions.ts`, and the editor's
   `src/transitions.ts`, and the site's page view (`theme/ui/pageView.ts`, the Show all page). These hold keyframes on `transform` and `opacity` only, and the direction types.
-- **Missing, to add to the theme first (owner's yes):**
-  - A skeleton loader component (M3 *Skeleton loaders*; the theme has none, and `ProgressIndicator` is not one) with its
-    `--mo-comp-skeleton-*` tokens. Batch 5 waits for it.
+- **New in the theme, approved** (owner, 1 Dec 2026: "Yes to the skeleton loader too"):
+  - **A skeleton loader** (`theme/ui/SkeletonLoader.tsx`, used through `src/ui.tsx`) with its own `--mo-comp-skeleton-*` tokens. The theme
+    had none, and `ProgressIndicator` is not one.
+  - M3 has no component page for it, only the *Skeleton loaders* pattern on the transition patterns page. The dev reads that section
+    with Playwright and quotes it in the pull request.
+  - Its colours are surface roles (`--mo-sys-color-surface-container-*`). Any shimmer moves on the effects spring, and reduced motion gets
+    no shimmer.
+  - It goes into the component gallery (`#developer/parts/ui`) and is recorded on the pull request's **Components** line as new in the
+    theme with the owner's approval.
+  - Batch 5 uses it.
 
 ## Order (batches)
 
