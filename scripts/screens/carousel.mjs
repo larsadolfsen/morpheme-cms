@@ -2276,92 +2276,149 @@ async function checkCarouselTouchNav(width, height, touch) {
 
 /** The focus ring of the last item at the end of a multi-browse or hero row is fully visible (QA of #1384: the row's 16 px end clip cut the ring's right side): Tab to the last item scrolled to the
  * end; its outline (width and offset) must lie inside the row's clip, on the end side (left in right to left). */
+/** Keyboard focus in a multi-browse or hero row (QA of #1384; Architect, 2 Dec 2026; M3 Accessibility: "Tab or Arrows: Moves to the previous or next carousel item"): every item that takes
+ * keyboard focus is scrolled to its snap place and drawn large (no mask inset), its ring is M3's focus indicator on the visible card, a closed rectangle, and the last one rests at the
+ * row's end with its whole ring inside the end clip. Reduced motion scrolls at once. A focus that is not from the keyboard does not scroll. 16 px clip stays at every item. */
 async function checkCarouselEndFocusRing(width, height, rtl) {
   const label = `${width}px carousel end focus ring${rtl ? ' (right to left)' : ''}`;
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  if (rtl)
-    await page.route('**/*', async (route) => {
-      if (route.request().resourceType() !== 'document') return route.continue();
-      const res = await route.fetch();
-      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+  const open = async (reducedMotion) => {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
     });
-  if (!(await onTestPage(page, label))) return page.close();
-  await page.waitForTimeout(800);
-  const n = await page.locator('[data-carousel-block]').count();
-  let measured = 0;
-  for (let k = 0; k < n; k++) {
-    const layout = await page.evaluate((i) => {
-      const block = document.querySelectorAll('[data-carousel-block]')[i];
-      block.scrollIntoView({ block: 'center' });
-      return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
-    }, k);
-    if (layout !== 'multi-browse' && layout !== 'hero') continue;
-    const at = `${label}: carousel ${k + 1} (${layout})`;
-    const ready = await page.evaluate(async (i) => {
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) {
+      await page.close();
+      return null;
+    }
+    await page.waitForTimeout(800);
+    return page;
+  };
+  const want = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
+  const measure = (i, index) =>
+    document.querySelectorAll('[data-carousel-block]')[i] &&
+    (() => {
       const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
       const items = row.querySelectorAll('[data-carousel-item]');
-      if (items.length < 3 || row.scrollWidth <= row.clientWidth) return false;
-      row.style.scrollSnapType = 'none';
-      const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
-      row.scrollLeft = dir * (row.scrollWidth - row.clientWidth);
-      await new Promise((res) => setTimeout(res, 600));
-      return true;
-    }, k);
-    if (!ready) continue;
-    measured++;
-    // Keyboard modality first, so the ring is the :focus-visible one.
-    await page.keyboard.press('Tab');
-    await page.evaluate((i) => {
-      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
-      const items = row.querySelectorAll('[data-carousel-item]');
-      items[items.length - 1].focus({ preventScroll: true });
-    }, k);
-    await page.waitForTimeout(300);
-    const r = await page.evaluate((i) => {
-      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
-      const items = row.querySelectorAll('[data-carousel-item]');
-      const item = items[items.length - 1];
+      const item = items[index];
       const rtl = getComputedStyle(row).direction === 'rtl';
-      const s = getComputedStyle(item);
-      const grow = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
-      const m = /inset\(([^)]*?)(?:\s+round[^)]*)?\)/.exec(getComputedStyle(row).clipPath || '');
-      const [t, rt = t, b = t, l = rt] = m ? m[1].trim().split(/\s+/).map(parseFloat) : [0];
+      const mask = item.querySelector('[data-carousel-mask]') || item;
+      const r = mask.getBoundingClientRect();
+      const ring = getComputedStyle(mask, '::after');
+      const inset = parseFloat(getComputedStyle(mask).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0;
       const box = row.getBoundingClientRect();
-      const b2 = item.getBoundingClientRect();
-      const shape = (item.querySelector('[data-carousel-mask]') || item).getBoundingClientRect();
-      const focused = document.activeElement === item;
-      const shown = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-      // The ring's end-side reach against the row's clip line.
-      const ringEnd = rtl ? Math.min(b2.left, shape.left) - grow : Math.max(b2.right, shape.right) + grow;
-      const line = rtl ? box.left + l : box.right - rt;
-      const cardEnd = rtl ? shape.left : shape.right;
+      const grow = parseFloat(ring.outlineWidth) + parseFloat(ring.outlineOffset);
+      const left = Math.max(box.left, 0);
+      const endLine = rtl ? left + 16 : Math.min(box.right, document.documentElement.clientWidth) - 16;
       return {
-        focused,
-        shown,
-        over: rtl ? line - ringEnd : ringEnd - line,
-        spare: rtl ? cardEnd - grow - line : line - cardEnd - grow,
+        focused: document.activeElement === item,
+        shown: ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) > 0,
+        itemRing: getComputedStyle(item).outlineStyle,
+        inset,
+        centered: !!row.closest('.mo-carousel')?.classList.contains('mo-carousel__center'),
+        // The ring is inside the card (inner offset), so its sides are the visible card's: the mask's box less its inset.
+        inside: rtl
+          ? r.left + inset >= endLine - 0.5 && r.right - inset <= box.right + 0.5
+          : r.left + inset >= box.left - 0.5 && r.right - inset <= endLine + 0.5,
         grow,
+        scrolled: Math.abs(row.scrollLeft),
+        max: row.scrollWidth - row.clientWidth,
+        clip: getComputedStyle(row).clipPath,
+        width: r.width,
       };
-    }, k);
-    if (!r.focused) problems.push(`${at}: the last item does not take the focus`);
-    else if (!r.shown) problems.push(`${at}: the focused last item has no focus ring`);
-    else if (r.over > 0.5)
-      problems.push(`${at}: the last item's focus ring is cut ${r.over.toFixed(1)} px at the end side by the row's clip`);
-    else if (r.spare > 0.5)
-      problems.push(`${at}: ${r.spare.toFixed(1)} px more than the ring is shown between the last item and the screen's edge`);
-    // Every other focused item keeps the 16 px clip.
-    const before = await page.evaluate(async (i) => {
-      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
-      const items = row.querySelectorAll('[data-carousel-item]');
-      items[items.length - 2].focus({ preventScroll: true });
-      await new Promise((res) => setTimeout(res, 300));
-      return getComputedStyle(row).clipPath;
-    }, k);
-    const want = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
-    if (before !== want) problems.push(`${at}: with the item before the last in focus the row's clip is ${before}, not ${want}`);
-  }
-  if (!measured) problems.push(`${label}: no multi-browse or hero carousel was checked`);
+    })();
+  const probe = async (reducedMotion) => {
+    const page = await open(reducedMotion);
+    if (!page) return;
+    const n = await page.locator('[data-carousel-block]').count();
+    let measured = 0;
+    for (let k = 0; k < n; k++) {
+      const layout = await page.evaluate((i) => {
+        const block = document.querySelectorAll('[data-carousel-block]')[i];
+        block.scrollIntoView({ block: 'center' });
+        return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
+      }, k);
+      if (layout !== 'multi-browse' && layout !== 'hero') continue;
+      const count = await page.evaluate(
+        (i) => document.querySelectorAll('[data-carousel-block]')[i].querySelectorAll('[data-carousel-item]').length,
+        k,
+      );
+      if (count < 3) continue;
+      measured++;
+      await page.evaluate(
+        (i) => (document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft = 0),
+        k,
+      );
+      await page.waitForTimeout(500);
+      // Keyboard modality first (the ring is the :focus-visible one), then each item takes the focus.
+      await page.keyboard.press('Tab');
+      for (let index = 0; index < count; index++) {
+        const at = `${label}${reducedMotion ? ' (reduced motion)' : ''}: carousel ${k + 1} (${layout}) item ${index + 1}`;
+        await page.evaluate(
+          ([i, index]) =>
+            document
+              .querySelectorAll('[data-carousel-block]')
+              [i].querySelectorAll('[data-carousel-item]')
+              [index].focus({ preventScroll: true }),
+          [k, index],
+        );
+        await page.waitForTimeout(reducedMotion ? 150 : 1100);
+        const r = await page.evaluate(`(${measure.toString()})(${k}, ${index})`);
+        // A centre-aligned hero's first and last items are small by design (M3: padding on both sides of the container).
+        const smallByDesign = r.centered && (index === 0 || index === count - 1);
+        if (!r.focused) problems.push(`${at}: does not take the focus`);
+        else if (!r.shown) problems.push(`${at}: the focused item's card has no focus ring`);
+        else {
+          if (r.itemRing !== 'none')
+            problems.push(`${at}: the ring is also drawn on the item's layout box, which is not where the card is`);
+          if (r.inset > 0.5 && !smallByDesign) problems.push(`${at}: the focused item is drawn narrowed by ${r.inset} px, not large`);
+          if (!r.inside) problems.push(`${at}: the focused card lies outside the row's clip (its ring is cut)`);
+          if (r.clip !== want) problems.push(`${at}: the row's clip is ${r.clip}, not ${want}`);
+          if (index === count - 1 && !smallByDesign && r.max - r.scrolled > 2)
+            problems.push(`${at}: the last item does not rest at the end of the row (${Math.round(r.scrolled)} of ${Math.round(r.max)})`);
+        }
+      }
+    }
+    if (!measured) problems.push(`${label}: no multi-browse or hero carousel was checked`);
+    await page.close();
+  };
+  await probe(false);
+  await probe(true);
+  // A focus that is not from the keyboard does not scroll: after a click elsewhere the first row stays where it was.
+  const page = await open(false);
+  if (!page) return;
+  const first = await page.evaluate(() => {
+    const block = [...document.querySelectorAll('[data-carousel-block]')].find((b) =>
+      ['multi-browse', 'hero'].includes(b.querySelector('[data-carousel-layout]')?.dataset.carouselLayout),
+    );
+    block.scrollIntoView({ block: 'center' });
+    return [...document.querySelectorAll('[data-carousel-block]')].indexOf(block);
+  });
+  const before = await page.evaluate(
+    (i) => Math.abs(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft),
+    first,
+  );
+  // A real click on a card takes the focus without :focus-visible.
+  const point = await page.evaluate((i) => {
+    const item = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-item][tabindex]');
+    const r = (item?.querySelector('[data-carousel-mask]') ?? item)?.getBoundingClientRect();
+    return r ? [r.left + r.width / 2, r.top + 8] : null;
+  }, first);
+  if (point) await page.mouse.click(point[0], point[1]);
+  await page.waitForTimeout(1100);
+  const after = await page.evaluate(
+    (i) => Math.abs(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]').scrollLeft),
+    first,
+  );
+  if (Math.abs(after - before) > 1)
+    problems.push(`${label}: a focus without the keyboard scrolled the row (${Math.round(before)} to ${Math.round(after)})`);
   await page.close();
 }
 

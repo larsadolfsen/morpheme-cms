@@ -442,6 +442,15 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   const onReduce = () => (measure(), drive(), update());
   row.addEventListener('scroll', onScroll, { passive: true });
   reduce.addEventListener('change', onReduce);
+  // Keyboard focus (Tab, the arrows; not a click or a tap) scrolls the focused item to its snap place, where it is drawn large (M3, Accessibility: "Tab or Arrows: Moves to the previous or next carousel item";
+  // Guidelines: "items automatically change size and snap into place"). Only the keyboard: :focus-visible. The last item comes to rest at the row's end.
+  const onFocus = (e: FocusEvent) => {
+    const target = e.target as HTMLElement;
+    const item = target.closest<HTMLElement>('[data-carousel-item]');
+    if (!item || !target.matches(':focus-visible')) return;
+    item.scrollIntoView({ block: 'nearest', inline: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  row.addEventListener('focusin', onFocus);
   const resized = new ResizeObserver(() => measure());
   resized.observe(row);
   measure();
@@ -452,6 +461,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     cancelAnimationFrame(frame);
     clearTimeout(settle);
     row.removeEventListener('scroll', onScroll);
+    row.removeEventListener('focusin', onFocus);
     reduce.removeEventListener('change', onReduce);
     resized.disconnect();
     undrive();
