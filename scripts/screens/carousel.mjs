@@ -2044,6 +2044,41 @@ async function checkCarouselWidthCap(width, height) {
   await page.close();
 }
 
+/** Home and End on a focused item go to the first and the last item and move only the row, never the page (the page's own End key scrolled it to the bottom; scrollIntoView landed an item under the sticky bars). Every carousel on the Blocks page that has focusable items. */
+async function checkCarouselKeys(width, height) {
+  const label = `${width}px carousel Home and End`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  const n = await page.locator('[data-carousel-block] [data-carousel-items]').count();
+  for (let k = 0; k < n; k++) {
+    const row = page.locator('[data-carousel-block] [data-carousel-items]').nth(k);
+    const item = row.locator('[data-carousel-item]').first();
+    await item.scrollIntoViewIfNeeded();
+    const focusable = await item.evaluate((el) => el.tabIndex === 0 || !!el.querySelector('a[href], button'));
+    if (!focusable) continue;
+    const target = await item.evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')) && true);
+    if (!target) continue;
+    await item.evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).focus());
+    const y = await page.evaluate(() => Math.round(scrollY));
+    const where = () =>
+      row.evaluate((r) => [...r.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')));
+    const count = await row.locator('[data-carousel-item]').count();
+    await page.keyboard.press('End');
+    await page.waitForTimeout(150);
+    if ((await where()) !== count - 1) problems.push(`${label}: carousel ${k + 1}: End did not focus the last item`);
+    if (Math.abs((await page.evaluate(() => Math.round(scrollY))) - y) > 1)
+      problems.push(`${label}: carousel ${k + 1}: End scrolled the page`);
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(150);
+    if ((await where()) !== 0) problems.push(`${label}: carousel ${k + 1}: Home did not focus the first item`);
+    if (Math.abs((await page.evaluate(() => Math.round(scrollY))) - y) > 1)
+      problems.push(`${label}: carousel ${k + 1}: Home scrolled the page`);
+  }
+  await page.close();
+}
+
 /** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, the row clipped to
  * that padding at rest so nothing of a neighbour shows in the 16 px strips (the same pixels with the items hidden), no clip while it moves, and, directly in the page's text column from 600 px, the row
  * reaches the screen's edges. */
@@ -2170,6 +2205,7 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 390', () => checkCarouselEditorFrames(390, 800));
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
+  unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
