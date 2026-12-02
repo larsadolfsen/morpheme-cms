@@ -170,6 +170,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   const scrollDriven = typeof ScrollTimeline === 'function';
   const items = [...row.querySelectorAll<HTMLElement>('[data-carousel-item]')];
   const masks = items.map((item) => item.querySelector<HTMLElement>('[data-carousel-mask]'));
+  // The focus ring of an item is drawn outside the card, on this element beside the mask: the mask's clip-path would cut an outline on the mask itself. It follows the mask (the same move, the same inset).
+  const rings = items.map((item) => item.querySelector<HTMLElement>('[data-carousel-ring]'));
   let start: State, normal: State, end: State, large: number;
   let lead = 0;
   let extra = 0;
@@ -308,6 +310,24 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
           ),
           options,
         ),
+        ...(rings[i]
+          ? [
+              rings[i]!.animate(
+                frames(
+                  shape.map((f) => [f.shift]),
+                  ([shift]) => ({ transform: `translateX(${dir * shift}px)` }),
+                ),
+                options,
+              ),
+              rings[i]!.animate(
+                frames(
+                  shape.map((f) => [f.inset]),
+                  ([inset]) => ({ marginInline: `${inset}px` }),
+                ),
+                options,
+              ),
+            ]
+          : []),
         mask.animate(
           frames(
             shape.map((f) => [f.inset]),
@@ -349,6 +369,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       item.style.removeProperty('--mo-comp-carousel-mask');
       masks[i]?.style.removeProperty('transform');
       masks[i]?.style.removeProperty('--mo-comp-carousel-mask-inset');
+      rings[i]?.style.removeProperty('transform');
+      rings[i]?.style.removeProperty('margin-inline');
     });
     written.forEach((w) => (w.shift = w.inset = w.mask = NaN));
   }
@@ -356,6 +378,15 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // When the row has stopped, what the animation shows is also written as the custom properties (--mo-comp-carousel-mask-inset, --mo-comp-carousel-mask), which
   // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls. The mask's move (transform) is written too: a scroll-driven animation
   // starts a frame or more after it is made (400 ms on a slow phone), and until then the row would show the clip without the move: the small item beyond the screen.
+  // The ring takes the mask's move and inset as written (the same values, so a stopped row and the animation agree).
+  function ring(i: number) {
+    const el = rings[i];
+    const mask = masks[i];
+    if (!el || !mask) return;
+    el.style.transform = mask.style.transform;
+    el.style.marginInline = mask.style.getPropertyValue('--mo-comp-carousel-mask-inset') || '0px';
+  }
+
   function settleDriven() {
     const shapes = shapesAt(scrolled());
     items.forEach((item, i) => {
@@ -364,6 +395,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       if (!mask) return;
       if (shapes[i].shift !== w.shift) mask.style.transform = `translateX(${dir * (w.shift = shapes[i].shift)}px)`;
       if (shapes[i].inset !== w.inset) mask.style.setProperty('--mo-comp-carousel-mask-inset', `${(w.inset = shapes[i].inset)}px`);
+      ring(i);
       if (shapes[i].fade !== w.mask) item.style.setProperty('--mo-comp-carousel-mask', String((w.mask = shapes[i].fade)));
     });
   }
@@ -375,6 +407,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       items.forEach((item, i) => {
         masks[i]?.style.removeProperty('transform');
         masks[i]?.style.setProperty('--mo-comp-carousel-mask-inset', '0px');
+        ring(i);
         item.style.setProperty('--mo-comp-carousel-mask', '0');
       });
       return;
@@ -392,6 +425,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       const w = written[i];
       if (shift !== w.shift) mask.style.transform = `translateX(${dir * (w.shift = shift)}px)`;
       if (inset !== w.inset) mask.style.setProperty('--mo-comp-carousel-mask-inset', `${(w.inset = inset)}px`);
+      ring(i);
       if (!fast && fade !== w.mask) item.style.setProperty('--mo-comp-carousel-mask', String((w.mask = fade)));
     });
   }
@@ -473,6 +507,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       item.style.removeProperty('--mo-comp-carousel-mask');
       masks[i]?.style.removeProperty('transform');
       masks[i]?.style.removeProperty('--mo-comp-carousel-mask-inset');
+      rings[i]?.style.removeProperty('transform');
+      rings[i]?.style.removeProperty('margin-inline');
     });
   };
 }

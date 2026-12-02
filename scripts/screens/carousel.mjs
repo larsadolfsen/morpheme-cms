@@ -2302,36 +2302,65 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
     return page;
   };
   const want = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
+  // While the row's last item has the keyboard focus the end clip opens by the ring's reach (thickness + outer offset), nothing more.
+  const opened = (reach) => (rtl ? `inset(0px 0px 0px ${16 - reach}px)` : `inset(0px ${16 - reach}px 0px 0px)`);
   const measure = (i, index) =>
     document.querySelectorAll('[data-carousel-block]')[i] &&
     (() => {
       const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
-      const items = row.querySelectorAll('[data-carousel-item]');
+      const items = [...row.querySelectorAll('[data-carousel-item]')];
       const item = items[index];
       const rtl = getComputedStyle(row).direction === 'rtl';
       const mask = item.querySelector('[data-carousel-mask]') || item;
-      const r = mask.getBoundingClientRect();
-      const ring = getComputedStyle(mask, '::after');
-      const inset = parseFloat(getComputedStyle(mask).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0;
+      const el = item.querySelector('[data-carousel-ring]') || item;
+      const maskInset = parseFloat(getComputedStyle(mask).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0;
+      const r = el.getBoundingClientRect();
+      const ring = getComputedStyle(el);
       const box = row.getBoundingClientRect();
-      const grow = parseFloat(ring.outlineWidth) + parseFloat(ring.outlineOffset);
+      const reach = parseFloat(ring.outlineWidth) + parseFloat(ring.outlineOffset);
       const left = Math.max(box.left, 0);
-      const endLine = rtl ? left + 16 : Math.min(box.right, document.documentElement.clientWidth) - 16;
+      const right = Math.min(box.right, document.documentElement.clientWidth);
+      const clip = getComputedStyle(row).clipPath;
+      // The end side of the row's clip: what the clip leaves of the row, in pixels from the screen's edge.
+      const cut = parseFloat(/inset\(0px (\d+(?:\.\d+)?)px/.exec(clip)?.[1] ?? '0');
+      const cutLeft = parseFloat(/inset\(0px 0px 0px (\d+(?:\.\d+)?)px/.exec(clip)?.[1] ?? '0');
+      const endLine = rtl ? left + cutLeft : right - cut;
+      // The neighbours' visible cards must not reach into the opening (between the card's end line, 16 px in, and the clip).
+      const card = (k) => {
+        const m = items[k].querySelector('[data-carousel-mask]') || items[k];
+        const x = m.getBoundingClientRect();
+        const ins = parseFloat(getComputedStyle(m).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0;
+        return { from: x.left + ins, to: x.right - ins };
+      };
+      const neighbours = items.some((_, k) => {
+        if (k === index) return false;
+        const c = card(k);
+        // Part of another card lies in the strip between the 16 px line and the screen's edge.
+        return rtl ? c.to > left && c.from < left + 16 - 0.5 : c.from < right && c.to > right - 16 + 0.5;
+      });
       return {
         focused: document.activeElement === item,
         shown: ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) > 0,
         itemRing: getComputedStyle(item).outlineStyle,
-        inset,
+        inset: maskInset,
+        ringInset: r.width ? (item.getBoundingClientRect().width - r.width) / 2 : 0,
         centered: !!row.closest('.mo-carousel')?.classList.contains('mo-carousel__center'),
-        // The ring is inside the card (inner offset), so its sides are the visible card's: the mask's box less its inset.
+        // The whole ring (the card's box grown by its reach) lies inside the row's clip.
         inside: rtl
-          ? r.left + inset >= endLine - 0.5 && r.right - inset <= box.right + 0.5
-          : r.left + inset >= box.left - 0.5 && r.right - inset <= endLine + 0.5,
-        grow,
+          ? r.left - reach >= endLine - 0.5 && r.right + reach <= box.right + 0.5
+          : r.left - reach >= box.left - 0.5 && r.right + reach <= endLine + 0.5,
+        radius: ring.borderTopLeftRadius,
+        maskRadius: getComputedStyle(mask).borderTopLeftRadius,
+        reach,
+        neighbours,
         scrolled: Math.abs(row.scrollLeft),
         max: row.scrollWidth - row.clientWidth,
-        clip: getComputedStyle(row).clipPath,
+        clip,
         width: r.width,
+        maskWidth: mask.getBoundingClientRect().width - 2 * maskInset,
+        sameBox:
+          Math.abs(r.left - (mask.getBoundingClientRect().left + maskInset)) < 1.5 &&
+          Math.abs(r.width - (mask.getBoundingClientRect().width - 2 * maskInset)) < 1.5,
       };
     })();
   const probe = async (reducedMotion) => {
@@ -2379,9 +2408,14 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
           if (r.itemRing !== 'none')
             problems.push(`${at}: the ring is also drawn on the item's layout box, which is not where the card is`);
           if (r.inset > 0.5 && !smallByDesign) problems.push(`${at}: the focused item is drawn narrowed by ${r.inset} px, not large`);
-          if (!r.inside) problems.push(`${at}: the focused card lies outside the row's clip (its ring is cut)`);
-          if (r.clip !== want) problems.push(`${at}: the row's clip is ${r.clip}, not ${want}`);
-          if (index === count - 1 && !smallByDesign && r.max - r.scrolled > 2)
+          if (!r.sameBox) problems.push(`${at}: the ring's box is not the card's box (the mask less its inset)`);
+          if (r.radius !== r.maskRadius) problems.push(`${at}: the ring's corner radius ${r.radius} is not the card's ${r.maskRadius}`);
+          if (!r.inside) problems.push(`${at}: the ring lies outside the row's clip (it is cut)`);
+          const lastItem = index === count - 1;
+          const wanted = lastItem ? opened(r.reach) : want;
+          if (r.clip !== wanted) problems.push(`${at}: the row's clip is ${r.clip}, not ${wanted}`);
+          if (lastItem && r.neighbours) problems.push(`${at}: a neighbour's card shows through the opening`);
+          if (lastItem && !smallByDesign && r.max - r.scrolled > 2)
             problems.push(`${at}: the last item does not rest at the end of the row (${Math.round(r.scrolled)} of ${Math.round(r.max)})`);
         }
       }
