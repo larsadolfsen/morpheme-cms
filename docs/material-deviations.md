@@ -8,7 +8,7 @@ is not listed here is a bug. Add the entry in the same pull request as the chang
 
 **Which M3 we follow** (owner, 15 Nov 2026): the theme follows Material 3 Expressive wherever a component has an Expressive variant; otherwise baseline M3.
 
-**Priority order** (owner, 15 Nov 2026): 1. Modern web, 2. M3 Expressive, 3. M3, 4. M2 with M3 styling. Where they conflict, the lower number wins.
+**Priority order**: `CLAUDE.md`, *The order of priority* (owner, 2 Dec 2026: "We have md3 as priority 1 until we create the base theme").
 
 Entries from the colour sweep and the CSS sweep were sent by those workers on 2026-11-13.
 
@@ -256,7 +256,7 @@ Source: `theme/ui/TextField.tsx` (`.mo-text-field__invalid-text`), `theme/ui/tex
 - **We do:** the line that says what is wrong has no `role="alert"`. While the field is invalid after the person has worked in it (`:user-invalid`), its `aria-invalid` is true and the line's id is in its `aria-describedby`, so a screen reader reads the message once, with the field.
 - **Why:** Chrome's Modern Web Guidance (`validate-input-after-interaction`, `accessible-error-announcement`) says to list the error in `aria-describedby` only while the field is invalid and not to make each message a live region, as a message that is shown rather than changed is not announced reliably and would be read twice. The owner's order puts the modern web guidance before Material 3 here: the PM, 15 Nov 2026 (owner: "We follow modern web").
 - **Date:** 2026-11-15 (owner, through the PM). **PR:** #783.
-- **Status:** stays: Modern Web Guidance outranks M3 (priority 1); guides `validate-input-after-interaction` and `accessible-error-announcement`.
+- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
 
 ## The site's menu is the modal expanded navigation rail (follow-up of D2 of the Modern Web Guidance audit)
 
@@ -272,7 +272,7 @@ Source: `theme/components/MobileMenu.tsx`, `theme/ui/NavigationDrawer.tsx`, `the
 
 - **Material:** Navigation drawer, Guidelines: "Modal navigation drawers use a scrim to block interaction with the rest of an app's content"; dismissal "by tapping the scrim or swiping the drawer toward its anchoring screen edge". Navigation rail, Guidelines: "Predictive back only applies to the modal expanded navigation rail."
 - **We do:** a scrim (the dialog's `::backdrop`), light dismiss and Escape through the native `<dialog>` and its `closedby="any"` and back gesture; no custom swipe (Modern Web Guidance, `dialog`: the browser handles the platform's dismissal). **Date:** 2026-11-15.
-- **Status:** stays: Modern Web Guidance outranks M3 (priority 1); guide `dialog`.
+- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
 
 ### N6. The editor's drawers keep one width
 
@@ -287,7 +287,7 @@ Source: `theme/components/Header.astro`, `theme/styles/site-header.css`, `theme/
 
 - **Material:** menus/accessibility: role on web "Menu item"; keys "Up and Down arrows: for closed menus opens menu, for open menus moves focus to the next item", "Escape closes menu".
 - **We do:** the button has `aria-expanded` and opens on Down and Up arrows, with focus on the first or last item; in the menu the arrows, Home, End and letters move focus, Escape closes it and returns focus to the button. The items stay links in a list that Tab also reaches: a site's navigation is a disclosure, and `role="menu"` is for application menus (Modern Web Guidance, priority 1). **Date:** 2026-11-21.
-- **Status:** stays: Modern Web Guidance outranks M3.
+- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
 
 ## Where Material 3 is silent (not deviations)
 
@@ -319,7 +319,7 @@ there is nothing to deviate from. The theme uses the nearest M3 pattern or the o
 
 - **M3 says:** icons are Material Symbols, which has no brand marks.
 - **We do:** the logos of Facebook, X, LinkedIn, Pinterest, GitHub and Google are a separate, always-drawn brand pack (`{ brand: '<name>' }` in `lib/materialIconMap.mjs`); the share buttons use the real logos, as our own standard SVGs where none exists. They never fall back to a Material icon, and a site's chosen icon pack does not change them.
-- **Why:** owner, 24 Nov 2026: "we keep brand logos as their own icon pack because they are the same no matter what"; "Share buttons must use the real logos. If missing we need to create our own standard svg logos". Self-made (priority 5), with the owner's yes. The pack is `site/brand/` (each brand's real mark, from Simple Icons 13.21.0, CC0; sources and terms in its README); `lib/brandLogos.mjs` finds a brand from its stored name and `Icon` (`src/icon.tsx`) draws it before any icon pack is asked, so the share row (`theme/components/ShareRow.astro`), the editor's link list and the sign-in buttons draw the same logo under every pack (0.19.6, batch 7b).
+- **Why:** owner, 24 Nov 2026: "we keep brand logos as their own icon pack because they are the same no matter what"; "Share buttons must use the real logos. If missing we need to create our own standard svg logos". Self-made (priority 4), with the owner's yes. The pack is `site/brand/` (each brand's real mark, from Simple Icons 13.21.0, CC0; sources and terms in its README); `lib/brandLogos.mjs` finds a brand from its stored name and `Icon` (`src/icon.tsx`) draws it before any icon pack is asked, so the share row (`theme/components/ShareRow.astro`), the editor's link list and the sign-in buttons draw the same logo under every pack (0.19.6, batch 7b).
 
 ## Date picker
 

@@ -85,7 +85,7 @@ well"). A plan that needs a measurement, a proof or a screenshot asks the PM for
 - **Keeping the plans true.** Before a plan is written, the Architect finds what exists for it (specs, plans, code on the newest line).
   When a decision changes earlier plans, it rewrites the unbuilt ones and removes what is taken over: one plan per thing.
 
-**The owner decides** what the product does and how it looks, releases, new components, priority 5 solutions, and every plan as a
+**The owner decides** what the product does and how it looks, releases, new components, self-made solutions, and every plan as a
 whole. **The PM decides** merges, slots, sessions and order (skill `pm`). **The Architect decides** the technical approach within the
 owner's decisions, and every question the order of priority answers.
 

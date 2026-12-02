@@ -38,20 +38,28 @@ These rules gate every action of every session. Check them at the moment you act
 3. **Never ask what Material 3 or the order of priority answers** (owner, 15 Nov 2026: "stop asking me all the questions you can answer
    yourself"; 27 Nov 2026: "we follow md3. How many times do I need to say it?"). Apply the answer and say what you did. Asked "What do
    we comply with?", the answer is Material 3 (owner, 2 Dec 2026).
+4. **After a compression, reread your skills** (owner, 2 Dec 2026). A session whose conversation was compressed (it starts with a
+   summary of the earlier conversation) reads its role skill again, then each skill it had loaded, before its first reply or action.
+   Never work from the summary's memory of a skill.
 
 ### The order of priority
+
+Owner, 2 Dec 2026: "We have md3 as priority 1 until we create the base theme".
 
 Owner, 15 Nov 2026: "Priority: 1 Modern web, 2 MD3 Expressive, 3 MD3, 4 MD2 with MD3 styling, 5 self-made. Remember the priority and
 stop asking me all the questions you can answer yourself. The fifth priority is self-made and that is a decision I need to take."
 
-1. Where two conflict, the lower number wins: 1 Modern web (Chrome's Modern Web Guidance: behaviour, markup, accessibility,
-   performance; owner, 15 Nov 2026: "We follow the best practices in modern web from Google"), 2 Material 3 Expressive (where a
-   component has an Expressive variant; `material-3` rule 4), 3 Material 3, 4 Material 2 with Material 3 styling, 5 self-made.
-   Material 3 decides how things look and are named.
-2. Every session decides with this order itself.
-3. Only a priority 5 solution (nothing from 1 to 4 covers it) is the owner's decision, asked once with the evidence and a
+1. Until the base theme (roadmap 0.27.3), where two conflict, the lower number wins: 1 Material 3 Expressive (where a component has
+   an Expressive variant; `material-3` rule 4), 2 Material 3, 3 Material 2 with Material 3 styling, 4 self-made. Material 3 decides
+   how things look, behave and are named.
+2. Chrome's Modern Web Guidance is how the code is built: markup, native browser features, performance and security (owner, 15 Nov
+   2026: "We follow the best practices in modern web from Google"). It fills what Material 3 does not print and is no rank in the
+   order. Where it clashes with what Material 3 prints, Material 3 wins and the session tells its PM what was given up. At the base
+   theme, Modern web's accessibility comes back above the look, with WCAG 2.2 AA.
+3. Every session decides with this order itself.
+4. Only a self-made solution (priority 4: nothing from 1 to 3 covers it) is the owner's decision, asked once with the evidence and a
    recommendation.
-4. A real deviation from 1 to 4 is recorded in `docs/material-deviations.md` (skill `material-3`).
+5. A real deviation from 1 to 3 is recorded in `docs/material-deviations.md` (skill `material-3`).
 
 ## How we work
 
@@ -83,6 +91,11 @@ Every change goes branch → feature → `next` → live (owner, 19 Nov 2026), o
 - **Live**: a release on the sites (`latest`).
 
 A single fix skips the feature and goes as one pull request into `main`. Nothing is released that staging has not run (skill `release`).
+
+**A feature on the one before** (owner, 2 Dec 2026: "Yes, one Sprint at a time"). When the owner says so, a feature is cut from the
+feature before it instead of `main` (0.19.9 from `feature/0.19.8`). Every later change to the earlier feature is merged into it the
+same day, as a step of its own; it reaches `main` only after the earlier feature is released; until the earlier one leaves the demo,
+its batches are reviewed on its branch Preview. Its batches still run one at a time.
 
 **One release per line** (owner, 22 Nov 2026: "we only do 19, 20, 21, etc."; `docs/superpowers/plans/2026-11-22-one-release-per-line.md`).
 From 0.20 a line is released once, as `0.N.0`. Its features are batches: each goes through the demo, `main` and staging, where the owner
@@ -136,7 +149,7 @@ with its cause (skill `pm`, *Cloudflare builds*).
 
 ### Roles
 
-- **The owner** decides what the product does and how it looks, releases, new components and priority 5 solutions.
+- **The owner** decides what the product does and how it looks, releases, new components and self-made solutions.
 - **The Architect** (skill `architect`) plans with the owner (specs, plans, the roadmap, skills, `CLAUDE.md`), starts PM sessions and
   answers questions from the owner and the PMs, the PMs' architectural questions included. It is not involved with development, writes
   no code, reviews no pull request, and never pushes or merges: it sends its text to the PM (owner, 24 Nov and 2 Dec 2026).
