@@ -38,7 +38,7 @@ export function AddWidget({
         {groups.map((group) => (
           <section key={group.source} className="mo-editor-sheet-group">
             {groups.length > 1 && <SheetGroupTitle>{group.label}</SheetGroupTitle>}
-            <ul>
+            <SheetList>
               {group.items.map(({ id, definition }) => (
                 <ListItem
                   key={id}
@@ -51,7 +51,7 @@ export function AddWidget({
                   }}
                 />
               ))}
-            </ul>
+            </SheetList>
           </section>
         ))}
       </SheetList>

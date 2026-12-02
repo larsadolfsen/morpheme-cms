@@ -12,7 +12,7 @@ import { latestEdits } from '../startView.mjs';
 import { startListOf, storedEdits } from '../startStorage';
 import { useStartData } from '../startData';
 import { SiteCard } from '../themeUi';
-import { ListItem, standardListClass } from '../ui';
+import { ListItem, segmentedListClass } from '../ui';
 
 const SHOWN = 3;
 
@@ -53,7 +53,7 @@ export function ContinueWidget() {
         {t.library.continueTitle}
       </h2>
       {rows.length ? (
-        <ul className={standardListClass}>
+        <ul className={segmentedListClass}>
           {rows.slice(0, SHOWN).map(({ edit, collection, file }) => (
             <ListItem
               key={edit.path}
