@@ -2580,7 +2580,14 @@ async function checkCarouselInTextRest(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   let checked = 0;
+  let present = 0;
   for (const path of ['/blocks/testimonials/', '/blocks/section-colours/']) {
+    // A site without the page's file (the starter) has none to measure; the demo has both and must open them.
+    if (!existsSync(join(ROOT, `src/content/pages/blocks-${path.split('/')[2]}.md`))) {
+      console.log(`${label}: ${path} skipped, the site has no such page, which the demo has.`);
+      continue;
+    }
+    present++;
     const response = await page.goto(new URL(path, site).href).catch(() => null);
     if (!response || response.status() >= 400) {
       problems.push(`${label}: ${path} did not open`);
@@ -2623,7 +2630,7 @@ async function checkCarouselInTextRest(width, height) {
       await checkRestStrips(page, k, at, width, '.mo-carousel.mo-is-in-text [data-carousel-items]');
     }
   }
-  if (!checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
+  if (present && !checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
   await page.close();
 }
 
