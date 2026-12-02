@@ -2223,6 +2223,83 @@ async function checkCarouselRtl(width, height) {
   await page.close();
 }
 
+/** Previous and Next are for a mouse or the keyboard, never for a touch screen (M3, Desktop components: "hover or focus"; the Architect's ruling, 2 Dec 2026). On a phone with touch every carousel of the Blocks page is
+ * tapped on its first item (the viewer an image or video opens is closed again): none of them shows the buttons then, whatever the tap focused. On a computer, a keyboard that focuses an item shows them. */
+async function checkCarouselTouchNav(width, height, touch) {
+  const label = `${width}px carousel buttons ${touch ? 'on touch' : 'on the keyboard'}`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  const blocks = page.locator('[data-carousel-block]');
+  const n = await blocks.count();
+  if (!n) problems.push(`${label}: no carousel on the Blocks page`);
+  const nav = (block) => block.evaluate((el) => getComputedStyle(el.querySelector('.mo-carousel__nav')).display);
+  for (let k = 0; k < n; k++) {
+    const block = blocks.nth(k);
+    await block.scrollIntoViewIfNeeded();
+    const layout = await block.evaluate((el) => el.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained');
+    const at = `carousel ${k + 1} (${layout})`;
+    const item = block.locator('[data-carousel-item]').first();
+    if (touch) {
+      await item.tap({ timeout: 3000 }).catch(() => {});
+      // The viewer an image or video opens is closed with a tap on its close button, as on a phone (an Escape key would make the item's focus a keyboard focus).
+      const close = block.locator('dialog[open] [data-dialog-close]');
+      if (await close.count()) {
+        await close.first().tap();
+        await page.waitForTimeout(300);
+      }
+      if ((await nav(block)) !== 'none') problems.push(`${label}: ${at} shows Previous and Next after a tap on its first item`);
+    } else {
+      const focusable = await item.evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')) && true);
+      if (!focusable || layout === 'hero') continue;
+      await item.evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).blur?.());
+      await page.keyboard.press('Tab');
+      await block.evaluate((el) =>
+        (el.querySelector('[data-carousel-item]').tabIndex === 0
+          ? el.querySelector('[data-carousel-item]')
+          : el.querySelector('[data-carousel-item] a[href], [data-carousel-item] button')
+        ).focus(),
+      );
+      await page.keyboard.press('ArrowRight');
+      if ((await nav(block)) === 'none') problems.push(`${label}: ${at} does not show Previous and Next when the keyboard has focus in it`);
+      await page.evaluate(() => document.activeElement?.blur());
+    }
+  }
+  await page.close();
+}
+
+/** The Show all page's bar (M3, Top app bar, small): the back arrow and the title are centred on one line in the bar, equal within 1 px, on a phone and a computer, left to right and right to left. */
+async function checkCarouselShowAllBar(width, height, rtl) {
+  const label = `${width}px carousel show all bar${rtl ? ' (right to left)' : ''}`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
+  if (!(await onTestPage(page, label))) return page.close();
+  const root = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+  await root.scrollIntoViewIfNeeded();
+  await root.locator('[data-carousel-show-all]').click();
+  await page.waitForTimeout(400);
+  const m = await root.evaluate((el) => {
+    const bar = el.querySelector('[data-carousel-bar]').getBoundingClientRect();
+    const mid = (selector) => {
+      const r = el.querySelector(selector).getBoundingClientRect();
+      return r.top + r.height / 2;
+    };
+    return { bar: bar.top + bar.height / 2, back: mid('[data-carousel-back]'), title: mid('.mo-top-app-bar__headline') };
+  });
+  if (Math.abs(m.back - m.title) > 1)
+    problems.push(`${label}: the title's centre is ${m.title.toFixed(1)} px, the back arrow's ${m.back.toFixed(1)} px`);
+  if (Math.abs(m.bar - m.title) > 1)
+    problems.push(`${label}: the title's centre is ${m.title.toFixed(1)} px, the bar's ${m.bar.toFixed(1)} px`);
+  await page.close();
+}
+
 /** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, no item's box in the
  * 16 px strips at rest (by geometry, nothing clipped), and, directly in the page's text column from 600 px, the row
  * reaches the screen's edges. */
@@ -2281,6 +2358,10 @@ async function checkCarouselInTextRest(width, height) {
 export function register(unit) {
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselWidthCap ${w}`, () => checkCarouselWidthCap(w, 900));
   for (const w of [360, 390, 412, 1280]) unit(`checkCarouselVideoBox ${w}`, () => checkCarouselVideoBox(w, 900));
+  unit('checkCarouselTouchNav 390', () => checkCarouselTouchNav(390, 800, true));
+  unit('checkCarouselTouchNav 1280', () => checkCarouselTouchNav(1280, 900, false));
+  for (const w of [390, 1280])
+    for (const rtl of [false, true]) unit(`checkCarouselShowAllBar ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselShowAllBar(w, 800, rtl));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselImageTap ${w}`, () => checkCarouselImageTap(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselVideoTap ${w}`, () => checkCarouselVideoTap(w, 900));
