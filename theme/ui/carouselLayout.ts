@@ -518,17 +518,6 @@ export function stepRow(row: HTMLElement, dir: 1 | -1, behavior: ScrollBehavior)
   row.scrollBy({ left: dir * sign * by, behavior });
 }
 
-/** The buttons that cannot go any further are hidden, not disabled (the plan: a button at the end it can't go past is hidden). */
-export function showSteps(carousel: HTMLElement) {
-  const row = carousel.querySelector<HTMLElement>('[data-carousel-items]');
-  if (!row) return;
-  const sign = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
-  const at = row.scrollLeft * sign;
-  const max = row.scrollWidth - row.clientWidth;
-  carousel.querySelector<HTMLElement>('[data-carousel-previous]')?.toggleAttribute('hidden', at <= 2);
-  carousel.querySelector<HTMLElement>('[data-carousel-next]')?.toggleAttribute('hidden', at >= max - 2);
-}
-
 /** Wires the buttons of a carousel (Carousel.tsx): a click steps its row, and the row's scroll and size show or hide them. Returns what undoes it. */
 export function trackSteps(carousel: HTMLElement) {
   const row = carousel.querySelector<HTMLElement>('[data-carousel-items]');
@@ -541,14 +530,20 @@ export function trackSteps(carousel: HTMLElement) {
     [carousel.querySelector<HTMLElement>('[data-carousel-next]'), next],
   ] as const;
   buttons.forEach(([b, f]) => b?.addEventListener('click', f));
-  const show = () => showSteps(carousel);
-  row.addEventListener('scroll', show, { passive: true });
-  const watch = new ResizeObserver(show);
-  watch.observe(row);
-  show();
+  // The buttons that cannot go any further are hidden, not disabled: the first and the last item tell where the row is, so nothing is measured while it scrolls (the scroll-cost check).
+  const items = [...row.querySelectorAll<HTMLElement>('[data-carousel-item]')];
+  const ends = [
+    [items[0], carousel.querySelector<HTMLElement>('[data-carousel-previous]')],
+    [items[items.length - 1], carousel.querySelector<HTMLElement>('[data-carousel-next]')],
+  ] as const;
+  const seen = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => ends.find(([item]) => item === e.target)?.[1]?.toggleAttribute('hidden', e.intersectionRatio >= 0.98)),
+    { root: row, threshold: [0, 0.98, 1] },
+  );
+  ends.forEach(([item]) => item && seen.observe(item));
   return () => {
     buttons.forEach(([b, f]) => b?.removeEventListener('click', f));
-    row.removeEventListener('scroll', show);
-    watch.disconnect();
+    seen.disconnect();
   };
 }
