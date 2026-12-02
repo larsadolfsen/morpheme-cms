@@ -1744,22 +1744,15 @@ async function checkCarouselMultiAspect(width, height, scheme) {
       `${label}: the row has ${m.padEnd}px trailing padding, not ${wantEnd} (M3: only leading padding; on a phone the owner's 16 dp from the screen's edge)`,
     );
   if (isMaterialTheme() && m.radius !== 28) problems.push(`${label}: the item's corners are ${m.radius}px, not 28`);
-  if (isMaterialTheme() && m.snap !== 'none')
-    problems.push(`${label}: the row snaps (${m.snap}); M3 recommends free scrolling for uncontained layouts`);
+  // Every layout snaps (plan of 2 Dec 2026): the row comes to rest with a whole item at the leading padding.
+  if (isMaterialTheme() && m.snap === 'none') problems.push(`${label}: the row does not snap, so it can rest between items`);
   if (isMaterialTheme() && m.indicators) problems.push(`${label}: it has a page indicator, which M3's carousel does not`);
   if (!m.named || !m.rowName) problems.push(`${label}: the carousel, its scroller or an item has no name for a screen reader`);
   if (!m.scrolls) problems.push(`${label}: the row does not scroll sideways (its items are cut off or all fit)`);
   // The leading edge: the first item stands at the row's own start plus its padding (the page's gutter on a phone, the text's edge from medium).
   if (isMaterialTheme() && compact && Math.abs(m.first - 16) > 1)
     problems.push(`${label}: the first item starts ${m.first}px in from the row's edge, not 16 (M3: leading padding 16dp)`);
-  // Free scrolling: the row moves by any amount, it does not jump to an item.
-  const scrolled = await root.first().evaluate(async (el) => {
-    const row = el.querySelector('[data-carousel-items]');
-    row.scrollTo({ left: 37, behavior: 'instant' });
-    await new Promise((r) => setTimeout(r, 300));
-    return row.scrollLeft;
-  });
-  if (Math.abs(scrolled - 37) > 1) problems.push(`${label}: the row scrolled to 37 and rests at ${scrolled}: it snaps`);
+  // That the row comes to rest with a whole item at the leading padding is measured on the site's own page, in checkCarouselRest (here, in the editor's parts page, headless Chrome does not re-snap a scroll).
   // Keyboard: an item is a tab stop and its focus ring is drawn inside what the row shows.
   await root.first().evaluate((el) => (el.querySelector('[data-carousel-items]').scrollLeft = 0));
   await root.first().locator('[data-carousel-item]').first().focus();
