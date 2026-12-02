@@ -37,11 +37,6 @@ export const allow = [
   { set: 'md.comp.dialog', attr: 'max-width', got: 448, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x, the full-screen sample from 600 dp
   { set: 'md.comp.dialog', attr: 'min-width', got: 0, want: 280, class: 'fix', batch: 'dialogs and sheets' }, // 1x
   // ---- to fix in batch: icon buttons
-  { set: 'md.comp.icon-button.medium', attr: 'container.height', got: 60, want: 56, class: 'fix', batch: 'icon buttons' }, // 10x
-  { set: 'md.comp.icon-button.medium', attr: 'leading-space', got: 18, want: 16, class: 'fix', batch: 'icon buttons' }, // 6x
-  { set: 'md.comp.icon-button.medium', attr: 'leading-space', got: 27, want: 24, class: 'fix', batch: 'icon buttons' }, // 2x
-  { set: 'md.comp.icon-button.medium', attr: 'trailing-space', got: 18, want: 16, class: 'fix', batch: 'icon buttons' }, // 6x
-  { set: 'md.comp.icon-button.medium', attr: 'trailing-space', got: 27, want: 24, class: 'fix', batch: 'icon buttons' }, // 2x
   {
     set: 'md.comp.icon-button.outlined',
     attr: 'icon.color',
