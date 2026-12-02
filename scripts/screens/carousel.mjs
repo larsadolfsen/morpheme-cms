@@ -2243,8 +2243,10 @@ async function checkCarouselTouchNav(width, height, touch) {
     const item = block.locator('[data-carousel-item]').first();
     if (touch) {
       await item.tap({ timeout: 3000 }).catch(() => {});
-      if (await block.evaluate((el) => !!el.querySelector('dialog[open]'))) {
-        await page.keyboard.press('Escape');
+      // The viewer an image or video opens is closed with a tap on its close button, as on a phone (an Escape key would make the item's focus a keyboard focus).
+      const close = block.locator('dialog[open] [data-dialog-close]');
+      if (await close.count()) {
+        await close.first().tap();
         await page.waitForTimeout(300);
       }
       if ((await nav(block)) !== 'none') problems.push(`${label}: ${at} shows Previous and Next after a tap on its first item`);
