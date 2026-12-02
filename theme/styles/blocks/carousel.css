@@ -197,6 +197,56 @@
       padding-inline: 1rem;
     }
   }
+  /* Multi-browse and hero (M3, Carousel, Specs: "Multi-browse carousels have padding on both sides of the container", leading/trailing padding 16dp; owner, 2 Dec 2026: "every card in between"):
+     the row reaches the screen's edges and, at every scroll position, what runs off its end side is cut 16 dp before the screen's edge, as the first item starts 16 dp in at the other side.
+     Only the end side: the start side keeps cutting at the screen's edge. Uncontained and multi-aspect bleed over the trailing padding (M3), full-screen has none: not here. */
+  .mo-block-carousel:not([data-view]) .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__items {
+    clip-path: inset(0 var(--mo-ref-space-200) 0 0);
+  }
+  .mo-block-carousel:not([data-view]) .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__items:dir(rtl) {
+    clip-path: inset(0 0 0 var(--mo-ref-space-200));
+  }
+  /* A focused item's ring (M3 Carousel, Specs: focus indicator colour Secondary, thickness 3dp, offset 2dp; positive is outside) is drawn outside the card, as the global one is. The layout moves the mask inside
+     its item (the keylines) and its clip-path would cut an outline on the mask, so the ring is its own element beside the mask (data-carousel-ring) that the layout gives the mask's move and inset
+     (carouselLayout.ts), with the mask's corner radius. The item's own outline is none while it draws. Multi-browse and hero; an inner element's own ring (a link, a button) is the global one. */
+  .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item {
+    position: relative;
+  }
+  .mo-carousel__item-ring {
+    display: none;
+  }
+  .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item-ring {
+    display: block;
+    position: absolute;
+    inset: 0;
+    flex: none;
+    border-radius: var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius));
+    pointer-events: none;
+    will-change: transform;
+  }
+  .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible {
+    outline: none;
+  }
+  .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible > .mo-carousel__item-ring {
+    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
+    outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+  }
+  /* Only while the row's last item has keyboard focus, the end clip opens by its focus indicator's reach (thickness + outer offset), so the whole ring shows and only the ring lies between the card and the
+     screen's edge: the 16 dp to the card is unchanged. Pointer, touch and every other item keep the 16 dp. */
+  .mo-block-carousel:not([data-view])
+    .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero)
+    .mo-carousel__items:has(> :last-child:focus-visible) {
+    clip-path: inset(
+      0 calc(var(--mo-ref-space-200) - var(--mo-sys-state-focus-indicator-thickness) - var(--mo-sys-state-focus-indicator-outer-offset)) 0 0
+    );
+  }
+  .mo-block-carousel:not([data-view])
+    .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero)
+    .mo-carousel__items:has(> :last-child:focus-visible):dir(rtl) {
+    clip-path: inset(
+      0 0 0 calc(var(--mo-ref-space-200) - var(--mo-sys-state-focus-indicator-thickness) - var(--mo-sys-state-focus-indicator-outer-offset))
+    );
+  }
   /* From 600 px (owner, 1 Dec 2026: "when resting it should have 16px padding to the sides", the same on every screen): every carousel but a full-screen one reaches out of the page's
      column to the screen's edges (--mo-sys-section-inset, the distance from the screen's edge to the text, as a full-width section uses it), its items rest 16 dp in from each edge and
      slide out through the screen's edges, where the screen cuts them. The item widths count from the row's content box, so the layouts (carouselLayout.ts) lay out the screen's width less 2 x 16 dp. */

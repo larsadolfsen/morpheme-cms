@@ -144,9 +144,12 @@ export default function Carousel({
             style={multiAspect ? ({ '--mo-comp-carousel-item-aspect': aspectOf(item.aspect) } as CSSProperties) : undefined}
           >
             {contained ? (
-              <div className="mo-carousel__item-mask" data-carousel-mask="">
-                {item.content}
-              </div>
+              <>
+                <div className="mo-carousel__item-mask" data-carousel-mask="">
+                  {item.content}
+                </div>
+                <span className="mo-carousel__item-ring" data-carousel-ring="" aria-hidden="true" />
+              </>
             ) : (
               item.content
             )}
