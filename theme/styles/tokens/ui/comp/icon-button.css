@@ -10,7 +10,7 @@
       --mo-comp-icon-button-square-radius,
       var(--mo-comp-button-small-container-shape-square, calc(var(--mo-comp-block-radius-small) * 0.75))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-small-pressed-radius, var(--mo-comp-button-pressed-radius));
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-small-pressed-container-shape, var(--mo-sys-shape-corner-small));
     /* Round: half its height (see .mo-button's --mo-comp-button-round). */
     --mo-comp-icon-button-round: calc(var(--mo-comp-icon-button-box) / 2);
     --mo-comp-icon-button-corners: var(--mo-comp-icon-button-round);
@@ -19,13 +19,28 @@
 /* The sizes: Material's five, the small one the default; and the widths, narrower or wider than high. */
 @layer components {
   :where(.mo-icon-button).mo-is-xsmall {
-    --mo-comp-icon-button-box: var(--mo-comp-icon-button-xsmall-size, 2.25rem);
+    --mo-comp-icon-button-box: var(--mo-comp-icon-button-xsmall-container-height, 2rem);
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-xsmall-icon-size, 1.25rem);
     --mo-comp-icon-button-square: var(
       --mo-comp-icon-button-xsmall-square-radius,
       var(--mo-comp-button-xsmall-container-shape-square, calc(var(--mo-comp-block-radius-small) * 0.75))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-xsmall-pressed-radius, var(--mo-comp-button-pressed-radius));
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-xsmall-pressed-container-shape, var(--mo-sys-shape-corner-small));
+  }
+}
+/* Extra small widths are M3's own: the icon plus the space on both sides (narrow 4, default 6, wide 10 dp; md.comp.icon-button.xsmall.<width>.leading-space). */
+@layer components {
+  :where(.mo-icon-button).mo-is-xsmall.mo-is-narrow {
+    --mo-comp-icon-button-width: calc(
+      var(--mo-comp-icon-button-glyph) + var(--mo-comp-icon-button-xsmall-narrow-leading-space, 0.25rem) +
+        var(--mo-comp-icon-button-xsmall-narrow-trailing-space, 0.25rem)
+    );
+  }
+  :where(.mo-icon-button).mo-is-xsmall.mo-is-wide {
+    --mo-comp-icon-button-width: calc(
+      var(--mo-comp-icon-button-glyph) + var(--mo-comp-icon-button-xsmall-wide-leading-space, 0.625rem) +
+        var(--mo-comp-icon-button-xsmall-wide-trailing-space, 0.625rem)
+    );
   }
 }
 @layer components {

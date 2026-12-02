@@ -87,9 +87,6 @@ export const allow = [
     class: 'fix',
     batch: 'icon buttons',
   }, // 2x
-  { set: 'md.comp.icon-button.xsmall', attr: 'container.height', got: 36, want: 32, class: 'fix', batch: 'icon buttons' }, // 4x
-  { set: 'md.comp.icon-button.xsmall', attr: 'leading-space', got: 8, want: 6, class: 'fix', batch: 'icon buttons' }, // 4x
-  { set: 'md.comp.icon-button.xsmall', attr: 'trailing-space', got: 8, want: 6, class: 'fix', batch: 'icon buttons' }, // 4x
   // ---- to fix in batch: search
   { set: 'md.comp.search', attr: 'max-width', got: 'none', want: 720, class: 'fix', batch: 'search' }, // 1x
   { set: 'md.comp.search', attr: 'min-width', got: 0, want: 360, class: 'fix', batch: 'search' }, // 1x
