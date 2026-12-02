@@ -5,6 +5,7 @@
 // Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without such a block it does nothing.
 import { closePageView, openPageView } from '@theme/ui/pageView';
 import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
+import { scrollFor } from '@theme/ui/carouselLayout';
 
 export default function carouselBlock() {
   // A tap on a plain image or video (no page, not a card) opens the carousel's images and videos full screen, at the one tapped (the Lightbox, as the image grid's); a video plays there, whole, with its own controls.
@@ -89,17 +90,21 @@ export default function carouselBlock() {
       target.focus();
       return;
     }
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
     const item = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-block] [data-carousel-item]');
-    if (!item) return;
-    // Right goes on, Left goes back (the other way round when the page is right-to-left).
+    // Home and End are for the item itself or its link, not for a field or a button the item holds, which use them in their own way.
+    if (!item || ((e.key === 'Home' || e.key === 'End') && e.target !== item && !(e.target as Element).matches('a[href]'))) return;
+    const items = [...item.parentElement!.querySelectorAll<HTMLElement>('[data-carousel-item]')];
+    // Right goes on, Left goes back (the other way round when the page is right-to-left); Home and End go to the first and the last.
     const rtl = getComputedStyle(item).direction === 'rtl';
     const by = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
-    const items = [...item.parentElement!.querySelectorAll<HTMLElement>('[data-carousel-item]')];
-    const next = targetOf(items[items.indexOf(item) + by] ?? item);
+    const to = e.key === 'Home' ? items[0] : e.key === 'End' ? items[items.length - 1] : (items[items.indexOf(item) + by] ?? item);
+    const next = targetOf(to);
     if (!next) return;
     e.preventDefault();
-    next.focus();
-    next.closest('[data-carousel-item]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+    // Only the row moves, never the page (no scrollIntoView: it lands the item under the sticky bars and scrolls the page up or down too).
+    next.focus({ preventScroll: true });
+    const row = to.parentElement!;
+    row.scrollTo({ left: scrollFor(row, items.indexOf(to)), behavior: 'auto' });
   });
 }
