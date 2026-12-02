@@ -19,7 +19,7 @@
   }
   /* The next and previous buttons (M3, desktop components: "Only hero carousels have built-in next and previous actions. If adding these buttons to other
      carousels, they should appear when the carousel is hovered or focused"): two tonal icon buttons over the row's two edges, centred in its height. A hero
-     always shows them where there is a mouse or touchpad; the other layouts only while the row is hovered or has focus within it; a touch screen has none
+     always shows them where there is a mouse or touchpad; the other layouts only while a mouse or touchpad hovers the row or the keyboard has focus inside it; a touch screen has none, also after a tap
      (a swipe does it). A button that cannot go on is hidden (its `hidden`, set by carouselLayout.ts). */
   .mo-carousel__nav {
     position: absolute;
@@ -42,8 +42,8 @@
   .mo-carousel__nav > [hidden] {
     display: none;
   }
-  @media (hover: hover) {
-    .mo-carousel:is(:hover, :focus-within) > .mo-carousel__nav {
+  @media (hover: hover) and (pointer: fine) {
+    .mo-carousel:hover > .mo-carousel__nav {
       display: flex;
     }
   }
@@ -52,7 +52,8 @@
       display: flex;
     }
   }
-  .mo-carousel:focus-within > .mo-carousel__nav {
+  /* Keyboard focus only (:focus-visible): a tap on an item gives it focus on a touch screen, which must not show them. */
+  .mo-carousel:has(:focus-visible) > .mo-carousel__nav {
     display: flex;
   }
   :dir(rtl) .mo-carousel__nav svg {

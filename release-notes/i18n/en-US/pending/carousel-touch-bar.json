@@ -1,0 +1,6 @@
+{
+  "id": "carousel-touch-bar",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a phone, a carousel shows no Previous and Next buttons, and the title on the Show all page is centred with its back arrow"
+}
