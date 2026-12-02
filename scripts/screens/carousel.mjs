@@ -454,7 +454,7 @@ async function checkCarouselFullScreenSwipe(width, height, swipe) {
 }
 
 /** Multi-browse and hero run edge to edge on a phone (owner, 28 Nov 2026: "The carousel needs to go edge to edge. Right now it has a margin."): the row spans the viewport and
- * has no clip at its padding, the first item rests 16 dp from the left (M3: 16dp leading padding), and an item scrolled half out is drawn up to the screen's edge, where the screen cuts it. */
+ * has no clip at its start padding (only the 16 px end padding, owner, 2 Dec 2026), the first item rests 16 dp from the left (M3: 16dp leading padding), and an item scrolled half out is drawn up to the screen's edge, where the screen cuts it. */
 async function checkCarouselEdgeToEdge(width, height) {
   const label = `${width}px carousel edge to edge`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -497,7 +497,8 @@ async function checkCarouselEdgeToEdge(width, height) {
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
     // Nothing clips the row but M3's end padding of a Multi-browse and a Hero row (the strips are kept clear by the items' places, checkRestStrips); items reach the screen's edges as it scrolls (checkCarouselRest).
-    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) is clipped (${r.clip})`);
+    if (r.clip !== 'inset(0px 16px 0px 0px)')
+      problems.push(`${label}: carousel ${k} (${r.layout}) row clip is ${r.clip}, not M3's 16 px end padding only (checkCarouselEndInset)`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
   }
