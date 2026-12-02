@@ -496,7 +496,7 @@ async function checkCarouselEdgeToEdge(width, height) {
     checked++;
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
-    // Nothing clips the row (the strips are kept clear by the items' places, checkRestStrips); items reach the screen's edges as it scrolls (checkCarouselRest).
+    // Nothing clips the row but M3's end padding of a Multi-browse and a Hero row (the strips are kept clear by the items' places, checkRestStrips); items reach the screen's edges as it scrolls (checkCarouselRest).
     if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) is clipped (${r.clip})`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
@@ -678,7 +678,11 @@ async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-item
         const strip = parseFloat(probe) * (probe.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
         const bad = [];
         const edges = [];
-        let clipped = getComputedStyle(row).clipPath;
+        // The row's own clip is M3's end padding (owner, 2 Dec 2026: 16 px before the screen's edge on the end side) in Multi-browse and Hero, nothing in any other layout.
+        const endPad = !!row.closest('.mo-carousel')?.matches('.mo-is-multi-browse, .mo-is-hero') && !row.closest('[data-view]');
+        const rowClip = getComputedStyle(row).clipPath;
+        const endClip = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
+        let clipped = endPad && rowClip === endClip ? 'none' : rowClip;
         for (const li of row.querySelectorAll('[data-carousel-item]')) {
           const mask = li.querySelector('[data-carousel-mask]');
           const b = (mask ?? li.firstElementChild ?? li).getBoundingClientRect();
