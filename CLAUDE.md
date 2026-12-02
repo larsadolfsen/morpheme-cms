@@ -38,6 +38,9 @@ These rules gate every action of every session. Check them at the moment you act
 3. **Never ask what Material 3 or the order of priority answers** (owner, 15 Nov 2026: "stop asking me all the questions you can answer
    yourself"; 27 Nov 2026: "we follow md3. How many times do I need to say it?"). Apply the answer and say what you did. Asked "What do
    we comply with?", the answer is Material 3 (owner, 2 Dec 2026).
+4. **After a compression, reread your skills** (owner, 2 Dec 2026). A session whose conversation was compressed (it starts with a
+   summary of the earlier conversation) reads its role skill again, then each skill it had loaded, before its first reply or action.
+   Never work from the summary's memory of a skill.
 
 ### The order of priority
 
