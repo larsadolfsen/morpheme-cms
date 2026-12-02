@@ -40,8 +40,8 @@ PM had pushed.
   release before the owner's yes (section 7).
 - **What the owner sees.** A change to the editor or the site is merged only after the owner has seen it and said yes (section 4).
 - **New components.** No session builds a new component, or fixes one in the theme, without the owner's yes (section 5).
-- **Self-made solutions** (priority 5) and a conflict between Modern Web Guidance and the owner's rules, Material 3 or a theme
-  component: the PM brings it with the evidence and a recommendation, and tells the session the answer.
+- **Self-made solutions** (priority 4): the PM brings it with the evidence and a recommendation, and tells the session the answer. A
+  clash between Modern Web Guidance and Material 3 is not brought: Material 3 wins until the base theme (`CLAUDE.md`).
 
 **The order of priority** is in `CLAUDE.md`, *The order of priority*. The PM, and every session it briefs, decides with it and
 does not ask a question it answers.
@@ -193,7 +193,8 @@ Related bugs are grouped into one session per part.
 - The branch to open the pull request into.
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
-- For CSS, layout, forms, accessibility or performance: use Modern Web Guidance (skill `developer`, *4a*) and name the guides read.
+- For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill
+  `developer`, *4a*) and name the guides read. How it looks and behaves is Material 3's, read as above.
 
 **No new component without the owner.** A session that finds a component missing or off M3 stops and reports (skill `developer`, *The
 hard rule: no own components*). The PM asks the owner in short (what is missing, why, the closest existing component) and only after an

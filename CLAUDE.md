@@ -44,17 +44,22 @@ These rules gate every action of every session. Check them at the moment you act
 
 ### The order of priority
 
+Owner, 2 Dec 2026: "We have md3 as priority 1 until we create the base theme".
+
 Owner, 15 Nov 2026: "Priority: 1 Modern web, 2 MD3 Expressive, 3 MD3, 4 MD2 with MD3 styling, 5 self-made. Remember the priority and
 stop asking me all the questions you can answer yourself. The fifth priority is self-made and that is a decision I need to take."
 
-1. Where two conflict, the lower number wins: 1 Modern web (Chrome's Modern Web Guidance: behaviour, markup, accessibility,
-   performance; owner, 15 Nov 2026: "We follow the best practices in modern web from Google"), 2 Material 3 Expressive (where a
-   component has an Expressive variant; `material-3` rule 4), 3 Material 3, 4 Material 2 with Material 3 styling, 5 self-made.
-   Material 3 decides how things look and are named.
-2. Every session decides with this order itself.
-3. Only a priority 5 solution (nothing from 1 to 4 covers it) is the owner's decision, asked once with the evidence and a
+1. Until the base theme (roadmap 0.27.3), where two conflict, the lower number wins: 1 Material 3 Expressive (where a component has
+   an Expressive variant; `material-3` rule 4), 2 Material 3, 3 Material 2 with Material 3 styling, 4 self-made. Material 3 decides
+   how things look, behave and are named.
+2. Chrome's Modern Web Guidance is how the code is built: markup, native browser features, performance and security (owner, 15 Nov
+   2026: "We follow the best practices in modern web from Google"). It fills what Material 3 does not print and is no rank in the
+   order. Where it clashes with what Material 3 prints, Material 3 wins and the session tells its PM what was given up. At the base
+   theme, Modern web's accessibility comes back above the look, with WCAG 2.2 AA.
+3. Every session decides with this order itself.
+4. Only a self-made solution (priority 4: nothing from 1 to 3 covers it) is the owner's decision, asked once with the evidence and a
    recommendation.
-4. A real deviation from 1 to 4 is recorded in `docs/material-deviations.md` (skill `material-3`).
+5. A real deviation from 1 to 3 is recorded in `docs/material-deviations.md` (skill `material-3`).
 
 ## How we work
 
@@ -144,7 +149,7 @@ with its cause (skill `pm`, *Cloudflare builds*).
 
 ### Roles
 
-- **The owner** decides what the product does and how it looks, releases, new components and priority 5 solutions.
+- **The owner** decides what the product does and how it looks, releases, new components and self-made solutions.
 - **The Architect** (skill `architect`) plans with the owner (specs, plans, the roadmap, skills, `CLAUDE.md`), starts PM sessions and
   answers questions from the owner and the PMs, the PMs' architectural questions included. It is not involved with development, writes
   no code, reviews no pull request, and never pushes or merges: it sends its text to the PM (owner, 24 Nov and 2 Dec 2026).
