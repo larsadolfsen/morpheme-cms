@@ -126,7 +126,3 @@
     var(--mo-sys-color-inverse-surface)
   );
 }
-.mo-footer__bottom {
-  /* Its text button (the cookie settings) with an 18px icon. */
-  --mo-comp-button-small-icon-size: 1.125rem;
-}
