@@ -8,24 +8,6 @@
 export const allow = [
   // ---- to fix in batch: buttons
   {
-    set: 'md.comp.button',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'no role',
-    want: 'surface-container',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button',
-    attr: 'container.color',
-    mode: 'dark',
-    got: 'no role',
-    want: 'surface-container',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
     set: 'md.comp.button.outlined',
     attr: 'container.color',
     mode: 'light',
