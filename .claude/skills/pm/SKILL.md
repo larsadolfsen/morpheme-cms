@@ -174,6 +174,10 @@ The owner sees only pull requests assigned to them. One that needs the owner to 
 (`create_session`) with the whole task in its first prompt and a title that starts with the version (`0.18 plan: MCP and Appstore
 sections`).
 
+**Subagents for lookups only** (owner, 2 Dec 2026). A read-only lookup that changes nothing (where a name is used, what a file or a
+pull request says) may go to a subagent (the Agent tool) instead of a session. Anything that edits, builds, pushes or tests a pull
+request is a session: it gets its own branch and Preview, keeps the PM's context small, and the owner can see it.
+
 **Only Haiku and Sonnet.** Every `create_session` sets `model` to `claude-haiku-5-5` or `claude-sonnet-5-5`; never Opus, Fable or the
 inherited default, and never a higher model later.
 
