@@ -2,5 +2,5 @@
   "id": "carousel-slide-out",
   "kind": "line",
   "mark": "improvement",
-  "text": "In a carousel, an item slides out through the screen's edge with nothing cut or faded"
+  "text": "Carousels rest with a whole item at the left, and a multi-aspect item is as wide as its image, which fills it"
 }

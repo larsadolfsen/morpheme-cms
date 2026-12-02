@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-A carousel keeps its 16 px strips at the sides clear at rest without clipping or fading: the gap of an item that is leaving grows from 8 px to 16 px, so the whole item slides out through the screen's edge.
+A carousel rests with a whole item at the leading edge, the previous item's 8 px is not visible at rest and nothing is clipped; in the multi-aspect ratio layout an item is as wide as its image's real ratio and the image fills it.

@@ -111,8 +111,8 @@ function stateOf(
   // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
   // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
   // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
-  // `out` is how much further than a gap the item outside each end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
-  // none of its box lies in the 16dp strip and it slides in through the screen's edge as the row moves.
+  // `out` is how much further than a gap the item outside the leading end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
+  // none of its box lies in the leading 16dp strip and it slides out through the screen's edge as the row moves. The trailing end keeps M3's layout.
   const lines: Keyline[] = [
     { loc: -2 * gap - out - reach.before, size: 0 },
     { loc: -gap - out - reach.before / 2, size: reach.before },
@@ -122,8 +122,8 @@ function stateOf(
     lines.push({ loc: x + size / 2, size });
     x += size + gap;
   }
-  lines.push({ loc: x + out + reach.after / 2, size: reach.after });
-  lines.push({ loc: x + out + reach.after + gap, size: 0 });
+  lines.push({ loc: x + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + reach.after + gap, size: 0 });
   const at = (i: number) => Math.abs(lines[i].size - large) < 0.5;
   const focal = anchor === 'first' ? lines.findIndex((_, i) => at(i)) : lines.findLastIndex((_, i) => at(i));
   const step = large + gap;
@@ -136,29 +136,6 @@ const mix = (a: State, b: State, t: number): State => ({
   offsets: a.offsets.map((o, i) => lerp(o, b.offsets[i], t)),
   focal: a.focal,
 });
-
-/** Marks the carousel `root` (data-carousel-moving) from the first scroll event of its row to scrollend (or, where a browser has no scrollend, 150 ms after the last
- * scroll event); gives back what stops it. At rest only whole items show inside the strips at the row's sides, while it moves items slide out through them (carousel.css).
- * Every layout, so the editor's and the site's scripts both call it. */
-export function trackMoving(root: HTMLElement): () => void {
-  const row = root.querySelector<HTMLElement>('[data-carousel-items]');
-  if (!row) return () => {};
-  let rest = 0;
-  const still = () => root.removeAttribute('data-carousel-moving');
-  const onMove = () => {
-    if (!root.hasAttribute('data-carousel-moving')) root.setAttribute('data-carousel-moving', '');
-    clearTimeout(rest);
-    if (!('onscrollend' in row)) rest = window.setTimeout(still, 150);
-  };
-  row.addEventListener('scroll', onMove, { passive: true });
-  row.addEventListener('scrollend', still);
-  return () => {
-    row.removeEventListener('scroll', onMove);
-    row.removeEventListener('scrollend', still);
-    clearTimeout(rest);
-    still();
-  };
-}
 
 /** Lays out the carousel `root` (its [data-carousel-items] and their masks) in its layout (data-carousel-layout) and
  * alignment (data-carousel-alignment) as it scrolls and is resized; gives back what stops it. A full-screen one is a hero from 840 dp and in landscape. */
