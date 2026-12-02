@@ -51,7 +51,7 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
    never a duration or curve of our own. M3's transition page still gives easing and duration, so the spring stands in for it.
    **Reduced motion** (`prefers-reduced-motion: reduce`): a subtle fade, with no slide and no growing image.
    **Not in 0.19.8** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"): in 0.19.8 the page opens and closes at once, with no transition and no `transitions.css` or
-   `transitions.ts`. The slide above comes in 0.19.9 (`plans/2026-12-01-page-transitions.md`, batch 2).
+   `transitions.ts`. The slide above comes in 0.19.9 (`plans/2026-12-02-0-19-9.md`, batch 8).
 5. **Focus and keys.** On open, focus goes to the page's title (the app bar's headline, `tabindex="-1"`), as a new page would start.
    The back arrow closes it, and so do the phone's and the browser's Back. Focus then returns to the arrow or `Show all` that opened
    it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.

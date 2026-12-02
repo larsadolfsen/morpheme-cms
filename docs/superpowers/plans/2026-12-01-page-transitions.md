@@ -3,8 +3,8 @@
 Owner, 1 Dec 2026: "I want a plan for all page transitions. Not just this" (after the carousel's Show all page,
 `plans/2026-12-01-carousel-show-all-page.md`, which becomes one case of this plan). Written by the Architect. No code here.
 
-**Version: 0.19.9, all batches** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"). 0.19.8 has none: its Show all page opens and closes at once, and batch 2 gives it its
-slide. PM 0.19.9 hands it out.
+**Version: 0.19.9, all batches** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"). 0.19.8 has none: its Show all page opens and closes at once, and batch 8 gives it its
+slide. Each batch's own PM hands its part out (*Order*).
 
 ## What we follow
 
@@ -136,16 +136,14 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
     The loaded content fades in over it on the fast effects spring.
   - It goes into the component gallery (`#developer/parts/ui`) and is recorded on the pull request's **Components** line as new in the
     theme with the owner's approval.
-  - Batch 5 uses it.
+  - Batch 12 of `plans/2026-12-02-0-19-9.md` builds it.
 
 ## Order (batches)
 
-1. **Site, Forward and backward plus Top level** (the table's first two rows), with the spring timing for today's fade.
-2. **Site, same-document**: the carousel's Show all page (built in 0.19.8 without a slide), the Lightbox's open and close as a container
-   transform, and Lateral in the Lightbox.
-3. **Editor, Top level and Forward and backward**, with Lateral for tabs.
-4. **Container transform** on the site (card or image to its page).
-5. **Skeleton loaders** in the editor, where measured loading shows one.
+The owner split 0.19.9 into thirteen batches of one area each, run one after another, each with its own PM (owner, 2 Dec 2026). This
+plan's parts are batches 4 to 8 and 10 to 12 of `plans/2026-12-02-0-19-9.md`: components' enter and exit (4, 5), the site's Top level
+and Forward and backward (6), its container transform (7), Show all and the Lightbox (8), the editor's Top level and Forward and
+backward (10), its tabs (11) and the skeleton loader (12).
 
 ## Checks
 
