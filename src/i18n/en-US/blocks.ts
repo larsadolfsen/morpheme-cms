@@ -633,6 +633,9 @@ export const blocks = {
     close: 'Close',
     previous: 'Previous image',
     next: 'Next image',
+    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
+    previousItems: 'Previous',
+    nextItems: 'Next',
     position: '{index} of {total}',
     /** The shared text ("Blocks" › "Carousel"), and what it starts as on a site in this language. */
     more: 'Link text',

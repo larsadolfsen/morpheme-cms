@@ -579,6 +579,9 @@ export const blocks: Messages['blocks'] = {
     close: 'Luk',
     previous: 'Forrige billede',
     next: 'Næste billede',
+    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
+    previousItems: 'Forrige',
+    nextItems: 'Næste',
     position: '{index} af {total}',
     more: 'Linktekst',
     moreText: 'Læs mere',
