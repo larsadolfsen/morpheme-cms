@@ -159,14 +159,14 @@ for the topic through the npm script, and name the guides you read in the pull r
 - `npm run audit:web -- search "<2–5 words>"`, then `npm run audit:web -- retrieve "<guide id>"`.
 - `npm run audit:web -- legacy-scan <folder> --json` finds legacy patterns; use it for an audit, not for a feature. `npm run check:web` runs it in `npm run check` and fails on a new finding; a fix removes its line from `scripts/web-allowlist.json`.
 
-Owner rule, 15 Nov: "We follow the best practices in modern web from Google." Until the base theme, a guide decides how the code is built (markup, native browser features, performance, security); Material 3 decides how things look, behave and are named, and wins where the two clash (owner, 2 Dec 2026). A real conflict between the two goes to the PM, as below.
+Owner rule, 15 Nov: "We follow the best practices in modern web from Google." Until the base theme, a guide decides how the code is built (markup, native browser features, performance, security); Material 3 decides how things look, behave and are named, and wins where the two clash (owner, 2 Dec 2026).
 
 **Priority order** (`CLAUDE.md`, *The order of priority*): 1 Material 3 Expressive, 2 Material 3, 3 Material 2 with Material 3 styling, 4 self-made; the lower number wins. Decide with it yourself. Stop and tell the PM only when the answer would be self-made.
 
-Order of authority: the owner's rules, Material 3 and the theme components through `ui.tsx` win over the guidance. When a
-guide conflicts with one of them, you do not decide: stop, and send the PM the conflict (what the guide says, what our
-rule says, which screen or file, the closest option). The PM brings it to the owner, and you wait. Nothing is changed
-against an M3 rule or a theme component without the owner's yes. The audit is in
+Order of authority: the owner's rules, Material 3 and the theme components through `ui.tsx` win over the guidance until the base
+theme (owner, 2 Dec 2026; `CLAUDE.md`, *The order of priority*). When a guide conflicts with one of them, follow the rule, Material 3
+or the component, and do not stop: write in the pull request what the guide asked for, which file, and what was given up, so the PM
+sees it. Nothing is changed against an M3 rule or a theme component without the owner's yes. The audit is in
 `docs/superpowers/specs/2026-11-15-modern-web-guidance-audit.md`.
 
 ## 5. The components
