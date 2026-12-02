@@ -1519,6 +1519,93 @@ async function checkCarouselCardSwitch(width, height) {
   await page.close();
 }
 
+/** The editor draws each carousel's items in the frame the site draws them in (QA, 2 Dec 2026). Every carousel of the demo's carousel and cards pages, in the editor's preview and on the site,
+ * at the width. The editor's column is narrower than the site's page column, so what is compared is what the editor can honestly show: the item's aspect ratio (width / height) within 0.02, and its
+ * height too where the item is as wide as on the site (an item wider than the column is the same ratio, scaled to it). A card's height follows its text, which the editor draws as fields, so a card is
+ * compared by its width and by its image's ratio (the image is on top, in the Card's media box). A full-screen item on a phone is a viewport high on the site: the editor draws it the column's
+ * width and the carousel's height (deviation, recorded in the pull request), so only its width is compared; from 840 px it is a hero, compared as one. */
+async function checkCarouselEditorFrames(width, height) {
+  const label = `${width}px carousel editor frames`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  const measure = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-carousel], .mo-editor-inline-carousel')].map((root) => {
+        const editor = root.classList.contains('mo-editor-inline-carousel');
+        const items = [...root.querySelectorAll(editor ? ':scope > li > *' : '.mo-carousel__item')].map((el) => {
+          const r = el.getBoundingClientRect();
+          const media = el.querySelector('.mo-card__media')?.getBoundingClientRect();
+          return {
+            w: r.width,
+            h: r.height,
+            card: !!el.querySelector('.mo-card__media') || el.classList.contains('mo-card'),
+            media: media && { w: media.width, h: media.height },
+          };
+        });
+        const full = root.classList.contains('mo-is-full-screen');
+        const multi = editor ? root.classList.contains('mo-is-multi-aspect-ratio') : root.classList.contains('mo-is-multi-aspect');
+        return { multi, full, items, column: root.getBoundingClientRect().width };
+      }),
+    );
+  for (const name of ['carousel', 'cards']) {
+    if (!existsSync(join(ROOT, `src/content/pages/blocks-${name}.md`))) continue;
+    await page.goto(new URL(`/blocks/${name}/`, site).href);
+    await page.waitForTimeout(800);
+    // The Cards page has carousels once Cards can be shown as one (Display: Carousel); until then there is nothing to compare there.
+    if ((await page.locator('[data-carousel-item]').count()) === 0) continue;
+    const onSite = (await measure()).filter((c) => c.items.length);
+    await openEditor(page, site);
+    await page.evaluate((n) => (location.hash = `#src/content/pages/blocks-${n}.md`), name);
+    await page.waitForSelector('.mo-editor-inline-carousel', { state: 'attached' });
+    await page.waitForTimeout(1500);
+    const inEditor = (await measure()).filter((c) => c.items.length);
+    if (onSite.length !== inEditor.length) {
+      problems.push(`${label} (${name}): ${onSite.length} carousels on the site, ${inEditor.length} in the editor`);
+      continue;
+    }
+    onSite.forEach((s, n) => {
+      const e = inEditor[n];
+      const at = `${label} (${name} ${n + 1})`;
+      if (s.multi !== e.multi) return void problems.push(`${at}: Multi-aspect ratio is ${s.multi} on the site, ${e.multi} in the editor`);
+      if (s.items.length !== e.items.length)
+        return void problems.push(`${at}: ${s.items.length} items on the site, ${e.items.length} in the editor`);
+      s.items.forEach((a, i) => {
+        const b = e.items[i];
+        const item = `${at}, item ${i + 1}`;
+        if (a.card !== b.card)
+          return void problems.push(
+            `${item}: ${a.card ? 'a card' : 'a plain item'} on the site, ${b.card ? 'a card' : 'a plain item'} in the editor`,
+          );
+        if (a.card) {
+          if (Math.abs(a.w - b.w) > 1.5)
+            problems.push(`${item}: the card is ${a.w.toFixed(0)} px wide on the site, ${b.w.toFixed(0)} in the editor`);
+          if (!a.media || !b.media)
+            return void (
+              a.media === b.media || problems.push(`${item}: the card's image is ${a.media ? 'only on the site' : 'only in the editor'}`)
+            );
+          if (Math.abs(a.media.w / a.media.h - b.media.w / b.media.h) > 0.02)
+            problems.push(
+              `${item}: the card's image has ratio ${(a.media.w / a.media.h).toFixed(2)} on the site, ${(b.media.w / b.media.h).toFixed(2)} in the editor`,
+            );
+          return;
+        }
+        if (s.full && e.full)
+          return void (
+            Math.abs(e.items[i].w - e.column) > 1.5 &&
+            problems.push(`${item}: a full-screen item is ${b.w.toFixed(0)} px wide, the column ${e.column.toFixed(0)}`)
+          );
+        if (Math.abs(a.w / a.h - b.w / b.h) > 0.02)
+          problems.push(`${item}: ratio ${(a.w / a.h).toFixed(2)} on the site, ${(b.w / b.h).toFixed(2)} in the editor`);
+        else if (Math.abs(a.w - b.w) <= 1.5 && Math.abs(a.h - b.h) > 1.5)
+          problems.push(
+            `${item}: ${a.w.toFixed(0)} px wide in both, ${a.h.toFixed(0)} px high on the site, ${b.h.toFixed(0)} in the editor`,
+          );
+      });
+    });
+  }
+  await page.close();
+}
+
 /** A video item takes its own thumbnail, as the Video block does: Media set to Video shows a Thumbnail in the item's sheet, Alt text only once one is set; the image chosen is the item's still. */
 async function checkCarouselVideoThumbnail(width, height) {
   const label = `${width}px carousel video thumbnail`;
@@ -2077,6 +2164,8 @@ export function register(unit) {
   ])
     unit(`checkCarouselFullScreenSwipe ${w}`, () => checkCarouselFullScreenSwipe(w, h, swipe));
   unit('checkCarouselEdgeToEdge 390', () => checkCarouselEdgeToEdge(390, 800));
+  unit('checkCarouselEditorFrames 390', () => checkCarouselEditorFrames(390, 800));
+  unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
