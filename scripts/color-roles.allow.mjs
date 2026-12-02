@@ -17,7 +17,7 @@ export const allow = [
   { file: 'theme/styles/tokens/ui/comp/icon-button.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/ui/comp/menu.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/ui/bottom-sheet.css', rule: 'mix', max: 2, why: REST },
-  { file: 'theme/styles/ui/buttons.css', rule: 'mix', max: 4, why: REST },
+  { file: 'theme/styles/ui/buttons.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/ui/chips.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/ui/dialog.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/ui/lightbox.css', rule: 'mix', max: 1, why: REST },

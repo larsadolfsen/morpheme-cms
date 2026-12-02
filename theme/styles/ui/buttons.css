@@ -45,8 +45,8 @@
       and buttons of the same size are not the same height (else the button's)
     --mo-comp-icon-button-narrow-ratio, --mo-comp-icon-button-wide-ratio   how wide a narrow and a wide one is, to its height
     --icon-button-<kind>-surface, -text, -line   each kind's colours and edge at rest
-    --mo-comp-icon-button-standard-selected-text; --mo-comp-icon-button-tonal-unselected-surface, -text;
-    --mo-comp-icon-button-tonal-selected-surface, -text; --mo-comp-icon-button-outlined-selected-container-color, -text   the toggles' that are
+    --mo-comp-icon-button-standard-selected-text; --mo-comp-icon-button-tonal-unselected-container-color, -icon-color;
+    --mo-comp-icon-button-tonal-selected-container-color, -icon-color; --mo-comp-icon-button-outlined-selected-container-color, -text   the toggles' that are
       not the filled one's
   Set here by the sizes, the widths and the shapes, not by a theme: --mo-comp-button-box, --mo-comp-button-inline, --mo-comp-button-glyph,
   --mo-comp-button-round, --mo-comp-button-square, --mo-comp-button-pressed, --mo-comp-button-corners, --mo-comp-button-busy-after, --mo-comp-button-busy-size,
@@ -430,7 +430,7 @@
   }
 
   /* Toggle icon buttons (aria-pressed): the standard one's icon in the accent when on; the filled one off and on as a
-     filled toggle button; the tonal one off on a quiet surface and on in the secondary container; the outlined one on
+     filled toggle button; the tonal one off in the secondary container and on in Secondary; the outlined one on
      turned round, as an outlined toggle button. */
   :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
     color: var(--mo-comp-icon-button-standard-selected-text, var(--mo-comp-block-accent));
@@ -458,31 +458,28 @@
     }
   }
   :where(.mo-icon-button).mo-is-tonal[aria-pressed='false'] {
-    background: var(
-      --mo-comp-icon-button-tonal-unselected-surface,
-      color-mix(in srgb, var(--mo-comp-block-line) 55%, var(--mo-comp-block-surface))
-    );
-    color: var(--mo-comp-icon-button-tonal-unselected-text, var(--mo-comp-block-muted));
+    background: var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container));
+    color: var(--mo-comp-icon-button-tonal-unselected-icon-color, var(--mo-sys-color-on-secondary-container));
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-tonal[aria-pressed='false']:hover {
       background: color-mix(
         in srgb,
-        currentColor 8%,
-        var(--mo-comp-icon-button-tonal-unselected-surface, color-mix(in srgb, var(--mo-comp-block-line) 55%, var(--mo-comp-block-surface)))
+        currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container))
       );
     }
   }
   :where(.mo-icon-button).mo-is-tonal[aria-pressed='true'] {
-    background: var(--mo-comp-icon-button-tonal-selected-surface, var(--mo-sys-color-secondary-container));
-    color: var(--mo-comp-icon-button-tonal-selected-text, var(--mo-sys-color-on-secondary-container));
+    background: var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary));
+    color: var(--mo-comp-icon-button-tonal-selected-icon-color, var(--mo-sys-color-on-secondary));
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-tonal[aria-pressed='true']:hover {
       background: color-mix(
         in srgb,
         currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-icon-button-tonal-selected-surface, var(--mo-sys-color-secondary-container))
+        var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary))
       );
     }
   }
