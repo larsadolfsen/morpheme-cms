@@ -184,6 +184,8 @@
     );
     --mo-comp-button-outlined-hovered-label-text-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
     --mo-comp-button-outlined-hovered-outline-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    --mo-comp-button-outlined-hovered-state-layer-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    --mo-comp-button-outlined-focused-state-layer-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
   }
 }
 @layer components {
