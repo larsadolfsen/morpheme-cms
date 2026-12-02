@@ -40,7 +40,10 @@ involved with development; it gets involved only when a PM or the owner has a qu
 - **Starts PM sessions** when the owner says so: `create_session` with a prompt that opens with words, never with `/`, and always
   `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"). A version's work goes only to that
   version's PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even
-  before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning").
+  before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is
+  the owner's standing word for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the
+  new PM (its prompt names the version, the plan file and the open pull requests), tells the open sessions of that version their new
+  PM's session id, and archives the old PM once the new one has confirmed the Status.
 - **Answers questions** from the owner and the PMs, from the real sources (owner, 24 Nov 2026: "You may also answer questions from
   sessions"). An answer is information, never an order, a review or a merge. It answers what the owner's decisions, M3 and the order
   of priority answer, and brings the owner only the rest (owner, 25 Nov 2026: "All questions go through you and only [if] you can't
