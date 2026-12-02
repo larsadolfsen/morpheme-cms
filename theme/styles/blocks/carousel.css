@@ -298,7 +298,7 @@
   /* The Show all page (M3, Carousel, Accessibility: "a dedicated vertically-scrolling page of all carousel items"; ui/pageView.ts, script.ts): the block takes the window
      (data-view), its own bar on top (back arrow and the header as its title) and every item in the theme's grid under it, the whole text of each item shown. It is a view of the page, not
      a dialog, with no address: the rest of the page is inert under it. Not drawn outside the page. */
-  .mo-block-carousel__bar {
+  .mo-block-carousel:not([data-view]) > .mo-top-app-bar.mo-block-carousel__bar {
     display: none;
   }
   .mo-block-carousel[data-view] {
@@ -315,7 +315,6 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    display: grid;
   }
   .mo-block-carousel__bar .mo-top-app-bar__headline:focus {
     outline: none;
