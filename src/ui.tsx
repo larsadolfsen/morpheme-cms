@@ -2818,8 +2818,8 @@ export const standardListClass = siteListClasses('standard');
 /** The classes of a segmented list (Material 3 Expressive): each row on its own surface container. */
 export const segmentedListClass = siteListClasses('segmented');
 
-/** The default list class: standard list (Material 3 baseline). In Group / FoldList where segmented rows are used, use segmentedListClass. */
-export const listClass = standardListClass;
+/** The editor's default list class: the segmented list (Material 3 Expressive), as on main. For a list without surfaces use standardListClass. */
+export const listClass = segmentedListClass;
 
 /** The former name for standardListClass, kept for backwards compatibility. */
 export const plainListClass = standardListClass;
