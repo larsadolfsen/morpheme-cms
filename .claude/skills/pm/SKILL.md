@@ -183,7 +183,8 @@ inherited default, and never a higher model later.
 
 **Fewer sessions** (owner, 16 Nov 2026). A new request goes to the open session that already works on the same part (block, screen,
 files), as a second pull request after the first merges or as a follow-up on its branch. A new session only when none has that part.
-Related bugs are grouped into one session per part.
+Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
+task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
 
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced
