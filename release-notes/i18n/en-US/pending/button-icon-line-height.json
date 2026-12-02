@@ -1,0 +1,6 @@
+{
+  "id": "button-icon-line-height",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The arrow after a button label is as large as an icon before it"
+}

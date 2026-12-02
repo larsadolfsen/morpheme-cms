@@ -52,9 +52,6 @@ export const allow = [
     class: 'fix',
     batch: 'buttons',
   }, // 2x
-  { set: 'md.comp.button.small', attr: 'icon.size', got: 18, want: 20, class: 'fix', batch: 'buttons' }, // 6x
-  { set: 'md.comp.button.small', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 124x
-  { set: 'md.comp.button.xsmall', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 4x
   // ---- to fix in batch: cards
   {
     set: 'md.comp.outlined-card',
