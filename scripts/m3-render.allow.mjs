@@ -6,52 +6,6 @@
 // theme/accessibility.json; `why` names it). The list is empty at release.
 // First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
-  // ---- to fix in batch: buttons
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'on-surface|surface-variant|surface-tint|surface-tint-color|background|on-background',
-    want: 'inverse-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'icon.color',
-    mode: 'light',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'icon.color',
-    mode: 'dark',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'label-text.color',
-    mode: 'light',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'label-text.color',
-    mode: 'dark',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
   // ---- to fix in batch: cards
   {
     set: 'md.comp.outlined-card',

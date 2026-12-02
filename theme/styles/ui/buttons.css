@@ -291,10 +291,10 @@
       background: var(--mo-comp-button-elevated-selected-hover, var(--mo-comp-block-accent-hover));
     }
   }
-  /* On, the outlined one is turned round: the text's colour as its surface, without its edge. */
+  /* On, the outlined toggle is painted with Inverse surface and Inverse on surface (M3: md.comp.button.outlined.selected.container.color), without its edge. */
   :where(.mo-button).mo-is-outlined[aria-pressed='true'] {
-    background: var(--mo-comp-button-outlined-selected-surface, var(--mo-comp-block-text));
-    color: var(--mo-comp-button-outlined-selected-text, var(--mo-comp-block-surface));
+    background: var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text));
+    color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
     box-shadow: none;
   }
   @media (hover: hover) {
@@ -303,7 +303,7 @@
         --mo-comp-button-outlined-selected-hover,
         color-mix(in srgb, var(--mo-comp-block-surface) 14%, var(--mo-comp-block-text))
       );
-      color: var(--mo-comp-button-outlined-selected-text, var(--mo-comp-block-surface));
+      color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
       box-shadow: none;
     }
   }
