@@ -493,7 +493,11 @@
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-outlined[aria-pressed='true']:hover {
-      background: color-mix(in srgb, currentColor 14%, var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text)));
+      background: color-mix(
+        in srgb,
+        currentColor 14%,
+        var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text))
+      );
       color: var(--mo-comp-icon-button-outlined-selected-icon-color, var(--mo-comp-block-surface));
       box-shadow: none;
     }

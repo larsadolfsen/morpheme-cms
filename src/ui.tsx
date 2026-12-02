@@ -1779,7 +1779,9 @@ export function ChoiceTile({
   const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
   const style = {
     '--mo-comp-icon-button-outlined-selected-container-color': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
-    '--mo-comp-icon-button-outlined-selected-icon-color': role ? `var(--mo-sys-color-on-${role})` : 'var(--mo-sys-color-inverse-on-surface)',
+    '--mo-comp-icon-button-outlined-selected-icon-color': role
+      ? `var(--mo-sys-color-on-${role})`
+      : 'var(--mo-sys-color-inverse-on-surface)',
     ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
   } as CSSProperties;
   return (
