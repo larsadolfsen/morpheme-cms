@@ -1,8 +1,9 @@
 // What "Carousel" does in a browser on the site: its row (View.tsx) has `Show all` (or, with a header, the arrow next to it, which
-// does the same and names its state in its label), which turns the row into the stacked
-// items in place and back (focus stays on the button), and the arrow keys, which move focus from one item to the next or the one before
+// does the same) that opens the Show all page (theme/ui/pageView.ts: the items in the theme's grid, a page of its own; the phone's Back
+// and its back arrow close it), a tap on an image or video that opens the Lightbox, and the arrow keys, which move focus from one item to the next or the one before
 // (the items are not tab stops except through their link or first button, and a text-only item itself). Run on every page by the theme's
 // Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without such a block it does nothing.
+import { closePageView, openPageView } from '@theme/ui/pageView';
 import { lightbox, type LightboxControls, type LightboxImage } from '@theme/ui/lightboxControl';
 import { scrollFor } from '@theme/ui/carouselLayout';
 
@@ -58,18 +59,14 @@ export default function carouselBlock() {
     if (item && tapped && e.target === item && view(tapped)) e.preventDefault();
   });
 
+  // `Show all` and the header's arrow open the Show all page (pageView.ts): every item in the theme's grid, a page of its own with the header as its title. Its back arrow goes back.
   document.addEventListener('click', (e) => {
-    const button = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-carousel-show-all]');
-    const root = button?.closest<HTMLElement>('[data-carousel-block]');
-    if (!button || !root) return;
-    const all = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(all));
-    root.toggleAttribute('data-expanded', all);
-    // `Show all` says its state in its text; the header's arrow (an icon) in its name.
-    const say = (all ? button.dataset.fewer : button.dataset.all) ?? '';
-    if (button.hasAttribute('data-carousel-arrow')) button.setAttribute('aria-label', say);
-    else button.textContent = say;
-    button.focus();
+    const target = e.target as Element | null;
+    const button = target?.closest<HTMLButtonElement>('[data-carousel-show-all]');
+    const root = (button ?? target)?.closest<HTMLElement>('[data-carousel-block]');
+    if (!root) return;
+    if (button) openPageView(root, button, root.querySelector<HTMLElement>('.mo-top-app-bar__headline'));
+    else if (target?.closest('[data-carousel-back]')) closePageView();
   });
 
   // The thing to focus in a card: its link, its first button, or the card itself when there is nothing in it.
@@ -78,7 +75,7 @@ export default function carouselBlock() {
     // Up and Down leave the carousel (M3, Accessibility, Keyboard navigation): to the next control after it (`Show all`) or the one before it.
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       const root = (e.target as Element | null)?.closest<HTMLElement>('[data-carousel-block]');
-      if (!root || (e.target as Element).closest('[data-carousel-show-all]')) return;
+      if (!root || root.hasAttribute('data-view') || (e.target as Element).closest('[data-carousel-show-all]')) return;
       const tabbable = [
         ...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex="0"]'),
       ].filter((el) => el.offsetParent !== null);

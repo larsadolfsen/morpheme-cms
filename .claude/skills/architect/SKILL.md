@@ -26,6 +26,12 @@ the owner). Two more gates for the Architect, checked at the moment it acts:
      (owner, 25 Nov 2026: "Why do you send messages to pm and dev without looking for gaps first"). A gap you cannot close goes to the
      owner as a question.
 
+3. **A report about a session: investigate first** (owner, 2 Dec 2026: "This is to tight. This is your job to investigate, not
+   mine."). When the owner says a session (a PM, a developer, QA) is confused or acting wrongly, read its transcript
+   (`list_events`) and those of the sessions around it, find the cause, fix what is the Architect's to fix, and tell the owner in a
+   few lines. Ask only what the transcripts cannot answer. `CLAUDE.md` rule 2 (a bug report: ask before you look) stays for bugs in
+   the product.
+
 ## 0. The role
 
 Owner, 24 Nov 2026: "You only start pm sessions and answer questions and help me plan." Owner, 2 Dec 2026: the Architect is not

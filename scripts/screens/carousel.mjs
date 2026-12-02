@@ -505,8 +505,8 @@ async function checkCarouselEdgeToEdge(width, height) {
   await page.close();
 }
 
-/** `Show all` stacks the items of every layout in place and leaves each a sensible size (QA #1330, test 4: at 840 and 1280 px Multi-browse, Hero and Full-screen items collapsed to 24 x 16 px).
- * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page; `Show fewer` returns it.
+/** `Show all` (or the header's arrow) opens the Show all page, the items of every layout in the theme's grid, each a sensible size (QA #1330, test 4: at 840 and 1280 px Multi-browse, Hero and Full-screen items collapsed to 24 x 16 px).
+ * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page, and the back arrow closes the page.
  * It is opened three ways, the paths the old bug could take: a plain click, after a swipe to the end of the row, and after the page was loaded at 390 px and resized to the width
  * (and back to 390 px, where it is opened again). */
 async function checkCarouselShowAll(width, height) {
@@ -528,7 +528,7 @@ async function checkCarouselShowAll(width, height) {
     await button.click();
     await page.waitForTimeout(400);
     const m = await root.evaluate((el) => ({
-      expanded: el.hasAttribute('data-expanded'),
+      expanded: el.hasAttribute('data-view'),
       items: [...el.querySelectorAll('[data-carousel-item]')].map((li) => {
         const b = li.getBoundingClientRect();
         return { w: Math.round(b.width), h: Math.round(b.height), left: Math.round(b.left), right: Math.round(b.right) };
@@ -541,9 +541,9 @@ async function checkCarouselShowAll(width, height) {
       const i = m.items[bad];
       problems.push(`${label}: ${at}: item ${bad + 1} is ${i.w} x ${i.h} px at ${i.left}..${i.right} of ${m.vw} after Show all`);
     }
-    await button.click();
+    await root.locator('[data-carousel-back]').click();
     await page.waitForTimeout(300);
-    if (await root.evaluate((el) => el.hasAttribute('data-expanded'))) problems.push(`${label}: ${at} did not close`);
+    if (await root.evaluate((el) => el.hasAttribute('data-view'))) problems.push(`${label}: ${at} did not close`);
   };
   for (let k = 0; k < count; k++) await openAndMeasure(k, 'by a click');
   // After a swipe to the end of the row.
@@ -723,7 +723,7 @@ async function checkCarouselRest(width, height) {
     const r = await page.evaluate(async (idx) => {
       const row = document.querySelectorAll('[data-carousel-items]')[idx];
       const carousel = row.closest('[data-carousel]');
-      if (!carousel || carousel.closest('[data-expanded]')) return null;
+      if (!carousel || carousel.closest('[data-view]')) return null;
       const items = [...row.querySelectorAll('[data-carousel-item]')];
       if (items.length < 3 || row.scrollWidth <= row.clientWidth + 1) return null;
       // A full-screen carousel is drawn as a hero from 840 px and in landscape (carouselLayout.ts swaps its class), and then rests as a hero does.
@@ -981,27 +981,39 @@ async function checkCarousel(width, height) {
     if (m.overflowX !== 'auto') problems.push(`${label}: on a computer the row does not scroll sideways (${m.overflowX})`);
     if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
   }
-  // "Show all" is under the carousel at every width (M3, Carousel, Accessibility) and stacks the cards in place.
+  // "Show all" is under the carousel at every width (M3, Carousel, Accessibility) and opens the Show all page: a page of its own, the focus on its title, its back arrow closes it.
   const button = root.locator('[data-carousel-show-all]');
   const shown = (await button.textContent())?.trim();
   if (shown !== say.showAll)
     problems.push(`${label}: the button says "${shown}", not "${say.showAll}" (the page's language is "${lang}", read from ${where})`);
   await button.click();
   await page.waitForTimeout(300);
-  const open = await root.evaluate((el) => ({
-    expanded: el.hasAttribute('data-expanded'),
-    grid: getComputedStyle(el.querySelector('[data-carousel-items]')).display,
-    text: el.querySelector('[data-carousel-show-all]').textContent.trim(),
-    pressed: el.querySelector('[data-carousel-show-all]').getAttribute('aria-expanded'),
+  const open = await root.evaluate((el) => {
+    const bar = el.querySelector('.mo-block-carousel__bar');
+    const box = el.getBoundingClientRect();
+    return {
+      view: el.hasAttribute('data-view'),
+      grid: getComputedStyle(el.querySelector('[data-carousel-items]')).display,
+      title: bar.querySelector('.mo-top-app-bar__headline').textContent.trim(),
+      focus: document.activeElement === bar.querySelector('.mo-top-app-bar__headline'),
+      whole: Math.abs(box.width - innerWidth) < 1 && Math.abs(box.height - innerHeight) < 1,
+      address: location.href,
+      state: history.state?.moView ?? null,
+    };
+  });
+  const addressBefore = await page.evaluate(() => location.href);
+  if (!open.view || open.grid !== 'grid' || !open.focus || !open.whole || open.state !== 'all' || open.address !== addressBefore)
+    problems.push(
+      `${label}: "Show all" did not open the page of its own with the focus on its title and the address unchanged (${JSON.stringify(open)}; the page's language is "${lang}", read from ${where})`,
+    );
+  await page.goBack();
+  await page.waitForTimeout(300);
+  const back = await root.evaluate((el) => ({
+    view: el.hasAttribute('data-view'),
     focus: document.activeElement === el.querySelector('[data-carousel-show-all]'),
   }));
-  if (!open.expanded || open.grid !== 'grid' || open.text !== say.showFewer || open.pressed !== 'true' || !open.focus)
-    problems.push(
-      `${label}: "Show all" did not stack the cards in place with focus kept, or the button did not say "${say.showFewer}" (${JSON.stringify(open)}; the page's language is "${lang}", read from ${where})`,
-    );
-  await button.click();
-  await page.waitForTimeout(300);
-  if (await root.evaluate((el) => el.hasAttribute('data-expanded'))) problems.push(`${label}: "Show fewer" did not return the carousel`);
+  if (back.view || !back.focus)
+    problems.push(`${label}: Back did not close the Show all page with the focus on "Show all" (${JSON.stringify(back)})`);
   // Every layout the block offers is on the page (the examples of the demo's Carousel page), each measured as Material 3 prints it.
   const layouts = await page.evaluate(() =>
     [...document.querySelectorAll('[data-carousel-block]')].map((el) => {
@@ -1274,7 +1286,7 @@ async function checkCarousel(width, height) {
   await page.close();
 }
 
-/** A carousel with a header (M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead. Place the arrow icon directly next to the header or in the same row. Make sure the header is also displayed on the page of all carousel items."): the arrow is on the header's row and named after it, it shows every item in place with the header kept and the arrow turned back, the keyboard works it, and no `Show all` is drawn under the row. */
+/** A carousel with a header (M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead. Place the arrow icon directly next to the header or in the same row. Make sure the header is also displayed on the page of all carousel items."): the arrow is on the header's row and named after it, it opens the Show all page with the header as its title, the keyboard works it, the back arrow closes the page, and no `Show all` is drawn under the row. */
 async function checkCarouselHeader(width, height) {
   const label = `${width}px carousel header`;
   const phone = width < 600;
@@ -1297,19 +1309,19 @@ async function checkCarouselHeader(width, height) {
       return {
         header: head?.textContent.trim() ?? null,
         name: arrow?.getAttribute('aria-label') ?? null,
-        expanded: arrow?.getAttribute('aria-expanded') ?? null,
         isButton: arrow?.tagName === 'BUTTON',
         sameRow: !!a && !!h && Math.abs(a.top + a.height / 2 - (h.top + h.height / 2)) <= 4,
         headerFirst: !!a && !!h && (getComputedStyle(el).direction === 'rtl' ? h.left > a.left : h.left < a.left),
         headerLeft: h ? Math.round(h.left) : null,
         firstLeft: Math.round(el.querySelector('[data-carousel-item]').getBoundingClientRect().left),
-        forward: visible(arrow?.querySelector('.mo-block-carousel__arrow-forward')),
-        back: visible(arrow?.querySelector('.mo-block-carousel__arrow-back')),
+        forward: visible(arrow),
         showAll: !!el.querySelector('.mo-block-carousel__show-all'),
-        stacked: el.hasAttribute('data-expanded'),
+        stacked: el.hasAttribute('data-view'),
+        title: el.querySelector('.mo-top-app-bar__headline')?.textContent.trim() ?? null,
+        titleFocus: document.activeElement === el.querySelector('.mo-top-app-bar__headline'),
         columns: getComputedStyle(el.querySelector('[data-carousel-items]')).gridTemplateColumns.split(' ').length,
         focus: document.activeElement === arrow,
-        headerShown: visible(head) && h.height > 0,
+        headerShown: !!el.querySelector('.mo-top-app-bar__headline') && visible(el.querySelector('.mo-top-app-bar')),
       };
     });
   const closed = await state();
@@ -1323,28 +1335,48 @@ async function checkCarouselHeader(width, height) {
     problems.push(
       `${label}: the arrow is named "${closed.name}", not "${wantName}" (the page's language is "${lang}", read from ${where})`,
     );
-  if (closed.expanded !== 'false' || !closed.forward || closed.back || closed.stacked)
-    problems.push(`${label}: the closed arrow is not a forward arrow with aria-expanded=false (${JSON.stringify(closed)})`);
+  if (!closed.forward || closed.stacked)
+    problems.push(`${label}: the arrow is not drawn, or the page is open already (${JSON.stringify(closed)})`);
   if (closed.showAll) problems.push(`${label}: a "Show all" is drawn under the row of a carousel whose header has the arrow`);
-  // The keyboard works it: Enter shows every item in place, with the header kept, a back arrow named "Show fewer", and the focus on the arrow; Space returns.
+  // The keyboard works it: Enter opens the Show all page with the header as its title and the focus on it; the back arrow closes it and the focus returns to the arrow.
   await root.locator('[data-carousel-arrow]').focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   const open = await state();
-  const fewer = say.showFewerOf(open.header ?? '');
-  if (!open.stacked || open.columns !== 2)
-    problems.push(`${label}: the arrow did not show every item in two columns in place (${JSON.stringify(open)})`);
-  if (!open.headerShown || open.header !== closed.header)
-    problems.push(`${label}: the all-items view does not show the header (${JSON.stringify(open)})`);
-  if (open.expanded !== 'true' || !open.back || open.forward || open.name !== fewer)
-    problems.push(`${label}: the all-items view has no back arrow named "${fewer}" with aria-expanded=true (${JSON.stringify(open)})`);
-  if (!open.focus) problems.push(`${label}: the focus left the arrow when it was pressed`);
-  if (open.showAll) problems.push(`${label}: the all-items view has a "Show all" under the cards`);
-  await page.keyboard.press('Space');
+  if (!open.stacked || open.columns !== (width >= 1200 ? 4 : width >= 600 ? 3 : 2))
+    problems.push(`${label}: the arrow did not open the page with the items in the theme's grid (${JSON.stringify(open)})`);
+  if (!open.headerShown || open.title !== closed.header || !open.titleFocus)
+    problems.push(`${label}: the Show all page does not have the header as its title with the focus on it (${JSON.stringify(open)})`);
+  if (open.showAll) problems.push(`${label}: the Show all page has a "Show all" under the cards`);
+  await root.locator('[data-carousel-back]').click();
   await page.waitForTimeout(300);
   const again = await state();
-  if (again.stacked || again.expanded !== 'false' || again.name !== wantName || !again.forward)
-    problems.push(`${label}: Space on the back arrow did not return the carousel (${JSON.stringify(again)})`);
+  if (again.stacked || !again.focus || again.name !== wantName)
+    problems.push(`${label}: the back arrow did not close the page with the focus on the arrow (${JSON.stringify(again)})`);
+  // A tap on an image of the page opens the Lightbox; Back closes it and returns to the page, and Back again to the carousel, with no entry left behind (the Lightbox's own button goes back as well).
+  await root.locator('[data-carousel-arrow]').click();
+  await page.waitForTimeout(300);
+  const image = root.locator('[data-carousel-image]').first();
+  if (await image.count()) {
+    await image.click();
+    await page.waitForTimeout(400);
+    const lightboxOpen = () => root.evaluate((el) => el.querySelector('dialog[data-lightbox]')?.open === true);
+    if (!(await lightboxOpen())) problems.push(`${label}: a tap on an image of the Show all page did not open the Lightbox`);
+    await page.goBack();
+    await page.waitForTimeout(500);
+    if ((await lightboxOpen()) || !(await root.evaluate((el) => el.hasAttribute('data-view'))))
+      problems.push(`${label}: Back from the Lightbox did not return to the Show all page`);
+    await image.click();
+    await page.waitForTimeout(400);
+    await root.locator('dialog[data-lightbox] [data-dialog-close]').click();
+    await page.waitForTimeout(600);
+    if (!(await root.evaluate((el) => el.hasAttribute('data-view'))))
+      problems.push(`${label}: the Lightbox's close button left the Show all page`);
+  }
+  await page.goBack();
+  await page.waitForTimeout(300);
+  if (await root.evaluate((el) => el.hasAttribute('data-view'))) problems.push(`${label}: Back did not close the Show all page`);
+  if ((await page.evaluate(() => history.state)) !== null) problems.push(`${label}: a history entry is left behind after the page closed`);
   // Up from a card goes to the arrow above the row.
   await root
     .locator('[data-carousel-item]')

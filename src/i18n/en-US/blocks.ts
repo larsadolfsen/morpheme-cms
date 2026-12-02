@@ -627,9 +627,7 @@ export const blocks = {
     slide: 'item',
     slideOf: (n: number, of: number) => `${n} of ${of}`,
     showAll: 'Show all',
-    showFewer: 'Show fewer',
     showAllOf: (header: string) => `Show all ${header}`,
-    showFewerOf: (header: string) => `Show fewer ${header}`,
     /** The full-screen viewer a tap on an image opens (the Lightbox), in the site's language. */
     viewer: 'Images',
     close: 'Close',
