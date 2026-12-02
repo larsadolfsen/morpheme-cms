@@ -256,7 +256,7 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
 }
 
 /** A card image's width / height from its ratio ("3:2"). */
-function ratioOf(ratio?: string) {
+export function ratioOf(ratio?: string) {
   const [w, h] = ratio ? ratio.split(':').map(Number) : [3, 2];
   return w && h ? w / h : 3 / 2;
 }

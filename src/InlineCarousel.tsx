@@ -5,8 +5,8 @@
 // active item has its slots for the media and, in the uncontained layouts, the `Card` switch; a card also has its action area (its buttons and the next one, empty and
 // faded) and its page. The parts, the keys and what is kept are InlineItems.tsx and src/inlineRows.mjs; a new block starts with three empty, faded items, the first active.
 import { buttonClass } from '@theme/ui/Button';
-import { useState, type CSSProperties } from 'react';
-import { aspectOf } from '@theme/ui/carouselLayout';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { arrangement, aspectOf, FULL_SCREEN_AS_HERO, lengthOf } from '@theme/ui/carouselLayout';
 import { Icon, materialIcon } from './icon';
 import { t } from './i18n';
 import { SiteButton, SiteCard } from './themeUi';
@@ -18,7 +18,8 @@ import { buttonList, type Button } from './standard/buttons/fields';
 import { buttonsOf as resolveButtons } from './standard/buttons/view';
 import shared from './standard/carousel/shared';
 import { cardLayouts, layoutOf, ratioProp, shownItems, type CarouselItem, type CarouselItemProps } from './standard/carousel/view';
-import { cardKinds, type CardKind } from '@theme/ui/Card';
+import { CardMedia, cardKinds, type CardKind } from '@theme/ui/Card';
+import { ratioOf } from '@theme/blocks/carousel/View';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import Divider from '@theme/ui/Divider';
 import Video from '@theme/blocks/video/View';
@@ -70,6 +71,43 @@ function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   return null;
 }
 
+/** The frame the site draws an item in, in px, for the page column the site has at this window: the text's width, the window less the page's 16 px gutters (the demo's and the starter's). The
+ * editor's column is narrower (its own chrome), so an item wider than the column is drawn at the same ratio scaled to it (the item's `width` is `min(that, 100%)`); the others are as the site draws them. */
+function siteFrame(ul: HTMLElement, layout: string, count: number, widest: number) {
+  const column = Math.max(1, window.innerWidth - 32);
+  const height = lengthOf(ul, '--mo-comp-carousel-height', 320);
+  const gap = lengthOf(ul, '--mo-comp-carousel-gap', 16);
+  const tokens = {
+    large: lengthOf(ul, '--mo-comp-carousel-large-item-width', 200),
+    smallMin: lengthOf(ul, '--mo-comp-carousel-small-item-min-width', 40),
+    smallMax: lengthOf(ul, '--mo-comp-carousel-small-item-max-width', 56),
+    height,
+  };
+  const n = Math.max(1, count);
+  // A full-screen item is a viewport high on a phone: the editor draws it the column's width and the carousel's height (it would fill the screen of the editor); from 840 dp it is a hero, as on the site.
+  if (layout === 'full-screen' && !matchMedia(FULL_SCREEN_AS_HERO).matches) return null;
+  if (layout === 'uncontained') {
+    // M3's uncontained: 85% of the block below 35.5rem, a half and a third as it widens (the container queries of theme/styles/cards.css).
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const width = column < 35.5 * rem ? column * 0.85 : column < 49.5 * rem ? (column - gap) / 2 : (column - 2 * gap) / 3;
+    return { width, height };
+  }
+  if (layout === 'multi-aspect-ratio') {
+    // As high as the row, never so high that the widest item is wider than the block (--mo-comp-carousel-widest).
+    return { height: Math.min(height, column / widest), width: 0 };
+  }
+  const contained = lengthOf(ul, '--mo-comp-carousel-contained-gap', 8);
+  const sizes = arrangement(
+    layout === 'full-screen' ? 'hero' : layout === 'hero-center' ? 'hero' : (layout as 'multi-browse' | 'hero'),
+    layout === 'hero-center' ? 'center' : 'start',
+    n,
+    column,
+    contained,
+    tokens,
+  );
+  return { width: Math.max(...sizes), height };
+}
+
 export default function InlineCarousel({
   items,
   props,
@@ -110,6 +148,15 @@ export default function InlineCarousel({
   // Multi-aspect ratio: the row is as high as the theme says but never so high that its widest item is wider than the block (the site's rule, --mo-comp-carousel-widest).
   const aspectAt = (i: number) => aspectOf(shown[i]?.aspect ?? (shown[i]?.video ? 16 / 9 : undefined));
   const widest = Math.max(1, ...shown.map((s, i) => (s?.aspect || s?.video ? aspectAt(i) : 1)));
+  // The frame of an item (its width and height as the site draws it), read from the theme's tokens once the list is in the page and again when the window is resized.
+  const listRef = useRef<HTMLUListElement>(null);
+  const [frame, setFrame] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const read = () => listRef.current && setFrame(siteFrame(listRef.current, layout, items.length, widest));
+    read();
+    addEventListener('resize', read);
+    return () => removeEventListener('resize', read);
+  }, [layout, items.length, widest]);
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
   const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color}` : undefined;
   const more = String(sharedIn(data.site, 'carousel', shared.values).more);
@@ -236,7 +283,19 @@ export default function InlineCarousel({
         wrap={(list) => (
           <ul
             className={['mo-block-carousel', 'mo-editor-inline-carousel', `mo-is-${layout}`, colored].filter(Boolean).join(' ')}
-            style={{ '--mo-comp-carousel-widest': String(widest) } as CSSProperties}
+            ref={listRef}
+            style={
+              {
+                '--mo-comp-carousel-widest': String(widest),
+                ...(frame && layout !== 'multi-aspect-ratio'
+                  ? {
+                      '--mo-editor-carousel-item-width': `${frame.width}px`,
+                      '--mo-editor-carousel-item-ratio': String(frame.width / frame.height),
+                    }
+                  : {}),
+                ...(frame && layout === 'multi-aspect-ratio' ? { '--mo-editor-carousel-row-height': `${frame.height}px` } : {}),
+              } as CSSProperties
+            }
           >
             {list}
           </ul>
@@ -273,11 +332,28 @@ export default function InlineCarousel({
               )}
             </span>
           );
+          // A card's image is the Card's own media box at its ratio, as the site draws it (3:2 unless set); an icon is the card's icon.
+          const cardMedia =
+            one?.media === 'image' && one.image ? (
+              <CardMedia ratio={ratioOf(one.ratio)}>
+                <img
+                  src={one.image.src}
+                  srcSet={one.image.srcset}
+                  width={one.image.width}
+                  height={one.image.height}
+                  alt={one.image.alt ?? ''}
+                />
+              </CardMedia>
+            ) : one?.media === 'video' && one.video ? (
+              <Video view={one.video} />
+            ) : (
+              <Media item={one!} />
+            );
           // A media that is set is changed by a tap on it: its picker, to replace or remove it, and the item is the active one.
           const mediaOf = one && hasMedia(one) && (
             <div className="mo-editor-inline-card-media-box">
               <div className="mo-editor-inline-card-media-view" inert>
-                <Media item={one} own={layout === 'multi-aspect-ratio' && !one.aspect} />
+                {card ? cardMedia : <Media item={one} own={layout === 'multi-aspect-ratio' && !one.aspect} />}
               </div>
               <button
                 type="button"
@@ -291,11 +367,15 @@ export default function InlineCarousel({
             </div>
           );
           // Multi-aspect ratio: the item is as wide as its own aspect, the site's rule (a picked aspect, else the image's, else a video's 16:9).
-          const frame =
-            layout === 'multi-aspect-ratio' ? ({ '--mo-comp-carousel-item-aspect': String(aspectAt(i)) } as CSSProperties) : undefined;
+          const itemFrame =
+            layout === 'multi-aspect-ratio'
+              ? ({ '--mo-comp-carousel-item-aspect': String(aspectAt(i)) } as CSSProperties)
+              : card
+                ? ({ aspectRatio: 'auto' } as CSSProperties)
+                : undefined;
           if (card)
             return (
-              <li key={i} style={frame}>
+              <li key={i} style={itemFrame}>
                 <SiteCard
                   kind={type}
                   data-row={i}
@@ -303,9 +383,9 @@ export default function InlineCarousel({
                   aria-current={here ? 'true' : undefined}
                   aria-label={label}
                   className={['mo-block-carousel__card', ...rowClass].filter(Boolean).join(' ')}
+                  media={mediaOf || undefined}
                 >
                   {slots}
-                  {mediaOf}
                   <span className="mo-block-carousel__card-title">
                     {field('title', t.blocks.cards.title, next ? t.blocks.carousel.newItem : t.blocks.cards.title)}
                   </span>
@@ -334,7 +414,7 @@ export default function InlineCarousel({
             );
           // A plain item: the media fills it, the brief label (all optional) sits on it.
           return (
-            <li key={i} style={frame}>
+            <li key={i} style={itemFrame}>
               <div
                 data-row={i}
                 role="group"

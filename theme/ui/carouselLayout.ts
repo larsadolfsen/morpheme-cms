@@ -41,7 +41,7 @@ type Keyline = { loc: number; size: number };
 type State = { lines: Keyline[]; offsets: number[]; focal: number };
 
 /** A length the theme gives in a custom property (in px or rem), else `fallback` px. */
-function lengthOf(el: HTMLElement, name: string, fallback: number) {
+export function lengthOf(el: HTMLElement, name: string, fallback: number) {
   const value = getComputedStyle(el).getPropertyValue(name).trim();
   const n = parseFloat(value);
   if (Number.isNaN(n)) return fallback;
@@ -50,7 +50,7 @@ function lengthOf(el: HTMLElement, name: string, fallback: number) {
 }
 
 /** The sizes the items are seen at in the layout's own arrangement, from its start, filling `width` with `gap`s. */
-function arrangement(
+export function arrangement(
   layout: CarouselLayout,
   alignment: CarouselAlignment,
   count: number,

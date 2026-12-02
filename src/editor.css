@@ -1929,38 +1929,31 @@ main[tabindex='-1']:focus {
   container: carousel / inline-size;
 }
 .mo-editor-text .mo-editor-inline-carousel > li {
-  width: 85%;
+  /* The frame the site draws the item in (InlineCarousel.tsx writes the width and ratio from the theme's tokens and the site's own sizes); an item wider than the editor's column is the same ratio, scaled to it. */
+  width: min(var(--mo-editor-carousel-item-width, 85%), 100%);
   max-width: 100%;
+  aspect-ratio: var(--mo-editor-carousel-item-ratio, auto);
 }
-@container carousel (width >= 35.5rem) {
-  .mo-editor-text .mo-editor-inline-carousel > li {
-    width: calc((100% - var(--mo-comp-carousel-gap, 0.5rem)) / 2);
-  }
-}
-@container carousel (width >= 49.5rem) {
-  .mo-editor-text .mo-editor-inline-carousel > li {
-    width: calc((100% - 2 * var(--mo-comp-carousel-gap, 0.5rem)) / 3);
-  }
-}
-.mo-editor-text .mo-editor-inline-carousel:where(.mo-is-multi-browse, .mo-is-hero, .mo-is-hero-center) > li {
-  width: var(--mo-comp-carousel-large-item-width, 12.5rem);
-}
-.mo-editor-text .mo-editor-inline-carousel.mo-is-full-screen > li {
+/* A full-screen item on a phone: the column's width and the carousel's height (a viewport-high item would fill the editor). */
+.mo-editor-text .mo-editor-inline-carousel.mo-is-full-screen:not([style*='--mo-editor-carousel-item-width']) > li {
   width: 100%;
+  height: var(--mo-comp-carousel-height, 14rem);
 }
 .mo-editor-text .mo-editor-inline-carousel.mo-is-multi-aspect-ratio > li {
-  width: auto;
-  height: min(var(--mo-comp-carousel-height, 14rem), calc(100cqw / var(--mo-comp-carousel-widest, 1)));
+  width: min(
+    calc(var(--mo-editor-carousel-row-height, var(--mo-comp-carousel-height, 14rem)) * var(--mo-comp-carousel-item-aspect, 1)),
+    100%
+  );
+  height: auto;
   aspect-ratio: var(--mo-comp-carousel-item-aspect, 1);
 }
 .mo-editor-text .mo-editor-inline-carousel > li > .mo-block-carousel__item {
-  height: var(--mo-comp-carousel-height, 14rem);
+  height: 100%;
   min-height: 0;
   aspect-ratio: auto;
 }
-.mo-editor-text .mo-editor-inline-carousel.mo-is-multi-aspect-ratio > li > .mo-block-carousel__item {
-  height: 100%;
-  width: 100%;
+.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-block-carousel__item)) {
+  aspect-ratio: auto;
 }
 .mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-box {
   position: absolute;

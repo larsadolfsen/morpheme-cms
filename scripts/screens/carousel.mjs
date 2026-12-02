@@ -1519,8 +1519,11 @@ async function checkCarouselCardSwitch(width, height) {
   await page.close();
 }
 
-/** The editor draws each carousel's items in the frame the site draws them in: in Multi-aspect ratio every item has the site's aspect (width / height), and in every layout the
- * items are as high as the site's. Every carousel of the demo's carousel and cards pages, in the editor's preview and on the site, at the width. */
+/** The editor draws each carousel's items in the frame the site draws them in (QA, 2 Dec 2026). Every carousel of the demo's carousel and cards pages, in the editor's preview and on the site,
+ * at the width. The editor's column is narrower than the site's page column, so what is compared is what the editor can honestly show: the item's aspect ratio (width / height) within 0.02, and its
+ * height too where the item is as wide as on the site (an item wider than the column is the same ratio, scaled to it). A card's height follows its text, which the editor draws as fields, so a card is
+ * compared by its width and by its image's ratio (the image is on top, in the Card's media box). A full-screen item on a phone is a viewport high on the site: the editor draws it the column's
+ * width and the carousel's height (deviation, recorded in the pull request), so only its width is compared; from 840 px it is a hero, compared as one. */
 async function checkCarouselEditorFrames(width, height) {
   const label = `${width}px carousel editor frames`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -1529,12 +1532,19 @@ async function checkCarouselEditorFrames(width, height) {
     page.evaluate(() =>
       [...document.querySelectorAll('[data-carousel], .mo-editor-inline-carousel')].map((root) => {
         const editor = root.classList.contains('mo-editor-inline-carousel');
-        const multi = editor ? root.classList.contains('mo-is-multi-aspect-ratio') : root.classList.contains('mo-is-multi-aspect');
         const items = [...root.querySelectorAll(editor ? ':scope > li > *' : '.mo-carousel__item')].map((el) => {
           const r = el.getBoundingClientRect();
-          return { w: r.width, h: r.height };
+          const media = el.querySelector('.mo-card__media')?.getBoundingClientRect();
+          return {
+            w: r.width,
+            h: r.height,
+            card: !!el.querySelector('.mo-card__media') || el.classList.contains('mo-card'),
+            media: media && { w: media.width, h: media.height },
+          };
         });
-        return { multi, items };
+        const full = root.classList.contains('mo-is-full-screen');
+        const multi = editor ? root.classList.contains('mo-is-multi-aspect-ratio') : root.classList.contains('mo-is-multi-aspect');
+        return { multi, full, items, column: root.getBoundingClientRect().width };
       }),
     );
   for (const name of ['carousel', 'cards']) {
@@ -1555,15 +1565,40 @@ async function checkCarouselEditorFrames(width, height) {
     }
     onSite.forEach((s, n) => {
       const e = inEditor[n];
-      if (s.multi !== e.multi)
-        return void problems.push(`${label} (${name} ${n + 1}): Multi-aspect ratio is ${s.multi} on the site, ${e.multi} in the editor`);
+      const at = `${label} (${name} ${n + 1})`;
+      if (s.multi !== e.multi) return void problems.push(`${at}: Multi-aspect ratio is ${s.multi} on the site, ${e.multi} in the editor`);
       if (s.items.length !== e.items.length)
-        return void problems.push(`${label} (${name} ${n + 1}): ${s.items.length} items on the site, ${e.items.length} in the editor`);
+        return void problems.push(`${at}: ${s.items.length} items on the site, ${e.items.length} in the editor`);
       s.items.forEach((a, i) => {
         const b = e.items[i];
-        if (s.multi && Math.abs(a.w / a.h - b.w / b.h) > 0.03)
+        const item = `${at}, item ${i + 1}`;
+        if (a.card !== b.card)
+          return void problems.push(
+            `${item}: ${a.card ? 'a card' : 'a plain item'} on the site, ${b.card ? 'a card' : 'a plain item'} in the editor`,
+          );
+        if (a.card) {
+          if (Math.abs(a.w - b.w) > 1.5)
+            problems.push(`${item}: the card is ${a.w.toFixed(0)} px wide on the site, ${b.w.toFixed(0)} in the editor`);
+          if (!a.media || !b.media)
+            return void (
+              a.media === b.media || problems.push(`${item}: the card's image is ${a.media ? 'only on the site' : 'only in the editor'}`)
+            );
+          if (Math.abs(a.media.w / a.media.h - b.media.w / b.media.h) > 0.02)
+            problems.push(
+              `${item}: the card's image has ratio ${(a.media.w / a.media.h).toFixed(2)} on the site, ${(b.media.w / b.media.h).toFixed(2)} in the editor`,
+            );
+          return;
+        }
+        if (s.full && e.full)
+          return void (
+            Math.abs(e.items[i].w - e.column) > 1.5 &&
+            problems.push(`${item}: a full-screen item is ${b.w.toFixed(0)} px wide, the column ${e.column.toFixed(0)}`)
+          );
+        if (Math.abs(a.w / a.h - b.w / b.h) > 0.02)
+          problems.push(`${item}: ratio ${(a.w / a.h).toFixed(2)} on the site, ${(b.w / b.h).toFixed(2)} in the editor`);
+        else if (Math.abs(a.w - b.w) <= 1.5 && Math.abs(a.h - b.h) > 1.5)
           problems.push(
-            `${label} (${name} ${n + 1}, item ${i + 1}): aspect ${(a.w / a.h).toFixed(2)} on the site, ${(b.w / b.h).toFixed(2)} in the editor`,
+            `${item}: ${a.w.toFixed(0)} px wide in both, ${a.h.toFixed(0)} px high on the site, ${b.h.toFixed(0)} in the editor`,
           );
       });
     });
