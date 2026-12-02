@@ -2335,12 +2335,31 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
       // The ring's end-side reach against the row's clip line.
       const ringEnd = rtl ? Math.min(b2.left, shape.left) - grow : Math.max(b2.right, shape.right) + grow;
       const line = rtl ? box.left + l : box.right - rt;
-      return { focused, shown, over: rtl ? line - ringEnd : ringEnd - line, grow };
+      const cardEnd = rtl ? shape.left : shape.right;
+      return {
+        focused,
+        shown,
+        over: rtl ? line - ringEnd : ringEnd - line,
+        spare: rtl ? cardEnd - grow - line : line - cardEnd - grow,
+        grow,
+      };
     }, k);
     if (!r.focused) problems.push(`${at}: the last item does not take the focus`);
     else if (!r.shown) problems.push(`${at}: the focused last item has no focus ring`);
     else if (r.over > 0.5)
       problems.push(`${at}: the last item's focus ring is cut ${r.over.toFixed(1)} px at the end side by the row's clip`);
+    else if (r.spare > 0.5)
+      problems.push(`${at}: ${r.spare.toFixed(1)} px more than the ring is shown between the last item and the screen's edge`);
+    // Every other focused item keeps the 16 px clip.
+    const before = await page.evaluate(async (i) => {
+      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+      const items = row.querySelectorAll('[data-carousel-item]');
+      items[items.length - 2].focus({ preventScroll: true });
+      await new Promise((res) => setTimeout(res, 300));
+      return getComputedStyle(row).clipPath;
+    }, k);
+    const want = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
+    if (before !== want) problems.push(`${at}: with the item before the last in focus the row's clip is ${before}, not ${want}`);
   }
   if (!measured) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
