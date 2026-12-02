@@ -34,24 +34,6 @@ export const allow = [
   { set: 'md.comp.dialog', attr: 'min-width', got: 0, want: 280, class: 'fix', batch: 'dialogs and sheets' }, // 1x
   // ---- to fix in batch: icon buttons
   {
-    set: 'md.comp.icon-button.outlined',
-    attr: 'icon.color',
-    mode: 'light',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
-  {
-    set: 'md.comp.icon-button.outlined',
-    attr: 'icon.color',
-    mode: 'dark',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
-  {
     set: 'md.comp.icon-button.tonal',
     attr: 'icon.color',
     mode: 'light',
