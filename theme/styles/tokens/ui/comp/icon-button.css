@@ -36,7 +36,7 @@
       --mo-comp-icon-button-medium-container-shape-square,
       var(--mo-comp-button-small-container-shape-square, var(--mo-comp-block-radius-small))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-pressed-radius);
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-medium-pressed-container-shape, var(--mo-sys-shape-corner-medium));
   }
 }
 /* Medium widths are M3's own: the icon plus the space on both sides (narrow 12, default 16, wide 24 dp; md.comp.icon-button.medium.<width>.leading-space). */
