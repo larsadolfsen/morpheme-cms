@@ -283,7 +283,11 @@ export function expectations(m, r, mode = 'light') {
     corner('container.shape', m.radius, sh);
     if (r.kind === 'outlined') length('outline.width', m.border.w, 'outlined.outline.width');
     if (live) {
-      if (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind))
+      // An outlined button, unselected: M3 prints no container colour for it (Buttons, Specs, Color: only the outline and the label), and
+      // docs/m3-tokens/md.comp.button.outlined.json has `selected.container.color` and `selected.disabled.container.color` but no
+      // unselected container colour. The fallback to the shared md.comp.button unselected container (surface-container) would be wrong for it.
+      const outlinedOff = r.kind === 'outlined' && sel === 'unselected' && toggled;
+      if (!outlinedOff && (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind)))
         colour('container.color', m.bgRoles, toggled ? `${sel}.container.color` : 'container.color');
       colour('label-text.color', m.label.roles, toggled ? `${sel}.label-text.color` : 'label-text.color');
       if (m.icon) colour('icon.color', m.icon.roles, toggled ? `${sel}.icon.color` : 'icon.color');
