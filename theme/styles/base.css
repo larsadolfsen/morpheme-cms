@@ -75,8 +75,8 @@
   }
 }
 
-/* z-index scale (documented, no ad-hoc values): action bar 30, header 40, cookie banner 42 (under the
-   open menu, which must stay usable), menu 45, skip link 50 */
+/* z-index scale (documented, no ad-hoc values): action bar 30, snackbar 40, cookie banner 42 (under the
+   header and the open menu, which must stay usable), header 43, menu 45, skip link 50 */
 
 @layer base {
   html {
