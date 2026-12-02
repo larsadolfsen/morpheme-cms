@@ -40,8 +40,8 @@ PM had pushed.
   release before the owner's yes (section 7).
 - **What the owner sees.** A change to the editor or the site is merged only after the owner has seen it and said yes (section 4).
 - **New components.** No session builds a new component, or fixes one in the theme, without the owner's yes (section 5).
-- **Self-made solutions** (priority 5) and a conflict between Modern Web Guidance and the owner's rules, Material 3 or a theme
-  component: the PM brings it with the evidence and a recommendation, and tells the session the answer.
+- **Self-made solutions** (priority 4): the PM brings it with the evidence and a recommendation, and tells the session the answer. A
+  clash between Modern Web Guidance and Material 3 is not brought: Material 3 wins until the base theme (`CLAUDE.md`).
 
 **The order of priority** is in `CLAUDE.md`, *The order of priority*. The PM, and every session it briefs, decides with it and
 does not ask a question it answers.
@@ -91,6 +91,13 @@ version and release note, so the store offers all of them when the line is relea
    pull request straight into `main` and takes this PM's version too. There are no version-line branches: a line is only an area of
    the roadmap and its version numbers (`0.18` is finished, owner, 19 Nov 2026). No other pull request changes `version`.
 3. **Sessions** do the work (section 5) and report their pull request's link and head sha.
+   **One step, one pull request** (owner, 2 Dec 2026: "a problem with carrouselles was that you builder all types at once", "It
+   means that each part gets checked one at a time"). A batch or feature is split into steps, and each step changes one thing: one
+   component, one variant, one layout or one transition. Each step is its own pull request with its own How to test, checked on its
+   own: its QA session on the Preview and its green `check` job, then merged by the PM, with the demo build read. Work does not wait
+   for the owner between steps. A developer may build the next step while the one before it is in QA, but never puts two steps in one
+   pull request. The owner reviews the batch or feature as a whole, on the demo and then on staging. A plan lists its steps; where it
+   does not, the PM splits the work this way before handing it out.
 4. **Merging** a piece into its feature branch (sections 3 and 6). After each merge into `main`, the PM merges `main` into its own
    feature branch (never the other way). When that brings in a release with the same number as the feature's, it resolves the
    `version` conflict to the next free number and tells the feature's session.
@@ -186,7 +193,8 @@ Related bugs are grouped into one session per part.
 - The branch to open the pull request into.
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
-- For CSS, layout, forms, accessibility or performance: use Modern Web Guidance (skill `developer`, *4a*) and name the guides read.
+- For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill
+  `developer`, *4a*) and name the guides read. How it looks and behaves is Material 3's, read as above.
 
 **No new component without the owner.** A session that finds a component missing or off M3 stops and reports (skill `developer`, *The
 hard rule: no own components*). The PM asks the owner in short (what is missing, why, the closest existing component) and only after an
