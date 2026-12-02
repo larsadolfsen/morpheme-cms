@@ -87,6 +87,11 @@ Every change goes branch → feature → `next` → live (owner, 19 Nov 2026), o
 
 A single fix skips the feature and goes as one pull request into `main`. Nothing is released that staging has not run (skill `release`).
 
+**A feature on the one before** (owner, 2 Dec 2026: "Yes, one Sprint at a time"). When the owner says so, a feature is cut from the
+feature before it instead of `main` (0.19.9 from `feature/0.19.8`). Every later change to the earlier feature is merged into it the
+same day, as a step of its own; it reaches `main` only after the earlier feature is released; until the earlier one leaves the demo,
+its batches are reviewed on its branch Preview. Its batches still run one at a time.
+
 **One release per line** (owner, 22 Nov 2026: "we only do 19, 20, 21, etc."; `docs/superpowers/plans/2026-11-22-one-release-per-line.md`).
 From 0.20 a line is released once, as `0.N.0`. Its features are batches: each goes through the demo, `main` and staging, where the owner
 approves it, before the next starts; only the whole line goes live. The one exception is an urgent fix for a bug that breaks a live
