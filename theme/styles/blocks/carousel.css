@@ -352,6 +352,10 @@
     gap: var(--mo-comp-grid-gap, var(--mo-sys-grid-gutter));
     align-items: start;
   }
+  /* The items are a grid there, not a row to step through: no Previous and Next. */
+  .mo-block-carousel[data-view] .mo-carousel > .mo-carousel__nav {
+    display: none;
+  }
   @media (width >= 37.5rem) {
     .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
       --mo-comp-grid-columns: 3;
