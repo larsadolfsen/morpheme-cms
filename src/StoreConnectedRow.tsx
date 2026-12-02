@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
 import { disconnect } from './storeConnection';
-import { Button, LeadingIcon, ListItem, standardListClass } from './ui';
+import { Button, LeadingIcon, ListItem, segmentedListClass } from './ui';
 import { MorphemeLogo } from './MorphemeLogo';
 import { t } from './i18n';
 
@@ -23,7 +23,7 @@ export function StoreConnectedRow({ site, onDisconnected }: { site: string; onDi
   }
   return (
     <>
-      <ul className={standardListClass}>
+      <ul className={segmentedListClass}>
         <ListItem
           leading={
             <LeadingIcon>

@@ -1727,9 +1727,11 @@ async function checkListItemLines(width, height) {
   await page.close();
 }
 
-/** The pages and posts lists (B18, plan 0.19.7): each page or post is one row (`.mo-list__item-container`), with a square leading image of 8 dp corners, or (no image) the first letters of its title in an Avatar of the same size (Task 24, 0.19.8) and no grey tile,
- * one supporting line naming its versions (`Published`, `Published · Draft`, `Draft`, `Scheduled …`), no trailing icon unless Hidden (`visibility_off`, named `Hidden`), dividers between
- * the rows, and in the menu tree the drop-down rightmost (`aria-expanded`, named `Show subpages of …`). */
+/** The pages and posts lists (B18, plan 0.19.7): each page or post is one row (`.mo-list__item-container`) in an M3 Expressive segmented list
+ * (`.mo-list__segmented`, 2 dp gap, 16 dp outer and 4 dp inner corners, no inset dividers), with a square leading image of 8 dp corners, or (no image)
+ * the first letters of its title in an Avatar of the same size (Task 24, 0.19.8) and no grey tile, one supporting line naming its versions
+ * (`Published`, `Published · Draft`, `Draft`, `Scheduled …`), no trailing icon unless Hidden (`visibility_off`, named `Hidden`), and in the menu tree
+ * the drop-down rightmost (`aria-expanded`, named `Show subpages of …`). */
 async function checkPageRowsList(width, height) {
   const label = `${width}px pages and posts rows`;
   const phone = width < 600;
@@ -1758,8 +1760,24 @@ async function checkPageRowsList(width, height) {
     await page.evaluate((h) => (location.hash = h), hash);
     await page.waitForSelector('main .mo-editor-section .mo-list__item-container', { timeout: 30_000 }).catch(() => {});
     await page.waitForTimeout(1000);
-    const rows = await page.evaluate(() =>
-      [...document.querySelectorAll('main .mo-editor-section .mo-list__item-container')].map((el) => {
+    const { lists, rows } = await page.evaluate(() => ({
+      lists: [...document.querySelectorAll('main .mo-editor-section > ul')].map((ul) => {
+        const s = getComputedStyle(ul);
+        const items = [...ul.children];
+        const first = items[0] && getComputedStyle(items[0]);
+        const last = items.at(-1) && getComputedStyle(items.at(-1));
+        return {
+          segmented: ul.classList.contains('mo-list__segmented'),
+          divided: ul.classList.contains('mo-list__dividers-middle-inset'),
+          gap: parseFloat(s.rowGap) || 0,
+          count: items.length,
+          topOuter: first ? parseFloat(first.borderTopLeftRadius) : null,
+          topInner: first && items.length > 1 ? parseFloat(first.borderBottomLeftRadius) : null,
+          bottomOuter: last ? parseFloat(last.borderBottomLeftRadius) : null,
+          bottomInner: last && items.length > 1 ? parseFloat(last.borderTopLeftRadius) : null,
+        };
+      }),
+      rows: [...document.querySelectorAll('main .mo-editor-section .mo-list__item-container')].map((el) => {
         const img = el.querySelector('.mo-list__item-leading-image .mo-list__item-image');
         const box = img?.getBoundingClientRect();
         const li = el.closest('li');
@@ -1782,25 +1800,33 @@ async function checkPageRowsList(width, height) {
             (el.querySelector('.mo-editor-library-under-status') ?? el.querySelector('.mo-list__item-supporting'))?.textContent?.trim() ??
             '',
           icons: [...el.querySelectorAll('[role="img"][aria-label]')].map((i) => i.getAttribute('aria-label')),
-          // The line between two rows: the inset divider is the <li>'s ::before (a border drawn in a colour, not transparent).
+          // A segmented list draws no ::before divider line between rows.
           divider:
             li && li.previousElementSibling
               ? (() => {
                   const b = getComputedStyle(li, '::before');
                   return b.content !== 'none' && b.borderTopWidth !== '0px' && b.borderTopColor !== 'rgba(0, 0, 0, 0)';
                 })()
-              : null,
-          // How far the line is in from the row's edges: M3 prints 16 dp on the left and 24 dp on the right (Lists > Specs).
-          dividerInset:
-            li && li.previousElementSibling
-              ? [parseFloat(getComputedStyle(li, '::before').marginLeft), parseFloat(getComputedStyle(li, '::before').marginRight)]
-              : null,
+              : false,
         };
       }),
-    );
+    }));
     if (!rows.length) {
       problems.push(`${label}: ${hash} has no rows`);
       continue;
+    }
+    for (const ul of lists) {
+      if (!ul.segmented || ul.divided)
+        problems.push(`${label}, ${hash}: list is not segmented (segmented=${ul.segmented}, divided=${ul.divided})`);
+      if (Math.abs(ul.gap - 2) > 0.5) problems.push(`${label}, ${hash}: segmented list gap is ${ul.gap} px, not 2`);
+      if (ul.topOuter != null && Math.abs(ul.topOuter - 16) > 0.5)
+        problems.push(`${label}, ${hash}: segmented list top outer radius is ${ul.topOuter} px, not 16`);
+      if (ul.bottomOuter != null && Math.abs(ul.bottomOuter - 16) > 0.5)
+        problems.push(`${label}, ${hash}: segmented list bottom outer radius is ${ul.bottomOuter} px, not 16`);
+      if (ul.topInner != null && Math.abs(ul.topInner - 4) > 0.5)
+        problems.push(`${label}, ${hash}: segmented list inner radius is ${ul.topInner} px, not 4`);
+      if (ul.bottomInner != null && Math.abs(ul.bottomInner - 4) > 0.5)
+        problems.push(`${label}, ${hash}: segmented list bottom inner radius is ${ul.bottomInner} px, not 4`);
     }
     // Every placeholder avatar has the same light colour and the same letter colour (Task 24, owner 27 Nov 2026).
     const looks = new Set(rows.filter((r) => r.letters).map((r) => `${r.letters.bg} / ${r.letters.ink}`));
@@ -1822,11 +1848,7 @@ async function checkPageRowsList(width, height) {
       if (!/^(Published|Draft|Scheduled)/.test(r.supporting))
         problems.push(`${where}: the line under it names no version (${JSON.stringify(r.supporting)})`);
       if (r.icons.some((n) => n !== 'Hidden')) problems.push(`${where}: has a trailing icon that is not Hidden (${r.icons.join(', ')})`);
-      if (r.divider === false) problems.push(`${where}: has no divider above it`);
-      if (r.dividerInset && (Math.abs(r.dividerInset[0] - 16) > 0.5 || Math.abs(r.dividerInset[1] - 24) > 0.5))
-        problems.push(
-          `${where}: its divider is ${r.dividerInset[0]} dp in from the left and ${r.dividerInset[1]} from the right, not 16 and 24`,
-        );
+      if (r.divider) problems.push(`${where}: draws a divider above it in a segmented list`);
     }
   }
   await page.evaluate(() => (location.hash = '#list/pages'));
@@ -1841,7 +1863,7 @@ async function checkPageRowsList(width, height) {
       problems.push(`${label}: "${name}" does not open to "Hide subpages of …" (${now}, ${after})`);
     break;
   }
-  // The menu tree: a subpage's leading edge is 20 dp right of its parent's (an inline padding once replaced the container's own start padding, so the step was 4 dp).
+  // The menu tree: segmented lists, and a subpage's leading edge is 20 dp right of its parent's (an inline padding once replaced the container's own start padding, so the step was 4 dp).
   const asMenu = page.getByRole('button', { name: 'Show as menu' });
   if (await asMenu.count()) await asMenu.first().click();
   await page.waitForTimeout(500);
@@ -1860,24 +1882,12 @@ async function checkPageRowsList(width, height) {
       const kids = [...(open?.closest('li')?.parentElement?.children ?? [])]
         .map((li) => li.querySelector('.mo-list__item-container'))
         .filter((c) => c && c !== parent && left(c) > left(parent) - 1 && left(c) !== null);
-      const inset = (c) => {
-        const li = c.closest('li');
-        const m = getComputedStyle(li, '::before');
-        return li.previousElementSibling ? [parseFloat(m.marginLeft), parseFloat(m.marginRight)] : [16, 24];
-      };
-      const all = [...document.querySelectorAll('main .mo-editor-section .mo-list__item-container')];
-      return parent
-        ? {
-            parent: left(parent),
-            child: kids.length ? left(kids[0]) : null,
-            gaps: all.map((c) => inset(c)).filter((g) => Math.abs(g[0] - 16) > 0.5 || Math.abs(g[1] - 24) > 0.5),
-          }
-        : null;
+      const plainLists = [...document.querySelectorAll('main .mo-editor-section > ul')].filter(
+        (ul) => !ul.classList.contains('mo-list__segmented') || ul.classList.contains('mo-list__dividers-middle-inset'),
+      ).length;
+      return parent ? { parent: left(parent), child: kids.length ? left(kids[0]) : null, plainLists } : null;
     });
-    if (edges?.gaps.length)
-      problems.push(
-        `${label}: in the menu tree ${edges.gaps.length} divider(s) are not 16 dp in from the left and 24 from the right (${edges.gaps.map((g) => g.map(Math.round).join('/')).join(', ')} dp)`,
-      );
+    if (edges?.plainLists) problems.push(`${label}: in the menu tree ${edges.plainLists} list(s) are not segmented`);
     if (!edges || edges.child == null) problems.push(`${label}: no subpage row shows under the opened page`);
     else if (Math.abs(edges.child - edges.parent - 20) > 1)
       problems.push(`${label}: a subpage's leading edge is ${edges.child - edges.parent} dp right of its parent's, not 20`);
