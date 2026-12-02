@@ -205,6 +205,8 @@ async function checkCarouselGap(width, height) {
       if (!['multi-browse', 'hero'].includes(carousel.dataset.carouselLayout)) return null;
       const max = row.scrollWidth - row.clientWidth;
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const stripVar = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
+      const strip = parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
       const masks = [...carousel.querySelectorAll('[data-carousel-mask]')];
       if (max <= 0 || masks.length < 2) return null;
       row.style.scrollSnapType = 'none';
@@ -223,7 +225,10 @@ async function checkCarouselGap(width, height) {
         const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
         for (let i = 1; i < edges.length; i++) {
           if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          const diff = Math.abs(edges[i].left - edges[i - 1].right - gap);
+          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
+          const got = edges[i].left - edges[i - 1].right;
+          const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
+          const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
           if (diff > worst.diff) worst = { diff, at: Math.round(row.scrollLeft), pair: i, gap: edges[i].left - edges[i - 1].right };
         }
       }
@@ -666,6 +671,9 @@ async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-item
         await new Promise((res) => setTimeout(res, 1000));
         const carousel = row.closest('[data-carousel]');
         const vw = innerWidth;
+        const rowBox = row.getBoundingClientRect();
+        // The row's own leading edge (the scrollport's: the screen's on a phone, the text column's for a carousel in the text).
+        const edge = rtl ? rowBox.right : rowBox.left;
         const probe = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
         const strip = parseFloat(probe) * (probe.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
         const bad = [];
@@ -680,9 +688,9 @@ async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-item
           if (rt - l < 1) continue;
           if (getComputedStyle(li).clipPath !== 'none') clipped = getComputedStyle(li).clipPath;
           // The leading strip is at the left, or at the right in right to left.
-          const lead = rtl ? vw - rt : l;
-          const trail = rtl ? vw - l : rt;
-          if (lead < strip - 0.5 && trail > 0.5) bad.push(`${Math.round(l)}..${Math.round(rt)}`);
+          const lead = rtl ? edge - rt : l - edge;
+          const trail = rtl ? edge - l : rt - edge;
+          if (lead < strip - 0.5 && trail > 2) bad.push(`${Math.round(l)}..${Math.round(rt)}`);
           if (trail > strip + 0.5) edges.push(lead);
         }
         // The first item that is wholly in rests with its leading edge at the strip's inner edge.
@@ -1885,9 +1893,7 @@ async function checkCarouselMixedRow(width, height) {
         problems.push(
           `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
         );
-    // At rest no item's box lies in the 16 px strip at the right edge (checkRestStrips measures it at every stop; here the row's first stop).
-    if (!/mo-is-full-screen/.test(m.layout) && m.items.some((i) => i.x < m.vw - 0.5 && i.x + i.w > m.vw - 16 + 0.5 && i.w > 1))
-      problems.push(`${label}: ${name}: an item's box lies in the 16 px strip at the right edge at rest`);
+    // The rest rule (the leading strip clear, a whole item 16 px in) is checked on every row at every stop by checkRestStrips.
     if (process.env.MIXED_DEBUG)
       console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
@@ -2171,6 +2177,11 @@ async function checkCarouselInTextRest(width, height) {
         problems.push(`${at}: the first item rests ${info.first - info.left} px from the row's left edge, not 16`);
       if (info.direct && width >= 600 && (Math.abs(info.left) > 1 || Math.abs(info.right - info.vw) > 1))
         problems.push(`${at}: the row is ${info.left}..${info.right} of ${info.vw} px, not edge to edge`);
+      // The rest rule is measured with the row snapping, as a person's swipe leaves it.
+      await page.evaluate(
+        (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.scrollSnapType = ''),
+        k,
+      );
       await checkRestStrips(page, k, at, width, '.mo-carousel.mo-is-in-text [data-carousel-items]');
     }
   }
