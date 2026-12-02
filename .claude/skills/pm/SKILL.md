@@ -40,8 +40,8 @@ PM had pushed.
   release before the owner's yes (section 7).
 - **What the owner sees.** A change to the editor or the site is merged only after the owner has seen it and said yes (section 4).
 - **New components.** No session builds a new component, or fixes one in the theme, without the owner's yes (section 5).
-- **Self-made solutions** (priority 5) and a conflict between Modern Web Guidance and the owner's rules, Material 3 or a theme
-  component: the PM brings it with the evidence and a recommendation, and tells the session the answer.
+- **Self-made solutions** (priority 4): the PM brings it with the evidence and a recommendation, and tells the session the answer. A
+  clash between Modern Web Guidance and Material 3 is not brought: Material 3 wins until the base theme (`CLAUDE.md`).
 
 **The order of priority** is in `CLAUDE.md`, *The order of priority*. The PM, and every session it briefs, decides with it and
 does not ask a question it answers.
