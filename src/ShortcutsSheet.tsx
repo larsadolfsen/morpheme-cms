@@ -71,9 +71,9 @@ export function ShortcutsPage() {
   const rows = useShortcutRows();
   return (
     <Screen title={t.palette.shortcuts} back={{ href: '#', label: siteName }}>
-      <ul>
+      <SheetList>
         <Rows rows={rows.length ? rows : shortcutRows()} />
-      </ul>
+      </SheetList>
     </Screen>
   );
 }
