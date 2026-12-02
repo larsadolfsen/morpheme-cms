@@ -179,6 +179,9 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // Read once in measure(), never per frame: reading offsetLeft or scrollWidth after the last frame's style writes forces a layout in the middle of a scroll.
   let at: number[] = [];
   let max = 0;
+  // 1 in a left-to-right row, -1 in a right-to-left one (scrollLeft runs 0 down to -max there, and items stand from the right): the layout works in the row's own direction.
+  let dir: 1 | -1 = 1;
+  const scrolled = () => dir * row!.scrollLeft;
   // What was last written for each item (shift, inset, text fade): only a changed value is written, so a frame that changes nothing costs no style work.
   const written: { shift: number; inset: number; mask: number }[] = items.map(() => ({ shift: NaN, inset: NaN, mask: NaN }));
   // A fast scroll (a flick) moves the row further than this each frame: then only the shape (shift, inset) follows it, and the text fade settles when it slows.
@@ -188,6 +191,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
 
   function measure() {
     const style = getComputedStyle(row!);
+    dir = style.direction === 'rtl' ? -1 : 1;
     // The window the items are laid out in is the row less its padding (M3: 16dp leading and trailing padding): items scroll out under it.
     row!.style.paddingInlineEnd = '';
     const pad = parseFloat(style.paddingInlineStart) || 0;
@@ -237,8 +241,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     row!.style.scrollPaddingInlineStart = `${lead + pad}px`;
     toStart = start.offsets[0] - normal.offsets[0];
     toEnd = normal.offsets[0] - end.offsets[0];
-    const first = items[0]?.offsetLeft ?? 0;
-    at = items.map((item) => item.offsetLeft - first);
+    const first = items[0] ? startEdge(items[0], dir) : 0;
+    at = items.map((item) => dir * (startEdge(item, dir) - first));
     max = row!.scrollWidth - row!.clientWidth;
     // Every item gets its turn as the first large one (M3: "items automatically change size and snap into place"; the owner, 1 Dec 2026: "Between these two positions we need
     // [Golden hour] to be large"). Without more room the row ends where the last item stands in the mirrored arrangement, a few px after the last item that rests as the first large
@@ -300,7 +304,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
         mask.animate(
           frames(
             shape.map((f) => [f.shift]),
-            ([shift]) => ({ transform: `translateX(${shift}px)` }),
+            ([shift]) => ({ transform: `translateX(${dir * shift}px)` }),
           ),
           options,
         ),
@@ -353,12 +357,12 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // what is drawn from them (and the editor's measurements) reads; nothing is written while it scrolls. The mask's move (transform) is written too: a scroll-driven animation
   // starts a frame or more after it is made (400 ms on a slow phone), and until then the row would show the clip without the move: the small item beyond the screen.
   function settleDriven() {
-    const shapes = shapesAt(row!.scrollLeft);
+    const shapes = shapesAt(scrolled());
     items.forEach((item, i) => {
       const mask = masks[i];
       const w = written[i];
       if (!mask) return;
-      if (shapes[i].shift !== w.shift) mask.style.transform = `translateX(${(w.shift = shapes[i].shift)}px)`;
+      if (shapes[i].shift !== w.shift) mask.style.transform = `translateX(${dir * (w.shift = shapes[i].shift)}px)`;
       if (shapes[i].inset !== w.inset) mask.style.setProperty('--mo-comp-carousel-mask-inset', `${(w.inset = shapes[i].inset)}px`);
       if (shapes[i].fade !== w.mask) item.style.setProperty('--mo-comp-carousel-mask', String((w.mask = shapes[i].fade)));
     });
@@ -375,7 +379,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       });
       return;
     }
-    const s = row!.scrollLeft;
+    const s = scrolled();
     const fast = Math.abs(s - last) > FAST;
     last = s;
     clearTimeout(settle);
@@ -386,7 +390,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       if (!mask) return;
       const { shift, inset, fade } = shapes[i];
       const w = written[i];
-      if (shift !== w.shift) mask.style.transform = `translateX(${(w.shift = shift)}px)`;
+      if (shift !== w.shift) mask.style.transform = `translateX(${dir * (w.shift = shift)}px)`;
       if (inset !== w.inset) mask.style.setProperty('--mo-comp-carousel-mask-inset', `${(w.inset = inset)}px`);
       if (!fast && fade !== w.mask) item.style.setProperty('--mo-comp-carousel-mask', String((w.mask = fade)));
     });
@@ -463,23 +467,30 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   };
 }
 
+/** Where an item starts in the row's own direction: its left edge, or its right edge in a right-to-left row. */
+function startEdge(item: HTMLElement, dir: 1 | -1) {
+  return dir === 1 ? item.offsetLeft : item.offsetLeft + item.offsetWidth;
+}
+
 // How much further than its padding an item rests from the row's start (its scroll-padding: a hero's small item before
 // it), and the step from one item to the next.
 function restOf(row: HTMLElement) {
   const style = getComputedStyle(row);
+  const dir: 1 | -1 = style.direction === 'rtl' ? -1 : 1;
   const items = [...row.querySelectorAll<HTMLElement>('[data-carousel-item]')];
   return {
     items,
     lead: (parseFloat(style.scrollPaddingInlineStart) || 0) - (parseFloat(style.paddingInlineStart) || 0),
-    step: (items[1]?.offsetLeft ?? 0) - (items[0]?.offsetLeft ?? 0) || 1,
+    step: dir * ((items[1] ? startEdge(items[1], dir) : 0) - (items[0] ? startEdge(items[0], dir) : 0)) || 1,
+    dir,
   };
 }
 
 /** Where a carousel's row is scrolled to show item `i` where it rests. */
 export function scrollFor(row: HTMLElement, i: number) {
-  const { items, lead } = restOf(row);
+  const { items, lead, dir } = restOf(row);
   const target = items[Math.max(0, Math.min(items.length - 1, i))];
-  return target ? target.offsetLeft - items[0].offsetLeft - lead : 0;
+  return target ? dir * (dir * (startEdge(target, dir) - startEdge(items[0], dir)) - lead) : 0;
 }
 
 // What shownItem needs of a row, measured once: it runs on every scroll frame, and measuring forces a layout. Dropped when the row is resized or its
@@ -500,11 +511,12 @@ function restCached(row: HTMLElement) {
 
 /** The item a carousel's row shows where it rests, for its page indicator. */
 export function shownItem(row: HTMLElement) {
-  const { items, lead, step, max } = restCached(row);
+  const { items, lead, step, max, dir } = restCached(row);
   if (items.length < 2) return 0;
-  const end = row.scrollLeft >= max - 2;
+  const scrolled = dir * row.scrollLeft;
+  const end = scrolled >= max - 2;
   // Several items can be in view at once: at the end, the last one is the chosen one.
-  return end ? items.length - 1 : Math.max(0, Math.min(items.length - 1, Math.round((row.scrollLeft + lead) / step)));
+  return end ? items.length - 1 : Math.max(0, Math.min(items.length - 1, Math.round((scrolled + lead) / step)));
 }
 
 /** The next and previous buttons (Material 3, desktop components: "Hero carousels swipe through one item at a time", "Multi-browse carousels scroll through many items at once"):

@@ -2166,6 +2166,63 @@ async function checkCarouselKeys(width, height) {
   await page.close();
 }
 
+/** A carousel in a right-to-left page (dir="rtl" on the page before it loads) works as in a left-to-right one: no page error (the layout read scrollLeft and offsetLeft as if left to right and threw), the row's Next and then Previous
+ * buttons take it to the end and back to 0 (scrollLeft runs 0 down to a negative number there), and the Previous and Next buttons do not flicker at the end, which they did when the masks were laid out wrongly (owner's PM, 2 Dec 2026). */
+async function checkCarouselRtl(width, height) {
+  const label = `${width}px carousel right to left`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/<html/, '<html dir="rtl"') });
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') problems.push(`${label}: the page did not load right to left`);
+  for (const layout of ['multi-browse', 'hero']) {
+    const block = page.locator(`[data-carousel-block]:has([data-carousel-layout="${layout}"])`).first();
+    if (!(await block.count())) continue;
+    await block.scrollIntoViewIfNeeded();
+    await block.hover();
+    const row = block.locator('[data-carousel-items]');
+    const left = () => row.evaluate((r) => Math.round(r.scrollLeft));
+    const next = block.locator('[data-carousel-next]');
+    const previous = block.locator('[data-carousel-previous]');
+    if ((await left()) !== 0) problems.push(`${label}: ${layout}: the row does not start at 0`);
+    // Next until the row ends: it reads from the right, so scrollLeft goes down.
+    const press = async (button, name) => {
+      try {
+        await button.click({ timeout: 3000 });
+        await page.waitForTimeout(1000);
+        return true;
+      } catch {
+        problems.push(`${label}: ${layout}: the ${name} button could not be pressed (hidden or moving)`);
+        return false;
+      }
+    };
+    for (let n = 0; n < 12 && (await next.isVisible()); n++) if (!(await press(next, 'Next'))) break;
+    const end = await left();
+    if (end >= 0) problems.push(`${label}: ${layout}: Next did not move the row (scrollLeft ${end})`);
+    // At the end the buttons stand still: Previous shown, Next hidden, for 12 frames in a row.
+    const flicker = await block.evaluate(async (b) => {
+      const seen = new Set();
+      for (let i = 0; i < 12; i++) {
+        seen.add(`${b.querySelector('[data-carousel-previous]').hidden}/${b.querySelector('[data-carousel-next]').hidden}`);
+        await new Promise(requestAnimationFrame);
+      }
+      return [...seen];
+    });
+    if (flicker.length !== 1 || flicker[0] !== 'false/true')
+      problems.push(`${label}: ${layout}: the buttons at the end are ${flicker.join(' and ')}, not Previous shown and Next hidden`);
+    await block.hover();
+    for (let n = 0; n < 12 && (await previous.isVisible()); n++) if (!(await press(previous, 'Previous'))) break;
+    const back = await left();
+    if (back !== 0) problems.push(`${label}: ${layout}: Previous did not bring the row back to 0 (scrollLeft ${back})`);
+  }
+  await page.close();
+}
+
 /** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, no item's box in the
  * 16 px strips at rest (by geometry, nothing clipped), and, directly in the page's text column from 600 px, the row
  * reaches the screen's edges. */
@@ -2267,6 +2324,7 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
+  for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
