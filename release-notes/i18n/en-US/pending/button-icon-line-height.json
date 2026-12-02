@@ -2,5 +2,5 @@
   "id": "button-icon-line-height",
   "kind": "line",
   "mark": "improvement",
-  "text": "The arrow after a button label is as large as an icon before it"
+  "text": "Icons in buttons, the arrow after a label and the footer's cookie settings included, are the same size"
 }
