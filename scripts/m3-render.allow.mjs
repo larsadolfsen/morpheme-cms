@@ -6,10 +6,6 @@
 // theme/accessibility.json; `why` names it). The list is empty at release.
 // First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
-  // ---- to fix in batch: buttons
-  { set: 'md.comp.button.small', attr: 'icon.size', got: 18, want: 20, class: 'fix', batch: 'buttons' }, // 6x
-  { set: 'md.comp.button.small', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 124x
-  { set: 'md.comp.button.xsmall', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 4x
   // ---- to fix in batch: cards
   {
     set: 'md.comp.outlined-card',
@@ -37,11 +33,6 @@ export const allow = [
   { set: 'md.comp.dialog', attr: 'max-width', got: 448, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x, the full-screen sample from 600 dp
   { set: 'md.comp.dialog', attr: 'min-width', got: 0, want: 280, class: 'fix', batch: 'dialogs and sheets' }, // 1x
   // ---- to fix in batch: icon buttons
-  { set: 'md.comp.icon-button.medium', attr: 'container.height', got: 60, want: 56, class: 'fix', batch: 'icon buttons' }, // 10x
-  { set: 'md.comp.icon-button.medium', attr: 'leading-space', got: 18, want: 16, class: 'fix', batch: 'icon buttons' }, // 6x
-  { set: 'md.comp.icon-button.medium', attr: 'leading-space', got: 27, want: 24, class: 'fix', batch: 'icon buttons' }, // 2x
-  { set: 'md.comp.icon-button.medium', attr: 'trailing-space', got: 18, want: 16, class: 'fix', batch: 'icon buttons' }, // 6x
-  { set: 'md.comp.icon-button.medium', attr: 'trailing-space', got: 27, want: 24, class: 'fix', batch: 'icon buttons' }, // 2x
   {
     set: 'md.comp.icon-button.outlined',
     attr: 'icon.color',

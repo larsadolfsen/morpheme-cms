@@ -21,7 +21,7 @@
     --mo-comp-button-tonal-container-color, -hover, -text, -shadow, -hover-shadow
     --mo-comp-button-elevated-surface, -text, -shadow, -hover-shadow   (the shadows: at rest, and pointed at; a theme that
       sets only the one at rest keeps it when pointed at)
-    --mo-comp-button-outlined-surface, -text, -line, -hover-text, -hover-line
+    --mo-comp-button-outlined-surface, -text, -line, -hover-text, -hover-line, -hovered-state-layer-color, -focused-state-layer-color (selected-hovered-, selected-focused-)
     --mo-comp-button-text-label-text-color, -hover
     --mo-comp-button-filled-unselected-container-color, -text, -hover   a filled toggle (a button or an icon button) that is off
     --mo-comp-button-filled-selected-container-color, -text, -hover, -shadow, -hover-shadow   a filled toggle that is on
@@ -68,7 +68,7 @@
     font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight));
     font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size));
     letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: 1;
+    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -82,10 +82,6 @@
     flex-shrink: 0;
     width: var(--mo-comp-button-glyph);
     height: var(--mo-comp-button-glyph);
-  }
-  .mo-button > .mo-button__trailing-icon {
-    width: calc(var(--mo-comp-button-glyph) * 0.9);
-    height: calc(var(--mo-comp-button-glyph) * 0.9);
   }
   .mo-button:active {
     transform: scale(0.98);
@@ -218,7 +214,20 @@
       color: var(--mo-comp-button-outlined-hovered-label-text-color, var(--mo-comp-block-accent));
       box-shadow: inset 0 0 0 var(--mo-comp-button-outline-width, 1px)
         var(--mo-comp-button-outlined-hovered-outline-color, var(--mo-comp-block-accent));
+      background: color-mix(
+        in srgb,
+        var(--mo-comp-button-outlined-hovered-state-layer-color, currentColor) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface))
+      );
     }
+  }
+  /* Focused: the focused state layer of the label's colour (md.comp.button.outlined.focused.state-layer.color, 10 %). */
+  :where(.mo-button).mo-is-outlined:focus-visible {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-button-outlined-focused-state-layer-color, currentColor) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface))
+    );
   }
   /* Text: no container, only its label in the accent; its side padding is the other buttons' of its size (M3 prints no spacing token of its own for a text button: md.comp.button.small.leading-space and trailing-space, 16 dp). */
   :where(.mo-button).mo-is-text {
@@ -295,7 +304,7 @@
       background: var(--mo-comp-button-elevated-selected-hover, var(--mo-comp-block-accent-hover));
     }
   }
-  /* On, the outlined one is turned round: the text's colour as its surface, without its edge. */
+  /* On, the outlined toggle is painted with Inverse surface and Inverse on surface (M3: md.comp.button.outlined.selected.container.color), without its edge. */
   :where(.mo-button).mo-is-outlined[aria-pressed='true'] {
     background: var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text));
     color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
@@ -305,11 +314,24 @@
     :where(.mo-button).mo-is-outlined[aria-pressed='true']:hover {
       background: var(
         --mo-comp-button-outlined-selected-hover,
-        color-mix(in srgb, var(--mo-comp-block-surface) 14%, var(--mo-comp-block-text))
+        color-mix(
+          in srgb,
+          var(--mo-comp-button-outlined-selected-hovered-state-layer-color, var(--mo-comp-block-surface))
+            calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+          var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text))
+        )
       );
       color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
       box-shadow: none;
     }
+  }
+  :where(.mo-button).mo-is-outlined[aria-pressed='true']:focus-visible {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-button-outlined-selected-focused-state-layer-color, var(--mo-comp-block-surface))
+        calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text))
+    );
   }
   /* A toggle's icon filled while it is on, where the site draws it filled. */
   .mo-button[aria-pressed='true'] > .mo-button__unselected-icon,

@@ -69,6 +69,11 @@
   --mo-comp-button-outlined-outline-color: var(--mo-sys-color-outline-variant);
   --mo-comp-button-outlined-hovered-label-text-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-button-outlined-hovered-outline-color: var(--mo-sys-color-outline-variant);
+  /* The state layers of the outlined button (md.comp.button.outlined.hovered.state-layer.color and its focused, selected hovered and selected focused). */
+  --mo-comp-button-outlined-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-button-outlined-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-button-outlined-selected-hovered-state-layer-color: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-button-outlined-selected-focused-state-layer-color: var(--mo-sys-color-inverse-on-surface);
   --mo-comp-button-text-label-text-color: var(--mo-sys-color-primary);
   --mo-comp-button-text-hover: var(--mo-sys-color-primary-hover);
   /* The buttons that do more than one thing (ui.css, "Actions"), as M3's. Button groups 8px apart, or connected 2px
@@ -120,8 +125,4 @@
     var(--mo-sys-color-inverse-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
     var(--mo-sys-color-inverse-surface)
   );
-}
-.mo-footer__bottom {
-  /* Its text button (the cookie settings) with an 18px icon. */
-  --mo-comp-button-small-icon-size: 1.125rem;
 }

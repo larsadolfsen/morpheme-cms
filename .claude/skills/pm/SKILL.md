@@ -174,12 +174,17 @@ The owner sees only pull requests assigned to them. One that needs the owner to 
 (`create_session`) with the whole task in its first prompt and a title that starts with the version (`0.18 plan: MCP and Appstore
 sections`).
 
+**Subagents for lookups only** (owner, 2 Dec 2026). A read-only lookup that changes nothing (where a name is used, what a file or a
+pull request says) may go to a subagent (the Agent tool) instead of a session. Anything that edits, builds, pushes or tests a pull
+request is a session: it gets its own branch and Preview, keeps the PM's context small, and the owner can see it.
+
 **Only Haiku and Sonnet.** Every `create_session` sets `model` to `claude-haiku-5-5` or `claude-sonnet-5-5`; never Opus, Fable or the
 inherited default, and never a higher model later.
 
 **Fewer sessions** (owner, 16 Nov 2026). A new request goes to the open session that already works on the same part (block, screen,
 files), as a second pull request after the first merges or as a follow-up on its branch. A new session only when none has that part.
-Related bugs are grouped into one session per part.
+Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
+task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
 
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced
@@ -221,6 +226,13 @@ After every merge the PM counts again, from the open pull requests' files (`get_
 **Archive finished sessions every 30 minutes** (`list_sessions`, `archive_session`): a session whose pull request is merged or closed
 (or whose report was acted on), with no open question, unmerged branch or waiting pull request. Never one of the owner's own sessions
 or one blocked on a question. Its follow-ups go on the list first.
+
+**The PM's status and handover** (owner, 2 Dec 2026). After every merge the PM updates a short *Status* section at the top of its
+version's plan file (`docs/superpowers/plans/`): what merged (pull request and sha), what is open (pull requests, their sessions and
+what each waits for), and the next step. It lives in the same pull request as the step it follows, or in the forward-merge or docs
+pull request when the step has none. A version gets a new PM at the end of each batch, or as soon as its PM is compressed, whichever
+comes first; never one per sprint. The PM then makes sure the *Status* is current, tells the Architect `handover: <version>`, and
+stops: it merges nothing more. The new PM starts from the plan file, never from the old PM's memory.
 
 ## 6. CI
 
