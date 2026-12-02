@@ -4,9 +4,9 @@ Owner, 1 Dec 2026: "Go through md3 pages to see what we missed", then "Your job 
 Found by the M3 audit (`specs/2026-12-01-m3-gap-register.md`) and checked by the Architect on the real pages with Playwright, 1 Dec 2026.
 Written by the Architect. No code here.
 
-**Version: 0.19.8.** The carousel and the Lightbox are being built to M3 in 0.19.8 (the Show all page,
-`plans/2026-12-01-carousel-show-all-page.md`; a tap opens the Lightbox), so their missing M3 parts go with them. For the carousel dev,
-after the Show all page.
+**Version: sections 1 and 2 in 0.19.8, section 3 in 0.19.9** (owner, 1 Dec 2026: "Finish the carouselle in 0.19.8 including show all"). The carousel is finished in 0.19.8 with its Show all page
+(`plans/2026-12-01-carousel-show-all-page.md`), so its next and previous buttons (1) and its whole text (2) go with it, for the carousel
+dev after the Show all page. Zoom in the Lightbox (3) is 0.19.9's, with the Lightbox's transitions.
 
 ## 1. Next and previous buttons on a computer
 
@@ -103,4 +103,5 @@ nothing.
   reset on a move, the largest copy from `srcset`.
 - `check:screens` units in the carousel's area file: a hovered multi-browse carousel on a computer, a hero carousel, the Lightbox zoomed.
 - The demo's `/blocks/carousel/` shows it. Before and after screenshots in the pull request.
-- Release note in English and Danish, with a patch changeset into `feature/0.19.8`.
+- Release note in English and Danish, with a patch changeset into the version's feature branch (`feature/0.19.8` for 1 and 2, 0.19.9's
+  for 3).
