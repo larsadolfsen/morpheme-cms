@@ -206,7 +206,9 @@ async function checkCarouselGap(width, height) {
       const max = row.scrollWidth - row.clientWidth;
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const stripVar = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
-      const strip = parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
+      // The item outside the leading end stands SUBPIXEL_TOLERANCE_PX (2 px, theme/ui/carouselLayout.ts) further out than the strip, so its gap may grow that much more.
+      const strip =
+        parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1) + 2;
       const masks = [...carousel.querySelectorAll('[data-carousel-mask]')];
       if (max <= 0 || masks.length < 2) return null;
       row.style.scrollSnapType = 'none';
@@ -225,7 +227,7 @@ async function checkCarouselGap(width, height) {
         const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
         for (let i = 1; i < edges.length; i++) {
           if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
+          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
           const got = edges[i].left - edges[i - 1].right;
           const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
           const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
