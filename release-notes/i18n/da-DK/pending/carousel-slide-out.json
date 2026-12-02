@@ -1,0 +1,6 @@
+{
+  "id": "carousel-slide-out",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "I en karrusel glider et element ud gennem skærmkanten uden at blive skåret af eller toned ud"
+}

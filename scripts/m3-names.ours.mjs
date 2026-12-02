@@ -228,6 +228,11 @@ export const ours = {
       reason: 'The strip at each side of a resting carousel, where no neighbouring item is drawn (M3: 16dp leading and trailing padding).',
     },
     {
+      token: '--mo-comp-carousel-rest-out',
+      reason:
+        'How far a leaving item stands beyond the gap at rest (the strip less the gap: 8dp to 16dp); M3 prints the 8dp and 16dp, no token.',
+    },
+    {
       token: '--mo-comp-carousel-inset',
       reason:
         "How far the page's text is from the screen's edge on a wide screen, so a carousel reaches the edge; M3 prints no token for it.",

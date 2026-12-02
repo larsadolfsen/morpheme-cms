@@ -226,12 +226,61 @@
       overflow-x: clip;
     }
   }
-  /* At rest (owner, 1 Dec 2026: "the next and previous card is visible. They shouldn't be") only whole items show inside the 16 dp strips: the row is clipped to its
-     padding, so no sliver of a neighbour (the gap, the next item's start) is drawn there. While it moves (carouselLayout.ts sets data-carousel-moving on the carousel
-     with the first scroll and takes it off at scrollend) the clip is off and items slide out through the screen's edges. Full-screen has no padding to clip. */
-  .mo-block-carousel .mo-carousel:where(:not(.mo-is-full-screen)):not([data-carousel-moving]) .mo-carousel__items {
-    clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
-    transition: clip-path var(--mo-sys-motion-spring-default-effects);
+  /* At rest (owner, 1 Dec 2026: "the next and previous card is visible. They shouldn't be") only whole items lie inside the 16 dp strips; nothing is clipped or faded (owner, 2 Dec 2026):
+     the gap of an item that is leaving grows from 8 dp to 16 dp, so it slides out through the screen's edge. Multi-browse and hero do it in their layout (carouselLayout.ts: the item outside
+     each end stands 16 dp from its neighbour). Uncontained and multi-aspect-ratio shift what is in an item by --mo-comp-carousel-rest-out (the strip less the gap) towards the edge it
+     leaves by, over the part of its way where its gap to the item inside is shorter than the strip, in the scroll's own timeline: at rest the neighbour stands outside the strip,
+     and the first scroll moves it in. The item itself is not moved, so scroll-snap keeps its places. Full-screen has no padding. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) {
+        --mo-carousel-dir: 1;
+      }
+      .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)):dir(rtl) {
+        --mo-carousel-dir: -1;
+      }
+      .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item {
+        view-timeline: --mo-carousel-item inline;
+        view-timeline-inset: 0;
+      }
+      .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item > * {
+        animation-name: mo-carousel-in, mo-carousel-out;
+        animation-timing-function: linear;
+        animation-fill-mode: backwards, forwards;
+        animation-timeline: --mo-carousel-item;
+        animation-range:
+          entry var(--mo-comp-carousel-rest-out) entry 100%,
+          exit 0% exit calc(100% - var(--mo-comp-carousel-rest-out));
+      }
+    }
+  }
+  @keyframes mo-carousel-in {
+    from {
+      translate: calc(var(--mo-carousel-dir, 1) * var(--mo-comp-carousel-rest-out));
+    }
+    to {
+      translate: 0;
+    }
+  }
+  @keyframes mo-carousel-out {
+    from {
+      translate: 0;
+    }
+    to {
+      translate: calc(-1 * var(--mo-carousel-dir, 1) * var(--mo-comp-carousel-rest-out));
+    }
+  }
+  /* Where the browser cannot tie an animation to the scroll (or with reduced motion) the strips are kept clear by clipping the row at rest (carouselLayout.ts sets data-carousel-moving
+     from the first scroll to scrollend); no transition. Multi-browse and hero are laid out clear in the script. */
+  @supports not (animation-timeline: view()) {
+    .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)):not([data-carousel-moving]) .mo-carousel__items {
+      clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)):not([data-carousel-moving]) .mo-carousel__items {
+      clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
+    }
   }
   /* A carousel in the text (Testimonials; owner, 1 Dec 2026, the same rest rule): its items rest 16 dp in from the row's edges and only whole items show in the strips at rest, as in
      the Carousel block. Directly in the page's text column, from 600 px, the row also reaches the screen's edges (the same inset as the block's, the column being the page's) and slides
@@ -239,9 +288,6 @@
   .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)) .mo-carousel__items {
     padding-inline: 1rem;
     scroll-padding-inline: 1rem;
-  }
-  .mo-carousel.mo-is-in-text:where(:not(.mo-is-full-screen)):not([data-carousel-moving]) .mo-carousel__items {
-    clip-path: inset(0 var(--mo-comp-carousel-rest-strip));
   }
   @media (width >= 37.5rem) {
     body:has(.mo-page__text > .mo-carousel.mo-is-in-text) {
