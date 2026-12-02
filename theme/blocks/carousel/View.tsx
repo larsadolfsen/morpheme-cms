@@ -221,6 +221,8 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
         alignment={layout === 'hero-center' ? 'center' : 'start'}
         label={label || header || say.carousel}
         roleDescription={say.carousel}
+        previousLabel={say.previousItems}
+        nextLabel={say.nextItems}
         itemsFocusable
         itemRoleDescription={say.slide}
         items={items.map((item, i) => ({

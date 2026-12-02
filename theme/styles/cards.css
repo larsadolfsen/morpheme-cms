@@ -15,6 +15,48 @@
      less 2 x 24 dp). The page's own columns stay on the window (breakpoints in lib/breakpoints.mjs). */
   .mo-carousel {
     container: carousel / inline-size;
+    position: relative;
+  }
+  /* The next and previous buttons (M3, desktop components: "Only hero carousels have built-in next and previous actions. If adding these buttons to other
+     carousels, they should appear when the carousel is hovered or focused"): two tonal icon buttons over the row's two edges, centred in its height. A hero
+     always shows them where there is a mouse or touchpad; the other layouts only while the row is hovered or has focus within it; a touch screen has none
+     (a swipe does it). A button that cannot go on is hidden (its `hidden`, set by carouselLayout.ts). */
+  .mo-carousel__nav {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--mo-ref-space-100);
+    pointer-events: none;
+  }
+  .mo-carousel:has(.mo-carousel__indicator:not([hidden])) > .mo-carousel__nav {
+    bottom: calc(1.5rem + 1.25rem);
+  }
+  .mo-carousel__nav > .mo-icon-button {
+    pointer-events: auto;
+  }
+  .mo-carousel__nav > .mo-carousel__next {
+    margin-inline-start: auto;
+  }
+  .mo-carousel__nav > [hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .mo-carousel:is(:hover, :focus-within) > .mo-carousel__nav {
+      display: flex;
+    }
+  }
+  @media (pointer: fine) {
+    .mo-carousel[data-carousel-layout='hero'] > .mo-carousel__nav {
+      display: flex;
+    }
+  }
+  .mo-carousel:focus-within > .mo-carousel__nav {
+    display: flex;
+  }
+  :dir(rtl) .mo-carousel__nav svg {
+    transform: scaleX(-1);
   }
   .mo-carousel__items {
     display: flex;

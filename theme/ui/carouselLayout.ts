@@ -506,3 +506,49 @@ export function shownItem(row: HTMLElement) {
   // Several items can be in view at once: at the end, the last one is the chosen one.
   return end ? items.length - 1 : Math.max(0, Math.min(items.length - 1, Math.round((row.scrollLeft + lead) / step)));
 }
+
+/** The next and previous buttons (Material 3, desktop components: "Hero carousels swipe through one item at a time", "Multi-browse carousels scroll through many items at once"):
+ * `dir` 1 or -1 moves a hero or full-screen row by one item and any other by the width of the row, the way it reads (the other way in a right-to-left page). */
+export function stepRow(row: HTMLElement, dir: 1 | -1, behavior: ScrollBehavior) {
+  const carousel = row.closest<HTMLElement>('[data-carousel]');
+  const one = carousel?.dataset.carouselLayout === 'hero' || carousel?.dataset.carouselLayout === 'full-screen';
+  const sign = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+  const item = row.querySelector<HTMLElement>('[data-carousel-item]');
+  const by = one && item ? item.offsetWidth + (parseFloat(getComputedStyle(row).columnGap) || 0) : row.clientWidth;
+  row.scrollBy({ left: dir * sign * by, behavior });
+}
+
+/** The buttons that cannot go any further are hidden, not disabled (the plan: a button at the end it can't go past is hidden). */
+export function showSteps(carousel: HTMLElement) {
+  const row = carousel.querySelector<HTMLElement>('[data-carousel-items]');
+  if (!row) return;
+  const sign = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+  const at = row.scrollLeft * sign;
+  const max = row.scrollWidth - row.clientWidth;
+  carousel.querySelector<HTMLElement>('[data-carousel-previous]')?.toggleAttribute('hidden', at <= 2);
+  carousel.querySelector<HTMLElement>('[data-carousel-next]')?.toggleAttribute('hidden', at >= max - 2);
+}
+
+/** Wires the buttons of a carousel (Carousel.tsx): a click steps its row, and the row's scroll and size show or hide them. Returns what undoes it. */
+export function trackSteps(carousel: HTMLElement) {
+  const row = carousel.querySelector<HTMLElement>('[data-carousel-items]');
+  if (!row) return undefined;
+  const reduce = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const previous = () => stepRow(row, -1, reduce());
+  const next = () => stepRow(row, 1, reduce());
+  const buttons = [
+    [carousel.querySelector<HTMLElement>('[data-carousel-previous]'), previous],
+    [carousel.querySelector<HTMLElement>('[data-carousel-next]'), next],
+  ] as const;
+  buttons.forEach(([b, f]) => b?.addEventListener('click', f));
+  const show = () => showSteps(carousel);
+  row.addEventListener('scroll', show, { passive: true });
+  const watch = new ResizeObserver(show);
+  watch.observe(row);
+  show();
+  return () => {
+    buttons.forEach(([b, f]) => b?.removeEventListener('click', f));
+    row.removeEventListener('scroll', show);
+    watch.disconnect();
+  };
+}
