@@ -45,11 +45,13 @@ It is one case of all the page transitions (owner, 1 Dec 2026: "I want a plan fo
      carousel's `script.ts` calls it. If the `TopAppBar` or the grid lacks something, the dev stops and tells the PM (skill `developer`).
    - *Not chosen:* a page built at build time for each carousel (its own path, cross-document). It would add pages to the build, the
      sitemap and the editor's preview for the same items.
-4. **Motion.** Opening and closing is *Forward and backward*: the page slides in from the inline end, with the fade M3 prints for
-   Android, and Back slides it out the same way. Moving between items in the Lightbox is *Lateral*: a slide with no fade. Both use the
-   owner's springs (`var(--motion-spatial-…)`, `var(--motion-effects)`), never a duration or curve of our own. M3's transition page
-   still gives easing and duration, so the spring stands in for it.
-   **Reduced motion** (`prefers-reduced-motion: reduce`): no slide, and the page and the Lightbox appear at once.
+4. **Motion** (0.19.9; the rules are the transitions plan's). Opening and closing is *Forward and backward*: the page slides in from the
+   inline end, with M3's quick fade, and Back slides it out the same way. Opening an item in the Lightbox is a *container transform* (the
+   image grows to full screen; M3's hero moment), and moving between items in it is *Lateral*: a slide with no fade. All use the springs,
+   never a duration or curve of our own. M3's transition page still gives easing and duration, so the spring stands in for it.
+   **Reduced motion** (`prefers-reduced-motion: reduce`): a subtle fade, with no slide and no growing image.
+   **Not in 0.19.8** (owner, 1 Dec 2026: "But not transitions", then "No transitions go into 0.19.9. 0.19.10 is only conversions"): in 0.19.8 the page opens and closes at once, with no transition and no `transitions.css` or
+   `transitions.ts`. The slide above comes in 0.19.9 (`plans/2026-12-01-page-transitions.md`, batch 2).
 5. **Focus and keys.** On open, focus goes to the page's title (the app bar's headline, `tabindex="-1"`), as a new page would start.
    The back arrow closes it, and so do the phone's and the browser's Back. Focus then returns to the arrow or `Show all` that opened
    it. `Escape` does nothing: it is a page, not a dialog. Closing the Lightbox returns focus to the item tapped on the page.
@@ -79,7 +81,7 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 | The items | the theme's grid `.mo-staggered-grid`; media as the Image grid draws it (`CardMedia`), cards as `Card` in the block's variant | `--mo-comp-grid-columns`, `--mo-comp-grid-gap`, `--mo-sys-grid-gutter`, `--mo-sys-grid-margin`; corners `--mo-sys-shape-corner-*` as the card variant has them |
 | Tap an item | `Lightbox` (`theme/ui/Lightbox.tsx`, `lightboxControl.ts`) | `--mo-comp-lightbox-surface`, `--mo-comp-lightbox-ink` |
 | Hover, focus, pressed on items and buttons | the components' own state layers | `--mo-sys-state-{hover,focus,pressed}-state-layer-*`, focus ring `--mo-sys-state-focus-indicator-*` |
-| Open, close, Lateral | the shared transitions (`plans/2026-12-01-page-transitions.md`, rule 1) | `--mo-sys-motion-spring-default-spatial` and its `-duration` (slide), `--mo-sys-motion-spring-default-effects` and its `-duration` (fade) |
+| Open, close, Lateral (0.19.9) | the shared transitions (`plans/2026-12-01-page-transitions.md`, rules 1, 7 and 8) | `--mo-sys-motion-spring-slow-spatial` and its `-duration` (the full-screen slide), `--mo-sys-motion-spring-fast-effects` and its `-duration` (the quick fade) |
 | Spacing | none of its own: the grid's and the bar's tokens | `--mo-ref-space-*` only where a token above does not cover it |
 
 **Missing:** nothing. The page, its bar, the grid and the Lightbox exist. The only new code is the shared page-view behaviour, which is not a component.
@@ -87,7 +89,7 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 ## Checks
 
 - `theme/blocks/carousel/script.ts` tests: open by the arrow and by `Show all`, close by the back arrow and `popstate`, a reload with the view
-  open shows the normal page; the address never changes; Back closes the Lightbox, then the view; focus returns; no entry is left; reduced motion skips the slide.
+  open shows the normal page; the address never changes; Back closes the Lightbox, then the view; focus returns; no entry is left; reduced motion fades instead of sliding.
 - `check:screens`: the page open on a phone and a computer, with and without a header, and the Lightbox opened from it. Add the units to
   the carousel's area file (skill `checks`).
 - The demo's `/blocks/carousel/` (and the Cards carousel's page) show both kinds of carousel. Before and after screenshots in the pull
