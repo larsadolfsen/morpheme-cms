@@ -1,7 +1,7 @@
 # 0.19.10 Token and class names (plan)
 
 **Status**: Written 30 Nov 2026 as 0.19.20 (owner: *"plan this in 0.19.20"*, *"we do not have to have backwards compatibility. Not yet."*); renumbered 0.19.10 (owner, 1 Dec 2026: *"this is a version about fixing mo token and class names"*, *"It should be 0.19.10"*). Not ready for a PM until the open questions below are answered and the M3 facts are read from the real pages.
-**Target Branch**: `feature/0.19.10-m3-standardization`, cut from `main` after 0.19.8 is released; PM `/pm 0.19.10`.
+**Target Branch**: `feature/0.19.10-m3-standardization`, cut from `main` after 0.19.9 is released (0.19.9 comes first: owner, 1 Dec 2026, the new gaps moved to it); PM `/pm 0.19.10`.
 **Version**: `0.19.10` set in `package.json`, `package-lock.json`, and `starter/package.json`.
 **Goal**: Follow Google Material Design 3 (MD3) 100%, prefixing all classes and tokens with `mo-`, establishing a zero-guesswork standardized system that vibe coders and AI agents can rely on.
 
@@ -27,20 +27,25 @@
      32 dp and *extra extra large* 48 dp (`/styles/shape/corner-radius-scale`); motion is M3's physics system with springs, which
      "is replacing the previous system based on easing and duration" (`/styles/motion/overview`), as the owner's motion rule already
      has; three foundation links were dead or moved (color roles, shape overview, shape scale).
-3. **0.19.9.** Nothing is planned as 0.19.9 (the former 0.19.9 became 0.22 on 27 Nov 2026). This version stays 0.19.10 (owner, 1 Dec 2026,
-   with Venus in 0.19.11), so batch 01 changes the version rule to allow the step from 0.19.8.
+3. **0.19.9 comes first** (owner, 1 Dec 2026: "What about moving all the new gaps to 0.19.9, and then close 0.19.8 with what we
+   have"): page transitions and Lightbox zoom, released before this version, so 0.19.10 converts the names it adds too. The version
+   rule's skip from 0.19.8 to 0.19.10 (already merged into the feature, #1361) is then not used; it stays, as it does no harm.
 4. **Conversion only** (owner, 1 Dec 2026: "I don't want any coding in 0.19.10, only conversion"). 0.19.10 renames what exists to M3's
    names: tokens, classes, props and their values' names, the i18n keys that carry an old name, legacy class names (`mo-dropdown-menu`,
    `mo-drawer`) and duplicate tokens that stand in for an M3 role. The checks and scripts change only as far as the renames need (the
-   rename maps go, the checks read the new names) and batch 01's version-rule step, without which 0.19.10 can't be released. Nothing
+   rename maps go, the checks read the new names) and batch 01's version-rule step (already merged; unused once 0.19.9 is out, item 3). Nothing
    looks or works differently afterwards: no value changes, no variant dropped, no new check, script, token or document. Taken out of
    this plan (Architect, 1 Dec 2026):
    - **Values that differ from M3** (the `fix` entries in `scripts/m3-render.allow.mjs` and `scripts/m3-tokens.allow.mjs`: colours,
      heights, widths, icon and label sizes, line heights; the outlined card's colours; the slider label's colour pair; the switch icon
      size; checking the button heights) and **dropping M3's deprecated variants** (the small and surface FAB, the segmented button in
      favour of the connected button group, the cards' `actionsAlign` prop): gaps 25 and 26 of `specs/2026-12-01-m3-gap-register.md`,
-     for 0.19.12 *Material 3 values* (waiting for the owner's approval of its goal). The allowlists keep their `fix` entries until then.
+     moved to 0.19.9 (owner, 2 Dec 2026: "wouldn't it make sense to do this in 0.19.9", "Go"), so 0.19.10 starts with no `fix` entry
+     left to carry.
    - **The vibe-coding reference** (section 5, a generator and its check): 0.27.1, the developer guide generated for people and LLMs.
+5. **New names already follow this scheme** (owner, 2 Dec 2026: "6 yes", "Go"). Every token or class added in 0.19.8 and 0.19.9 is
+   named as this plan names it: `--mo-` plus M3's token name, `.mo-<component>`, `__<part>` and `mo-is-<variant|state|size>`. So 0.19.10
+   has nothing new to convert.
 
 ---
 
@@ -68,7 +73,7 @@ This fundamentally streamlines the implementation and keeps the surface area min
 - **Drop Legacy Rename Maps & AST Scripts**: Delete `scripts/m3-names.json`, `scripts/renamed-tokens.json`, `scripts/renamed-classes.json`, `scripts/rename-m3-classes.mjs`, and `scripts/rename-tokens.mjs` (and their tests). Cleanly update or retire scripts that read them (`check:token-names` retired; `check-m3-names.mjs` and `mo-names.mjs` decoupled) so CI stays green without backwards compatibility overhead.
 - **Consolidate Exception Lists**: Merge exception lists into `scripts/m3-names.ours.mjs` (which holds both `tokens` and `classes`), update `scripts/check-m3-tokens.mjs` to read from it, and delete `scripts/m3-tokens.ours.mjs` and `scripts/m3-tokens.renames.mjs`.
 - **Target Real "Ours" Bloat**: Strip broad component wildcards (`--mo-comp-*-*`) from `scripts/m3-names.ours.mjs` batch by batch, removing duplicate tokens that mirror M3 roles or state layers.
-- **Gates**: `check:m3-names`, `check:m3-tokens`, `check:mo-names`, `check:types` and `npm run check:m3-render` stay green with the new names. The `fix` entries of `scripts/m3-tokens.allow.mjs` and `scripts/m3-render.allow.mjs` stay (values are 0.19.12's, decided item 4); only entries whose names change are renamed.
+- **Gates**: `check:m3-names`, `check:m3-tokens`, `check:mo-names`, `check:types` and `npm run check:m3-render` stay green with the new names. The `fix` entries of `scripts/m3-tokens.allow.mjs` and `scripts/m3-render.allow.mjs` stay (values are 0.19.9's, decided item 4); only entries whose names change are renamed.
 
 ---
 
@@ -86,13 +91,13 @@ Component anatomy in MD3 contains clear sub-elements. In Morpheme, card subparts
    - Card Content: `.mo-card__content`
    - Card Full-Width Divider: `.mo-card__divider` (M3 Divider: separates interactive actions from content)
 2. **Adherence to M3 Specs**:
-   - `actionsAlign` stays for now (decided item 4: dropping it is 0.19.12's).
+   - `actionsAlign` stays for now (dropped in 0.19.9, decided item 4).
    - Card action area uses standard flexbox alignment. Elements placed inside `.mo-card__actions` are standard theme components:
      - Prominent action: `<Button kind="filled">` or `<Button kind="tonal">`
      - Low-emphasis action: `<Button kind="text">`
      - Supplemental action: `<IconButton>`
 3. **Token Control**:
-   - `--mo-comp-outlined-card-outline-color`, `--mo-comp-outlined-card-container-color` (their values are 0.19.12's).
+   - `--mo-comp-outlined-card-outline-color`, `--mo-comp-outlined-card-container-color` (their values are set in 0.19.9).
    - Prune `--mo-comp-card-*` wildcard from `scripts/m3-names.ours.mjs`.
 
 ---
@@ -112,7 +117,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-button-group-*`
 - **Segmented Buttons**:
   - [Overview](https://m3.material.io/components/segmented-buttons/overview) | [Specs](https://m3.material.io/components/segmented-buttons/specs) | [Guidelines](https://m3.material.io/components/segmented-buttons/guidelines) | [Accessibility](https://m3.material.io/components/segmented-buttons/accessibility)
-  - Note: Baseline variant superseded in M3 Expressive by connected Button Groups (`ButtonGroup.tsx`). Dropping the baseline variant is 0.19.12's (decided item 4).
+  - Note: Baseline variant superseded in M3 Expressive by connected Button Groups (`ButtonGroup.tsx`). The baseline variant is dropped in 0.19.9 (decided item 4).
 - **Split Button**:
   - [Overview](https://m3.material.io/components/split-button/overview) | [Specs](https://m3.material.io/components/split-button/specs) | [Guidelines](https://m3.material.io/components/split-button/guidelines) | [Accessibility](https://m3.material.io/components/split-button/accessibility)
   - Class: `.mo-split-button`, `.mo-split-button__leading`, `.mo-split-button__trailing`
@@ -123,7 +128,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-icon-button-*`, `--mo-comp-outlined-icon-button-*`
 - **Floating Action Button (FAB)**:
   - [Overview](https://m3.material.io/components/floating-action-button/overview) | [Specs](https://m3.material.io/components/floating-action-button/specs) | [Guidelines](https://m3.material.io/components/floating-action-button/guidelines) | [Accessibility](https://m3.material.io/components/floating-action-button/accessibility)
-  - Class: `.mo-fab`, `.mo-is-medium`, `.mo-is-large` (M3 Expressive uses sizes 56 / 80 / 96 dp and 6 container tones; the deprecated small and surface FAB are dropped in 0.19.12).
+  - Class: `.mo-fab`, `.mo-is-medium`, `.mo-is-large` (M3 Expressive uses sizes 56 / 80 / 96 dp and 6 container tones; the deprecated small and surface FAB are dropped in 0.19.9).
   - Tokens: `--mo-comp-fab-*`
 - **Extended FAB**:
   - [Overview](https://m3.material.io/components/extended-fab/overview) | [Specs](https://m3.material.io/components/extended-fab/specs) | [Guidelines](https://m3.material.io/components/extended-fab/guidelines) | [Accessibility](https://m3.material.io/components/extended-fab/accessibility)
@@ -225,7 +230,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
 - **Sliders**:
   - [Overview](https://m3.material.io/components/sliders/overview) | [Specs](https://m3.material.io/components/sliders/specs) | [Guidelines](https://m3.material.io/components/sliders/guidelines) | [Accessibility](https://m3.material.io/components/sliders/accessibility)
   - Class: `.mo-slider`, `.mo-slider__track`, `.mo-slider__thumb`, `.mo-slider__indicator`
-  - Tokens: `--mo-comp-slider-*` (the label's colour pair is 0.19.12's)
+  - Tokens: `--mo-comp-slider-*` (the label's colour pair is set in 0.19.9)
 - **Switch**:
   - [Overview](https://m3.material.io/components/switch/overview) | [Specs](https://m3.material.io/components/switch/specs) | [Guidelines](https://m3.material.io/components/switch/guidelines) | [Accessibility](https://m3.material.io/components/switch/accessibility)
   - Class: `.mo-switch`, `.mo-switch__track`, `.mo-switch__thumb`, `.mo-switch__icon`
@@ -297,8 +302,8 @@ Each batch is delivered as a verified pull request into `feature/0.19.10-m3-stan
 | Batch | Title | Components Covered (37 total) | Detailed Scope & Actions | Verification Gates |
 | :--- | :--- | :--- | :--- | :--- |
 | **01** | Tooling & Setup (Clean Slate) | — | • Cut `feature/0.19.10-m3-standardization`, bump version to `0.19.10`, run `node scripts/starter.mjs`.<br>• Update `scripts/version-rule.mjs` and `scripts/version-rule.test.mjs` so jumping from `0.19.8` to `0.19.10` is explicitly permitted on merge to `main` (today the rule allows only one step above `latest`; not needed if a 0.19.9 is released first).<br>• Merge exception lists into `scripts/m3-names.ours.mjs` (which holds both tokens and classes). Update `scripts/check-m3-tokens.mjs` (+ test) to read `ours.tokens` from `scripts/m3-names.ours.mjs`, then delete `scripts/m3-tokens.ours.mjs` and `scripts/m3-tokens.renames.mjs`.<br>• Delete legacy rename maps and AST migration scripts (`scripts/m3-names.json`, `scripts/renamed-tokens.json`, `scripts/renamed-classes.json`, `scripts/rename-m3-classes.mjs`, `scripts/rename-tokens.mjs` and tests).<br>• Update `scripts/check-m3-names.mjs` (+ test) to remove `scripts/m3-names.json` and the `renamed` bucket.<br>• Retire `check:token-names` from `package.json` `check:source`, delete `scripts/check-token-names.mjs` (+ test).<br>• Update `scripts/mo-names.mjs` (+ test) to stop reading `scripts/renamed-classes.json`.<br>• Decouple `scripts/migrate-code-maps.mjs` / `lib/migrate-code*` from deleted JSON maps.<br>• Target real `ours` bloat: identify the 435 wildcards in `scripts/m3-names.ours.mjs` for per-batch pruning. | `check:m3-names`, `check:m3-tokens`, `check:mo-names`, `check:types`, `check:source`, `static` |
-| **02** | Actions & Buttons (M3 Expressive) | **8 components**:<br>• Buttons<br>• Button Groups<br>• Segmented Buttons<br>• Split Button<br>• Icon Buttons<br>• FAB<br>• Extended FAB<br>• FAB Menu | • Rename the classes and tokens of these components to M3's names; the deprecated variants (small and surface FAB, segmented button) keep working under M3's names until 0.19.12 (decided item 4).<br>• Prune `--mo-comp-button-*` and `--mo-comp-icon-button-*` wildcards and custom hover/surface tokens from `scripts/m3-names.ours.mjs`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/buttons/` |
-| **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | • Cards: Prune `--mo-comp-card-*` from `m3-names.ours.mjs`.<br>• Lists: Standardize segmented list from `.mo-list__segmented` to `.mo-list.mo-is-segmented`. Convert item state/variant classes (`__item-selected`, `__item-disabled`, `__item-dragged`, `__dividers-*`, `__expand`) to canonical `mo-is-*`.<br>• Delete internal helper `plainListClass` in `src/ui.tsx` and migrate ~14 call sites to standard list classes directly.<br>• Rename i18n label key `designPlain` → `designStandard` in `src/standard/rows/listParts.ts`, `src/i18n/en-US/blocks.ts`, and `src/i18n/da-DK/blocks.ts`.<br>• Prune `--mo-comp-list-item-*` wildcard and duplicate list tokens from `m3-names.ours.mjs`.<br>• Dialogs: names only; their width entries are 0.19.12's.<br>• Menus, Carousel, Divider, Sheets: Prune `--mo-comp-menu-*` wildcard from `m3-names.ours.mjs`, replace remaining legacy `mo-dropdown-menu` with `mo-menu`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/cards/`, demo `/blocks/lists/` |
+| **02** | Actions & Buttons (M3 Expressive) | **8 components**:<br>• Buttons<br>• Button Groups<br>• Segmented Buttons<br>• Split Button<br>• Icon Buttons<br>• FAB<br>• Extended FAB<br>• FAB Menu | • Rename the classes and tokens of these components to M3's names; the deprecated variants (small and surface FAB, segmented button) are gone already, removed in 0.19.9 (decided item 4).<br>• Prune `--mo-comp-button-*` and `--mo-comp-icon-button-*` wildcards and custom hover/surface tokens from `scripts/m3-names.ours.mjs`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/buttons/` |
+| **03** | Containment, Surfaces, Lists & Menus | **8 components**:<br>• Cards<br>• Lists<br>• Menus<br>• Carousel<br>• Dialogs<br>• Divider<br>• Bottom Sheets<br>• Side Sheets | • Cards: Prune `--mo-comp-card-*` from `m3-names.ours.mjs`.<br>• Lists: Standardize segmented list from `.mo-list__segmented` to `.mo-list.mo-is-segmented`. Convert item state/variant classes (`__item-selected`, `__item-disabled`, `__item-dragged`, `__dividers-*`, `__expand`) to canonical `mo-is-*`.<br>• Delete internal helper `plainListClass` in `src/ui.tsx` and migrate ~14 call sites to standard list classes directly.<br>• Rename i18n label key `designPlain` → `designStandard` in `src/standard/rows/listParts.ts`, `src/i18n/en-US/blocks.ts`, and `src/i18n/da-DK/blocks.ts`.<br>• Prune `--mo-comp-list-item-*` wildcard and duplicate list tokens from `m3-names.ours.mjs`.<br>• Dialogs: names only; their width values are set in 0.19.9.<br>• Menus, Carousel, Divider, Sheets: Prune `--mo-comp-menu-*` wildcard from `m3-names.ours.mjs`, replace remaining legacy `mo-dropdown-menu` with `mo-menu`. | `check:fast`, `npm run build && npm run check:m3-render`, demo `/blocks/cards/`, demo `/blocks/lists/` |
 | **04** | Navigation & App Bars | **7 components**:<br>• App bars<br>• Navigation Bar<br>• Navigation Drawer<br>• Navigation Rail<br>• Tabs<br>• Toolbars<br>• Search (Bar & View) | • App bars: keep M3 Expressive kinds (`small`, `medium-flexible`, `large-flexible`, `search`); tokens `--mo-comp-app-bar-*`. Standardize `.mo-top-app-bar__center` → `.mo-is-centered` and `.mo-top-app-bar__search` → `.mo-is-search`.<br>• Tabs: Verify `.mo-is-primary` / `.mo-is-secondary`.<br>• Navigation: Replace remaining legacy `mo-drawer` with `mo-navigation-drawer`. Prune `--mo-comp-navigation-drawer-*` wildcard. | `check:fast`, `npm run build && npm run check:m3-render`, editor navigation screens |
 | **05** | Selection & Form Inputs | **9 components**:<br>• Text Fields<br>• Checkbox<br>• Radio Button<br>• Switch<br>• Sliders<br>• Date Pickers<br>• Time Pickers<br>• Scroll Fields<br>• Chips | • Date Pickers: Standardize `.mo-date-picker__modal` → `.mo-is-modal`.<br>• Scroll Fields: Keep `.mo-is-small`, `.mo-is-medium`, `.mo-is-large`.<br>• Text Fields & Chips: Prune `--mo-comp-text-field-*`. | `check:fast`, `npm run build && npm run check:m3-render`, editor form controls |
 | **06** | Feedback and Communication | **5 components**:<br>• Badges<br>• Progress Indicators<br>• Loading Indicator<br>• Snackbar<br>• Tooltips | • Progress Indicators: Standardize modifier classes (`__indeterminate`, `__wavy`, `__thick` → `.mo-is-indeterminate`, `.mo-is-wavy`, `.mo-is-thick`), prune circular progress wildcard.<br>• `scripts/m3-names.ours.mjs`: no component wildcards (`--mo-comp-*-*`), only true CMS additions.<br>• Final gates: Full `npm run check` AND `npm run check:m3-render`. | Full `npm run check`, `npm run check:m3-render` |
