@@ -7,51 +7,6 @@
 // First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
   // ---- to fix in batch: buttons
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'on-surface|surface-variant|surface-tint|surface-tint-color|background|on-background',
-    want: 'inverse-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'icon.color',
-    mode: 'light',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'icon.color',
-    mode: 'dark',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'label-text.color',
-    mode: 'light',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
-  {
-    set: 'md.comp.button.outlined',
-    attr: 'label-text.color',
-    mode: 'dark',
-    got: 'surface-container-low',
-    want: 'inverse-on-surface',
-    class: 'fix',
-    batch: 'buttons',
-  }, // 2x
   { set: 'md.comp.button.small', attr: 'icon.size', got: 18, want: 20, class: 'fix', batch: 'buttons' }, // 6x
   { set: 'md.comp.button.small', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 124x
   { set: 'md.comp.button.xsmall', attr: 'label-text.line-height', got: 14, want: 20, class: 'fix', batch: 'buttons' }, // 4x
