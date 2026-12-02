@@ -228,20 +228,20 @@
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) {
-        --mo-carousel-dir: 1;
+        --mo-comp-carousel-direction: 1;
       }
       .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)):dir(rtl) {
-        --mo-carousel-dir: -1;
+        --mo-comp-carousel-direction: -1;
       }
       .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item {
-        view-timeline: --mo-carousel-item inline;
+        view-timeline: --mo-comp-carousel-item-timeline inline;
         view-timeline-inset: 0;
       }
       .mo-carousel:where(:not(.mo-is-full-screen, .mo-is-multi-browse, .mo-is-hero)) .mo-carousel__item > * {
         animation-name: mo-carousel-out;
         animation-timing-function: linear;
         animation-fill-mode: forwards;
-        animation-timeline: --mo-carousel-item;
+        animation-timeline: --mo-comp-carousel-item-timeline;
         animation-range: exit 0% exit calc(100% - var(--mo-comp-carousel-rest-out));
       }
     }
@@ -251,7 +251,7 @@
       translate: 0;
     }
     to {
-      translate: calc(-1 * var(--mo-carousel-dir, 1) * var(--mo-comp-carousel-rest-out));
+      translate: calc(-1 * var(--mo-comp-carousel-direction, 1) * var(--mo-comp-carousel-rest-out));
     }
   }
   /* A carousel in the text (Testimonials; owner, 1 Dec 2026, the same rest rule): its items rest 16 dp in from the row's edges and only whole items show in the strips at rest, as in
