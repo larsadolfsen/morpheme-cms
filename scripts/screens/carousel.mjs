@@ -2596,13 +2596,24 @@ async function checkCarouselStartSliver(width, height, rtl) {
               return { from: dir === 1 ? from - edge : from, to: dir === 1 ? to - edge : to };
             });
             const first = spans.findIndex((s) => s.from >= 15 && s.to - s.from > 1);
-            return spans.slice(0, Math.max(0, first)).flatMap((s, j) => (s.to > 0.01 ? [{ item: j, shows: +s.to.toFixed(2) }] : []));
+            const atEnd = Math.abs(row.scrollLeft) >= row.scrollWidth - row.clientWidth - 1;
+            // The first fully visible item keeps its place: its start stays where the row's padding ends (16 px, within the 2 px of rounding), not pushed out by the tolerance, except at the end of the row where nothing can bring it nearer.
+            const pushed = first > 0 && !atEnd && Math.abs(spans[first].from - 16) > 2 ? +spans[first].from.toFixed(2) : null;
+            return {
+              shown: spans.slice(0, Math.max(0, first)).flatMap((s, j) => (s.to > 0.01 ? [{ item: j, shows: +s.to.toFixed(2) }] : [])),
+              pushed,
+              firstItem: first,
+            };
           },
           [c, k, nudge],
         );
-        for (const f of found)
+        for (const f of found.shown)
           problems.push(
             `${label}: carousel ${c + 1} (${layout}) at item ${k + 1}${nudge ? ' after a swipe' : ''}: item ${f.item + 1} shows ${f.shows} px at the start edge, not nothing`,
+          );
+        if (found.pushed !== null)
+          problems.push(
+            `${label}: carousel ${c + 1} (${layout}) at item ${k + 1}${nudge ? ' after a swipe' : ''}: the first visible item (${found.firstItem + 1}) starts ${found.pushed} px from the start edge, not 16 px`,
           );
       }
     }
