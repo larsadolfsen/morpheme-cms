@@ -33,42 +33,6 @@ export const allow = [
   { set: 'md.comp.dialog', attr: 'max-width', got: 448, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x, the full-screen sample from 600 dp
   { set: 'md.comp.dialog', attr: 'min-width', got: 0, want: 280, class: 'fix', batch: 'dialogs and sheets' }, // 1x
   // ---- to fix in batch: icon buttons
-  {
-    set: 'md.comp.icon-button.tonal',
-    attr: 'icon.color',
-    mode: 'light',
-    got: 'on-surface-variant',
-    want: 'on-secondary-container',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
-  {
-    set: 'md.comp.icon-button.tonal',
-    attr: 'icon.color',
-    mode: 'light',
-    got: 'on-secondary-container|on-secondary-fixed-variant',
-    want: 'on-secondary',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
-  {
-    set: 'md.comp.icon-button.tonal',
-    attr: 'icon.color',
-    mode: 'dark',
-    got: 'on-surface-variant',
-    want: 'on-secondary-container',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
-  {
-    set: 'md.comp.icon-button.tonal',
-    attr: 'icon.color',
-    mode: 'dark',
-    got: 'on-secondary-container|secondary-fixed',
-    want: 'on-secondary',
-    class: 'fix',
-    batch: 'icon buttons',
-  }, // 2x
   // ---- to fix in batch: search
   { set: 'md.comp.search', attr: 'max-width', got: 'none', want: 720, class: 'fix', batch: 'search' }, // 1x
   { set: 'md.comp.search', attr: 'min-width', got: 0, want: 360, class: 'fix', batch: 'search' }, // 1x
