@@ -211,7 +211,9 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     rests.delete(row!);
     const reach = { before: pad, after: padEnd };
     // The strip at each side (--mo-comp-carousel-rest-strip) holds no box of a neighbour at rest: the item outside stands that far from the last one, not a gap.
-    const out = Math.max(0, Math.min(pad, lengthOf(root, '--mo-comp-carousel-rest-strip', 16)) - gap);
+    // The item outside the leading end ends at the screen's edge by this arithmetic, and the scroll position and the boxes are rounded (to device pixels, to the hundredth; right to left up to 1.5 px), so a rest
+    // landed short of it and left a sliver at the edge. It stands 2 px further out: more than that rounding, so it is wholly out of view at every rest.
+    const out = Math.max(0, Math.min(pad, lengthOf(root, '--mo-comp-carousel-rest-strip', 16)) - gap) + (pad > 0 ? 2 : 0);
     normal = stateOf(sizes, width, gap, large, 'first', reach, out);
     // Scrolled to the start, the large ones first (a hero) or, center-aligned, the leading small one and then the large one (small, large, small); to the end, the arrangement mirrored, in every layout
     // (the owner, 28 Nov 2026: "Always sticks to the right"); between, the layout's own.
