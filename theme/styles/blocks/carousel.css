@@ -197,14 +197,14 @@
       padding-inline: 1rem;
     }
   }
-  /* Multi-browse and hero (owner, 2 Dec 2026: "every card in between ... clipped 16 px before the screen edge"): the row reaches the screen's edges, and at every scroll position what runs off its
-     end side is cut 16 dp before the screen's edge, as the first item starts 16 dp in at the other side (M3 prints 16dp leading and trailing padding for these; it prints the items scrolling to the container's edge, which
-     this part leaves for the owner's decision, docs/material-deviations.md). Only the end side: a start side keeps cutting at the screen's edge. */
+  /* Multi-browse and hero (M3, Carousel, Specs: "Multi-browse carousels have padding on both sides of the container", leading/trailing padding 16dp; owner, 2 Dec 2026: "every card in between"):
+     the row reaches the screen's edges and, at every scroll position, what runs off its end side is cut 16 dp before the screen's edge, as the first item starts 16 dp in at the other side.
+     Only the end side: the start side keeps cutting at the screen's edge. Uncontained and multi-aspect bleed over the trailing padding (M3), full-screen has none: not here. */
   .mo-block-carousel:not([data-view]) .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__items {
-    clip-path: inset(0 1rem 0 0);
+    clip-path: inset(0 var(--mo-ref-space-200) 0 0);
   }
   .mo-block-carousel:not([data-view]) .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__items:dir(rtl) {
-    clip-path: inset(0 0 0 1rem);
+    clip-path: inset(0 0 0 var(--mo-ref-space-200));
   }
   /* From 600 px (owner, 1 Dec 2026: "when resting it should have 16px padding to the sides", the same on every screen): every carousel but a full-screen one reaches out of the page's
      column to the screen's edges (--mo-sys-section-inset, the distance from the screen's edge to the text, as a full-width section uses it), its items rest 16 dp in from each edge and
