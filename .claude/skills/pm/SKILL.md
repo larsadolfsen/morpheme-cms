@@ -91,6 +91,13 @@ version and release note, so the store offers all of them when the line is relea
    pull request straight into `main` and takes this PM's version too. There are no version-line branches: a line is only an area of
    the roadmap and its version numbers (`0.18` is finished, owner, 19 Nov 2026). No other pull request changes `version`.
 3. **Sessions** do the work (section 5) and report their pull request's link and head sha.
+   **One step, one pull request** (owner, 2 Dec 2026: "a problem with carrouselles was that you builder all types at once", "It
+   means that each part gets checked one at a time"). A batch or feature is split into steps, and each step changes one thing: one
+   component, one variant, one layout or one transition. Each step is its own pull request with its own How to test, checked on its
+   own: its QA session on the Preview and its green `check` job, then merged by the PM, with the demo build read. Work does not wait
+   for the owner between steps. A developer may build the next step while the one before it is in QA, but never puts two steps in one
+   pull request. The owner reviews the batch or feature as a whole, on the demo and then on staging. A plan lists its steps; where it
+   does not, the PM splits the work this way before handing it out.
 4. **Merging** a piece into its feature branch (sections 3 and 6). After each merge into `main`, the PM merges `main` into its own
    feature branch (never the other way). When that brings in a release with the same number as the feature's, it resolves the
    `version` conflict to the next free number and tells the feature's session.

@@ -47,6 +47,8 @@ All of it, before the first edit.
 
 Every pull request, whatever the change:
 
+- It holds **one step**: one component, one variant, one layout or one transition (skill `pm`, *One step, one pull request*). Two
+  things are two pull requests, even when they are built together. The next may be built while this one is in QA.
 - Its description has the **Components** line (the hard rule above).
 - Its description has a **How to test** section (skill `qa`, section 2): the spec's tests, and one more for anything you built that
   the spec has no test for; a single fix without a spec writes its own. A change nobody sees says `How to test: nothing visible`.
