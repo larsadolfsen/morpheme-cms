@@ -30,13 +30,28 @@
 }
 @layer components {
   :where(.mo-icon-button).mo-is-medium {
-    --mo-comp-icon-button-box: var(--mo-comp-icon-button-medium-size, 3.75rem);
+    --mo-comp-icon-button-box: var(--mo-comp-icon-button-medium-container-height, 3.5rem);
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-medium-icon-size, 1.5rem);
     --mo-comp-icon-button-square: var(
       --mo-comp-icon-button-medium-container-shape-square,
       var(--mo-comp-button-small-container-shape-square, var(--mo-comp-block-radius-small))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-pressed-radius);
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-medium-pressed-container-shape, var(--mo-sys-shape-corner-medium));
+  }
+}
+/* Medium widths are M3's own: the icon plus the space on both sides (narrow 12, default 16, wide 24 dp; md.comp.icon-button.medium.<width>.leading-space). */
+@layer components {
+  :where(.mo-icon-button).mo-is-medium.mo-is-narrow {
+    --mo-comp-icon-button-width: calc(
+      var(--mo-comp-icon-button-glyph) + var(--mo-comp-icon-button-medium-narrow-leading-space, 0.75rem) +
+        var(--mo-comp-icon-button-medium-narrow-trailing-space, 0.75rem)
+    );
+  }
+  :where(.mo-icon-button).mo-is-medium.mo-is-wide {
+    --mo-comp-icon-button-width: calc(
+      var(--mo-comp-icon-button-glyph) + var(--mo-comp-icon-button-medium-wide-leading-space, 1.5rem) +
+        var(--mo-comp-icon-button-medium-wide-trailing-space, 1.5rem)
+    );
   }
 }
 @layer components {
