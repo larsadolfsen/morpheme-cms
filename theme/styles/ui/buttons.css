@@ -46,7 +46,7 @@
     --mo-comp-icon-button-narrow-ratio, --mo-comp-icon-button-wide-ratio   how wide a narrow and a wide one is, to its height
     --icon-button-<kind>-surface, -text, -line   each kind's colours and edge at rest
     --mo-comp-icon-button-standard-selected-text; --mo-comp-icon-button-tonal-unselected-surface, -text;
-    --mo-comp-icon-button-tonal-selected-surface, -text; --mo-comp-icon-button-outlined-selected-surface, -text   the toggles' that are
+    --mo-comp-icon-button-tonal-selected-surface, -text; --mo-comp-icon-button-outlined-selected-container-color, -text   the toggles' that are
       not the filled one's
   Set here by the sizes, the widths and the shapes, not by a theme: --mo-comp-button-box, --mo-comp-button-inline, --mo-comp-button-glyph,
   --mo-comp-button-round, --mo-comp-button-square, --mo-comp-button-pressed, --mo-comp-button-corners, --mo-comp-button-busy-after, --mo-comp-button-busy-size,
@@ -487,14 +487,18 @@
     }
   }
   :where(.mo-icon-button).mo-is-outlined[aria-pressed='true'] {
-    background: var(--mo-comp-icon-button-outlined-selected-surface, var(--mo-comp-block-text));
-    color: var(--mo-comp-icon-button-outlined-selected-text, var(--mo-comp-block-surface));
+    background: var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text));
+    color: var(--mo-comp-icon-button-outlined-selected-icon-color, var(--mo-comp-block-surface));
     box-shadow: none;
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-outlined[aria-pressed='true']:hover {
-      background: color-mix(in srgb, currentColor 14%, var(--mo-comp-icon-button-outlined-selected-surface, var(--mo-comp-block-text)));
-      color: var(--mo-comp-icon-button-outlined-selected-text, var(--mo-comp-block-surface));
+      background: color-mix(
+        in srgb,
+        currentColor 14%,
+        var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text))
+      );
+      color: var(--mo-comp-icon-button-outlined-selected-icon-color, var(--mo-comp-block-surface));
       box-shadow: none;
     }
   }

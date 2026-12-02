@@ -15,6 +15,9 @@
   --mo-comp-icon-button-outlined-surface: transparent;
   --mo-comp-icon-button-outlined-icon-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-icon-button-outlined-outline-color: var(--mo-sys-color-outline-variant);
+  /* On, the outlined toggle is Inverse surface with its icon in Inverse on surface (md.comp.icon-button.outlined.selected.container.color and .selected.icon.color). */
+  --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-inverse-surface);
+  --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-inverse-on-surface);
 }
 @layer components {
   :where(.mo-is-bottom) .mo-sheet__header {

@@ -1778,8 +1778,10 @@ export function ChoiceTile({
   // Set through the icon button's own tokens: selected, inverse surface (M3: outlined toggle), or the picked role and its on-role.
   const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
   const style = {
-    '--mo-comp-icon-button-outlined-selected-surface': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
-    '--mo-comp-icon-button-outlined-selected-text': role ? `var(--mo-sys-color-on-${role})` : 'var(--mo-sys-color-inverse-on-surface)',
+    '--mo-comp-icon-button-outlined-selected-container-color': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
+    '--mo-comp-icon-button-outlined-selected-icon-color': role
+      ? `var(--mo-sys-color-on-${role})`
+      : 'var(--mo-sys-color-inverse-on-surface)',
     ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
   } as CSSProperties;
   return (
