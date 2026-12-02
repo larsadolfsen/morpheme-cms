@@ -2269,6 +2269,91 @@ async function checkCarouselTouchNav(width, height, touch) {
   await page.close();
 }
 
+/** Multi-browse and hero (owner, 2 Dec 2026: "every card in between"): at every scroll position the items that run off the row's end side are cut 16 px before the screen's edge, as the first item starts 16 px in at the
+ * other side. The row is scrolled to its start, middle, near its end and its end; each item's visible end edge is its mask's box less the mask's own clip, cut by the row's clip; the furthest one, where an item runs off, is 16 px (±1) from the
+ * screen's edge (right to left: the left edge). The other layouts have no clip on their row: they are unchanged. */
+async function checkCarouselEndInset(width, height, rtl) {
+  const label = `${width}px carousel end inset${rtl ? ' (right to left)' : ''}`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  const n = await page.locator('[data-carousel-block]').count();
+  let measured = 0;
+  for (let k = 0; k < n; k++) {
+    const layout = await page.evaluate((i) => {
+      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      block.scrollIntoView({ block: 'center' });
+      return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
+    }, k);
+    const at = `${label}: carousel ${k + 1} (${layout})`;
+    if (layout === 'multi-browse' || layout === 'hero') {
+      measured++;
+      for (const fraction of [0, 0.4, 0.8, 1]) {
+        const edge = await page.evaluate(
+          async ([i, fraction]) => {
+            const block = document.querySelectorAll('[data-carousel-block]')[i];
+            const row = block.querySelector('[data-carousel-items]');
+            const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+            row.style.scrollSnapType = 'none';
+            row.scrollLeft = dir * fraction * (row.scrollWidth - row.clientWidth);
+            await new Promise((res) => setTimeout(res, 600));
+            // The sides of an inset() clip-path, as CSS reads the shorthand.
+            const insets = (clip) => {
+              const m = /inset\(([^)]*?)(?:\s+round[^)]*)?\)/.exec(clip || '');
+              if (!m) return { right: 0, left: 0 };
+              const [t, r = t, b = t, l = r] = m[1].trim().split(/\s+/).map(parseFloat);
+              return { right: r, left: l };
+            };
+            const box = row.getBoundingClientRect();
+            const rowClip = insets(getComputedStyle(row).clipPath);
+            const clipFrom = box.left + rowClip.left;
+            const clipTo = box.right - rowClip.right;
+            const vw = document.documentElement.clientWidth;
+            let furthest = null;
+            let runsOff = false;
+            for (const item of row.querySelectorAll('[data-carousel-item]')) {
+              const mask = item.querySelector('[data-carousel-mask]') || item;
+              const r = mask.getBoundingClientRect();
+              const cut = insets(getComputedStyle(mask).clipPath);
+              const shown = { from: Math.max(r.left + cut.left, 0), to: Math.min(r.right - cut.right, vw) };
+              const from = Math.max(shown.from, clipFrom);
+              const to = Math.min(shown.to, clipTo);
+              if (to - from < 1) continue;
+              // An item runs off the end side when its own shape reaches the clip's line or past it.
+              if (dir === 1 ? shown.to > clipTo - 0.5 : shown.from < clipFrom + 0.5) runsOff = true;
+              const end = dir === 1 ? vw - to : from;
+              if (furthest === null || end < furthest) furthest = end;
+            }
+            return { furthest, runsOff };
+          },
+          [k, fraction],
+        );
+        // Where an item runs off the end side it is cut at 16 px; where every item fits (the layout is between two shapes), none ends nearer than 16 px.
+        const bad = edge.furthest === null || (edge.runsOff ? Math.abs(edge.furthest - 16) > 1 : edge.furthest < 15);
+        if (bad)
+          problems.push(
+            `${at}: at ${Math.round(fraction * 100)} % of its scroll the furthest item ends ${edge.furthest === null ? 'nowhere' : `${edge.furthest.toFixed(1)} px`} from the screen's ${rtl ? 'left' : 'right'} edge, not 16 px`,
+          );
+      }
+    } else if (layout !== 'full-screen') {
+      const clip = await page.evaluate(
+        (i) => getComputedStyle(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]')).clipPath,
+        k,
+      );
+      if (clip !== 'none') problems.push(`${at}: its row is clipped (${clip}); only multi-browse and hero have the end inset`);
+    }
+  }
+  if (!measured) problems.push(`${label}: no multi-browse or hero carousel on the Blocks page`);
+  await page.close();
+}
+
 /** The Show all page's bar (M3, Top app bar, small): the back arrow and the title are centred on one line in the bar, equal within 1 px, on a phone and a computer, left to right and right to left. */
 async function checkCarouselShowAllBar(width, height, rtl) {
   const label = `${width}px carousel show all bar${rtl ? ' (right to left)' : ''}`;
@@ -2362,6 +2447,8 @@ export function register(unit) {
   unit('checkCarouselTouchNav 1280', () => checkCarouselTouchNav(1280, 900, false));
   for (const w of [390, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselShowAllBar ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselShowAllBar(w, 800, rtl));
+  for (const w of [390, 1280])
+    for (const rtl of [false, true]) unit(`checkCarouselEndInset ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEndInset(w, 800, rtl));
   for (const w of [390, 1280]) unit(`checkCarouselMixedRow ${w}`, () => checkCarouselMixedRow(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselImageTap ${w}`, () => checkCarouselImageTap(w, 900));
   for (const w of [390, 1280]) unit(`checkCarouselVideoTap ${w}`, () => checkCarouselVideoTap(w, 900));
