@@ -40,9 +40,6 @@ export const allow = [
   { set: 'md.comp.filled-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   { set: 'md.comp.outlined-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   // ---- to fix in batch: the rest
-  { set: 'md.comp.extended-fab', attr: 'label-text.line-height', got: 24, want: 20, class: 'fix', batch: 'the rest' }, // 16x
-  { set: 'md.comp.extended-fab', attr: 'label-text.size', got: 16, want: 14, class: 'fix', batch: 'the rest' }, // 16x
-  { set: 'md.comp.extended-fab', attr: 'label-text.weight', got: 400, want: 500, class: 'fix', batch: 'the rest' }, // 16x
   { set: 'md.comp.extended-fab.large', attr: 'label-text.line-height', got: 24, want: 32, class: 'fix', batch: 'the rest' }, // 4x
   { set: 'md.comp.extended-fab.large', attr: 'label-text.size', got: 16, want: 24, class: 'fix', batch: 'the rest' }, // 4x
   { set: 'md.comp.extended-fab.medium', attr: 'label-text.line-height', got: 24, want: 28, class: 'fix', batch: 'the rest' }, // 4x
