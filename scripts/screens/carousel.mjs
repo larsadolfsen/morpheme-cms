@@ -206,7 +206,9 @@ async function checkCarouselGap(width, height) {
       const max = row.scrollWidth - row.clientWidth;
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const stripVar = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
-      const strip = parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
+      // The item outside the leading end stands SUBPIXEL_TOLERANCE_PX (2 px, theme/ui/carouselLayout.ts) further out than the strip, so its gap may grow that much more.
+      const strip =
+        parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1) + 2;
       const masks = [...carousel.querySelectorAll('[data-carousel-mask]')];
       if (max <= 0 || masks.length < 2) return null;
       row.style.scrollSnapType = 'none';
@@ -225,7 +227,7 @@ async function checkCarouselGap(width, height) {
         const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
         for (let i = 1; i < edges.length; i++) {
           if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
+          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
           const got = edges[i].left - edges[i - 1].right;
           const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
           const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
@@ -2541,6 +2543,87 @@ async function checkCarouselEndInset(width, height, rtl) {
   await page.close();
 }
 
+/** A multi-browse and a hero carousel at rest leave no sliver at the start edge (owner, 2 Dec 2026: "no item leaves a sliver at the start edge; the item before the first visible one must be fully out of view"): at every rest
+ * (each item brought to its place as the keyboard does, and a swipe's snap from a nudge off it) every item before the first one that stands where the row's padding ends is wholly outside the row's start edge, none of it
+ * (not a fraction of a px) on the screen. Left to right and right to left; the width 448 is a phone where the rounding of the scroll position left 0.1 to 0.5 px of it. */
+async function checkCarouselStartSliver(width, height, rtl) {
+  const label = `${width}px carousel start sliver${rtl ? ' (right to left)' : ''}`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  const n = await page.locator('[data-carousel-block]').count();
+  let measured = 0;
+  for (let c = 0; c < n; c++) {
+    const layout = await page.evaluate((i) => {
+      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      block.scrollIntoView({ block: 'center' });
+      return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
+    }, c);
+    if (layout !== 'multi-browse' && layout !== 'hero') continue;
+    const count = await page.evaluate(
+      (i) => document.querySelectorAll('[data-carousel-block]')[i].querySelectorAll('[data-carousel-item]').length,
+      c,
+    );
+    measured++;
+    for (let k = 0; k < count; k++) {
+      for (const nudge of [0, 23]) {
+        const found = await page.evaluate(
+          async ([i, k, nudge]) => {
+            const block = document.querySelectorAll('[data-carousel-block]')[i];
+            const row = block.querySelector('[data-carousel-items]');
+            const items = [...block.querySelectorAll('[data-carousel-item]')];
+            const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+            items[k].scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' });
+            await new Promise((res) => setTimeout(res, 400));
+            if (nudge) {
+              row.scrollLeft += dir * nudge;
+              await new Promise((res) => setTimeout(res, 900));
+            }
+            const box = row.getBoundingClientRect();
+            const edge = dir === 1 ? box.left : box.right;
+            // How far past the start edge into the screen a thing reaches, and how far in its start is.
+            const spans = items.map((li) => {
+              const mask = li.querySelector('[data-carousel-mask]');
+              const r = mask.getBoundingClientRect();
+              const inset = parseFloat(mask.style.getPropertyValue('--mo-comp-carousel-mask-inset')) || 0;
+              const from = dir === 1 ? r.left + inset : edge - (r.right - inset);
+              const to = dir === 1 ? r.right - inset : edge - (r.left + inset);
+              return { from: dir === 1 ? from - edge : from, to: dir === 1 ? to - edge : to };
+            });
+            const first = spans.findIndex((s) => s.from >= 15 && s.to - s.from > 1);
+            const atEnd = Math.abs(row.scrollLeft) >= row.scrollWidth - row.clientWidth - 1;
+            // The first fully visible item keeps its place: its start stays where the row's padding ends (16 px, within the 2 px of rounding), not pushed out by the tolerance, except at the end of the row where nothing can bring it nearer.
+            const pushed = first > 0 && !atEnd && Math.abs(spans[first].from - 16) > 2 ? +spans[first].from.toFixed(2) : null;
+            return {
+              shown: spans.slice(0, Math.max(0, first)).flatMap((s, j) => (s.to > 0.01 ? [{ item: j, shows: +s.to.toFixed(2) }] : [])),
+              pushed,
+              firstItem: first,
+            };
+          },
+          [c, k, nudge],
+        );
+        for (const f of found.shown)
+          problems.push(
+            `${label}: carousel ${c + 1} (${layout}) at item ${k + 1}${nudge ? ' after a swipe' : ''}: item ${f.item + 1} shows ${f.shows} px at the start edge, not nothing`,
+          );
+        if (found.pushed !== null)
+          problems.push(
+            `${label}: carousel ${c + 1} (${layout}) at item ${k + 1}${nudge ? ' after a swipe' : ''}: the first visible item (${found.firstItem + 1}) starts ${found.pushed} px from the start edge, not 16 px`,
+          );
+      }
+    }
+  }
+  if (!measured) problems.push(`${label}: no multi-browse or hero carousel on the Blocks page`);
+  await page.close();
+}
+
 /** The Show all page's bar (M3, Top app bar, small): the back arrow and the title are centred on one line in the bar, equal within 1 px, on a phone and a computer, left to right and right to left. */
 async function checkCarouselShowAllBar(width, height, rtl) {
   const label = `${width}px carousel show all bar${rtl ? ' (right to left)' : ''}`;
@@ -2643,6 +2726,8 @@ export function register(unit) {
     for (const rtl of [false, true]) unit(`checkCarouselShowAllBar ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselShowAllBar(w, 800, rtl));
   for (const w of [390, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselEndInset ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEndInset(w, 800, rtl));
+  for (const w of [390, 448, 1280])
+    for (const rtl of [false, true]) unit(`checkCarouselStartSliver ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselStartSliver(w, 800, rtl));
   for (const w of [390, 1280])
     for (const rtl of [false, true])
       unit(`checkCarouselEndFocusRing ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEndFocusRing(w, 800, rtl));
