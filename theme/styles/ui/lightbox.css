@@ -110,6 +110,11 @@
     line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem);
     text-align: center;
   }
+  /* The page's action bar (a bottom sheet) is not drawn while a lightbox is open: the dialog's layer is see-through, so on a phone the bar showed
+     through under the count. */
+  body:has(.mo-lightbox__modal[open]) .mo-action-bar {
+    visibility: hidden;
+  }
   /* Previous and Next: at the sides from medium; on a phone, where swiping is the way, they are not drawn. */
   .mo-lightbox__previous,
   .mo-lightbox__next {

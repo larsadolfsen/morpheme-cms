@@ -1878,6 +1878,9 @@ async function checkCarouselImageTap(width, height) {
   }
   const count = (await dialog.locator('[data-lightbox-count]').textContent())?.trim() ?? '';
   if (!/^\d+\D+\d+$/.test(count)) problems.push(`${label}: the viewer's count reads "${count}"`);
+  // The page's action bar does not show through under the count while the viewer is open.
+  const bars = await page.evaluate(() => [...document.querySelectorAll('.mo-action-bar')].map((b) => getComputedStyle(b).visibility));
+  if (bars.some((v) => v !== 'hidden')) problems.push(`${label}: the action bar shows under the open viewer`);
   await page.waitForTimeout(400);
   const m = await dialog.evaluate((d) => {
     const vw = document.documentElement.clientWidth;
