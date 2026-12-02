@@ -2,7 +2,8 @@
 // screen size. An item is what M3 prints (Overview: "Contain visual items like images or video, along with optional label text"): an image or a video filling the
 // whole item (28dp corners), with its brief label on it; an item that is a card (the uncontained layouts only) is the Card component in the variant picked (outlined,
 // filled or elevated; `color`: the container of a filled card), with its media at the top, a headline, a subhead, a text and either one link (the card with a page is
-// one) or the action area (its buttons). Its optional header has an arrow icon button that shows every item, instead of `Show all` under the row (script.ts).
+// one) or the action area (its buttons). Its optional header has an arrow icon button that opens the Show all page (every item in the theme's grid, a page of its own with the
+// header as its title), instead of `Show all` under the row (script.ts, ../../ui/pageView.ts); the page's bar (back arrow and title) is in the block, drawn only in the page.
 // The card items use their own class (`mo-block-carousel__card`), not the Cards block's, so a theme's rules for the Cards block do not reach them.
 import { Svg } from '@morphemecms/cms/src/icon';
 import { siteT } from '@morphemecms/cms/src/i18n';
@@ -16,6 +17,7 @@ import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui
 import Carousel from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
+import TopAppBar from '@theme/ui/TopAppBar';
 import Lightbox from '@theme/ui/Lightbox';
 
 /** The image of an item cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
@@ -26,16 +28,6 @@ const cutStyle = ([x, y, w]: number[]) => ({
   objectFit: 'fill' as const,
   transform: `translate(${-Math.round(x * 10) / 10}%, ${-Math.round(y * 10) / 10}%)`,
 });
-
-/** The header's arrow: forward to show every item, back (drawn instead, by the theme, while the items are all shown) to show fewer; an icon button takes one icon, so both are in it. */
-function ArrowIcons() {
-  return (
-    <>
-      <Svg name="arrow_forward" className="mo-block-carousel__arrow-forward" />
-      <Svg name="arrow_back" className="mo-block-carousel__arrow-back" />
-    </>
-  );
-}
 
 /** An image that has loaded gives its item its own width (the editor's preview, which does not know the image's size beforehand; the site writes it in): its natural width / height, kept within M3's range by the layout. */
 const widen = (img: HTMLImageElement) => {
@@ -204,18 +196,23 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
         .join(' ')}
       data-carousel-block=""
     >
+      {/* The Show all page's bar: drawn only in the page (carousel.css), its back arrow and its title, the header (`Show all` without one). */}
+      <TopAppBar
+        kind="small"
+        className="mo-block-carousel__bar"
+        leading={<IconButton icon="arrow_back" label={siteT.common.back} data-carousel-back="" />}
+        headline={header || say.showAll}
+        data-carousel-bar=""
+      />
       {header && (
         <div className="mo-block-carousel__header">
           <span className="mo-block-carousel__heading">{header}</span>
           <IconButton
-            icon={<ArrowIcons />}
+            icon="arrow_forward"
             label={say.showAllOf(header)}
-            aria-expanded="false"
             className="mo-block-carousel__arrow"
             data-carousel-show-all=""
             data-carousel-arrow=""
-            data-all={say.showAllOf(header)}
-            data-fewer={say.showFewerOf(header)}
           />
         </div>
       )}
@@ -246,7 +243,7 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
       )}
       {!header && (
         <div className="mo-block-carousel__show-all">
-          <Button kind="text" aria-expanded="false" data-carousel-show-all="" data-all={say.showAll} data-fewer={say.showFewer}>
+          <Button kind="text" data-carousel-show-all="">
             {say.showAll}
           </Button>
         </div>
