@@ -193,7 +193,8 @@ Related bugs are grouped into one session per part.
 - The branch to open the pull request into.
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
-- For CSS, layout, forms, accessibility or performance: use Modern Web Guidance (skill `developer`, *4a*) and name the guides read.
+- For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill
+  `developer`, *4a*) and name the guides read. How it looks and behaves is Material 3's, read as above.
 
 **No new component without the owner.** A session that finds a component missing or off M3 stops and reports (skill `developer`, *The
 hard rule: no own components*). The PM asks the owner in short (what is missing, why, the closest existing component) and only after an
