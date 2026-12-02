@@ -15,18 +15,16 @@
      (.mo-carousel__item-mask, ui carousel rules above) cuts the same full-height image narrower as the item shrinks to a medium or a small one (40-56dp),
      and the label fades with it (--mo-comp-carousel-mask, carouselLayout.ts: "Consider adapting the text to use brief labels on smaller carousel items").
      8dp above and below, 8dp between items, the first 16dp from the screen's edge. `Show all` under the row (Accessibility: "a Show all button below the
-     carousel"; not on a full-screen one), at every width, turns it into the items stacked in place (data-expanded, set by script.ts). */
+     carousel"; not on a full-screen one), at every width, opens the Show all page (data-view, set by script.ts through ui/pageView.ts). */
   .mo-block-carousel__show-all {
     display: none;
   }
   /* A lazy list: an item that is out of the row's view costs no style or layout until it comes near (`content-visibility: auto`; the row is as high as the theme says, so
      the item keeps its height while skipped, `contain-intrinsic-block-size` for a theme that sets it otherwise). Only where an item is a plain box that draws only inside
      itself: not the contained layouts (their masks are moved and clipped outside the item by carouselLayout.ts), not multi-aspect ratio (an item's width comes from its aspect, which a skipped item would lose: every item would count as in view and load its image), not a row of cards (as high as the tallest card, so a card that
-     was not drawn yet would change the row's height) and not the stacked view of `Show all`. Scrolling, snapping and the arrow keys are as before: a skipped item stays in
+     was not drawn yet would change the row's height) and not the Show all page. Scrolling, snapping and the arrow keys are as before: a skipped item stays in
      the accessibility tree, and focusing it or scrolling to it draws it. */
-  .mo-block-carousel:not(.mo-has-cards):not([data-expanded])
-    .mo-carousel:not(.mo-is-contained):not(.mo-is-multi-aspect)
-    .mo-carousel__item {
+  .mo-block-carousel:not(.mo-has-cards):not([data-view]) .mo-carousel:not(.mo-is-contained):not(.mo-is-multi-aspect) .mo-carousel__item {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--mo-comp-carousel-height, 20rem);
   }
@@ -266,7 +264,7 @@
   /* M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead [of Show all]. Place the arrow icon directly next to the header or in the
      same row. Make sure the header is also displayed on the page of all carousel items." and "Headers should align with the leading edge, and the arrow icon should have a size of 48dp."
      The header (.mo-block-carousel__header) is the row above the carousel: its text at the leading edge, in line with the first item (the row's 16dp padding puts the items there), the 48dp arrow icon button (the theme's, small = 48dp
-     touch target) next to it. The arrow is drawn only with script (it toggles data-expanded, script.ts); it shows the forward arrow, and the back arrow while every item is shown. */
+     touch target) next to it. The arrow is drawn only with script (it opens the Show all page, script.ts). */
   .mo-block-carousel__header {
     display: flex;
     align-items: center;
@@ -285,12 +283,9 @@
   .mo-js .mo-block-carousel__arrow {
     display: inline-flex;
   }
-  .mo-block-carousel__arrow-back,
-  .mo-block-carousel__arrow[aria-expanded='true'] .mo-block-carousel__arrow-forward {
-    display: none;
-  }
-  .mo-block-carousel__arrow[aria-expanded='true'] .mo-block-carousel__arrow-back {
-    display: block;
+  /* The arrows point the way the text runs. */
+  :dir(rtl) :is(.mo-block-carousel__arrow, .mo-block-carousel__bar [data-carousel-back]) svg {
+    transform: scaleX(-1);
   }
   /* A full-screen carousel shows one item and needs no arrow either (M3); the header stays. */
   .mo-js .mo-block-carousel:has(.mo-carousel.mo-is-full-screen) .mo-block-carousel__arrow {
@@ -300,39 +295,77 @@
   .mo-js .mo-block-carousel:has(.mo-carousel.mo-is-full-screen) .mo-block-carousel__show-all {
     display: none;
   }
-  /* Show all: the items stacked in place, each a 3:2 tile (an item has no height of its own without the row), the label whole. */
-  .mo-block-carousel[data-expanded] .mo-carousel .mo-carousel__items {
+  /* The Show all page (M3, Carousel, Accessibility: "a dedicated vertically-scrolling page of all carousel items"; ui/pageView.ts, script.ts): the block takes the window
+     (data-view), its own bar on top (back arrow and the header as its title) and every item in the theme's grid under it, the whole text of each item shown. It is a view of the page, not
+     a dialog, with no address: the rest of the page is inert under it. Not drawn outside the page. */
+  .mo-block-carousel__bar {
+    display: none;
+  }
+  .mo-block-carousel[data-view] {
+    position: fixed;
+    inset: 0;
+    z-index: 43;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--mo-sys-color-surface);
+    color: var(--mo-sys-color-on-surface);
+  }
+  .mo-block-carousel[data-view] > .mo-block-carousel__bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
     display: grid;
-    overflow-x: visible;
+  }
+  .mo-block-carousel__bar .mo-top-app-bar__headline:focus {
+    outline: none;
+  }
+  .mo-block-carousel[data-view] > :is(.mo-block-carousel__header, .mo-block-carousel__show-all) {
+    display: none;
+  }
+  .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+    --mo-comp-grid-columns: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--mo-comp-grid-columns), minmax(0, 1fr));
+    overflow: visible;
     height: auto;
     margin: 0;
-    padding: 0;
+    padding: var(--mo-sys-grid-margin);
     scroll-padding-inline: 0;
-    gap: var(--mo-comp-carousel-gap, 0.5rem);
+    gap: var(--mo-comp-grid-gap, var(--mo-sys-grid-gutter));
     align-items: start;
   }
   @media (width >= 37.5rem) {
-    .mo-block-carousel[data-expanded] .mo-carousel .mo-carousel__items {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+      --mo-comp-grid-columns: 3;
     }
   }
-  /* With a header the items stand two by two at every width (the owner's decision for the arrow's view). */
-  .mo-block-carousel.mo-has-header[data-expanded] .mo-carousel .mo-carousel__items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (width >= 75rem) {
+    .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+      --mo-comp-grid-columns: 4;
+    }
   }
-  .mo-block-carousel[data-expanded] .mo-carousel__item {
+  /* The row is not shaped here (carousel.script.ts stops it): drawn as it is, at once. */
+  .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
+    visibility: visible;
+    animation: none;
+  }
+  .mo-block-carousel[data-view] .mo-carousel__item {
     width: auto;
     height: auto;
     aspect-ratio: 3 / 2;
   }
-  .mo-block-carousel[data-expanded] .mo-carousel__item-mask {
+  .mo-block-carousel.mo-has-cards[data-view] .mo-carousel__item {
+    aspect-ratio: auto;
+  }
+  .mo-block-carousel[data-view] .mo-carousel__item-mask {
     display: contents;
   }
-  .mo-block-carousel[data-expanded] .mo-block-carousel__item {
+  .mo-block-carousel[data-view] .mo-block-carousel__item {
     height: auto;
     flex: 1;
   }
-  .mo-block-carousel[data-expanded] :is(.mo-block-carousel__item-title, .mo-block-carousel__item-subhead, .mo-block-carousel__item-text) {
+  .mo-block-carousel[data-view] :is(.mo-block-carousel__item-title, .mo-block-carousel__item-subhead, .mo-block-carousel__item-text) {
     display: block;
   }
 

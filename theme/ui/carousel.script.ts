@@ -13,8 +13,15 @@ export default function carousel() {
     const row = carousel.querySelector<HTMLElement>('[data-carousel-items]')!;
     const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
     if (indicator) indicator.hidden = false;
-    carouselLayout(carousel);
+    let stop: (() => void) | undefined = carouselLayout(carousel);
     trackMoving(carousel);
+    // While the block is a page of its own (the Carousel's Show all page, `data-view`: its items in a grid, not a row), the row's shape is not worked out: it is as it was at the start when the page closes.
+    const block = carousel.closest<HTMLElement>('[data-carousel-block]');
+    if (block)
+      new MutationObserver(() => {
+        stop?.();
+        stop = block.hasAttribute('data-view') ? undefined : carouselLayout(carousel);
+      }).observe(block, { attributes: true, attributeFilter: ['data-view'] });
 
     const go = (i: number) => row.scrollTo({ left: scrollFor(row, i), behavior: reduce ? 'auto' : 'smooth' });
     const update = () => {

@@ -5,7 +5,7 @@
 // track snaps, so a swipe, a trackpad and the arrow keys scroll one image at a time, and the Previous and Next buttons scroll by one image's width (at
 // once with reduced motion). Left and Right move (the other way on a right-to-left page), Home and End go to the first and the last; the count
 // (the site's text, "3 of 12") is written where the image changes, which is announced politely. close() puts the focus back on what opened it.
-// It needs no library, no inline script and no address outside the site.
+// Opening it pushes one history entry with no address change, so Back closes it; closing it any other way goes back over that entry. It needs no library, no inline script and no address outside the site.
 import { dialog } from '@theme/ui/dialogControl';
 import { countText, indexAt, moved } from '@theme/ui/lightboxMath.mjs';
 
@@ -131,6 +131,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     show(current);
     controls.open();
     go(current, 'auto');
+    // One history entry, the address unchanged, so the phone's and the browser's Back close it (below).
+    history.pushState({ moLightbox: true }, '');
   }
 
   // However it closes (the close button, Escape, close()): the track is emptied and the focus goes back to what opened it.
@@ -138,6 +140,12 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     track.replaceChildren();
     from?.focus();
     from = null;
+    // Closed by its own button or Escape: its history entry goes too, so none is left behind.
+    if (history.state?.moLightbox) history.back();
+  });
+  // Back (the phone's or the browser's) closes it: the entry is already gone, so the close above leaves the history alone.
+  window.addEventListener('popstate', () => {
+    if (el.open && !history.state?.moLightbox) void controls.close();
   });
 
   // The image the track shows as it is swiped or scrolled.
