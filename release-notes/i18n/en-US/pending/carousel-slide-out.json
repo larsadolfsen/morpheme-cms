@@ -1,0 +1,6 @@
+{
+  "id": "carousel-slide-out",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Carousels rest with a whole item at the left, and a multi-aspect item is as wide as its image, which fills it"
+}

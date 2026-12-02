@@ -137,6 +137,11 @@ export const ours = [
     reason:
       'The 16 dp strip on each side of a carousel at rest, where no neighbour shows (owner, 29 Nov 2026); M3 prints it as a margin, not a token.',
   },
+  {
+    token: '--mo-comp-carousel-rest-out',
+    reason:
+      'How far a leaving item stands beyond the gap at rest (the strip less the gap: 8dp to 16dp); M3 prints the 8dp and 16dp, no token.',
+  },
   { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
   {
     token: '--mo-comp-carousel-dot-colour',

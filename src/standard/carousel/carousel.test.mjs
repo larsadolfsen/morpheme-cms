@@ -127,9 +127,9 @@ test('in the multi-aspect ratio layout a video item is as wide as its own video:
   assert.equal(landscape.aspect, 16 / 9);
   assert.equal(portrait.aspect, 9 / 16);
   assert.equal(square.aspect, 1);
-  // An image of unknown size has no width yet (the theme sizes it from the loaded image); one picked is as picked.
+  // An image of unknown size has no width yet (the theme sizes it from the loaded image); a stored ratio on an image is unused (plan of 2 Dec 2026).
   assert.equal(image.aspect, undefined);
-  assert.equal(imageSet.aspect, 2 / 3);
+  assert.equal(imageSet.aspect, undefined);
   // An image of known size is as wide as its own shape, never cut to a ratio.
   const how = { image: (src) => ({ src, width: 2100, height: 900 }), video: () => null, buttons: () => [] };
   const [sized, picked, outside] = itemsOf(
@@ -144,7 +144,8 @@ test('in the multi-aspect ratio layout a video item is as wide as its own video:
   );
   assert.equal(sized.aspect, 2100 / 900);
   assert.equal(sized.image.crop, undefined);
-  assert.equal(picked.aspect, 1);
+  // A stored ratio on an image does not change its own shape.
+  assert.equal(picked.aspect, 2100 / 900);
   // A shape outside 9:16 to 16:9 is passed on as it is: the layout clamps the width and the theme contains the image.
   assert.equal(outside.aspect, 2100 / 900);
   // Only this layout sets a width from it.

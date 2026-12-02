@@ -205,6 +205,8 @@ async function checkCarouselGap(width, height) {
       if (!['multi-browse', 'hero'].includes(carousel.dataset.carouselLayout)) return null;
       const max = row.scrollWidth - row.clientWidth;
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const stripVar = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
+      const strip = parseFloat(stripVar) * (stripVar.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
       const masks = [...carousel.querySelectorAll('[data-carousel-mask]')];
       if (max <= 0 || masks.length < 2) return null;
       row.style.scrollSnapType = 'none';
@@ -223,7 +225,10 @@ async function checkCarouselGap(width, height) {
         const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
         for (let i = 1; i < edges.length; i++) {
           if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          const diff = Math.abs(edges[i].left - edges[i - 1].right - gap);
+          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
+          const got = edges[i].left - edges[i - 1].right;
+          const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
+          const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
           if (diff > worst.diff) worst = { diff, at: Math.round(row.scrollLeft), pair: i, gap: edges[i].left - edges[i - 1].right };
         }
       }
@@ -491,13 +496,10 @@ async function checkCarouselEdgeToEdge(width, height) {
     checked++;
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
-    // At rest the row is clipped to its 16 px padding, so no neighbour shows in the strips; items reach the screen's edges only while it moves (checkCarouselRest).
-    if (!/^inset\(0(px)? 16px\)$/.test(r.clip) && !/^inset\(0px 16px 0px 16px\)$/.test(r.clip))
-      problems.push(`${label}: carousel ${k} (${r.layout}) is not clipped to its 16 px padding at rest (${r.clip})`);
+    // Nothing clips the row (the strips are kept clear by the items' places, checkRestStrips); items reach the screen's edges as it scrolls (checkCarouselRest).
+    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) is clipped (${r.clip})`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
-    if (r.edgeItem) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the left edge at rest`);
-    if (r.edgeRight) problems.push(`${label}: carousel ${k} (${r.layout}) draws an item in the 16 px strip at the right edge at rest`);
   }
   if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
@@ -652,69 +654,58 @@ async function checkCarouselFirstPaint(width, height) {
   await page.close();
 }
 
-/** At rest no neighbour shows in the 16 px strips (owner, 1 Dec 2026): at the start, at a few rests in the middle and at the end the strips at both sides of the row hold nothing of any item (the same pixels with the items hidden), and while the row moves it is not clipped, so items slide out through the screen's edges. */
-async function checkRestStrips(page, idx, at, width) {
-  const place = (x) =>
-    page.evaluate(
-      async ([i, x]) => {
-        const row = document.querySelectorAll('[data-carousel-items]')[i];
+/** At rest (owner, 2 Dec 2026: "the 8px strip shouldn't be visible", "rest with an image at the left side"; plan 2026-12-02-carousel-rest-and-image-fill): after a scroll to five places
+ * of the row, an item's leading edge is 16 px in (at the right when the page is right to left), no box of the previous item lies in the 16 px leading strip, and nothing is clipped
+ * (no clip-path on the row or an item). The trailing side is not checked: the screen cuts the next item of an uncontained row, as M3 prints. Checked by geometry (every item's drawn box:
+ * its mask less the clipped part in Multi-browse and Hero, else what the item holds, with its shift), not by pixels. */
+async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-items]') {
+  for (const x of [0, 0.3, 0.55, 0.8, 'end']) {
+    const r = await page.evaluate(
+      async ([i, x, rows]) => {
+        const row = document.querySelectorAll(rows)[i];
         row.scrollIntoView({ block: 'center' });
         const room = row.scrollWidth - row.clientWidth;
-        const left = x === 'end' ? room : Math.round(room * x);
+        const rtl = getComputedStyle(row).direction === 'rtl';
+        const left = (x === 'end' ? room : Math.round(room * x)) * (rtl ? -1 : 1);
         row.scrollTo({ left, behavior: 'instant' });
         await new Promise((res) => setTimeout(res, 1000));
-        const box = row.getBoundingClientRect();
         const carousel = row.closest('[data-carousel]');
-        return {
-          cls: carousel.className,
-          top: box.top,
-          height: box.height,
-          moving: carousel.hasAttribute('data-carousel-moving'),
-          clip: getComputedStyle(row).clipPath,
-        };
+        const vw = innerWidth;
+        const rowBox = row.getBoundingClientRect();
+        // The row's own leading edge (the scrollport's: the screen's on a phone, the text column's for a carousel in the text).
+        const edge = rtl ? rowBox.right : rowBox.left;
+        const probe = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
+        const strip = parseFloat(probe) * (probe.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
+        const bad = [];
+        const edges = [];
+        let clipped = getComputedStyle(row).clipPath;
+        for (const li of row.querySelectorAll('[data-carousel-item]')) {
+          const mask = li.querySelector('[data-carousel-mask]');
+          const b = (mask ?? li.firstElementChild ?? li).getBoundingClientRect();
+          const inset = mask ? parseFloat(getComputedStyle(mask).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0 : 0;
+          const l = b.left + inset;
+          const rt = b.right - inset;
+          if (rt - l < 1) continue;
+          if (getComputedStyle(li).clipPath !== 'none') clipped = getComputedStyle(li).clipPath;
+          // The leading strip is at the left, or at the right in right to left.
+          const lead = rtl ? edge - rt : l - edge;
+          const trail = rtl ? edge - l : rt - edge;
+          if (lead < strip - 0.5 && trail > 2) bad.push(`${Math.round(l)}..${Math.round(rt)}`);
+          if (trail > strip + 0.5) edges.push(lead);
+        }
+        // The first item that is wholly in rests with its leading edge at the strip's inner edge.
+        const first = edges.length ? Math.min(...edges.filter((e) => e >= strip - 0.5)) : NaN;
+        // Scrolled to the row's last stop the last item rests at the trailing padding and the items before it stand where they fall (M3's end arrangement); the rule is for every other rest.
+        return { bad, clip: clipped, vw, strip, first, atEnd: Math.abs(Math.abs(row.scrollLeft) - room) < 2 };
       },
-      [idx, x],
+      [idx, x, rows],
     );
-  const hide = (on) =>
-    page.evaluate(
-      ([i, on]) => {
-        document.querySelectorAll('[data-carousel-items]')[i].style.visibility = on ? 'hidden' : '';
-      },
-      [idx, on],
-    );
-  for (const x of [0, 0.3, 0.55, 0.8, 'end']) {
-    const r = await place(x);
-    if (r.moving || r.clip === 'none') {
-      problems.push(`${at}: at rest (${x}) the row is still clipped off (moving=${r.moving}, clip-path ${r.clip}, carousel ${r.cls})`);
-      continue;
-    }
-    const vw = width;
-    for (const [left, name] of [
-      [0, 'left'],
-      [vw - 16, 'right'],
-    ]) {
-      const clip = { x: left, y: Math.max(0, r.top), width: 16, height: Math.max(1, Math.min(r.height, 800)) };
-      const withItems = await page.screenshot({ clip });
-      await hide(true);
-      const without = await page.screenshot({ clip });
-      await hide(false);
-      if (!withItems.equals(without))
-        problems.push(`${at}: at rest (${x}) something of a neighbouring item is drawn in the ${name} 16 px strip`);
-    }
+    if (r.clip !== 'none') problems.push(`${at}: something at rest is clipped (clip-path ${r.clip}); nothing is cut except by the screen`);
+    if (r.bad.length && !r.atEnd)
+      problems.push(`${at}: at rest (${x}) a box lies in the ${r.strip} px leading strip of the ${r.vw} px screen: ${r.bad.join(', ')}`);
+    if (!r.atEnd && Number.isFinite(r.first) && Math.abs(r.first - r.strip) > 1)
+      problems.push(`${at}: at rest (${x}) the first whole item starts ${Math.round(r.first)} px in, not ${r.strip}`);
   }
-  // While it moves nothing clips the row: an item is cut by the screen's edge.
-  const during = await page.evaluate(async (i) => {
-    const row = document.querySelectorAll('[data-carousel-items]')[i];
-    const carousel = row.closest('[data-carousel]');
-    row.scrollTo({ left: 0, behavior: 'instant' });
-    await new Promise((res) => setTimeout(res, 500));
-    const room = row.scrollWidth - row.clientWidth;
-    row.scrollTo({ left: room, behavior: 'smooth' });
-    await new Promise((res) => setTimeout(res, 120));
-    return { moving: carousel.hasAttribute('data-carousel-moving'), clip: getComputedStyle(row).clipPath };
-  }, idx);
-  if (!during.moving || during.clip !== 'none')
-    problems.push(`${at}: while it moves the row is clipped (moving=${during.moving}, clip-path ${during.clip})`);
 }
 
 /** Every carousel on the Blocks page, whatever its layout (read from the page, so a layout added later is checked too), rests and slides as Material 3 prints (owner, 28 Nov 2026: "All the
@@ -826,7 +817,7 @@ async function checkCarouselRest(width, height) {
     }, k);
     if (!r) continue;
     seen.add(r.layout);
-    if (r.layout !== 'full-screen' && r.inBlock) await checkRestStrips(page, k, `${label}: ${r.layout} carousel ${k}`, width);
+    if (r.layout !== 'full-screen') await checkRestStrips(page, k, `${label}: ${r.layout} carousel ${k}`, width);
     const at = `${label}: ${r.layout} carousel ${k}`;
     const fail = (msg) => problems.push(msg);
     const full = r.layout === 'full-screen';
@@ -1745,7 +1736,14 @@ async function checkCarouselMultiAspect(width, height) {
   const items = await root.evaluate((el) =>
     [...el.querySelectorAll('[data-carousel-item] img[alt^="A mountain, "]')].map((img) => {
       const li = img.closest('[data-carousel-item]').getBoundingClientRect();
-      return { alt: img.alt, w: li.width, h: li.height, fit: getComputedStyle(img).objectFit, cropped: img.style.transform !== '' };
+      return {
+        alt: img.alt,
+        w: li.width,
+        h: li.height,
+        fit: getComputedStyle(img).objectFit,
+        cropped: img.style.transform !== '',
+        natural: img.naturalWidth / img.naturalHeight,
+      };
     }),
   );
   const want = { '9:16': 9 / 16, '1:1': 1, '4:3': 4 / 3, '16:9': 16 / 9, '21:9': 16 / 9, '1:3': 9 / 16 };
@@ -1757,8 +1755,67 @@ async function checkCarouselMultiAspect(width, height) {
     if (!(key in want) || Math.abs(ratio - want[key]) > 0.03)
       problems.push(`${label}: ${key} is ${ratio.toFixed(2)} wide / high, not ${want[key]?.toFixed(2)}`);
     if (Math.abs(it.h - row) > 1) problems.push(`${label}: ${key} is ${it.h}px high, the row is ${row}px`);
-    if (it.fit !== 'contain') problems.push(`${label}: ${key} is drawn with object-fit ${it.fit}, not contain`);
+    // An item is as wide as its image's real ratio (the stored one is not used), within 9:16 to 16:9, and the image fills it.
+    const real = Math.min(16 / 9, Math.max(9 / 16, it.natural));
+    if (Math.abs(ratio - real) > 0.03)
+      problems.push(`${label}: ${key} is ${ratio.toFixed(2)} wide / high, its image is ${real.toFixed(2)}`);
+    if (it.fit !== 'cover') problems.push(`${label}: ${key} is drawn with object-fit ${it.fit}, not cover`);
     if (it.cropped) problems.push(`${label}: ${key} is cut`);
+  }
+  await page.close();
+}
+
+/** Images fill their items (owner, 2 Dec 2026: "The images don't fill their boxes"; plan 2026-12-02-carousel-rest-and-image-fill): in every multi-aspect ratio carousel of the Blocks page an
+ * image item is as wide as its image's real ratio (kept within 9:16 to 16:9), its media box is its item's box within 1 px, the image fills the media box (object-fit cover), and nothing but the
+ * image is drawn in it (no band, no blurred preview), at rest and scrolled part-way. */
+async function checkCarouselImageFill(width, height) {
+  const label = `${width}px carousel image fill`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: width < 600, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const n = await page.locator('.mo-carousel.mo-is-multi-aspect [data-carousel-items]').count();
+  if (!n) problems.push(`${label}: no multi-aspect ratio carousel on the Blocks page`);
+  for (let k = 0; k < n; k++) {
+    for (const part of [0, 0.5]) {
+      const r = await page.evaluate(
+        async ([k, part]) => {
+          const row = document.querySelectorAll('.mo-carousel.mo-is-multi-aspect [data-carousel-items]')[k];
+          row.scrollIntoView({ block: 'center' });
+          row.scrollTo({ left: Math.round((row.scrollWidth - row.clientWidth) * part), behavior: 'instant' });
+          // Every image has to have loaded (lazy ones are near now): scroll through the row once.
+          await new Promise((res) => setTimeout(res, 1200));
+          const bad = [];
+          let seen = 0;
+          for (const li of row.querySelectorAll('[data-carousel-item]')) {
+            const media = li.querySelector('.mo-block-carousel__item-media');
+            const img = media?.querySelector('img');
+            if (!media || !img) continue;
+            // A video keeps its own ratio; a leaving item's contents are shifted as a whole (its child), so the box to hold the media to is the child's.
+            if (!img.complete || !img.naturalWidth || img.closest('.mo-block-video__facade')) continue;
+            seen++;
+            const a = (li.firstElementChild ?? li).getBoundingClientRect();
+            const m = media.getBoundingClientRect();
+            const i = img.getBoundingClientRect();
+            const near = (x, y) => Math.abs(x - y) <= 1;
+            const real = Math.min(16 / 9, Math.max(9 / 16, img.naturalWidth / img.naturalHeight));
+            const name = img.alt || img.getAttribute('src');
+            if (!near(a.left, m.left) || !near(a.right, m.right) || !near(a.top, m.top) || !near(a.bottom, m.bottom))
+              bad.push(
+                `${name}: the media box ${Math.round(m.left)}..${Math.round(m.right)} is not its item's ${Math.round(a.left)}..${Math.round(a.right)}`,
+              );
+            if (!near(m.left, i.left) || !near(m.right, i.right) || !near(m.top, i.top) || !near(m.bottom, i.bottom))
+              bad.push(`${name}: the image does not fill its media box`);
+            if (Math.abs(a.width / a.height - real) > 0.03)
+              bad.push(`${name}: the item is ${(a.width / a.height).toFixed(2)} wide / high, its image is ${real.toFixed(2)}`);
+            if (getComputedStyle(img).objectFit !== 'cover')
+              bad.push(`${name}: object-fit is ${getComputedStyle(img).objectFit}, not cover`);
+          }
+          return { bad, seen };
+        },
+        [k, part],
+      );
+      for (const b of r.bad) problems.push(`${label}: carousel ${k} (${part}): ${b}`);
+    }
   }
   await page.close();
 }
@@ -1868,9 +1925,7 @@ async function checkCarouselMixedRow(width, height) {
         problems.push(
           `${label}: ${name}, video ${i + 1} is off its media box by ${Math.round(it.dx)}px across, ${Math.round(it.dy)}px down`,
         );
-    // Full-screen shows one item edge to edge, and M3 prints no peek for it. At rest the whole items end 16 px before the screen's edge and the next item starts in or after that strip (it shows only while the row moves).
-    if (!/mo-is-full-screen/.test(m.layout) && !m.items.some((i) => i.x < m.vw - 1 && i.x + i.w > m.vw - 16 + 1))
-      problems.push(`${label}: ${name}: no next item follows the last whole one at the right edge`);
+    // The rest rule (the leading strip clear, a whole item 16 px in) is checked on every row at every stop by checkRestStrips.
     if (process.env.MIXED_DEBUG)
       console.log(label, name, JSON.stringify(m.items.map((i) => ({ x: Math.round(i.x), w: Math.round(i.w), v: i.video, p: i.hasPlay }))));
   }
@@ -2111,8 +2166,8 @@ async function checkCarouselKeys(width, height) {
   await page.close();
 }
 
-/** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, the row clipped to
- * that padding at rest so nothing of a neighbour shows in the 16 px strips (the same pixels with the items hidden), no clip while it moves, and, directly in the page's text column from 600 px, the row
+/** A carousel in the text (Testimonials on /blocks/testimonials/ and /blocks/section-colours/) rests as the Carousel block does (owner, 1 Dec 2026): the first item 16 px from the row's left edge, no item's box in the
+ * 16 px strips at rest (by geometry, nothing clipped), and, directly in the page's text column from 600 px, the row
  * reaches the screen's edges. */
 async function checkCarouselInTextRest(width, height) {
   const label = `${width}px in-text carousel rest`;
@@ -2154,39 +2209,12 @@ async function checkCarouselInTextRest(width, height) {
         problems.push(`${at}: the first item rests ${info.first - info.left} px from the row's left edge, not 16`);
       if (info.direct && width >= 600 && (Math.abs(info.left) > 1 || Math.abs(info.right - info.vw) > 1))
         problems.push(`${at}: the row is ${info.left}..${info.right} of ${info.vw} px, not edge to edge`);
-      for (const x of [0, 0.5, 1]) {
-        const clip = await page.evaluate(
-          async ([idx, x]) => {
-            const row = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx];
-            row.scrollTo({ left: Math.round((row.scrollWidth - row.clientWidth) * x), behavior: 'instant' });
-            await new Promise((res) => setTimeout(res, 900));
-            return getComputedStyle(row).clipPath;
-          },
-          [k, x],
-        );
-        if (clip === 'none') problems.push(`${at}: at rest (${x}) the row is not clipped to its padding`);
-        const rect = await page.evaluate((idx) => {
-          const b = document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].getBoundingClientRect();
-          return { left: b.left, right: b.right, top: b.top, height: b.height };
-        }, k);
-        for (const [sx, name] of [
-          [Math.floor(rect.left) + 1, 'left'],
-          [Math.ceil(rect.right - 16) + 1, 'right'],
-        ]) {
-          const area = { x: Math.max(0, sx), y: Math.max(0, rect.top), width: 14, height: Math.max(1, Math.min(rect.height, 600)) };
-          const withItems = await page.screenshot({ clip: area });
-          await page.evaluate(
-            (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.visibility = 'hidden'),
-            k,
-          );
-          const without = await page.screenshot({ clip: area });
-          await page.evaluate(
-            (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.visibility = ''),
-            k,
-          );
-          if (!withItems.equals(without)) problems.push(`${at}: at rest (${x}) something of an item is drawn in the ${name} 16 px strip`);
-        }
-      }
+      // The rest rule is measured with the row snapping, as a person's swipe leaves it.
+      await page.evaluate(
+        (idx) => (document.querySelectorAll('.mo-carousel.mo-is-in-text [data-carousel-items]')[idx].style.scrollSnapType = ''),
+        k,
+      );
+      await checkRestStrips(page, k, at, width, '.mo-carousel.mo-is-in-text [data-carousel-items]');
     }
   }
   if (!checked) problems.push(`${label}: no in-text carousel with room to scroll was checked`);
@@ -2201,6 +2229,7 @@ export function register(unit) {
   for (const w of [390, 1280]) unit(`checkCarouselVideoTap ${w}`, () => checkCarouselVideoTap(w, 900));
   unit('checkHomeFirstImage 390', () => checkHomeFirstImage(390, 844));
   unit('checkHomeFirstImage 1280', () => checkHomeFirstImage(1280, 900));
+  for (const w of [390, 840, 1280]) unit(`checkCarouselImageFill ${w}`, () => checkCarouselImageFill(w, 800));
   unit('checkCarouselMultiAspect 390', () => checkCarouselMultiAspect(390, 800));
   unit('checkCarouselMultiAspect 1280', () => checkCarouselMultiAspect(1280, 900));
   unit('checkCarouselVideoThumbnail 1280', () => checkCarouselVideoThumbnail(1280, 900));

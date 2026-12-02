@@ -104,15 +104,18 @@ function stateOf(
   large: number,
   anchor: 'first' | 'last',
   reach = { before: 0, after: 0 },
+  out = 0,
 ): State {
   // Nothing of the item outside at each end shows at rest (M3: "Carousel items must be fully visible on-screen"). A gap between keylines is all that is mixed between them, so a card never
   // trails further from its neighbour while it enters or leaves.
   // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
   // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
   // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
+  // `out` is how much further than a gap the item outside the leading end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
+  // none of its box lies in the leading 16dp strip and it slides out through the screen's edge as the row moves. The trailing end keeps M3's layout.
   const lines: Keyline[] = [
-    { loc: -2 * gap - reach.before, size: 0 },
-    { loc: -gap - reach.before / 2, size: reach.before },
+    { loc: -2 * gap - out - reach.before, size: 0 },
+    { loc: -gap - out - reach.before / 2, size: reach.before },
   ];
   let x = 0;
   for (const size of sizes) {
@@ -133,29 +136,6 @@ const mix = (a: State, b: State, t: number): State => ({
   offsets: a.offsets.map((o, i) => lerp(o, b.offsets[i], t)),
   focal: a.focal,
 });
-
-/** Marks the carousel `root` (data-carousel-moving) from the first scroll event of its row to scrollend (or, where a browser has no scrollend, 150 ms after the last
- * scroll event); gives back what stops it. At rest only whole items show inside the strips at the row's sides, while it moves items slide out through them (carousel.css).
- * Every layout, so the editor's and the site's scripts both call it. */
-export function trackMoving(root: HTMLElement): () => void {
-  const row = root.querySelector<HTMLElement>('[data-carousel-items]');
-  if (!row) return () => {};
-  let rest = 0;
-  const still = () => root.removeAttribute('data-carousel-moving');
-  const onMove = () => {
-    if (!root.hasAttribute('data-carousel-moving')) root.setAttribute('data-carousel-moving', '');
-    clearTimeout(rest);
-    if (!('onscrollend' in row)) rest = window.setTimeout(still, 150);
-  };
-  row.addEventListener('scroll', onMove, { passive: true });
-  row.addEventListener('scrollend', still);
-  return () => {
-    row.removeEventListener('scroll', onMove);
-    row.removeEventListener('scrollend', still);
-    clearTimeout(rest);
-    still();
-  };
-}
 
 /** Lays out the carousel `root` (its [data-carousel-items] and their masks) in its layout (data-carousel-layout) and
  * alignment (data-carousel-alignment) as it scrolls and is resized; gives back what stops it. A full-screen one is a hero from 840 dp and in landscape. */
@@ -224,7 +204,9 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     row!.style.setProperty('--mo-comp-carousel-item-width', `${large}px`);
     rests.delete(row!);
     const reach = { before: pad, after: padEnd };
-    normal = stateOf(sizes, width, gap, large, 'first', reach);
+    // The strip at each side (--mo-comp-carousel-rest-strip) holds no box of a neighbour at rest: the item outside stands that far from the last one, not a gap.
+    const out = Math.max(0, Math.min(pad, lengthOf(root, '--mo-comp-carousel-rest-strip', 16)) - gap);
+    normal = stateOf(sizes, width, gap, large, 'first', reach, out);
     // Scrolled to the start, the large ones first (a hero) or, center-aligned, the leading small one and then the large one (small, large, small); to the end, the arrangement mirrored, in every layout
     // (the owner, 28 Nov 2026: "Always sticks to the right"); between, the layout's own.
     start =
@@ -237,6 +219,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
             large,
             'first',
             reach,
+            out,
           );
     // Multi-browse and hero: scrolled to the end, the arrangement is mirrored, so it reads small, medium, large in reading direction with the large one last, 16dp from the edge
     // (M3, Specs: "Leading/trailing padding 16dp"; Guidelines: "items automatically change size and snap into place to maintain the same layout"; the owner, 28 Nov 2026: "The end should read small, medium, large").
@@ -247,6 +230,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       large,
       'last',
       reach,
+      out,
     );
     // Where an item rests: its start this far before the first large keyline's (scroll-padding, for scroll-snap).
     lead = normal.lines[normal.focal].loc - large / 2;

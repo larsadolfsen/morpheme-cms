@@ -37,4 +37,6 @@
   --mo-comp-carousel-bleed: var(--mo-comp-theme-page-gutter);
   /* The strip at each side of a resting carousel (M3, Carousel, Specs: 16dp leading and trailing padding): nothing of a neighbouring item is drawn in it at rest (blocks/carousel.css); while the row moves, items slide through it to the screen's edge. */
   --mo-comp-carousel-rest-strip: 1rem;
+  /* How much further than the gap a leaving item stands from the one inside it at rest (the strip less the gap: the gap grows from 8dp to 16dp as it leaves). */
+  --mo-comp-carousel-rest-out: calc(var(--mo-comp-carousel-rest-strip) - var(--mo-comp-carousel-gap, 0.5rem));
 }
