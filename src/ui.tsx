@@ -1799,7 +1799,7 @@ export function ChoiceTile({
   );
 }
 
-/** The theme's connected button group (Material's replacement of the segmented button): two or three choices of a setting side by
+/** The theme's connected button group (Material 3's Button groups): two or three choices of a setting side by
  * side (Account › Appearance), each a toggle button with its name and an icon, the chosen one fully round and in the selected colour.
  * One is always chosen (the group's `required` selection mode: Tab lands on the chosen one, the arrow keys move between them). */
 export function ConnectedButtons<T extends string>({
