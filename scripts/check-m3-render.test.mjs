@@ -103,7 +103,7 @@ test('every value of printed.json has its page, its quoted sentence and a way to
       typeof p.value === 'number' &&
         p.unit &&
         p.selector &&
-        ['min-width', 'max-width', 'height'].includes(p.measure) &&
+        ['min-width', 'max-width', 'min-height', 'max-height', 'height'].includes(p.measure) &&
         ['eq', 'min'].includes(p.op),
       p.id,
     );
