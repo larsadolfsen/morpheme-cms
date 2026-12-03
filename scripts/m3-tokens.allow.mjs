@@ -6,13 +6,4 @@
 // A `fix` names its component batch (batches C and on of plans/2026-11-21-0-19-5-measured-m3-check.md: buttons, icon buttons, lists, text fields, menus, chips, cards,
 // dialogs and sheets, app bars and navigation, search, the rest); it may stand during 0.19.5 and must be gone at release. Since batch A the check also reads our names
 // through the rename map (scripts/m3-tokens.renames.mjs), which found these.
-export const allow = [
-  {
-    token: '--mo-comp-slider-label-label-text-color',
-    theme: '@role:on-primary',
-    m3: '@role:inverse-on-surface',
-    class: 'fix',
-    batch: 'the rest',
-    reason: "The slider's value label text is on-primary; M3 (md.comp.slider.label.label-text.color) says inverse-on-surface.",
-  },
-];
+export const allow = [];

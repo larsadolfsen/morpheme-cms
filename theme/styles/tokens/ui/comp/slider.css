@@ -82,3 +82,25 @@
     --mo-comp-slider-along: var(--mo-comp-slider-length, 12rem);
   }
 }
+/* The value label's default colours for every theme; Material's declaration (tokens/material/comp/slider.css) comes later and wins. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-slider-value-indicator-container-color: var(--mo-comp-block-text);
+    --mo-comp-slider-value-indicator-label-label-text-color: var(--mo-comp-block-surface);
+  }
+}
