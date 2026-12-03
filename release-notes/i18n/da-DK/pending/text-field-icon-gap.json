@@ -1,0 +1,6 @@
+{
+  "id": "text-field-icon-gap",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Afstanden mellem et tekstfelts ikon og dets tekst er 16 dp, som Material 3 angiver"
+}
