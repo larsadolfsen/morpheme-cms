@@ -5,7 +5,7 @@
 // track snaps, so a swipe, a trackpad and the arrow keys scroll one image at a time, and the Previous and Next buttons scroll by one image's width (at
 // once with reduced motion). Left and Right move (the other way on a right-to-left page), Home and End go to the first and the last; the count
 // (the site's text, "3 of 12") is written where the image changes, which is announced politely. close() puts the focus back on what opened it.
-// It needs no library, no inline script and no address outside the site.
+// Opening it pushes one history entry with no address change, so Back closes it; closing it any other way goes back over that entry. It needs no library, no inline script and no address outside the site.
 import { dialog } from '@theme/ui/dialogControl';
 import { countText, indexAt, moved } from '@theme/ui/lightboxMath.mjs';
 
@@ -19,6 +19,8 @@ export type LightboxImage = {
   height?: number;
   alt: string;
   caption?: string;
+  /** A video instead of an image: the address that plays it (autoplay is added when it is the one in view), its title and its width / height (16:9 unless set). */
+  video?: { src: string; title: string; ratio?: number };
 };
 
 export type LightboxControls = {
@@ -39,6 +41,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let from: HTMLElement | null = null;
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const rtl = () => getComputedStyle(el).direction === 'rtl';
+  // One image's step along the track: its width and the gap to the next (a phone has a 16 dp gap).
+  const stride = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
 
   // The count, and the buttons at the first and the last image.
   function show(index: number) {
@@ -46,12 +50,13 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (count) count.textContent = countText(texts.count, index, total);
     if (previous) previous.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
+    play(index);
   }
 
   // The image `index` in view: by scrolling the track to it.
   function go(index: number, behavior: ScrollBehavior) {
     const at = moved(index, 0, total);
-    track.scrollTo({ left: (rtl() ? -1 : 1) * at * track.clientWidth, behavior });
+    track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior });
     show(at);
   }
 
@@ -59,7 +64,39 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     go(moved(current, delta, total), smooth());
   }
 
+  // A video plays only while it is the one in view: its address is set then and taken away when the track moves on (so a swipe stops it).
+  function play(index: number) {
+    const slides = [...track.children];
+    track.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((frame) => {
+      if (slides.indexOf(frame.closest('li')!) !== index) frame.removeAttribute('src');
+      else if (!frame.getAttribute('src')) {
+        const url = new URL(frame.dataset.src!, location.href);
+        url.searchParams.set('autoplay', '1');
+        frame.src = url.href;
+      }
+    });
+  }
+
+  function videoItem(image: LightboxImage) {
+    const li = document.createElement('li');
+    li.className = 'mo-lightbox__item';
+    const box = document.createElement('div');
+    box.className = 'mo-lightbox__video';
+    box.style.setProperty('--mo-comp-lightbox-ratio', String(image.video!.ratio || 16 / 9));
+    const frame = document.createElement('iframe');
+    frame.className = 'mo-lightbox__frame';
+    frame.dataset.src = image.video!.src;
+    frame.title = image.video!.title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.append(frame);
+    li.append(box);
+    return li;
+  }
+
   function item(image: LightboxImage, i: number) {
+    if (image.video) return videoItem(image);
     const li = document.createElement('li');
     li.className = 'mo-lightbox__item';
     const figure = document.createElement('figure');
@@ -94,6 +131,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     show(current);
     controls.open();
     go(current, 'auto');
+    // One history entry, the address unchanged, so the phone's and the browser's Back close it (below).
+    history.pushState({ moLightbox: true }, '');
   }
 
   // However it closes (the close button, Escape, close()): the track is emptied and the focus goes back to what opened it.
@@ -101,6 +140,12 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     track.replaceChildren();
     from?.focus();
     from = null;
+    // Closed by its own button or Escape: its history entry goes too, so none is left behind.
+    if (history.state?.moLightbox) history.back();
+  });
+  // Back (the phone's or the browser's) closes it: the entry is already gone, so the close above leaves the history alone.
+  window.addEventListener('popstate', () => {
+    if (el.open && !history.state?.moLightbox) void controls.close();
   });
 
   // The image the track shows as it is swiped or scrolled.
@@ -108,7 +153,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const at = indexAt(track.scrollLeft, track.clientWidth, total);
+      const at = indexAt(track.scrollLeft, stride(), total);
       if (at !== current) show(at);
     });
   });

@@ -1,0 +1,6 @@
+{
+  "id": "carousel-no-padding-clip",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Karruseller i Multi-browse og Hero glider elementer ud gennem skærmens kant, holder margenen på 16 px fri, når de står stille, og står altid med det sidste element ved kanten"
+}

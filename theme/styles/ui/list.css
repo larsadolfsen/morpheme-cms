@@ -16,7 +16,7 @@
   first and the last with the list's corners. A multi-action item (.mo-list__item-multi-action): an item's container and
   secondary actions beside it on one row, which has the container's state.
     The lines between items are the divider's (--mo-comp-divider-color, --mo-comp-divider-thickness; none in Material until a list asks for .mo-list__dividers-inset or -middle-inset)
-    --mo-comp-list-list-item-container-height, --mo-comp-list-md-comp-list-list-item-two-line-container-height, --mo-comp-list-md-comp-list-list-item-three-line-container-height   by its lines
+    --mo-comp-list-list-item-container-height, --mo-comp-list-list-item-two-line-container-height, --mo-comp-list-list-item-three-line-container-height   by its lines
     --mo-comp-list-list-item-top-space, --mo-comp-list-list-item-leading-space, --mo-comp-list-list-item-between-space
     --mo-comp-list-list-item-container-shape, --mo-comp-list-list-item-hovered-container-expressive-shape, --mo-comp-list-list-item-pressed-container-expressive-shape (also focused), --mo-comp-list-list-item-selected-container-expressive-shape
     --mo-comp-list-item-headline-size, --mo-comp-list-item-headline-weight   the headline of every item

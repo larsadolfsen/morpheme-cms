@@ -148,9 +148,10 @@ export const blocks = {
     rowOf: (n: number, total: number) => `Row ${n} of ${total}`,
     /** The caret of a row that folds out (Expandable list typed in place); its state is `aria-expanded`. */
     foldRow: 'Expand row',
-    /** The design of a list: rows on the page (plain), or each row on its own surface (segmented). */
+    /** The design of a list: rows on the page (standard), or each row on its own surface (segmented). */
     design: 'Design',
-    designPlain: 'Plain',
+    designStandard: 'Standard',
+    designPlain: 'Standard',
     designSegmented: 'Segmented',
     /** What leads the rows, one choice for the block as the media of Cards: an icon, an avatar, a square image or a landscape image. */
     leading: 'Media',
@@ -626,9 +627,16 @@ export const blocks = {
     slide: 'item',
     slideOf: (n: number, of: number) => `${n} of ${of}`,
     showAll: 'Show all',
-    showFewer: 'Show fewer',
     showAllOf: (header: string) => `Show all ${header}`,
-    showFewerOf: (header: string) => `Show fewer ${header}`,
+    /** The full-screen viewer a tap on an image opens (the Lightbox), in the site's language. */
+    viewer: 'Images',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
+    previousItems: 'Previous',
+    nextItems: 'Next',
+    position: '{index} of {total}',
     /** The shared text ("Blocks" › "Carousel"), and what it starts as on a site in this language. */
     more: 'Link text',
     moreText: 'Read more',

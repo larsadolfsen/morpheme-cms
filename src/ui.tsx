@@ -1376,11 +1376,11 @@ export function ImagePick({ id, src, onPick, onRemove }: { id?: string; src?: st
   );
 }
 
-/** A list of items (the theme's segmented list, listClass), each a FoldItem that folds out to its fields
+/** A list of items (the theme's segmented list, segmentedListClass), each a FoldItem that folds out to its fields
  * (the questions of a block). */
 export function FoldList({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) {
   return (
-    <ul ref={ref} className={listClass}>
+    <ul ref={ref} className={segmentedListClass}>
       {children}
     </ul>
   );
@@ -2812,12 +2812,17 @@ export function ChoiceRow({
 // ---------------------------------------------------------------------------------------------------
 // Lists of rows
 
-/** The classes of a list of rows (in Group, and alone in a sheet: where an image is used): the theme's segmented list
- * (Material 3 Expressive's), each row on its own surface. */
-export const listClass = siteListClasses('segmented');
+/** The classes of a standard list without surfaces (the theme's standard list, Material 3 baseline): items stand on what the list stands on. */
+export const standardListClass = siteListClasses('standard');
 
-/** The classes of a list without surfaces (the theme's standard list): a row or two that stand on the page, AccountRow. */
-export const plainListClass = siteListClasses('standard');
+/** The classes of a segmented list (Material 3 Expressive): each row on its own surface container. */
+export const segmentedListClass = siteListClasses('segmented');
+
+/** The editor's default list class: the segmented list (Material 3 Expressive), as on main. For a list without surfaces use standardListClass. */
+export const listClass = segmentedListClass;
+
+/** The former name for standardListClass, kept for backwards compatibility. */
+export const plainListClass = standardListClass;
 
 /** The small heading over a Group, and over what stands as one (the themes on Account): in Material 3's title small, as
  * written (not in capitals, Material 2's subheader), muted as a group's heading in a sheet (SheetGroupTitle). */
@@ -2955,7 +2960,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
   return (
     <section className="mo-editor-section">
       {title && <GroupTitle>{title}</GroupTitle>}
-      <ul className={listClass}>{children}</ul>
+      <ul className={segmentedListClass}>{children}</ul>
     </section>
   );
 }
@@ -3365,6 +3370,7 @@ function MainRail({ label, onOpen, footer, children }: { label: string; onOpen: 
       <SiteNavigationRail
         label={label}
         menuLabel={t.library.openMenu}
+        menuIcon="left_panel_open"
         expanded={false}
         onExpandedChange={onOpen}
         className="mo-editor-main-rail mo-editor-main-rail"
@@ -3728,7 +3734,7 @@ export function MenuButton({
 }) {
   return (
     <IconButton
-      icon={open ? materialIcon('left_panel_open') : materialIcon('left_panel_open')}
+      icon={open ? materialIcon('left_panel_close') : materialIcon('left_panel_open')}
       label={label}
       aria-expanded={open}
       className={className}

@@ -132,7 +132,8 @@ export const blocks: Messages['blocks'] = {
     foldRow: 'Udvid række',
     /** The design of a list: rows on the page, or each row on its own surface (a card). */
     design: 'Design',
-    designPlain: 'Almindelig',
+    designStandard: 'Standard',
+    designPlain: 'Standard',
     designSegmented: 'Segmenteret',
     leading: 'Medie',
     leadingIcon: 'Ikon',
@@ -573,9 +574,15 @@ export const blocks: Messages['blocks'] = {
     slide: 'element',
     slideOf: (n: number, of: number) => `${n} af ${of}`,
     showAll: 'Vis alle',
-    showFewer: 'Vis færre',
     showAllOf: (header: string) => `Vis alle ${header}`,
-    showFewerOf: (header: string) => `Vis færre ${header}`,
+    viewer: 'Billeder',
+    close: 'Luk',
+    previous: 'Forrige billede',
+    next: 'Næste billede',
+    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
+    previousItems: 'Forrige',
+    nextItems: 'Næste',
+    position: '{index} af {total}',
     more: 'Linktekst',
     moreText: 'Læs mere',
     example: [

@@ -14,6 +14,14 @@ export const ours = {
         'The inset divider\'s distance from each edge (M3: "inset dividers, which don\'t run the full width", 16 dp); md.comp.divider holds only thickness and color.',
     },
     {
+      token: '--mo-comp-divider-margin-bottom',
+      reason: 'M3 divider specs (Measurements): bottom margin 8dp; md.comp.divider holds only thickness and color.',
+    },
+    {
+      token: '--mo-comp-divider-margin-right',
+      reason: 'M3 divider specs (Measurements): right margin 8dp; md.comp.divider holds only thickness and color.',
+    },
+    {
       token: '--mo-comp-nav-bar-indicator-hover',
       reason:
         'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
@@ -214,6 +222,25 @@ export const ours = {
       token: '--mo-comp-carousel-height',
       reason:
         "How high a contained carousel is; M3 prints no height token for the carousel, only the layouts' item widths on its specs page.",
+    },
+    {
+      token: '--mo-comp-carousel-rest-strip',
+      reason: 'The strip at each side of a resting carousel, where no neighbouring item is drawn (M3: 16dp leading and trailing padding).',
+    },
+    {
+      token: '--mo-comp-carousel-rest-out',
+      reason:
+        'How far a leaving item stands beyond the gap at rest (the strip less the gap: 8dp to 16dp); M3 prints the 8dp and 16dp, no token.',
+    },
+    {
+      token: '--mo-comp-carousel-direction',
+      reason:
+        'The side a carousel row reads from: 1 for left to right, -1 for right to left, so the leaving item slides out the right way; M3 prints no token for it.',
+    },
+    {
+      token: '--mo-comp-carousel-inset',
+      reason:
+        "How far the page's text is from the screen's edge on a wide screen, so a carousel reaches the edge; M3 prints no token for it.",
     },
     { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
     {
@@ -849,6 +876,10 @@ export const ours = {
     { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
     { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
     { token: '--mo-comp-icon-color', reason: "The colour of an icon in its part's context." },
+    {
+      token: '--mo-comp-lightbox-ratio',
+      reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
+    },
     { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
     { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {

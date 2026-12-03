@@ -18,14 +18,20 @@
     --mo-comp-list-item-two-line-box: max(
       var(--mo-sys-target-size),
       calc(
-        var(--mo-comp-list-md-comp-list-list-item-two-line-container-height, var(--mo-comp-list-list-item-container-height)) +
+        var(
+            --mo-comp-list-list-item-two-line-container-height,
+            var(--mo-comp-list-md-comp-list-list-item-two-line-container-height, var(--mo-comp-list-list-item-container-height))
+          ) +
           var(--mo-comp-list-item-density)
       )
     );
     --mo-comp-list-item-three-line-box: max(
       var(--mo-sys-target-size),
       calc(
-        var(--mo-comp-list-md-comp-list-list-item-three-line-container-height, var(--mo-comp-list-list-item-container-height)) +
+        var(
+            --mo-comp-list-list-item-three-line-container-height,
+            var(--mo-comp-list-md-comp-list-list-item-three-line-container-height, var(--mo-comp-list-list-item-container-height))
+          ) +
           var(--mo-comp-list-item-density)
       )
     );

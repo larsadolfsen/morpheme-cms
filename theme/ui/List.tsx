@@ -52,6 +52,12 @@ export type ListItemLines = 1 | 2 | 3;
 /** A list's class. */
 export const listClass = 'mo-list';
 
+/** A standard list's class (Material 3 baseline). */
+export const standardListClass = 'mo-list mo-is-not-prose';
+
+/** A segmented list's class (Material 3 Expressive). */
+export const segmentedListClass = 'mo-list mo-is-not-prose mo-list__segmented';
+
 /** A list is never in the text's style (prose, which gives a <ul> its bullets, its indent and its space): its rows are
  * Material's, wherever it is drawn (the site, the editor, the Preview). */
 const listOutOfProse = 'mo-is-not-prose';

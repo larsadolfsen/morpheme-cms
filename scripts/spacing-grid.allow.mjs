@@ -46,4 +46,10 @@ export const allow = [
     reason:
       "a multi-browse or hero carousel's room after its last item: what is left of the row after that item rests where the first one does (theme/ui/carouselLayout.ts), so the last item can be the large one; the row's width decides it, it is not a layout space",
   },
+  {
+    selector: 'span.mo-carousel__item-ring',
+    props: ['margin'],
+    reason:
+      "a multi-browse or hero carousel item's focus ring: its side margins are the item's mask inset, a px value the keyline shift gives while the item changes size (theme/ui/carouselLayout.ts), so the ring lies on the visible card as the mask does; it is not a layout space",
+  },
 ];

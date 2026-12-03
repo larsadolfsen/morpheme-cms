@@ -11,7 +11,18 @@
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
-import { Button, EmptyNote, Group, GroupTitle, ImageCarousel, LeadingImage, ScoreRing, SupportingText, ListItem, listClass } from './ui';
+import {
+  Button,
+  EmptyNote,
+  Group,
+  GroupTitle,
+  ImageCarousel,
+  LeadingImage,
+  ScoreRing,
+  SupportingText,
+  ListItem,
+  segmentedListClass,
+} from './ui';
 import { ringScoreOf, statementOf } from './themeAccessibility.mjs';
 import { ConflictError, type RepoFile } from './github';
 import type { Env } from './App';
@@ -291,7 +302,7 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
     <Screen title={of?.name ?? t.common.parts.themes} wide back={{ href: `#${STORE_THEMES}`, label: t.common.parts.themeStore }}>
       {of ? (
         <>
-          <ul className={`${listClass} mo-editor-list-head`}>
+          <ul className={`${segmentedListClass} mo-editor-list-head`}>
             <ListItem
               leadingImage={{ src: of.icon }}
               headline={of.name}
