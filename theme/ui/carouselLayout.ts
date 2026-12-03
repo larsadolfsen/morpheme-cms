@@ -283,16 +283,11 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       const small = lengthOf(root, '--mo-comp-carousel-small-item-max-width', 56);
       const wide = q > 0 ? (width - 2 * small - (q + 1) * gap) / q : 0;
       if (k > 0 && items.length - k < sizes.length && wide >= large && max - 2 * toEnd >= toStart) {
-        const lines: Keyline[] = [{ loc: -gap - out - reach.before / 2, size: reach.before }];
-        let x = 0;
-        for (const size of [small, ...Array<number>(q).fill(wide), small]) {
-          lines.push({ loc: x + size / 2, size });
-          x += size + gap;
-        }
-        lines.push({ loc: x + out + reach.after / 2, size: reach.after });
-        while (lines.length < normal.lines.length) lines.push({ loc: lines[lines.length - 1].loc + reach.after / 2 + gap, size: 0 });
+        // Its keylines stand as every state's do (an item outside each end, `out` further), so as the row moves the gap between two items stays the carousel's gap; its offsets are the
+        // layout's own one step back, so from the rest before it the item that was the first large one shrinks to the small one in place and the medium one grows to the large one.
+        const lines = stateOf([small, ...Array<number>(q).fill(wide), small], width, gap, wide, 'first', reach, out).lines;
         if (lines.length === normal.lines.length) {
-          beforeEnd = { lines, offsets: normal.offsets, focal: normal.focal };
+          beforeEnd = { lines, offsets: normal.offsets.map((o) => o - stride), focal: normal.focal + 1 };
           // Whole px: a mask reaching a fraction of a px beyond its item is laid out on another sub-pixel, so its clipped edge lands a fraction off and paints into the strip.
           const grow = Math.ceil((wide - large) / 2);
           for (let i = k; i < items.length - 1; i++) grown[i] = grow;

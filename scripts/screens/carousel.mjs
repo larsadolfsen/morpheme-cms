@@ -809,7 +809,9 @@ async function checkCarouselRest(width, height) {
           await settle(250);
           const own = shown(items[i]);
           // `final`: the row ends before this item can be first (several large items fit): it rests in the end arrangement.
-          turns.push({ i, width: own.right - own.left, left: own.left, right: own.right, final: want >= room - 1 });
+          // `grown`: at Multi-browse's second last rest the large ones share the row less two small ones, so they are wider than a large one (--mo-comp-carousel-mask-grow).
+          const grown = parseFloat(getComputedStyle(items[i]).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
+          turns.push({ i, width: own.right - own.left, left: own.left, right: own.right, final: want >= room - 1, grown });
         }
       }
       row.scrollLeft = row.scrollWidth;
@@ -861,7 +863,7 @@ async function checkCarouselRest(width, height) {
     // Item i rests large. Up to the last item it starts 16 px from the left edge; the final items follow the end arrangement (M3, Specs: 16dp trailing padding), so the last one ends 16 px from the right.
     r.turns.forEach((t, i) => {
       const at1 = `${at}: item ${i + 1}`;
-      if (Math.abs(t.width - r.largest) > 1)
+      if (t.grown ? t.width < r.largest - 1 : Math.abs(t.width - r.largest) > 1)
         problems.push(`${at1} never rests large (${Math.round(t.width)} px, the large one is ${Math.round(r.largest)})`);
       else if (!t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
         problems.push(`${at1} rests large ${Math.round(t.left)} px from the left, not 16`);
@@ -1064,9 +1066,14 @@ async function checkCarousel(width, height) {
         widths: [...el.querySelectorAll('[data-carousel-item]')].map((i) => Math.round(i.getBoundingClientRect().width)),
         // A video item's box is the item (the video fills it: no empty area below or beside the still), and in the multi-aspect ratio layout as wide as its video.
         videoGaps: [...el.querySelectorAll('[data-carousel-item]')]
-          .map((i) => [i.getBoundingClientRect(), i.querySelector('[data-video]')?.getBoundingClientRect()])
+          // A Multi-browse item whose mask reaches beyond it (--mo-comp-carousel-mask-grow at each side) is drawn that much wider, and its video with it.
+          .map((i) => [
+            i.getBoundingClientRect(),
+            i.querySelector('[data-video]')?.getBoundingClientRect(),
+            2 * (parseFloat(getComputedStyle(i).getPropertyValue('--mo-comp-carousel-mask-grow')) || 0),
+          ])
           .filter(([, v]) => v)
-          .filter(([i, v]) => Math.abs(i.width - v.width) > 1 || Math.abs(i.height - v.height) > 1)
+          .filter(([i, v, g]) => Math.abs(i.width + g - v.width) > 1 || Math.abs(i.height - v.height) > 1)
           .map(([i, v]) => `${Math.round(v.width)}x${Math.round(v.height)} in ${Math.round(i.width)}x${Math.round(i.height)}`),
         itemLeft: Math.round(fb.left),
         rowLeft: Math.round(rb.left),
@@ -2352,7 +2359,8 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
         focused: document.activeElement === item,
         shown: ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) > 0,
         itemRing: getComputedStyle(item).outlineStyle,
-        inset: maskInset,
+        // How much narrower than its mask's box the item is drawn: the inset less what the mask reaches beyond the item (--mo-comp-carousel-mask-grow, Multi-browse's second last rest).
+        inset: maskInset - (parseFloat(getComputedStyle(item).getPropertyValue('--mo-comp-carousel-mask-grow')) || 0),
         ringInset: r.width ? (item.getBoundingClientRect().width - r.width) / 2 : 0,
         centered: !!row.closest('.mo-carousel')?.classList.contains('mo-carousel__center'),
         // The whole ring (the card's box grown by its reach) lies inside the row's clip.
