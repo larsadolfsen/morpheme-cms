@@ -186,10 +186,11 @@
     content: '';
     position: absolute;
     top: 50%;
-    /* Not over the chip's own button beside it (half the 0.25rem gap), the rest of the 48 px out to the chip's edge and, in a group, half way to the next chip. */
+    /* Not over the chip's own button beside it (0.125rem), the rest of the 48 px out to the chip's edge and past it: the target is 48 x 48 also in a
+       group (M3 Chips, specs: "Target size for close icon Min 48dp"). A neighbour chip is drawn after this one, so it keeps its own area. */
     left: -0.125rem;
-    right: calc(-1 * min(1.125rem, 0.35rem + var(--mo-sys-target-gap, 100vmax) / 2));
-    height: min(3rem, calc(100% + 0.25rem + var(--mo-sys-target-gap-block, var(--mo-sys-target-gap, 100vmax))));
+    right: -1.125rem;
+    height: 3rem;
     transform: translateY(-50%);
   }
   .mo-chip__remove:hover {
