@@ -42,8 +42,6 @@ export const allow = [
   // ---- to fix in batch: the rest
   { set: 'md.comp.extended-fab.large', attr: 'label-text.line-height', got: 24, want: 32, class: 'fix', batch: 'the rest' }, // 4x
   { set: 'md.comp.extended-fab.large', attr: 'label-text.size', got: 16, want: 24, class: 'fix', batch: 'the rest' }, // 4x
-  { set: 'md.comp.extended-fab.medium', attr: 'label-text.line-height', got: 24, want: 28, class: 'fix', batch: 'the rest' }, // 4x
-  { set: 'md.comp.extended-fab.medium', attr: 'label-text.size', got: 16, want: 22, class: 'fix', batch: 'the rest' }, // 4x
   {
     set: 'md.comp.extended-fab.secondary-container',
     attr: 'container.color',
