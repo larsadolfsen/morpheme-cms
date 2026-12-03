@@ -85,14 +85,14 @@
     );
   }
   /* A two-line item with a leading image is as high as the two-line item (M3: 72dp, Lists, Specs), so its image's room over and under it is
-     what is left of that height (8dp for a 56dp image), never more than the item's own top space. Without the two-line height: the top space. */
+     what is left of that height (8dp for a 56dp image), never more than the item's own top space. */
   :is(
     .mo-list__item-two-line,
     .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-content > .mo-list__item-supporting)
   ):has(> :is(.mo-list__item-leading-image, .mo-list__item-leading-video)) {
     padding-block: min(
-      var(--mo-comp-list-list-item-top-space, 0.85rem),
-      max(0px, (var(--mo-comp-list-item-two-line-box, 1000px) - var(--mo-comp-list-item-image-size, 3.5rem)) / 2)
+      var(--mo-comp-list-list-item-top-space),
+      max(0px, (var(--mo-comp-list-item-two-line-box) - var(--mo-comp-list-item-image-size)) / 2)
     );
   }
   .mo-list__item-three-line {

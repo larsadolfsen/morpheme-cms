@@ -1,6 +1,12 @@
 /* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
 
 @layer components {
+  :root {
+    /* The image of a list item (a post list sets its own on .mo-post-list). */
+    --mo-comp-list-item-image-size: 3.5rem;
+  }
+}
+@layer components {
   .mo-list__item-container {
     --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape, 0);
     /* The height of its first two lines (the headline and the supporting text's first line), where what stands
