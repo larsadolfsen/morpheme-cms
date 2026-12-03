@@ -60,6 +60,30 @@
     background: var(--mo-sys-color-secondary-container);
     color: var(--mo-sys-color-on-secondary-container);
   }
+  /* Its state layers (md.comp.toolbar.standard.selected.hovered, .focused and .pressed .state-layer.color: On secondary container, at 8 %, 10 % and
+     10 %): over the container it is painted with, so a selected toggle keeps them. Pressed is the ripple's wave alone, over the container at rest
+     (buttons.css, Pressed). The specificity is above the buttons' pointed-at and pressed rules. */
+  @media (hover: hover) {
+    :where(.mo-toolbar).mo-is-standard :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:hover {
+      background: color-mix(
+        in srgb,
+        var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-sys-color-secondary-container)
+      );
+      color: var(--mo-sys-color-on-secondary-container);
+    }
+  }
+  :where(.mo-toolbar).mo-is-standard :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:focus-visible {
+    background: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-sys-color-secondary-container)
+    );
+  }
+  .mo-toolbar.mo-is-standard .mo-icon-button.mo-is-standard[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-sys-color-secondary-container);
+    color: var(--mo-sys-color-on-secondary-container);
+  }
   /* Vibrant: in the accent, without a line; what stands on it turned around, as on a banner in the accent. */
   :where(.mo-toolbar).mo-is-vibrant {
     background: var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent));
