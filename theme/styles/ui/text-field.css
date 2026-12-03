@@ -22,6 +22,8 @@
     --mo-comp-text-field-label-surface   behind the name on an outlined field's edge (what the field stands on)
     --mo-comp-text-field-icon-size, --mo-comp-text-field-icon-color, --mo-comp-text-field-icon-padding, --mo-comp-text-field-icon-gap   the icons, the
       room between the field's edge and an icon, and between an icon and what is written
+    --mo-comp-filled-text-field-icon-size, --mo-comp-filled-text-field-icon-padding   the same for a filled field (24 and 12 dp, as M3 prints; the outlined
+      field's are the two above, until its own step)
     --mo-comp-text-field-affix-color, --mo-comp-text-field-disabled-opacity   the prefix and the suffix, and a field that cannot be used
     --mo-comp-text-field-multiline-radius   the corners of a field with several lines at most (else a pill's are too round)
 */
