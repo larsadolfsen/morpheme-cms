@@ -100,7 +100,7 @@
       [data-section-color='tertiary'],
       [data-section-picture]:not([data-section-color])
     ) {
-    --mo-comp-slider-value-indicator-container-color: var(--mo-comp-block-surface);
-    --mo-comp-slider-value-indicator-label-label-text-color: var(--mo-comp-block-text);
+    --mo-comp-slider-value-indicator-container-color: var(--mo-comp-block-text);
+    --mo-comp-slider-value-indicator-label-label-text-color: var(--mo-comp-block-surface);
   }
 }
