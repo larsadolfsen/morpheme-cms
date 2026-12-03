@@ -246,18 +246,6 @@ Source: `theme/ui/Search.tsx` (`SearchView`), `theme/styles/ui.css` (`.mo-search
 - **Date:** 2026-11-15. **PR:** #734.
 - **Status:** editor exception, kept as it is (owner, 21 Nov 2026: "We are focusing on the theme, not choices I have taken in the backend.").
 
-## The error text of a text field has no alert role (text field `:user-invalid`)
-
-Source: `theme/ui/TextField.tsx` (`.mo-text-field__invalid-text`), `theme/ui/textFieldUpdate.ts` (`syncInvalid`). Read 15 Nov 2026 on m3.material.io (Playwright): `/components/text-fields/overview`, `/specs`, `/guidelines` and `/accessibility`.
-
-### E1. The error text is linked by `aria-describedby`, not announced as an alert
-
-- **Material:** "When there is an error, "alert" is applied to the role and the error message to the text label." and "Text field error messages should be given an “alert” role in accessibility labels" (Text fields, accessibility).
-- **We do:** the line that says what is wrong has no `role="alert"`. While the field is invalid after the person has worked in it (`:user-invalid`), its `aria-invalid` is true and the line's id is in its `aria-describedby`, so a screen reader reads the message once, with the field.
-- **Why:** Chrome's Modern Web Guidance (`validate-input-after-interaction`, `accessible-error-announcement`) says to list the error in `aria-describedby` only while the field is invalid and not to make each message a live region, as a message that is shown rather than changed is not announced reliably and would be read twice. The owner's order puts the modern web guidance before Material 3 here: the PM, 15 Nov 2026 (owner: "We follow modern web").
-- **Date:** 2026-11-15 (owner, through the PM). **PR:** #783.
-- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
-
 ## The site's menu is the modal expanded navigation rail (follow-up of D2 of the Modern Web Guidance audit)
 
 Source: `theme/components/MobileMenu.tsx`, `theme/ui/NavigationDrawer.tsx`, `theme/styles/ui.css`. Read 15 Nov 2026 on m3.material.io (Playwright, every tab): `/components/navigation-drawer/overview`, `/specs`, `/guidelines`, `/accessibility` and `/components/navigation-rail/overview`, `/specs` (the token sets Common, Collapsed, Expanded, Item - Common, Item - Vertical and Item - Horizontal, opened), `/guidelines`, `/accessibility`. The measurement and anatomy images of the Specs pages did not load in headless Chromium (blurred placeholders), so numbers that only those images carry are not read here.
