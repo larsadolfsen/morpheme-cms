@@ -504,6 +504,65 @@
     display: none;
   }
 
+  /* Pressed (M3: md.comp.button.*.pressed.state-layer.opacity and md.comp.icon-button.*.pressed.state-layer.opacity, 10 %): the state layer
+     of a press is the ripple's wave (ripple.css, --mo-sys-state-pressed-state-layer-opacity), which replaces the pointed-at layer. So a
+     pressed button is back in its colours at rest, with no 8 % hover layer under the 10 % wave: the layers do not add up to 18 %.
+     One rule per kind, with a specificity above the pointed-at rules of the theme. */
+  .mo-button.mo-is-filled:active:not([aria-pressed]):not(:disabled) {
+    background: var(--mo-comp-button-filled-container-color, var(--mo-comp-block-accent));
+  }
+  .mo-button.mo-is-tonal:active:not([aria-pressed='true']):not(:disabled) {
+    background: var(--mo-comp-button-tonal-container-color, var(--mo-comp-block-tint));
+  }
+  .mo-button.mo-is-outlined:active:not([aria-pressed='true']):not(:disabled) {
+    background: var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface));
+  }
+  .mo-button.mo-is-text:active:not(:disabled) {
+    background: transparent;
+  }
+  .mo-button.mo-is-filled[aria-pressed='false']:active:not(:disabled) {
+    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
+  }
+  .mo-button.mo-is-filled[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
+  }
+  .mo-button.mo-is-tonal[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-button-tonal-selected-surface, var(--mo-sys-color-secondary));
+  }
+  .mo-button.mo-is-elevated[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-button-elevated-selected-surface, var(--mo-comp-block-accent));
+  }
+  .mo-button.mo-is-outlined[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text));
+  }
+  .mo-icon-button.mo-is-standard:active:not(:disabled) {
+    background: var(--mo-comp-icon-button-standard-surface, transparent);
+  }
+  .mo-icon-button.mo-is-filled:active:not([aria-pressed]):not(:disabled) {
+    background: var(--mo-comp-icon-button-filled-container-color, var(--mo-comp-block-accent));
+  }
+  .mo-icon-button.mo-is-tonal:active:not([aria-pressed]):not(:disabled) {
+    background: var(--mo-comp-icon-button-tonal-container-color, var(--mo-comp-block-tint));
+  }
+  .mo-icon-button.mo-is-outlined:active:not([aria-pressed='true']):not(:disabled) {
+    background: var(--mo-comp-icon-button-outlined-surface, var(--mo-comp-block-surface));
+  }
+  .mo-icon-button.mo-is-filled[aria-pressed='false']:active:not(:disabled) {
+    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
+  }
+  .mo-icon-button.mo-is-filled[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
+  }
+  .mo-icon-button.mo-is-tonal[aria-pressed='false']:active:not(:disabled) {
+    background: var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container));
+  }
+  .mo-icon-button.mo-is-tonal[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary));
+  }
+  .mo-icon-button.mo-is-outlined[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text));
+  }
+
   /* Without motion: the corners and the colours change at once. */
   @media (prefers-reduced-motion: reduce) {
     .mo-button,
