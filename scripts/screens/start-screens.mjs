@@ -195,11 +195,11 @@ async function checkStartGaps(width, height) {
   await page.close();
 }
 
-/** The main navigation (the rail, and the standard drawer it opens into) is drawn in M3's surface container, not in the page's own colour
- * (Navigation rail, Specs, Color: the Container role is "Surface container"; 0.19.7, owner, 25 Nov 2026: the rail lost its colour again
- * when 0.19.5 dropped the editor's override and the part fell back to the surface). Measures the computed background of the rail's frame
- * and of the open drawer against probes painted with the two roles: it must equal --mo-sys-color-surface-container and differ from
- * --mo-sys-color-surface. Light and dark. */
+/** The main navigation is drawn in M3's container roles, not in the page's own colour: the rail in surface container (Navigation rail, Specs,
+ * Color: "Surface container"; 0.19.7, owner, 25 Nov 2026: the rail lost its colour again when 0.19.5 dropped the editor's override and the
+ * part fell back to the surface) and the standard drawer in surface container low (Navigation drawer, Specs, Color: "Surface container low";
+ * QA 2.1, 0.19.8). Measures the computed background of the rail's frame and of the open drawer against probes painted with the roles: each
+ * must equal its role and differ from --mo-sys-color-surface. Light and dark. */
 async function checkMainNavColor(width, height) {
   const label = `${width}px main navigation colour`;
   for (const scheme of ['light', 'dark']) {
@@ -226,6 +226,7 @@ async function checkMainNavColor(width, height) {
         };
         return {
           container: paint('surface-container'),
+          containerLow: paint('surface-container-low'),
           surface: paint('surface'),
           rail: bg('.mo-editor-main-rail-frame'),
           drawer: bg('.mo-navigation-drawer__standard'),
@@ -233,8 +234,8 @@ async function checkMainNavColor(width, height) {
       });
     const found = [];
     let m = await measure();
-    if (m.rail) found.push(['the rail', m.rail]);
-    if (m.drawer) found.push(['the drawer', m.drawer]);
+    if (m.rail) found.push(['the rail', m.rail, 'container', 'surface-container']);
+    if (m.drawer) found.push(['the drawer', m.drawer, 'containerLow', 'surface-container-low']);
     if (width >= 600 && !m.drawer) {
       // Open the drawer (the menu button in the rail) to measure it as well.
       await page
@@ -244,13 +245,13 @@ async function checkMainNavColor(width, height) {
         .catch(() => {});
       await page.waitForTimeout(600);
       m = await measure();
-      if (m.drawer) found.push(['the open drawer', m.drawer]);
+      if (m.drawer) found.push(['the open drawer', m.drawer, 'containerLow', 'surface-container-low']);
     }
     if (!found.length) problems.push(`${label} ${scheme}: neither the rail nor the drawer was found`);
-    for (const [what, color] of found) {
+    for (const [what, color, key, role] of found) {
       if (color === m.surface)
-        problems.push(`${label} ${scheme}: ${what} is ${color}, the page's own surface colour; M3's role is surface-container`);
-      else if (color !== m.container) problems.push(`${label} ${scheme}: ${what} is ${color}, not surface-container (${m.container})`);
+        problems.push(`${label} ${scheme}: ${what} is ${color}, the page's own surface colour; M3's role is ${role}`);
+      else if (color !== m[key]) problems.push(`${label} ${scheme}: ${what} is ${color}, not ${role} (${m[key]})`);
     }
     await page.close();
   }
@@ -262,7 +263,7 @@ async function checkMainNavColor(width, height) {
  * The colors page's preview shows the site's own colours in both schemes, so it is not measured, and the docked search view only draws while open. Measured light and dark at 1280: the computed background of every visible match must equal the role painted on a probe in the same page. */
 const SURFACE_ROLES = [
   // [component and variant, selector, role, hash that shows it]
-  ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container', ''],
+  ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container-low', ''],
   ['Navigation rail frame', '.mo-editor-main-rail-frame', 'surface-container', ''],
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
   ['Page', 'body', 'surface', ''],
@@ -272,7 +273,7 @@ const SURFACE_ROLES = [
   ['Card, elevated', '.mo-card.mo-is-elevated', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', ''],
   ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
-  ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container', 'developer/parts/ui'],
+  ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
   ['Top app bar, scrolled', '.mo-top-app-bar[data-stuck]', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
   ['Toolbar, docked', '.mo-toolbar.mo-is-standard', 'surface-container', 'developer/parts/ui'],
