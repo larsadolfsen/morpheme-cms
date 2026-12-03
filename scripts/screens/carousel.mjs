@@ -2563,7 +2563,8 @@ async function checkCarouselEdgeBleed(width, height, rtl, gutter = '') {
 /** A multi-browse and a hero carousel at rest show only their own arrangement (owner, 3 Dec 2026: "The resting state should have 16px right margin", "When resting only a large medium and small item should be
  * visible"): at the scroll start, the scroll end and every rest between (each item brought to its place), every item painted inside the screen stands wholly between the 16 dp strips, the strips at both sides paint no
  * item (hit-tested across the strip at several heights, so a sliver the boxes' arithmetic misses is caught), and there are as many items as the arrangement has (multi-browse at least a large, a medium and a small one;
- * hero a large and a small one; centre-aligned hero small, large, small). What is painted is measured: the mask's box less its clip-path inset, inside the viewport. Left to right and right to left. */
+ * hero a large and a small one; centre-aligned hero small, large, small), with no empty space at either end (the items reach from strip to strip), and at the second last item's own rest in multi-browse
+ * small, large, small (owner, 3 Dec 2026). What is painted is measured: the mask's box less its clip-path inset, inside the viewport. Left to right and right to left. */
 async function checkCarouselRestArrangement(width, height, rtl) {
   const label = `${width}px carousel rest arrangement${rtl ? ' (right to left)' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -2658,6 +2659,7 @@ async function checkCarouselRestArrangement(width, height, rtl) {
               .map((p) => `${Math.round(p.from)}..${Math.round(p.to)}`),
             count: painted.length,
             sizes: painted.map((p) => Math.round(p.width)),
+            reach: painted.length ? [Math.min(...painted.map((p) => p.from)), Math.max(...painted.map((p) => p.to))] : [0, 0],
             inStrip: [...new Set(inStrip.map((h) => h.split(' ')[0]))].map(
               (side) =>
                 `${side} (${inStrip.filter((h) => h.startsWith(side)).length} points, e.g. ${inStrip.find((h) => h.startsWith(side))})`,
@@ -2675,7 +2677,10 @@ async function checkCarouselRestArrangement(width, height, rtl) {
         problems.push(
           `${at}: an item is painted outside the space between the ${r.strip} px strips of the ${r.vw} px screen: ${r.outside.join(', ')}`,
         );
-      const least = Math.min(kind === 'hero' ? 2 : 3, rest.left);
+      // The second last item's own rest in multi-browse: small, large, small, the last item 16 dp from the edge (owner, 3 Dec 2026: "The last image should always stick to the right. When the
+      // second last image is large, can the two others be small?").
+      const second = kind === 'multi-browse' && rest.left === 2;
+      const least = second ? 3 : Math.min(kind === 'hero' ? 2 : 3, rest.left);
       if (r.count < least) problems.push(`${at}: ${r.count} items are painted (${r.painted.join(', ')}), not at least ${least}`);
       // Scrolled to the start, the arrangement reads from its large ones: multi-browse large, then smaller (a medium and a small one last); a hero large then small; centred small, large, small.
       if (rest.start && r.count >= least) {
@@ -2685,6 +2690,17 @@ async function checkCarouselRestArrangement(width, height, rtl) {
             ? sz[0] < sz[1] / 2 && sz[sz.length - 1] < sz[1] / 2
             : sz[sz.length - 1] < sz[0] / 2 && sz.every((w, j) => j === 0 || w <= sz[j - 1] + 1);
         if (!ok) problems.push(`${at}: the items painted at the start are ${sz.join(', ')} px wide, not the layout's arrangement`);
+      }
+      // No empty space at either end: the items reach the strip at both sides, so the last one rests 16 dp from the screen's edge.
+      if (r.count && (Math.abs(r.reach[0] - r.strip) > 1.5 || Math.abs(r.reach[1] - (r.vw - r.strip)) > 1.5))
+        problems.push(
+          `${at}: the items painted (${r.painted.join(', ')}) do not reach from the ${r.strip} px strip at one side to the strip at the other (${r.strip}..${r.vw - r.strip}): an empty space`,
+        );
+      if (second && r.count >= least) {
+        const sz = r.sizes;
+        const big = Math.max(...sz);
+        if (!(sz[0] < big / 2 && sz[sz.length - 1] < big / 2))
+          problems.push(`${at}: at the second last item's rest the items painted are ${sz.join(', ')} px wide, not small, large, small`);
       }
     }
   }

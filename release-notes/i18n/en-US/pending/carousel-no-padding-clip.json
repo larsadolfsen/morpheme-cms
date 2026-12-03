@@ -2,5 +2,5 @@
   "id": "carousel-no-padding-clip",
   "kind": "line",
   "mark": "improvement",
-  "text": "Multi-browse and Hero carousels slide items out through the screen’s edge instead of cutting them before it, and keep the 16 px margin clear at rest"
+  "text": "Multi-browse and Hero carousels slide items out through the screen’s edge, keep the 16 px margin clear at rest and always rest with the last item at the edge"
 }
