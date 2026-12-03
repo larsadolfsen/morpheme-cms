@@ -6,25 +6,6 @@
 // theme/accessibility.json; `why` names it). The list is empty at release.
 // First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
-  // ---- to fix in batch: cards
-  {
-    set: 'md.comp.outlined-card',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'secondary-container|secondary-fixed',
-    want: 'surface',
-    class: 'fix',
-    batch: 'cards',
-  }, // 1x
-  {
-    set: 'md.comp.outlined-card',
-    attr: 'container.color',
-    mode: 'dark',
-    got: 'secondary-container|on-secondary-fixed-variant',
-    want: 'surface',
-    class: 'fix',
-    batch: 'cards',
-  }, // 1x
   // ---- to fix in batch: chips
   { set: 'md.comp.input-chip', attr: 'container.height', got: 36, want: 32, class: 'fix', batch: 'chips' }, // 4x
   // ---- to fix in batch: dialogs and sheets
