@@ -197,12 +197,16 @@ export default function TextField({
       {(line || counter || saying) && (
         <div className="mo-text-field__supporting-row">
           {saying && (
-            <p id={`${field}-invalid`} className="mo-text-field__supporting mo-text-field__invalid-text">
+            <p id={`${field}-invalid`} role="alert" className="mo-text-field__supporting mo-text-field__invalid-text">
               {saying}
             </p>
           )}
           {line && (
-            <p id={`${field}-supporting`} className="mo-text-field__supporting">
+            <p
+              id={`${field}-supporting`}
+              role={typeof error === 'string' && error ? 'alert' : undefined}
+              className="mo-text-field__supporting"
+            >
               {line}
             </p>
           )}
