@@ -13,7 +13,7 @@
                      (level 3), edge
     --mo-comp-dialog-scrim   the shade over the page behind a modal dialog (else --mo-comp-theme-scrim-colour, the text's colour, in
                      dark mode the page's, seen through)
-    --mo-comp-dialog-max-width   how wide a modal dialog is at most
+    --mo-comp-dialog-min-width, --mo-comp-dialog-max-width   how narrow and how wide a modal dialog is at most (280 and 560 dp)
     --mo-comp-dialog-padding   the room inside a basic dialog
     --mo-comp-dialog-icon-color, --mo-comp-dialog-headline-size, --mo-comp-dialog-headline-weight, --mo-comp-dialog-supporting-text-color   its parts
   A lightbox (Lightbox.tsx, .mo-lightbox in .mo-lightbox__modal, lightboxControl.ts: an image shown bigger; M3 has none): a modal <dialog> with the dialog's container, a header with the close button (.mo-lightbox__header), .mo-lightbox__content,

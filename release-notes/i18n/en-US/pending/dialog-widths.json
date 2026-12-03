@@ -1,0 +1,6 @@
+{
+  "id": "dialog-widths",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Dialogs are between 280 and 560 dp wide, as Material 3 prints"
+}

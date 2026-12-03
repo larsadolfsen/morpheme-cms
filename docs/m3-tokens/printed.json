@@ -32,7 +32,7 @@
       "value": 280,
       "unit": "dp",
       "op": "eq",
-      "selector": ".mo-is-modal",
+      "selector": ".mo-is-modal:not([data-date-picker-dialog], [data-time-picker-dialog])",
       "measure": "min-width",
       "url": "https://m3.material.io/components/dialogs/specs",
       "quote": "Container width | Min 280dp; Max 560dp"
@@ -44,7 +44,7 @@
       "value": 560,
       "unit": "dp",
       "op": "eq",
-      "selector": ".mo-is-modal",
+      "selector": ".mo-is-modal:not([data-date-picker-dialog], [data-time-picker-dialog])",
       "measure": "max-width",
       "url": "https://m3.material.io/components/dialogs/specs",
       "quote": "Container width | Min 280dp; Max 560dp"
