@@ -89,6 +89,35 @@
     background: var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent));
     color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
   }
+  /* A toggle icon button on a vibrant toolbar, selected (md.comp.toolbar.vibrant.selected.button.container.color: Surface container; .selected.icon.color:
+     On surface): unselected it rests as a standard one, in the toolbar's own text colour. Its state layers (.selected.hovered, .focused and .pressed
+     .state-layer.color: On surface, at 8 %, 10 % and 10 %) are mixed over the container; pressed is the ripple's wave alone, over the container at
+     rest (buttons.css, Pressed). The specificity is above the buttons' pointed-at and pressed rules, as for the standard toolbar above. */
+  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
+    background: var(--mo-sys-color-surface-container);
+    color: var(--mo-sys-color-on-surface);
+  }
+  @media (hover: hover) {
+    :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:hover {
+      background: color-mix(
+        in srgb,
+        var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-sys-color-surface-container)
+      );
+      color: var(--mo-sys-color-on-surface);
+    }
+  }
+  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:focus-visible {
+    background: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-sys-color-surface-container)
+    );
+  }
+  .mo-toolbar.mo-is-vibrant .mo-icon-button.mo-is-standard[aria-pressed='true']:active:not(:disabled) {
+    background: var(--mo-sys-color-surface-container);
+    color: var(--mo-sys-color-on-surface);
+  }
   /* Paired with a FAB: the FAB beside a floating toolbar (under a vertical one); collapsed into it, only the FAB,
      the toolbar shrinking towards it. */
   :where(.mo-toolbar).mo-is-with-fab {
