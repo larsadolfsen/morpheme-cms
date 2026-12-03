@@ -5,12 +5,14 @@
 /* ---- States: the ripple ---- */
 /*
   Material 3's pressed state (m3.material.io/foundations/interaction/states/applying-states): pressed, a part grows a
-  wave of its content's colour from where it was pressed until it covers the part, over the part's own colour when
-  pointed at, and the wave fades when it is let go. ../ui/ripple.script.ts draws it, on every page and in the editor, in
+  wave of its content's colour from where it was pressed until it covers the part, and the wave fades when it is let go.
+  The wave is the pressed state layer (md.sys.state.pressed.state-layer-opacity, 0.10, printed per part as for example
+  md.comp.button.filled.pressed.state-layer.opacity) and it replaces the pointed-at layer: a pressed button, icon button
+  is in its colours at rest under the wave (buttons.css, Pressed), so the layers do not add up; the other parts keep
+  their own pressed colour under it. ../ui/ripple.script.ts draws it, on every page and in the editor, in
   a .mo-ripple (the layer, in the part's shape) at the end of the part with a .mo-ripple__wave for each press
   (data-released when let go); the parts it is on are PARTS there, and they stand where they are (position: relative)
-  so the layer can be over them. A theme changes it with these variables (--mo-comp-ripple-opacity: 0 for none), and a part's
-  own pressed colour (its -pressed variable, else as pointed at) is under the wave. With reduced motion the wave does
+  so the layer can be over them. A theme changes it with these variables (--mo-comp-ripple-opacity: 0 for none). With reduced motion the wave does
   not grow: it fades in and out over the whole part.
     --mo-comp-ripple-colour (else the text's), --mo-comp-ripple-opacity, --mo-comp-ripple-duration (growing), --mo-comp-ripple-fade (fading)
 */
