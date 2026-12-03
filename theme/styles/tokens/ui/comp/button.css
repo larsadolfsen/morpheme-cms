@@ -211,7 +211,7 @@
       transparent
     );
   }
-  /* The outlined one's state layers take the label colour (M3), here the error role; the filled one's hover is its token above. */
+  /* The outlined one's state layers take the label colour (M3), here the error role; the filled one's hover is its token above. Pressed is the ripple's wave alone (buttons.css, Pressed). */
   @media (hover: hover) {
     .mo-button.mo-is-error.mo-is-outlined:hover {
       background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent);
@@ -219,8 +219,5 @@
   }
   .mo-button.mo-is-error.mo-is-outlined:focus-visible {
     background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%), transparent);
-  }
-  .mo-button.mo-is-error.mo-is-outlined:active {
-    background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%), transparent);
   }
 }
