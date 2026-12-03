@@ -68,7 +68,7 @@
     font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight));
     font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size));
     letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: 1;
+    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
     text-decoration: none;
     cursor: pointer;
     transition:
