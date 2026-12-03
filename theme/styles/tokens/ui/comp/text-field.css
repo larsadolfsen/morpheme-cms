@@ -9,15 +9,18 @@
   }
 }
 /* Text fields, Specs, Filled text field: the leading and trailing icon are 24dp (md.comp.filled-text-field.leading-icon.size, trailing-icon.size), with "Left/right padding with
-   icons: 12dp", so the icon's 48dp box is 12 + 24 + 12. Outlined text field, Specs: the same (md.comp.outlined-text-field.leading-icon.size, trailing-icon.size, 24dp; 12dp). */
+   icons: 12dp", so the icon's 48dp box is 12 + 24 + 12. Outlined text field, Specs: the same (md.comp.outlined-text-field.leading-icon.size, trailing-icon.size, 24dp; 12dp).
+   Both kinds: "Padding between icons and text: 16dp", so the gap is 16dp. */
 @layer components {
   :where(.mo-text-field).mo-is-filled {
     --mo-comp-text-field-icon-size: var(--mo-comp-filled-text-field-icon-size, 1.5rem);
     --mo-comp-text-field-icon-padding: var(--mo-comp-filled-text-field-icon-padding, 0.75rem);
+    --mo-comp-text-field-icon-gap: var(--mo-comp-filled-text-field-icon-gap, 1rem);
   }
   :where(.mo-text-field).mo-is-outlined {
     --mo-comp-text-field-icon-size: var(--mo-comp-outlined-text-field-icon-size, 1.5rem);
     --mo-comp-text-field-icon-padding: var(--mo-comp-outlined-text-field-icon-padding, 0.75rem);
+    --mo-comp-text-field-icon-gap: var(--mo-comp-outlined-text-field-icon-gap, 1rem);
   }
 }
 @layer components {
