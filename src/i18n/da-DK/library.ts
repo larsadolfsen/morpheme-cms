@@ -93,7 +93,7 @@ export const library: Messages['library'] = {
   themeA11yNotYours: 'Dine egne farver og billeder er ikke en del af det.',
   themeA11yCheck: (part, criterion, why) => (why ? `${part} (${criterion}): ${why}` : `${part} (${criterion})`),
   themeA11yParts: {
-    'segmented-button': 'Størrelse på segmenteret knap',
+    'button-group': 'Størrelse på knapgruppe',
     'button-xsmall': 'Størrelse på ekstra lille knap',
     'button-medium': 'Størrelse på mellemstor knap',
     'button-large': 'Størrelse på stor knap',
