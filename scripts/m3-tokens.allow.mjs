@@ -8,15 +8,6 @@
 // through the rename map (scripts/m3-tokens.renames.mjs), which found these.
 export const allow = [
   {
-    token: '--mo-comp-navigation-rail-active-indicator-color',
-    theme: '@role:surface-container-high',
-    m3: '@role:secondary-container',
-    class: 'fix',
-    batch: 'app bars and navigation',
-    reason:
-      "The active item's indicator is surface-container-high; M3 (md.comp.navigation-rail.active-indicator.color, the baseline rail: the collapsed Expressive rail prints none) says secondary-container.",
-  },
-  {
     token: '--mo-comp-nav-bar-item-active-indicator-color',
     theme: '@role:surface-container-high',
     m3: '@role:secondary-container',

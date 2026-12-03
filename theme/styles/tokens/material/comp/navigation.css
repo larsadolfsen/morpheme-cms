@@ -42,8 +42,8 @@
   --mo-comp-navigation-rail-inactive-label-text-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-navigation-rail-active-label-text-color: var(--mo-sys-color-on-surface);
   --mo-comp-navigation-rail-active-indicator-shape: var(--mo-sys-shape-corner-full);
-  --mo-comp-navigation-rail-active-indicator-color: var(--mo-sys-color-surface-container-high);
-  --mo-comp-nav-rail-indicator-text: var(--mo-sys-color-on-surface);
+  --mo-comp-navigation-rail-active-indicator-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-nav-rail-indicator-text: var(--mo-sys-color-on-secondary-container);
   --mo-comp-nav-rail-indicator-hover: var(--mo-sys-state-hover-state-layer-color);
   --mo-comp-nav-rail-label-selected-weight: 500;
 }
