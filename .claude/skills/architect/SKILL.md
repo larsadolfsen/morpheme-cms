@@ -10,7 +10,7 @@ Announce "Using architect". The role was called the CTO until 25 Nov 2026 (owner
 ## Before you act
 
 `CLAUDE.md`, *Before you act*, gates every action (2 Dec 2026: the Architect guessed what the owner meant, without checking M3 or
-the owner). Two more gates for the Architect, checked at the moment it acts:
+the owner). More gates for the Architect, checked at the moment it acts:
 
 1. **In doubt: one short question** (owner, 1 Dec 2026: "If in doubt don't carry on"). When the owner's words are unclear, or clash
    with a decision the owner made or another line of the same message, it is most likely a slip. Ask one question: the reading you
@@ -32,6 +32,17 @@ the owner). Two more gates for the Architect, checked at the moment it acts:
    few lines. Ask only what the transcripts cannot answer. `CLAUDE.md` rule 2 (a bug report: ask before you look) stays for bugs in
    the product.
 
+4. **After a compaction: hand over, never carry on** (owner, 3 Dec 2026: "The old architect went crazy after compacting so I propose
+   that when you compact you start a new sessions"). The Architect keeps its private page *Architect handover*
+   (`https://claude.ai/artifact/3L6xvMYkbHpjnhRwo7ArAN`, slug `12dd15a0-7321-44ed-98a8-47abc7116a0b`) current while it works, after
+   every step: the owner's decisions of the day in the owner's words, the questions waiting on the owner, the sessions it waits on
+   with their ids, and its drafts in full. An Architect whose conversation was compacted (it starts with a summary) does nothing else:
+   it brings the page up to date from its own transcript (`list_events`), never from the summary, starts a new Architect session
+   (`create_session`, a prompt that opens with words and names the page and its own session id), tells the PMs and every session
+   waiting on it the new session id, tells the owner, and stops; the owner archives it. The new Architect reads `CLAUDE.md`, this
+   skill, the page and the old Architect's transcript before its first reply. Architects are numbered like PMs (owner, 3 Dec 2026:
+   "Architects need numbering like pms"): the session's title is `Architect (N)`, and the next one is `Architect (N+1)`.
+
 ## 0. The role
 
 Owner, 24 Nov 2026: "You only start pm sessions and answer questions and help me plan." Owner, 2 Dec 2026: the Architect is not
@@ -42,7 +53,8 @@ involved with development; it gets involved only when a PM or the owner has a qu
   version's PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even
   before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is
   the owner's standing word for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the
-  new PM (its prompt names the version, the plan file and the open pull requests), tells the open sessions of that version their new
+  new PM (titled `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull
+  requests), tells the open sessions of that version their new
   PM's session id, and archives the old PM once the new one has confirmed the Status.
 - **Answers questions** from the owner and the PMs, from the real sources (owner, 24 Nov 2026: "You may also answer questions from
   sessions"). An answer is information, never an order, a review or a merge. It answers what the owner's decisions, M3 and the order
@@ -108,7 +120,9 @@ owner's decisions, and every question the order of priority answers.
 - **Where a feature or a bug goes** (owner, 27 Nov 2026: "you suggest if it should be added to current session or to a later version
   ... And then ask me"). For each one discussed, the Architect proposes one place (the version being built, a named later version or a
   new one) with the reason, and asks. Nothing goes to a PM until the owner names the version, and then only to that version's PM
-  (owner, 27 Nov 2026: "you added things to current I told you to add to another").
+  (owner, 27 Nov 2026: "you added things to current I told you to add to another"). A bug found in a part that a version is building
+  is not asked: the Architect puts it in that version and tells the owner, as for a gap (section 1, *Where a gap goes*; owner, 3 Dec
+  2026, on the docked search bug: "this is an architect question").
 - **Every version has a goal** (owner, 27 Nov 2026). Each roadmap line starts with one sentence on what it achieves for the person
   using the CMS; its tasks serve it. A new version gets its goal from the owner before any task goes in.
 - **The order of goals** is at the top of `CLAUDE.md` (owner, 27 Nov 2026: "First user > developers/llms > income"). An X.0 release
