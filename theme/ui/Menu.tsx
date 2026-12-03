@@ -258,7 +258,7 @@ export function DropdownMenu({
   return (
     <div className={['mo-dropdown-menu', className].filter(Boolean).join(' ')} data-dropdown-menu="">
       {iconButton ? (
-        <IconButton icon={icon ?? 'list'} label={label} {...button} />
+        <IconButton icon={icon ?? 'menu'} label={label} {...button} />
       ) : (
         <Button kind={kind} size={size} icon={icon} trailingIcon="keyboard_arrow_down" {...button}>
           {label}

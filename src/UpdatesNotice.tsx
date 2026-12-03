@@ -18,7 +18,7 @@ import { changesSince, versioned, type Versions } from './startView.mjs';
 import { keepStored, SEEN, storedSeen } from './startStorage';
 import type { RepoFile } from './github';
 import { SiteCard, SiteDivider, SiteIconButton, SiteTooltip } from './themeUi';
-import { ArrowLink, Button, ListItem, listClass } from './ui';
+import { ArrowLink, Button, ListItem, segmentedListClass } from './ui';
 import { materialIcon } from './icon';
 import { CMS_ROUTE } from './CmsPage';
 import { LICENSES_ROUTE } from './Licenses';
@@ -146,7 +146,7 @@ export function UpdatesNotice({ files }: { files: RepoFile[] }) {
       {updatedApps.length > 0 && (
         <>
           <SiteDivider />
-          <ul className={`${listClass} mo-editor-updates-notice-apps`}>
+          <ul className={`${segmentedListClass} mo-editor-updates-notice-apps`}>
             {updatedApps.map(({ app, version }) => (
               <ListItem
                 key={app.id}

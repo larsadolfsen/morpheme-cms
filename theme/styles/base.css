@@ -75,8 +75,8 @@
   }
 }
 
-/* z-index scale (documented, no ad-hoc values): action bar 30, header 40, cookie banner 42 (under the
-   open menu, which must stay usable), menu 45, skip link 50 */
+/* z-index scale (documented, no ad-hoc values): action bar 30, snackbar 40, cookie banner 42 (under the
+   header and the open menu, which must stay usable), header 43 and a Carousel's Show all page 43, menu 45, skip link 50 */
 
 @layer base {
   html {
@@ -146,8 +146,8 @@
   /* The text's spaces are on the 4dp grid (Material 3's spacing units are multiples of 4dp and 8dp; it prints no paragraph
    or heading space, so these are the nearest rule): a paragraph 16px, a title above 32px and below 12px (the h2's 56 and 28 are on the grid already). They replace the typography
    plugin's em spaces (17.5, 27.5, 35.19, 13.2), which land off the grid. Not the paragraphs of a list item, which the
-   plugin spaces itself, and the first and last child keep no space, as the plugin has it. */
-  .mo-prose :where(p):not(:where(li > p)) {
+   plugin spaces itself, and not a top app bar's headline (the bar centres it, as M3's Top app bar prints), and the first and last child keep no space, as the plugin has it. */
+  .mo-prose :where(p):not(:where(li > p, .mo-top-app-bar__headline)) {
     margin-block: 0 var(--mo-sys-prose-space, 1rem);
   }
   /* Not the headline of a list item (a post's title in the Blog posts block): its space and size are the list item's. */
@@ -248,7 +248,7 @@
     border-radius: 0;
   }
   /* Video embeds (an embed that needs another size, an app's calendar, sets its own). */
-  .mo-prose :where(iframe) {
+  .mo-prose :where(iframe:not(.mo-lightbox__frame)) {
     width: 100%;
     aspect-ratio: 16 / 9;
     height: auto;

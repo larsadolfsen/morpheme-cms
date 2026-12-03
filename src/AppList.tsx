@@ -28,7 +28,18 @@
 // turns the active one off (it stays installed, with its settings and data), in the same commit.
 import { useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
-import { Button, EmptyNote, Group, LeadingIcon, SupportingText, SearchRow, useKept, ListItem, listClass, type TabChoice } from './ui';
+import {
+  Button,
+  EmptyNote,
+  Group,
+  LeadingIcon,
+  SupportingText,
+  SearchRow,
+  useKept,
+  ListItem,
+  segmentedListClass,
+  type TabChoice,
+} from './ui';
 import { pagesWith } from './BlockSettings';
 import { ConflictError, type Change, type RepoFile } from './github';
 import { cookieChanges, inCookieList } from './cookieList';
@@ -393,7 +404,7 @@ export function DeveloperPage({ slug, env, files }: { slug: string; env: Env; fi
   return (
     <Screen title={name ?? t.apps.developer} wide back={backToStore}>
       {name && (
-        <ul className={listClass}>
+        <ul className={segmentedListClass}>
           <ListItem
             icon={materialIcon('account_circle')}
             headline={name}
@@ -841,7 +852,7 @@ function AppHead({
 }) {
   return (
     <div className="mo-editor-app-list-heading">
-      <ul className={listClass}>
+      <ul className={segmentedListClass}>
         <ListItem
           leading={icon}
           headline={label}

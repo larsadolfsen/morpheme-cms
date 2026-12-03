@@ -1,6 +1,11 @@
 {
   "permissions": {
-    "allow": ["Bash(git push origin:*)", "Bash(git push -u origin:*)"],
+    "allow": [
+      "Bash(git push origin:*)",
+      "Bash(git push -u origin:*)",
+      "Bash(gh api -X PUT repos/larsadolfsen/morpheme-cms/pulls/*/merge:*)",
+      "Bash(gh api -X POST repos/larsadolfsen/morpheme-cms/merges:*)"
+    ],
     "deny": [
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",

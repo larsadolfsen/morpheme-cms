@@ -1,0 +1,6 @@
+{
+  "id": "carousel-keys",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "In a carousel, Home and End go to the first and the last item and no longer scroll the page"
+}

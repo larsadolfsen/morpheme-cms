@@ -2,7 +2,7 @@
 // to an item, and a multi-browse or hero carousel's items grow and shrink as they pass (carouselLayout in
 // carouselLayout.ts). Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without a carousel
 // on the page it does nothing.
-import { carouselLayout, scrollFor, shownItem } from '@theme/ui/carouselLayout';
+import { carouselLayout, scrollFor, shownItem, trackSteps } from '@theme/ui/carouselLayout';
 
 export default function carousel() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,15 @@ export default function carousel() {
     const row = carousel.querySelector<HTMLElement>('[data-carousel-items]')!;
     const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
     if (indicator) indicator.hidden = false;
-    carouselLayout(carousel);
+    let stop: (() => void) | undefined = carouselLayout(carousel);
+    trackSteps(carousel);
+    // While the block is a page of its own (the Carousel's Show all page, `data-view`: its items in a grid, not a row), the row's shape is not worked out: it is as it was at the start when the page closes.
+    const block = carousel.closest<HTMLElement>('[data-carousel-block]');
+    if (block)
+      new MutationObserver(() => {
+        stop?.();
+        stop = block.hasAttribute('data-view') ? undefined : carouselLayout(carousel);
+      }).observe(block, { attributes: true, attributeFilter: ['data-view'] });
 
     const go = (i: number) => row.scrollTo({ left: scrollFor(row, i), behavior: reduce ? 'auto' : 'smooth' });
     const update = () => {

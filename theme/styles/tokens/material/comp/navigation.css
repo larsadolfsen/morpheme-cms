@@ -21,11 +21,11 @@
   --mo-comp-nav-bar-container-color: var(--mo-sys-color-surface-container);
   --mo-comp-nav-bar-line: transparent;
   --mo-comp-nav-bar-item-inactive-label-text-color: var(--mo-sys-color-on-surface-variant);
-  --mo-comp-nav-bar-item-active-label-text-color: var(--mo-sys-color-on-surface);
+  --mo-comp-nav-bar-item-active-label-text-color: var(--mo-sys-color-secondary);
   --mo-comp-nav-bar-item-vertical-active-indicator-width: 3.5rem;
   --mo-comp-nav-bar-item-active-indicator-shape: var(--mo-sys-shape-corner-full);
-  --mo-comp-nav-bar-item-active-indicator-color: var(--mo-sys-color-surface-container-high);
-  --mo-comp-nav-bar-indicator-text: var(--mo-sys-color-on-surface);
+  --mo-comp-nav-bar-item-active-indicator-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-nav-bar-indicator-text: var(--mo-sys-color-on-secondary-container);
   --mo-comp-nav-bar-indicator-hover: var(--mo-sys-state-hover-state-layer-color);
   --mo-comp-nav-bar-label-selected-weight: 500;
   /* The navigation rail: 96px collapsed and 220px wide, in the surface container (Navigation rail, Specs, Color: the Container is
@@ -42,8 +42,8 @@
   --mo-comp-navigation-rail-inactive-label-text-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-navigation-rail-active-label-text-color: var(--mo-sys-color-on-surface);
   --mo-comp-navigation-rail-active-indicator-shape: var(--mo-sys-shape-corner-full);
-  --mo-comp-navigation-rail-active-indicator-color: var(--mo-sys-color-surface-container-high);
-  --mo-comp-nav-rail-indicator-text: var(--mo-sys-color-on-surface);
+  --mo-comp-navigation-rail-active-indicator-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-nav-rail-indicator-text: var(--mo-sys-color-on-secondary-container);
   --mo-comp-nav-rail-indicator-hover: var(--mo-sys-state-hover-state-layer-color);
   --mo-comp-nav-rail-label-selected-weight: 500;
 }

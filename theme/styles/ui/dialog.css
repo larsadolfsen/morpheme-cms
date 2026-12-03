@@ -21,7 +21,9 @@
   /* A modal dialog: in the middle of the screen over the scrim, coming up a little as it opens. */
   :where(dialog).mo-is-modal {
     width: calc(100% - 2rem);
-    max-width: var(--mo-comp-dialog-max-width, 28rem);
+    /* Dialogs, Specs: "Container width: Min 280dp; Max 560dp" (the full-screen kind: "Max 560dp"). */
+    min-width: var(--mo-comp-dialog-min-width, 17.5rem);
+    max-width: var(--mo-comp-dialog-max-width, 35rem);
     margin: auto;
     padding: 0;
     border: 0;

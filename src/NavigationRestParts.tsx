@@ -280,13 +280,7 @@ export default function NavigationRestParts() {
               {colors.map((color) => (
                 <SiteToolbar key={color} label={say.colors[color]} kind="floating" color={color}>
                   {actions.map((icon, i) => (
-                    <SiteIconButton
-                      key={icon}
-                      icon={icon}
-                      label={say.actions[i]}
-                      kind={i === 0 ? 'filled' : undefined}
-                      aria-pressed={i === 0}
-                    />
+                    <SiteIconButton key={icon} icon={icon} label={say.actions[i]} aria-pressed={i === 0} />
                   ))}
                 </SiteToolbar>
               ))}

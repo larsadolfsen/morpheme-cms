@@ -77,6 +77,7 @@ const menuProps = {
                 <button
                   type="button"
                   class="mo-header__nav-toggle"
+                  aria-haspopup="menu"
                   aria-expanded="false"
                   aria-controls={`menu-${i}`}
                   aria-label={siteT.theme.subpagesOf(item.label)}
@@ -88,10 +89,16 @@ const menuProps = {
               {item.children && (
                 // A menu (m3.material.io/components/menus) that opens on hover and with the button before it.
                 <div id={`menu-${i}`} class:list={['mo-header__submenu', i >= nav.length - 2 && 'mo-is-end']}>
-                  <ul class={menuClass}>
+                  <ul class={menuClass} role="menu" aria-label={item.label}>
                     {item.children.map((child) => (
-                      <li>
-                        <a href={child.href} class={menuItemClass} aria-current={current === child.href ? 'page' : undefined}>
+                      <li role="none">
+                        <a
+                          href={child.href}
+                          class={menuItemClass}
+                          role="menuitem"
+                          tabindex="-1"
+                          aria-current={current === child.href ? 'page' : undefined}
+                        >
                           {child.label}
                         </a>
                       </li>
@@ -137,8 +144,8 @@ const menuProps = {
 <script>
   // A menu's button opens and closes it (aria-expanded). Keys (M3's menus Accessibility, "Keyboard navigation"): Down and Up arrows on the button open it
   // on its first or last item; in it the arrows go between the items (round), Home and End to the first and the last, a letter to the next item starting
-  // with it; Escape closes it and puts the focus back on the button; a click outside it and focus leaving it close it too. The items stay links in a list
-  // (a site's navigation is a disclosure, not an application menu), so Tab still goes through them.
+  // with it; Escape closes it and puts the focus back on the button; a click outside it and focus leaving it close it too. The list is a menu
+  // (role="menu", its links menuitem with tabindex -1, so the focus moves with the keys and Tab leaves the menu), as M3's Accessibility prints the role.
   import { nextInMenu } from '@morphemecms/cms/lib/menuTypeAhead.mjs';
   const items = [...document.querySelectorAll<HTMLElement>('[data-nav-item]:has([data-nav-toggle])')];
   const setOpen = (item: HTMLElement, open: boolean) => {

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import { MorphemeConnection } from './MorphemeConnection';
 import { ReleaseNotes, type VersionNotes } from './ReleaseNotes';
-import { ArrowLink, Button, EmptyNote, ListItem, listClass, ProblemNote, SupportingText } from './ui';
+import { ArrowLink, Button, EmptyNote, ListItem, segmentedListClass, ProblemNote, SupportingText } from './ui';
 import { backFrom } from './site';
 import { cmsView } from './cmsView.mjs';
 import { runningLine, runningNotes } from './bundledNotes';
@@ -71,7 +71,7 @@ const BuildLink = ({ href, version }: { href: string | null; version: string }) 
 /** A line of the status text, with its icon only where the icon means something (a warning, an update). */
 function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boolean; children: ReactNode }) {
   return (
-    <ul className={`${listClass} mo-editor-status-line`} data-error={error || undefined}>
+    <ul className={`${segmentedListClass} mo-editor-status-line`} data-error={error || undefined}>
       <ListItem icon={Glyph} headline={children} lines={3} />
     </ul>
   );
@@ -168,7 +168,7 @@ export default function CmsPage() {
             {view.npmCommand && (
               <div>
                 <p>{t.cms.needsNpm}</p>
-                <ul className={listClass}>
+                <ul className={segmentedListClass}>
                   <ListItem headline={<code>{view.npmCommand}</code>} truncate />
                 </ul>
               </div>
@@ -179,7 +179,7 @@ export default function CmsPage() {
               </StatusLine>
             )}
             {view.blocked?.kind === 'unsafe-code' && (
-              <ul className={listClass}>
+              <ul className={segmentedListClass}>
                 {view.blocked.lines.map((line) => (
                   <ListItem key={line} headline={<code>{line}</code>} truncate />
                 ))}

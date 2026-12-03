@@ -22,9 +22,11 @@
 // the same classes with carouselClass.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useOnSite } from '@morphemecms/cms/src/standard/view';
+import IconButton from '@theme/ui/IconButton';
 import {
   aspectOf,
   carouselLayout,
+  trackSteps,
   scriptedLayouts,
   scrollFor,
   shownItem,
@@ -58,6 +60,8 @@ export default function Carousel({
   roleDescription,
   itemRoleDescription,
   indicatorLabels,
+  previousLabel,
+  nextLabel,
   itemsFocusable,
   className,
 }: {
@@ -68,6 +72,9 @@ export default function Carousel({
   roleDescription: string;
   itemRoleDescription: string;
   indicatorLabels?: string[];
+  /** The names of the next and previous buttons (M3, desktop components): given, the carousel has them, built into a hero and shown on hover or focus in the others (carousel.css). */
+  previousLabel?: string;
+  nextLabel?: string;
   /** Every item has something to focus in it (or is a tab stop itself): the row is then no tab stop, so the first Tab lands on the first item (M3, Accessibility, Initial focus). */
   itemsFocusable?: boolean;
   className?: string;
@@ -83,6 +90,8 @@ export default function Carousel({
     () => (root.current && scriptedLayouts.includes(layout) ? carouselLayout(root.current) : undefined),
     [layout, alignment, items.length],
   );
+  // The next and previous buttons step the row and are hidden where it cannot go on.
+  useEffect(() => (root.current && previousLabel ? trackSteps(root.current) : undefined), [layout, items.length, previousLabel]);
   // With focusable items the row is no tab stop; where nothing in it can take focus (the editor's previews draw the items inert) it is one again.
   const [stop, setStop] = useState(!itemsFocusable);
   useEffect(() => {
@@ -135,15 +144,32 @@ export default function Carousel({
             style={multiAspect ? ({ '--mo-comp-carousel-item-aspect': aspectOf(item.aspect) } as CSSProperties) : undefined}
           >
             {contained ? (
-              <div className="mo-carousel__item-mask" data-carousel-mask="">
-                {item.content}
-              </div>
+              <>
+                <div className="mo-carousel__item-mask" data-carousel-mask="">
+                  {item.content}
+                </div>
+                <span className="mo-carousel__item-ring" data-carousel-ring="" aria-hidden="true" />
+              </>
             ) : (
               item.content
             )}
           </li>
         ))}
       </ul>
+
+      {previousLabel && nextLabel && (
+        <div className="mo-carousel__nav">
+          <IconButton
+            icon="chevron_left"
+            label={previousLabel}
+            kind="tonal"
+            className="mo-carousel__previous"
+            data-carousel-previous=""
+            hidden
+          />
+          <IconButton icon="chevron_right" label={nextLabel} kind="tonal" className="mo-carousel__next" data-carousel-next="" hidden />
+        </div>
+      )}
 
       {/* No page indicator for 'multi-aspect-ratio': its items differ in width, so a dot per step does not fit, and M3 prints none. */}
       {indicatorLabels && !multiAspect && (

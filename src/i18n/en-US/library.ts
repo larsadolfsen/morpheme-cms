@@ -140,7 +140,7 @@ export const library = {
   /** A check: the part and its WCAG criterion, then what was measured. */
   themeA11yCheck: (part: string, criterion: string, why: string) => (why ? `${part} (${criterion}): ${why}` : `${part} (${criterion})`),
   themeA11yParts: {
-    'segmented-button': 'Segmented button size',
+    'button-group': 'Button group size',
     'button-xsmall': 'Extra small button size',
     'button-medium': 'Medium button size',
     'button-large': 'Large button size',

@@ -13,7 +13,7 @@
                      (level 3), edge
     --mo-comp-dialog-scrim   the shade over the page behind a modal dialog (else --mo-comp-theme-scrim-colour, the text's colour, in
                      dark mode the page's, seen through)
-    --mo-comp-dialog-max-width   how wide a modal dialog is at most
+    --mo-comp-dialog-min-width, --mo-comp-dialog-max-width   how narrow and how wide a modal dialog is at most (280 and 560 dp)
     --mo-comp-dialog-padding   the room inside a basic dialog
     --mo-comp-dialog-icon-color, --mo-comp-dialog-headline-size, --mo-comp-dialog-headline-weight, --mo-comp-dialog-supporting-text-color   its parts
   A lightbox (Lightbox.tsx, .mo-lightbox in .mo-lightbox__modal, lightboxControl.ts: an image shown bigger; M3 has none): a modal <dialog> with the dialog's container, a header with the close button (.mo-lightbox__header), .mo-lightbox__content,
@@ -63,7 +63,7 @@
   from the expanded width, reaching out to a phone's edges. The contained layouts, .mo-carousel.mo-is-contained with their own:
   .mo-carousel.mo-is-multi-browse (large items, a medium and a small one) and .mo-carousel.mo-is-hero (large ones and a small one;
   .carousel-center: between two small ones), whose items' masks (.mo-carousel__item-mask, what is in an item, filling it)
-  carouselLayout.ts moves and clips as they scroll (--mo-comp-carousel-item-width on the row, --mo-comp-carousel-mask-inset on a mask,
+  carouselLayout.ts moves and clips as they scroll (--mo-comp-carousel-item-width on the row, --mo-comp-carousel-mask-inset on a mask, --mo-comp-carousel-mask-grow on an item,
   --mo-comp-carousel-mask on an item: 0 to 1 of it masked), and .mo-carousel.mo-is-full-screen (one item at a time, as wide as the
   carousel, out to a phone's edges).
     --mo-comp-carousel-bleed   how far the row of an uncontained or full-screen one reaches out to the edges of a phone's screen

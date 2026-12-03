@@ -21,7 +21,7 @@ page and check it. I don't want to tell you more times to follow MD3." Owner, 26
 3. Never invent a part, mark, size or behaviour M3 does not print. Where M3 is silent, say so and use the nearest M3
    pattern.
 4. Which M3: Expressive wherever a component has an Expressive variant, otherwise baseline (owner, 15 Nov 2026). The specs' variant table says which one a component has.
-   Priority order (owner, 15 Nov 2026): 1. Modern web, 2. M3 Expressive, 3. M3, 4. M2 with M3 styling. Where they conflict, the lower number wins.
+   Priority order: CLAUDE.md, *The order of priority* (owner, 2 Dec 2026: Material 3 first until the base theme; Modern web is how the code is built).
 5. A deviation is allowed only where the owner keeps one in words on or after 21 Nov 2026 (rule 6; today CS2 and CS3). The page and
    post editor's bar and menus are no longer an exception (owner, 26 Nov 2026: "Everything in the editor should follow md3"). Record it in
    `docs/material-deviations.md` in the same pull request as the change: what Material says (quoted), what we do instead,
