@@ -77,7 +77,7 @@
       --mo-comp-icon-button-large-square-radius,
       var(--mo-comp-button-large-container-shape-square, calc(var(--mo-comp-block-radius-small) * 1.75))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-large-pressed-radius, var(--mo-comp-button-pressed-radius));
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-large-pressed-container-shape, var(--mo-sys-shape-corner-large));
   }
 }
 @layer components {
@@ -88,7 +88,7 @@
       --mo-comp-icon-button-xlarge-square-radius,
       var(--mo-comp-button-xlarge-container-shape-square, calc(var(--mo-comp-block-radius-small) * 1.75))
     );
-    --mo-comp-icon-button-pressed: var(--mo-comp-button-xlarge-pressed-radius, var(--mo-comp-button-pressed-radius));
+    --mo-comp-icon-button-pressed: var(--mo-comp-button-xlarge-pressed-container-shape, var(--mo-sys-shape-corner-large));
   }
 }
 @layer components {
