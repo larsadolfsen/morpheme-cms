@@ -260,11 +260,13 @@ async function checkCarouselGap(width, height, rtl = false) {
       if (!box || !button || getComputedStyle(box).display === 'none') return null;
       const text = document.createRange();
       text.selectNodeContents(button);
-      return { label: text.getBoundingClientRect().right, edge: box.getBoundingClientRect().right };
+      // The content's end edge: the right, or the left in right to left.
+      const end = getComputedStyle(box).direction === 'rtl' ? 'left' : 'right';
+      return { label: text.getBoundingClientRect()[end], edge: box.getBoundingClientRect()[end], end };
     }, k);
     if (all && Math.abs(all.label - all.edge) > 1)
       problems.push(
-        `${label}: carousel ${k}'s Show all label ends at ${Math.round(all.label)} px, not on the content's right edge at ${Math.round(all.edge)} px`,
+        `${label}: carousel ${k}'s Show all label ends at ${Math.round(all.label)} px, not on the content's ${all.end} edge at ${Math.round(all.edge)} px`,
       );
     if (r && r.worst.diff > 0.75)
       problems.push(
