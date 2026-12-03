@@ -284,7 +284,7 @@ export default function NavigationRestParts() {
                       key={icon}
                       icon={icon}
                       label={say.actions[i]}
-                      kind={i === 0 ? 'filled' : undefined}
+                      kind={i === 0 && color === 'vibrant' ? 'filled' : undefined}
                       aria-pressed={i === 0}
                     />
                   ))}
