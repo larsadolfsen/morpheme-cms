@@ -1,0 +1,6 @@
+{
+  "id": "carousel-no-padding-clip",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Karruseller i Multi-browse og Hero glider elementer ud gennem skærmens kant i stedet for at skære dem af før den"
+}
