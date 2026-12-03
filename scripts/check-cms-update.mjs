@@ -2,6 +2,7 @@
 // minute watch of its check run with the undo, the 20 minutes' fallback, and /api/cms. GitHub, npm, KV and the notifications are
 // played here (a fake KV, an in-memory package.json and lock, a fake fetch); nothing goes to GitHub, npm or Cloudflare.
 // Run: npm run check:worker
+import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { config } from '../site/siteConfig.mjs';
 import { workerModules } from './worker-modules.mjs';
@@ -185,7 +186,7 @@ function world({
           ? Response.json({ commit: w.built[preview[1]], builtAt: '2026-11-04T10:02:00Z' })
           : new Response('{}', { status: 404 });
       if (url === 'https://registry.npmjs.org/-/package/@morphemecms%2fcms/dist-tags') return Response.json({ latest: w.latest });
-      const manifest = /^https:\/\/registry\.npmjs\.org\/@morphemecms%2fcms\/(\d+\.\d+\.\d+)$/.exec(url);
+      const manifest = /^https:\/\/registry\.npmjs\.org\/@morphemecms%2fcms\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(url);
       if (manifest) return Response.json(manifestOf(manifest[1], manifest[1] === w.latest ? manifestExtra : {}));
       if (url.endsWith('.tgz'))
         return new Response(
@@ -1152,5 +1153,19 @@ const CROSSING = (() => {
 if (problems.length) {
   console.error(problems.map((p) => `- ${p}`).join('\n'));
   process.exit(1);
+}
+
+// A published `-next-` build runs with a prerelease version (staging's build runs this check on the installed package): the whole check
+// runs once more with the Worker playing one, so a prerelease RUNNING can never break the update or its undo unseen.
+if (!process.env.MORPHEME_CHECK_RUNNING) {
+  const prerelease = `${RUNNING.split('-')[0]}-next-20000101000000`;
+  const again = spawnSync(process.execPath, [process.argv[1]], {
+    stdio: 'inherit',
+    env: { ...process.env, MORPHEME_CHECK_RUNNING: prerelease },
+  });
+  if (again.status !== 0) {
+    console.error(`- the check fails when the Worker runs ${prerelease}`);
+    process.exit(1);
+  }
 }
 console.log('Workerens opdatering af CMS’et er i orden.');
