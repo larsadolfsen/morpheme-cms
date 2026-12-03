@@ -114,8 +114,9 @@ function stateOf(
   // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
   // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
   // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
-  // `out` is how much further than a gap the item outside the leading end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
-  // none of its box lies in the leading 16dp strip and it slides out through the screen's edge as the row moves. The trailing end keeps M3's layout.
+  // `out` is how much further than a gap the item outside each end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
+  // none of its box lies in the 16dp strip at either end and it slides out through the screen's edge as the row moves (owner, 3 Dec 2026: "The resting state should have 16px right margin",
+  // "When resting only a large medium and small item should be visible").
   const lines: Keyline[] = [
     { loc: -2 * gap - out - reach.before, size: 0 },
     { loc: -gap - out - reach.before / 2, size: reach.before },
@@ -125,8 +126,8 @@ function stateOf(
     lines.push({ loc: x + size / 2, size });
     x += size + gap;
   }
-  lines.push({ loc: x + reach.after / 2, size: reach.after });
-  lines.push({ loc: x + reach.after + gap, size: 0 });
+  lines.push({ loc: x + out + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + out + reach.after + gap, size: 0 });
   const at = (i: number) => Math.abs(lines[i].size - large) < 0.5;
   const focal = anchor === 'first' ? lines.findIndex((_, i) => at(i)) : lines.findLastIndex((_, i) => at(i));
   const step = large + gap;
