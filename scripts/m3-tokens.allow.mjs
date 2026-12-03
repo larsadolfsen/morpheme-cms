@@ -6,22 +6,4 @@
 // A `fix` names its component batch (batches C and on of plans/2026-11-21-0-19-5-measured-m3-check.md: buttons, icon buttons, lists, text fields, menus, chips, cards,
 // dialogs and sheets, app bars and navigation, search, the rest); it may stand during 0.19.5 and must be gone at release. Since batch A the check also reads our names
 // through the rename map (scripts/m3-tokens.renames.mjs), which found these.
-export const allow = [
-  {
-    token: '--mo-comp-nav-bar-item-active-indicator-color',
-    theme: '@role:surface-container-high',
-    m3: '@role:secondary-container',
-    class: 'fix',
-    batch: 'app bars and navigation',
-    reason:
-      "The active item's indicator is surface-container-high; M3 (md.comp.nav-bar.item.active.indicator.color) says secondary-container.",
-  },
-  {
-    token: '--mo-comp-nav-bar-item-active-label-text-color',
-    theme: '@role:on-surface',
-    m3: '@role:secondary',
-    class: 'fix',
-    batch: 'app bars and navigation',
-    reason: "The active item's label is on-surface; M3 (md.comp.nav-bar.item.active.label-text.color) says secondary.",
-  },
-];
+export const allow = [];

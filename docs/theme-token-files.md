@@ -56,7 +56,10 @@ In each folder:
 4. A new file is imported by its folder's stylesheet.
 5. A `--mo-sys-*` or `--mo-ref-*` token with a plain default (one literal on `:root`: a colour, a length in `px` or `rem`, a number, a
    time) is registered: run `node scripts/gen-token-registry.mjs`, then Prettier (`check:token-registry` fails when the files are out of date).
-   A `--mo-comp-*` token that only points at one sys token is read with that token as its fallback, `var(--mo-comp-x, var(--mo-sys-y))`.
+   A `--mo-comp-*` token has its default, which every theme gets, in `tokens/ui/comp/<component>.css`, on the same selectors as the
+   standard theme's declaration (`:root` and the section-colour swap, so a role it points at follows the section). The standard theme
+   declares it again in `tokens/material/comp/<component>.css` only where its value differs. A rule reads it with no fallback,
+   `var(--mo-comp-x)` (`CLAUDE.md`, *No backwards compatibility, no fallback*).
 
 ## Registered tokens
 
