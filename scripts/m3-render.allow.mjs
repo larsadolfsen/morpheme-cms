@@ -9,7 +9,6 @@ export const allow = [
   // ---- to fix in batch: dialogs and sheets
   // ---- to fix in batch: icon buttons
   // ---- to fix in batch: text fields
-  { set: 'md.comp.filled-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   { set: 'md.comp.outlined-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   // ---- to fix in batch: the rest
   // ---- kept by the owner: the error tone of the Button (TB6)
