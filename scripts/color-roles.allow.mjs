@@ -11,7 +11,7 @@ export const allow = [
   { file: 'theme/styles/reset.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/material/comp/bottom-sheet.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/material/comp/card.css', rule: 'mix', max: 1, why: REST },
-  { file: 'theme/styles/tokens/material/comp/fab.css', rule: 'mix', max: 2, why: REST },
+  { file: 'theme/styles/tokens/material/comp/fab.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/material/comp/list.css', rule: 'mix', max: 1, why: REST },
   { file: 'theme/styles/tokens/ui/comp/button.css', rule: 'mix', max: 2, why: REST },
   { file: 'theme/styles/tokens/ui/comp/icon-button.css', rule: 'mix', max: 1, why: REST },
