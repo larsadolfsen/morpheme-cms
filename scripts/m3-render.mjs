@@ -130,7 +130,9 @@ export function resolve(m) {
   }
   if (m.root === 'mo-card') {
     const kind = kindOf('outlined');
-    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state };
+    // A selected card (`mo-is-selected`): Cards, Specs prints no selected container colour for any kind, and Selection only says "a change in
+    // surface color" with no role, so its colour is not compared with the resting container (as for any state).
+    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state: has(m, 'mo-is-selected') ? [...state, 'selected'] : state };
   }
   if (m.root === 'mo-fab' || m.root === 'mo-extended-fab') {
     const color =
