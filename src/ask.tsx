@@ -18,8 +18,8 @@ type Question = {
   input?: { label: string; value: string; type?: 'datetime' };
   /** false: no "Cancel", only the choices (a message to read); Esc is still null. */
   cancel?: boolean;
-  /** The choices in one row in reading order, the confirming one last (M3's basic dialog: "The confirmation button is
-   * always closest to the edge"), with no "Cancel" button; Esc is still null. The confirming one is `choices[0]` all the same. */
+  /** No "Cancel" button, the choices only (a message to read); Esc is still null. Every dialog puts the confirming one, `choices[0]`, last
+   * in the row (M3's basic dialog: "The confirmation button is always closest to the edge"). */
   confirmLast?: boolean;
   /** The main choice deletes something: it is a text button with an error-colour label (every action of a dialog is a text button, as Material 3's basic dialog). */
   danger?: boolean;
@@ -72,11 +72,11 @@ export function Ask() {
   };
 
   const choices = question?.choices ?? [];
-  // More than one answer: one under the other, the main one first, as they would not fit in a row;
-  // one answer: "Cancel" before it in a row. The main one is filled, the others, and "Cancel",
-  // white with a frame, all alike. The shared Dialog moves the focus to the first control when it opens (Material 3); Esc is still "Cancel".
-  const row = !!question?.confirmLast;
-  const many = choices.length > 1 && !row;
+  // Every answer in one row at the end, the confirming one (`choices[0]`) closest to the edge (M3 Dialogs, Guidelines: "Display two text
+  // buttons next to one another"; "Stacked buttons accommodate longer button text, but take up more room. Confirming actions appear above
+  // dismissive actions"): the row is reversed in CSS, so the buttons stack, the confirming one on top, only when their labels do not fit.
+  // "Cancel" is last in the markup, so first on the left, unless `confirmLast` or `cancel: false` leaves it out. The shared Dialog moves the focus to the first control when it opens (Material 3); Esc is still "Cancel".
+  const showCancel = question?.confirmLast ? false : choices.length > 1 ? question?.cancel !== false : true;
   return (
     <Dialog
       ref={dialog}
@@ -126,30 +126,13 @@ export function Ask() {
             )}
           </div>
         )}
-        <div className={`mo-editor-ask-buttons ${many ? 'mo-editor-ask-buttons-stacked' : 'mo-row-end'}`}>
-          {row &&
-            [...choices].reverse().map((c, i, all) => (
-              <Button
-                key={c.value}
-                kind="text"
-                tone={question?.danger && i === all.length - 1 ? 'error' : undefined}
-                onClick={() => answer(c.value)}
-              >
-                {c.label}
-              </Button>
-            ))}
-          {!many && !row && (
-            <Button kind="text" onClick={() => answer(null)}>
-              {t.common.cancel}
+        <div className="mo-editor-ask-buttons">
+          {choices.map((c, i) => (
+            <Button key={c.value} kind="text" tone={question?.danger && i === 0 ? 'error' : undefined} onClick={() => answer(c.value)}>
+              {c.label}
             </Button>
-          )}
-          {!row &&
-            choices.map((c, i) => (
-              <Button key={c.value} kind="text" tone={question?.danger && i === 0 ? 'error' : undefined} onClick={() => answer(c.value)}>
-                {c.label}
-              </Button>
-            ))}
-          {many && question?.cancel !== false && (
+          ))}
+          {showCancel && (
             <Button kind="text" onClick={() => answer(null)}>
               {t.common.cancel}
             </Button>
