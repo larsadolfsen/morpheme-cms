@@ -289,7 +289,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
         if (lines.length === normal.lines.length) {
           beforeEnd = { lines, offsets: normal.offsets.map((o) => o - stride), focal: normal.focal + 1 };
           // Whole px: a mask reaching a fraction of a px beyond its item is laid out on another sub-pixel, so its clipped edge lands a fraction off and paints into the strip.
-          const grow = Math.ceil((wide - large) / 2);
+          // Up to the 4dp grid (M3, Layout: spacing in 4dp steps; checkSpacingGrid): the clip counts from the mask's box, so the part drawn is the same.
+          const grow = 4 * Math.ceil((wide - large) / 8);
           for (let i = k; i < items.length - 1; i++) grown[i] = grow;
         }
       }
