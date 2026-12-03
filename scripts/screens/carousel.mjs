@@ -191,11 +191,17 @@ async function checkCarouselNoScript(width, height) {
 }
 
 /** The gap between two cards of a carousel stays the carousel's gap on the whole way, not only at rest (the owner's phone, 27 Nov 2026: "the distance between cards ... differs": a card that entered or left at the row's edge trailed 16 px from its neighbour, twice the gap, because the item outside the row stood where the padding ends). Every multi-browse and hero carousel on the Blocks page, the row scrolled in steps from its start to its end: the visible edges of two cards next to each other (their masks less the clipped part) are one gap apart. */
-async function checkCarouselGap(width, height) {
-  const label = `${width}px carousel gap`;
+async function checkCarouselGap(width, height, rtl = false) {
+  const label = `${width}px carousel gap${rtl ? ' (right to left)' : ''}`;
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
   if (!(await onTestPage(page, label))) return page.close();
   const n = await page.locator('[data-carousel-items]').count();
   for (let k = 0; k < n; k++) {
@@ -214,24 +220,32 @@ async function checkCarouselGap(width, height) {
       row.style.scrollSnapType = 'none';
       row.style.scrollBehavior = 'auto';
       const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const rtl = getComputedStyle(row).direction === 'rtl';
       let worst = { diff: 0 };
       for (let s = 0; s <= max + 5; s += 5) {
-        row.scrollLeft = Math.min(s, max);
+        row.scrollLeft = (rtl ? -1 : 1) * Math.min(s, max);
         await frame();
         const window_ = row.getBoundingClientRect();
+        const w = window_.right - window_.left;
+        // Each mask's painted box (less its clip-path inset) in the row's reading direction: `start` and `end` measured from the row's leading edge (the left, or the right in right to left).
         const edges = masks.map((m) => {
           const b = m.getBoundingClientRect();
           const inset = Number(/inset\(\S+ (-?[\d.]+)px/.exec(getComputedStyle(m).clipPath)?.[1] ?? 0);
-          return { left: b.left + inset, right: b.right - inset };
+          const [l, r] = [b.left + inset, b.right - inset];
+          return rtl ? { start: window_.right - r, end: window_.right - l } : { start: l - window_.left, end: r - window_.left };
         });
-        const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
+        const shown = (e) => e.end - e.start > 1 && e.end > 0 && e.start < w;
         for (let i = 1; i < edges.length; i++) {
-          if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
-          const got = edges[i].left - edges[i - 1].right;
-          const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
-          const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
-          if (diff > worst.diff) worst = { diff, at: Math.round(row.scrollLeft), pair: i, gap: edges[i].left - edges[i - 1].right };
+          const [a, b] = [edges[i - 1], edges[i]];
+          if (!shown(a) || !shown(b)) continue;
+          // An item leaving or entering at an end stands further from its neighbour, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out
+          // (the plan of 2 Dec 2026), at the leading end (the earlier item in the leading strip) and at the trailing end (the later item in the trailing strip; owner, 3 Dec 2026: "The resting state
+          // should have 16px right margin"). Between the strips every gap is the carousel's gap.
+          const got = b.start - a.end;
+          const leaving = a.start < strip - 0.5 || a.end <= strip + 0.5;
+          const entering = b.end > w - strip + 0.5 || b.start >= w - strip - 0.5;
+          const diff = (leaving || entering) && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
+          if (diff > worst.diff) worst = { diff, at: Math.round(Math.abs(row.scrollLeft)), pair: i, gap: got };
         }
       }
       row.style.scrollSnapType = '';
@@ -2885,8 +2899,10 @@ export function register(unit) {
   unit('checkCarouselImages 390', () => checkCarouselImages(390, 844, 2));
   unit('checkCarouselImages 1280', () => checkCarouselImages(1280, 900, 1));
   unit('checkCarouselNoScript 390', () => checkCarouselNoScript(390, 844));
-  unit('checkCarouselGap 390', () => checkCarouselGap(390, 800));
-  unit('checkCarouselGap 1280', () => checkCarouselGap(1280, 900));
+  for (const rtl of [false, true]) {
+    unit(`checkCarouselGap 390${rtl ? ' rtl' : ''}`, () => checkCarouselGap(390, 800, rtl));
+    unit(`checkCarouselGap 1280${rtl ? ' rtl' : ''}`, () => checkCarouselGap(1280, 900, rtl));
+  }
   for (const [w, h] of [
     [360, 800],
     [390, 800],
