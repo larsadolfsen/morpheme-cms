@@ -256,12 +256,6 @@ Source: `theme/components/MobileMenu.tsx`, `theme/ui/NavigationDrawer.tsx`, `the
 - **We do:** the site's menu items are the site's own pages, which have no icons, and an item with sub-pages unfolds them. Items that have an icon (the editor's) use the rail's 8dp icon-label space. **Date:** 2026-11-15.
 - **Status:** → 0.19.6 (owner via the CTO, 21 Nov 2026; moved from 0.20.0 with the names, 22 Nov 2026): the site menu becomes M3's navigation drawer, built on the rail code with the rail off; the editor keeps the rail. Nothing changes in 0.19.5.
 
-### N5. The scrim, a tap on it and Escape; no custom swipe
-
-- **Material:** Navigation drawer, Guidelines: "Modal navigation drawers use a scrim to block interaction with the rest of an app's content"; dismissal "by tapping the scrim or swiping the drawer toward its anchoring screen edge". Navigation rail, Guidelines: "Predictive back only applies to the modal expanded navigation rail."
-- **We do:** a scrim (the dialog's `::backdrop`), light dismiss and Escape through the native `<dialog>` and its `closedby="any"` and back gesture; no custom swipe (Modern Web Guidance, `dialog`: the browser handles the platform's dismissal). **Date:** 2026-11-15.
-- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
-
 ### N6. The editor's drawers keep one width
 
 - **Material:** "Nav rail expanded container width minimum 220dp", "maximum 360dp" (it hugs its content).
