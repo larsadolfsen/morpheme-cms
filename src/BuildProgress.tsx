@@ -28,7 +28,7 @@ export default function BuildProgress() {
   return (
     <div className="mo-editor-build-progress" data-step={progress.step} role="status">
       <div className="mo-editor-build-progress__row">
-        <Glyph aria-hidden="true" />
+        <Glyph aria-hidden="true" size={24} />
         <p className="mo-type-body-medium">{failed ? text.notLive : live ? text.live : text.publishing}</p>
         {failed && progress.buildUrl && (
           <ArrowLink href={progress.buildUrl} target="_blank" rel="noreferrer">
