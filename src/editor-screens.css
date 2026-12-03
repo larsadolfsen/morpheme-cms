@@ -116,10 +116,6 @@
     visibility: hidden;
     opacity: 0%;
   }
-  .mo-editor-photo-credit-tooltip > .mo-tooltip {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
-  }
   .mo-editor-blocked-notice {
     margin-block-end: var(--mo-comp-editor-rhythm-400);
   }
