@@ -40,42 +40,6 @@ export const allow = [
   { set: 'md.comp.filled-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   { set: 'md.comp.outlined-text-field', attr: 'leading-icon.size', got: 20, want: 24, class: 'fix', batch: 'text fields' }, // 6x
   // ---- to fix in batch: the rest
-  {
-    set: 'md.comp.extended-fab.secondary-container',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'surface-container-high',
-    want: 'secondary-container',
-    class: 'fix',
-    batch: 'the rest',
-  }, // 1x
-  {
-    set: 'md.comp.extended-fab.secondary-container',
-    attr: 'container.color',
-    mode: 'dark',
-    got: 'surface-container-high',
-    want: 'secondary-container',
-    class: 'fix',
-    batch: 'the rest',
-  }, // 1x
-  {
-    set: 'md.comp.fab.secondary-container',
-    attr: 'container.color',
-    mode: 'light',
-    got: 'surface-container-high',
-    want: 'secondary-container',
-    class: 'fix',
-    batch: 'the rest',
-  }, // 1x
-  {
-    set: 'md.comp.fab.secondary-container',
-    attr: 'container.color',
-    mode: 'dark',
-    got: 'surface-container-high',
-    want: 'secondary-container',
-    class: 'fix',
-    batch: 'the rest',
-  }, // 1x
   // ---- kept by the owner: the error tone of the Button (TB6)
   {
     set: 'md.comp.button.outlined',
