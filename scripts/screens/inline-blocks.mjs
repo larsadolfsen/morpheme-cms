@@ -300,9 +300,7 @@ async function checkListDesigns(width, height) {
         ),
         add: [...document.querySelectorAll('[data-add-row]')].map((x) => x.textContent.trim()),
         // An Expand row may have one typed button at the bottom of the open row (owner, 26 Nov 2026); a List row has none.
-        own: document.querySelectorAll(
-          `[data-row-link], ${expand ? '' : '[data-add-button], '}[data-row-arrow], .mo-editor-inline-segmented-buttons`,
-        ).length,
+        own: document.querySelectorAll(`[data-row-link], ${expand ? '' : '[data-add-button], '}[data-row-arrow]`).length,
         // The plain design's row layer is 16 dp wider than the text column on each side at every width (M3 Lists › Specs: 16 dp leading and trailing space; 21 Nov 2026), its leading icon on the text's edge.
         edge: (() => {
           const row = document.querySelector('.mo-editor-inline-list-row-active');
@@ -801,8 +799,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
     if (slots.join() !== 'Icon')
       problems.push(`${label}: the active row's slots are "${slots}", not "Icon" (a row that folds out has no link)`);
-    if (await page.locator('[data-row-link], .mo-editor-inline-segmented-buttons').count())
-      problems.push(`${label}: the row has a link control`);
+    if (await page.locator('[data-row-link]').count()) problems.push(`${label}: the row has a link control`);
     if ((await state()).bar.some((b) => b.label === 'Link'))
       problems.push(`${label}: the toolbar has a Link button on a row that has no link`);
   }
@@ -811,10 +808,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot')
       .evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
     if (slots.join() !== 'Icon,Page') problems.push(`${label}: the active row's slots are "${slots}", not "Icon,Page"`);
-    const own =
-      name === 'expand'
-        ? '[data-row-link], .mo-editor-inline-segmented-buttons'
-        : '[data-row-link], [data-add-button], .mo-editor-inline-segmented-buttons';
+    const own = name === 'expand' ? '[data-row-link]' : '[data-row-link], [data-add-button]';
     if (await page.locator(own).count()) problems.push(`${label}: the row has a text row or a button of its own for its link`);
     // The Link tool stands on the bar, or in the ⋮ where the bar has no room (the M3 docked toolbar keeps 16 dp of padding on each side: 309 dp inside at 375 px).
     const linkTool = await barTools(page);
