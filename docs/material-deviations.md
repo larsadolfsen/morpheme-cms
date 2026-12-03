@@ -265,12 +265,6 @@ Source: `theme/components/MobileMenu.tsx`, `theme/ui/NavigationDrawer.tsx`, `the
 
 Source: `theme/components/Header.astro`, `theme/styles/site-header.css`, `theme/styles/material/navigation.css`, `theme/styles/tokens/material/comp/menu.css`. The sub-menu that opens under "Product" is the theme's `Menu` (the same tokens as every menu), in M3 Expressive's standard vertical menu. Read 21 Nov 2026 on m3.material.io (Playwright): `/components/menus/specs`, `/guidelines`, `/accessibility`, and M3's own token data (`docs/m3-tokens/md.comp.menus*.json`): container `surface-container-low`, shape 16 dp, elevation level 2, item height 44, 16 dp at each side, 12 dp between an item's parts, selected `tertiary-container`, focus indicator 3 dp on the item's inside (-3 dp). The measurement images of the Specs page did not load in headless Chromium (blurred placeholders), so the token data is the source for the numbers.
 
-### HM1. The sub-menu is a disclosure with links, not `role="menu"`
-
-- **Material:** menus/accessibility: role on web "Menu item"; keys "Up and Down arrows: for closed menus opens menu, for open menus moves focus to the next item", "Escape closes menu".
-- **We do:** the button has `aria-expanded` and opens on Down and Up arrows, with focus on the first or last item; in the menu the arrows, Home, End and letters move focus, Escape closes it and returns focus to the button. The items stay links in a list that Tab also reaches: a site's navigation is a disclosure, and `role="menu"` is for application menus (Modern Web Guidance, priority 1). **Date:** 2026-11-21.
-- **Status:** reopened: Material 3 wins until the base theme (owner, 2 Dec 2026); the fix waits for the owner to name a version.
-
 ## Where Material 3 is silent (not deviations)
 
 Sorted on 21 Nov 2026 (0.19.5, batch 9; `docs/superpowers/plans/2026-11-21-0-19-5-deviations-sorted.md`): M3 prints no value for these, so
