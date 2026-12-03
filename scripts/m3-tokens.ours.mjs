@@ -4,6 +4,11 @@
 // the generic reasons ("review in the component batch") are looked at again when the component's batch fixes its tokens. 0.20.0's scripts/m3-names.ours.mjs takes this list over.
 export const ours = [
   {
+    token: '--mo-comp-list-item-image-size',
+    reason:
+      'The leading image of a list item: 56 dp (M3 Lists > Specs prints the image size on its specs page only, not as a token); a post list sets a larger one.',
+  },
+  {
     token: '--mo-comp-list-item-inset-end',
     reason:
       'The divider inset on the right of a list item (M3 Lists > Specs: 24 dp; 16 dp on the left is --mo-comp-divider-inset); M3 prints it on its specs page only, not as a token.',
