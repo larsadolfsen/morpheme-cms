@@ -592,10 +592,13 @@
   z-index: 30;
 }
 
-/* A FAB whose action runs or cannot be used now (FabAction.busy, .disabled): nothing to press. */
-.mo-editor-fab :is(.mo-extended-fab, .mo-fab):disabled {
-  opacity: 0.38;
-  pointer-events: none;
+/* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
+   placed within other components, such as buttons, to indicate that the action is ongoing"; sizes 24 to 240 dp; the shape is 38/48 of it),
+   in the icon's colour. A FAB is never disabled (FAB, Accessibility). */
+.mo-editor-fab__busy {
+  --mo-comp-loading-indicator-active-indicator-size: 1.5rem;
+  --mo-comp-loading-indicator-shape-size: 1.1875rem;
+  --mo-comp-loading-indicator-active-indicator-color: currentColor;
 }
 
 :root:has(.mo-editor-fab) .mo-snackbar__stack {

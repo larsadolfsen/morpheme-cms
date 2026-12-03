@@ -526,9 +526,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
         )}
       </BottomSheet>
       {pane.portal}
-      {tab === 'redirects' && (
-        <CreateFab label={t.redirects.new} disabled={!files} onClick={() => open({ from: '', to: '', isNew: true })} />
-      )}
+      {tab === 'redirects' && files && <CreateFab label={t.redirects.new} onClick={() => open({ from: '', to: '', isNew: true })} />}
     </Screen>
   );
 }
