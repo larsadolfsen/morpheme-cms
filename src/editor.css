@@ -1344,10 +1344,10 @@ html {
   margin-bottom: 0;
 }
 
-/* A section of a fixed page in the type of the site's pages, not that of the text. */
+/* A section of a fixed page is body-medium (14/20 px), as the site draws it, not the text's 17 px at 1.5. */
 .mo-editor-text .mo-site-block-section {
-  font-size: var(--mo-sys-typescale-body-large-size);
-  line-height: var(--mo-sys-typescale-body-large-line-height);
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
 
 .mo-editor-text .mo-site-block-lines {
