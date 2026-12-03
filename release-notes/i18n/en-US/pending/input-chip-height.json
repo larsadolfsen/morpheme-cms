@@ -1,0 +1,6 @@
+{
+  "id": "input-chip-height",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Input chips with an image are 32 dp high, like the other chips"
+}
