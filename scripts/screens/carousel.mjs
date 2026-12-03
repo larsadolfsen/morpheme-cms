@@ -810,8 +810,18 @@ async function checkCarouselRest(width, height) {
           const own = shown(items[i]);
           // `final`: the row ends before this item can be first (several large items fit): it rests in the end arrangement.
           // `grown`: at Multi-browse's second last rest the large ones share the row less two small ones, so they are wider than a large one (--mo-comp-carousel-mask-grow).
-          const grown = parseFloat(getComputedStyle(items[i]).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
-          turns.push({ i, width: own.right - own.left, left: own.left, right: own.right, final: want >= room - 1, grown });
+          // Only the first such item has that rest as its own; the ones after it rest in the end arrangement.
+          const grows = (li) => !!li && parseFloat(getComputedStyle(li).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
+          const grown = grows(items[i]) && !grows(items[i - 1]);
+          turns.push({
+            i,
+            width: own.right - own.left,
+            left: own.left,
+            right: own.right,
+            final: want >= room - 1,
+            grown,
+            before: i > 0 ? shown(items[i - 1]).left : NaN,
+          });
         }
       }
       row.scrollLeft = row.scrollWidth;
@@ -865,7 +875,10 @@ async function checkCarouselRest(width, height) {
       const at1 = `${at}: item ${i + 1}`;
       if (t.grown ? t.width < r.largest - 1 : Math.abs(t.width - r.largest) > 1)
         problems.push(`${at1} never rests large (${Math.round(t.width)} px, the large one is ${Math.round(r.largest)})`);
-      else if (!t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
+      // At Multi-browse's second last rest (`grown`) a small item comes back before it (small, large, small): that one starts 16 px from the left.
+      else if (t.grown && Math.abs(t.before - 16) > 1)
+        problems.push(`${at1} rests large with the item before it ${Math.round(t.before)} px from the left, not 16`);
+      else if (!t.grown && !t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
         problems.push(`${at1} rests large ${Math.round(t.left)} px from the left, not 16`);
     });
     const wantRight = r.vw - (full ? 0 : 16);
