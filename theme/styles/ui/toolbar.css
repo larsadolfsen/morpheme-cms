@@ -84,10 +84,40 @@
     background: var(--mo-sys-color-secondary-container);
     color: var(--mo-sys-color-on-secondary-container);
   }
-  /* Vibrant: in the accent, without a line; what stands on it turned around, as on a banner in the accent. */
+  /* Vibrant: its container is Primary container and what stands on it On primary container (md.comp.toolbar.vibrant.container.color, .button.container.color,
+     .icon.color, .label-text.color). An unselected icon button rests on the toolbar, with its icon in On primary container in every state; its state layers
+     (.hovered, .focused and .pressed .state-layer.color: On primary container, at 8 %, 10 % and 10 %) are mixed over the toolbar, and pressed is the ripple's wave
+     alone (buttons.css, Pressed). The specificity is above the Material theme's pointed-at rule (on surface variant) and the buttons' pressed rule. */
+  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']) {
+    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+  }
+  @media (hover: hover) {
+    :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):hover {
+      background: color-mix(
+        in srgb,
+        var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
+          calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        transparent
+      );
+      color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    }
+  }
+  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):focus-visible {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
+        calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      transparent
+    );
+  }
+  .mo-toolbar.mo-is-vibrant .mo-icon-button.mo-is-standard:not([aria-pressed='true']):active:not(:disabled) {
+    background: transparent;
+    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+  }
+  /* Vibrant: without a line, in the colours above. */
   :where(.mo-toolbar).mo-is-vibrant {
-    background: var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent));
-    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    background: var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container));
+    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
   }
   /* A toggle icon button on a vibrant toolbar, selected (md.comp.toolbar.vibrant.selected.button.container.color: Surface container; .selected.icon.color:
      On surface): unselected it rests as a standard one, in the toolbar's own text colour. Its state layers (.selected.hovered, .focused and .pressed
