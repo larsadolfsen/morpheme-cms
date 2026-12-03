@@ -143,13 +143,14 @@
   :where(.mo-toolbar).mo-is-vibrant {
     --mo-comp-icon-button-standard-surface: transparent;
     --mo-comp-icon-button-standard-line: transparent;
-    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
-    --mo-comp-icon-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    --mo-comp-icon-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
     --mo-comp-icon-button-filled-hover: color-mix(
       in srgb,
-      var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent)) 12%,
-      var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent))
+      var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container))
+        calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
     );
-    --mo-comp-icon-button-filled-icon-color: var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent));
+    --mo-comp-icon-button-filled-icon-color: var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container));
   }
 }
