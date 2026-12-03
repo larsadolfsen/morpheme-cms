@@ -13,7 +13,8 @@
     --mo-comp-search-view-header-height, --mo-comp-search-view-header-surface, --mo-comp-search-view-header-radius, --mo-comp-search-view-header-margin,
     --mo-comp-search-view-container-surface, --mo-comp-search-view-docked-surface, --mo-comp-search-view-contained-docked-results-shape, --mo-comp-search-view-docked-gap, --mo-comp-search-view-docked-shadow, --mo-comp-search-view-max-height, --mo-comp-search-view-results-padding,
     --mo-comp-search-view-option-surface, --mo-comp-search-view-group-gap, --mo-comp-search-view-group-label-text, --mo-comp-search-view-top-default,
-    --mo-comp-search-view-width-default
+    --mo-comp-search-view-width-default, --mo-comp-search-view-min-width, --mo-comp-search-view-max-width   how narrow and how wide a view that is not full screen is at most (the docked view and
+                     one drawn in the page: 360 and 720 dp; the full-screen view is the full width)
     --mo-comp-search-view-divided-container-surface, --mo-comp-search-view-divided-header-height, --mo-comp-search-view-divided-docked-header-height,
     --mo-comp-search-view-divider-color, --mo-comp-search-view-divider-thickness   the divided style (.mo-search.mo-is-divided, Search `kind="divided"`)
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
@@ -128,6 +129,17 @@
     position: relative;
     height: auto;
   }
+  /* Search, Specs, Container: "Width | Min: 360dp, max: 720dp"; Docked container: "Width | Min: 360dp, max: 720dp"; Full-screen container: "Width | Full width".
+     Guidelines, Layout: "Search suggestions or results should swap from full-screen in compact windows to docked in larger breakpoints". So from the medium
+     width (600 dp) a view that is not full screen (docked, or drawn in the page) is 360 to 720 dp wide; below it the view is the full-screen kind, as wide as its
+     box ("Full width"), so a phone narrower than 360 dp is not held to 360 and the page does not scroll sideways. The modal full-screen view is always full width. */
+  @media (min-width: 37.5rem) {
+    .mo-search-view:not(:modal),
+    .mo-search-view__docked {
+      min-width: var(--mo-comp-search-view-min-width, 22.5rem);
+      max-width: var(--mo-comp-search-view-max-width, 45rem);
+    }
+  }
   /* The view's container full screen: M3 specs, Color: "Surface container low", with the bar in "Surface container high". Docked (below) the bar and
      the results are two containers, both "Surface container high", with a gap between them. */
   dialog.mo-search-view {
@@ -180,7 +192,11 @@
   }
   .mo-search-view__docked {
     inset: var(--mo-comp-search-view-top) auto auto var(--mo-comp-search-view-left);
-    width: clamp(22.5rem, var(--mo-comp-search-view-width), 45rem);
+    width: clamp(
+      var(--mo-comp-search-view-min-width, 22.5rem),
+      var(--mo-comp-search-view-width),
+      var(--mo-comp-search-view-max-width, 45rem)
+    );
     height: auto;
     /* M3 specs, Measurements: docked container "Width Min: 360dp, max: 720dp", "Height Min: 240dp, max: 2/3 of screen height". */
     min-height: min(15rem, calc(100dvh - var(--mo-comp-search-view-top) - 1rem));
