@@ -2440,8 +2440,8 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
  * to avoid clipping visuals"): the scrollable row spans the viewport from edge to edge, nothing clips it (no clip-path on the row, its items or its ancestors up to the page), and the item that leaves at either end is
  * cut by the viewport, not by a box inside it: scrolled to start, middle, near the end and the end, an item's drawn box reaches the viewport's edge (its mask's box less the mask's own clip) and no ancestor's overflow
  * or clip cuts the row narrower than the viewport. Left to right and right to left. */
-async function checkCarouselEdgeBleed(width, height, rtl) {
-  const label = `${width}px carousel edge bleed${rtl ? ' (right to left)' : ''}`;
+async function checkCarouselEdgeBleed(width, height, rtl, gutter = '') {
+  const label = `${width}px carousel edge bleed${gutter ? ` (page gutter ${gutter})` : ''}${rtl ? ' (right to left)' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (rtl)
@@ -2451,6 +2451,8 @@ async function checkCarouselEdgeBleed(width, height, rtl) {
       await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
     });
   if (!(await onTestPage(page, label))) return page.close();
+  // A page whose gutter is wider than 16 dp (the row reaches out by the gutter, so it must still reach the screen's edges).
+  if (gutter) await page.addStyleTag({ content: `:root { --mo-comp-theme-page-gutter: ${gutter}; }` });
   await page.waitForTimeout(800);
   const n = await page.locator('[data-carousel-block]').count();
   let measured = 0;
@@ -2478,6 +2480,12 @@ async function checkCarouselEdgeBleed(width, height, rtl) {
           for (let el = row; el && el !== document.documentElement; el = el.parentElement) {
             const cs = getComputedStyle(el);
             if (cs.clipPath !== 'none') cuts.push(`${el.className || el.tagName} clip-path ${cs.clipPath}`);
+            if (/paint|content|strict/.test(cs.contain) && (el !== row || cs.contain.includes('paint'))) {
+              const b = el.getBoundingClientRect();
+              if (b.left > 0.5 || b.right < vw - 0.5) cuts.push(`${el.className || el.tagName} contain ${cs.contain}`);
+            }
+            if ((cs.maskImage !== 'none' && cs.maskImage) || (cs.webkitMaskImage !== 'none' && cs.webkitMaskImage))
+              cuts.push(`${el.className || el.tagName} mask ${cs.maskImage}`);
             if (el !== row && cs.overflowX !== 'visible') {
               const b = el.getBoundingClientRect();
               if (b.left > 0.5 || b.right < vw - 0.5)
@@ -2708,6 +2716,8 @@ export function register(unit) {
     for (const rtl of [false, true]) unit(`checkCarouselShowAllBar ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselShowAllBar(w, 800, rtl));
   for (const w of [390, 448, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselEdgeBleed ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEdgeBleed(w, 800, rtl));
+  for (const rtl of [false, true])
+    unit(`checkCarouselEdgeBleed 390 wide gutter${rtl ? ' rtl' : ''}`, () => checkCarouselEdgeBleed(390, 800, rtl, '2.25rem'));
   for (const w of [390, 448, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselStartSliver ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselStartSliver(w, 800, rtl));
   for (const w of [390, 1280])
