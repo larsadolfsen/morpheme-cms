@@ -198,6 +198,11 @@
       0 var(--mo-comp-carousel-mask-inset, 0px) round var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius))
     );
   }
+  /* Multi-browse: at the rest of the last item that rests as the first large one, the large ones grow beyond a large one (small, large, small; carouselLayout.ts), so their masks reach
+     --mo-comp-carousel-mask-grow (on those items) beyond the item at each side and are clipped to their size from there; none elsewhere. */
+  :where(.mo-carousel).mo-is-multi-browse .mo-carousel__item-mask {
+    margin-inline: calc(-1 * var(--mo-comp-carousel-mask-grow, 0px));
+  }
   .mo-carousel__item-mask > :is(img, image, video) {
     display: block;
     width: 100%;

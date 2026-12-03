@@ -63,7 +63,7 @@
   from the expanded width, reaching out to a phone's edges. The contained layouts, .mo-carousel.mo-is-contained with their own:
   .mo-carousel.mo-is-multi-browse (large items, a medium and a small one) and .mo-carousel.mo-is-hero (large ones and a small one;
   .carousel-center: between two small ones), whose items' masks (.mo-carousel__item-mask, what is in an item, filling it)
-  carouselLayout.ts moves and clips as they scroll (--mo-comp-carousel-item-width on the row, --mo-comp-carousel-mask-inset on a mask,
+  carouselLayout.ts moves and clips as they scroll (--mo-comp-carousel-item-width on the row, --mo-comp-carousel-mask-inset on a mask, --mo-comp-carousel-mask-grow on an item,
   --mo-comp-carousel-mask on an item: 0 to 1 of it masked), and .mo-carousel.mo-is-full-screen (one item at a time, as wide as the
   carousel, out to a phone's edges).
     --mo-comp-carousel-bleed   how far the row of an uncontained or full-screen one reaches out to the edges of a phone's screen
