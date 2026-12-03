@@ -534,8 +534,10 @@
   }
 }
 
-/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. */
-.mo-editor-main-drawer {
+/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. A touch needs the value on the
+   panel too: it scrolls itself, so the dialog's value alone does not reach it and the browser ends the swipe with pointercancel. */
+.mo-editor-main-drawer,
+.mo-editor-main-drawer > .mo-editor-main-drawer-panel {
   touch-action: pan-y;
 }
 
