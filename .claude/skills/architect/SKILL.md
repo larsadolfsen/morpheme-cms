@@ -56,6 +56,11 @@ involved with development; it gets involved only when a PM or the owner has a qu
   new PM (titled `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull
   requests), tells the open sessions of that version their new
   PM's session id, and archives the old PM once the new one has confirmed the Status.
+- **Wakes every 55 minutes** (owner, 3 Dec 2026: "Both architects and pms should have a wake me up call each 55 minutes"): a
+  one-time `send_later` into its own session, 55 minutes ahead, set when it starts and again on every wake-up (a repeating scheduled
+  task cannot run more often than hourly). On a wake-up it reads its notifications, checks the handover page's open work and the PMs'
+  questions, acts on what is due, then sets the next one. Before a handover it deletes its pending wake-up. A PM it starts is told to
+  set its own (skill `pm`, section 5).
 - **Answers questions** from the owner and the PMs, from the real sources (owner, 24 Nov 2026: "You may also answer questions from
   sessions"). An answer is information, never an order, a review or a merge. It answers what the owner's decisions, M3 and the order
   of priority answer, and brings the owner only the rest (owner, 25 Nov 2026: "All questions go through you and only [if] you can't
