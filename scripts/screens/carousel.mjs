@@ -191,11 +191,17 @@ async function checkCarouselNoScript(width, height) {
 }
 
 /** The gap between two cards of a carousel stays the carousel's gap on the whole way, not only at rest (the owner's phone, 27 Nov 2026: "the distance between cards ... differs": a card that entered or left at the row's edge trailed 16 px from its neighbour, twice the gap, because the item outside the row stood where the padding ends). Every multi-browse and hero carousel on the Blocks page, the row scrolled in steps from its start to its end: the visible edges of two cards next to each other (their masks less the clipped part) are one gap apart. */
-async function checkCarouselGap(width, height) {
-  const label = `${width}px carousel gap`;
+async function checkCarouselGap(width, height, rtl = false) {
+  const label = `${width}px carousel gap${rtl ? ' (right to left)' : ''}`;
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
   if (!(await onTestPage(page, label))) return page.close();
   const n = await page.locator('[data-carousel-items]').count();
   for (let k = 0; k < n; k++) {
@@ -214,24 +220,32 @@ async function checkCarouselGap(width, height) {
       row.style.scrollSnapType = 'none';
       row.style.scrollBehavior = 'auto';
       const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const rtl = getComputedStyle(row).direction === 'rtl';
       let worst = { diff: 0 };
       for (let s = 0; s <= max + 5; s += 5) {
-        row.scrollLeft = Math.min(s, max);
+        row.scrollLeft = (rtl ? -1 : 1) * Math.min(s, max);
         await frame();
         const window_ = row.getBoundingClientRect();
+        const w = window_.right - window_.left;
+        // Each mask's painted box (less its clip-path inset) in the row's reading direction: `start` and `end` measured from the row's leading edge (the left, or the right in right to left).
         const edges = masks.map((m) => {
           const b = m.getBoundingClientRect();
           const inset = Number(/inset\(\S+ (-?[\d.]+)px/.exec(getComputedStyle(m).clipPath)?.[1] ?? 0);
-          return { left: b.left + inset, right: b.right - inset };
+          const [l, r] = [b.left + inset, b.right - inset];
+          return rtl ? { start: window_.right - r, end: window_.right - l } : { start: l - window_.left, end: r - window_.left };
         });
-        const shown = (e) => e.right - e.left > 1 && e.right > window_.left && e.left < window_.right;
+        const shown = (e) => e.end - e.start > 1 && e.end > 0 && e.start < w;
         for (let i = 1; i < edges.length; i++) {
-          if (!shown(edges[i - 1]) || !shown(edges[i])) continue;
-          // The item leaving by the leading edge stands further from the one inside it, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out (the plan of 2 Dec 2026).
-          const got = edges[i].left - edges[i - 1].right;
-          const leaving = edges[i - 1].left < window_.left + strip - 0.5 || edges[i - 1].right <= window_.left + strip + 0.5;
-          const diff = leaving && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
-          if (diff > worst.diff) worst = { diff, at: Math.round(row.scrollLeft), pair: i, gap: edges[i].left - edges[i - 1].right };
+          const [a, b] = [edges[i - 1], edges[i]];
+          if (!shown(a) || !shown(b)) continue;
+          // An item leaving or entering at an end stands further from its neighbour, up to the strip (16 dp, plus the 2 px tolerance) less the gap more: its gap grows from 8 to 16 dp as it slides out
+          // (the plan of 2 Dec 2026), at the leading end (the earlier item in the leading strip) and at the trailing end (the later item in the trailing strip; owner, 3 Dec 2026: "The resting state
+          // should have 16px right margin"). Between the strips every gap is the carousel's gap.
+          const got = b.start - a.end;
+          const leaving = a.start < strip - 0.5 || a.end <= strip + 0.5;
+          const entering = b.end > w - strip + 0.5 || b.start >= w - strip - 0.5;
+          const diff = (leaving || entering) && got >= gap - 0.75 && got <= strip + 0.75 ? 0 : Math.abs(got - gap);
+          if (diff > worst.diff) worst = { diff, at: Math.round(Math.abs(row.scrollLeft)), pair: i, gap: got };
         }
       }
       row.style.scrollSnapType = '';
@@ -246,11 +260,13 @@ async function checkCarouselGap(width, height) {
       if (!box || !button || getComputedStyle(box).display === 'none') return null;
       const text = document.createRange();
       text.selectNodeContents(button);
-      return { label: text.getBoundingClientRect().right, edge: box.getBoundingClientRect().right };
+      // The content's end edge: the right, or the left in right to left.
+      const end = getComputedStyle(box).direction === 'rtl' ? 'left' : 'right';
+      return { label: text.getBoundingClientRect()[end], edge: box.getBoundingClientRect()[end], end };
     }, k);
     if (all && Math.abs(all.label - all.edge) > 1)
       problems.push(
-        `${label}: carousel ${k}'s Show all label ends at ${Math.round(all.label)} px, not on the content's right edge at ${Math.round(all.edge)} px`,
+        `${label}: carousel ${k}'s Show all label ends at ${Math.round(all.label)} px, not on the content's ${all.end} edge at ${Math.round(all.edge)} px`,
       );
     if (r && r.worst.diff > 0.75)
       problems.push(
@@ -498,9 +514,8 @@ async function checkCarouselEdgeToEdge(width, height) {
     checked++;
     if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
-    // Nothing clips the row but M3's end padding of a Multi-browse and a Hero row (the strips are kept clear by the items' places, checkRestStrips); items reach the screen's edges as it scrolls (checkCarouselRest).
-    if (r.clip !== 'inset(0px 16px 0px 0px)')
-      problems.push(`${label}: carousel ${k} (${r.layout}) row clip is ${r.clip}, not M3's 16 px end padding only (checkCarouselEndInset)`);
+    // Nothing clips the row: the screen cuts what leaves (checkCarouselEdgeBleed); the strips are kept clear by the items' places (checkRestStrips).
+    if (r.clip !== 'none') problems.push(`${label}: carousel ${k} (${r.layout}) row clip is ${r.clip}, not none`);
     if (Math.abs(r.first - 16) > 1)
       problems.push(`${label}: carousel ${k} (${r.layout}) first item rests ${r.first} px from the left, not 16`);
   }
@@ -680,12 +695,13 @@ async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-item
         const probe = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim();
         const strip = parseFloat(probe) * (probe.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
         const bad = [];
+        const tail = [];
         const edges = [];
-        // The row's own clip is M3's end padding (owner, 2 Dec 2026: 16 px before the screen's edge on the end side) in Multi-browse and Hero, nothing in any other layout.
-        const endPad = !!row.closest('.mo-carousel')?.matches('.mo-is-multi-browse, .mo-is-hero') && !row.closest('[data-view]');
-        const rowClip = getComputedStyle(row).clipPath;
-        const endClip = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
-        let clipped = endPad && rowClip === endClip ? 'none' : rowClip;
+        // Multi-browse and hero (not in the text): the trailing strip is clear at rest too (owner, 3 Dec 2026: "The resting state should have 16px right margin"); an uncontained row peeks there by design.
+        const keyline =
+          /^(multi-browse|hero)$/.test(carousel.dataset.carouselLayout ?? '') && !carousel.classList.contains('mo-is-in-text');
+        const far = rtl ? rowBox.left : rowBox.right;
+        let clipped = getComputedStyle(row).clipPath;
         for (const li of row.querySelectorAll('[data-carousel-item]')) {
           const mask = li.querySelector('[data-carousel-mask]');
           const b = (mask ?? li.firstElementChild ?? li).getBoundingClientRect();
@@ -698,18 +714,24 @@ async function checkRestStrips(page, idx, at, width, rows = '[data-carousel-item
           const lead = rtl ? edge - rt : l - edge;
           const trail = rtl ? edge - l : rt - edge;
           if (lead < strip - 0.5 && trail > 2) bad.push(`${Math.round(l)}..${Math.round(rt)}`);
+          // The trailing strip: how far the item's trailing end is from the row's far edge, and whether any of it is on the screen.
+          const toFar = rtl ? l - far : far - rt;
+          const onScreen = rtl ? rt - far > 0.5 : far - l > 0.5;
+          if (keyline && toFar < strip - 0.5 && onScreen) tail.push(`${Math.round(l)}..${Math.round(rt)}`);
           if (trail > strip + 0.5) edges.push(lead);
         }
         // The first item that is wholly in rests with its leading edge at the strip's inner edge.
         const first = edges.length ? Math.min(...edges.filter((e) => e >= strip - 0.5)) : NaN;
         // Scrolled to the row's last stop the last item rests at the trailing padding and the items before it stand where they fall (M3's end arrangement); the rule is for every other rest.
-        return { bad, clip: clipped, vw, strip, first, atEnd: Math.abs(Math.abs(row.scrollLeft) - room) < 2 };
+        return { bad, tail, clip: clipped, vw, strip, first, atEnd: Math.abs(Math.abs(row.scrollLeft) - room) < 2 };
       },
       [idx, x, rows],
     );
     if (r.clip !== 'none') problems.push(`${at}: something at rest is clipped (clip-path ${r.clip}); nothing is cut except by the screen`);
     if (r.bad.length && !r.atEnd)
       problems.push(`${at}: at rest (${x}) a box lies in the ${r.strip} px leading strip of the ${r.vw} px screen: ${r.bad.join(', ')}`);
+    if (r.tail.length)
+      problems.push(`${at}: at rest (${x}) a box lies in the ${r.strip} px trailing strip of the ${r.vw} px screen: ${r.tail.join(', ')}`);
     if (!r.atEnd && Number.isFinite(r.first) && Math.abs(r.first - r.strip) > 1)
       problems.push(`${at}: at rest (${x}) the first whole item starts ${Math.round(r.first)} px in, not ${r.strip}`);
   }
@@ -787,7 +809,19 @@ async function checkCarouselRest(width, height) {
           await settle(250);
           const own = shown(items[i]);
           // `final`: the row ends before this item can be first (several large items fit): it rests in the end arrangement.
-          turns.push({ i, width: own.right - own.left, left: own.left, right: own.right, final: want >= room - 1 });
+          // `grown`: at Multi-browse's second last rest the large ones share the row less two small ones, so they are wider than a large one (--mo-comp-carousel-mask-grow).
+          // Only the first such item has that rest as its own; the ones after it rest in the end arrangement.
+          const grows = (li) => !!li && parseFloat(getComputedStyle(li).getPropertyValue('--mo-comp-carousel-mask-grow')) > 0;
+          const grown = grows(items[i]) && !grows(items[i - 1]);
+          turns.push({
+            i,
+            width: own.right - own.left,
+            left: own.left,
+            right: own.right,
+            final: want >= room - 1,
+            grown,
+            before: i > 0 ? shown(items[i - 1]).left : NaN,
+          });
         }
       }
       row.scrollLeft = row.scrollWidth;
@@ -839,9 +873,12 @@ async function checkCarouselRest(width, height) {
     // Item i rests large. Up to the last item it starts 16 px from the left edge; the final items follow the end arrangement (M3, Specs: 16dp trailing padding), so the last one ends 16 px from the right.
     r.turns.forEach((t, i) => {
       const at1 = `${at}: item ${i + 1}`;
-      if (Math.abs(t.width - r.largest) > 1)
+      if (t.grown ? t.width < r.largest - 1 : Math.abs(t.width - r.largest) > 1)
         problems.push(`${at1} never rests large (${Math.round(t.width)} px, the large one is ${Math.round(r.largest)})`);
-      else if (!t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
+      // At Multi-browse's second last rest (`grown`) a small item comes back before it (small, large, small): that one starts 16 px from the left.
+      else if (t.grown && Math.abs(t.before - 16) > 1)
+        problems.push(`${at1} rests large with the item before it ${Math.round(t.before)} px from the left, not 16`);
+      else if (!t.grown && !t.final && i < r.turns.length - 1 && Math.abs(t.left - 16) > 1)
         problems.push(`${at1} rests large ${Math.round(t.left)} px from the left, not 16`);
     });
     const wantRight = r.vw - (full ? 0 : 16);
@@ -1042,9 +1079,14 @@ async function checkCarousel(width, height) {
         widths: [...el.querySelectorAll('[data-carousel-item]')].map((i) => Math.round(i.getBoundingClientRect().width)),
         // A video item's box is the item (the video fills it: no empty area below or beside the still), and in the multi-aspect ratio layout as wide as its video.
         videoGaps: [...el.querySelectorAll('[data-carousel-item]')]
-          .map((i) => [i.getBoundingClientRect(), i.querySelector('[data-video]')?.getBoundingClientRect()])
+          // A Multi-browse item whose mask reaches beyond it (--mo-comp-carousel-mask-grow at each side) is drawn that much wider, and its video with it.
+          .map((i) => [
+            i.getBoundingClientRect(),
+            i.querySelector('[data-video]')?.getBoundingClientRect(),
+            2 * (parseFloat(getComputedStyle(i).getPropertyValue('--mo-comp-carousel-mask-grow')) || 0),
+          ])
           .filter(([, v]) => v)
-          .filter(([i, v]) => Math.abs(i.width - v.width) > 1 || Math.abs(i.height - v.height) > 1)
+          .filter(([i, v, g]) => Math.abs(i.width + g - v.width) > 1 || Math.abs(i.height - v.height) > 1)
           .map(([i, v]) => `${Math.round(v.width)}x${Math.round(v.height)} in ${Math.round(i.width)}x${Math.round(i.height)}`),
         itemLeft: Math.round(fb.left),
         rowLeft: Math.round(rb.left),
@@ -2303,9 +2345,8 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
     await page.waitForTimeout(800);
     return page;
   };
-  const want = rtl ? 'inset(0px 0px 0px 16px)' : 'inset(0px 16px 0px 0px)';
-  // While the row's last item has the keyboard focus the end clip opens by the ring's reach (thickness + outer offset), nothing more.
-  const opened = (reach) => (rtl ? `inset(0px 0px 0px ${16 - reach}px)` : `inset(0px ${16 - reach}px 0px 0px)`);
+  // The row has no clip of its own (owner, 3 Dec 2026: the screen cuts what leaves, not the padding).
+  const want = 'none';
   const measure = (i, index) =>
     document.querySelectorAll('[data-carousel-block]')[i] &&
     (() => {
@@ -2327,24 +2368,12 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
       const cut = parseFloat(/inset\(0px (\d+(?:\.\d+)?)px/.exec(clip)?.[1] ?? '0');
       const cutLeft = parseFloat(/inset\(0px 0px 0px (\d+(?:\.\d+)?)px/.exec(clip)?.[1] ?? '0');
       const endLine = rtl ? left + cutLeft : right - cut;
-      // The neighbours' visible cards must not reach into the opening (between the card's end line, 16 px in, and the clip).
-      const card = (k) => {
-        const m = items[k].querySelector('[data-carousel-mask]') || items[k];
-        const x = m.getBoundingClientRect();
-        const ins = parseFloat(getComputedStyle(m).getPropertyValue('--mo-comp-carousel-mask-inset') || '0') || 0;
-        return { from: x.left + ins, to: x.right - ins };
-      };
-      const neighbours = items.some((_, k) => {
-        if (k === index) return false;
-        const c = card(k);
-        // Part of another card lies in the strip between the 16 px line and the screen's edge.
-        return rtl ? c.to > left && c.from < left + 16 - 0.5 : c.from < right && c.to > right - 16 + 0.5;
-      });
       return {
         focused: document.activeElement === item,
         shown: ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) > 0,
         itemRing: getComputedStyle(item).outlineStyle,
-        inset: maskInset,
+        // How much narrower than its mask's box the item is drawn: the inset less what the mask reaches beyond the item (--mo-comp-carousel-mask-grow, Multi-browse's second last rest).
+        inset: maskInset - (parseFloat(getComputedStyle(item).getPropertyValue('--mo-comp-carousel-mask-grow')) || 0),
         ringInset: r.width ? (item.getBoundingClientRect().width - r.width) / 2 : 0,
         centered: !!row.closest('.mo-carousel')?.classList.contains('mo-carousel__center'),
         // The whole ring (the card's box grown by its reach) lies inside the row's clip.
@@ -2354,7 +2383,6 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
         radius: ring.borderTopLeftRadius,
         maskRadius: getComputedStyle(mask).borderTopLeftRadius,
         reach,
-        neighbours,
         scrolled: Math.abs(row.scrollLeft),
         max: row.scrollWidth - row.clientWidth,
         clip,
@@ -2414,9 +2442,7 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
           if (r.radius !== r.maskRadius) problems.push(`${at}: the ring's corner radius ${r.radius} is not the card's ${r.maskRadius}`);
           if (!r.inside) problems.push(`${at}: the ring lies outside the row's clip (it is cut)`);
           const lastItem = index === count - 1;
-          const wanted = lastItem ? opened(r.reach) : want;
-          if (r.clip !== wanted) problems.push(`${at}: the row's clip is ${r.clip}, not ${wanted}`);
-          if (lastItem && r.neighbours) problems.push(`${at}: a neighbour's card shows through the opening`);
+          if (r.clip !== want) problems.push(`${at}: the row's clip is ${r.clip}, not ${want}`);
           if (lastItem && !smallByDesign && r.max - r.scrolled > 2)
             problems.push(`${at}: the last item does not rest at the end of the row (${Math.round(r.scrolled)} of ${Math.round(r.max)})`);
         }
@@ -2458,11 +2484,110 @@ async function checkCarouselEndFocusRing(width, height, rtl) {
   await page.close();
 }
 
-/** Multi-browse and hero (owner, 2 Dec 2026: "every card in between"): at every scroll position the items that run off the row's end side are cut 16 px before the screen's edge, as the first item starts 16 px in at the
- * other side. The row is scrolled to its start, middle, near its end and its end; each item's visible end edge is its mask's box less the mask's own clip, cut by the row's clip; the furthest one, where an item runs off, is 16 px (±1) from the
- * screen's edge (right to left: the left edge). The other layouts have no clip on their row: they are unchanged. */
-async function checkCarouselEndInset(width, height, rtl) {
-  const label = `${width}px carousel end inset${rtl ? ' (right to left)' : ''}`;
+/** Multi-browse and hero (owner, 3 Dec 2026: "The item should slide out from the screen. Not from under the padding on the right."; M3 Carousel Accessibility: "carousels ... reach the edges of the window
+ * to avoid clipping visuals"): the scrollable row spans the viewport from edge to edge, nothing clips it (no clip-path on the row, its items or its ancestors up to the page), and the item that leaves at either end is
+ * cut by the viewport, not by a box inside it: scrolled to start, middle, near the end and the end, an item's drawn box reaches the viewport's edge (its mask's box less the mask's own clip) and no ancestor's overflow
+ * or clip cuts the row narrower than the viewport. Left to right and right to left. */
+async function checkCarouselEdgeBleed(width, height, rtl, gutter = '') {
+  const label = `${width}px carousel edge bleed${gutter ? ` (page gutter ${gutter})` : ''}${rtl ? ' (right to left)' : ''}`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
+  if (!(await onTestPage(page, label))) return page.close();
+  // A page whose gutter is wider than 16 dp (the row reaches out by the gutter, so it must still reach the screen's edges).
+  if (gutter) await page.addStyleTag({ content: `:root { --mo-comp-theme-page-gutter: ${gutter}; }` });
+  await page.waitForTimeout(800);
+  const n = await page.locator('[data-carousel-block]').count();
+  let measured = 0;
+  for (let k = 0; k < n; k++) {
+    const layout = await page.evaluate((i) => {
+      const block = document.querySelectorAll('[data-carousel-block]')[i];
+      block.scrollIntoView({ block: 'center' });
+      return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
+    }, k);
+    if (layout !== 'multi-browse' && layout !== 'hero') continue;
+    measured++;
+    for (const fraction of [0, 0.4, 0.8, 1]) {
+      const r = await page.evaluate(
+        async ([i, fraction]) => {
+          const block = document.querySelectorAll('[data-carousel-block]')[i];
+          const row = block.querySelector('[data-carousel-items]');
+          const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+          row.style.scrollSnapType = 'none';
+          row.scrollLeft = dir * fraction * (row.scrollWidth - row.clientWidth);
+          await new Promise((res) => setTimeout(res, 600));
+          const vw = document.documentElement.clientWidth;
+          const box = row.getBoundingClientRect();
+          // What cuts the row: a clip-path on it or an ancestor, and an overflow on an ancestor that is narrower than the viewport.
+          const cuts = [];
+          for (let el = row; el && el !== document.documentElement; el = el.parentElement) {
+            const cs = getComputedStyle(el);
+            if (cs.clipPath !== 'none') cuts.push(`${el.className || el.tagName} clip-path ${cs.clipPath}`);
+            if (/paint|content|strict/.test(cs.contain) && (el !== row || cs.contain.includes('paint'))) {
+              const b = el.getBoundingClientRect();
+              if (b.left > 0.5 || b.right < vw - 0.5) cuts.push(`${el.className || el.tagName} contain ${cs.contain}`);
+            }
+            if ((cs.maskImage !== 'none' && cs.maskImage) || (cs.webkitMaskImage !== 'none' && cs.webkitMaskImage))
+              cuts.push(`${el.className || el.tagName} mask ${cs.maskImage}`);
+            if (el !== row && cs.overflowX !== 'visible') {
+              const b = el.getBoundingClientRect();
+              if (b.left > 0.5 || b.right < vw - 0.5)
+                cuts.push(`${el.className || el.tagName} overflow ${cs.overflowX} ${Math.round(b.left)}..${Math.round(b.right)}`);
+            }
+          }
+          const insets = (clip) => {
+            const m = /inset\(([^)]*?)(?:\s+round[^)]*)?\)/.exec(clip || '');
+            if (!m) return { right: 0, left: 0 };
+            const [t, rr = t, b = t, l = rr] = m[1].trim().split(/\s+/).map(parseFloat);
+            return { right: rr, left: l };
+          };
+          // An item whose drawn box crosses a viewport edge is cut by the screen: the pixel just inside that edge, at the item's middle, is the item's own (a clip inside the screen would leave it to the page).
+          const unseen = [];
+          for (const item of row.querySelectorAll('[data-carousel-item]')) {
+            const mask = item.querySelector('[data-carousel-mask]') || item;
+            const b = mask.getBoundingClientRect();
+            const cut = insets(getComputedStyle(mask).clipPath);
+            const from = b.left + cut.left;
+            const to = b.right - cut.right;
+            if (to - from < 1) continue;
+            const y = Math.min(Math.max(b.top + b.height / 2, 1), innerHeight - 1);
+            for (const [crosses, x] of [
+              [to > vw + 0.5 && from < vw - 4, vw - 2],
+              [from < -0.5 && to > 4, 2],
+            ]) {
+              if (!crosses) continue;
+              // Previous and Next sit over the row on a computer: the item only has to be under the point.
+              const under = document.elementsFromPoint(x, y).some((e) => e.closest('[data-carousel-item]') === item);
+              if (!under) unseen.push(`${Math.round(from)}..${Math.round(to)} at x ${x}`);
+            }
+          }
+          return { left: box.left, right: box.right, vw, cuts, unseen };
+        },
+        [k, fraction],
+      );
+      const at = `${label}: carousel ${k + 1} (${layout}) at ${Math.round(fraction * 100)} %`;
+      if (Math.abs(r.left) > 1 || Math.abs(r.right - r.vw) > 1)
+        problems.push(`${at}: the row is ${r.left}..${r.right} of ${r.vw} px, not edge to edge`);
+      if (r.cuts.length) problems.push(`${at}: something inside the screen cuts the row: ${r.cuts.join('; ')}`);
+      if (r.unseen.length) problems.push(`${at}: an item that leaves through the screen's edge is cut before it: ${r.unseen.join('; ')}`);
+    }
+  }
+  if (!measured) problems.push(`${label}: no multi-browse or hero carousel on the Blocks page`);
+  await page.close();
+}
+
+/** A multi-browse and a hero carousel at rest show only their own arrangement (owner, 3 Dec 2026: "The resting state should have 16px right margin", "When resting only a large medium and small item should be
+ * visible"): at the scroll start, the scroll end and every rest between (each item brought to its place), every item painted inside the screen stands wholly between the 16 dp strips, the strips at both sides paint no
+ * item (hit-tested across the strip at several heights, so a sliver the boxes' arithmetic misses is caught), and there are as many items as the arrangement has (multi-browse at least a large, a medium and a small one;
+ * hero a large and a small one; centre-aligned hero small, large, small), with no empty space at either end (the items reach from strip to strip), and at the second last item's own rest in multi-browse
+ * small, large, small (owner, 3 Dec 2026). What is painted is measured: the mask's box less its clip-path inset, inside the viewport. Left to right and right to left. */
+async function checkCarouselRestArrangement(width, height, rtl) {
+  const label = `${width}px carousel rest arrangement${rtl ? ' (right to left)' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (rtl)
@@ -2476,67 +2601,128 @@ async function checkCarouselEndInset(width, height, rtl) {
   const n = await page.locator('[data-carousel-block]').count();
   let measured = 0;
   for (let k = 0; k < n; k++) {
-    const layout = await page.evaluate((i) => {
+    const kind = await page.evaluate((i) => {
       const block = document.querySelectorAll('[data-carousel-block]')[i];
+      const c = block.querySelector('[data-carousel-layout]');
       block.scrollIntoView({ block: 'center' });
-      return block.querySelector('[data-carousel-layout]')?.dataset.carouselLayout ?? 'uncontained';
+      return c ? `${c.dataset.carouselLayout}${c.dataset.carouselAlignment === 'center' ? '-center' : ''}` : 'uncontained';
     }, k);
-    const at = `${label}: carousel ${k + 1} (${layout})`;
-    if (layout === 'multi-browse' || layout === 'hero') {
-      measured++;
-      for (const fraction of [0, 0.4, 0.8, 1]) {
-        const edge = await page.evaluate(
-          async ([i, fraction]) => {
-            const block = document.querySelectorAll('[data-carousel-block]')[i];
-            const row = block.querySelector('[data-carousel-items]');
-            const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
-            row.style.scrollSnapType = 'none';
-            row.scrollLeft = dir * fraction * (row.scrollWidth - row.clientWidth);
-            await new Promise((res) => setTimeout(res, 600));
-            // The sides of an inset() clip-path, as CSS reads the shorthand.
-            const insets = (clip) => {
-              const m = /inset\(([^)]*?)(?:\s+round[^)]*)?\)/.exec(clip || '');
-              if (!m) return { right: 0, left: 0 };
-              const [t, r = t, b = t, l = r] = m[1].trim().split(/\s+/).map(parseFloat);
-              return { right: r, left: l };
-            };
-            const box = row.getBoundingClientRect();
-            const rowClip = insets(getComputedStyle(row).clipPath);
-            const clipFrom = box.left + rowClip.left;
-            const clipTo = box.right - rowClip.right;
-            const vw = document.documentElement.clientWidth;
-            let furthest = null;
-            let runsOff = false;
-            for (const item of row.querySelectorAll('[data-carousel-item]')) {
-              const mask = item.querySelector('[data-carousel-mask]') || item;
-              const r = mask.getBoundingClientRect();
-              const cut = insets(getComputedStyle(mask).clipPath);
-              const shown = { from: Math.max(r.left + cut.left, 0), to: Math.min(r.right - cut.right, vw) };
-              const from = Math.max(shown.from, clipFrom);
-              const to = Math.min(shown.to, clipTo);
-              if (to - from < 1) continue;
-              // An item runs off the end side when its own shape reaches the clip's line or past it.
-              if (dir === 1 ? shown.to > clipTo - 0.5 : shown.from < clipFrom + 0.5) runsOff = true;
-              const end = dir === 1 ? vw - to : from;
-              if (furthest === null || end < furthest) furthest = end;
-            }
-            return { furthest, runsOff };
-          },
-          [k, fraction],
-        );
-        // Where an item runs off the end side it is cut at 16 px; where every item fits (the layout is between two shapes), none ends nearer than 16 px.
-        const bad = edge.furthest === null || (edge.runsOff ? Math.abs(edge.furthest - 16) > 1 : edge.furthest < 15);
-        if (bad)
-          problems.push(
-            `${at}: at ${Math.round(fraction * 100)} % of its scroll the furthest item ends ${edge.furthest === null ? 'nowhere' : `${edge.furthest.toFixed(1)} px`} from the screen's ${rtl ? 'left' : 'right'} edge, not 16 px`,
-          );
-      }
-    } else if (layout !== 'full-screen') {
-      const clip = await page.evaluate(
-        (i) => getComputedStyle(document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]')).clipPath,
-        k,
+    if (!/^(multi-browse|hero)/.test(kind)) continue;
+    measured++;
+    // The rests: the start, every item's own place (as the keyboard and a swipe's snap bring it), the end.
+    const rests = await page.evaluate((i) => {
+      const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+      const cs = getComputedStyle(row);
+      const rtl = cs.direction === 'rtl';
+      const lead = (parseFloat(cs.scrollPaddingInlineStart) || 0) - (parseFloat(cs.paddingInlineStart) || 0);
+      const items = [...row.querySelectorAll('[data-carousel-item]')];
+      const edge = (el) => (rtl ? -(el.offsetLeft + el.offsetWidth) : el.offsetLeft);
+      const max = row.scrollWidth - row.clientWidth;
+      // With each rest, how many items there are from its first large one on (an item's own rest near the end has fewer than the arrangement: owner, 1 Dec 2026, every item rests as the first large one).
+      const at = new Map([
+        [0, items.length],
+        [max, items.length],
+      ]);
+      items.forEach((it, j) => {
+        const s = Math.max(0, Math.min(max, Math.round(edge(it) - edge(items[0]) - lead)));
+        if (!at.has(s)) at.set(s, items.length - j);
+      });
+      return [...at].sort((a, b) => a[0] - b[0]).map(([s, left]) => ({ s, left, end: s === max, start: s === 0 }));
+    }, k);
+    for (const rest of rests) {
+      const r = await page.evaluate(
+        async ([i, s]) => {
+          const row = document.querySelectorAll('[data-carousel-block]')[i].querySelector('[data-carousel-items]');
+          const dir = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+          row.style.scrollSnapType = 'none';
+          row.scrollLeft = dir * s;
+          await new Promise((res) => setTimeout(res, 700));
+          const vw = document.documentElement.clientWidth;
+          const carousel = row.closest('[data-carousel]');
+          const probe = getComputedStyle(carousel).getPropertyValue('--mo-comp-carousel-rest-strip').trim() || '16px';
+          const strip = parseFloat(probe) * (probe.endsWith('rem') ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1);
+          const insets = (clip) => {
+            const m = /inset\(([^)]*?)(?:\s+round[^)]*)?\)/.exec(clip || '');
+            if (!m) return { right: 0, left: 0 };
+            const [t, rr = t, b = t, l = rr] = m[1].trim().split(/\s+/).map(parseFloat);
+            return { right: rr, left: l };
+          };
+          const masks = [...row.querySelectorAll('[data-carousel-mask]')];
+          const painted = [];
+          for (const mask of masks) {
+            const b = mask.getBoundingClientRect();
+            const cut = insets(getComputedStyle(mask).clipPath);
+            const from = Math.max(0, b.left + cut.left);
+            const to = Math.min(vw, b.right - cut.right);
+            if (to - from > 0.5) painted.push({ from, to, width: b.right - cut.right - (b.left + cut.left) });
+          }
+          painted.sort((a, b) => (a.from - b.from) * dir);
+          // What the strips paint, hit-tested: every px across each strip, at a quarter, half and three quarters of the row's height.
+          const box = row.getBoundingClientRect();
+          const inStrip = [];
+          for (const [side, x0] of [
+            ['left', 0],
+            ['right', vw - strip],
+          ])
+            for (let x = x0 + 0.5; x < x0 + strip; x += 1)
+              for (const f of [0.25, 0.5, 0.75]) {
+                const hit = document
+                  .elementsFromPoint(x, box.top + box.height * f)
+                  .find((e) => masks.includes(e.closest('[data-carousel-mask]')));
+                if (hit) inStrip.push(`${side} x ${Math.round(x)}`);
+              }
+          return {
+            vw,
+            strip,
+            painted: painted.map((p) => `${Math.round(p.from)}..${Math.round(p.to)}`),
+            outside: painted
+              .filter((p) => p.from < strip - 1 || p.to > vw - strip + 1)
+              .map((p) => `${Math.round(p.from)}..${Math.round(p.to)}`),
+            count: painted.length,
+            sizes: painted.map((p) => Math.round(p.width)),
+            reach: painted.length ? [Math.min(...painted.map((p) => p.from)), Math.max(...painted.map((p) => p.to))] : [0, 0],
+            inStrip: [...new Set(inStrip.map((h) => h.split(' ')[0]))].map(
+              (side) =>
+                `${side} (${inStrip.filter((h) => h.startsWith(side)).length} points, e.g. ${inStrip.find((h) => h.startsWith(side))})`,
+            ),
+          };
+        },
+        [k, rest.s],
       );
-      if (clip !== 'none') problems.push(`${at}: its row is clipped (${clip}); only multi-browse and hero have the end inset`);
+      const at = `${label}: carousel ${k + 1} (${kind}) at rest ${rest.start ? 'start' : rest.end ? 'end' : rest.s}`;
+      if (r.inStrip.length)
+        problems.push(
+          `${at}: an item is painted in the ${r.strip} px strip at the ${r.inStrip.join(' and ')}; items painted ${r.painted.join(', ')}`,
+        );
+      if (r.outside.length)
+        problems.push(
+          `${at}: an item is painted outside the space between the ${r.strip} px strips of the ${r.vw} px screen: ${r.outside.join(', ')}`,
+        );
+      // The second last item's own rest in multi-browse: small, large, small, the last item 16 dp from the edge (owner, 3 Dec 2026: "The last image should always stick to the right. When the
+      // second last image is large, can the two others be small?").
+      const second = kind === 'multi-browse' && rest.left === 2;
+      const least = second ? 3 : Math.min(kind === 'hero' ? 2 : 3, rest.left);
+      if (r.count < least) problems.push(`${at}: ${r.count} items are painted (${r.painted.join(', ')}), not at least ${least}`);
+      // Scrolled to the start, the arrangement reads from its large ones: multi-browse large, then smaller (a medium and a small one last); a hero large then small; centred small, large, small.
+      if (rest.start && r.count >= least) {
+        const sz = r.sizes;
+        const ok =
+          kind === 'hero-center'
+            ? sz[0] < sz[1] / 2 && sz[sz.length - 1] < sz[1] / 2
+            : sz[sz.length - 1] < sz[0] / 2 && sz.every((w, j) => j === 0 || w <= sz[j - 1] + 1);
+        if (!ok) problems.push(`${at}: the items painted at the start are ${sz.join(', ')} px wide, not the layout's arrangement`);
+      }
+      // No empty space at either end: the items reach the strip at both sides, so the last one rests 16 dp from the screen's edge.
+      if (r.count && (Math.abs(r.reach[0] - r.strip) > 1.5 || Math.abs(r.reach[1] - (r.vw - r.strip)) > 1.5))
+        problems.push(
+          `${at}: the items painted (${r.painted.join(', ')}) do not reach from the ${r.strip} px strip at one side to the strip at the other (${r.strip}..${r.vw - r.strip}): an empty space`,
+        );
+      if (second && r.count >= least) {
+        const sz = r.sizes;
+        const big = Math.max(...sz);
+        if (!(sz[0] < big / 2 && sz[sz.length - 1] < big / 2))
+          problems.push(`${at}: at the second last item's rest the items painted are ${sz.join(', ')} px wide, not small, large, small`);
+      }
     }
   }
   if (!measured) problems.push(`${label}: no multi-browse or hero carousel on the Blocks page`);
@@ -2724,8 +2910,13 @@ export function register(unit) {
   unit('checkCarouselTouchNav 1280', () => checkCarouselTouchNav(1280, 900, false));
   for (const w of [390, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselShowAllBar ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselShowAllBar(w, 800, rtl));
-  for (const w of [390, 1280])
-    for (const rtl of [false, true]) unit(`checkCarouselEndInset ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEndInset(w, 800, rtl));
+  for (const w of [390, 448, 1280])
+    for (const rtl of [false, true]) unit(`checkCarouselEdgeBleed ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselEdgeBleed(w, 800, rtl));
+  for (const rtl of [false, true])
+    unit(`checkCarouselEdgeBleed 390 wide gutter${rtl ? ' rtl' : ''}`, () => checkCarouselEdgeBleed(390, 800, rtl, '2.25rem'));
+  for (const w of [390, 398, 448, 1280])
+    for (const rtl of [false, true])
+      unit(`checkCarouselRestArrangement ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselRestArrangement(w, 800, rtl));
   for (const w of [390, 448, 1280])
     for (const rtl of [false, true]) unit(`checkCarouselStartSliver ${w}${rtl ? ' rtl' : ''}`, () => checkCarouselStartSliver(w, 800, rtl));
   for (const w of [390, 1280])
@@ -2747,8 +2938,10 @@ export function register(unit) {
   unit('checkCarouselImages 390', () => checkCarouselImages(390, 844, 2));
   unit('checkCarouselImages 1280', () => checkCarouselImages(1280, 900, 1));
   unit('checkCarouselNoScript 390', () => checkCarouselNoScript(390, 844));
-  unit('checkCarouselGap 390', () => checkCarouselGap(390, 800));
-  unit('checkCarouselGap 1280', () => checkCarouselGap(1280, 900));
+  for (const rtl of [false, true]) {
+    unit(`checkCarouselGap 390${rtl ? ' rtl' : ''}`, () => checkCarouselGap(390, 800, rtl));
+    unit(`checkCarouselGap 1280${rtl ? ' rtl' : ''}`, () => checkCarouselGap(1280, 900, rtl));
+  }
   for (const [w, h] of [
     [360, 800],
     [390, 800],
