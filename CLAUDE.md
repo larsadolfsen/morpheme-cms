@@ -206,8 +206,8 @@ demo is a pull request here.
 The blocks every site has without an app: `buttons`, `cards`, `carousel`, `cookies`, `expand`, `imagegrid`, `list`, `notice`, `posts`,
 `pricecards`, `steps`, `table`, `testimonials` and `video`. Each has its contract (type, fields, rules, texts, `viewOf.ts`, `load.ts`)
 in `src/standard/<type>/`, its look (`View.tsx`, CSS) in `theme/blocks/<type>/`, and one page on the demo (`/blocks/<type>/`).
-`checklist` is a former block (check lists are typed in the text) and the hero went in 0.18 (`lib/migrate-hero.mjs`): their migrations
-stay, so a site that skips versions still moves its content (skill `developer`, *Removing a block*). The list is `editorBlocks()` in
+`checklist` is a former block (check lists are typed in the text) and the hero went in 0.18; their migrations go in 0.19.10
+(*No backwards compatibility, no fallback*). The list is `editorBlocks()` in
 `scripts/demo-blocks.mjs`; a pull request that adds or removes a block changes this paragraph. A theme styles every one of them; an app
 brings its own blocks, never a new standard one.
 
@@ -225,6 +225,22 @@ included, follow what m3.material.io prints, read from the real pages, never fro
 deviations end in batch 9 of 0.19.8's task 13 (`plans/2026-11-25-0-19-8.md`). Load the skill `material-3` before a spec or a change
 that touches a part a person sees. An older decision, spec or rule that differs from what M3 prints does not carry over (owner, 21 Nov
 2026): M3 wins, and the session reports the old source (`material-3`, rule 6). This ends the exceptions of 13 and 21 Nov 2026.
+
+### No backwards compatibility, no fallback
+
+Owner, 3 Dec 2026: "We have no live sites running on the cms", "no fall back in code eg aliases", "we are trying to build a solid
+foundation with clean code". Until the owner says otherwise, a change replaces the old way everywhere in the same pull request and
+leaves nothing behind for the old one:
+
+- no alias, former name or second name for a component, prop, export, class, token, id or keyword;
+- no `var(--mo-…, <fallback>)`: each `--mo-` token is declared in its token file (`docs/theme-token-files.md`, *Adding a token*) and
+  read with no fallback;
+- no migration, rename map or reader for an older form of content, settings or code (`lib/migrate-*.mjs`, `FORMER` in
+  `lib/blocks.mjs`, `scripts/renamed-*.json`);
+- the demo, the starter and the owner's own themes and apps (Venus, the store apps, *Sara*) are changed to the new way in their own
+  repositories, never kept working by the CMS.
+
+What is still in the code goes in 0.19.10, *Clean foundation*.
 
 ### One theme for the site and the editor
 
@@ -257,9 +273,9 @@ which keep working; no theme is asked to fill it in.
 
 ### Icons are Material Symbols
 
-Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6). A site
-whose chosen pack is `phosphor` or `lucide` draws Material Symbols, with no warning, and the update rewrites a stored icon name to its
-Material name (`lib/migrate-icons.mjs`). Code draws icons by their Material name (`location_on`; `<name>-fill` is the filled one)
+Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6). The
+fallback for a site whose chosen pack is `phosphor` or `lucide`, and `lib/migrate-icons.mjs`, go in 0.19.10 (*No backwards
+compatibility, no fallback*). Code draws icons by their Material name (`location_on`; `<name>-fill` is the filled one)
 through the shared `Icon` (`src/icon.tsx`). A theme may bring its own pack (`icon-packs/`, files keyed by Material names, only the icons
 it draws its own way); the brand logos (`site/brand/`) are drawn whatever pack is picked. `npm run check:phosphor` fails on any import of
 `@phosphor-icons/*` or Lucide, with no allowlist, and `check:screens` fails on a Phosphor glyph and on a MISSING icon.
