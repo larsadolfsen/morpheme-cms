@@ -23,7 +23,7 @@
     --mo-comp-slider-handle-line, --mo-comp-slider-handle-line-width, --mo-comp-slider-handle-shadow, --mo-comp-slider-pressed-handle-width   the handle
     --mo-comp-slider-handle-inset   how far in from the track's ends a handle stops (0: its edge at the end)
     --mo-comp-slider-stop-size, --mo-comp-slider-inactive-stop-indicator-container-color, --mo-comp-slider-active-stop-indicator-container-color   the stops, on the inactive and the active track
-    --mo-comp-slider-label-container-color, --mo-comp-slider-label-label-text-color, --mo-comp-slider-value-radius   the value's label
+    --mo-comp-slider-value-indicator-container-color, --mo-comp-slider-value-indicator-label-label-text-color, --mo-comp-slider-value-radius   the value's label
     --mo-comp-slider-value-room   the room over a slider whose values are always shown, for their labels
     --mo-comp-slider-label-weight, --mo-comp-slider-disabled-active-track-opacity   the name, and a slider that cannot be moved
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
@@ -273,8 +273,8 @@
     min-width: 2rem;
     border-radius: var(--mo-comp-slider-value-radius, var(--mo-comp-block-radius-small));
     padding: 0.25rem 0.5rem;
-    background: var(--mo-comp-slider-label-container-color, var(--mo-comp-block-text));
-    color: var(--mo-comp-slider-label-label-text-color, var(--mo-comp-block-surface));
+    background: var(--mo-comp-slider-value-indicator-container-color, var(--mo-comp-block-text));
+    color: var(--mo-comp-slider-value-indicator-label-label-text-color, var(--mo-comp-block-surface));
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
