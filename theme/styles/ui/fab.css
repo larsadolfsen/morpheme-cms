@@ -232,7 +232,7 @@
 
   /* An extended FAB's label, in its size's type style (the small: label large; medium: title large; large: headline
      small). */
-  /* The small and the medium one's type is on the button, the label inheriting it; the large sets its own on the label. */
+  /* The type of every size is on the button, the label inheriting it. */
   :where(.mo-extended-fab):not(.mo-is-medium, .mo-is-large) {
     font-size: var(--mo-comp-fab-label-font-size, var(--mo-sys-typescale-label-large-size));
     line-height: var(--mo-comp-fab-label-line-height, var(--mo-sys-typescale-label-large-line-height));
@@ -244,6 +244,12 @@
     line-height: var(--mo-comp-fab-medium-label-line-height, var(--mo-sys-typescale-title-large-line-height));
     font-weight: var(--mo-comp-fab-medium-label-weight, var(--mo-sys-typescale-title-large-weight));
     letter-spacing: var(--mo-comp-fab-medium-label-letter-spacing, var(--mo-sys-typescale-title-large-tracking));
+  }
+  :where(.mo-extended-fab).mo-is-large {
+    font-size: var(--mo-comp-fab-large-label-font-size, var(--mo-sys-typescale-headline-small-size));
+    line-height: var(--mo-comp-fab-large-label-line-height, var(--mo-sys-typescale-headline-small-line-height));
+    font-weight: var(--mo-comp-fab-large-label-weight, var(--mo-sys-typescale-headline-small-weight));
+    letter-spacing: var(--mo-comp-fab-large-label-letter-spacing, var(--mo-sys-typescale-headline-small-tracking));
   }
   .mo-extended-fab__label {
     max-width: 14rem;
@@ -262,10 +268,6 @@
   :where(.mo-extended-fab).mo-is-large > .mo-extended-fab__label {
     max-width: 20rem;
     padding-left: var(--mo-comp-fab-large-gap, 1rem);
-    font-size: var(--mo-comp-fab-large-label-font-size, var(--mo-sys-typescale-headline-small-size));
-    line-height: var(--mo-comp-fab-large-label-line-height, var(--mo-sys-typescale-headline-small-line-height));
-    font-weight: var(--mo-comp-fab-large-label-weight, var(--mo-sys-typescale-headline-small-weight));
-    letter-spacing: var(--mo-comp-fab-large-label-letter-spacing, var(--mo-sys-typescale-headline-small-tracking));
   }
   .mo-extended-fab[data-collapsed] > .mo-extended-fab__label {
     max-width: 0;
