@@ -137,7 +137,7 @@ export default function MobileMenu({
           ref={dialog}
           id="navigation-drawer"
           aria-label={texts.drawer}
-          className={[navigationDrawerDialogClass, navigationDrawerBleedClass, side === 'end' && navigationDrawerEndClass]
+          className={[navigationDrawerDialogClass, navigationDrawerBleedClass, 'mo-drawer', side === 'end' && navigationDrawerEndClass]
             .filter(Boolean)
             .join(' ')}
           // Escape: the springs play out instead of the dialog's instant close.
