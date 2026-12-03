@@ -8,7 +8,7 @@
       "value": 360,
       "unit": "dp",
       "op": "eq",
-      "selector": ".mo-search-view",
+      "selector": ".mo-search-view:not(:modal)",
       "measure": "min-width",
       "url": "https://m3.material.io/components/search/specs",
       "quote": "Width | Min: 360dp, max: 720dp"
@@ -20,7 +20,7 @@
       "value": 720,
       "unit": "dp",
       "op": "eq",
-      "selector": ".mo-search-view",
+      "selector": ".mo-search-view:not(:modal)",
       "measure": "max-width",
       "url": "https://m3.material.io/components/search/specs",
       "quote": "Width | Min: 360dp, max: 720dp"

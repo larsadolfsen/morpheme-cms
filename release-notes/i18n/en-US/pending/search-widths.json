@@ -1,0 +1,6 @@
+{
+  "id": "search-widths",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The search view is between 360 and 720 dp wide, as Material 3 prints"
+}
