@@ -7,10 +7,6 @@
 // First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
   // ---- to fix in batch: dialogs and sheets
-  { set: 'md.comp.dialog', attr: 'max-width', got: 360, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x
-  { set: 'md.comp.dialog', attr: 'max-width', got: 328, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x
-  { set: 'md.comp.dialog', attr: 'max-width', got: 448, want: 560, class: 'fix', batch: 'dialogs and sheets' }, // 1x, the full-screen sample from 600 dp
-  { set: 'md.comp.dialog', attr: 'min-width', got: 0, want: 280, class: 'fix', batch: 'dialogs and sheets' }, // 1x
   // ---- to fix in batch: icon buttons
   // ---- to fix in batch: search
   { set: 'md.comp.search', attr: 'max-width', got: 'none', want: 720, class: 'fix', batch: 'search' }, // 1x
