@@ -69,7 +69,7 @@ export async function openStyleMenu(page) {
 
 /** The bar's buttons whose target (the part's invisible ::after area, theme/styles/ui/target-size.css) is under the part's own size: 48 dp on a touch, 44 for a mouse. A button is drawn 40 dp (Material 3's small icon button); its target is what is tapped. */
 export async function barSmallTargets(page, phone) {
-  const need = phone ? 47.4 : 43.4;
+  const need = 47.4; // an icon button's target is 48 dp at every width (M3 icon buttons, Target sizes)
   return page.evaluate((min) => {
     const target = (b) => {
       const a = getComputedStyle(b, '::after');
