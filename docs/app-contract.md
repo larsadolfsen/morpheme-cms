@@ -239,6 +239,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/lib/lead.mjs`
 - `@morphemecms/cms/lib/enterKey.mjs`
 - `@morphemecms/cms/lib/drawerKeys.mjs`
+- `@morphemecms/cms/lib/drawer-swipe.mjs`
 - `@morphemecms/cms/lib/crop.mjs`
 - `@morphemecms/cms/lib/colors`
 - `@morphemecms/cms/lib/dynamic-colors`
