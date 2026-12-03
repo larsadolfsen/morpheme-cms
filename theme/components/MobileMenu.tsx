@@ -7,7 +7,7 @@
 // with the caret at the end of their row (inside the active indicator); the one with the open page starts open.
 // It is a native <dialog> opened with showModal() (the theme's navigationDrawerDialogClass, as the editor's drawer): the
 // browser makes the page inert, keeps the focus in it, gives it its role and returns the focus to the menu button, and
-// a tap on the scrim (light dismiss, ui/lightDismiss.ts) and Escape (its cancel event) close it. Both go through close(),
+// a tap on the scrim (light dismiss, ui/lightDismiss.ts), a swipe toward its edge (lib/drawer-swipe.mjs) and Escape (its cancel event) close it. Both go through close(),
 // so the springs play on the way out. It moves with the site's motion scheme (motionSpring,
 // @morphemecms/cms/lib/motion.ts: Material 3's springs, the expressive ones unless the owner chose another under
 // "Motion"); with reduced motion it appears at once. A spring that overshoots carries the drawer a little past its
@@ -17,6 +17,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { animate } from 'motion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
+import { swipeCloses } from '@morphemecms/cms/lib/drawer-swipe.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
@@ -67,6 +68,7 @@ export default function MobileMenu({
   const reduce = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
+  const down = useRef<{ x: number; y: number } | null>(null);
   // The scheme's springs (only used in the browser, where the menu opens): in at the default spatial spring, out at the
   // fast one, and the scrim with the effects'.
   const [spring] = useState(() => ({
@@ -143,6 +145,16 @@ export default function MobileMenu({
             e.preventDefault();
             void close();
           }}
+          // A swipe toward the drawer's anchoring edge closes it, as M3 prints (Navigation drawer, Guidelines: "Modal drawers can be
+          // dismissed by tapping the scrim or swiping the drawer toward its anchoring screen edge"); the springs play on the way out.
+          onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+          onPointerUp={(e) => {
+            const from = down.current;
+            down.current = null;
+            const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+            if (from && swipeCloses(e.clientX - from.x, e.clientY - from.y, rtl !== (side === 'end'))) void close();
+          }}
+          onPointerCancel={() => (down.current = null)}
           // Closed some other way: nothing is left open.
           onClose={() => {
             if (closing.current) return;
