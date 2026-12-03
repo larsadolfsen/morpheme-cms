@@ -1026,7 +1026,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
           )}
         </>
       )}
-      {!detail && <CreateFab label={t.media.add} busy={adding} disabled={adding} onClick={add} />}
+      {!detail && <CreateFab label={t.media.add} busy={adding} onClick={add} />}
     </Screen>
   );
 }
