@@ -1779,7 +1779,7 @@ async function checkCarouselMultiAspect(width, height, scheme) {
 
 /** The theme's full-screen dialog (theme/ui/Dialog.tsx, kind full-screen; DG1) on "Parts" › "UI components" (ContainmentParts.tsx). Below 600 dp it fills the screen with 0 dp
  * corners and a 56 dp header holding the close icon, the headline and Save (the first control has the focus; Cancel is not shown); from 600 dp it is the basic dialog in the middle
- * (28 dp corners, at most 28rem wide) with Cancel and Save at its end, Save last, and no close icon. Escape closes it at both. */
+ * (28 dp corners, at most 560 dp (35rem) wide) with Cancel and Save at its end, Save last, and no close icon. Escape closes it at both. */
 async function checkFullScreenDialog(width, height) {
   const label = `${width}px full-screen dialog`;
   const compact = width < 600;
@@ -1839,8 +1839,8 @@ async function checkFullScreenDialog(width, height) {
     if (look.save.right > look.vw - 11) problems.push(`${label}: Save stands too near the screen's edge`);
   } else {
     const d = look.dialog;
-    if (d.width > 28 * 16 + 1 || Math.abs((d.left + d.right) / 2 - look.vw / 2) > 2)
-      problems.push(`${label}: from 600 dp it is the basic dialog in the middle, at most 28rem: ${Math.round(d.width)} wide`);
+    if (d.width > 35 * 16 + 1 || Math.abs((d.left + d.right) / 2 - look.vw / 2) > 2)
+      problems.push(`${label}: from 600 dp it is the basic dialog in the middle, at most 560 dp (35rem): ${Math.round(d.width)} wide`);
     if (isMaterialTheme() && look.radius !== 28) problems.push(`${label}: the basic dialog's corners are ${look.radius}px, not 28`);
     if (look.close.shown) problems.push(`${label}: the close icon is shown from 600 dp (a basic dialog has none)`);
     if (!look.dismiss.shown || !look.save.shown) problems.push(`${label}: Cancel and Save must show at the end of the basic dialog`);
