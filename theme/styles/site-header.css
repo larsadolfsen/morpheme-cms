@@ -105,8 +105,9 @@
   }
   /* The navigation drawer's head (MobileMenu.tsx): the mark, the name and the role; the sub-items that unfold; the phone in the actions. */
   /* The swipe toward the edge (drawer-swipe.mjs) needs the pointer events of a touch: with the default touch-action the
-     browser takes the drag and sends pointercancel. Vertical panning stays the browser's, so the item list still scrolls. */
-  .mo-drawer {
+     browser takes the drag and sends pointercancel. Vertical panning stays the browser's, so the item list still scrolls. The drawer scrolls itself, so the dialog's value alone does not reach it. */
+  .mo-drawer,
+  .mo-drawer > .mo-navigation-drawer {
     touch-action: pan-y;
   }
   .mo-drawer__mark {
