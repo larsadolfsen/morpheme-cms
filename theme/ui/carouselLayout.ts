@@ -114,8 +114,9 @@ function stateOf(
   // The item outside each end is as wide as the row's padding (16dp, none where there is none), still a gap beyond its neighbour: it stands in the padding and reaches the screen's edge, so an item runs
   // out to the edge of the container (M3, Specs: items scroll "to the edge of the container") instead of vanishing at the padding, and the gap between two masks stays the carousel's gap all the way.
   // A second item, of no size, stands a gap beyond the first outside one, so the item after it is never drawn at the 1:1 pace of the scroll beside a neighbour it trails (14 px, not the gap, at the screen's edge).
-  // `out` is how much further than a gap the item outside the leading end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
-  // none of its box lies in the leading 16dp strip and it slides out through the screen's edge as the row moves. The trailing end keeps M3's layout.
+  // `out` is how much further than a gap the item outside each end stands from its neighbour (the rest strip less the gap: the gap of a leaving item grows from 8dp to 16dp), so at rest
+  // none of its box lies in the 16dp strip at either end and it slides out through the screen's edge as the row moves (owner, 3 Dec 2026: "The resting state should have 16px right margin",
+  // "When resting only a large medium and small item should be visible").
   const lines: Keyline[] = [
     { loc: -2 * gap - out - reach.before, size: 0 },
     { loc: -gap - out - reach.before / 2, size: reach.before },
@@ -125,8 +126,8 @@ function stateOf(
     lines.push({ loc: x + size / 2, size });
     x += size + gap;
   }
-  lines.push({ loc: x + reach.after / 2, size: reach.after });
-  lines.push({ loc: x + reach.after + gap, size: 0 });
+  lines.push({ loc: x + out + reach.after / 2, size: reach.after });
+  lines.push({ loc: x + out + reach.after + gap, size: 0 });
   const at = (i: number) => Math.abs(lines[i].size - large) < 0.5;
   const focal = anchor === 'first' ? lines.findIndex((_, i) => at(i)) : lines.findLastIndex((_, i) => at(i));
   const step = large + gap;
@@ -176,6 +177,11 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
   // The focus ring of an item is drawn outside the card, on this element beside the mask: the mask's clip-path would cut an outline on the mask itself. It follows the mask (the same move, the same inset).
   const rings = items.map((item) => item.querySelector<HTMLElement>('[data-carousel-ring]'));
   let start: State, normal: State, end: State, large: number;
+  // Multi-browse: the arrangement at the rest of the last item that rests as the first large one (small, large, small), between `normal` and `end`; none where that rest has no empty space.
+  let beforeEnd: State | undefined;
+  // How much each side of an item's mask reaches beyond the item, so the large ones of `beforeEnd` (wider than a large one) can be drawn: --mo-comp-carousel-mask-grow on those items, cards.css.
+  // Only on them: a mask reaching beyond the first item would lie beyond the row's start, which a right-to-left row's scroll range counts but cannot reach.
+  let grown: number[] = [];
   let lead = 0;
   let extra = 0;
   let stride = 0;
@@ -256,6 +262,8 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     // one, so a swipe skipped that item. The row gets trailing room up to the next item's rest, and the step from the last such rest to the end is the whole move to the mirrored
     // arrangement: one item, like every other step. Multi-browse only: Hero and Full-screen keep their range (QA, 1 Dec 2026). The final items cannot all be first (the end shows them together: M3 Specs, "Leading/trailing padding 16dp"): they follow it.
     extra = 0;
+    beforeEnd = undefined;
+    grown = items.map(() => 0);
     stride = large + gap;
     if (layout === 'multi-browse' && !reduce.matches && max > 0 && items.length > 1) {
       const next = at.map((a) => a - lead).find((x) => x >= max - 1);
@@ -266,7 +274,31 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       }
       end = { ...end, offsets: end.offsets.map((o) => o - extra) };
       toEnd = Math.min(toEnd, stride);
+      // At the rest of the last item that rests as the first large one, fewer items are left than the arrangement has, so the row ended in an empty space before the 16dp strip.
+      // There the item before it comes back as a small one, the items after it are large and the last item is a small one 16dp from the edge: small, large, small (owner, 3 Dec 2026:
+      // "The last image should always stick to the right. When the second last image is large, can the two others be small?"; M3, Guidelines: "items automatically change size and snap
+      // into place to maintain the same layout"; small items 40-56dp, Specs). The large ones share what is left, so they grow beyond a large one and the masks reach beyond their items.
+      const k = at.findIndex((a) => Math.abs(a - lead - (max - toEnd)) < 1);
+      const q = items.length - 1 - k;
+      const small = lengthOf(root, '--mo-comp-carousel-small-item-max-width', 56);
+      const wide = q > 0 ? (width - 2 * small - (q + 1) * gap) / q : 0;
+      if (k > 0 && items.length - k < sizes.length && wide >= large && max - 2 * toEnd >= toStart) {
+        // Its keylines stand as every state's do (an item outside each end, `out` further), so as the row moves the gap between two items stays the carousel's gap; its offsets are the
+        // layout's own one step back, so from the rest before it the item that was the first large one shrinks to the small one in place and the medium one grows to the large one.
+        const lines = stateOf([small, ...Array<number>(q).fill(wide), small], width, gap, wide, 'first', reach, out).lines;
+        if (lines.length === normal.lines.length) {
+          beforeEnd = { lines, offsets: normal.offsets.map((o) => o - stride), focal: normal.focal + 1 };
+          // Whole px: a mask reaching a fraction of a px beyond its item is laid out on another sub-pixel, so its clipped edge lands a fraction off and paints into the strip.
+          // Up to the 4dp grid (M3, Layout: spacing in 4dp steps; checkSpacingGrid): the clip counts from the mask's box, so the part drawn is the same.
+          const grow = 4 * Math.ceil((wide - large) / 8);
+          for (let i = k; i < items.length - 1; i++) grown[i] = grow;
+        }
+      }
     }
+    items.forEach((item, i) => {
+      if (grown[i] > 0) item.style.setProperty('--mo-comp-carousel-mask-grow', `${grown[i]}px`);
+      else item.style.removeProperty('--mo-comp-carousel-mask-grow');
+    });
     written.forEach((w) => (w.shift = w.inset = w.mask = NaN));
     drive();
     update();
@@ -327,7 +359,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
               rings[i]!.animate(
                 frames(
                   shape.map((f) => [f.inset]),
-                  ([inset]) => ({ marginInline: `${inset}px` }),
+                  ([inset]) => ({ marginInline: `${inset - grown[i]}px` }),
                 ),
                 options,
               ),
@@ -389,7 +421,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     const mask = masks[i];
     if (!el || !mask) return;
     el.style.transform = mask.style.transform;
-    el.style.marginInline = mask.style.getPropertyValue('--mo-comp-carousel-mask-inset') || '0px';
+    el.style.marginInline = `${(parseFloat(mask.style.getPropertyValue('--mo-comp-carousel-mask-inset')) || 0) - grown[i]}px`;
   }
 
   function settleDriven() {
@@ -411,7 +443,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     if (reduce.matches) {
       items.forEach((item, i) => {
         masks[i]?.style.removeProperty('transform');
-        masks[i]?.style.setProperty('--mo-comp-carousel-mask-inset', '0px');
+        masks[i]?.style.setProperty('--mo-comp-carousel-mask-inset', `${grown[i] ?? 0}px`);
         ring(i);
         item.style.setProperty('--mo-comp-carousel-mask', '0');
       });
@@ -443,7 +475,14 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       const k = Math.min(1, max / (toStart + toEnd || 1));
       const a = toStart * k;
       const b = toEnd * k;
-      state = s < a ? mix(start, normal, s / a) : s > max - b ? mix(normal, end, (s - (max - b)) / b) : normal;
+      state =
+        s < a
+          ? mix(start, normal, s / a)
+          : s > max - b
+            ? mix(beforeEnd ?? normal, end, (s - (max - b)) / b)
+            : beforeEnd && s > max - 2 * b
+              ? mix(normal, beforeEnd, (s - (max - 2 * b)) / b)
+              : normal;
     }
     const { lines, offsets } = state;
     return items.map((_, i) => {
@@ -462,7 +501,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
       }
       return {
         shift: Math.round((loc - c) * 100) / 100,
-        inset: Math.round(Math.max(0, (large - size) / 2) * 100) / 100,
+        inset: Math.round(Math.max(0, (large + 2 * (grown[i] ?? 0) - size) / 2) * 100) / 100,
         fade: Math.round(Math.max(0, Math.min(1, 1 - size / large)) * 1000) / 1000,
       };
     });
@@ -510,6 +549,7 @@ function runLayout(root: HTMLElement, layout: CarouselLayout): () => void {
     row.style.paddingInlineEnd = '';
     items.forEach((item, i) => {
       item.style.removeProperty('--mo-comp-carousel-mask');
+      item.style.removeProperty('--mo-comp-carousel-mask-grow');
       masks[i]?.style.removeProperty('transform');
       masks[i]?.style.removeProperty('--mo-comp-carousel-mask-inset');
       rings[i]?.style.removeProperty('transform');
