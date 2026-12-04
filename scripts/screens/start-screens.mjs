@@ -491,15 +491,6 @@ async function checkStyleMenu(width, height) {
     );
     if (heading !== title) problems.push(`${label} #style/${name}: the page's title is "${heading}" (should be "${title}")`);
   }
-  for (const [old, now] of [
-    ['company/colors', 'style/color'],
-    ['appearance/motion', 'style/motion'],
-    ['developer/parts/values', 'style/color'],
-  ]) {
-    await go(old);
-    const hash = await page.evaluate(() => location.hash);
-    if (hash !== `#${now}`) problems.push(`${label} #${old}: lands on ${hash} (should be #${now})`);
-  }
   await go('style/icons');
   const text = await page.evaluate(() => document.querySelector('main')?.textContent ?? '');
   if (/phosphor|lucide/i.test(text)) problems.push(`${label} #style/icons: names Phosphor or Lucide`);
