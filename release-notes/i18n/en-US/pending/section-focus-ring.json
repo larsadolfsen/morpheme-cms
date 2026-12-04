@@ -1,0 +1,6 @@
+{
+  "id": "section-focus-ring",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "On a Primary, Secondary or Tertiary section, the hint between blocks and the focus ring take the section's text colour"
+}

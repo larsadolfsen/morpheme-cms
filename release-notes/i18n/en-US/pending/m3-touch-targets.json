@@ -1,0 +1,6 @@
+{
+  "id": "m3-touch-targets",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Checkboxes, radio buttons and a button typed in the page editor have a 48 dp target"
+}
