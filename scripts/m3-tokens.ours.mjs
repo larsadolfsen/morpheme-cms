@@ -493,6 +493,16 @@ export const ours = [
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
   },
   {
+    token: '--mo-comp-search-view-max-height',
+    reason:
+      'M3 prints the docked container height on its Search specs page only (Measurements: "Min: 240dp, max: 2/3 of screen height"), not as a token.',
+  },
+  {
+    token: '--mo-comp-search-view-min-height',
+    reason:
+      'M3 prints the docked container height on its Search specs page only (Measurements: "Min: 240dp, max: 2/3 of screen height"), not as a token.',
+  },
+  {
     token: '--mo-comp-search-view-option-surface',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',

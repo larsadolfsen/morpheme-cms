@@ -1,5 +1,5 @@
 {
-  "note": "Values Material 3 prints only on a page, not as a token. Each was read with Playwright from the real page on 21 Nov 2026 (skill material-3, rule 2). scripts/check-m3-render.mjs measures them: `selector` finds the elements on /ui/, `measure` says what is read (min-width and max-width are computed CSS values, height is the box) and `op` how it compares (eq: equal within 1 px, min: at least).",
+  "note": "Values Material 3 prints only on a page, not as a token. Each was read with Playwright from the real page on 21 Nov 2026 (skill material-3, rule 2). scripts/check-m3-render.mjs measures them: `selector` finds the elements on /ui/, `measure` says what is read (min-width, max-width, min-height and max-height are computed CSS values, height is the box) and `op` how it compares (eq: equal within 1 px, min: at least).",
   "values": [
     {
       "id": "search-view.min-width",
@@ -24,6 +24,30 @@
       "measure": "max-width",
       "url": "https://m3.material.io/components/search/specs",
       "quote": "Width | Min: 360dp, max: 720dp"
+    },
+    {
+      "id": "search-view.docked.min-height",
+      "family": "md.comp.search",
+      "attr": "min-height",
+      "value": 240,
+      "unit": "dp",
+      "op": "eq",
+      "selector": ".mo-search-view__docked",
+      "measure": "min-height",
+      "url": "https://m3.material.io/components/search/specs",
+      "quote": "Docked container, Height | Min: 240dp, max: 2/3 of screen height"
+    },
+    {
+      "id": "search-view.docked.max-height",
+      "family": "md.comp.search",
+      "attr": "max-height",
+      "value": 600,
+      "unit": "dp",
+      "op": "eq",
+      "selector": ".mo-search-view__docked",
+      "measure": "max-height",
+      "url": "https://m3.material.io/components/search/specs",
+      "quote": "Docked container, Height | Min: 240dp, max: 2/3 of screen height (the check's window is 900 px high, so 600)"
     },
     {
       "id": "dialog.min-width",
