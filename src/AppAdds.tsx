@@ -148,9 +148,9 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
     );
 
   // The sheet or the pane goes.
-  const closeIt = async () => {
+  const closeIt = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       setOpenKey(null);
       setInPane(false);
     } else dialog.current?.close();
@@ -167,7 +167,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
         <KindSwitch app={app} list={open.key} env={env} files={files} />
       )}
       {open.create && !offBlocks(files).includes(kindKey(open.key, app.id)) && (
-        <ArrowLink href={open.create.href} onClick={() => void closeIt()}>
+        <ArrowLink href={open.create.href} onClick={() => closeIt()}>
           {open.create.label}
         </ArrowLink>
       )}
@@ -176,7 +176,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
         {open.uses.length ? (
           <ul className={listClass}>
             {open.uses.map((u) => (
-              <ListItem key={u.href} href={u.href} onClick={() => void closeIt()} headline={u.title} />
+              <ListItem key={u.href} href={u.href} onClick={() => closeIt()} headline={u.title} />
             ))}
           </ul>
         ) : (
@@ -191,11 +191,11 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
           headline: open.label,
           headlineId: headingId,
           beforeClose: async () => {
-            await closeIt();
+            closeIt();
             return false;
           },
           opener: opener.current,
-          onBack: () => void closeIt(),
+          onBack: () => closeIt(),
           backLabel: t.common.back,
           children: <div className="mo-editor-stack-250">{details}</div>,
         }
@@ -226,9 +226,9 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
         ref={dialog}
         aria-label={open?.label}
         onClose={(e) => e.target === e.currentTarget && setOpenKey(null)}
-        onClick={(e) => e.target === dialog.current && void closeIt()}
+        onClick={(e) => e.target === dialog.current && closeIt()}
       >
-        <SheetTitle title={open?.label ?? ''} onClose={() => void closeIt()} />
+        <SheetTitle title={open?.label ?? ''} onClose={() => closeIt()} />
         {open && !inPane && <SheetBody>{details}</SheetBody>}
       </BottomSheet>
       {pane.portal}

@@ -79,8 +79,10 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
   const done = (a: LinkAnswer) => {
     answer.current(a);
     answer.current = () => {};
-    if (inPane) void pane.close().then(() => setInPane(false));
-    else dialog.current?.close();
+    if (inPane) {
+      pane.close();
+      setInPane(false);
+    } else dialog.current?.close();
   };
   const use = () => href && done({ href, text: kind === 'page' ? (pageOf(href)?.label ?? href) : address.trim() });
   // Closed with a change: the owner is asked whether to keep it (Keep), leave it (Discard) or stay.

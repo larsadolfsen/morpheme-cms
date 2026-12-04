@@ -364,7 +364,7 @@ async function checkListDesigns(width, height) {
     await pressMore(page, 'Edit');
     await page.waitForTimeout(400);
     const items = await page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .getByText(/^Rows?$|^Add row$/)
       .count();
     seen.push({ look, card, ...got, opened, kept, iconFilled, iconBack, rowSheet, closed, items });
@@ -656,7 +656,9 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     if (!one.bar.some((b) => b.label === name && b.svg)) problems.push(`${label}: the toolbar has no icon button "${name}"`);
   // A card has no sheet of its own: no "Card settings" anywhere, and its page is picked from the control in its action row (the picker opens at once).
   const noCardSheet = async (when) => {
-    if (await page.locator('dialog[open][aria-label="Card settings"], .mo-editor-side-sheet').getByText('Card settings').count())
+    if (
+      await page.locator('dialog[open][aria-label="Card settings"], .mo-editor-side-sheet:not([hidden])').getByText('Card settings').count()
+    )
       problems.push(`${label}: a "Card settings" sheet shows (${when})`);
   };
   if (name === 'cards') {
@@ -768,13 +770,13 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     await pressMore(page, 'Edit');
     await page.waitForTimeout(400);
     const listed = await page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .getByText(/^Add card$|^Buttons$|^Divider$|^Heading$|^Subheading$/)
       .count();
     if (listed)
       problems.push(
         `${label}: Block settings lists the cards or their parts: ${await page
-          .locator('dialog[open], .mo-editor-side-sheet')
+          .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
           .getByText(/^Add card$|^Buttons$|^Divider$|^Heading$|^Subheading$/)
           .allInnerTexts()}`,
       );

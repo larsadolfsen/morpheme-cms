@@ -111,7 +111,7 @@ async function checkInlineTable(width, height) {
   const plain = await rowBg();
   // The table's settings: the block's Edit, in the bar's ⋮ menu.
   await pressMore(page, 'Edit');
-  const stripes = page.locator('dialog[open], .mo-editor-side-sheet').getByRole('switch', { name: 'Striped rows' });
+  const stripes = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').getByRole('switch', { name: 'Striped rows' });
   await stripes.waitFor({ timeout: 4000 }).catch(() => problems.push(`${label}: the table's settings have no "Striped rows" switch`));
   if ((await stripes.count()) && (await stripes.isChecked())) problems.push(`${label}: "Striped rows" is not off by default`);
   await stripes.click({ timeout: 3000 }).catch(() => {});

@@ -83,6 +83,7 @@ import {
   SiteChoiceGroup,
   SiteRadioButton,
   SiteSideSheet,
+  siteSheetLeft,
   SiteTab,
   SiteTabs,
   SiteSlider,
@@ -3205,14 +3206,17 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
 
 /** On a computer: what is picked in a screen's list or grid (a file in Files), in the theme's side sheet at the right
  * of it, with its title and a cross that closes it; it stays in view while the screen scrolls. On a
- * phone the same is in a sheet (useAtLeast). */
+ * phone the same is in a sheet (useAtLeast). It is always rendered and `open` says whether it is shown: it slides in when it opens and out when it
+ * closes (the theme's side-sheet.css; the focus goes back at once, nothing waits), drawn with what it showed last until its exit has ended. */
 export function SideSheet({
+  open = true,
   title,
   onClose,
   onBack,
   backLabel,
   children,
 }: {
+  open?: boolean;
   title: string;
   onClose: () => void;
   /** A back icon button before the title, for a sheet that shows another region of itself; `backLabel` names it. */
@@ -3221,9 +3225,17 @@ export function SideSheet({
   children: ReactNode;
 }) {
   const id = useId();
+  // Drawn while it is open and while it slides out, with what it showed last.
+  const [drawn, setDrawn] = useState(open);
+  if (open && !drawn) setDrawn(true);
+  const last = useRef({ title, onBack, backLabel, children });
+  if (open) last.current = { title, onBack, backLabel, children };
+  const shown = open ? { title, onBack, backLabel, children } : last.current;
+  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
   // On arrival the focus goes to the heading (a reader says the sheet's name, and the keyboard goes on from there); on close it goes back to what had it, as
   // long as it has not moved on by then (WCAG 2.4.3, 4.1.2; plan 0.19.4, *Focus and what is said on open and close*).
   useEffect(() => {
+    if (!open) return;
     const heading = document.getElementById(id);
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (heading) {
@@ -3233,20 +3245,36 @@ export function SideSheet({
     }
     return () => {
       const at = document.activeElement;
-      if ((!at || at === document.body) && before?.isConnected) before.focus({ preventScroll: true });
+      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
+      if (lost && before?.isConnected) before.focus({ preventScroll: true });
     };
-  }, [id]);
+  }, [id, open]);
+  // Its exit: it takes no input while it slides out, and is gone when that has ended.
+  useEffect(() => {
+    if (open || !drawn) return;
+    const sheet = sheetOf();
+    if (!sheet) return setDrawn(false);
+    sheet.inert = true;
+    let current = true;
+    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
+    return () => {
+      current = false;
+      sheet.inert = false;
+    };
+  }, [open, drawn]);
+  if (!drawn) return null;
   return (
     <SiteSideSheet
-      headline={title}
+      headline={shown.title}
       headlineId={id}
       closeLabel={t.common.close}
       onClose={onClose}
-      onBack={onBack}
-      backLabel={backLabel}
-      className="mo-editor-reveal mo-editor-selection-pane"
+      onBack={shown.onBack}
+      backLabel={shown.backLabel}
+      hidden={!open}
+      className="mo-editor-selection-pane"
     >
-      {children}
+      {shown.children}
     </SiteSideSheet>
   );
 }

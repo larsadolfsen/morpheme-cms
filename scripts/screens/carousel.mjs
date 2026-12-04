@@ -1461,13 +1461,13 @@ async function checkCarouselMediaSheet(width, height) {
   await page.waitForTimeout(1000);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   await page.waitForTimeout(800);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
   const plain = await names();
   for (const want of ['Change media', 'Change image', 'Alt text', 'Remove'])
@@ -1488,7 +1488,7 @@ async function checkCarouselMediaSheet(width, height) {
     problems.push(`${label}: the alt text typed in the sheet is not on the item's image`);
   // In the multi-aspect ratio layout the image is cut to the item's own aspect ratio: the sheet has Crop, and the Alt text view has the aspect ratio.
   await page
-    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet [data-side-sheet-close]')
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
     .first()
     .click({ timeout: 2000 })
     .catch(() => {});
@@ -1496,7 +1496,7 @@ async function checkCarouselMediaSheet(width, height) {
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Multi-browse$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
     .first()
     .click();
   await page.waitForTimeout(300);
@@ -1543,7 +1543,7 @@ async function checkCarouselCardSwitch(width, height) {
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Multi-browse$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
     .first()
     .click();
   await page.waitForTimeout(300);
@@ -1698,7 +1698,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   await page.waitForTimeout(900);
   await chooseKind(page, 'Video');
   await page.waitForTimeout(600);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const text = async () => (await sheet().innerText()).replace(/\s+/g, ' ');
   if (!/Thumbnail/.test(await text())) problems.push(`${label}: the sheet of a video item has no Thumbnail`);
   if (/Alt text/.test(await text())) problems.push(`${label}: the video item has an Alt text before it has a thumbnail`);

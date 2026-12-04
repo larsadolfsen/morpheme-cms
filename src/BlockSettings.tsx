@@ -524,9 +524,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             ))
           )}
         </div>
-        {pane && sheet && (
-          <SideSheet title={sheet.label} onClose={() => setOpen(null)}>
-            {sheetBody(sheet)}
+        {pane && (
+          <SideSheet open={!!sheet} title={sheet?.label ?? ''} onClose={() => setOpen(null)}>
+            {sheet && sheetBody(sheet)}
           </SideSheet>
         )}
       </div>

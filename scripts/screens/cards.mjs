@@ -77,7 +77,7 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(1000);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -104,10 +104,10 @@ async function checkCardImage(width, height = 800) {
   // The block's settings have Image aspect ratio (no Original); 1:1 makes every card's image a square, with no crop view opened.
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
-  const settings = page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   if (!(await settings.locator('label', { hasText: /^Image aspect ratio$/ }).count()))
     problems.push(`${label}: the block's settings have no Image aspect ratio`);
-  await page.locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^3:2$/ }).first().click();
+  await page.locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^3:2$/ }).first().click();
   await page.waitForTimeout(300);
   const offered = await page.evaluate(() =>
     [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-editor-menu button, [role="listbox"] *')].map((o) =>
@@ -127,14 +127,14 @@ async function checkCardImage(width, height = 800) {
   // Crop: the crop view of the block's ratio only, no ratio chips; Save puts the ratio and the crop after the image's address.
   // Crop is in the image's sheet, which a tap on the card's image opens (B11, B12); the bar has no image tools.
   await page
-    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet button[aria-label="Close"]')
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) button[aria-label="Close"]')
     .last()
     .click({ timeout: 2000 })
     .catch(() => {});
   await page.waitForTimeout(400);
   await tap(page.locator('.mo-editor-inline-card-media').first());
   await page.waitForTimeout(700);
-  await tap(page.locator('dialog[open], .mo-editor-side-sheet').last().getByRole('button', { name: 'Crop', exact: true }));
+  await tap(page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().getByRole('button', { name: 'Crop', exact: true }));
   await page
     .waitForSelector('dialog.mo-editor-crop-page[open]', { timeout: 8000 })
     .catch(() => problems.push(`${label}: Crop did not open the crop page`));
@@ -181,20 +181,20 @@ async function checkMediaSheet(width, height = 800) {
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Image"]').click();
   await page.waitForTimeout(1000);
   // Nothing is set yet: one tap opens the sheet at the radio list of kinds.
-  const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet input[type=radio]').count();
+  const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet:not([hidden]) input[type=radio]').count();
   if (firstKinds < 3) problems.push(`${label}: a media slot with nothing set did not open the radio list of kinds (${firstKinds})`);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   await page.waitForTimeout(800);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const close = async () => {
     await page
-      .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet [data-side-sheet-close]')
+      .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
       .first()
       .click({ timeout: 2000 })
       .catch(() => {});
@@ -210,7 +210,7 @@ async function checkMediaSheet(width, height = 800) {
   await page.waitForTimeout(900);
   const state = await page.evaluate(() => ({
     row: !!document.querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)'),
-    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet'),
+    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet:not([hidden])'),
     tools: [...document.querySelectorAll('.mo-editor-tools-context button')].map(
       (b) => b.getAttribute('aria-label') || b.textContent.trim(),
     ),
@@ -244,7 +244,7 @@ async function checkMediaSheet(width, height = 800) {
       await media.focus();
       await page.keyboard.press(key);
       await page.waitForTimeout(700);
-      if (!(await page.locator('.mo-editor-side-sheet, dialog[open]').count()))
+      if (!(await page.locator('.mo-editor-side-sheet:not([hidden]), dialog[open]').count()))
         problems.push(`${label}: ${key} on the image did not open the sheet`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(600);

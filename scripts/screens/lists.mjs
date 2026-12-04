@@ -290,7 +290,9 @@ async function checkChevronRows(width) {
     // The cursor is out of every block: no row's settings panel narrows the page while a row is tapped.
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -328,7 +330,9 @@ async function checkChevronRows(width) {
     // (the fold is a view state and stays), as the row looks when it is read.
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -415,7 +419,9 @@ async function checkChevronRows(width) {
     // The cursor is out of every block first: the settings panel of the block just tapped narrows the page, and a tap that lands as it closes is lost.
     await fresh.locator('.ProseMirror > p').first().click();
     await fresh.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -614,7 +620,7 @@ async function checkDynamicList(width, height) {
   if (!typed.inside) problems.push(`${label}: the toolbar reaches outside the screen`);
   if (typed.small) problems.push(`${label}: a toolbar button is under 40 dp`);
   await pressTool(page, 'Fill from a list');
-  const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+  const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
   await panel.locator('button.mo-text-field__input').first().click();
@@ -665,7 +671,7 @@ async function checkDynamicSwitch(width, height) {
     await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"], .mo-editor-inline-list-row [data-field="title"]');
     await page.keyboard.type('Typed row');
     await pressTool(page, 'Fill from a list');
-    const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label} (${block}): the dynamic settings did not open`));
     const toggle = panel.getByRole('switch', { name: 'Dynamic list' });
     if (await toggle.isChecked()) problems.push(`${label} (${block}): Dynamic list is not Off for typed rows`);
@@ -724,7 +730,7 @@ async function checkDynamicSwitchStored(width, height) {
   // The panel of the bar's Fill from a list, and the block's own settings (Edit): the switch is in both, and each writes to the block as it changes.
   for (const way of ['Fill from a list', 'Edit']) {
     await (way === 'Edit' ? pressMore(page, 'Edit') : pressTool(page, way));
-    const sheet = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await sheet.waitFor({ timeout: 5000 });
     const toggle = sheet.getByRole('switch', { name: 'Dynamic list' });
     await toggle.click();
@@ -761,7 +767,7 @@ async function checkDynamicPicker(width, height) {
   await page.locator('dialog[open] button', { hasText: 'Show text and images in a list.' }).first().click();
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await pressTool(page, 'Fill from a list');
-  const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+  const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
   await panel.locator('button.mo-text-field__input').first().click();
@@ -778,7 +784,7 @@ async function checkDynamicPicker(width, height) {
   if (before.join('|') !== 'Label text: Title|Supporting text: Body text|Icon: Icon|Link: Link')
     problems.push(`${label}: the part buttons are "${before.join('|')}", not the list's own fields`);
   await block.locator('.mo-editor-inline-list-parts button', { hasText: 'Supporting text' }).click();
-  const choice = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Field shown' }).first();
+  const choice = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
   await choice.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the choice of fields did not open`));
   await choice.locator('button.mo-text-field__input').first().click();
   await page.getByText('Title', { exact: true }).locator('visible=true').last().click();
@@ -793,7 +799,7 @@ async function checkDynamicPicker(width, height) {
   // A tap on the row's own bottom line opens the same choice.
   await block.locator('.mo-list__item-supporting').first().click();
   await page
-    .locator('dialog[open], .mo-editor-side-sheet')
+    .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
     .filter({ hasText: 'Field shown' })
     .first()
     .waitFor({ timeout: 5000 })
@@ -853,7 +859,7 @@ const ownListState = async (page) => {
     const seen = await page.evaluate(() => ({
       hash: location.hash,
       dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => d.textContent.slice(0, 40)),
-      sideSheets: [...document.querySelectorAll('.mo-editor-side-sheet')].map((e) => ({
+      sideSheets: [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden])')].map((e) => ({
         visible: e.checkVisibility(),
         text: e.textContent.slice(0, 40),
       })),
@@ -931,7 +937,9 @@ async function checkOwnList(width, height) {
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
     // From 600 dp it is the pane beside the page, below it the sheet (a dialog).
-    const sheet = (phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet').locator('visible=true')).filter({
+    const sheet = (
+      phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
+    ).filter({
       hasText: 'Fields',
     });
     await sheet
@@ -1039,14 +1047,14 @@ async function checkNewList(width, height, label) {
     await button.click();
     const dialog = phone
       ? page.locator('dialog[open][aria-label="New list"]')
-      : page.locator('.mo-editor-side-sheet').locator('visible=true').filter({ hasText: 'New list' });
+      : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true').filter({ hasText: 'New list' });
     await dialog.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: New list did not open its dialog`));
     if ((await dialog.locator('input[type="checkbox"]').count()) !== 0) problems.push(`${label}: the dialog still has field switches`);
     const state = await page.evaluate(() => {
       const d =
         innerWidth < 600
           ? document.querySelector('dialog[open]')
-          : [...document.querySelectorAll('.mo-editor-side-sheet')].find((x) => x.getClientRects().length > 0);
+          : [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden])')].find((x) => x.getClientRects().length > 0);
       const kind = (name) =>
         d.querySelector(`button:is([type="button"],[type="submit"])`) &&
         [...d.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
@@ -1111,7 +1119,9 @@ async function checkNewList(width, height, label) {
     await pick(0);
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    const edit = (phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet').locator('visible=true')).filter({
+    const edit = (
+      phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
+    ).filter({
       hasText: 'Fields',
     });
     await edit.getByRole('button', { name: 'Add field' }).click();
@@ -1197,7 +1207,7 @@ async function checkNewList(width, height, label) {
     await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
     await page.keyboard.type('Typed row');
     await pressTool(page, 'Fill from a list');
-    const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
     await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
     await panel.locator('button.mo-text-field__input').first().click();
@@ -1228,7 +1238,7 @@ async function checkNewList(width, height, label) {
     if (parts[0] !== 'Label text: Body text' || parts[1] !== 'Supporting text: Body text 2')
       problems.push(`${label}: the parts do not name the list's fields (${parts})`);
     await part('Supporting text').click();
-    const field = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Field shown' }).first();
+    const field = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
     await field.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the Supporting text choice did not open`));
     await field.locator('button.mo-text-field__input').first().click();
     const offered = await page.evaluate(() => {
@@ -1251,7 +1261,9 @@ async function checkNewList(width, height, label) {
     const before = commits.length;
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    const again = (phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet').locator('visible=true')).filter({
+    const again = (
+      phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
+    ).filter({
       hasText: 'Fields',
     });
     await again.getByRole('button', { name: 'Add field' }).click();

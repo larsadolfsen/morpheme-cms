@@ -1,31 +1,36 @@
 // What a side sheet (SideSheet.tsx) does in a browser, for the page script (sideSheet.script.ts) and the editor:
 // sideSheet(dialog) for a modal one, standardSideSheet(aside) for a standard one; each gives its open() and close().
 // Modal (<dialog> with sideSheetClass): native <dialog>, so focus moves into it and back, Escape closes it, and screen
-// readers know it is modal. It slides in from the side of the screen it stands at and out again, the scrim fading in
-// with it (side-sheet.css); with reduced motion it appears and disappears at once. The page under it does not scroll while it is
-// open. It moves with the site's motion scheme (motionSpring, @morphemecms/cms/lib/motion.ts).
+// readers know it is modal. Its enter and exit are CSS (side-sheet.css: it slides along the line's axis on the site's motion
+// scheme, the scrim fading on its own spring; reduced motion fades it only), so close() takes effect at once: focus goes back, and the
+// sheet leaves the page when its exit has ended. The page under it does not scroll while it is open.
 // Standard (<aside>): not modal, the page stays usable. open() shows it and gives the sheet itself the focus (no control shows a focus ring
-// from the start); close() hides it and
+// from the start); close() hides it (it slides out when it has data-side-sheet-moves) and
 // gives the focus back to what opened it. Both: the close button, Escape and (modal) a tap on the scrim ask
 // `beforeClose` first, and stay open when it answers false. close() itself never asks.
-import { animate } from 'motion';
-import { motionSpring } from '@morphemecms/cms/lib/motion';
+// left(sheet) says when the exit has ended, for a screen that removes the sheet from the page after it.
 
 export type SideSheetOptions = {
   /** Called before a close by the X, Escape or the scrim. false (or a promise of false) keeps the sheet open. */
   beforeClose?: () => boolean | Promise<boolean>;
 };
-export type SideSheetControls = { open: (opener?: HTMLElement) => void; close: () => Promise<void> };
+export type SideSheetControls = { open: (opener?: HTMLElement) => void; close: () => void };
+
+/** Resolves when what a sheet that was just closed is still doing on its way out (its transitions, and its scrim's) has ended; at once when it
+ * is not moving. Nothing waits for it: close() has already taken effect (focus is back, input is not held). */
+export function left(sheet: HTMLElement): Promise<void> {
+  return Promise.allSettled(sheet.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => undefined);
+}
 
 /** A close the owner asked for (the X, Escape, the scrim): one at a time, and only when beforeClose allows it. */
-function asking(options: SideSheetOptions | undefined, close: () => Promise<void>) {
+function asking(options: SideSheetOptions | undefined, close: () => void) {
   let waiting = false;
   return async () => {
     if (waiting) return;
     waiting = true;
     try {
       if ((await options?.beforeClose?.()) === false) return;
-      await close();
+      close();
     } finally {
       waiting = false;
     }
@@ -41,10 +46,6 @@ function focusSheet(container: HTMLElement) {
 /** Modal side sheet: the <dialog> with sideSheetClass. */
 export function sideSheet(sheet: HTMLDialogElement, options?: SideSheetOptions): SideSheetControls {
   const panel = sheet.querySelector<HTMLElement>('[data-side-sheet-container]')!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Out past its own edge: to the right, or to the left in a language written from the right.
-  const out = () => (getComputedStyle(sheet).direction === 'rtl' ? '-100%' : '100%');
-  let closing = false;
 
   function open() {
     if (sheet.open) return;
@@ -52,22 +53,19 @@ export function sideSheet(sheet: HTMLDialogElement, options?: SideSheetOptions):
     // No control has a visible focus when it opens (owner rule): the sheet itself has it, and Tab goes to its first control.
     focusSheet(panel);
     document.documentElement.style.overflow = 'hidden';
-    if (!reduce) animate(panel, { x: [out(), '0%'] }, motionSpring('spatial'));
   }
 
-  async function close() {
-    if (!sheet.open || closing) return;
-    closing = true;
-    if (!reduce) await animate(panel, { x: out() }, motionSpring('spatial', 'fast'));
-    sheet.close();
-    panel.style.transform = '';
-    document.documentElement.style.overflow = '';
-    closing = false;
+  function close() {
+    if (sheet.open) sheet.close();
   }
 
   const ask = asking(options, close);
   sheet.querySelector('[data-side-sheet-close]')?.addEventListener('click', ask);
-  // Escape: slide out instead of the dialog's instant close.
+  // However it closed (close(), Escape that beforeClose allowed), the page scrolls again.
+  sheet.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+  });
+  // Escape: ask first, instead of the dialog's instant close.
   sheet.addEventListener('cancel', (e) => {
     e.preventDefault();
     void ask();
@@ -94,7 +92,7 @@ export function standardSideSheet(sheet: HTMLElement, options?: SideSheetOptions
     focusSheet(sheet);
   }
 
-  async function close() {
+  function close() {
     if (!opened) return;
     opened = false;
     sheet.hidden = true;

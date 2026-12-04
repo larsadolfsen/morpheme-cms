@@ -438,7 +438,7 @@ export function useBlockDialog(
     return () => clearTimeout(id);
   }, [altStep]);
 
-  // Answer and close (the side sheet slides out first; the next one waits for `closing`).
+  // Answer and close (the side sheet slides out on its own: closing does not wait for it).
   const done = (a: Answer) => {
     removeImage.current = null;
     answer.current(a);
@@ -457,7 +457,7 @@ export function useBlockDialog(
     ended?.end();
     closing.current = (async () => {
       if (pageDialog.current?.open) pageDialog.current.close();
-      else if (lookNow.current === 'side-sheet') await pane.close();
+      else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
       setOpen(null);

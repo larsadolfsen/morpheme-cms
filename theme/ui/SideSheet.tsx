@@ -5,7 +5,8 @@
 // <aside> named by its headline, its place the page's; or 'modal', over the page in a <dialog> with sideSheetClass over
 // the scrim, which sideSheet() in sideSheetControl.ts opens, closes and lets slide in from the side (the <dialog> gets
 // aria-labelledby with `headlineId`). A standard one takes an `id` and `hidden`: a button with data-side-sheet-open="<id>"
-// shows it (sideSheet.script.ts, standardSideSheet()). An optional back icon button before the headline (`onBack`, named `backLabel`): M3's
+// shows it (sideSheet.script.ts, standardSideSheet()); with `hidden` set (true or false) it also slides in and out as it is shown and hidden
+// (side-sheet.css, data-side-sheet-moves), one without it stays in the page. An optional back icon button before the headline (`onBack`, named `backLabel`): M3's
 // "Side sheets can contain a back icon for navigation" (side-sheets overview), for a sheet that shows another region of itself. How it looks is the theme's (--side-sheet-*). In the editor only drawn, as high as
 // its place.
 import type { ReactNode } from 'react';
@@ -51,6 +52,7 @@ export default function SideSheet({
     <Container
       id={kind === 'standard' ? id : undefined}
       hidden={kind === 'standard' ? hidden : undefined}
+      data-side-sheet-moves={kind === 'standard' && hidden !== undefined ? '' : undefined}
       className={[sideSheetContainerClass(kind), className].filter(Boolean).join(' ')}
       aria-labelledby={kind === 'standard' ? headlineId : undefined}
       data-side-sheet-container=""
