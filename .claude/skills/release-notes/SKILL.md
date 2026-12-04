@@ -25,8 +25,9 @@ paragraph for a selling point says what the owner is now protected from or free 
 the owner can see the proof if there is one; it names the benefit, not the other product.
 
 A change a site owner sees, and every selling point, gets a note in both languages, English (`en-US`) and Danish (`da-DK`). Developer-only changes
-get no note. The note's `id` is this changeset's file name without `.md`, for example `brave-cats-run`. A note has one
-of two kinds:
+get no note. The note's `id` is this changeset's file name without `.md`, for example `brave-cats-run`. A non-empty changeset
+without a note of its own carries a `<!-- release-note: … -->` line (skill `changesets`); `npm run check:release-notes` fails
+otherwise. A note has one of two kinds:
 
 - `paragraph` (under "New in <version>" on the Morpheme page): every change to how the editor or the site looks, a new
   screen, feature or way to do something, and every selling point (see above). A title (the name of the thing) and 2–3 short sentences: why, how, what. No labels, no screenshot.

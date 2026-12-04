@@ -18,6 +18,10 @@ Release PR (`changeset-release/main`) is the only exception.
 - A pull request that changes nothing a site gets (docs, CI, tests only) adds `npx changeset --empty`.
 - A change a site owner sees also gets a release note in English and Danish: load the skill `release-notes`. The note's
   `id` is the changeset's file name without `.md`.
+- A non-empty changeset with no note of its own says why, in a line of its body: `<!-- release-note: <id> -->` when another note
+  covers it, or `<!-- release-note: none: <reason> -->` for a change no site owner sees. `npm run check:release-notes` fails on a
+  non-empty changeset with neither its notes in both languages nor one of these lines (4 Dec 2026: 0.19.8 reached its Release PR
+  with notes missing).
 
 ## The level the base branch allows
 

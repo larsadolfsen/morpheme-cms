@@ -1,0 +1,6 @@
+{
+  "id": "button-pressed-state-layer",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Knapper viser tilstandslag ved markør, fokus og tryk, som Material 3 angiver"
+}

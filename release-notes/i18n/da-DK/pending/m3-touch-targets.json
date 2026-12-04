@@ -1,0 +1,6 @@
+{
+  "id": "m3-touch-targets",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Afkrydsningsfelter, alternativknapper og knapperne på en chip, der kan fjernes, har et trykområde på 48 dp, som Material 3 angiver"
+}
