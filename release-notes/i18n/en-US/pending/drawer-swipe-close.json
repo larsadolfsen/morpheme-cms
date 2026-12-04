@@ -1,0 +1,6 @@
+{
+  "id": "drawer-swipe-close",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The menu drawer closes when you swipe it toward its edge, on the site and in the editor"
+}

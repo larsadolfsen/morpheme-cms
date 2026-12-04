@@ -1,14 +1,26 @@
-// Checks the pending release notes: each note has its twin in every locale with the same kind, an id that matches its file name,
+// Checks the pending release notes and the changesets: each non-empty changeset has its notes or a release-note line (lib/releaseNotes.mjs changesetProblems); each note has its twin in every locale with the same kind, an id that matches its file name,
 // the same mark (feature or improvement, also in the released versions' files), and the fields its kind needs (a paragraph: title and text; a line: text only). Notes have no screenshots; a leftover <id>.webp is a problem.
 // Run by npm run check:release-notes; usage: node scripts/check-release-notes.mjs [root]. Exits 1 and prints each problem.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareVersions } from '../lib/cms-version.mjs';
-import { markProblems, orderProblems, problemsOf } from '../lib/releaseNotes.mjs';
+import { changesetProblems, markProblems, orderProblems, problemsOf } from '../lib/releaseNotes.mjs';
 import { readPending, repoRoot } from './release-notes-pending.mjs';
 
 const root = repoRoot(process.argv[2]);
-const problems = problemsOf(readPending(root));
+const pending = readPending(root);
+const problems = problemsOf(pending);
+
+// A non-empty changeset has its note in both languages, or a line that says which note covers it or why it has none
+// (README.md is not a changeset).
+const changesetDir = join(root, '.changeset');
+const changesets = existsSync(changesetDir)
+  ? readdirSync(changesetDir)
+      .filter((name) => name.endsWith('.md') && name !== 'README.md')
+      .sort()
+      .map((name) => ({ file: `.changeset/${name}`, text: readFileSync(join(changesetDir, name), 'utf8') }))
+  : [];
+problems.push(...changesetProblems(changesets, pending));
 
 // The order of a version's notes (alphabetical, see the skill release-notes) is checked in the files built by release:version
 // from ORDERED_FROM on; earlier versions were built before the rule and stay as they are. The pending notes have no order
