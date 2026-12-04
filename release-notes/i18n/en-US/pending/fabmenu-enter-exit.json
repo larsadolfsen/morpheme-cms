@@ -1,0 +1,6 @@
+{
+  "id": "fabmenu-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A FAB menu's actions slide up and fade in, and fade and slide down when it closes"
+}

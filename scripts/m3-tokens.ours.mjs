@@ -1784,10 +1784,6 @@ export const ours = [
     reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
   },
   {
-    token: '--mo-comp-navigation-drawer-scrim-fade',
-    reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
-  },
-  {
     token: '--mo-comp-navigation-drawer-section-gap',
     reason:
       'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
