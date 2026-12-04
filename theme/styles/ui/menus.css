@@ -19,7 +19,7 @@
     --mo-comp-menu-group-gap, --mo-comp-menus-menu-item-first-child-inner-corner-corner-size, --mo-comp-menu-group-label-text, --mo-comp-menu-divider-margin
     --mo-comp-menu-vibrant-surface, --mo-comp-menu-vibrant-text, --mo-comp-menu-vibrant-selected-surface, --mo-comp-menu-vibrant-selected-text
     --mo-comp-menu-submenu-gap, --mo-comp-dropdown-menu-gap   between a submenu and its item, and a dropdown menu and its button
-  Exposed dropdown menu (ExposedDropdownMenu, exposedDropdownMenuClass): the theme's text field (.mo-text-field with its
+  Text field menu (TextFieldMenu, textFieldMenuClass): the theme's text field (.mo-text-field with its
   kind) with .mo-select, in its .mo-text-field__container its <select> (.mo-text-field__input,
   .mo-select__select), its name and the arrow at its end (.mo-select__icon, turned while it is open); where the browser can style the select's menu
   (appearance: base-select), the menu (::picker(select)) and its options (.mo-select__option, the chosen one

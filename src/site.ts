@@ -17,7 +17,7 @@ import { setRowLists } from './standard/rows/lists';
 import { inSiteLanguage, siteT, siteText, t, translatingSite } from './i18n';
 import { byText, type Block, type Collection, type DataFile, type Edit, type Field, type OwnedList, type Part } from './schema';
 import { blockTypeOf, type SharedTexts } from './shared';
-import { appFolder, needsOf, SCREENSHOTS, shotFiles } from './store';
+import { appFolder, needsOf, SCREENSHOTS, shotFile } from './store';
 
 const written = new WeakMap<object, object>();
 
@@ -279,9 +279,7 @@ export const apps: SiteApp[] = writtenApps.map((a) => withImages(localApp(a))).s
 function withImages(app: SiteApp): SiteApp {
   const folder = `/${appFolder(app.id)}/${SCREENSHOTS}/`;
   const images = (app.screenshots ?? []).flatMap((x, i) => {
-    // The new file name first, then the old one (DEPRECATED_SHOT_WORDS) for an app whose images are not regenerated yet.
-    const file = shotFiles(i, x.shows).find((f) => appImages[folder + f]);
-    const src = file && appImages[folder + file];
+    const src = appImages[folder + shotFile(i, x.shows)];
     return src ? [{ src, label: x.label }] : [];
   });
   return { ...app, images };

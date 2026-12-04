@@ -557,7 +557,7 @@ export const parts = {
       topAppBar:
         "The bar at the top of a page: only the surface with the website's own header, or the button at the start, the headline, and the buttons at the end, small, medium, or large, or with the search field. It gets another surface when the page scrolls under it.",
       stuck: 'When the page scrolls',
-      /** The top app bar's kinds and what is in them (TopAppBar.tsx). */
+      /** The top app bar's kinds and what is in them (AppBar.tsx). */
       appBar: {
         kinds: { search: 'Search', small: 'Small', 'medium-flexible': 'Medium', 'large-flexible': 'Large' },
         subtitle: 'Subtitle',

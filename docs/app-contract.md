@@ -72,12 +72,6 @@ Each entry of `screenshots` in an app's `index.ts` says what the image shows wit
 
 The file `<n>` is the entry's place in the list, from 1. An unknown keyword is a build problem.
 
-The old keywords `blok:<type>`, `slags:<list>:<n>`, `liste:<id>`, `indstillinger` and `side` still work for one release <!-- language-ok: the deprecated words -->
-(`DEPRECATED_SHOT_WORDS` in `lib/appShots.mjs`): they give the same image as the new ones. An image is found under
-its new file name and, until the app's images are taken again with `npx morpheme app-screenshots`, under the old one
-(`1-blok-<type>.jpg`). Change the keywords in the app, take the images again and delete the old files. The old <!-- language-ok: the deprecated words -->
-keywords and file names are removed in the release after the apps are changed.
-
 ### Places
 
 An app has four places. The editor gives each place one access level.
@@ -380,14 +374,13 @@ Apps written to contract 2 build and run as before. Contract 3 only adds `@app/s
 
 ## The theme's UI components by name
 
-An app draws with the theme's parts (`@theme/ui/…`, `@theme/blocks/…`), by Material 3's names. Two have new names; the old
-ones stay as aliases of the same part until a later `THEME_API` removes them, so an app or a theme written with them works as before.
+An app draws with the theme's parts (`@theme/ui/…`, `@theme/blocks/…`), by Material 3's names. Two parts have names that differ from what they were called before 0.19.10, and the old names no longer exist.
 
-| Import (Material 3's name) | Old name, kept as an alias | Material 3 |
-| :--- | :--- | :--- |
-| `@theme/ui/AppBar`: `AppBar`, `appBarKinds`, `appBarClass`, `appBarClasses`, `AppBarKind` | `@theme/ui/TopAppBar`: `TopAppBar`, `topAppBarKinds`, `topAppBarClass`, `topAppBarClasses`, `TopAppBarKind` | App bars: "Four variants: Search app bar, small, medium flexible, large flexible" |
-| `@theme/ui/TextFieldMenu`: `TextFieldMenu`, `textFieldMenuClass`, `TextFieldMenuOption` | `@theme/ui/ExposedDropdownMenu`: `ExposedDropdownMenu`, `exposedDropdownMenuClass`, `ExposedDropdownMenuOption` | Menus: "Dropdown menu and exposed dropdown menu are now both referred to as menu"; text fields: "Text field dropdown menus" |
-| `@theme/blocks/Panel` | — | An outlined card; the name Panel stays |
+| Import (Material 3's name) | Material 3 |
+| :--- | :--- |
+| `@theme/ui/AppBar`: `AppBar`, `appBarKinds`, `appBarClass`, `appBarClasses`, `AppBarKind` | App bars: "Four variants: Search app bar, small, medium flexible, large flexible" |
+| `@theme/ui/TextFieldMenu`: `TextFieldMenu`, `textFieldMenuClass`, `TextFieldMenuOption` | Menus: "Dropdown menu and exposed dropdown menu are now both referred to as menu"; text fields: "Text field dropdown menus" |
+| `@theme/blocks/Panel` | An outlined card; the name Panel stays |
 
 ### Removed prop
 
@@ -397,8 +390,7 @@ The update rewrites nothing in the site's own themes and apps: their owner chang
 | :--- | :--- | :--- |
 | `ListItem` (`@theme/ui/List`) | `columns` | removed (a bare `columns` is dropped; `columns={expr}` stops the update and names the line) |
 
-A theme that draws its own bar or menu still does it in `ui/TopAppBar.tsx` and `ui/ExposedDropdownMenu.tsx` while
-the aliases stay; the new names lead to the theme's file, else the standard theme's.
+A theme that draws its own bar or menu does it in `ui/AppBar.tsx` and `ui/TextFieldMenu.tsx`; the import leads to the theme's file, else the standard theme's.
 
 ## Slots
 

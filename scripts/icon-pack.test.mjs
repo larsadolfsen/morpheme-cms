@@ -11,7 +11,7 @@ const PHOSPHOR_TAG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 2
 const MATERIAL_TAG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">';
 const D = 'M224,72H208V64a24,24,0,0,0-24-24H40';
 
-/** A fixture theme that declares Phosphor in its theme.json ("icons": "phosphor"), as Venus does, in a site folder of its own. */
+/** A fixture theme, with the icon pack its theme.json names (if any), in a site folder of its own. */
 function fixtureSite(icons) {
   const root = mkdtempSync(join(tmpdir(), 'icon-pack-'));
   mkdirSync(join(root, 'src/themes/fixture'), { recursive: true });
@@ -27,17 +27,12 @@ const packOf = (root, chosen) =>
     installed: ['material-symbols'],
   });
 
-test('The pack in use is the theme\'s "icons", else Material Symbols, a chosen pack wins, and Phosphor and Lucide are Material Symbols', () => {
-  const retired = fixtureSite('phosphor');
+test('The pack in use is the theme\'s "icons", else Material Symbols, and a chosen pack wins', () => {
   const plain = fixtureSite();
   try {
-    assert.equal(packOf(retired), MATERIAL, 'a theme that declares Phosphor');
     assert.equal(packOf(plain), MATERIAL);
-    assert.equal(packOf(retired, 'lucide'), MATERIAL, 'a chosen Lucide');
-    assert.equal(packOf(retired, 'phosphor'), MATERIAL, 'a chosen Phosphor');
     assert.equal(packOf(plain, 'fixture/own'), 'fixture/own', 'a theme pack stays');
   } finally {
-    rmSync(retired, { recursive: true, force: true });
     rmSync(plain, { recursive: true, force: true });
   }
 });

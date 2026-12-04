@@ -15,7 +15,6 @@ const fixture = {
 test('No file, or no checks, means not measured', () => {
   assert.equal(statementOf(undefined).state, 'unmeasured');
   assert.equal(statementOf(null).state, 'unmeasured');
-  assert.equal(statementOf({ standard: 'WCAG 2.2 AA', fallsShort: [] }).state, 'unmeasured');
   assert.equal(statementOf({ checks: [] }).state, 'unmeasured');
 });
 

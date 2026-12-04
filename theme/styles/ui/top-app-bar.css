@@ -1,5 +1,5 @@
 /*
-  Top app bar (TopAppBar, topAppBarClass, topAppBarClasses; Material's app bar): .mo-top-app-bar, in its surface with a
+  Top app bar (AppBar, appBarClass, appBarClasses; Material's app bar): .mo-top-app-bar, in its surface with a
   line under it, another surface, line and shadow once the page scrolls under it ([data-stuck], layouts/Base.astro).
   Without a kind what is in it is the header's own; with one, Material's elements in their places: .mo-top-app-bar__leading
   (the leading button), .mo-top-app-bar__headline-group (.mo-top-app-bar__headline and .mo-top-app-bar__subtitle) or, in a search

@@ -66,10 +66,6 @@ const SCHEMES: Record<Variant, new (source: Hct, isDark: boolean, contrast: numb
 export const CONTRASTS = { standard: 0, medium: 0.5, high: 1 } as const;
 export type Contrast = keyof typeof CONTRASTS;
 
-/** The harmonies the generator offered before M3's schemes (0.19.6): a file may still name one (sites skip versions, so old forms stay
- * readable). It is read as Tonal Spot from the same source colour; nothing makes the old colours again. */
-const LEGACY_HARMONIES = ['analogous', 'monochromatic', 'complementary', 'splitComplementary', 'triadic'];
-
 /** The generator's other choice (Theme Builder's custom core colours, M3 "Custom brand"): Primary, Secondary and Tertiary set freely,
  * each giving its own palette; the roles take M3's tones from them. */
 export const CUSTOM = 'custom';
@@ -80,8 +76,8 @@ export const BASE_COLORS = ['source', 'secondary', 'tertiary'] as const;
 export type BaseColor = (typeof BASE_COLORS)[number];
 
 /** The choice the colours are made from, as the file of colours keeps it: the source colour, one of M3's scheme variants and the
- * contrast. `harmony` is read from a file of the older generator (LEGACY_HARMONIES) or `custom` (Primary, Secondary and Tertiary
- * set freely); the editor never writes an older harmony. */
+ * contrast. `harmony` is `custom` (Primary, Secondary and Tertiary
+ * set freely) or absent. */
 export type Dynamic = {
   source: string;
   harmony?: string;
@@ -159,11 +155,9 @@ function roleColor(scheme: DynamicScheme, role: Role): string {
   return hexFromArgb(scheme[role]);
 }
 
-// A file of the older generator names a harmony, which is read as Tonal Spot (the default variant).
-const variantOf = (dynamic: Dynamic): Variant => (dynamic.harmony === undefined && dynamic.variant) || VARIANTS[0];
+const variantOf = (dynamic: Dynamic): Variant => dynamic.variant || VARIANTS[0];
 
-/** M3's scheme for a choice, in a mode: the library's scheme class for the variant (Tonal Spot, M3's default, for Custom and for a file of
- * the older generator), or, in Custom, Theme Builder's custom core colours: each of Primary, Secondary and Tertiary gives its own palette
+/** M3's scheme for a choice, in a mode: the library's scheme class for the variant (Tonal Spot, M3's default, for Custom), or, in Custom, Theme Builder's custom core colours: each of Primary, Secondary and Tertiary gives its own palette
  * (its hue and chroma), and the neutrals and the error are M3's (the neutrals from Primary's hue, the error fixed). */
 function schemeOf(dynamic: Dynamic, isDark: boolean): DynamicScheme {
   const source = Hct.fromInt(argbFromHex(dynamic.source));
@@ -272,12 +266,12 @@ export function completeColors(colors: Colors, roles: ColorRoles): Colors {
 export function dynamicProblems(value: unknown, key: 'dynamic' | 'contentBased' = 'dynamic'): string[] {
   const d = (value ?? {}) as Record<string, unknown>;
   const bad = (name: string) => `${key}.${name}: ${JSON.stringify(d[name] ?? null)}`;
-  // A harmony instead of a variant only in a file of colours: Custom, or one the older generator wrote.
+  // A harmony instead of a variant only in a file of colours: Custom.
   const harmony = key === 'dynamic' && d.harmony !== undefined;
   const custom = key === 'dynamic' && d.harmony === CUSTOM;
   return [
     ...(key === 'contentBased' || isColor(d.source) ? [] : [bad('source')]),
-    ...(harmony ? (custom || LEGACY_HARMONIES.includes(d.harmony as string) ? [] : [bad('harmony')]) : []),
+    ...(harmony ? (custom ? [] : [bad('harmony')]) : []),
     ...((harmony ? d.variant === undefined : VARIANTS.includes(d.variant as Variant)) ? [] : [bad('variant')]),
     ...(Object.hasOwn(CONTRASTS, d.contrast as string) ? [] : [bad('contrast')]),
     // The older generator's `kept`, only in Custom.

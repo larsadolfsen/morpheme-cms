@@ -170,15 +170,8 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     setColors(({ dynamic: _, ...c }) => ({ ...c, [mode]: { ...c[mode], [name]: value } }));
   };
   // The generator's choice: the one the colours were made from, else where it starts (the accent colour in light mode, Tonal Spot,
-  // Material's standard contrast). A file of the older generator (a harmony) opens on Tonal Spot from the same source colour and says
-  // so (`older`); its colours stay as they are until a change. Choosing makes the colours from it.
-  const older = !!colors.dynamic && colors.dynamic.harmony !== undefined && colors.dynamic.harmony !== CUSTOM;
-  const choiceOf = (c: ColorsData): Dynamic => {
-    const dyn = c.dynamic;
-    if (!dyn) return { source: c.light.primary, variant: VARIANTS[0], contrast: 'standard' };
-    if (dyn.harmony !== undefined && dyn.harmony !== CUSTOM) return { source: dyn.source, variant: VARIANTS[0], contrast: dyn.contrast };
-    return dyn;
-  };
+  // Material's standard contrast). Choosing makes the colours from it.
+  const choiceOf = (c: ColorsData): Dynamic => c.dynamic ?? { source: c.light.primary, variant: VARIANTS[0], contrast: 'standard' };
   const choice = choiceOf(colors);
   // New colours are M3's tones, readable by themselves: the older generator's `kept` is dropped.
   const update = (change: (d: Dynamic) => Dynamic) =>
@@ -344,7 +337,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                   </Button>
                 </div>
               </FormField>
-              {older && <Notice title={d.olderTitle}>{d.older}</Notice>}
               {lowSecond.length > 0 && (
                 <div className="mo-editor-flow-4">
                   {lowSecond.map((which) => (

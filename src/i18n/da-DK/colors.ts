@@ -41,8 +41,6 @@ export const colors: Messages['colors'] = {
       rainbow: 'Rainbow',
       fruitSalad: 'Fruit salad',
     },
-    olderTitle: 'Farver fra en ældre generator',
-    older: 'De nuværende farver kommer fra en ældre generator. De forbliver, som de er, indtil du ændrer noget her.',
     contrast: 'Kontrast',
     contrastHint: 'Højere kontrast gør teksten lettere at læse.',
     contrasts: { standard: 'Standard', medium: 'Mellem', high: 'Høj' },

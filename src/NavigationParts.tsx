@@ -135,7 +135,7 @@ function groups(open?: boolean) {
 export default function NavigationParts() {
   return (
     <>
-      <Part name="TopAppBar" m3="md.comp.top-app-bar" use={say.topAppBar}>
+      <Part name="AppBar" m3="md.comp.top-app-bar" use={say.topAppBar}>
         <Preview>
           <div className="mo-editor-nav-bars">
             {[false, true].map((stuck) => (
@@ -257,7 +257,7 @@ export default function NavigationParts() {
           </div>
         </Preview>
       </Part>
-      <Part name="ExposedDropdownMenu" m3="md.comp.select" use={say.exposedDropdownMenu}>
+      <Part name="TextFieldMenu" m3="md.comp.select" use={say.exposedDropdownMenu}>
         <Preview>
           <div className="mo-editor-nav-fields">
             {(['outlined', 'filled'] as const).map((kind) => {

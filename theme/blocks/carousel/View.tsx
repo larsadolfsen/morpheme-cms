@@ -17,7 +17,7 @@ import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui
 import Carousel from '@theme/ui/Carousel';
 import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
-import TopAppBar from '@theme/ui/TopAppBar';
+import AppBar from '@theme/ui/AppBar';
 import Lightbox from '@theme/ui/Lightbox';
 
 /** The image of an item cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
@@ -197,7 +197,7 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
       data-carousel-block=""
     >
       {/* The Show all page's bar: drawn only in the page (carousel.css), its back arrow and its title, the header (`Show all` without one). */}
-      <TopAppBar
+      <AppBar
         kind="small"
         className="mo-block-carousel__bar"
         leading={<IconButton icon="arrow_back" label={siteT.common.back} data-carousel-back="" />}

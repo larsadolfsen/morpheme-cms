@@ -2824,9 +2824,6 @@ export const segmentedListClass = siteListClasses('segmented');
 /** The editor's default list class: the segmented list (Material 3 Expressive), as on main. For a list without surfaces use standardListClass. */
 export const listClass = segmentedListClass;
 
-/** The former name for standardListClass, kept for backwards compatibility. */
-export const plainListClass = standardListClass;
-
 /** The small heading over a Group, and over what stands as one (the themes on Account): in Material 3's title small, as
  * written (not in capitals, Material 2's subheader), muted as a group's heading in a sheet (SheetGroupTitle). */
 export function GroupTitle({ children }: { children: ReactNode }) {
