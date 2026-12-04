@@ -218,7 +218,7 @@
     align-items: center;
     gap: 0;
     margin: var(--mo-comp-search-view-header-margin);
-    border-bottom: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    border-bottom: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
     border-radius: var(--mo-comp-search-view-header-radius);
     padding: 0 0.25rem;
     background: var(--mo-comp-search-view-header-surface);

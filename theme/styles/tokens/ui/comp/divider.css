@@ -27,3 +27,12 @@
     --mo-comp-divider-color: var(--mo-comp-block-line);
   }
 }
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-divider-inset: 1rem;
+    --mo-comp-divider-margin-bottom: 0.5rem;
+    --mo-comp-divider-margin-right: 0.5rem;
+  }
+}

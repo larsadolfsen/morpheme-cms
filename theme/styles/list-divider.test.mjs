@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const listCss = read('./ui/list.css');
 const material = read('./material/dividers.css');
-const line = 'border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));';
+const line = 'border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);';
 
 test('Material gives a plain list and a List - Expand no line', () => {
   assert.match(material, /\.mo-list:not\(\.mo-list__dividers-inset, \.mo-list__dividers-middle-inset\) > li \+ li/);

@@ -25,8 +25,8 @@
     --mo-comp-list-item-overline-line-height, --mo-comp-list-item-trailing-supporting-size   the other texts' size
     --mo-comp-list-item-supporting-text, --mo-comp-list-item-trailing-text, --mo-comp-list-item-overline-text   their colours
     --mo-comp-list-item-hover-surface   an item that links or is a choice, pointed at (only the state layer: its text and icons do not change)
-    --mo-comp-list-item-pressed-surface (else the hover surface), --mo-comp-list-item-focus-surface (else the pressed one),
-    --mo-comp-list-item-focus-indicator-color (the 3dp ring inside a focused item; else the accent),
+    --mo-comp-list-item-pressed-surface, --mo-comp-list-item-focus-surface,
+    --mo-comp-list-item-focus-indicator-color (the 3dp ring inside a focused item),
     --mo-comp-list-item-dragged-surface, -dragged-shadow, -dragged-radius   dragged (List `dragged`)
     --mo-comp-list-list-item-selected-container-color, --mo-comp-list-list-item-selected-label-text-color, --mo-comp-list-item-disabled-opacity
     --mo-comp-list-list-item-leading-icon-color, --mo-comp-list-item-leading-icon-selected-color (ListItemLeadingIcon's `selected`)
@@ -49,17 +49,17 @@
     list-style: none;
   }
   .mo-list > li + li {
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
   }
   /* --mo-comp-list-item-shape: the item's corners now, by its state (below). */
   .mo-list__item-container {
     display: flex;
-    min-height: var(--mo-comp-list-item-box, auto);
+    min-height: var(--mo-comp-list-item-box);
     align-items: center;
-    gap: var(--mo-comp-list-list-item-between-space, 1.5rem);
+    gap: var(--mo-comp-list-list-item-between-space);
     border-radius: var(--mo-comp-list-item-shape);
-    padding: var(--mo-comp-list-list-item-top-space, 0.85rem) var(--mo-comp-list-list-item-trailing-space, 0)
-      var(--mo-comp-list-list-item-bottom-space, 0.85rem) var(--mo-comp-list-list-item-leading-space, 0);
+    padding: var(--mo-comp-list-list-item-top-space) var(--mo-comp-list-list-item-trailing-space) var(--mo-comp-list-list-item-bottom-space)
+      var(--mo-comp-list-list-item-leading-space);
     color: inherit;
     text-decoration: none;
     transition:
@@ -70,7 +70,7 @@
      rows). */
   .mo-list__item-two-line,
   .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-content > .mo-list__item-supporting) {
-    min-height: var(--mo-comp-list-item-two-line-box, var(--mo-comp-list-item-box, auto));
+    min-height: var(--mo-comp-list-item-two-line-box);
   }
   /* Room enough over and under its two lines for its height, so they and what stands beside them are in the middle
      of an item whose text has no more lines, and at the same place in one whose text runs over more (not with a
@@ -80,12 +80,12 @@
     .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-content > .mo-list__item-supporting)
   ):not(:has(> :is(.mo-list__item-leading-image, .mo-list__item-leading-video))) {
     padding-block: max(
-      var(--mo-comp-list-list-item-top-space, 0.85rem),
-      (var(--mo-comp-list-item-two-line-box, 0px) - var(--mo-comp-list-item-first-lines)) / 2
+      var(--mo-comp-list-list-item-top-space),
+      (var(--mo-comp-list-item-two-line-box) - var(--mo-comp-list-item-first-lines)) / 2
     );
   }
   .mo-list__item-three-line {
-    min-height: var(--mo-comp-list-item-three-line-box, var(--mo-comp-list-item-box, auto));
+    min-height: var(--mo-comp-list-item-three-line-box);
   }
   .mo-list__item-leading,
   .mo-list__item-trailing {
@@ -99,10 +99,7 @@
     align-self: stretch;
     align-items: center;
     /* Also beside a text that is not an item's (the editor's rows): the lines' height. */
-    max-height: var(
-      --mo-comp-list-item-first-lines,
-      calc(var(--mo-comp-list-item-headline-line-height, 1lh) + var(--mo-comp-list-item-supporting-line-height, 1lh))
-    );
+    max-height: var(--mo-comp-list-item-first-lines);
   }
   /* An image higher than the lines stands in the middle of the item. */
   :is(.mo-list__item-leading-image, .mo-list__item-leading-video) {
@@ -117,21 +114,21 @@
     display: block;
   }
   .mo-list__item-headline {
-    font-size: var(--mo-comp-list-item-headline-size, var(--mo-sys-typescale-body-large-size));
-    font-weight: var(--mo-comp-list-item-headline-weight, var(--mo-sys-typescale-body-large-weight));
-    line-height: var(--mo-comp-list-item-headline-line-height, var(--mo-sys-typescale-body-large-line-height));
-    letter-spacing: var(--mo-comp-list-item-headline-letter-spacing, var(--mo-sys-typescale-body-large-tracking));
+    font-size: var(--mo-comp-list-item-headline-size);
+    font-weight: var(--mo-comp-list-item-headline-weight);
+    line-height: var(--mo-comp-list-item-headline-line-height);
+    letter-spacing: var(--mo-comp-list-item-headline-letter-spacing);
     overflow-wrap: anywhere;
   }
   .mo-list__item-supporting {
-    color: var(--mo-comp-list-item-supporting-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-supporting-size, var(--mo-sys-typescale-body-medium-size));
+    color: var(--mo-comp-list-item-supporting-text);
+    font-size: var(--mo-comp-list-item-supporting-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    line-height: var(--mo-comp-list-item-supporting-line-height, var(--mo-sys-typescale-body-medium-line-height));
+    line-height: var(--mo-comp-list-item-supporting-line-height);
     overflow-wrap: anywhere;
   }
   .mo-list__item-trailing {
-    color: var(--mo-comp-list-item-trailing-text, var(--mo-comp-block-muted));
+    color: var(--mo-comp-list-item-trailing-text);
   }
   /* An item that is tapped (a button: the editor's rows) is as one that links. */
   button.mo-list__item-container {
@@ -142,21 +139,17 @@
   /* Pointed at: M3's hover state layer (the text's colour at 0.08) and nothing else: the text, the icons and what trails the item stay where and as
      they are (no colour change, no shift: not in the tokens; owner, 18 Nov 2026, plan step 5). */
   :is(a, button:enabled).mo-list__item-container:hover {
-    background: var(--mo-comp-list-item-hover-surface, transparent);
+    background: var(--mo-comp-list-item-hover-surface);
   }
-  /* Focused (by the keyboard): M3's focus layer (--mo-comp-list-item-focus-surface, else the pressed one) and its focus
+  /* Focused (by the keyboard): M3's focus layer (--mo-comp-list-item-focus-surface) and its focus
      indicator: 3dp, inside the item. A choice's row has them while its control has the focus. */
   :is(a, button:enabled).mo-list__item-container:focus-visible {
-    background: var(
-      --mo-comp-list-item-focus-surface,
-      var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
-    );
+    background: var(--mo-comp-list-item-focus-surface);
   }
   :is(a, button:enabled).mo-list__item-container:focus-visible,
   .mo-list__item-with-control:not(.mo-list__item-disabled):has(:focus-visible),
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:focus-visible) {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid
-      var(--mo-comp-list-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-comp-list-item-focus-indicator-color);
     outline-offset: var(--mo-sys-state-focus-indicator-inner-offset);
   }
   .mo-list__item-with-control :focus-visible,
@@ -166,7 +159,7 @@
   /* Pressed: a stronger state layer. */
   :is(a, button:enabled).mo-list__item-container:active,
   .mo-list__item-with-control:not(.mo-list__item-disabled):active {
-    background: var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent));
+    background: var(--mo-comp-list-item-pressed-surface);
   }
 
   /* Three lines: an overline over the headline and one line under it, or two lines under it; what leads and trails
@@ -190,17 +183,17 @@
   }
   .mo-list__item-overline {
     display: block;
-    color: var(--mo-comp-list-item-overline-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-overline-size, var(--mo-sys-typescale-label-small-size));
-    line-height: var(--mo-comp-list-item-overline-line-height, var(--mo-sys-typescale-label-small-line-height));
+    color: var(--mo-comp-list-item-overline-text);
+    font-size: var(--mo-comp-list-item-overline-size);
+    line-height: var(--mo-comp-list-item-overline-line-height);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
   }
   .mo-list__item-trailing-supporting {
     display: flex;
     flex-shrink: 0;
-    color: var(--mo-comp-list-item-trailing-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-list-item-trailing-supporting-size, var(--mo-sys-typescale-label-small-size));
+    color: var(--mo-comp-list-item-trailing-text);
+    font-size: var(--mo-comp-list-item-trailing-supporting-size);
     font-weight: var(--mo-sys-typescale-label-small-weight);
     line-height: var(--mo-sys-typescale-label-small-line-height);
     letter-spacing: var(--mo-sys-typescale-label-small-tracking);
@@ -210,23 +203,23 @@
   /* What leads it, Material's kinds: an icon, an avatar (a letter, or an image), an image or a video's thumbnail. The
      icons that lead and trail an item as large as --mo-comp-list-item-icon-size. */
   .mo-list__item-leading-icon {
-    color: var(--mo-comp-list-list-item-leading-icon-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-list-list-item-leading-icon-color);
     transition: color var(--mo-sys-motion-spring-default-effects);
   }
   :is(.mo-list__item-leading-icon, .mo-list__item-trailing) > svg {
-    width: var(--mo-comp-list-item-icon-size, 1.25rem);
-    height: var(--mo-comp-list-item-icon-size, 1.25rem);
+    width: var(--mo-comp-list-item-icon-size);
+    height: var(--mo-comp-list-item-icon-size);
   }
   .mo-list__item-image {
-    width: var(--mo-comp-list-item-image-size, 3.5rem);
-    height: var(--mo-comp-list-item-image-size, 3.5rem);
-    border-radius: var(--mo-comp-list-item-image-radius, var(--mo-sys-shape-corner-small));
+    width: var(--mo-comp-list-item-image-size);
+    height: var(--mo-comp-list-item-image-size);
+    border-radius: var(--mo-comp-list-item-image-radius);
     object-fit: cover;
   }
   .mo-list__item-video {
-    width: var(--mo-comp-list-item-video-width, 7.125rem);
-    height: var(--mo-comp-list-item-video-height, 4rem);
-    border-radius: var(--mo-comp-list-item-image-radius, var(--mo-sys-shape-corner-small));
+    width: var(--mo-comp-list-item-video-width);
+    height: var(--mo-comp-list-item-video-height);
+    border-radius: var(--mo-comp-list-item-image-radius);
     object-fit: cover;
   }
 
@@ -251,13 +244,10 @@
     flex-shrink: 0;
   }
   .mo-list__item-with-control:not(.mo-list__item-disabled):hover {
-    background: var(--mo-comp-list-item-hover-surface, transparent);
+    background: var(--mo-comp-list-item-hover-surface);
   }
   .mo-list__item-with-control:not(.mo-list__item-disabled):has(:focus-visible) {
-    background: var(
-      --mo-comp-list-item-focus-surface,
-      var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
-    );
+    background: var(--mo-comp-list-item-focus-surface);
   }
 
   /* A multi-action item (Material's, List.tsx's listItemMultiActionClass): its primary action, an item's container (a
@@ -281,16 +271,13 @@
     background: transparent;
   }
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:hover) {
-    background: var(--mo-comp-list-item-hover-surface, transparent);
+    background: var(--mo-comp-list-item-hover-surface);
   }
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:focus-visible) {
-    background: var(
-      --mo-comp-list-item-focus-surface,
-      var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
-    );
+    background: var(--mo-comp-list-item-focus-surface);
   }
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:active) {
-    background: var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent));
+    background: var(--mo-comp-list-item-pressed-surface);
   }
 
   /* An item a long press selects (List.tsx `selectable`): the press selects it, not its text, and opens no menu. */
@@ -378,32 +365,32 @@
        --mo-comp-list-expand-open-radius   the corners of an item while it is open (M3 prints a selected item's corners: 16dp all around) */
   .mo-list__expand {
     display: grid;
-    gap: var(--mo-comp-list-expand-gap, 0);
-    border-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
-    background: var(--mo-comp-list-expand-surface, var(--mo-comp-block-surface));
-    box-shadow: var(--mo-comp-list-expand-shadow, var(--mo-sys-elevation-level0-shadow));
+    gap: var(--mo-comp-list-expand-gap);
+    border-radius: var(--mo-comp-list-expand-container-shape);
+    background: var(--mo-comp-list-expand-surface);
+    box-shadow: var(--mo-comp-list-expand-shadow);
     overflow: clip;
   }
   .mo-list__expand > li {
-    border-radius: var(--mo-comp-list-expand-item-radius, 0);
-    background: var(--mo-comp-list-expand-item-surface, transparent);
+    border-radius: var(--mo-comp-list-expand-item-radius);
+    background: var(--mo-comp-list-expand-item-surface);
     overflow: clip;
   }
   .mo-list__expand > li + li {
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
   }
   .mo-list__expand > li:first-child {
-    border-start-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
-    border-start-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
+    border-start-start-radius: var(--mo-comp-list-expand-container-shape);
+    border-start-end-radius: var(--mo-comp-list-expand-container-shape);
   }
   .mo-list__expand > li:last-child {
-    border-end-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
-    border-end-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
+    border-end-start-radius: var(--mo-comp-list-expand-container-shape);
+    border-end-end-radius: var(--mo-comp-list-expand-container-shape);
   }
   /* An open item takes the open radius on every corner (a segmented list's selected item: 16dp all around, 4dp inner and 16dp outer when
      not), also when it is the first or last of the list. */
   .mo-list__expand > li:has(> .mo-list__item-expand[open]) {
-    border-radius: var(--mo-comp-list-expand-open-radius, var(--mo-comp-list-expand-item-radius, 0));
+    border-radius: var(--mo-comp-list-expand-open-radius);
   }
   .mo-list__item-expand {
     display: block;
@@ -422,13 +409,13 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: var(--mo-comp-list-expand-icon-size, 2.5rem);
-    height: var(--mo-comp-list-expand-icon-size, 2.5rem);
+    width: var(--mo-comp-list-expand-icon-size);
+    height: var(--mo-comp-list-expand-icon-size);
     /* The container is wider than the caret: the caret stays where the padding puts it. */
-    margin-inline-end: calc((var(--mo-comp-list-item-icon-size, 1.25rem) - var(--mo-comp-list-expand-icon-size, 2.5rem)) / 2);
+    margin-inline-end: calc((var(--mo-comp-list-item-icon-size) - var(--mo-comp-list-expand-icon-size)) / 2);
     /* ... and never makes the item higher than its text. */
-    margin-block: calc((1.5rem - var(--mo-comp-list-expand-icon-size, 2.5rem)) / 2);
-    border-radius: var(--mo-comp-list-expand-icon-radius, var(--mo-sys-shape-corner-full));
+    margin-block: calc((1.5rem - var(--mo-comp-list-expand-icon-size)) / 2);
+    border-radius: var(--mo-comp-list-expand-icon-radius);
     background: transparent;
     transition:
       rotate var(--mo-sys-motion-spring-default-spatial),
@@ -452,40 +439,34 @@
     inset-inline: -0.25rem;
   }
   .mo-list__item-expand-button:focus-visible {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid
-      var(--mo-comp-list-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-comp-list-item-focus-indicator-color);
   }
   .mo-list__item-expand-icon > svg {
-    width: var(--mo-comp-list-item-icon-size, 1.25rem);
-    height: var(--mo-comp-list-item-icon-size, 1.25rem);
+    width: var(--mo-comp-list-item-icon-size);
+    height: var(--mo-comp-list-item-icon-size);
   }
   .mo-list__item-expand[open] > .mo-list__item-expand-summary .mo-list__item-expand-icon {
     rotate: 180deg;
-    background: var(--mo-comp-list-expand-icon-open-surface, var(--mo-sys-color-surface-container));
+    background: var(--mo-comp-list-expand-icon-open-surface);
   }
   /* The state layer (hovered, focused, pressed) is on the whole item, its open body too (owner, 16 Nov 2026: "The whole body should have the touch colour"),
      so an open item is one colour; the summary keeps its text and the focus ring. */
   @media (hover: hover) {
     .mo-list__item-expand:has(> .mo-list__item-expand-summary:hover) {
-      background: var(--mo-comp-list-item-hover-surface, transparent);
+      background: var(--mo-comp-list-item-hover-surface);
     }
   }
   .mo-list__item-expand:has(> .mo-list__item-expand-summary:focus-visible) {
-    background: var(
-      --mo-comp-list-item-focus-surface,
-      var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
-    );
+    background: var(--mo-comp-list-item-focus-surface);
   }
   .mo-list__item-expand-summary:focus-visible {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid
-      var(--mo-comp-list-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-comp-list-item-focus-indicator-color);
   }
   .mo-list__item-expand:has(> .mo-list__item-expand-summary:active) {
-    background: var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent));
+    background: var(--mo-comp-list-item-pressed-surface);
   }
   .mo-list__item-expand-body {
-    padding: 0 var(--mo-comp-list-expand-padding-inline, 1rem)
-      var(--mo-comp-list-expand-body-padding-bottom, var(--mo-comp-list-expand-padding-block, 0.875rem));
+    padding: 0 var(--mo-comp-list-expand-padding-inline) var(--mo-comp-list-expand-body-padding-bottom);
   }
   /* Opening and closing glide where the browser can animate ::details-content (else expand/script.ts does it); none with reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
@@ -514,8 +495,8 @@
 
   /* Selected, and disabled. */
   .mo-list__item-selected {
-    background: var(--mo-comp-list-list-item-selected-container-color, transparent);
-    color: var(--mo-comp-list-list-item-selected-label-text-color, var(--mo-sys-color-on-secondary-container));
+    background: var(--mo-comp-list-list-item-selected-container-color);
+    color: var(--mo-comp-list-list-item-selected-label-text-color);
   }
   .mo-list__item-selected :is(.mo-list__item-leading-icon, .mo-list__item-supporting, .mo-list__item-overline, .mo-list__item-trailing),
   .mo-list__item-selected .mo-list__item-trailing-supporting {
@@ -523,64 +504,41 @@
   }
   /* A selected item pointed at or pressed: the state layer over its surface. */
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:hover {
-    background:
-      linear-gradient(var(--mo-comp-list-item-hover-surface, transparent) 0 0),
-      var(--mo-comp-list-list-item-selected-container-color, transparent);
+    background: linear-gradient(var(--mo-comp-list-item-hover-surface) 0 0), var(--mo-comp-list-list-item-selected-container-color);
   }
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:focus-visible {
-    background:
-      linear-gradient(
-        var(
-            --mo-comp-list-item-focus-surface,
-            var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent))
-          )
-          0 0
-      ),
-      var(--mo-comp-list-list-item-selected-container-color, transparent);
+    background: linear-gradient(var(--mo-comp-list-item-focus-surface) 0 0), var(--mo-comp-list-list-item-selected-container-color);
   }
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:active {
-    background:
-      linear-gradient(var(--mo-comp-list-item-pressed-surface, var(--mo-comp-list-item-hover-surface, transparent)) 0 0),
-      var(--mo-comp-list-list-item-selected-container-color, transparent);
+    background: linear-gradient(var(--mo-comp-list-item-pressed-surface) 0 0), var(--mo-comp-list-list-item-selected-container-color);
   }
   /* Dragged (M3's dragged state, List - Common): the item lifts to level 4 (8 dp) under the 0.16 state layer, with the selected item's 16 dp corners; a segmented
      item carries its own surface (the <li>), so the lift is on the <li> there. */
   .mo-list__item-dragged {
     cursor: grabbing;
-    background: var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color));
-    box-shadow: var(--mo-comp-list-item-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-dragged-container-expressive-shape,
-      var(--mo-comp-list-list-item-selected-container-expressive-shape, var(--mo-comp-list-list-item-container-shape, 0))
-    );
+    background: var(--mo-comp-list-item-dragged-surface);
+    box-shadow: var(--mo-comp-list-item-dragged-shadow);
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-dragged-container-expressive-shape);
   }
   .mo-list__item-dragged.mo-list__item-selected {
-    background:
-      linear-gradient(var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color)) 0 0),
-      var(--mo-comp-list-list-item-selected-container-color, transparent);
+    background: linear-gradient(var(--mo-comp-list-item-dragged-surface) 0 0), var(--mo-comp-list-list-item-selected-container-color);
   }
   .mo-list__segmented > li:has(> .mo-list__item-dragged, > .mo-list__item-multi-action > .mo-list__item-dragged) {
-    background: var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint));
-    box-shadow: var(--mo-comp-list-item-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-dragged-container-expressive-shape,
-      var(--mo-comp-list-segmented-selected-radius, var(--mo-sys-shape-corner-large))
-    );
+    background: var(--mo-comp-list-list-item-segmented-container-color);
+    box-shadow: var(--mo-comp-list-item-dragged-shadow);
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-dragged-radius);
   }
   .mo-list__segmented > li > .mo-list__item-dragged {
     box-shadow: none;
   }
   /* The open one's icon, where the item is not drawn selected (ListItemLeadingIcon's `selected`: the editor's open part). */
   .mo-list__item-leading-icon-selected {
-    color: var(
-      --mo-comp-list-item-leading-icon-selected-color,
-      var(--mo-comp-list-list-item-selected-label-text-color, var(--mo-sys-color-on-secondary-container))
-    );
+    color: var(--mo-comp-list-item-leading-icon-selected-color);
   }
   /* Disabled: what is in it faded (its choice fades by itself), an item that is tapped (a button) too. */
   .mo-list__item-disabled > :not(.mo-list__item-control),
   button.mo-list__item-container:disabled > * {
-    opacity: var(--mo-comp-list-item-disabled-opacity, var(--mo-sys-state-disabled-state-layer-opacity));
+    opacity: var(--mo-comp-list-item-disabled-opacity);
   }
   button.mo-list__item-container:disabled,
   .mo-list__item-disabled .mo-list__item-content {
@@ -592,13 +550,13 @@
   :is(.mo-list__dividers-inset, .mo-list__dividers-middle-inset):not(.mo-list__segmented) > li + li::before {
     content: '';
     display: block;
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
   }
   .mo-list__dividers-inset > li + li::before {
-    margin-inline-start: calc(var(--mo-comp-list-list-item-leading-space, 0px) + var(--mo-comp-list-item-leading-room));
+    margin-inline-start: calc(var(--mo-comp-list-list-item-leading-space) + var(--mo-comp-list-item-leading-room));
   }
   .mo-list__dividers-middle-inset > li + li::before {
-    margin-inline: var(--mo-comp-divider-inset, 1rem) var(--mo-comp-list-item-inset-end, var(--mo-comp-divider-inset, 1rem));
+    margin-inline: var(--mo-comp-divider-inset) var(--mo-comp-list-item-inset-end);
   }
 
   /* Segmented (M3 Expressive): each item (its <li>) on its own surface, a small gap between them, the list's corners
@@ -608,88 +566,58 @@
   .mo-list__segmented {
     display: flex;
     flex-direction: column;
-    gap: var(--mo-comp-list-segmented-gap, 0.1875rem);
+    gap: var(--mo-comp-list-segmented-gap);
   }
   .mo-list__segmented > li {
     border-radius: var(--mo-comp-list-item-shape);
-    background: var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint));
+    background: var(--mo-comp-list-list-item-segmented-container-color);
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       border-radius var(--mo-sys-motion-spring-fast-spatial);
   }
   /* (A :has() cannot be in another one: the checked choice in it as a descendant.) */
   .mo-list__segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
-    background: var(--mo-comp-list-segmented-selected-surface, var(--mo-sys-color-secondary-container));
-    color: var(--mo-comp-list-segmented-selected-text, var(--mo-sys-color-on-secondary-container));
+    background: var(--mo-comp-list-segmented-selected-surface);
+    color: var(--mo-comp-list-segmented-selected-text);
   }
   /* The first and the last item with the list's corners outside, whatever their state. */
   .mo-list__segmented > li:first-child {
-    border-start-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
-    border-start-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
+    border-start-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius));
+    border-start-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius));
   }
   .mo-list__segmented > li:last-child {
-    border-end-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
-    border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
+    border-end-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius));
+    border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius));
   }
   .mo-list__segmented > li > .mo-list__item-container {
     border-radius: inherit;
-    padding-inline: var(--mo-comp-list-segmented-padding-inline, 1rem);
+    padding-inline: var(--mo-comp-list-segmented-padding-inline);
   }
   .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:hover,
   .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):hover {
-    background: var(
-      --mo-comp-list-segmented-hover-surface,
-      color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-list-segmented-hover-surface);
   }
   .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:active,
   .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):active {
-    background: var(
-      --mo-comp-list-segmented-pressed-surface,
-      var(
-        --mo-comp-list-segmented-hover-surface,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-      )
-    );
+    background: var(--mo-comp-list-segmented-pressed-surface);
   }
   .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:focus-visible,
   .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):has(:focus-visible),
   .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:focus-visible) {
-    background: var(
-      --mo-comp-list-item-focus-surface,
-      var(
-        --mo-comp-list-segmented-pressed-surface,
-        var(
-          --mo-comp-list-segmented-hover-surface,
-          color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-        )
-      )
-    );
+    background: var(--mo-comp-list-segmented-focus-surface);
   }
   .mo-list__segmented > li > .mo-list__item-multi-action {
     border-radius: inherit;
   }
   .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:hover) {
-    background: var(
-      --mo-comp-list-segmented-hover-surface,
-      color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-list-segmented-hover-surface);
   }
   .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:active) {
-    background: var(
-      --mo-comp-list-segmented-pressed-surface,
-      var(
-        --mo-comp-list-segmented-hover-surface,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-      )
-    );
+    background: var(--mo-comp-list-segmented-pressed-surface);
   }
   /* A disabled item on its own surface (M3 Expressive: a faint layer of the text's colour). */
   .mo-list__segmented > li:has(> .mo-list__item-disabled, > button.mo-list__item-container:disabled) {
-    background: var(
-      --mo-comp-list-segmented-disabled-surface,
-      var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint))
-    );
+    background: var(--mo-comp-list-segmented-disabled-surface);
   }
   .mo-list__segmented > li > :is(.mo-list__item-selected, .mo-list__item-with-control:has(:checked)) {
     background: transparent;

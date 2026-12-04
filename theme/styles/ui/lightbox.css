@@ -12,10 +12,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(
-      --mo-comp-lightbox-surface,
-      color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 88%, transparent)
-    );
+    background: var(--mo-comp-lightbox-surface);
     color: var(--mo-comp-lightbox-ink);
     box-shadow: none;
   }
@@ -85,8 +82,8 @@
     container-type: size;
   }
   .mo-lightbox__video {
-    width: min(100cqw, 100cqh * var(--mo-comp-lightbox-ratio, 1.778));
-    aspect-ratio: var(--mo-comp-lightbox-ratio, 1.778);
+    width: min(100cqw, 100cqh * var(--mo-comp-lightbox-ratio));
+    aspect-ratio: var(--mo-comp-lightbox-ratio);
   }
   /* The frame fills its box, which keeps the video's ratio; the prose's 16 / 9 for embeds (base.css) must not shrink a portrait video to a landscape strip. */
   .mo-lightbox__video > .mo-lightbox__frame {
@@ -99,15 +96,15 @@
   }
   .mo-lightbox__caption {
     max-width: 40rem;
-    font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem);
-    line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
     text-align: center;
   }
   .mo-lightbox__count {
     margin: 0;
     padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom));
-    font-size: var(--mo-sys-typescale-label-medium-size, 0.75rem);
-    line-height: var(--mo-sys-typescale-label-medium-line-height, 1rem);
+    font-size: var(--mo-sys-typescale-label-medium-size);
+    line-height: var(--mo-sys-typescale-label-medium-line-height);
     text-align: center;
   }
   /* The page's action bar (a bottom sheet) is not drawn while a lightbox is open: the dialog's layer is see-through, so on a phone the bar showed
@@ -165,7 +162,7 @@
     .mo-lightbox__modal > .mo-lightbox {
       height: 100%;
       max-height: none;
-      border-radius: var(--mo-comp-dialog-container-shape, var(--mo-comp-block-radius));
+      border-radius: var(--mo-comp-dialog-container-shape);
     }
   }
   /* The scrim and the controls fade in (M3 web: default effects, 200 ms), the image scales in (default spatial, 500 ms); with reduced motion they are

@@ -47,8 +47,8 @@ for (const [name, value] of Object.entries(tokens)) {
 const surfaces = [
   ['elevated button', 'background: var(--mo-comp-button-elevated-surface);', 1],
   ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface);', 1],
-  ['elevated card', 'background: var(--mo-comp-card-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
-  ['outlined card', 'background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));', 1],
+  ['elevated card', 'background: var(--mo-comp-card-elevated-surface);', 1],
+  ['outlined card', 'background: var(--mo-comp-outlined-card-container-color);', 1],
   ['dialog (also date and time picker)', 'background: var(--mo-comp-dialog-surface);', 1],
   ['date picker input label notch', '--mo-comp-text-field-label-surface: var(--mo-comp-dialog-surface);', 1],
   ['bottom sheet (container and cover)', 'background: var(--mo-comp-bottom-sheet-surface);', 2],
@@ -75,7 +75,7 @@ const unchanged = [
   'background: var(--mo-comp-top-app-bar-surface);',
   'background: var(--mo-comp-search-bar-container-color);',
   'background: var(--mo-comp-nav-bar-container-color);',
-  'background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));',
+  'background: var(--mo-comp-filled-card-container-color);',
   'background: var(--mo-comp-switch-unselected-handle-color, var(--mo-comp-block-surface));',
 ];
 
@@ -100,7 +100,7 @@ test('no part reads the old surface fallbacks', () => {
 const restShadows = [
   ['elevated button', 'box-shadow: var(--mo-comp-button-elevated-shadow);', 2],
   ['elevated chip', 'box-shadow: var(--mo-comp-chip-elevated-shadow);', 2],
-  ['elevated card', '--mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level1-shadow));', 1],
+  ['elevated card', '--mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation);', 1],
   ['modal side sheet (container and wide layout)', 'box-shadow: var(--mo-comp-side-sheet-shadow);', 2],
   ['bottom sheet', 'box-shadow: var(--mo-comp-bottom-sheet-shadow);', 1],
   ['bottom sheet as a dialog', 'box-shadow: var(--mo-comp-bottom-sheet-shadow-large);', 1],
@@ -126,20 +126,13 @@ for (const [part, line, times] of restShadows) {
 }
 
 // The lift stays on --mo-elevation-N-shadow.
-test('elevated card hover still reads --mo-sys-elevation-level2-shadow', () => {
-  // Prettier wraps a long var() over lines, so the text is read with its white space collapsed.
-  const flat = uiCss.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
-  assert.equal(
-    count(
-      flat,
-      '--mo-comp-card-shadow: var(--mo-comp-elevated-card-hover-container-elevation, var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level2-shadow)));',
-    ),
-    1,
-  );
+test('elevated card hover reads --mo-comp-elevated-card-hover-container-elevation, which is level 2', () => {
+  assert.equal(count(uiCss, '--mo-comp-card-shadow: var(--mo-comp-elevated-card-hover-container-elevation);'), 1);
+  assert.equal(count(uiCss, '--mo-comp-elevated-card-hover-container-elevation: var(--mo-sys-elevation-level2-shadow);'), 1);
 });
 
 test('outlined card keeps --mo-sys-elevation-level0-shadow', () => {
-  assert.equal(count(uiCss, '--mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level0-shadow));'), 1);
+  assert.equal(count(uiCss, '--mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow);'), 1);
 });
 
 // The Material theme (global.css): no shadow at rest on a surface, each level's rest shadow is level 0's.
@@ -293,5 +286,5 @@ test('the FAB menu actions are level 0 at rest, level 4 pointed at, level 3 with
 });
 
 test('a list that expands has no shadow of its own (level 0, not the block shadow)', () => {
-  assert.equal(count(uiCss, 'box-shadow: var(--mo-comp-list-expand-shadow, var(--mo-sys-elevation-level0-shadow));'), 1);
+  assert.equal(count(uiCss, 'box-shadow: var(--mo-comp-list-expand-shadow);'), 1);
 });
