@@ -1477,11 +1477,6 @@ html {
 /* A text with blocks (a page, a fixed page's sections): the cards close together, with the free line
    between two of them to write in: thin, until the cursor is in it (mo-editor-gap-here, MarkdownEditor.tsx)
    or the pointer over it, when it opens up and says so. */
-.mo-editor-spaced {
-  /* The hints are the placeholder's colour, on-surface-variant (the section's remapped role on a section colour). */
-  --mo-comp-editor-hint-color: var(--mo-sys-color-on-surface-variant);
-}
-
 .mo-editor-spaced .mo-site-block {
   margin-block: 0.25rem;
 }
@@ -1508,7 +1503,8 @@ html {
 .mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child)::before {
   content: var(--mo-comp-editor-gap-text);
   position: absolute;
-  color: var(--mo-comp-editor-hint-color);
+  /* The hint is the placeholder's colour, on-surface-variant, read where the hint is drawn so that on a section colour it is the section's remapped role. */
+  color: var(--mo-sys-color-on-surface-variant);
   pointer-events: none;
 }
 
@@ -1520,7 +1516,7 @@ html {
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover::before {
     content: var(--mo-comp-editor-gap-text);
     position: absolute;
-    color: var(--mo-comp-editor-hint-color);
+    color: var(--mo-sys-color-on-surface-variant);
     pointer-events: none;
   }
 }
@@ -1531,7 +1527,7 @@ html {
 .mo-editor-spaced .ProseMirror > h1:first-child:nth-last-child(2) + p:last-child:has(> br:only-child)::before {
   content: var(--mo-comp-editor-empty-text);
   position: absolute;
-  color: var(--mo-comp-editor-hint-color);
+  color: var(--mo-sys-color-on-surface-variant);
   pointer-events: none;
 }
 
