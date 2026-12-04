@@ -509,7 +509,7 @@ async function checkComputerRestore(width = 1280, height = 900) {
   await question.waitFor({ timeout: 8000 }).catch(() => problems.push(`${label}: a reload does not offer "Restore your unsaved changes?"`));
   if (!(await question.count())) return void (await page.close());
   await question.getByRole('button', { name: 'Restore', exact: true }).click();
-  const sheet = page.locator('.mo-editor-side-sheet');
+  const sheet = page.locator('.mo-editor-side-sheet:not([hidden])');
   await sheet.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: Restore did not open the live side sheet`));
   await page.waitForTimeout(600);
   if (await sheet.count()) {
@@ -549,7 +549,7 @@ async function checkLiveSideSheet(width = 1280) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page.locator('dialog[open] button', { hasText: 'Add a video or calendar.' }).first().click();
-  const sheet = page.locator('.mo-editor-side-sheet');
+  const sheet = page.locator('.mo-editor-side-sheet:not([hidden])');
   const opened = await sheet
     .locator('textarea')
     .waitFor({ timeout: 6000 })
@@ -592,8 +592,8 @@ async function checkLiveSideSheet(width = 1280) {
   // Remove is in the block's ⋮.
   await card.click();
   await page.waitForTimeout(400);
-  if (await page.locator('.mo-editor-side-sheet [data-side-sheet-close]').count())
-    await page.locator('.mo-editor-side-sheet [data-side-sheet-close]').click();
+  if (await page.locator('.mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]').count())
+    await page.locator('.mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]').click();
   await page.waitForTimeout(300);
   const tools = await barTools(page);
   if (!tools.names.includes('Remove')) problems.push(`${label}: the block's ⋮ has no Remove (${tools.names})`);
@@ -627,7 +627,7 @@ async function checkSheetFocusOnOpen(width) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page.locator('dialog[open] button', { hasText: 'Add a video or calendar.' }).first().click();
-  const sheet = page.locator('dialog[open] [data-side-sheet-container], .mo-editor-side-sheet').last();
+  const sheet = page.locator('dialog[open] [data-side-sheet-container], .mo-editor-side-sheet:not([hidden])').last();
   await sheet
     .locator('textarea')
     .waitFor({ timeout: 6000 })
@@ -669,7 +669,7 @@ async function checkCloseChangedSheet(width, height = 800) {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   const sheet = page
-    .locator('dialog[open], .mo-editor-side-sheet')
+    .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
     .filter({ has: page.locator('textarea') })
     .last();
   const question = page.locator('dialog[open]').filter({ hasText: 'Keep your changes?' });
@@ -748,7 +748,7 @@ async function checkImageTools(width, height = 800) {
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   // From expanded the image goes in at once with its live sheet open (one Save spec 4.1: no Insert or Skip); below it the short alt text sheet follows,
   // and Skip keeps the image without a text of its own.
   if (!expanded)
@@ -762,7 +762,7 @@ async function checkImageTools(width, height = 800) {
   const closeSheet = async () => {
     await page
       .locator(
-        'dialog[open] button[aria-label="Close"], dialog[open] button:text-is("Cancel"), .mo-editor-side-sheet [data-side-sheet-close]',
+        'dialog[open] button[aria-label="Close"], dialog[open] button:text-is("Cancel"), .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]',
       )
       .first()
       .click({ timeout: 3000 })
@@ -780,7 +780,7 @@ async function checkImageTools(width, height = 800) {
     row: [...document.querySelectorAll('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')].map((b) =>
       b.getAttribute('aria-label'),
     ),
-    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet'),
+    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet:not([hidden])'),
   }));
   if (state.pressed !== 'true') problems.push(`${label}: a tap on the image did not select it`);
   if (!state.open) problems.push(`${label}: a tap on the image did not open its sheet`);
@@ -867,7 +867,7 @@ async function checkCropView(width, height = 800) {
   // and Skip keeps the image without a text of its own.
   if (width < 840)
     await page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .last()
       .locator('button', { hasText: /^Skip$/ })
       .click({ timeout: 8000 });
@@ -880,13 +880,13 @@ async function checkCropView(width, height = 800) {
   const how = phone ? 'tap' : 'click';
   // The crop view is reached from the image's sheet (B12); after Save or Discard that sheet is still open, so it is tapped only when it is not.
   const select = async () => {
-    if (await page.locator('dialog[open].mo-editor-block-page, .mo-editor-side-sheet').count()) return;
+    if (await page.locator('dialog[open].mo-editor-block-page, .mo-editor-side-sheet:not([hidden])').count()) return;
     await image[how]();
     await page.waitForTimeout(600);
   };
   const open = async () => {
     await select();
-    await page.locator('dialog[open], .mo-editor-side-sheet').last().getByText('Aspect ratio').first()[how]();
+    await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().getByText('Aspect ratio').first()[how]();
     await view.waitFor({ timeout: 5000 });
     await page.waitForTimeout(500);
   };
@@ -1180,10 +1180,10 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: Discard after the browser's back left the page open or its step in the history`);
   // The image sheet: an Aspect ratio row with the ratio, no Format chips; it opens the same view and brings the ratio back.
   await select();
-  const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Alt text' }).count();
+  const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Alt text' }).count();
   if (!(await sheetOpen())) await pressTool(page, 'Edit', how);
   await page.waitForTimeout(700);
-  const sheet = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Alt text' }).last();
+  const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Alt text' }).last();
   const rowItem = sheet.getByRole('button', { name: /Aspect ratio/ }).or(sheet.locator('li', { hasText: 'Aspect ratio' }));
   if (!(await rowItem.count())) problems.push(`${label}: the image sheet has no Aspect ratio row`);
   else {
@@ -1233,7 +1233,7 @@ async function checkAltLive(width, height = 800) {
   await page.waitForTimeout(300);
   const pics = () => page.locator('.ProseMirror .mo-site-picture .mo-site-block-card');
   const described = (n) => pics().nth(n).getAttribute('aria-description');
-  const field = () => page.locator('.mo-editor-side-sheet').getByLabel('Alt text');
+  const field = () => page.locator('.mo-editor-side-sheet:not([hidden])').getByLabel('Alt text');
   const shortSheet = () => page.locator('dialog[open]').filter({ hasText: 'Decorative image' });
   const focusedLabel = () =>
     page.evaluate(() => {
@@ -1360,7 +1360,7 @@ async function checkAltSheet(width, height = 800) {
     .nth(await at('A ringed planet'))
     [how]();
   await page.waitForTimeout(900);
-  const own = page.locator('dialog[open], .mo-editor-side-sheet').last().getByLabel('Alt text');
+  const own = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().getByLabel('Alt text');
   if (!(await own.count())) problems.push(`${label}: a tap on the image did not open its sheet with an Alt text field`);
   else if ((await own.inputValue()) !== 'A ringed planet')
     problems.push(`${label}: the image's sheet shows "${await own.inputValue()}", not the image's text`);
@@ -1438,7 +1438,7 @@ async function checkLinkAndItemPanes(width) {
   };
   const closeIt = async (page, what, opener) => {
     if (phone) return void (await page.keyboard.press('Escape'));
-    await page.locator('aside.mo-editor-side-sheet [data-side-sheet-close]').last().click();
+    await page.locator('aside.mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]').last().click();
     await page.waitForTimeout(500);
     if (await page.locator('aside.mo-editor-side-sheet:not([hidden])').count())
       problems.push(`${label}: the pane of ${what} did not close`);
@@ -1511,7 +1511,9 @@ async function checkLinkAndItemPanes(width) {
     }
     await page.waitForTimeout(700);
     const nested = await page.evaluate(() => {
-      const shown = [...document.querySelectorAll('aside.mo-editor-side-sheet')].filter((a) => !a.closest('.hidden, .mo-hidden'));
+      const shown = [...document.querySelectorAll('aside.mo-editor-side-sheet:not([hidden])')].filter(
+        (a) => !a.closest('.hidden, .mo-hidden'),
+      );
       return {
         shown: shown.length,
         title: shown[0]?.querySelector('.mo-is-side .mo-sheet__headline')?.textContent,
@@ -1520,10 +1522,12 @@ async function checkLinkAndItemPanes(width) {
     });
     if (nested.shown !== 1 || nested.title !== 'Link' || !nested.back)
       problems.push(`${label}: the link over a block's pane is not the one pane shown with a back arrow (${JSON.stringify(nested)})`);
-    await page.locator('aside.mo-editor-side-sheet [data-side-sheet-back]').first().click();
+    await page.locator('aside.mo-editor-side-sheet:not([hidden]) [data-side-sheet-back]').first().click();
     await page.waitForTimeout(600);
     const back = await page.evaluate(() => {
-      const shown = [...document.querySelectorAll('aside.mo-editor-side-sheet')].filter((a) => !a.closest('.hidden, .mo-hidden'));
+      const shown = [...document.querySelectorAll('aside.mo-editor-side-sheet:not([hidden])')].filter(
+        (a) => !a.closest('.hidden, .mo-hidden'),
+      );
       return { shown: shown.length, title: shown[0]?.querySelector('.mo-is-side .mo-sheet__headline')?.textContent };
     });
     if (back.shown !== 1 || back.title === 'Link')
@@ -1624,10 +1628,11 @@ async function checkVideoChangeLink(width, height = 800) {
   }));
   if (bar.tools[0] !== 'Change link') problems.push(`${label}: the bar's first tool is "${bar.tools[0]}", not Change link (${bar.tools})`);
   if (!bar.row.some((n) => /settings|edit/i.test(n ?? ''))) await page.screenshot({ path: join(shots, `video-change-link-${width}.png`) });
-  const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   if (expanded) {
     // From expanded the tap opened the sheet beside the video already; Change link focuses its field.
-    if (!(await page.locator('.mo-editor-side-sheet').count())) problems.push(`${label}: the tap did not open the video's sheet`);
+    if (!(await page.locator('.mo-editor-side-sheet:not([hidden])').count()))
+      problems.push(`${label}: the tap did not open the video's sheet`);
   }
   await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').first().click();
   await page.waitForTimeout(900);
