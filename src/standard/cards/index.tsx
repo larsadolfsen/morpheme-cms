@@ -3,8 +3,7 @@
 // has it, either one link (a card with a page is one primary action: the whole card, and no buttons) or buttons (the action area, with no
 // fixed maximum). The cards' design (`design`: outlined, filled or elevated) and, for filled, its colour (`color`: Material's container
 // roles) are for all of them; the shared text of the link at the bottom ("Blocks" › "Cards", shared.ts). How it looks is the theme's
-// (packages/editor/theme/blocks/cards/View.tsx with LinkCards.tsx); what it shows: view.ts, and load.ts on the site. Cards from before
-// (`design` text, icon or image, `background`, `kind`, a `media` on each card) are read as these (FORMER in lib/blocks.mjs).
+// (packages/editor/theme/blocks/cards/View.tsx with LinkCards.tsx); what it shows: view.ts, and load.ts on the site.
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';

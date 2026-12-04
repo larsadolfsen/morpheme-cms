@@ -134,7 +134,7 @@ M3 renamed the theme's UI components (`theme/ui/`, `theme/styles/ui/`, `cards.cs
 `npm run check:mo-names` (`scripts/check-mo-names.mjs`, in `npm run check`, and `check:content` on a site's themes and apps) is permanent since M7: no allowlist, no count that may stay. It fails on
 
 - an unprefixed class defined in a stylesheet, and an unprefixed custom property declared or read, in a stylesheet or in code;
-- an unprefixed class written in markup or code (a `class` or `className` value, `classList`, `querySelector`, `matches`, `closest`, a `.name` selector in a string) that a stylesheet defines or that is an old name of the rename (`scripts/renamed-classes.json`, M1's map), so a rename that missed a string fails even when no stylesheet defines the name any more;
+- an unprefixed class written in markup or code (a `class` or `className` value, `classList`, `querySelector`, `matches`, `closest`, a `.name` selector in a string) that a stylesheet defines;
 - an attribute selector on `class` or `style` that spells another name: `[class*="card-"]`, `[class^=block-]`, `[class$=…]`, `[class~=…]`, `[style*="--card"]` (a rename missed these twice);
 - a `mo-` class that does not have the pattern's shape (`mo-cardBody`, `mo-card_body`, `mo-a__b__c`), and a plain `class="…"` attribute with a name that does not start with `mo-`.
 

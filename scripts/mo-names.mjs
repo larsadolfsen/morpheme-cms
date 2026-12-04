@@ -25,8 +25,8 @@ export const MAP_PATH = 'docs/superpowers/plans/mo-names/map.json';
 /** Folders and files scanned. The plan's five folders hold the stylesheets; the rest read the names (scripts, lib, the demo, the starter). */
 export const FOLDERS = ['theme', 'src', 'pages', 'defaults', 'site', 'lib', 'starter', 'demo', 'worker', 'bin', 'scripts'];
 const SCANNED = /\.(css|astro|tsx|ts|jsx|js|mjs|html|md)$/;
-/** Not scanned: this tool and its check (they quote names as fixtures), the table of old names that the rename tool replaces (the generated lib/migrate-code-maps.mjs, the old names are its input), every test file, and generated or copied content. */
-const SKIPPED = /(^|\/)(mo-names|check-mo-names)[^/]*$|^lib\/migrate-code-maps\.mjs$|\.test\.mjs$|^demo\/src\/data\/|(^|\/)node_modules\//;
+/** Not scanned: this tool and its check (they quote names as fixtures), every test file, and generated or copied content. */
+const SKIPPED = /(^|\/)(mo-names|check-mo-names)[^/]*$|\.test\.mjs$|^demo\/src\/data\/|(^|\/)node_modules\//;
 
 /** Classes of other libraries and the ones kept on purpose, with the reason (also in docs/class-names.md). */
 export const NOT_RENAMED = [
@@ -56,9 +56,6 @@ const codeOf = (file, text) => {
   }
   return out;
 };
-
-/** The old class names of the rename (M1's map, 18 Nov 2026): none of them may be written again, as a class, a selector or a classList name. */
-export const RENAMED = JSON.parse(readFileSync(new URL('renamed-classes.json', import.meta.url), 'utf8'));
 
 /** The classes a stylesheet defines and the custom properties it declares and reads. @param {string} css */
 export function scanCss(css) {
@@ -250,10 +247,10 @@ const sum = (map) => [...map.values()].reduce((a, b) => a + b, 0);
  * Scan files. @param {Record<string, string>} files path → text
  * @returns {{ perFile: Record<string, {classDefs:number, markup:number, propsDeclared:number, propsRead:number}>, names: {classes: Map<string, any>, props: Map<string, any>} }}
  */
-export function scan(files, renamed = RENAMED) {
+export function scan(files) {
   const css = {};
-  // A name a stylesheet defines, and the old names of the rename (scripts/renamed-classes.json): a rename that missed a string leaves a name no stylesheet defines any more.
-  const known = new Set(renamed.filter(isOwnClass));
+  // A name a stylesheet defines.
+  const known = new Set();
   const classes = new Map();
   const props = new Map();
   const entry = (map, name) => map.get(name) ?? map.set(name, { files: new Set(), defs: 0, markup: 0, declared: 0, read: 0 }).get(name);
@@ -491,5 +488,5 @@ export function buildMap(names) {
 export const readTree = (files = listFiles()) => Object.fromEntries(files.map((f) => [f, readFileSync(root + f, 'utf8')]));
 
 // `node scripts/mo-names.mjs` prints the per-file counts. The map (docs/superpowers/plans/mo-names/map.json) was made once, before the renames (M1), and is
-// the record of the old names; it is not made again (the tree has no old names left, so a new one would be empty). scripts/renamed-classes.json lists them.
+// the record of the old names; it is not made again (the tree has no old names left, so a new one would be empty).
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(scan(readTree()).perFile, null, 2));

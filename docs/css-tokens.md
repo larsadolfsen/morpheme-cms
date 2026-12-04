@@ -18,7 +18,7 @@ Owner rule, 16 Nov 2026. `npm run check:css-tokens` enforces it.
 
 ## What the check allows
 
-- Nothing else: no `--tw-*`, and no Tailwind theme namespace (`--color-*`, `--breakpoint-*` …); Tailwind and its `@theme` are gone (contract 7, `docs/app-contract.md`). The old names it gave are in `scripts/renamed-tokens.json`.
+- Nothing else: no `--tw-*`, and no Tailwind theme namespace (`--color-*`, `--breakpoint-*` …); Tailwind and its `@theme` are gone (contract 7, `docs/app-contract.md`).
 - **Count mode until the rename lands.** The unprefixed names that exist today are counted per file in the same list (`files`): a file may have as many as
   listed, never more, and a new file none. A count can only fall: lower it when it does.
 
