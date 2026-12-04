@@ -4,7 +4,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REDUCED_MOTION_QUERY, TRANSITION_TYPES, transitionTypeScript, transitionsReduced } from '../ui/transitions.ts';
+import {
+  HERO_ID,
+  HERO_KEY,
+  HERO_NAME,
+  REDUCED_MOTION_QUERY,
+  TRANSITION_TYPES,
+  transitionTypeScript,
+  transitionsReduced,
+} from '../ui/transitions.ts';
 import { SPRINGS, motionCss, springCss } from '../../lib/motion.ts';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -60,7 +68,7 @@ test('every value is a spring variable, with no fallback, no duration and no cur
 });
 
 test('the types are named, and reduced motion is the visitor setting', () => {
-  assert.deepEqual([...TRANSITION_TYPES], ['top-level', 'forward', 'backward']);
+  assert.deepEqual([...TRANSITION_TYPES], ['top-level', 'forward', 'backward', 'container-transform']);
   assert.equal(REDUCED_MOTION_QUERY, '(prefers-reduced-motion: reduce)');
   assert.equal(transitionsReduced(), true, 'without a browser it is reduced');
   const had = globalThis.matchMedia;
@@ -82,7 +90,7 @@ test('a move that is not forward or backward (the header, the same depth) fades 
   const rules = motionRules();
   assert.match(
     rules,
-    /:root:not\(:active-view-transition-type\(forward, backward\)\)::view-transition-old\(root\)\s*\{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,
+    /:root:not\(:active-view-transition-type\(forward, backward\)\)::view-transition-old\(root\)(,[^{]*)?\s*\{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,
   );
   assert.match(
     rules,
@@ -97,7 +105,7 @@ test('forward slides the new page in from the inline end and the old one out, ba
     assert.match(
       rules,
       new RegExp(
-        `:root:active-view-transition-type\\(${type}\\)::view-transition-${side}\\(root\\)\\s*\\{\\s*animation:\\s*${animation[0]} var\\(--mo-sys-motion-spring-slow-spatial\\) both,\\s*${animation[1]} var\\(--mo-sys-motion-spring-fast-effects\\) both;`,
+        `:root:active-view-transition-type\\(${type}\\)::view-transition-${side}\\(root\\)(,[^{]*)?\\s*\\{\\s*animation:\\s*${animation[0]} var\\(--mo-sys-motion-spring-slow-spatial\\) both,\\s*${animation[1]} var\\(--mo-sys-motion-spring-fast-effects\\) both;`,
       ),
       `${type} ${side}`,
     );
@@ -162,8 +170,80 @@ test('an expressive site slides its pages on the standard scheme springs; no oth
   assert.deepEqual(SPRINGS.expressive.effects, SPRINGS.standard.effects, 'the fades move the same on every scheme');
 });
 
-// Runs the script the way a browser would: its listener for `pagereveal`, a page at `here` that arrived from `from`; `index` is the history entry's place, `kind`
-// how the visitor got there (`push` for a link, `traverse` for Back and Forward).
+// A page for the script: its cards' images (each `{ src, href }`, a card whose link goes to `href`), its first image (`hero`, an address) and the session's
+// storage (`store`, shared by the pages of one visit), the visitor's motion setting (`motion`) and whether storage is there at all.
+function pageOf({ cards = [], hero, store = new Map(), motion = false, storage = true } = {}) {
+  const images = cards.map(({ src, href }) => {
+    const link = { href: new URL(href, 'https://site.test').href };
+    const image = {
+      style: { viewTransitionName: '' },
+      getAttribute: (name) => (name === 'src' ? src : null),
+      closest: (selector) => (selector === 'a' ? link : null),
+    };
+    link.closest = () => link;
+    return Object.assign(image, { link });
+  });
+  const heroImage = hero && {
+    style: { viewTransitionName: '' },
+    getAttribute: (name) => (name === 'src' ? hero : null),
+    closest: () => null,
+  };
+  return {
+    images,
+    heroImage,
+    store,
+    motion,
+    env: {
+      document: {
+        querySelectorAll: (selector) => {
+          assert.equal(selector, 'img[data-mo-hero]');
+          return images;
+        },
+        getElementById: (id) => {
+          assert.equal(id, HERO_ID);
+          return heroImage ?? null;
+        },
+      },
+      matchMedia: (query) => ({ matches: query === REDUCED_MOTION_QUERY && motion }),
+      sessionStorage: storage
+        ? {
+            getItem: (key) => store.get(key) ?? null,
+            setItem: (key, value) => store.set(key, value),
+            removeItem: (key) => store.delete(key),
+          }
+        : {
+            getItem: () => {
+              throw new Error('no storage');
+            },
+            setItem: () => {
+              throw new Error('no storage');
+            },
+            removeItem: () => {
+              throw new Error('no storage');
+            },
+          },
+    },
+  };
+}
+
+// Runs the script the way a browser would: a page at `here` that arrived from `from`; `index` is the history entry's place, `kind` how the visitor got there
+// (`push` for a link, `traverse` for Back and Forward). It gives the listeners for `pageswap`, `pagereveal` and `click` of the page.
+function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about/', page = pageOf() } = {}) {
+  const listeners = {};
+  const location = new URL(here);
+  new Function('location', 'navigation', 'addEventListener', 'document', 'matchMedia', 'sessionStorage', transitionTypeScript(hrefs))(
+    location,
+    undefined,
+    (name, fn) => {
+      listeners[name] = fn;
+    },
+    page.env.document,
+    page.env.matchMedia,
+    page.env.sessionStorage,
+  );
+  return listeners;
+}
+
 function reveal({
   hrefs = ['/services', '/about'],
   here = 'https://site.test/about/',
@@ -173,18 +253,26 @@ function reveal({
   kind = 'push',
   fromIndex = 0,
   index = 1,
+  page = pageOf(),
 }) {
-  let listener;
   const types = new Set();
   const location = new URL(here);
   const navigation = {
     activation: activation && { navigationType: kind, from: from && { url: from, index: fromIndex }, entry: { url: here, index } },
   };
-  new Function('location', 'navigation', 'addEventListener', transitionTypeScript(hrefs))(location, navigation, (name, fn) => {
-    assert.equal(name, 'pagereveal');
-    listener = fn;
-  });
-  listener({ viewTransition: viewTransition && { types } });
+  const listeners = {};
+  new Function('location', 'navigation', 'addEventListener', 'document', 'matchMedia', 'sessionStorage', transitionTypeScript(hrefs))(
+    location,
+    navigation,
+    (name, fn) => {
+      listeners[name] = fn;
+    },
+    page.env.document,
+    page.env.matchMedia,
+    page.env.sessionStorage,
+  );
+  assert.deepEqual(Object.keys(listeners).sort(), ['click', 'pagereveal', 'pageswap']);
+  listeners.pagereveal({ viewTransition: viewTransition && { types } });
   return [...types];
 }
 
@@ -257,4 +345,223 @@ test('every other move has no type and fades: the same depth, the same page, ano
 
 test('the script is data-safe in a page: no closing tag can come out of an address', () => {
   assert.ok(!/<\/script/i.test(transitionTypeScript(['/</script><script>alert(1)'])));
+});
+
+// The container transform: a card's image moves into the page that shows the same image first, and back (the plan's row 3, M3's hero moment).
+test("the hero moves as one group on the site's slow spatial spring, its two snapshots cross-fade on the fast effects spring, and it is only with no-preference", () => {
+  const rules = motionRules();
+  assert.match(
+    rules,
+    /::view-transition-group\(mo-hero\)\s*\{\s*animation: -ua-view-transition-group-anim-mo-hero var\(--mo-sys-motion-spring-slow-spatial\) both;/,
+  );
+  assert.match(
+    rules,
+    /::view-transition-old\(mo-hero\)\s*\{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,
+  );
+  assert.match(
+    rules,
+    /::view-transition-new\(mo-hero\)\s*\{\s*animation: mo-transition-fade-in var\(--mo-sys-motion-spring-fast-effects\) both;/,
+  );
+  assert.match(
+    rules,
+    /::view-transition-old\(mo-hero\),\s*::view-transition-new\(mo-hero\)\s*\{\s*inline-size: 100%;\s*block-size: 100%;\s*object-fit: cover;/,
+    'the two snapshots, of different shapes, fill the group',
+  );
+  assert.ok(
+    !/mo-hero/.test(reduced.split('@media (prefers-reduced-motion: no-preference)')[0]),
+    'with reduced motion nothing is named, and nothing styled',
+  );
+  assert.ok(!/bounce|overshoot/i.test(rules), 'no bounce of our own');
+  assert.ok(!/(mo-hero)[^{]*\{[^}]*(fast|default)-spatial/.test(rules), 'the hero moves on the slow spatial spring only');
+  assert.equal(HERO_NAME, 'mo-hero');
+});
+
+test('a hero with no partner leaves with its page, as the page does, on every type', () => {
+  const rules = motionRules();
+  for (const type of ['forward', 'backward']) {
+    assert.match(rules, new RegExp(`:root:active-view-transition-type\\(${type}\\)::view-transition-old\\(mo-hero\\):only-child`), type);
+  }
+  assert.match(rules, /:root:not\(:active-view-transition-type\(forward, backward\)\)::view-transition-old\(mo-hero\):only-child/);
+});
+
+test('the hero moves on no calculation of its own and the container transform is not forward or backward', () => {
+  assert.ok(!/calc\(/.test(css));
+  assert.ok(
+    !/active-view-transition-type\(container-transform/.test(css),
+    'the type needs no rule: the root fades as it does for a move with no direction',
+  );
+  assert.ok(TRANSITION_TYPES.includes('container-transform'));
+});
+
+const grow = ({ src = '/images/a.webp', list = '/blog', page = '/blog/a' } = {}) => ({ src, list, page });
+
+// One visit: the list page, a click on its card, then the page; then Back. The pages share the session's storage.
+function visit({ cardSrc = '/images/a.webp', heroSrc = '/images/a.webp', motion = false, storage = true, extra = [] } = {}) {
+  const store = new Map();
+  const list = pageOf({
+    store,
+    motion,
+    storage,
+    cards: [{ src: '/images/z.webp', href: '/blog/z' }, { src: cardSrc, href: '/blog/a/' }, ...extra],
+  });
+  const page = pageOf({ store, motion, storage, hero: heroSrc, cards: [] });
+  return { store, list, page };
+}
+
+function swap(listeners, page, { here, to }) {
+  listeners.pageswap({ viewTransition: {}, activation: { entry: { url: `https://site.test${to}` } } });
+  return page.images.concat(page.heroImage ?? []).filter((el) => el.style.viewTransitionName);
+}
+
+function arrive(page, { here, from, kind = 'push', fromIndex = 0, index = 1 }) {
+  return reveal({ here: `https://site.test${here}`, from: `https://site.test${from}`, kind, fromIndex, index, page });
+}
+
+test("a card whose link goes to a page that shows its image first moves into it: the card is named when it is left, the page's image when it is reached, no direction", () => {
+  const { store, list, page } = visit();
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  const clicked = list.images[1];
+  left.click({ target: { closest: () => clicked.link } });
+  const named = swap(left, list, { here: '/blog', to: '/blog/a' });
+  assert.deepEqual(named, [clicked], 'only the clicked card');
+  assert.equal(clicked.style.viewTransitionName, HERO_NAME);
+  assert.deepEqual(JSON.parse(store.get(HERO_KEY)), { src: '/images/a.webp', list: '/blog', page: '/blog/a', n: 1 });
+  assert.deepEqual(arrive(page, { here: '/blog/a/', from: '/blog/' }), ['container-transform']);
+  assert.equal(page.heroImage.style.viewTransitionName, HERO_NAME);
+  assert.ok(store.has(HERO_KEY), 'kept for Back');
+});
+
+test("Back shrinks the image to its card: the page's image is named when it is left, the card of the note when the list is reached", () => {
+  const { store, list, page } = visit();
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  swap(left, list, { to: '/blog/a' });
+  arrive(page, { here: '/blog/a/', from: '/blog/' });
+  page.heroImage.style.viewTransitionName = '';
+  const back = load({ here: 'https://site.test/blog/a/', page });
+  const named = swap(back, page, { to: '/blog' });
+  assert.deepEqual(named, [page.heroImage]);
+  list.images.forEach((image) => (image.style.viewTransitionName = ''));
+  const types = arrive(list, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 });
+  assert.deepEqual(types, ['container-transform'], 'neither backward nor forward');
+  assert.deepEqual(
+    list.images.filter((image) => image.style.viewTransitionName),
+    [list.images[1]],
+    'the same card, by its place',
+  );
+});
+
+test('with two cards to the same page the one clicked moves, else the first', () => {
+  const { store, list } = visit({ extra: [{ src: '/images/a.webp', href: '/blog/a' }] });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  const second = list.images[2];
+  left.click({ target: { closest: () => second.link } });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), [second]);
+  assert.equal(JSON.parse(store.get(HERO_KEY)).n, 2);
+  assert.deepEqual(
+    swap(left, list, { to: '/blog/a' }),
+    [second],
+    'a second swap of the page leaves one name on one element, so the transition is never skipped',
+  );
+  const fresh = visit({ extra: [{ src: '/images/a.webp', href: '/blog/a' }] });
+  const first = load({ here: 'https://site.test/blog/', page: fresh.list });
+  assert.deepEqual(swap(first, fresh.list, { to: '/blog/a' }), [fresh.list.images[1]]);
+});
+
+test('where the page does not show the same image first the move stays forward, and Back backward', () => {
+  const { store, list, page } = visit({ heroSrc: '/images/other.webp' });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  swap(left, list, { to: '/blog/a' });
+  assert.deepEqual(arrive(page, { here: '/blog/a/', from: '/blog/' }), ['forward']);
+  assert.equal(page.heroImage.style.viewTransitionName, '');
+  assert.ok(!store.has(HERO_KEY), 'the note that does not fit is deleted');
+  const noHero = visit();
+  noHero.page.heroImage = undefined;
+  noHero.page.env.document.getElementById = () => null;
+  swap(load({ here: 'https://site.test/blog/', page: noHero.list }), noHero.list, { to: '/blog/a' });
+  assert.deepEqual(arrive(noHero.page, { here: '/blog/a/', from: '/blog/' }), ['forward'], 'a page with no image');
+});
+
+test('a link of a page that is no card of the note is none of the move', () => {
+  const { store, list, page } = visit();
+  swap(load({ here: 'https://site.test/blog/', page: list }), list, { to: '/blog/a' });
+  assert.deepEqual(arrive(page, { here: '/blog/b/', from: '/blog/' }), ['forward'], 'another page');
+  assert.ok(!store.has(HERO_KEY));
+  const other = visit();
+  swap(load({ here: 'https://site.test/blog/', page: other.list }), other.list, { to: '/blog/a' });
+  assert.deepEqual(arrive(other.page, { here: '/blog/a/', from: '/shop/' }), ['forward'], 'another list');
+  const none = visit();
+  assert.deepEqual(
+    swap(load({ here: 'https://site.test/blog/', page: none.list }), none.list, { to: '/blog/c' }),
+    [],
+    'no card goes to it',
+  );
+  assert.ok(!none.store.has(HERO_KEY));
+  const header = visit();
+  swap(load({ here: 'https://site.test/blog/', page: header.list }), header.list, { to: '/blog/a' });
+  assert.deepEqual(arrive(header.page, { here: '/about/', from: '/' }), ['top-level'], 'a move of the header is its own');
+});
+
+test('with reduced motion nothing is named and the move has no container transform', () => {
+  const { store, list, page } = visit({ motion: true });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), []);
+  assert.ok(!store.has(HERO_KEY));
+  store.set(HERO_KEY, JSON.stringify(grow()));
+  assert.deepEqual(arrive(page, { here: '/blog/a/', from: '/blog/' }), ['forward']);
+  assert.equal(page.heroImage.style.viewTransitionName, '');
+});
+
+test('where the storage is not there, or no view transition runs, nothing is named', () => {
+  const none = visit({ storage: false });
+  assert.deepEqual(
+    swap(load({ here: 'https://site.test/blog/', page: none.list }), none.list, { to: '/blog/a' }),
+    [none.list.images[1]],
+    'the card is named',
+  );
+  assert.deepEqual(
+    arrive(none.page, { here: '/blog/a/', from: '/blog/' }),
+    ['forward'],
+    'but the page cannot be told, so it moves forward',
+  );
+  const quiet = visit();
+  quiet.list &&
+    load({ here: 'https://site.test/blog/', page: quiet.list }).pageswap({
+      viewTransition: null,
+      activation: { entry: { url: 'https://site.test/blog/a' } },
+    });
+  assert.equal(quiet.list.images[1].style.viewTransitionName, '');
+  load({ here: 'https://site.test/blog/', page: quiet.list }).pageswap({
+    viewTransition: {},
+    activation: { entry: { url: 'https://elsewhere.test/blog/a' } },
+  });
+  assert.equal(quiet.list.images[1].style.viewTransitionName, '', 'another site');
+});
+
+test('a name left on a page that comes back from the cache is taken off before the next move names one', () => {
+  const { list } = visit();
+  const listeners = load({ here: 'https://site.test/blog/', page: list });
+  swap(listeners, list, { to: '/blog/a' });
+  assert.equal(list.images[1].style.viewTransitionName, HERO_NAME);
+  swap(listeners, list, { to: '/shop' });
+  assert.deepEqual(
+    list.images.filter((image) => image.style.viewTransitionName),
+    [],
+    'cleared by the next swap',
+  );
+});
+
+test("the match is written down where it is made: the card has data-mo-hero, the page's first image the id mo-hero, and the page waits for it", () => {
+  const cards = read('../blocks/cards/LinkCards.tsx');
+  assert.match(cards, /data-mo-hero=\{card\.href \? '' : undefined\}/, 'only the image of a card that is a link');
+  assert.equal(cards.match(/data-mo-hero/g).length, 2, 'once in the code, once in its comment');
+  assert.equal(HERO_ID, 'mo-hero');
+  const images = read('../../site/images.mjs');
+  assert.match(
+    images,
+    new RegExp(`node\\.properties\\.id = '${HERO_ID}';\\s*first = false;`),
+    'the first image of the text, the one that loads at once',
+  );
+  const base = read('../layouts/Base.astro');
+  assert.match(base, /\{hero && <link rel="expect" href=\{`#\$\{HERO_ID\}`\} blocking="render" \/>\}/);
+  assert.match(read('../layouts/PageLayout.astro'), /hero=\{Boolean\(image\)\}/);
 });

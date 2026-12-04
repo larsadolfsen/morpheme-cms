@@ -18,7 +18,7 @@ import { colorsCss } from '@morphemecms/cms/lib/colors';
 import { motionCss } from '@morphemecms/cms/lib/motion';
 import { motionScheme } from '@morphemecms/cms/site/motion';
 import { site, nav, navShown } from '@morphemecms/cms/site/site';
-import { transitionTypeScript } from '@theme/ui/transitions';
+import { HERO_ID, transitionTypeScript } from '@theme/ui/transitions';
 import { business, businessRef, person, website, webPage, type Crumb, type Question } from '@morphemecms/cms/site/schema';
 import { seo } from '@morphemecms/cms/site/seo';
 import { cookieBanner } from '../../site/consent';
@@ -38,6 +38,8 @@ interface Props {
   canonical?: string;
   /** The page's image: shown when the page is shared, and in the structured data. */
   image?: string;
+  /** The page's first image is in its text (the element `#mo-hero`, the image a card's image moves into): the page waits to read it before it is first drawn. */
+  hero?: boolean;
   /** The images on the page, in the order they are on it (a blog post's own first, then the real images in
    * its text and blocks, picturesOf), for an app that changes the page's colours (pageColors), with the one it is
    * shared with after them. */
@@ -63,7 +65,7 @@ interface Props {
   /** More structured data for this page (a blog post, prices). */
   schema?: Record<string, unknown>[];
 }
-const { title, image, type = 'website', crumbs, questions, schema = [] } = Astro.props;
+const { title, image, hero, type = 'website', crumbs, questions, schema = [] } = Astro.props;
 // <title> and meta description: the page's own SEO fields (front matter of pages and blog posts),
 // else packages/editor/site/seo.ts (the pages built in code), else the title and description props.
 const entry = seo[Astro.url.pathname];
@@ -150,6 +152,8 @@ const jsonLd = {
     <style is:inline data-motion-springs set:html={motionCss(motionScheme)}></style>
     {/* Each move gets its type: Top level, forward or backward (theme/ui/transitions.ts; theme/styles/transitions.css). */}
     <script is:inline set:html={transitionTypeScript(navShown ? nav.map((item) => item.href) : [])}></script>
+    {/* The page's first image is the one a card's image moves into: the first drawing waits until it is read (Modern Web Guidance, consistent-cross-document-transitions). */}
+    {hero && <link rel="expect" href={`#${HERO_ID}`} blocking="render" />}
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       document.documentElement.classList.add('mo-js');
