@@ -18,6 +18,7 @@ import type { Part } from './schema';
 import type { WidgetDefinition } from './widgets';
 import { BottomSheet, Button, SheetActions, SheetBody, SheetTitle, atLeastNow } from './ui';
 import { usePane } from './PaneHost';
+import { siteSheetLeft } from './themeUi';
 
 export function WidgetSettings({
   placement,
@@ -105,7 +106,12 @@ export function WidgetSettings({
 
   return (
     <>
-      <BottomSheet ref={dialog} aria-label={title} onClose={onClose} onClick={(e) => e.target === dialog.current && void closeIt()}>
+      <BottomSheet
+        ref={dialog}
+        aria-label={title}
+        onClose={() => dialog.current && void siteSheetLeft(dialog.current).then(onClose)}
+        onClick={(e) => e.target === dialog.current && void closeIt()}
+      >
         {!inPane && (
           <>
             <SheetTitle title={title} onClose={() => void closeIt()} />
