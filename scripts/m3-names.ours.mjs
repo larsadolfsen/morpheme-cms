@@ -830,22 +830,6 @@ export const ours = {
       token: '--mo-sys-state-focus-indicator-color',
       reason: 'The focus indicator colour; M3 prints the width and offset, not a colour token.',
     },
-    {
-      token: '--mo-sys-typescale-lead-*',
-      reason: "The lead paragraph's type scale: a step M3 has not got. Kept for later (owner, 27 Nov 2026); nothing uses it.",
-    },
-    {
-      token: '--mo-sys-typescale-label-large-prominent-weight',
-      reason: 'The prominent weight of the large label; M3 prints it on its Expressive type scale page.',
-    },
-    {
-      token: '--mo-sys-typescale-label-medium-prominent-weight',
-      reason: 'The prominent weight of the medium label; M3 prints it on its Expressive type scale page.',
-    },
-    {
-      token: '--mo-sys-typescale-label-small-prominent-weight',
-      reason: 'The prominent weight of the small label; M3 prints it on its Expressive type scale page.',
-    },
     { token: '--mo-sys-shape-corner-extra-extra-large', reason: 'A shape step beyond the steps of M3 shape tokens (extra-extra-large).' },
     { token: '--mo-sys-shape-corner-extra-large-increased', reason: 'An Expressive shape step M3 prints, not as a token in the copy.' },
     { token: '--mo-sys-color-primary-hover', reason: 'A hover colour of the primary role; M3 uses a state layer.' },
