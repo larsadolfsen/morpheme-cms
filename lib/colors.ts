@@ -54,13 +54,17 @@ export function colorsCss(colors: Colors): string {
   // M3's md.ref.palette.neutral-variant20 (the drawer's scrim), made from the site's source colour (lib/ref-palette.ts); a site without
   // one gets the scrim role at 80 %, so the drawer's scrim rule reads the token with no fallback.
   const nv20 = neutralVariant20(colors.dynamic?.source) ?? 'color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent)';
-  // M3's md.ref.palette.primary10, 30, 80 and 90 tones the page list's placeholder thumbnails use (avatar.css reads them).
+  // M3's md.ref.palette.primary10, 30, 80 and 90 tones the page list's placeholder thumbnails use (avatar.css reads them). A site without a
+  // source colour gets the roles they stand for there (tone 90 is the container in light mode and the label in dark mode, tone 30 the
+  // container in dark mode, tone 10 the label in light mode), so avatar.css reads the tokens with no fallback.
   const primary = primaryTones(colors.dynamic?.source);
   const primaryDeclarations = primary
     ? Object.entries(primary)
         .map(([tone, hex]) => `--mo-ref-palette-primary${tone}:${hex};`)
         .join('')
-    : '';
+    : '--mo-ref-palette-primary10:var(--mo-sys-color-on-primary-container);' +
+      '--mo-ref-palette-primary30:var(--mo-sys-color-primary-container);' +
+      '--mo-ref-palette-primary90:light-dark(var(--mo-sys-color-primary-container),var(--mo-sys-color-on-primary-container));';
   return (
     `:root{${declarations(colors.light)}--mo-ref-palette-neutral-variant20:${nv20};${primaryDeclarations}}` +
     `@media (prefers-color-scheme: dark){:root:not([data-theme='light']){${dark}}}` +

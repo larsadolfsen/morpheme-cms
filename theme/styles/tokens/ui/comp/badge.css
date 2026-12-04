@@ -7,3 +7,49 @@
     );
   }
 }
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-badge-anchor-inset: 0px;
+    --mo-comp-badge-font-size: var(--mo-sys-typescale-label-small-size);
+    --mo-comp-badge-large-size: 1rem;
+    --mo-comp-badge-padding: 0.25rem;
+    --mo-comp-badge-small-size: 0.375rem;
+    --mo-comp-badge-weight: var(--mo-sys-typescale-label-small-weight);
+  }
+}
+
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-badge-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-badge-surface: var(--mo-comp-block-accent);
+    --mo-comp-badge-text: var(--mo-comp-block-on-accent);
+    --mo-comp-badge-unknown: var(--mo-sys-color-outline);
+  }
+}
+
+/* The same defaults on a card on a colour, where the card redeclares the roles they follow (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-badge-surface: var(--mo-comp-block-accent);
+  }
+}

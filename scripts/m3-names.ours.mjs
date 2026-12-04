@@ -1867,6 +1867,56 @@ export const ours = {
       token: '--mo-comp-tooltip-shift',
       reason: 'A size or spacing M3 prints only on its specs page, not as a token (0.19.10, step 4.4: read with no fallback).',
     },
+    {
+      token: '--mo-comp-avatar-label-weight',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-badge-font-size',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-badge-padding',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-badge-small-size',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-badge-weight',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-lightbox-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-list-segmented-dragged-radius',
+      reason:
+        'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-list-segmented-focus-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-list-segmented-selected-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-list-segmented-selected-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
   ],
   classes: [
     { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },

@@ -74,7 +74,7 @@
     align-items: flex-start;
   }
   .mo-block-checklist .mo-list__item-leading {
-    max-height: var(--mo-comp-list-item-headline-line-height, 1lh);
+    max-height: 1lh;
   }
   /* An image with a heading, a text and buttons, beside it where there is room for 22rem each, else under it
      (e.g. an app's address block). */

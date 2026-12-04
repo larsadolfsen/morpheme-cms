@@ -215,7 +215,7 @@
   }
   .mo-menu__groups-divider > .mo-menu__group + .mo-menu__group {
     margin-top: var(--mo-comp-menu-divider-margin);
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
     padding-top: var(--mo-comp-menu-divider-margin);
   }
   .mo-menu__divider {

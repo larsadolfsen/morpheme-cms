@@ -2312,4 +2312,419 @@ export const ours = [
     token: '--mo-comp-tooltip-shift',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token (0.19.10, step 4.4: read with no fallback).',
   },
+  {
+    token: '--mo-comp-avatar-container-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-avatar-container-shape',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-avatar-label-text-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-avatar-label-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-badge-anchor-inset',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-badge-font-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-badge-padding',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-badge-small-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-badge-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-dragged-state-layer-opacity',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-elevated-dragged-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-elevated-line',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-elevated-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-filled-dragged-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-filled-hover-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-filled-line',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-filled-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-focus-layer',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-headline-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-headline-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-headline-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-headline-tracking',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-headline-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-hover-layer',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-icon-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-icon-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-outlined-dragged-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-outlined-hover-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-outlined-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-card-padding',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-selected-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-selected-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-subhead-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-subhead-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-subhead-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-subhead-tracking',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-subhead-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-supporting-color',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-card-supporting-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-supporting-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-supporting-tracking',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-card-supporting-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-lightbox-ratio',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-lightbox-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-expand-gap',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-gap-inline',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-expand-headline-letter-spacing',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-headline-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-headline-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-headline-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-icon-open-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-expand-icon-radius',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-icon-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-item-radius',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-item-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-expand-open-radius',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-padding-block',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-expand-padding-inline',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-expand-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-list-expand-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-dragged-shadow',
+    reason:
+      "The part's elevation shadow by our own name (0.19.10, step 4.5: read with no fallback); M3 holds it as an elevation level of the container.",
+  },
+  {
+    token: '--mo-comp-list-item-dragged-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-headline-letter-spacing',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-headline-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-headline-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-headline-weight',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-image-radius',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-image-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-leading-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-overline-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-overline-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-overline-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-supporting-line-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-supporting-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-supporting-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-trailing-supporting-size',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-trailing-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-item-video-height',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-item-video-width',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-segmented-dragged-radius',
+    reason:
+      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
+  },
+  {
+    token: '--mo-comp-list-segmented-focus-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-segmented-selected-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-list-segmented-selected-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+  },
 ];

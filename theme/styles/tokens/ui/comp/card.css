@@ -1,7 +1,7 @@
 /* The card's states by kind (m3.material.io/components/cards, Specs: Elevated, Filled and Outlined card tokens). The kind's resting and dragged
    shadow, and the one a card that is a link or a button has when pointed at, are set here by the kind and the state, never by a rule that draws:
    --mo-comp-card-shadow is the shadow a card has now. M3's names where Specs prints one (--mo-comp-elevated-card-container-elevation …); the rest
-   read their --mo-sys-* token as the fallback and are not declared (docs/theme-token-files.md, "Adding a token"):
+   are declared at the end of this file (docs/theme-token-files.md, "Adding a token"):
      --mo-comp-card-headline-*, --mo-comp-card-subhead-*, --mo-comp-card-supporting-*   size, line-height, weight, tracking and colour of the text
      --mo-comp-card-icon-color, --mo-comp-card-icon-size                               the icon (primary, 24dp)
      --mo-comp-outlined-card-focus-outline-color                                         the outlined card's edge with focus (on-surface)
@@ -9,67 +9,141 @@
    The spacing tokens (--mo-comp-card-padding, -media-gap, -subhead-gap, -text-gap, -action-gap) are in tokens/material/comp/card.css. */
 @layer components {
   :where(.mo-card).mo-is-elevated {
-    --mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level1-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation);
   }
 }
 @layer components {
   :where(.mo-card).mo-is-filled {
-    --mo-comp-card-shadow: var(--mo-comp-card-filled-shadow, var(--mo-sys-elevation-level0-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-card-filled-shadow);
   }
 }
 @layer components {
   :where(.mo-card).mo-is-outlined {
-    --mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level0-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow);
   }
 }
 @layer components {
   @media (hover: hover) {
     :is(a, button:enabled):where(.mo-card).mo-is-elevated:hover:not(:active, :where(.mo-card).mo-is-dragged) {
-      --mo-comp-card-shadow: var(
-        --mo-comp-elevated-card-hover-container-elevation,
-        var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level2-shadow))
-      );
+      --mo-comp-card-shadow: var(--mo-comp-elevated-card-hover-container-elevation);
     }
   }
 }
 @layer components {
   @media (hover: hover) {
     :is(a, button:enabled):where(.mo-card).mo-is-filled:hover:not(:active, :where(.mo-card).mo-is-dragged) {
-      --mo-comp-card-shadow: var(
-        --mo-comp-card-filled-hover-shadow,
-        var(--mo-comp-card-filled-shadow, var(--mo-sys-elevation-level1-shadow))
-      );
+      --mo-comp-card-shadow: var(--mo-comp-card-filled-hover-shadow);
     }
   }
 }
 @layer components {
   @media (hover: hover) {
     :is(a, button:enabled):where(.mo-card).mo-is-outlined:hover:not(:active, :where(.mo-card).mo-is-dragged) {
-      --mo-comp-card-shadow: var(
-        --mo-comp-card-outlined-hover-shadow,
-        var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level1-shadow))
-      );
+      --mo-comp-card-shadow: var(--mo-comp-card-outlined-hover-shadow);
     }
   }
 }
 @layer components {
   :where(.mo-card).mo-is-elevated:where(.mo-card).mo-is-dragged {
-    --mo-comp-card-shadow: var(--mo-comp-card-elevated-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-card-elevated-dragged-shadow);
   }
 }
 @layer components {
   :where(.mo-card).mo-is-filled:where(.mo-card).mo-is-dragged {
-    --mo-comp-card-shadow: var(--mo-comp-card-filled-dragged-shadow, var(--mo-sys-elevation-level3-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-card-filled-dragged-shadow);
   }
 }
 @layer components {
   :where(.mo-card).mo-is-outlined:where(.mo-card).mo-is-dragged {
-    --mo-comp-card-shadow: var(--mo-comp-card-outlined-dragged-shadow, var(--mo-sys-elevation-level3-shadow));
+    --mo-comp-card-shadow: var(--mo-comp-card-outlined-dragged-shadow);
   }
 }
 /* Focus (Specs, Outlined card, Focused): the outlined card's edge turns on-surface (hovered, pressed and dragged keep outline-variant). */
 @layer components {
   :is(a, button:enabled):where(.mo-card).mo-is-outlined:focus-visible {
-    --mo-comp-outlined-card-outline-color: var(--mo-comp-outlined-card-focus-outline-color, var(--mo-sys-color-on-surface));
+    --mo-comp-outlined-card-outline-color: var(--mo-comp-outlined-card-focus-outline-color);
+  }
+}
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-card-action-gap: var(--mo-ref-space-200);
+    --mo-comp-card-dragged-state-layer-opacity: var(--mo-sys-state-dragged-state-layer-opacity);
+    --mo-comp-card-elevated-line: transparent;
+    --mo-comp-card-filled-line: transparent;
+    --mo-comp-card-focus-layer: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-card-headline-color: inherit;
+    --mo-comp-card-headline-line-height: var(--mo-sys-typescale-title-large-line-height);
+    --mo-comp-card-headline-size: var(--mo-sys-typescale-title-large-size);
+    --mo-comp-card-headline-tracking: var(--mo-sys-typescale-title-large-tracking);
+    --mo-comp-card-headline-weight: var(--mo-sys-typescale-title-large-weight);
+    --mo-comp-card-hover-layer: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-card-icon-size: 1.5rem;
+    --mo-comp-card-media-gap: var(--mo-ref-space-200);
+    --mo-comp-card-padding: var(--mo-ref-space-200);
+    --mo-comp-card-subhead-gap: var(--mo-ref-space-50);
+    --mo-comp-card-subhead-line-height: var(--mo-sys-typescale-label-small-line-height);
+    --mo-comp-card-subhead-size: var(--mo-sys-typescale-label-small-size);
+    --mo-comp-card-subhead-tracking: var(--mo-sys-typescale-label-small-tracking);
+    --mo-comp-card-subhead-weight: var(--mo-sys-typescale-label-small-weight);
+    --mo-comp-card-supporting-line-height: var(--mo-sys-typescale-body-medium-line-height);
+    --mo-comp-card-supporting-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-card-supporting-tracking: var(--mo-sys-typescale-body-medium-tracking);
+    --mo-comp-card-supporting-weight: var(--mo-sys-typescale-body-medium-weight);
+    --mo-comp-card-text-gap: var(--mo-ref-space-100);
+  }
+}
+
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-card-elevated-dragged-shadow: var(--mo-sys-elevation-level4-shadow);
+    --mo-comp-card-elevated-surface: var(--mo-sys-elevation-level1-color);
+    --mo-comp-card-filled-dragged-shadow: var(--mo-sys-elevation-level3-shadow);
+    --mo-comp-card-filled-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-card-filled-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-card-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-card-outlined-dragged-shadow: var(--mo-sys-elevation-level3-shadow);
+    --mo-comp-card-outlined-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-card-outlined-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-card-selected-surface: var(--mo-sys-color-secondary-container);
+    --mo-comp-card-selected-text: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-card-subhead-color: var(--mo-comp-block-muted);
+    --mo-comp-card-supporting-color: var(--mo-comp-block-muted);
+    --mo-comp-elevated-card-container-elevation: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-elevated-card-container-shape: var(--mo-comp-block-radius);
+    --mo-comp-elevated-card-hover-container-elevation: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-outlined-card-container-color: var(--mo-sys-elevation-level0-color);
+    --mo-comp-outlined-card-focus-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-outlined-card-outline-color: var(--mo-comp-block-line);
+  }
+}
+
+/* The same defaults on a card on a colour, where the card redeclares the roles they follow (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-card-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-card-subhead-color: var(--mo-comp-block-muted);
+    --mo-comp-card-supporting-color: var(--mo-comp-block-muted);
+    --mo-comp-outlined-card-focus-outline-color: var(--mo-sys-color-on-surface);
   }
 }

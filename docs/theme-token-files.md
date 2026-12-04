@@ -89,6 +89,9 @@ adds its line here: the token, the selector and its file.
 | `--mo-comp-search-bar-text`, `--mo-comp-search-view-group-label-text` | the same three card selectors | `theme/styles/tokens/ui/comp/search.css` |
 | `--mo-comp-dialog-icon-color`, `--mo-comp-dialog-supporting-text-color` | the same three card selectors | `theme/styles/tokens/ui/comp/dialog.css` |
 | `--mo-comp-bottom-sheet-handle-focus` | the same three card selectors | `theme/styles/tokens/ui/comp/bottom-sheet.css` |
+| `--mo-comp-card-icon-color`, `--mo-comp-card-subhead-color`, `--mo-comp-card-supporting-color`, `--mo-comp-outlined-card-focus-outline-color` | the same three card selectors | `theme/styles/tokens/ui/comp/card.css` |
+| `--mo-comp-list-item-overline-text`, `--mo-comp-list-item-supporting-text`, `--mo-comp-list-item-trailing-text`, `--mo-comp-list-list-item-leading-icon-color`, `--mo-comp-list-segmented-focus-surface`, `--mo-comp-list-segmented-hover-surface`, `--mo-comp-list-segmented-pressed-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/list.css` |
+| `--mo-comp-badge-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/badge.css` |
 
 ## Fonts
 

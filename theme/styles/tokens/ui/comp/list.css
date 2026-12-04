@@ -2,12 +2,9 @@
 
 @layer components {
   .mo-list__item-container {
-    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape, 0);
-    /* The height of its first two lines (the headline and the supporting text's first line), where what stands
-       beside the text stands (below). */
-    --mo-comp-list-item-first-lines: calc(
-      var(--mo-comp-list-item-headline-line-height, 1lh) + var(--mo-comp-list-item-supporting-line-height, 1lh)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape);
+    /* The height of its first two lines, where what stands beside the text stands (below): two lines of the slot's own line height. */
+    --mo-comp-list-item-first-lines: calc(1lh + 1lh);
     /* The heights with the density of lists (--mo-sys-density, which goes to -3: a list is read in bulk), 4 px a step, and never
        below the target (--mo-sys-target-size): the row is the target, so a row that is denser than the target stays at it. */
     --mo-comp-list-item-density: calc(var(--mo-sys-density) * var(--mo-sys-density-step));
@@ -17,23 +14,11 @@
     );
     --mo-comp-list-item-two-line-box: max(
       var(--mo-sys-target-size),
-      calc(
-        var(
-            --mo-comp-list-list-item-two-line-container-height,
-            var(--mo-comp-list-md-comp-list-list-item-two-line-container-height, var(--mo-comp-list-list-item-container-height))
-          ) +
-          var(--mo-comp-list-item-density)
-      )
+      calc(var(--mo-comp-list-list-item-two-line-container-height) + var(--mo-comp-list-item-density))
     );
     --mo-comp-list-item-three-line-box: max(
       var(--mo-sys-target-size),
-      calc(
-        var(
-            --mo-comp-list-list-item-three-line-container-height,
-            var(--mo-comp-list-md-comp-list-list-item-three-line-container-height, var(--mo-comp-list-list-item-container-height))
-          ) +
-          var(--mo-comp-list-item-density)
-      )
+      calc(var(--mo-comp-list-list-item-three-line-container-height) + var(--mo-comp-list-item-density))
     );
   }
 }
@@ -41,92 +26,63 @@
 @layer components {
   :is(a, button:enabled).mo-list__item-container:hover,
   .mo-list__item-with-control:not(.mo-list__item-disabled):hover {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-hovered-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-hovered-container-expressive-shape);
   }
 }
 @layer components {
   :is(a, button:enabled).mo-list__item-container:is(:active, :focus-visible),
   .mo-list__item-with-control:not(.mo-list__item-disabled):is(:active, :has(:focus-visible)) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-pressed-container-expressive-shape,
-      var(--mo-comp-list-list-item-hovered-container-expressive-shape, var(--mo-comp-list-list-item-container-shape, 0))
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-pressed-container-expressive-shape);
   }
 }
 @layer components {
   .mo-list__item-multi-action {
-    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape, 0);
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-container-shape);
   }
 }
 @layer components {
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:hover) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-hovered-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-hovered-container-expressive-shape);
   }
 }
 @layer components {
   .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:is(:active, :focus-visible)) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-pressed-container-expressive-shape,
-      var(--mo-comp-list-list-item-hovered-container-expressive-shape, var(--mo-comp-list-list-item-container-shape, 0))
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-pressed-container-expressive-shape);
   }
 }
 @layer components {
   .mo-list__item-expand-summary {
     --mo-comp-list-item-shape: 0;
-    --mo-comp-list-list-item-top-space: var(--mo-comp-list-expand-padding-block, 0.875rem);
-    --mo-comp-list-list-item-bottom-space: var(--mo-comp-list-expand-padding-block, 0.875rem);
-    --mo-comp-list-list-item-leading-space: var(--mo-comp-list-expand-padding-inline, 1rem);
-    --mo-comp-list-list-item-trailing-space: var(--mo-comp-list-expand-padding-inline, 1rem);
-    --mo-comp-list-list-item-between-space: var(--mo-comp-list-expand-gap-inline, 1rem);
-    --mo-comp-list-item-headline-size: var(--mo-comp-list-expand-headline-size, var(--mo-sys-typescale-title-medium-size));
-    --mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight, var(--mo-sys-typescale-title-medium-weight));
-    --mo-comp-list-item-headline-line-height: var(
-      --mo-comp-list-expand-headline-line-height,
-      var(--mo-sys-typescale-title-medium-line-height)
-    );
-    --mo-comp-list-item-headline-letter-spacing: var(
-      --mo-comp-list-expand-headline-letter-spacing,
-      var(--mo-sys-typescale-title-medium-tracking)
-    );
+    --mo-comp-list-list-item-top-space: var(--mo-comp-list-expand-padding-block);
+    --mo-comp-list-list-item-bottom-space: var(--mo-comp-list-expand-padding-block);
+    --mo-comp-list-list-item-leading-space: var(--mo-comp-list-expand-padding-inline);
+    --mo-comp-list-list-item-trailing-space: var(--mo-comp-list-expand-padding-inline);
+    --mo-comp-list-list-item-between-space: var(--mo-comp-list-expand-gap-inline);
+    --mo-comp-list-item-headline-size: var(--mo-comp-list-expand-headline-size);
+    --mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight);
+    --mo-comp-list-item-headline-line-height: var(--mo-comp-list-expand-headline-line-height);
+    --mo-comp-list-item-first-lines: calc(var(--mo-comp-list-item-headline-line-height) + 1lh);
+    --mo-comp-list-item-headline-letter-spacing: var(--mo-comp-list-expand-headline-letter-spacing);
   }
 }
 @layer components {
   .mo-list__item-selected {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-selected-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-selected-container-expressive-shape);
   }
 }
 @layer components {
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:hover {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-selected-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-selected-container-expressive-shape);
   }
 }
 @layer components {
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:focus-visible {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-selected-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-selected-container-expressive-shape);
   }
 }
 @layer components {
   :is(a, button:enabled).mo-list__item-container.mo-list__item-selected:active {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-list-item-selected-container-expressive-shape,
-      var(--mo-comp-list-list-item-container-shape, 0)
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-list-item-selected-container-expressive-shape);
   }
 }
 /* Dividers: none, or in from where the items' text starts (inset: after what leads the item below the line), or in
@@ -138,30 +94,27 @@
 }
 @layer components {
   .mo-list > li:has(> * > :is(.mo-list__item-leading, .mo-list__item-control:first-child)) {
-    --mo-comp-list-item-leading-room: calc(
-      var(--mo-comp-list-item-leading-size, var(--mo-comp-list-item-icon-size, 1.25rem)) +
-        var(--mo-comp-list-list-item-between-space, 1.5rem)
-    );
+    --mo-comp-list-item-leading-room: calc(var(--mo-comp-list-item-leading-size) + var(--mo-comp-list-list-item-between-space));
   }
 }
 @layer components {
   .mo-list > li:has(> * > .mo-list__item-leading-avatar) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-avatar-size, 2.5rem);
+    --mo-comp-list-item-leading-size: var(--mo-comp-avatar-size);
   }
 }
 @layer components {
   .mo-list > li:has(> * > .mo-list__item-leading-image) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-image-size, 3.5rem);
+    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-image-size);
   }
 }
 @layer components {
   .mo-list > li:has(> * > .mo-list__item-leading-video) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-video-width, 7.125rem);
+    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-video-width);
   }
 }
 @layer components {
   .mo-list__segmented > li {
-    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-inner-radius, 0.25rem);
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-inner-radius);
   }
 }
 @layer components {
@@ -171,7 +124,7 @@
       > .mo-list__item-with-control:not(.mo-list__item-disabled):hover,
       > .mo-list__item-multi-action > :is(a, button:enabled).mo-list__item-container:hover
     ) {
-    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-hover-radius, var(--mo-comp-list-segmented-inner-radius, 0.25rem));
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-hover-radius);
   }
 }
 @layer components {
@@ -182,28 +135,19 @@
       > .mo-list__item-with-control:not(.mo-list__item-disabled) :focus-visible,
       > .mo-list__item-multi-action > :is(a, button:enabled).mo-list__item-container:is(:active, :focus-visible)
     ) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-segmented-pressed-radius,
-      var(--mo-comp-list-segmented-hover-radius, var(--mo-comp-list-segmented-inner-radius, 0.25rem))
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-pressed-radius);
   }
 }
 @layer components {
   .mo-list__segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-segmented-selected-radius,
-      var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small))
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-selected-radius);
   }
 }
 /* Selected stays at its corners (Material: 16dp) also while pointed at, pressed or focused. */
 @layer components {
   .mo-list__segmented
     > li:has(> .mo-list__item-selected):has(> :is(a, button:enabled).mo-list__item-container:is(:hover, :active, :focus-visible)) {
-    --mo-comp-list-item-shape: var(
-      --mo-comp-list-segmented-selected-radius,
-      var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small))
-    );
+    --mo-comp-list-item-shape: var(--mo-comp-list-segmented-selected-radius);
   }
 }
 /* A row is at least 48 dp at every density (Material, radio buttons: "Don't apply density to radio buttons by default"). */
@@ -211,7 +155,134 @@
   .mo-choice-group__list .mo-list__item-container {
     --mo-comp-list-item-box: max(
       3rem,
-      calc(var(--mo-comp-list-list-item-container-height, 3rem) + var(--mo-sys-density) * var(--mo-sys-density-step))
+      calc(var(--mo-comp-list-list-item-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step))
     );
+  }
+}
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-list-expand-gap: 0;
+    --mo-comp-list-expand-gap-inline: 1rem;
+    --mo-comp-list-expand-headline-letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
+    --mo-comp-list-expand-headline-line-height: var(--mo-sys-typescale-title-medium-line-height);
+    --mo-comp-list-expand-headline-size: var(--mo-sys-typescale-title-medium-size);
+    --mo-comp-list-expand-headline-weight: var(--mo-sys-typescale-title-medium-weight);
+    --mo-comp-list-expand-icon-size: 2.5rem;
+    --mo-comp-list-expand-item-radius: 0;
+    --mo-comp-list-expand-item-surface: transparent;
+    --mo-comp-list-expand-open-radius: var(--mo-comp-list-expand-item-radius);
+    --mo-comp-list-expand-padding-block: 0.875rem;
+    --mo-comp-list-expand-padding-inline: 1rem;
+    --mo-comp-list-item-disabled-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-list-item-headline-letter-spacing: var(--mo-sys-typescale-body-large-tracking);
+    --mo-comp-list-item-headline-line-height: var(--mo-sys-typescale-body-large-line-height);
+    --mo-comp-list-item-headline-size: var(--mo-sys-typescale-body-large-size);
+    --mo-comp-list-item-headline-weight: var(--mo-sys-typescale-body-large-weight);
+    --mo-comp-list-item-hover-surface: transparent;
+    --mo-comp-list-item-icon-size: 1.25rem;
+    --mo-comp-list-item-image-size: 3.5rem;
+    --mo-comp-list-item-overline-line-height: var(--mo-sys-typescale-label-small-line-height);
+    --mo-comp-list-item-overline-size: var(--mo-sys-typescale-label-small-size);
+    --mo-comp-list-item-supporting-line-height: var(--mo-sys-typescale-body-medium-line-height);
+    --mo-comp-list-item-supporting-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-list-item-trailing-supporting-size: var(--mo-sys-typescale-label-small-size);
+    --mo-comp-list-item-video-height: 4rem;
+    --mo-comp-list-item-video-width: 7.125rem;
+    --mo-comp-list-list-item-between-space: 1.5rem;
+    --mo-comp-list-list-item-bottom-space: 0.85rem;
+    --mo-comp-list-list-item-container-height: 3rem;
+    --mo-comp-list-list-item-container-shape: 0;
+    --mo-comp-list-list-item-leading-space: 0px;
+    --mo-comp-list-list-item-selected-container-color: transparent;
+    --mo-comp-list-list-item-top-space: 0.85rem;
+    --mo-comp-list-list-item-trailing-space: 0;
+    --mo-comp-list-segmented-gap: 0.1875rem;
+    --mo-comp-list-segmented-inner-radius: var(--mo-sys-shape-corner-extra-small);
+    --mo-comp-list-segmented-padding-inline: 1rem;
+  }
+}
+
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-list-expand-container-shape: var(--mo-sys-shape-corner-large);
+    --mo-comp-list-expand-icon-open-surface: var(--mo-sys-color-surface-container);
+    --mo-comp-list-expand-icon-radius: var(--mo-sys-shape-corner-full);
+    --mo-comp-list-expand-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-list-expand-surface: var(--mo-comp-block-surface);
+    --mo-comp-list-item-dragged-shadow: var(--mo-sys-elevation-level4-shadow);
+    --mo-comp-list-item-dragged-surface: var(--mo-sys-state-dragged-state-layer-color);
+    --mo-comp-list-item-focus-indicator-color: var(--mo-sys-state-focus-indicator-color);
+    --mo-comp-list-item-focus-surface: var(--mo-comp-list-item-pressed-surface);
+    --mo-comp-list-item-image-radius: var(--mo-sys-shape-corner-small);
+    --mo-comp-list-item-inset-end: var(--mo-comp-divider-inset);
+    --mo-comp-list-item-leading-icon-selected-color: var(--mo-comp-list-list-item-selected-label-text-color);
+    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-icon-size);
+    --mo-comp-list-item-overline-text: var(--mo-comp-block-muted);
+    --mo-comp-list-item-pressed-surface: var(--mo-comp-list-item-hover-surface);
+    --mo-comp-list-item-supporting-text: var(--mo-comp-block-muted);
+    --mo-comp-list-item-trailing-text: var(--mo-comp-block-muted);
+    --mo-comp-list-list-item-dragged-container-expressive-shape: var(--mo-comp-list-list-item-selected-container-expressive-shape);
+    --mo-comp-list-list-item-hovered-container-expressive-shape: var(--mo-comp-list-list-item-container-shape);
+    --mo-comp-list-list-item-leading-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-list-list-item-pressed-container-expressive-shape: var(--mo-comp-list-list-item-hovered-container-expressive-shape);
+    --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-block-tint);
+    --mo-comp-list-list-item-selected-container-expressive-shape: var(--mo-comp-list-list-item-container-shape);
+    --mo-comp-list-list-item-selected-label-text-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-list-list-item-three-line-container-height: var(--mo-comp-list-md-comp-list-list-item-three-line-container-height);
+    --mo-comp-list-list-item-two-line-container-height: var(--mo-comp-list-md-comp-list-list-item-two-line-container-height);
+    --mo-comp-list-md-comp-list-list-item-three-line-container-height: var(--mo-comp-list-list-item-container-height);
+    --mo-comp-list-md-comp-list-list-item-two-line-container-height: var(--mo-comp-list-list-item-container-height);
+    --mo-comp-list-segmented-disabled-surface: var(--mo-comp-list-list-item-segmented-container-color);
+    --mo-comp-list-segmented-dragged-radius: var(--mo-comp-list-segmented-selected-radius);
+    --mo-comp-list-segmented-focus-surface: var(--mo-comp-list-segmented-pressed-surface);
+    --mo-comp-list-segmented-hover-radius: var(--mo-comp-list-segmented-inner-radius);
+    --mo-comp-list-segmented-hover-surface: color-mix(
+      in srgb,
+      var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-list-segmented-pressed-radius: var(--mo-comp-list-segmented-hover-radius);
+    --mo-comp-list-segmented-pressed-surface: var(--mo-comp-list-segmented-hover-surface);
+    --mo-comp-list-segmented-radius: var(--mo-comp-block-radius-small);
+    --mo-comp-list-segmented-selected-radius: var(--mo-comp-list-segmented-radius);
+    --mo-comp-list-segmented-selected-surface: var(--mo-sys-color-secondary-container);
+    --mo-comp-list-segmented-selected-text: var(--mo-sys-color-on-secondary-container);
+  }
+}
+
+/* The same defaults on a card on a colour, where the card redeclares the roles they follow (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-list-item-overline-text: var(--mo-comp-block-muted);
+    --mo-comp-list-item-supporting-text: var(--mo-comp-block-muted);
+    --mo-comp-list-item-trailing-text: var(--mo-comp-block-muted);
+    --mo-comp-list-list-item-leading-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-list-segmented-focus-surface: var(--mo-comp-list-segmented-pressed-surface);
+    --mo-comp-list-segmented-hover-surface: color-mix(
+      in srgb,
+      var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-list-segmented-pressed-surface: var(--mo-comp-list-segmented-hover-surface);
   }
 }
