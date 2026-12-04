@@ -67,7 +67,7 @@ export function Ask() {
 
   const answer = (choice: string | null) => {
     question?.resolve(choice === null ? null : { choice, text });
-    setQuestion(null);
+    // The question stays drawn while the dialog leaves (its exit, theme/styles/ui/dialog.css); the next ask() replaces it.
     dialog.current?.close();
   };
 

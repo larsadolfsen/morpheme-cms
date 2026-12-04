@@ -1,0 +1,6 @@
+{
+  "id": "dialog-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En dialog glider lidt ind og toner ind, og toner ud, når den lukker"
+}

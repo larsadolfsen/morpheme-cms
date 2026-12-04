@@ -2090,7 +2090,8 @@ async function checkCarouselVideoTap(width, height) {
     await page
       .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
       .catch(() => problems.push(`${tag}: ${c.close} does not close the viewer`));
-    await page.waitForTimeout(300);
+    // The viewer leaves with its exit (dialog.css) and empties its track after it: wait for that, not for a fixed time.
+    await page.waitForFunction((d) => !d.querySelector('iframe'), await dialog.elementHandle(), { timeout: 3000 }).catch(() => {});
     if (await dialog.locator('iframe').count()) problems.push(`${tag}: the video stays in the closed viewer`);
     const focus = await page.evaluate(() => {
       const a = document.activeElement;

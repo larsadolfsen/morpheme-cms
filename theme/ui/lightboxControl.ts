@@ -25,7 +25,7 @@ export type LightboxImage = {
 
 export type LightboxControls = {
   open: (images: LightboxImage[], index: number, opener?: HTMLElement | null) => void;
-  close: () => Promise<void>;
+  close: () => void;
   move: (delta: number) => void;
   index: () => number;
 };
@@ -135,9 +135,12 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     history.pushState({ moLightbox: true }, '');
   }
 
-  // However it closes (the close button, Escape, close()): the track is emptied and the focus goes back to what opened it.
+  // However it closes (the close button, Escape, close()): the focus goes back to what opened it at once, and the track is emptied once the dialog has
+  // left (its exit, dialog.css), unless it was opened again meanwhile.
   el.addEventListener('close', () => {
-    track.replaceChildren();
+    void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
+      if (!el.open) track.replaceChildren();
+    });
     from?.focus();
     from = null;
     // Closed by its own button or Escape: its history entry goes too, so none is left behind.
@@ -145,7 +148,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   });
   // Back (the phone's or the browser's) closes it: the entry is already gone, so the close above leaves the history alone.
   window.addEventListener('popstate', () => {
-    if (el.open && !history.state?.moLightbox) void controls.close();
+    if (el.open && !history.state?.moLightbox) controls.close();
   });
 
   // The image the track shows as it is swiped or scrolled.
