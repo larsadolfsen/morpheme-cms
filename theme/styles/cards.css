@@ -15,6 +15,49 @@
      less 2 x 24 dp). The page's own columns stay on the window (breakpoints in lib/breakpoints.mjs). */
   .mo-carousel {
     container: carousel / inline-size;
+    position: relative;
+  }
+  /* The next and previous buttons (M3, desktop components: "Only hero carousels have built-in next and previous actions. If adding these buttons to other
+     carousels, they should appear when the carousel is hovered or focused"): two tonal icon buttons over the row's two edges, centred in its height. A hero
+     always shows them where there is a mouse or touchpad; the other layouts only while a mouse or touchpad hovers the row or the keyboard has focus inside it; a touch screen has none, also after a tap
+     (a swipe does it). A button that cannot go on is hidden (its `hidden`, set by carouselLayout.ts). */
+  .mo-carousel__nav {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--mo-ref-space-100);
+    pointer-events: none;
+  }
+  .mo-carousel:has(.mo-carousel__indicator:not([hidden])) > .mo-carousel__nav {
+    bottom: calc(1.5rem + 1.25rem);
+  }
+  .mo-carousel__nav > .mo-icon-button {
+    pointer-events: auto;
+  }
+  .mo-carousel__nav > .mo-carousel__next {
+    margin-inline-start: auto;
+  }
+  .mo-carousel__nav > [hidden] {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mo-carousel:hover > .mo-carousel__nav {
+      display: flex;
+    }
+  }
+  @media (pointer: fine) {
+    .mo-carousel[data-carousel-layout='hero'] > .mo-carousel__nav {
+      display: flex;
+    }
+  }
+  /* Keyboard focus only (:focus-visible): a tap on an item gives it focus on a touch screen, which must not show them. */
+  .mo-carousel:has(:focus-visible) > .mo-carousel__nav {
+    display: flex;
+  }
+  :dir(rtl) .mo-carousel__nav svg {
+    transform: scaleX(-1);
   }
   .mo-carousel__items {
     display: flex;
@@ -94,15 +137,14 @@
   /* Uncontained multi-aspect ratio (M3, Carousel, Specs: "Uncontained multi-aspect ratio carousels only have leading padding, with 8dp of padding
      between items"; leading padding 16dp, top and bottom padding 8dp, 8dp between elements, item corner radius 28dp). Every item is as high as the
      row and as wide as its aspect ratio makes it (--mo-comp-carousel-item-aspect, width / height, 9:16 to 16:9: Guidelines, "Item widths can range
-     anywhere between 9:16 for min width size to 16:9 for max width"). Scrolling is free (Guidelines: "Default: Standard scrolling. Recommended for
-     uncontained layouts"), so no snapping. The 16dp leading and trailing padding is the bleed on a phone (the row reaches the screen's edge there, the
+     anywhere between 9:16 for min width size to 16:9 for max width"). Scrolling snaps (Guidelines: "Both default scrolling and snap-scrolling
+     work well with this layout"), so at rest a whole item starts at the 16dp leading padding. The 16dp leading and trailing padding is the bleed on a phone (the row reaches the screen's edge there, the
      first item starts at the page's gutter and the last ends 16dp from the screen's edge); from medium it is the text's own edge, as the uncontained layout's. The 8dp above and below also
      keep the focus ring of an item from being clipped by the row's overflow. */
   :where(.mo-carousel).mo-is-multi-aspect .mo-carousel__items {
     box-sizing: content-box;
     height: var(--mo-comp-carousel-height, 14rem);
     padding-block: 0.5rem;
-    scroll-snap-type: none;
   }
   @container carousel (width < 35.5rem) {
     :where(.mo-carousel).mo-is-multi-aspect .mo-carousel__items {
@@ -117,7 +159,6 @@
       --mo-comp-carousel-item-container-shape,
       var(--mo-comp-block-radius)
     ); /* the focus ring follows the item's corners */
-    scroll-snap-align: none;
   }
 
   /* The contained layouts: within the text's width and as high as the theme says, what is in each item filling its
@@ -156,6 +197,11 @@
     clip-path: inset(
       0 var(--mo-comp-carousel-mask-inset, 0px) round var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius))
     );
+  }
+  /* Multi-browse: at the rest of the last item that rests as the first large one, the large ones grow beyond a large one (small, large, small; carouselLayout.ts), so their masks reach
+     --mo-comp-carousel-mask-grow (on those items) beyond the item at each side and are clipped to their size from there; none elsewhere. */
+  :where(.mo-carousel).mo-is-multi-browse .mo-carousel__item-mask {
+    margin-inline: calc(-1 * var(--mo-comp-carousel-mask-grow, 0px));
   }
   .mo-carousel__item-mask > :is(img, image, video) {
     display: block;

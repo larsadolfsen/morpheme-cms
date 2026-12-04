@@ -5,6 +5,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const ROOT = `${process.cwd()}/`;
@@ -29,6 +30,20 @@ export async function workerModules(...names) {
     alias: Object.fromEntries(Object.entries(alias).map(([from, to]) => [from, join(ROOT, to)])),
     // `cloudflare:workers` only exists in the Worker's runtime (the app Cookiescanner's Playwright asks for its `env`).
     plugins: [
+      // MORPHEME_CHECK_RUNNING plays another package version for the Worker (a published `-next-` build has a prerelease version).
+      {
+        name: 'running-version',
+        setup(b) {
+          const running = process.env.MORPHEME_CHECK_RUNNING;
+          const file = fileURLToPath(new URL('../package.json', import.meta.url));
+          if (running)
+            b.onLoad({ filter: /package\.json$/ }, (args) =>
+              args.path === file
+                ? { contents: JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), version: running }), loader: 'json' }
+                : undefined,
+            );
+        },
+      },
       {
         name: 'cloudflare-workers-stub',
         setup(b) {

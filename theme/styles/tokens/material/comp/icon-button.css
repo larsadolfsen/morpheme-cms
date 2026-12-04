@@ -12,9 +12,17 @@
   --mo-comp-icon-button-standard-icon-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-icon-button-tonal-container-color: var(--mo-sys-color-secondary-container);
   --mo-comp-icon-button-tonal-icon-color: var(--mo-sys-color-on-secondary-container);
+  /* A tonal toggle is Secondary container with On secondary container off, and Secondary with On secondary on (md.comp.icon-button.tonal.unselected.* and .selected.*). */
+  --mo-comp-icon-button-tonal-unselected-container-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-icon-button-tonal-unselected-icon-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-icon-button-tonal-selected-container-color: var(--mo-sys-color-secondary);
+  --mo-comp-icon-button-tonal-selected-icon-color: var(--mo-sys-color-on-secondary);
   --mo-comp-icon-button-outlined-surface: transparent;
   --mo-comp-icon-button-outlined-icon-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-icon-button-outlined-outline-color: var(--mo-sys-color-outline-variant);
+  /* On, the outlined toggle is Inverse surface with its icon in Inverse on surface (md.comp.icon-button.outlined.selected.container.color and .selected.icon.color). */
+  --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-inverse-surface);
+  --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-inverse-on-surface);
 }
 @layer components {
   :where(.mo-is-bottom) .mo-sheet__header {

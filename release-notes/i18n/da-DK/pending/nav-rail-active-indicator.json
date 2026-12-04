@@ -1,0 +1,6 @@
+{
+  "id": "nav-rail-active-indicator",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Det aktive punkt i navigationssøjlen har en sekundær beholder som markering, og et ikon på den, som Material 3 angiver"
+}

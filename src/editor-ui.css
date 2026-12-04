@@ -556,6 +556,9 @@
   [data-fold-section] + .mo-editor-fold-section {
     margin-block-start: 0;
   }
+  .mo-editor-fold-section > .mo-divider {
+    margin-block-end: 0;
+  }
   .mo-editor-fold-title {
     display: flex;
     min-block-size: 3.5rem;

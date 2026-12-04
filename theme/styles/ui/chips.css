@@ -138,6 +138,8 @@
   }
   .mo-chip:has(.mo-chip__avatar) {
     padding-inline-start: var(--mo-comp-chip-avatar-padding, 0.3rem);
+    /* Chips, Specs, Input chip: "Container height 32dp", "Avatar size 24dp", the avatar centred, so 4dp above and below it. */
+    padding-block: calc((var(--mo-comp-filter-chip-container-height, 2rem) - var(--mo-comp-chip-avatar-size, 1.5rem)) / 2);
   }
 
   /* An input chip with the button that removes it: the chip's own button and the cross, side by side in it. */

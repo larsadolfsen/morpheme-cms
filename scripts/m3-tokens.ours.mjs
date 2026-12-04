@@ -14,6 +14,14 @@ export const ours = [
       'The inset divider\'s distance from each edge (M3 Cards, Guidelines: "inset dividers", 16 dp); md.comp.divider holds only thickness and color.',
   },
   {
+    token: '--mo-comp-divider-margin-bottom',
+    reason: 'M3 divider specs (Measurements): bottom margin 8dp; md.comp.divider holds only thickness and color.',
+  },
+  {
+    token: '--mo-comp-divider-margin-right',
+    reason: 'M3 divider specs (Measurements): right margin 8dp; md.comp.divider holds only thickness and color.',
+  },
+  {
     token: '--mo-comp-block-*',
     reason:
       "A block's own token (the blocks' look: colours, radii, gutters, widths); blocks are not M3 components (spec 2026-11-20-material-3-names-design.md, rule 4).",
@@ -75,6 +83,11 @@ export const ours = [
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
+    token: '--mo-comp-button-outlined-selected-hover',
+    reason:
+      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
+  },
+  {
     token: '--mo-comp-button-text-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
@@ -123,6 +136,16 @@ export const ours = [
   {
     token: '--mo-comp-card-text-gap',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+  },
+  {
+    token: '--mo-comp-carousel-rest-strip',
+    reason:
+      'The 16 dp strip on each side of a carousel at rest, where no neighbour shows (owner, 29 Nov 2026); M3 prints it as a margin, not a token.',
+  },
+  {
+    token: '--mo-comp-carousel-rest-out',
+    reason:
+      'How far a leaving item stands beyond the gap at rest (the strip less the gap: 8dp to 16dp); M3 prints the 8dp and 16dp, no token.',
   },
   { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
   {
@@ -234,21 +257,6 @@ export const ours = [
     token: '--mo-comp-fab-primary-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-hover',
-    reason:
-      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
     token: '--mo-comp-fab-shadow',

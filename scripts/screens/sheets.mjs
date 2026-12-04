@@ -1744,22 +1744,15 @@ async function checkCarouselMultiAspect(width, height, scheme) {
       `${label}: the row has ${m.padEnd}px trailing padding, not ${wantEnd} (M3: only leading padding; on a phone the owner's 16 dp from the screen's edge)`,
     );
   if (isMaterialTheme() && m.radius !== 28) problems.push(`${label}: the item's corners are ${m.radius}px, not 28`);
-  if (isMaterialTheme() && m.snap !== 'none')
-    problems.push(`${label}: the row snaps (${m.snap}); M3 recommends free scrolling for uncontained layouts`);
+  // Every layout snaps (plan of 2 Dec 2026): the row comes to rest with a whole item at the leading padding.
+  if (isMaterialTheme() && m.snap === 'none') problems.push(`${label}: the row does not snap, so it can rest between items`);
   if (isMaterialTheme() && m.indicators) problems.push(`${label}: it has a page indicator, which M3's carousel does not`);
   if (!m.named || !m.rowName) problems.push(`${label}: the carousel, its scroller or an item has no name for a screen reader`);
   if (!m.scrolls) problems.push(`${label}: the row does not scroll sideways (its items are cut off or all fit)`);
   // The leading edge: the first item stands at the row's own start plus its padding (the page's gutter on a phone, the text's edge from medium).
   if (isMaterialTheme() && compact && Math.abs(m.first - 16) > 1)
     problems.push(`${label}: the first item starts ${m.first}px in from the row's edge, not 16 (M3: leading padding 16dp)`);
-  // Free scrolling: the row moves by any amount, it does not jump to an item.
-  const scrolled = await root.first().evaluate(async (el) => {
-    const row = el.querySelector('[data-carousel-items]');
-    row.scrollTo({ left: 37, behavior: 'instant' });
-    await new Promise((r) => setTimeout(r, 300));
-    return row.scrollLeft;
-  });
-  if (Math.abs(scrolled - 37) > 1) problems.push(`${label}: the row scrolled to 37 and rests at ${scrolled}: it snaps`);
+  // That the row comes to rest with a whole item at the leading padding is measured on the site's own page, in checkCarouselRest (here, in the editor's parts page, headless Chrome does not re-snap a scroll).
   // Keyboard: an item is a tab stop and its focus ring is drawn inside what the row shows.
   await root.first().evaluate((el) => (el.querySelector('[data-carousel-items]').scrollLeft = 0));
   await root.first().locator('[data-carousel-item]').first().focus();
@@ -1786,7 +1779,7 @@ async function checkCarouselMultiAspect(width, height, scheme) {
 
 /** The theme's full-screen dialog (theme/ui/Dialog.tsx, kind full-screen; DG1) on "Parts" › "UI components" (ContainmentParts.tsx). Below 600 dp it fills the screen with 0 dp
  * corners and a 56 dp header holding the close icon, the headline and Save (the first control has the focus; Cancel is not shown); from 600 dp it is the basic dialog in the middle
- * (28 dp corners, at most 28rem wide) with Cancel and Save at its end, Save last, and no close icon. Escape closes it at both. */
+ * (28 dp corners, at most 560 dp (35rem) wide) with Cancel and Save at its end, Save last, and no close icon. Escape closes it at both. */
 async function checkFullScreenDialog(width, height) {
   const label = `${width}px full-screen dialog`;
   const compact = width < 600;
@@ -1846,8 +1839,8 @@ async function checkFullScreenDialog(width, height) {
     if (look.save.right > look.vw - 11) problems.push(`${label}: Save stands too near the screen's edge`);
   } else {
     const d = look.dialog;
-    if (d.width > 28 * 16 + 1 || Math.abs((d.left + d.right) / 2 - look.vw / 2) > 2)
-      problems.push(`${label}: from 600 dp it is the basic dialog in the middle, at most 28rem: ${Math.round(d.width)} wide`);
+    if (d.width > 35 * 16 + 1 || Math.abs((d.left + d.right) / 2 - look.vw / 2) > 2)
+      problems.push(`${label}: from 600 dp it is the basic dialog in the middle, at most 560 dp (35rem): ${Math.round(d.width)} wide`);
     if (isMaterialTheme() && look.radius !== 28) problems.push(`${label}: the basic dialog's corners are ${look.radius}px, not 28`);
     if (look.close.shown) problems.push(`${label}: the close icon is shown from 600 dp (a basic dialog has none)`);
     if (!look.dismiss.shown || !look.save.shown) problems.push(`${label}: Cancel and Save must show at the end of the basic dialog`);

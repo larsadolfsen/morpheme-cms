@@ -1,0 +1,6 @@
+{
+  "id": "carousel-show-all-page",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Show all and the arrow next to a carousel’s header open a page with every item, and Back returns to the carousel"
+}

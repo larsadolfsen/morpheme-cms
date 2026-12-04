@@ -16,8 +16,10 @@
      container (a step up from the page; the editor puts the items on the surface over a container page, as Material's
      spec does, editor.css). */
   --mo-comp-list-list-item-container-height: 3.5rem;
-  --mo-comp-list-md-comp-list-list-item-two-line-container-height: 4.5rem;
-  --mo-comp-list-md-comp-list-list-item-three-line-container-height: 5.5rem;
+  --mo-comp-list-list-item-two-line-container-height: 4.5rem;
+  --mo-comp-list-list-item-three-line-container-height: 5.5rem;
+  --mo-comp-list-md-comp-list-list-item-two-line-container-height: var(--mo-comp-list-list-item-two-line-container-height);
+  --mo-comp-list-md-comp-list-list-item-three-line-container-height: var(--mo-comp-list-list-item-three-line-container-height);
   --mo-comp-list-list-item-top-space: 0.625rem;
   --mo-comp-list-list-item-bottom-space: 0.625rem;
   --mo-comp-list-list-item-leading-space: 1rem;

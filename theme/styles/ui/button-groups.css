@@ -5,8 +5,7 @@
   these variables, and with rules on the classes where a variable is not enough.
 
   Button group (ButtonGroup, buttonGroupClass): .mo-button-group with its kind, .mo-button-group.mo-is-standard (apart) or
-  .mo-button-group.mo-is-connected (joined, the corners between them small, larger with the buttons' size; it replaces the segmented
-  button, which Material no longer recommends: "Connected button groups should replace the baseline segmented button"; it spans the width of
+  .mo-button-group.mo-is-connected (joined, the corners between them small, larger with the buttons' size; it spans the width of
   its container, up to --mo-comp-button-group-connected-max-width from the medium width, as the buttons inside share it); in it .mo-button and
   .mo-icon-button in any size and shape, a toggle with aria-pressed in its look off and on (the buttons' above); in a
   standard group one that is on has the selected corners, in a connected one it is fully round. In a standard group the

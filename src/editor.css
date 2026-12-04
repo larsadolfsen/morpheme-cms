@@ -534,8 +534,10 @@
   }
 }
 
-/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. */
-.mo-editor-main-drawer {
+/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. A touch needs the value on the
+   panel too: it scrolls itself, so the dialog's value alone does not reach it and the browser ends the swipe with pointercancel. */
+.mo-editor-main-drawer,
+.mo-editor-main-drawer > .mo-editor-main-drawer-panel {
   touch-action: pan-y;
 }
 
@@ -1915,22 +1917,45 @@ main[tabindex='-1']:focus {
   --mo-comp-icon-button-small-container-height: 3rem;
 }
 
-/* The Carousel block typed in place (InlineCarousel.tsx): its items stacked, as the site draws them with Show all (blocks/carousel.css): two by two from 600 px; a plain item is a 3:2 tile. */
+/* The Carousel block typed in place (InlineCarousel.tsx): its items stacked in rows, each in the frame the site draws it in (theme/styles/cards.css and
+   blocks/carousel.css; one drawing): as high as the row (--mo-comp-carousel-height) and as wide as its layout makes it (85% of the block below 35.5rem, a half
+   and a third as it widens, a large item in Multi-browse and Hero) or, in Multi-aspect ratio, as wide as its own aspect (--mo-comp-carousel-item-aspect, set
+   by InlineCarousel.tsx from the item's aspect or its image), so the editor shows what the site shows. */
 .mo-editor-text .mo-editor-inline-carousel {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--mo-comp-carousel-gap, 0.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
+  container: carousel / inline-size;
 }
-@media (width >= 37.5rem) {
-  .mo-editor-text .mo-editor-inline-carousel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.mo-editor-text .mo-editor-inline-carousel > li {
+  /* The frame the site draws the item in (InlineCarousel.tsx writes the width and ratio from the theme's tokens and the site's own sizes); an item wider than the editor's column is the same ratio, scaled to it. */
+  width: min(var(--mo-editor-carousel-item-width, 85%), 100%);
+  max-width: 100%;
+  aspect-ratio: var(--mo-editor-carousel-item-ratio, auto);
 }
-.mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item {
-  min-height: 12rem;
-  aspect-ratio: 3 / 2;
+/* A full-screen item on a phone: the column's width and the carousel's height (a viewport-high item would fill the editor). */
+.mo-editor-text .mo-editor-inline-carousel.mo-is-full-screen:not([style*='--mo-editor-carousel-item-width']) > li {
+  width: 100%;
+  height: var(--mo-comp-carousel-height, 14rem);
+}
+.mo-editor-text .mo-editor-inline-carousel.mo-is-multi-aspect-ratio > li {
+  width: min(
+    calc(var(--mo-editor-carousel-row-height, var(--mo-comp-carousel-height, 14rem)) * var(--mo-comp-carousel-item-aspect, 1)),
+    100%
+  );
+  height: auto;
+  aspect-ratio: var(--mo-comp-carousel-item-aspect, 1);
+}
+.mo-editor-text .mo-editor-inline-carousel > li > .mo-block-carousel__item {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.mo-editor-text .mo-editor-inline-carousel > li:not(:has(> .mo-block-carousel__item)) {
+  aspect-ratio: auto;
 }
 .mo-editor-text .mo-editor-inline-carousel .mo-block-carousel__item .mo-editor-inline-card-media-box {
   position: absolute;

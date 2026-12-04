@@ -48,7 +48,9 @@ non-empty changeset fails ("Set the feature's version") once `latest` is 0.19.0 
 it passes and Changesets still computes the number, so a fix with a patch or empty changeset keeps working. The level a changeset may have is only the
 note's: never `major`; `minor` for a feature that adds something, `patch` for a fix; empty for no release note.
 
-A feature branch is never merged into another feature branch; it goes into `main` once (the `pm` skill, *The way of a change*). Only `main` has a Release PR and builds `latest`; every merge to `main` stages a `next` build, which the owner approves on npmjs.com and `morpheme-staging` builds. A merge into a feature branch stages nothing (`publish.yml`).
+A feature branch goes into `main` once (the `pm` skill, *The way of a change*). The one exception is a feature cut from the one
+before it (`CLAUDE.md`, *A feature on the one before*): the earlier feature's changes are merged into it the same day, as a plain
+merge commit with an empty changeset, in a pull request of its own. Only `main` has a Release PR and builds `latest`; every merge to `main` stages a `next` build, which the owner approves on npmjs.com and `morpheme-staging` builds. A merge into a feature branch stages nothing (`publish.yml`).
 
 ## What happens to the changesets
 

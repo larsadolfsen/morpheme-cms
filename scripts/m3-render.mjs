@@ -130,7 +130,9 @@ export function resolve(m) {
   }
   if (m.root === 'mo-card') {
     const kind = kindOf('outlined');
-    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state };
+    // A selected card (`mo-is-selected`): Cards, Specs prints no selected container colour for any kind, and Selection only says "a change in
+    // surface color" with no role, so its colour is not compared with the resting container (as for any state).
+    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state: has(m, 'mo-is-selected') ? [...state, 'selected'] : state };
   }
   if (m.root === 'mo-fab' || m.root === 'mo-extended-fab') {
     const color =
@@ -283,7 +285,11 @@ export function expectations(m, r, mode = 'light') {
     corner('container.shape', m.radius, sh);
     if (r.kind === 'outlined') length('outline.width', m.border.w, 'outlined.outline.width');
     if (live) {
-      if (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind))
+      // An outlined button, unselected: M3 prints no container colour for it (Buttons, Specs, Color: only the outline and the label), and
+      // docs/m3-tokens/md.comp.button.outlined.json has `selected.container.color` and `selected.disabled.container.color` but no
+      // unselected container colour. The fallback to the shared md.comp.button unselected container (surface-container) would be wrong for it.
+      const outlinedOff = r.kind === 'outlined' && sel === 'unselected' && toggled;
+      if (!outlinedOff && (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind)))
         colour('container.color', m.bgRoles, toggled ? `${sel}.container.color` : 'container.color');
       colour('label-text.color', m.label.roles, toggled ? `${sel}.label-text.color` : 'label-text.color');
       if (m.icon) colour('icon.color', m.icon.roles, toggled ? `${sel}.icon.color` : 'icon.color');

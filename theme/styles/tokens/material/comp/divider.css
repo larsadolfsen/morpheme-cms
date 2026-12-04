@@ -10,4 +10,7 @@
   --mo-comp-divider-color: var(--mo-sys-color-outline-variant);
   /* The inset divider ("Use inset dividers, which don't run the full width"): its distance from each edge, 16 dp. */
   --mo-comp-divider-inset: 1rem;
+  /* M3 divider specs (Measurements): bottom margin 8dp, vertical right margin 8dp. */
+  --mo-comp-divider-margin-bottom: 0.5rem;
+  --mo-comp-divider-margin-right: 0.5rem;
 }
