@@ -19,6 +19,14 @@ import { isMaterialTheme } from '../theme-statement.mjs';
 /** One choice of a choice group by its name, whichever form it has now: its visible button, or its row of radio buttons (the row's label is the target:
  * the text under it cannot be pressed on its own). */
 async function chooseOption(page, name) {
+  // The group is drawn when the sheet that holds it has opened (the sheet opens while the menu that opened it leaves, so not at once): wait for it, then
+  // take the form it shows. Without the wait the form is read before there is one, and it can have changed by the time the click lands.
+  await page
+    .locator('.mo-choice-group[data-form]')
+    .filter({ hasText: new RegExp(name) })
+    .filter({ visible: true })
+    .last()
+    .waitFor();
   const button = page.getByRole('button', { name, exact: true }).filter({ visible: true });
   if (await button.count()) return void (await button.last().click());
   await page
