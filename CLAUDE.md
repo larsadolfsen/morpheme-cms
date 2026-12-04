@@ -40,7 +40,8 @@ These rules gate every action of every session. Check them at the moment you act
    we comply with?", the answer is Material 3 (owner, 2 Dec 2026).
 4. **After a compression, reread your skills** (owner, 2 Dec 2026). A session whose conversation was compressed (it starts with a
    summary of the earlier conversation) reads its role skill again, then each skill it had loaded, before its first reply or action.
-   Never work from the summary's memory of a skill.
+   Never work from the summary's memory of a skill. The Architect and a PM do not carry on after a compression: they hand over to a
+   new session (skill `architect`, *Before you act*, rule 4; skill `pm`, *The PM's status and handover*).
 
 ### The order of priority
 

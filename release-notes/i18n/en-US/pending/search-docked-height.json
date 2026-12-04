@@ -1,0 +1,6 @@
+{
+  "id": "search-docked-height",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The docked search view is at least 240 dp high, as Material 3 prints"
+}

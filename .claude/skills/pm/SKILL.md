@@ -170,6 +170,12 @@ The owner sees only pull requests assigned to them. One that needs the owner to 
 
 ## 5. Sessions
 
+**A wake-up every 55 minutes** (owner, 3 Dec 2026: "Both architects and pms should have a wake me up call each 55 minutes"). The PM
+sets a one-time reminder into its own session with `send_later`, 55 minutes ahead, when it starts and again on every wake-up (a
+repeating scheduled task cannot run more often than hourly). On a wake-up it reads its notifications, checks its open work (pull
+requests, CI, Cloudflare builds, sessions waiting on it), acts on what is due, then sets the next one. Before a handover it deletes
+its pending wake-up (`delete_trigger`).
+
 **The PM never codes.** No edits to source, tests, docs or `CLAUDE.md` in its own session. Every change goes to a session
 (`create_session`) with the whole task in its first prompt and a title that starts with the version (`0.18 plan: MCP and Appstore
 sections`).
