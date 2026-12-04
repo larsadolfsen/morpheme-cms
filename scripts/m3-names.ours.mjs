@@ -1341,6 +1341,341 @@ export const ours = {
       token: '--mo-comp-circular-progress-indicator-*',
       reason: 'A part of the circular progress indicator the theme names by what it does; M3 has no token for it.',
     },
+    {
+      token: '--mo-comp-navigation-bar-horizontal-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-horizontal-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-bar-horizontal-indicator-padding',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-horizontal-item-max-width',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-bar-horizontal-label-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-bar-indicator-pressed',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-bar-item-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-label-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-label-weight',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-bar-shadow',
+      reason:
+        'A lift shadow of the part by our own name, pointing at its elevation level (0.19.10, step 4.3: read with no fallback); M3 holds it as an elevation token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-expanded-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-rail-expanded-label-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-rail-indicator-width',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-rail-item-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-label-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-label-weight',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-modal-shadow',
+      reason:
+        'A lift shadow of the part by our own name, pointing at its elevation level (0.19.10, step 4.3: read with no fallback); M3 holds it as an elevation token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-modal-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-navigation-rail-radius',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-rail-scrim',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-navigation-rail-section-label-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-disabled-opacity',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-tabs-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-hover-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-hover-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-icon-size',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-indicator',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-min-width',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-padding',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-tabs-pressed-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-primary-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-primary-indicator-radius',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-secondary-indicator-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-secondary-selected-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-selected-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-stacked-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-tabs-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-tabs-weight',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-toolbar-docked-padding-block',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-toolbar-docked-padding-inline',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-toolbar-fab-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-toolbar-floating-padding',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-toolbar-floating-shadow',
+      reason:
+        'A lift shadow of the part by our own name, pointing at its elevation level (0.19.10, step 4.3: read with no fallback); M3 holds it as an elevation token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-toolbar-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-toolbar-standard-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-toolbar-vibrant-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-toolbar-vibrant-text',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-avatar-size',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-top-app-bar-gap',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-headline-color',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-headline-letter-spacing',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-headline-weight',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-height',
+      reason: 'A size or measure M3 prints only on its specs page, not as a token (0.19.10, step 4.3: read with no fallback).',
+    },
+    {
+      token: '--mo-comp-top-app-bar-large-headline-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-large-padding-bottom',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-large-subtitle-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-line',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-medium-headline-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-medium-padding-bottom',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-medium-subtitle-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-padding',
+      reason:
+        'A padding or space as one CSS value (0.19.10, step 4.3: read with no fallback); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space or on its specs page only.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-small-headline-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-small-subtitle-font-size',
+      reason:
+        'A type value of the part by our own name (0.19.10, step 4.3: read with no fallback); M3 holds it as a typescale token (md.sys.typescale) the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-stuck-line',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-stuck-shadow',
+      reason:
+        'A lift shadow of the part by our own name, pointing at its elevation level (0.19.10, step 4.3: read with no fallback); M3 holds it as an elevation token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-stuck-surface',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
+    {
+      token: '--mo-comp-top-app-bar-subtitle-color',
+      reason:
+        'A colour of the part by our own name, pointing at its role (0.19.10, step 4.3: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
+    },
   ],
   classes: [
     { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },

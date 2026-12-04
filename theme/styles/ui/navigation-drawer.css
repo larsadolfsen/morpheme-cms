@@ -4,7 +4,7 @@
   .mo-navigation-drawer__standard, the standard one, beside the content (--mo-comp-navigation-drawer-standard-shadow, level 0);
   .mo-navigation-drawer__dialog, a <dialog> it is in, at the start edge (at the end edge with .mo-navigation-drawer__end on it too; its ::backdrop the scrim, faded through --mo-comp-navigation-drawer-scrim-fade); .mo-navigation-drawer__end,
   one at the end edge (its corners towards the page, mirrored); .mo-navigation-drawer__bleed, one that springs in (on the
-  drawer, or on the <dialog> it is in): wider by --mo-comp-navigation-drawer-bleed (32dp) at the edge it comes from, that strip
+  drawer, or on the <dialog> it is in): wider by --mo-comp-navigation-drawer-bleed-default (32dp) at the edge it comes from, that strip
   off the screen, so a spring that overshoots shows no gap at the edge; .mo-navigation-drawer__item,
   a page (a link, or a button: the editor's) ([data-active]: the open one, or the one holding it), its
   .mo-navigation-drawer__icon (24dp, outlined; the filled .mo-navigation-drawer__selected-icon in its place while
@@ -16,11 +16,11 @@
   .mo-navigation-drawer__subitem, a sub-page ([data-active]); .mo-navigation-drawer__section, items under a label
   (.mo-navigation-drawer__section-label, title small) with, in one that follows another, the divider
   (.mo-navigation-drawer__section-divider, edge to edge).
-    --mo-comp-navigation-drawer-width (set: that width; else it hugs its content from 220dp, 320dp on a compact window, to 360dp, at most the screen less 56dp),
+    --mo-comp-navigation-drawer-width-min-default and --mo-comp-navigation-drawer-container-width (it hugs its content from 220dp, 320dp on a compact window, to 360dp, at most the screen less 56dp),
     --mo-comp-navigation-drawer-radius (0 16dp 16dp 0; under right-to-left --mo-comp-navigation-drawer-radius-rtl), --mo-comp-navigation-drawer-surface
-    (the modal one: the surface container, level 2's colour; the standard one: the surface container in Material),
-    --mo-comp-navigation-drawer-shadow (the modal one: level 2, the lift shadow), --mo-comp-navigation-drawer-scrim-color, --mo-comp-navigation-drawer-inset (12dp each side, from
-    the edges to the items), --mo-comp-navigation-drawer-padding (all of it, with room for the home indicator),
+    (the modal one: the surface container, level 2's colour), --mo-comp-navigation-drawer-standard-surface (the standard one: level 0's colour; the surface container in Material),
+    --mo-comp-navigation-drawer-shadow (the modal one: level 2, the lift shadow), --mo-comp-navigation-drawer-scrim-color, --mo-comp-navigation-drawer-inset-default (12dp each side, from
+    the edges to the items), the drawer's block padding (12dp, with room for the home indicator),
     --mo-comp-navigation-drawer-section-gap (8dp around the divider), --mo-comp-navigation-drawer-section-label-text
     --mo-comp-navigation-drawer-item-height (56dp), -padding (16dp start and end), -gap (12dp), -radius (full), -font-size,
     -line-height, -letter-spacing, -weight (label large), -text (on surface variant), -hover and -pressed (state
@@ -33,62 +33,47 @@
   /* Navigation drawer, modal (m3.material.io/components/navigation-drawer): the pages in a panel over the page. */
   .mo-navigation-drawer__scrim {
     /* M3: the scrim is neutral-variant20 at 0.4 (md.comp.navigation-drawer.scrim). A site without a dynamic source has no
-       --mo-ref-palette-neutral-variant20, so the colour falls back, here only, to the scrim role at 80 %: 0.8 × 0.4 = black at 0.32 as before. */
-    background: var(--mo-comp-navigation-drawer-scrim-color, color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent));
-    opacity: var(--mo-comp-navigation-drawer-scrim-opacity, 0.4);
+       --mo-ref-palette-neutral-variant20, so the token's default is the scrim role at 80 %: 0.8 × 0.4 = black at 0.32 as before. */
+    background: var(--mo-comp-navigation-drawer-scrim-color);
+    opacity: var(--mo-comp-navigation-drawer-scrim-opacity);
   }
   .mo-navigation-drawer {
     display: flex;
     /* Expanded navigation rail (M3 Expressive, "Expanded layout: Modal"): it hugs its content, "container width minimum 220dp",
-       "maximum 360dp" (on a compact window the least is 320dp, owner, 22 Nov 2026, inside that range); a theme that sets --mo-comp-navigation-drawer-width gets that width, as it did. */
-    min-width: var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-width-min-default));
-    max-width: var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-container-width));
+       "maximum 360dp" (on a compact window the least is 320dp, owner, 22 Nov 2026, inside that range); a theme sets --mo-comp-navigation-drawer-width-min-default and --mo-comp-navigation-drawer-container-width for another width. */
+    min-width: var(--mo-comp-navigation-drawer-width-min-default);
+    max-width: var(--mo-comp-navigation-drawer-container-width);
     flex-direction: column;
     overflow-y: auto;
-    border-radius: var(--mo-comp-navigation-drawer-radius, 0 1rem 1rem 0);
-    padding: var(
-      --mo-comp-navigation-drawer-padding,
-      0.75rem var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)) max(1rem, env(safe-area-inset-bottom))
-    );
+    border-radius: var(--mo-comp-navigation-drawer-radius);
+    padding: 0.75rem var(--mo-comp-navigation-drawer-inset-default) max(1rem, env(safe-area-inset-bottom));
     /* Expanded rail, modal: "Nav rail expanded modal container color", the surface container (level 2's colour). */
-    background: var(--mo-comp-navigation-drawer-surface, var(--mo-sys-elevation-level2-color));
-    box-shadow: var(--mo-comp-navigation-drawer-shadow, var(--mo-sys-elevation-level2-shadow));
+    background: var(--mo-comp-navigation-drawer-surface);
+    box-shadow: var(--mo-comp-navigation-drawer-shadow);
   }
   .mo-navigation-drawer:dir(rtl) {
-    border-radius: var(--mo-comp-navigation-drawer-radius-rtl, 1rem 0 0 1rem);
+    border-radius: var(--mo-comp-navigation-drawer-radius-rtl);
   }
   /* At the end edge: its corners towards the page, as the start edge's in the other direction. */
   .mo-navigation-drawer__end {
-    border-radius: var(--mo-comp-navigation-drawer-radius-rtl, 1rem 0 0 1rem);
+    border-radius: var(--mo-comp-navigation-drawer-radius-rtl);
   }
   .mo-navigation-drawer__end:dir(rtl) {
-    border-radius: var(--mo-comp-navigation-drawer-radius, 0 1rem 1rem 0);
+    border-radius: var(--mo-comp-navigation-drawer-radius);
   }
-  /* One that springs in: a strip as wide as --mo-comp-navigation-drawer-bleed beyond the screen's edge (a negative margin), the
+  /* One that springs in: a strip as wide as --mo-comp-navigation-drawer-bleed-default beyond the screen's edge (a negative margin), the
      items as far in from the edge as before (the strip added to the padding), so the drawer still covers the edge
      while an overshooting spring carries it a little past its place. */
   .mo-navigation-drawer.mo-navigation-drawer__bleed {
-    min-width: calc(
-      var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-width-min-default)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
-    max-width: calc(
-      var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-container-width)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
-    margin-inline-start: calc(-1 * var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default)));
-    padding-inline-start: calc(
-      var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
+    min-width: calc(var(--mo-comp-navigation-drawer-width-min-default) + var(--mo-comp-navigation-drawer-bleed-default));
+    max-width: calc(var(--mo-comp-navigation-drawer-container-width) + var(--mo-comp-navigation-drawer-bleed-default));
+    margin-inline-start: calc(-1 * var(--mo-comp-navigation-drawer-bleed-default));
+    padding-inline-start: calc(var(--mo-comp-navigation-drawer-inset-default) + var(--mo-comp-navigation-drawer-bleed-default));
   }
   .mo-navigation-drawer.mo-navigation-drawer__bleed.mo-navigation-drawer__end {
-    margin-inline: 0 calc(-1 * var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default)));
-    padding-inline: var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default))
-      calc(
-        var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)) +
-          var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-      );
+    margin-inline: 0 calc(-1 * var(--mo-comp-navigation-drawer-bleed-default));
+    padding-inline: var(--mo-comp-navigation-drawer-inset-default)
+      calc(var(--mo-comp-navigation-drawer-inset-default) + var(--mo-comp-navigation-drawer-bleed-default));
   }
   /* Nothing in it is squeezed when its content is higher than the screen: the drawer scrolls instead. */
   .mo-navigation-drawer > * {
@@ -98,24 +83,24 @@
   .mo-navigation-drawer__standard {
     height: 100%;
     flex-shrink: 0;
-    box-shadow: var(--mo-comp-navigation-drawer-standard-shadow, var(--mo-sys-elevation-level0-shadow, none));
-    /* Expanded rail, standard: the surface container, the rail page's Container role (the token table prints the surface; see --mo-comp-navigation-drawer-surface in the Material tokens). Without the token: the surface. */
-    background: var(--mo-comp-navigation-drawer-surface, var(--mo-sys-elevation-level0-color));
+    box-shadow: var(--mo-comp-navigation-drawer-standard-shadow);
+    /* Expanded rail, standard: the surface container, the rail page's Container role (the token table prints the surface; see --mo-comp-navigation-drawer-standard-surface in the Material tokens). */
+    background: var(--mo-comp-navigation-drawer-standard-surface);
   }
   .mo-navigation-drawer__item {
     display: flex;
-    min-height: var(--mo-comp-navigation-drawer-item-height, 3.5rem);
+    min-height: var(--mo-comp-navigation-drawer-item-height);
     flex: 1;
     align-items: center;
-    gap: var(--mo-comp-navigation-drawer-item-gap, 0.5rem);
-    border-radius: var(--mo-comp-navigation-drawer-item-radius, var(--mo-sys-shape-corner-full));
-    padding: var(--mo-comp-navigation-drawer-item-padding, 0 1rem);
-    color: var(--mo-comp-navigation-drawer-item-text, var(--mo-comp-block-muted));
+    gap: var(--mo-comp-navigation-drawer-item-gap);
+    border-radius: var(--mo-comp-navigation-drawer-item-radius);
+    padding: var(--mo-comp-navigation-drawer-item-padding);
+    color: var(--mo-comp-navigation-drawer-item-text);
     text-decoration: none;
-    font-size: var(--mo-comp-navigation-drawer-item-font-size, var(--mo-sys-typescale-label-large-size));
-    line-height: var(--mo-comp-navigation-drawer-item-line-height, var(--mo-sys-typescale-label-large-line-height));
-    letter-spacing: var(--mo-comp-navigation-drawer-item-letter-spacing, var(--mo-sys-typescale-label-large-tracking));
-    font-weight: var(--mo-comp-navigation-drawer-item-weight, var(--mo-sys-typescale-label-large-weight));
+    font-size: var(--mo-comp-navigation-drawer-item-font-size);
+    line-height: var(--mo-comp-navigation-drawer-item-line-height);
+    letter-spacing: var(--mo-comp-navigation-drawer-item-letter-spacing);
+    font-weight: var(--mo-comp-navigation-drawer-item-weight);
     transition:
       background-color var(--mo-sys-motion-spring-fast-effects),
       color var(--mo-sys-motion-spring-fast-effects);
@@ -147,41 +132,29 @@
      beyond the screen's edge and the drawer in it is that much wider, its items as far in as before (a modal dialog
      clips what sticks out of it, so the strip is the dialog's own). */
   .mo-navigation-drawer__dialog.mo-navigation-drawer__bleed {
-    inset-inline-start: calc(-1 * var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default)));
+    inset-inline-start: calc(-1 * var(--mo-comp-navigation-drawer-bleed-default));
   }
   .mo-navigation-drawer__dialog.mo-navigation-drawer__bleed > .mo-navigation-drawer {
-    min-width: calc(
-      var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-width-min-default)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
-    max-width: calc(
-      var(--mo-comp-navigation-drawer-width, var(--mo-comp-navigation-drawer-container-width)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
-    padding-inline-start: calc(
-      var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)) +
-        var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-    );
+    min-width: calc(var(--mo-comp-navigation-drawer-width-min-default) + var(--mo-comp-navigation-drawer-bleed-default));
+    max-width: calc(var(--mo-comp-navigation-drawer-container-width) + var(--mo-comp-navigation-drawer-bleed-default));
+    padding-inline-start: calc(var(--mo-comp-navigation-drawer-inset-default) + var(--mo-comp-navigation-drawer-bleed-default));
   }
   /* At the end edge (navigationDrawerEndClass on the <dialog> and on the drawer in it): the strip beyond the screen is the end's. */
   .mo-navigation-drawer__dialog.mo-navigation-drawer__end {
     inset-inline: auto 0;
   }
   .mo-navigation-drawer__dialog.mo-navigation-drawer__bleed.mo-navigation-drawer__end {
-    inset-inline: auto calc(-1 * var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default)));
+    inset-inline: auto calc(-1 * var(--mo-comp-navigation-drawer-bleed-default));
   }
   .mo-navigation-drawer__dialog.mo-navigation-drawer__bleed.mo-navigation-drawer__end > .mo-navigation-drawer {
-    padding-inline: var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default))
-      calc(
-        var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)) +
-          var(--mo-comp-navigation-drawer-bleed, var(--mo-comp-navigation-drawer-bleed-default))
-      );
+    padding-inline: var(--mo-comp-navigation-drawer-inset-default)
+      calc(var(--mo-comp-navigation-drawer-inset-default) + var(--mo-comp-navigation-drawer-bleed-default));
   }
   .mo-navigation-drawer__dialog::backdrop {
-    background: var(--mo-comp-navigation-drawer-scrim-color, color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent));
+    background: var(--mo-comp-navigation-drawer-scrim-color);
     /* The menu fades it with the motion scheme's springs through this variable, which the backdrop inherits from the dialog. */
     /* M3's scrim opacity (0.4) times the menu's fade, 0 to 1, which the springs play (--mo-comp-navigation-drawer-scrim-fade, MobileMenu.tsx). */
-    opacity: calc(var(--mo-comp-navigation-drawer-scrim-opacity, 0.4) * var(--mo-comp-navigation-drawer-scrim-fade, 1));
+    opacity: calc(var(--mo-comp-navigation-drawer-scrim-opacity) * var(--mo-comp-navigation-drawer-scrim-fade));
   }
   /* Scrolling in or over it does not move the page behind it (no overflow: hidden on the page). */
   .mo-navigation-drawer__dialog:modal {
@@ -193,31 +166,25 @@
   }
   /* State layers (as the theme's other items): the item's own colour over it, 8% pointed at, 10% focused or pressed. */
   .mo-navigation-drawer__item:hover {
-    background: var(
-      --mo-comp-navigation-drawer-item-hover,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-navigation-drawer-item-hover);
   }
   .mo-navigation-drawer__item:focus-visible,
   .mo-navigation-drawer__item:active {
-    background: var(
-      --mo-comp-navigation-drawer-item-pressed,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-navigation-drawer-item-pressed);
   }
   .mo-navigation-drawer__item:focus-visible {
     outline-offset: -2px;
   }
   .mo-navigation-drawer__item[data-active] {
-    background: var(--mo-comp-navigation-drawer-item-active-surface, var(--mo-sys-color-secondary-container));
-    color: var(--mo-comp-navigation-drawer-item-active-text, var(--mo-sys-color-on-secondary-container));
-    font-weight: var(--mo-comp-navigation-drawer-item-active-weight, 700);
+    background: var(--mo-comp-navigation-drawer-item-active-surface);
+    color: var(--mo-comp-navigation-drawer-item-active-text);
+    font-weight: var(--mo-comp-navigation-drawer-item-active-weight);
   }
   .mo-navigation-drawer__item[data-active]:hover {
     background: color-mix(
       in srgb,
       currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-      var(--mo-comp-navigation-drawer-item-active-surface, var(--mo-sys-color-secondary-container))
+      var(--mo-comp-navigation-drawer-item-active-surface)
     );
   }
   .mo-navigation-drawer__item[data-active]:focus-visible,
@@ -225,7 +192,7 @@
     background: color-mix(
       in srgb,
       currentColor calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%),
-      var(--mo-comp-navigation-drawer-item-active-surface, var(--mo-sys-color-secondary-container))
+      var(--mo-comp-navigation-drawer-item-active-surface)
     );
   }
   /* Sections: a label (title small, 56dp high) over the items; the divider is in every section and shown only in one that
@@ -239,15 +206,15 @@
   }
   .mo-navigation-drawer__section + .mo-navigation-drawer__section > .mo-navigation-drawer__section-divider {
     display: block;
-    margin-block: var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
-    margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)));
+    margin-block: var(--mo-comp-navigation-drawer-section-gap);
+    margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset-default));
   }
   .mo-navigation-drawer__section-label {
     display: flex;
-    min-height: var(--mo-comp-navigation-drawer-item-height, 3.5rem);
+    min-height: var(--mo-comp-navigation-drawer-item-height);
     align-items: center;
-    padding-inline: var(--mo-comp-navigation-drawer-item-padding-inline, 1rem);
-    color: var(--mo-comp-navigation-drawer-section-label-text, var(--mo-comp-block-muted));
+    padding-inline: var(--mo-comp-navigation-drawer-item-padding-inline);
+    color: var(--mo-comp-navigation-drawer-section-label-text);
     font-size: var(--mo-sys-typescale-title-small-size);
     line-height: var(--mo-sys-typescale-title-small-line-height);
     font-weight: var(--mo-sys-typescale-title-small-weight);
@@ -278,7 +245,7 @@
   .mo-navigation-drawer__badge {
     flex-shrink: 0;
     margin-inline-start: auto;
-    color: var(--mo-comp-navigation-drawer-badge-text, var(--mo-comp-block-muted));
+    color: var(--mo-comp-navigation-drawer-badge-text);
     font-size: var(--mo-sys-typescale-label-large-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
@@ -286,7 +253,7 @@
     font-variant-numeric: tabular-nums;
   }
   .mo-navigation-drawer__item[data-active] > .mo-navigation-drawer__badge {
-    color: var(--mo-comp-navigation-drawer-item-active-text, var(--mo-sys-color-on-secondary-container));
+    color: var(--mo-comp-navigation-drawer-item-active-text);
   }
   /* The trailing icon at the end of an item (an arrow to the list it opens); the back row has the item's look. */
   .mo-navigation-drawer__trailing {
@@ -309,12 +276,12 @@
   .mo-navigation-drawer__row {
     display: flex;
     align-items: center;
-    gap: var(--mo-comp-navigation-drawer-row-gap, 0.25rem);
+    gap: var(--mo-comp-navigation-drawer-row-gap);
   }
   .mo-navigation-drawer__toggle {
     display: grid;
-    width: var(--mo-comp-navigation-drawer-toggle-size, 2.75rem);
-    height: var(--mo-comp-navigation-drawer-toggle-size, 2.75rem);
+    width: var(--mo-comp-navigation-drawer-toggle-size);
+    height: var(--mo-comp-navigation-drawer-toggle-size);
     flex-shrink: 0;
     place-items: center;
     border-radius: var(--mo-sys-shape-corner-full);
@@ -322,7 +289,7 @@
     transition: background-color var(--mo-sys-motion-spring-fast-effects);
   }
   .mo-navigation-drawer__toggle:hover {
-    background: var(--mo-comp-navigation-drawer-toggle-hover, var(--mo-comp-block-tint));
+    background: var(--mo-comp-navigation-drawer-toggle-hover);
   }
   .mo-navigation-drawer__toggle > svg {
     transition: rotate var(--mo-sys-motion-spring-default-spatial);
@@ -340,17 +307,17 @@
   .mo-navigation-drawer__subitem {
     display: flex;
     align-items: center;
-    margin-left: var(--mo-comp-navigation-drawer-subitem-indent, 0.75rem);
-    border-left: 1px solid var(--mo-comp-navigation-drawer-subitem-line, var(--mo-comp-block-line));
-    padding: var(--mo-comp-navigation-drawer-subitem-padding, 0.625rem 0.75rem 0.625rem 1rem);
-    color: var(--mo-comp-navigation-drawer-subitem-text, color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent));
-    font-size: var(--mo-comp-navigation-drawer-subitem-font-size, var(--mo-sys-typescale-body-medium-size));
+    margin-left: var(--mo-comp-navigation-drawer-subitem-indent);
+    border-left: 1px solid var(--mo-comp-navigation-drawer-subitem-line);
+    padding: var(--mo-comp-navigation-drawer-subitem-padding);
+    color: var(--mo-comp-navigation-drawer-subitem-text);
+    font-size: var(--mo-comp-navigation-drawer-subitem-font-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
     transition: color var(--mo-sys-motion-spring-fast-effects);
   }
   .mo-navigation-drawer__subitem:hover,
   .mo-navigation-drawer__subitem[data-active] {
-    color: var(--mo-comp-navigation-drawer-subitem-active-text, var(--mo-comp-block-accent));
+    color: var(--mo-comp-navigation-drawer-subitem-active-text);
   }
   .mo-navigation-drawer__subitem[data-active] {
     font-weight: 500;

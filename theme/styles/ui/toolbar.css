@@ -18,16 +18,16 @@
   .mo-toolbar {
     display: flex;
     align-items: center;
-    gap: var(--mo-comp-toolbar-gap, 0.5rem);
+    gap: var(--mo-comp-toolbar-gap);
   }
   /* Docked: the whole width, with a line over it; how wide its actions are is the component's own (the site's bar at
      the bottom of a phone, site-action.css). */
   :where(.mo-toolbar).mo-is-docked {
     justify-content: space-between;
-    padding: var(--mo-comp-toolbar-docked-padding-block, 0.5rem) var(--mo-comp-toolbar-docked-padding-inline, 1rem)
-      max(var(--mo-comp-toolbar-docked-padding-block, 0.5rem), env(safe-area-inset-bottom));
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
-    backdrop-filter: var(--mo-comp-toolbar-docked-backdrop, blur(16px));
+    padding: var(--mo-comp-toolbar-docked-padding-block) var(--mo-comp-toolbar-docked-padding-inline)
+      max(var(--mo-comp-toolbar-docked-padding-block), env(safe-area-inset-bottom));
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
+    backdrop-filter: var(--mo-comp-toolbar-docked-backdrop);
     /* Specs: "By default all toolbars are 64dp high" (md.comp.toolbar.docked container.height 64 dp). */
     min-block-size: 4rem;
     /* No shadow: M3 Overview, Differences from M2: "Elevation: No shadow"; md.comp.toolbar.docked has no elevation token. */
@@ -41,18 +41,18 @@
   /* Floating: a pill over the page with its shadow, across or down. */
   :where(.mo-toolbar).mo-is-floating {
     display: inline-flex;
-    border-radius: var(--mo-comp-toolbar-floating-container-shape, var(--mo-sys-shape-corner-full));
-    padding: var(--mo-comp-toolbar-floating-padding, 0.5rem);
+    border-radius: var(--mo-comp-toolbar-floating-container-shape);
+    padding: var(--mo-comp-toolbar-floating-padding);
     box-shadow:
-      0 0 0 1px var(--mo-comp-toolbar-floating-line, var(--mo-comp-block-line)),
-      var(--mo-comp-toolbar-floating-shadow, var(--mo-sys-elevation-level3-shadow));
+      0 0 0 1px var(--mo-comp-toolbar-floating-line),
+      var(--mo-comp-toolbar-floating-shadow);
   }
   :where(.mo-toolbar).mo-is-vertical {
     flex-direction: column;
   }
   :where(.mo-toolbar).mo-is-standard {
-    background: var(--mo-comp-toolbar-docked-container-color, color-mix(in srgb, var(--mo-comp-block-surface) 95%, transparent));
-    color: var(--mo-comp-toolbar-standard-text, var(--mo-comp-block-text));
+    background: var(--mo-comp-toolbar-docked-container-color);
+    color: var(--mo-comp-toolbar-standard-text);
   }
   /* A toggle icon button on a standard toolbar is selected as M3's toggle tonal button: Toolbars, Specs, Color, Standard: "Toggle tonal button (Secondary
      container, On secondary container)"; "Standard button (Primary)" for the others, so unselected it rests as a standard one. */
@@ -89,35 +89,33 @@
      (.hovered, .focused and .pressed .state-layer.color: On primary container, at 8 %, 10 % and 10 %) are mixed over the toolbar, and pressed is the ripple's wave
      alone (buttons.css, Pressed). The specificity is above the Material theme's pointed-at rule (on surface variant) and the buttons' pressed rule. */
   :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']) {
-    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    color: var(--mo-comp-toolbar-vibrant-text);
   }
   @media (hover: hover) {
     :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):hover {
       background: color-mix(
         in srgb,
-        var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
-          calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-comp-toolbar-vibrant-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
         transparent
       );
-      color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+      color: var(--mo-comp-toolbar-vibrant-text);
     }
   }
   :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):focus-visible {
     background: color-mix(
       in srgb,
-      var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
-        calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-comp-toolbar-vibrant-text) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
       transparent
     );
   }
   .mo-toolbar.mo-is-vibrant .mo-icon-button.mo-is-standard:not([aria-pressed='true']):active:not(:disabled) {
     background: transparent;
-    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    color: var(--mo-comp-toolbar-vibrant-text);
   }
   /* Vibrant: without a line, in the colours above. */
   :where(.mo-toolbar).mo-is-vibrant {
-    background: var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container));
-    color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    background: var(--mo-comp-toolbar-vibrant-surface);
+    color: var(--mo-comp-toolbar-vibrant-text);
   }
   /* A toggle icon button on a vibrant toolbar, selected (md.comp.toolbar.vibrant.selected.button.container.color: Surface container; .selected.icon.color:
      On surface): unselected it rests as a standard one, in the toolbar's own text colour. Its state layers (.selected.hovered, .focused and .pressed
@@ -153,7 +151,7 @@
   :where(.mo-toolbar).mo-is-with-fab {
     display: inline-flex;
     align-items: center;
-    gap: var(--mo-comp-toolbar-fab-gap, 0.5rem);
+    gap: var(--mo-comp-toolbar-fab-gap);
   }
   :where(.mo-toolbar).mo-is-with-fab-vertical {
     flex-direction: column;

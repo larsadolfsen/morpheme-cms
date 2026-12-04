@@ -18,3 +18,128 @@
     }
   }
 }
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-nav-bar-container-height: 4.5rem;
+    --mo-comp-nav-bar-indicator-hover: color-mix(
+      in srgb,
+      currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-nav-bar-item-active-indicator-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-nav-bar-item-vertical-active-indicator-width: 4rem;
+    --mo-comp-nav-bar-label-selected-weight: 700;
+    --mo-comp-nav-rail-collapsed-container-width: 5.5rem;
+    --mo-comp-nav-rail-expanded-width: 16rem;
+    --mo-comp-nav-rail-indicator-hover: color-mix(
+      in srgb,
+      currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-nav-rail-label-selected-weight: 700;
+    --mo-comp-nav-rail-modal-radius: var(--mo-comp-block-radius);
+    --mo-comp-nav-rail-padding: 1rem 0.75rem;
+    --mo-comp-navigation-bar-horizontal-gap: 0.5rem;
+    --mo-comp-navigation-bar-horizontal-indicator-height: 2.5rem;
+    --mo-comp-navigation-bar-horizontal-indicator-padding: 1rem;
+    --mo-comp-navigation-bar-horizontal-item-max-width: 14rem;
+    --mo-comp-navigation-bar-horizontal-label-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-navigation-bar-indicator-height: 2rem;
+    --mo-comp-navigation-bar-indicator-pressed: var(--mo-comp-nav-bar-indicator-hover);
+    --mo-comp-navigation-bar-item-gap: 0.25rem;
+    --mo-comp-navigation-bar-label-font-size: var(--mo-sys-typescale-label-medium-size);
+    --mo-comp-navigation-bar-label-weight: var(--mo-sys-typescale-label-medium-weight);
+    --mo-comp-navigation-bar-shadow: var(--mo-sys-elevation-level2-rest-shadow);
+    --mo-comp-navigation-drawer-item-active-weight: 700;
+    --mo-comp-navigation-drawer-item-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-navigation-drawer-item-gap: 0.5rem;
+    --mo-comp-navigation-drawer-item-height: 3.5rem;
+    --mo-comp-navigation-drawer-item-hover: color-mix(
+      in srgb,
+      currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-navigation-drawer-item-letter-spacing: var(--mo-sys-typescale-label-large-tracking);
+    --mo-comp-navigation-drawer-item-line-height: var(--mo-sys-typescale-label-large-line-height);
+    --mo-comp-navigation-drawer-item-padding: 0 1rem;
+    --mo-comp-navigation-drawer-item-padding-inline: 1rem;
+    --mo-comp-navigation-drawer-item-pressed: color-mix(
+      in srgb,
+      currentColor calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-navigation-drawer-item-radius: var(--mo-sys-shape-corner-full);
+    --mo-comp-navigation-drawer-item-weight: var(--mo-sys-typescale-label-large-weight);
+    --mo-comp-navigation-drawer-radius: 0 var(--mo-sys-shape-corner-large) var(--mo-sys-shape-corner-large) 0;
+    --mo-comp-navigation-drawer-radius-rtl: var(--mo-sys-shape-corner-large) 0 0 var(--mo-sys-shape-corner-large);
+    --mo-comp-navigation-drawer-row-gap: 0.25rem;
+    --mo-comp-navigation-drawer-scrim-color: color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent);
+    --mo-comp-navigation-drawer-scrim-fade: 1;
+    --mo-comp-navigation-drawer-scrim-opacity: 0.4;
+    --mo-comp-navigation-drawer-section-gap: 0.5rem;
+    --mo-comp-navigation-drawer-shadow: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-navigation-drawer-standard-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-navigation-drawer-subitem-font-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-navigation-drawer-subitem-indent: 0.75rem;
+    --mo-comp-navigation-drawer-subitem-padding: 0.625rem 0.75rem 0.625rem 1rem;
+    --mo-comp-navigation-drawer-toggle-size: 2.75rem;
+    --mo-comp-navigation-rail-active-indicator-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-navigation-rail-expanded-indicator-height: 3.5rem;
+    --mo-comp-navigation-rail-expanded-label-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-navigation-rail-indicator-height: 2rem;
+    --mo-comp-navigation-rail-indicator-width: 3.5rem;
+    --mo-comp-navigation-rail-item-gap: 0.75rem;
+    --mo-comp-navigation-rail-label-font-size: var(--mo-sys-typescale-label-medium-size);
+    --mo-comp-navigation-rail-label-weight: var(--mo-sys-typescale-label-medium-weight);
+    --mo-comp-navigation-rail-modal-shadow: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-navigation-rail-radius: 0;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-nav-bar-container-color: var(--mo-comp-block-surface);
+    --mo-comp-nav-bar-indicator-text: var(--mo-comp-block-accent);
+    --mo-comp-nav-bar-item-active-indicator-color: var(--mo-comp-block-tint);
+    --mo-comp-nav-bar-item-active-label-text-color: var(--mo-comp-block-text);
+    --mo-comp-nav-bar-item-inactive-label-text-color: var(--mo-comp-block-muted);
+    --mo-comp-nav-bar-line: var(--mo-comp-block-line);
+    --mo-comp-nav-rail-indicator-text: var(--mo-comp-block-accent);
+    --mo-comp-nav-rail-line: var(--mo-comp-block-line);
+    --mo-comp-navigation-drawer-badge-text: var(--mo-comp-block-muted);
+    --mo-comp-navigation-drawer-item-active-surface: var(--mo-sys-color-secondary-container);
+    --mo-comp-navigation-drawer-item-active-text: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-navigation-drawer-item-text: var(--mo-comp-block-muted);
+    --mo-comp-navigation-drawer-section-label-text: var(--mo-comp-block-muted);
+    --mo-comp-navigation-drawer-standard-surface: var(--mo-sys-elevation-level0-color);
+    --mo-comp-navigation-drawer-subitem-active-text: var(--mo-comp-block-accent);
+    --mo-comp-navigation-drawer-subitem-line: var(--mo-comp-block-line);
+    --mo-comp-navigation-drawer-subitem-text: color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent);
+    --mo-comp-navigation-drawer-surface: var(--mo-sys-elevation-level2-color);
+    --mo-comp-navigation-drawer-toggle-hover: var(--mo-comp-block-tint);
+    --mo-comp-navigation-rail-active-indicator-color: var(--mo-comp-block-tint);
+    --mo-comp-navigation-rail-active-label-text-color: var(--mo-comp-block-text);
+    --mo-comp-navigation-rail-inactive-label-text-color: var(--mo-comp-block-muted);
+    --mo-comp-navigation-rail-modal-surface: var(--mo-sys-elevation-level2-color);
+    --mo-comp-navigation-rail-scrim: color-mix(in srgb, var(--mo-comp-theme-scrim-colour) 40%, transparent);
+    --mo-comp-navigation-rail-section-label-text: var(--mo-comp-block-muted);
+    --mo-comp-navigation-rail-surface: var(--mo-sys-elevation-level0-color);
+  }
+}

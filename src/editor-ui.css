@@ -778,7 +778,7 @@
     block-size: 100dvh;
     flex-shrink: 0;
     align-self: flex-start;
-    background-color: var(--mo-comp-navigation-rail-surface, var(--mo-sys-elevation-level0-color));
+    background-color: var(--mo-comp-navigation-rail-surface);
     padding-block-start: env(safe-area-inset-top);
   }
   .mo-editor-main-rail {
@@ -801,10 +801,10 @@
      Guidelines: "Small: Title large") and the arrow in a 48dp target with the 24dp icon, as .mo-editor-screen-back. The arrow's
      glyph stays over the items' icons (the target reaches out past the item's padding). */
   .mo-editor-main-drawer-back-row .mo-navigation-drawer__back {
-    color: var(--mo-comp-top-app-bar-headline-color, var(--mo-comp-block-text));
-    font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size));
-    font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight));
-    letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking));
+    color: var(--mo-comp-top-app-bar-headline-color);
+    font-size: var(--mo-comp-top-app-bar-small-headline-font-size);
+    font-weight: var(--mo-comp-top-app-bar-headline-weight);
+    letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing);
     line-height: var(--mo-sys-typescale-title-large-line-height);
   }
   .mo-editor-main-drawer-back-row .mo-navigation-drawer__back > .mo-navigation-drawer__icon {

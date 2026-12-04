@@ -7,7 +7,7 @@
   /* Navigation drawers: from the left, large corners towards the page, a low surface container, M3's scrim; items 56px
      high with a full active indicator in the secondary container, a label in medium weight. */
   /* M3's scrim: md.comp.navigation-drawer.scrim.color = md.ref.palette.neutral-variant20, opacity 0.4 (owner, 21 Nov 2026). The ref token is made
-     at build from the site's dynamic source (lib/ref-palette.ts, colorsCss); without one this is invalid and the scrim rule falls back. */
+     at build from the site's dynamic source (lib/ref-palette.ts, colorsCss); without one colorsCss writes the scrim role at 80 %. */
   --mo-comp-navigation-drawer-scrim-color: var(--mo-ref-palette-neutral-variant20);
   --mo-comp-navigation-drawer-scrim-opacity: 0.4;
   --mo-comp-navigation-drawer-row-gap: 0;
@@ -35,6 +35,7 @@
      rail does not change colour when the drawer opens. */
   --mo-comp-navigation-rail-surface: var(--mo-sys-color-surface-container);
   --mo-comp-navigation-drawer-surface: var(--mo-sys-color-surface-container);
+  --mo-comp-navigation-drawer-standard-surface: var(--mo-sys-color-surface-container);
   --mo-comp-nav-rail-collapsed-container-width: 6rem;
   --mo-comp-nav-rail-expanded-width: 13.75rem;
   --mo-comp-nav-rail-padding: 1.5rem 0.5rem;

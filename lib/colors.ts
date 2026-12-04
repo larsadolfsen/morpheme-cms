@@ -51,9 +51,9 @@ export const pageColor = (set: ColorSet): string => set.surface;
  * Throws on anything that is not a colour, so a broken file never reaches a page. */
 export function colorsCss(colors: Colors): string {
   const dark = declarations(colors.dark);
-  // M3's md.ref.palette.neutral-variant20 (the drawer's scrim), made from the site's source colour; none without one, and the
-  // scrim rule keeps its own fallback (lib/ref-palette.ts).
-  const nv20 = neutralVariant20(colors.dynamic?.source);
+  // M3's md.ref.palette.neutral-variant20 (the drawer's scrim), made from the site's source colour (lib/ref-palette.ts); a site without
+  // one gets the scrim role at 80 %, so the drawer's scrim rule reads the token with no fallback.
+  const nv20 = neutralVariant20(colors.dynamic?.source) ?? 'color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent)';
   // M3's md.ref.palette.primary10, 30, 80 and 90 tones the page list's placeholder thumbnails use (avatar.css reads them).
   const primary = primaryTones(colors.dynamic?.source);
   const primaryDeclarations = primary
@@ -62,7 +62,7 @@ export function colorsCss(colors: Colors): string {
         .join('')
     : '';
   return (
-    `:root{${declarations(colors.light)}${nv20 ? `--mo-ref-palette-neutral-variant20:${nv20};` : ''}${primaryDeclarations}}` +
+    `:root{${declarations(colors.light)}--mo-ref-palette-neutral-variant20:${nv20};${primaryDeclarations}}` +
     `@media (prefers-color-scheme: dark){:root:not([data-theme='light']){${dark}}}` +
     `:root[data-theme='dark']{${dark}}`
   );
