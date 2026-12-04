@@ -99,7 +99,22 @@ export function motionCss(scheme: MotionScheme): string {
   );
   const ease = springCss(springs.spatial.default).easing;
   const quick = springCss(springs.effects.default).easing;
-  return `:root{${declarations.join('')}--mo-sys-motion-ease:${ease};--mo-sys-motion-ease-quick:${quick};}`;
+  return `:root{${declarations.join('')}--mo-sys-motion-ease:${ease};--mo-sys-motion-ease-quick:${quick};}${commonTransitionCss(scheme)}`;
+}
+
+/** The pages' own slide, forward and backward, takes the standard scheme's spatial springs whatever the site's scheme (M3, Applying transitions, *Simple
+ * style*: "Common transitions should not use overt style effects like bouncy springs"; How it works, level 3: "on certain elements swap it for another
+ * scheme, like standard"), so on an expressive site it gets them here, on the pseudo-elements of the two types (theme/styles/transitions.css). The effects
+ * springs are the same in both schemes and calm does not overshoot, so no other scheme and no fade needs it. */
+function commonTransitionCss(scheme: MotionScheme): string {
+  if (scheme !== 'expressive') return '';
+  const declarations = MOTION_SPEEDS.map((speed) => {
+    const { duration, easing } = springCss(SPRINGS.standard.spatial[speed]);
+    const name = motionVariable('spatial', speed);
+    return `${name}:${duration}ms ${easing};${name}-duration:${duration}ms;`;
+  });
+  const types = ':root:active-view-transition-type(forward,backward)';
+  return `${types}::view-transition-old(root),${types}::view-transition-new(root){${declarations.join('')}}`;
 }
 
 /** A spring as Motion takes it (motion.dev: `animate(el, …, motionSpring('spatial'))`), in the scheme on the page

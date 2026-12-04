@@ -17,8 +17,13 @@
   --mo-comp-theme-on-scrim-colour: var(--mo-sys-color-surface);
   /* The large image at the top of a page or a blog post, and the newest post's on the blog. */
   --mo-comp-theme-picture-radius: var(--mo-sys-shape-corner-medium);
-  /* How long one page fades into the next when a link is followed (below). */
-  --mo-comp-theme-page-fade: 0.35s;
+  /* How far a page slides when a link goes to a deeper page or Back returns (transitions.css; M3 prints no distance for Forward and backward, only "a horizontal
+     sliding motion", and that Android's "screens don't have to slide the full width"): 30 dp. The direction is 1, and -1 for right-to-left text, so a page
+     comes in from the inline end; to the end and to the start are the distance with that sign, the calculation kept here and read by the keyframes. */
+  --mo-comp-theme-page-slide-distance: 1.875rem;
+  --mo-comp-theme-page-slide-direction: 1;
+  --mo-comp-theme-page-slide-end: calc(var(--mo-comp-theme-page-slide-distance) * var(--mo-comp-theme-page-slide-direction));
+  --mo-comp-theme-page-slide-start: calc(var(--mo-comp-theme-page-slide-distance) * var(--mo-comp-theme-page-slide-direction) * -1);
   /* The page's side gutters (Container.astro and a post's head): 16 dp on a phone, 24 dp from 600 dp; a carousel and a chip set reach out by the first. */
   --mo-comp-theme-page-gutter: 1rem;
   --mo-comp-theme-page-gutter-large: 1.5rem;
@@ -52,6 +57,10 @@
   --mo-comp-theme-title-size: var(--mo-sys-typescale-display-small-size);
   --mo-comp-theme-title-leading: var(--mo-sys-typescale-display-small-line-height);
   --mo-comp-theme-title-size-large: var(--mo-sys-typescale-display-medium-size);
+}
+/* In right-to-left text a page comes in from the left: the same slide, mirrored (transitions.css). */
+:root:dir(rtl) {
+  --mo-comp-theme-page-slide-direction: -1;
 }
 @media (width >= 37.5rem) {
   :root {

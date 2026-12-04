@@ -9,9 +9,18 @@
    content in"). A browser without view transitions changes page at once.
 
    Top level (M3, Transition patterns: "This pattern is used to navigate between top-level destinations"): a move between two destinations of the header
-   (the logo and the main menu's items; theme/ui/transitions.ts gives it the type `top-level`) is the same clean fade for every visitor, out on the fast
-   effects spring and then in on the default effects spring, which starts when the first has ended. The content's colours change inside the fade. Any other
-   move keeps the page's own cross-fade (site-page.css) until the move to a deeper page has its own. */
+   (the logo and the main menu's items; theme/ui/transitions.ts gives it the type `top-level`) is a clean fade for every visitor, out on the fast
+   effects spring and then in on the default effects spring, which starts when the first has ended. The content's colours change inside the fade. So does
+   any other move that is neither forward nor backward (the same depth), which has no type: no move keeps the browser's own cross-fade.
+
+   Forward and backward (M3, Transition patterns: "navigating between screens at consecutive levels of hierarchy", "A horizontal sliding motion indicates
+   moving forward or backward between screens"; Applying transitions, *Unified direction*: "Elements are grouped and move along a primary axis"): a link to a
+   deeper path is `forward` and browser Back or a shallower path is `backward` (theme/ui/transitions.ts). The new page slides in from the inline end and the
+   old one out towards the inline start, as one group on one slow spatial spring, by --mo-comp-theme-page-slide-start and -end (a distance with its sign, 1
+   and -1 for right-to-left text, declared in tokens/base/sys.css); Back reverses it. Both fade on the fast effects spring at the same time, at the start,
+   the fastest part of the slide (M3, Clean fades: "If a cross fade needs to occur, keep it quick and hide it during the fastest part of the transition");
+   the two have the same curve and length, so the pages' opacity always adds up to one. Never a bounce (M3, Simple style): on an expressive site motionCss
+   (lib/motion.ts) gives these two types the standard scheme's spatial springs. With reduced motion none of it slides, only the fade above applies. */
 @view-transition {
   navigation: auto;
 }
@@ -26,11 +35,31 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :root:active-view-transition-type(top-level)::view-transition-old(root) {
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(root) {
       animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
     }
-    :root:active-view-transition-type(top-level)::view-transition-new(root) {
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-new(root) {
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-default-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+    :root:active-view-transition-type(forward)::view-transition-old(root) {
+      animation:
+        mo-transition-slide-out-to-start var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(forward)::view-transition-new(root) {
+      animation:
+        mo-transition-slide-in-from-end var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(backward)::view-transition-old(root) {
+      animation:
+        mo-transition-slide-out-to-end var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(backward)::view-transition-new(root) {
+      animation:
+        mo-transition-slide-in-from-start var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
   }
   @keyframes mo-transition-fade-out {
@@ -47,6 +76,26 @@
     }
     to {
       opacity: 1;
+    }
+  }
+  @keyframes mo-transition-slide-out-to-start {
+    to {
+      transform: translateX(var(--mo-comp-theme-page-slide-start));
+    }
+  }
+  @keyframes mo-transition-slide-out-to-end {
+    to {
+      transform: translateX(var(--mo-comp-theme-page-slide-end));
+    }
+  }
+  @keyframes mo-transition-slide-in-from-end {
+    from {
+      transform: translateX(var(--mo-comp-theme-page-slide-end));
+    }
+  }
+  @keyframes mo-transition-slide-in-from-start {
+    from {
+      transform: translateX(var(--mo-comp-theme-page-slide-start));
     }
   }
 }
