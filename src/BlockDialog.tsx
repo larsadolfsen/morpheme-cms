@@ -680,7 +680,7 @@ export function useBlockDialog(
   };
   const offered =
     open?.step === 'choose'
-      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => !b.written && !b.former && room(b))].sort((a, b) =>
+      ? [...(open.image && room(image) ? [image] : []), ...list.filter((b) => !b.written && room(b))].sort((a, b) =>
           byText(a.label, b.label),
         )
       : [];

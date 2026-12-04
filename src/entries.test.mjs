@@ -17,7 +17,7 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
   const entries = entriesOf(
     [
       file('src/content/pages/about.md', 'title: "About"'),
-      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\ndate: 2026-11-01'),
+      file('src/content/blog/hello.md', 'title: "Hello"\nstatus: draft\npublishAt: "2099-01-01T08:00"\ndate: 2026-11-01'),
     ],
     collections,
   );
@@ -27,27 +27,22 @@ test('entriesOf reads title, status, publishAt and date of each markdown file in
       path: 'src/content/blog/hello.md',
       collection: 'blog',
       title: 'Hello',
-      status: 'scheduled',
+      status: 'draft',
       publishAt: '2099-01-01T08:00',
       date: '2026-11-01',
     },
   ]);
 });
 
-test('entriesOf uses the path as the title when there is none, gives draft as it is and reads a stored unlisted as published', () => {
+test('entriesOf uses the path as the title when there is none, gives draft as it is and reads any other status as published', () => {
   const entries = entriesOf(
-    [
-      file('src/content/pages/a.md', 'status: draft'),
-      file('src/content/pages/b.md', 'status: unlisted'),
-      file('src/content/pages/c.md', 'status: other'),
-    ],
+    [file('src/content/pages/a.md', 'status: draft'), file('src/content/pages/c.md', 'status: other')],
     collections,
   );
   assert.deepEqual(
     entries.map((e) => [e.title, e.status]),
     [
       ['src/content/pages/a.md', 'draft'],
-      ['src/content/pages/b.md', 'published'],
       ['src/content/pages/c.md', 'published'],
     ],
   );
@@ -112,16 +107,4 @@ test('entriesOf: a published page with a waiting version carries it, with its ti
       ['src/content/pages/c.md', 'published', undefined],
     ],
   );
-});
-
-test('entriesOf reads a stored Scheduled page whose time has passed as published', () => {
-  const [past, future] = entriesOf(
-    [
-      file('src/content/pages/past.md', 'title: "Past"\nstatus: scheduled\npublishAt: "2020-01-01T08:00"'),
-      file('src/content/pages/future.md', 'title: "Future"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"'),
-    ],
-    collections,
-  );
-  assert.equal(past.status, 'published');
-  assert.equal(future.status, 'scheduled');
 });

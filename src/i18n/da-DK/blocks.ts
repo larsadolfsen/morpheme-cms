@@ -522,14 +522,6 @@ export const blocks: Messages['blocks'] = {
     thumbnailHint: 'Vises, før videoen afspilles. Uden en vises videoens egen miniature.',
     video: 'Video',
   },
-  checklist: {
-    label: 'Tjekliste',
-    hint: 'List punkter, hver med et flueben.',
-    items: 'Punkter',
-    item: 'punkt',
-    text: 'Tekst',
-    example: ['Svar inden for en arbejdsdag', 'Ingen binding', 'Fri adgang til materialet', 'Hjælp, når du har brug for den'],
-  },
   carousel: {
     label: 'Karrusel',
     hint: 'Billeder, videoer eller kort i en række.',

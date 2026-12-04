@@ -41,8 +41,6 @@ export type SiteBlock = {
   nameOf?: (props: BlockProps) => string;
   /** Not offered among the blocks to put in: a fixed page's own text, which is written in the text. */
   written?: boolean;
-  /** Has become something else: still read, drawn and edited where a text has one, but not offered among the blocks to put in. */
-  former?: boolean;
   /** Its heading and text are written in the text above it (sections.mjs); a new one gets a heading. */
   lead?: Lead;
   /** Typed in place in the text (InlineItems.tsx, MarkdownEditor.tsx): its card is the block drawn with its text as fields, not an image

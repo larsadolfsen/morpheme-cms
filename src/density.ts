@@ -1,4 +1,4 @@
-// Density: how much fits on the screen, Medium (the default) or Small (a stored Large is read as Medium), picked on the account (Library) and kept on the
+// Density: how much fits on the screen, Medium (the default) or Small, picked on the account (Library) and kept on the
 // person (GET and PUT /api/settings, worker/settings.js) with a copy in this browser. It is set on <html> as data-density, which
 // the theme's styles/base.css turns into the person's step (--mo-sys-density-user); the script in the head of pages/editor/index.astro
 // does the same before the page is drawn, so it does not jump. Its own key, as the editor's colour mode has (theme.ts).

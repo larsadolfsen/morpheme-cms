@@ -95,14 +95,6 @@ test('a lone label, on any line, stays a label and comes back byte for byte', as
   assert.equal(nodes.filter((n) => n === 'eyebrow').length, 2);
 });
 
-test('a block with a label of its own is read as a label line before the block, and written so', async () => {
-  const old =
-    '<div data-block="steps" data-props="{&quot;eyebrow&quot;:&quot;How it works&quot;,&quot;heading&quot;:&quot;Three steps&quot;}"></div>\n';
-  const { saved, nodes } = await through(old);
-  assert.equal(saved, '<p class="mo-type-label-medium">How it works</p>\n\n## Three steps\n\n<div data-block="steps"></div>\n');
-  assert.ok(nodes.includes('eyebrow'));
-});
-
 test('a text without markers is written as before', async () => {
   const text = '# Title\n\n## One\n\nText\n';
   assert.equal((await through(text)).saved, text);

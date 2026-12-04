@@ -207,8 +207,7 @@ demo is a pull request here.
 The blocks every site has without an app: `buttons`, `cards`, `carousel`, `cookies`, `expand`, `imagegrid`, `list`, `notice`, `posts`,
 `pricecards`, `steps`, `table`, `testimonials` and `video`. Each has its contract (type, fields, rules, texts, `viewOf.ts`, `load.ts`)
 in `src/standard/<type>/`, its look (`View.tsx`, CSS) in `theme/blocks/<type>/`, and one page on the demo (`/blocks/<type>/`).
-`checklist` is a former block (check lists are typed in the text) and the hero went in 0.18; their migrations go in 0.19.10
-(*No backwards compatibility, no fallback*). The list is `editorBlocks()` in
+Check lists are typed in the text, and the checklist and hero blocks are gone. The list is `editorBlocks()` in
 `scripts/demo-blocks.mjs`; a pull request that adds or removes a block changes this paragraph. A theme styles every one of them; an app
 brings its own blocks, never a new standard one.
 
@@ -275,7 +274,7 @@ which keep working; no theme is asked to fill it in.
 ### Icons are Material Symbols
 
 Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6). The
-fallback for a site whose chosen pack is `phosphor` or `lucide`, and `lib/migrate-icons.mjs`, go in 0.19.10 (*No backwards
+fallback for a site whose chosen pack is `phosphor` or `lucide` goes in 0.19.10 (*No backwards
 compatibility, no fallback*). Code draws icons by their Material name (`location_on`; `<name>-fill` is the filled one)
 through the shared `Icon` (`src/icon.tsx`). A theme may bring its own pack (`icon-packs/`, files keyed by Material names, only the icons
 it draws its own way); the brand logos (`site/brand/`) are drawn whatever pack is picked. `npm run check:phosphor` fails on any import of

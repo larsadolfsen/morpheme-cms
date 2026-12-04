@@ -7,7 +7,7 @@ import { PAGE_TEMPLATES } from '../lib/page-template.mjs';
 // Kladde, Skjult or Planlagt (Udgivet when left out), and for Planlagt when, in Danish time
 // ("2026-11-01T08:00"): what each one is on the site is in packages/editor/lib/status.mjs.
 const status = {
-  status: z.enum(['draft', 'unlisted', 'scheduled']).optional(),
+  status: z.enum(['draft']).optional(),
   publishAt: z.string().optional(),
 };
 

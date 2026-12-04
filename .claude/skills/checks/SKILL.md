@@ -103,7 +103,7 @@ check every file. `npm run check:types` keeps `.morpheme/tsc/types.tsbuildinfo`;
 the lock file, Node), and tsc itself compares the source files, so a cold run and a warm one give the same result.
 
 **Built (PR 4, the starter smoke test).** `npm run check:starter -- --smoke` (`scripts/check-starter.mjs`): the same pack, install in a copy of the starter, the site's own
-`npm run check`, the migrate checks and `npm run build` as the shards run, then, instead of the screens in shards, the core screens set on the starter's content
+`npm run check` and `npm run build` as the shards run, then, instead of the screens in shards, the core screens set on the starter's content
 (`check:screens --areas none`: every screen opens, a page is edited and Save commits it) and `scripts/check-save-twice.mjs` (a page edited, saved twice and published). The
 job `starter-smoke` runs it once, at the **line level only**; the full level keeps the 4 `starter` shards and does not run the smoke test (the shards contain it), and the feature
 level runs neither. The line level also runs `demo` now. `SKIPPED_AT` in `scripts/ci-changes.mjs` says what each level skips (`feature`: `screens-extra`, `demo`, `starter`,

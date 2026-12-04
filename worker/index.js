@@ -68,7 +68,7 @@ import { forgetProviderKeys, handleMediaProviders } from './media-providers.js';
 import { handlePlan } from './plan-status.js';
 import { handleStatus } from './service-status.js';
 import { handleR2 } from './r2-status.js';
-import { publishScheduled, SCHEDULED_LIST } from './publish.js';
+import { publishScheduled } from './publish.js';
 import { handleAutosave, sweepAutosaves } from './autosave.js';
 import { commitFiles, readFiles } from './github.js';
 import { handlePush, notifyAll, waitForBuilds } from './push.js';
@@ -219,7 +219,7 @@ export default {
     const answer = appAnswer(request, url, env, ctx);
     if (answer) return answer;
     // The build's lists (what is Planlagt) and the apps' files (what the cookie scan visits) are the Worker's own.
-    if (url.pathname === SCHEDULED_LIST || url.pathname.startsWith('/_apps/')) return new Response('Not found', { status: 404 });
+    if (url.pathname.startsWith('/_apps/')) return new Response('Not found', { status: 404 });
     const target = oauth ? undefined : (redirectFor(url) ?? (await withSlash(url, request, env)));
     let response = target
       ? new Response(null, { status: 301, headers: { location: new URL(target, url.origin).href } })

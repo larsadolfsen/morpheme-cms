@@ -37,7 +37,7 @@ attributes, ids and saved ids; Tailwind's own custom properties (`--tw-*` and it
 
 ## Settled in the last rename: `prose`
 
-`prose` → `mo-prose` (the text style: a component root). Its opt-out `not-prose` → `mo-is-not-prose`: it is a state an element takes in the text's style, not a component of its own, so the pattern gives `mo-is-<word>`. Both are saved in content (`<div class="not-prose">` in a page, a theme's wrapper), so they are in `CLASS_NAMES` of `lib/content-class-names.mjs`: the Worker's update into 0.19.0 and `npx morpheme migrate` rewrite them, and the revert brings them back. `NOT_RENAMED` no longer lists either; no exception is left for `prose`. The CSS layer `prose` is a layer name, not a class, and stays.
+`prose` → `mo-prose` (the text style: a component root). Its opt-out `not-prose` → `mo-is-not-prose`: it is a state an element takes in the text's style, not a component of its own, so the pattern gives `mo-is-<word>`. Both are saved in content (`<div class="not-prose">` in a page, a theme's wrapper); a site's owner changes them there. `NOT_RENAMED` no longer lists either; no exception is left for `prose`. The CSS layer `prose` is a layer name, not a class, and stays.
 
 ## Settled by the PM
 
@@ -107,7 +107,7 @@ Left to the theme's PR (M3), because the theme declares or draws them and the ed
 
 ## Settled in M6c
 
-The alignment of a paragraph or a smaller heading: `text-align-center`, `text-align-right` → `mo-has-text-align-center`, `mo-has-text-align-right` (what the block holds, `mo-has-<word>`). They are **not saved in content**: the editor writes only the line `<div data-align="center"></div>` (`lib/text-align.mjs`) and the site's pipeline (`rehypeAlign`) puts the class on the block after it, so no content is rewritten and `lib/content-class-names.mjs` is unchanged. A theme that styled the old classes uses the new ones. The other classes the editor writes into content (`lib/body-size.mjs`, `body-large.mjs`, `eyebrow.mjs`, `text-sizes.mjs`, `text-colors.mjs`) already have their `mo-` names (M6); nothing else the editor saves is an unprefixed class.
+The alignment of a paragraph or a smaller heading: `text-align-center`, `text-align-right` → `mo-has-text-align-center`, `mo-has-text-align-right` (what the block holds, `mo-has-<word>`). They are **not saved in content**: the editor writes only the line `<div data-align="center"></div>` (`lib/text-align.mjs`) and the site's pipeline (`rehypeAlign`) puts the class on the block after it, so no content is rewritten. A theme that styled the old classes uses the new ones. The other classes the editor writes into content (`lib/body-size.mjs`, `body-large.mjs`, `eyebrow.mjs`, `text-sizes.mjs`, `text-colors.mjs`) already have their `mo-` names (M6); nothing else the editor saves is an unprefixed class.
 
 ## Settled in M3
 
@@ -138,7 +138,7 @@ M3 renamed the theme's UI components (`theme/ui/`, `theme/styles/ui/`, `cards.cs
 - an attribute selector on `class` or `style` that spells another name: `[class*="card-"]`, `[class^=block-]`, `[class$=…]`, `[class~=…]`, `[style*="--card"]` (a rename missed these twice);
 - a `mo-` class that does not have the pattern's shape (`mo-cardBody`, `mo-card_body`, `mo-a__b__c`), and a plain `class="…"` attribute with a name that does not start with `mo-`.
 
-What stays unprefixed is not ours and is listed with its reason in `NOT_RENAMED` of `scripts/mo-names.mjs`. `lib/content-class-names.mjs` (the table of the old names the update rewrites) is the one file not read.
+What stays unprefixed is not ours and is listed with its reason in `NOT_RENAMED` of `scripts/mo-names.mjs`.
 
 ## Dropped with the item API (names batch 8i)
 

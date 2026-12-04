@@ -40,15 +40,14 @@ export function nextDue(lastPostDate, every) {
  * @returns {boolean} */
 export const isDue = (lastPostDate, every, now = Date.now()) => todayOf(now) >= nextDue(lastPostDate, every).getTime();
 
-/** The date ("2026-11-01") of the newest blog post that is on the blog: published, or scheduled with its time over.
- * Drafts, hidden posts and posts scheduled for later do not count. Null when there is none.
+/** The date ("2026-11-01") of the newest blog post that is on the blog: published.
+ * Drafts do not count. Null when there is none.
  * @param {import('./entries.mjs').Entry[]} entries
- * @param {number} now
  * @returns {string | null} */
-export function lastPostOf(entries, now = Date.now()) {
+export function lastPostOf(entries) {
   const dates = entries
     .filter((e) => e.collection === 'blog' && e.date && /^\d{4}-\d{2}-\d{2}$/.test(e.date))
-    .filter((e) => stateOf({ status: e.status, publishAt: e.publishAt }, now) === 'published')
+    .filter((e) => stateOf({ status: e.status }) === 'published')
     .map((e) => /** @type {string} */ (e.date));
   return dates.length ? dates.reduce((a, b) => (b > a ? b : a)) : null;
 }

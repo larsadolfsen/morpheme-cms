@@ -19,9 +19,6 @@ import { rehypeVideo } from './lib/video.mjs';
 import { rehypeEmphasize } from './lib/rehype-emphasize.mjs';
 import { rehypeAlign } from './lib/text-align.mjs';
 import { rehypeChecklistNames } from './lib/rehype-checklist-names.mjs';
-import { remarkChecklists } from './lib/remark-checklist.mjs';
-import { remarkListHeads } from './lib/remark-list-head.mjs';
-import { remarkBlockLabels } from './lib/remark-block-label.mjs';
 import { csp, joined } from './lib/csp.mjs';
 import { criticalCss } from './lib/criticalCss.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
@@ -122,9 +119,6 @@ export async function siteConfig() {
       // Videos from YouTube and Vimeo are links until played (packages/editor/lib/video.mjs).
       // The prose column is at most ~720px wide.
       processor: unified({
-        // A Checklist block is read as the check list it has become (lib/remark-checklist.mjs).
-        // A List's label, heading and intro are the text's own lines above it (lib/remark-list-head.mjs).
-        remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels],
         rehypePlugins: [
           // HTML written in the Markdown (tables, iframes, links) as elements before the plugins below,
           // so they see it too (Astro would parse it only after them).

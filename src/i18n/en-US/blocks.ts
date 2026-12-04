@@ -567,16 +567,6 @@ export const blocks = {
     thumbnailHint: 'Shown before the video plays. Without one, the video’s own thumbnail shows.',
     video: 'Video',
   },
-  /** "Checklist" (standard/checklist/). */
-  checklist: {
-    label: 'Checklist',
-    hint: 'List points, each with a check mark.',
-    items: 'Points',
-    item: 'point',
-    text: 'Text',
-    /** The points it is shown with where no page has it (in the site's language). */
-    example: ['An answer within one working day', 'No commitment', 'Free access to the material', 'Help when you need it'],
-  },
   /** "Price cards" (standard/pricecards/). */
   carousel: {
     label: 'Carousel',

@@ -16,9 +16,6 @@ import { eyebrowText } from '../lib/eyebrow.mjs';
 import { bodyLargeText } from '../lib/body-large.mjs';
 import { bodySizeText } from '../lib/body-size.mjs';
 import { alignClass, alignHtml, alignOf } from '../lib/text-align.mjs';
-import { remarkChecklists } from '../lib/remark-checklist.mjs';
-import { remarkListHeads } from '../lib/remark-list-head.mjs';
-import { remarkBlockLabels } from '../lib/remark-block-label.mjs';
 import { topOf } from './sections.mjs';
 import { bodyLargeSchema } from './bodyLarge.mjs';
 import { bodyMediumSchema, bodySmallSchema } from './bodySize.mjs';
@@ -366,40 +363,32 @@ export const headingWithSection = headingSchema.extendSchema((prev) => (ctx) => 
 /** A Milkdown editor of the text, in root (not created yet). @param {HTMLElement | null} root @param {string} markdown
  * @returns {import('@milkdown/kit/core').Editor} */
 export function makeEditor(root, markdown) {
-  return (
-    Editor.make()
-      .config((ctx) => {
-        ctx.set(rootCtx, root);
-        ctx.set(defaultValueCtx, markdown);
-        ctx.update(remarkStringifyOptionsCtx, (options) => ({ ...options, ...stringify }));
-        // Bold as on the site (lib/rehype-emphasize.mjs).
-        ctx.set(strongAttr.key, () => ({ class: EMPHASIZE }));
-      })
-      .use(commonmark)
-      .use(gfm)
-      .use(headingWithSection)
-      .use(paragraphWithAlign)
-      // A Checklist is read as the check list it has become, so the next save writes the list.
-      .use($remark('remarkChecklists', () => remarkChecklists))
-      // A List's label, heading and intro are read as the text's own lines above it, so the next save writes them there.
-      .use($remark('remarkListHeads', () => remarkListHeads))
-      // A block's label is read as the text's own label line before it, so the next save writes it there.
-      .use($remark('remarkBlockLabels', () => remarkBlockLabels))
-      .use(remarkAlignMarkers)
-      .use(remarkSectionMarkers)
-      .use(remarkBlocksOutOfLists)
-      .use(remarkSiteBlocks)
-      .use(siteBlockSchema)
-      .use(remarkTextColors)
-      .use(textColorSchema)
-      .use(textSizeSchema)
-      .use(bodyLargeSchema)
-      .use(bodyMediumSchema)
-      .use(bodySmallSchema)
-      .use(eyebrowSchema)
-      .use(eyebrowKeymap)
-      .use(listKeymap)
-  );
+  return Editor.make()
+    .config((ctx) => {
+      ctx.set(rootCtx, root);
+      ctx.set(defaultValueCtx, markdown);
+      ctx.update(remarkStringifyOptionsCtx, (options) => ({ ...options, ...stringify }));
+      // Bold as on the site (lib/rehype-emphasize.mjs).
+      ctx.set(strongAttr.key, () => ({ class: EMPHASIZE }));
+    })
+    .use(commonmark)
+    .use(gfm)
+    .use(headingWithSection)
+    .use(paragraphWithAlign)
+    .use(remarkAlignMarkers)
+    .use(remarkSectionMarkers)
+    .use(remarkBlocksOutOfLists)
+    .use(remarkSiteBlocks)
+    .use(siteBlockSchema)
+    .use(remarkTextColors)
+    .use(textColorSchema)
+    .use(textSizeSchema)
+    .use(bodyLargeSchema)
+    .use(bodyMediumSchema)
+    .use(bodySmallSchema)
+    .use(eyebrowSchema)
+    .use(eyebrowKeymap)
+    .use(listKeymap);
 }
 
 // The text in parts, for a fixed page's sections (sections.mjs): each block, each heading at the top

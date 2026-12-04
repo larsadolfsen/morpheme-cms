@@ -7,44 +7,27 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-/** Blocks the editor keeps only for old content (`former: true` in their index.tsx): not offered, so not on the page. */
-export const legacyBlocks = {
-  checklist: 'Check lists are typed in the text (lib/remark-checklist.mjs); the block stays for hidden lists and lists without points.',
-};
-
-/** The standard block types the editor offers (a folder with an index.tsx that is not `former`), and the former ones. */
+/** The standard block types the editor offers (a folder with an index.tsx). */
 export function editorBlocks(dir = join(root, 'src/standard')) {
   const offered = [];
-  const former = [];
   for (const d of readdirSync(dir, { withFileTypes: true })) {
-    const file = join(dir, d.name, 'index.tsx');
-    if (!d.isDirectory() || !existsSync(file)) continue;
-    (/^\s*former:\s*true/m.test(readFileSync(file, 'utf8')) ? former : offered).push(d.name);
+    if (d.isDirectory() && existsSync(join(dir, d.name, 'index.tsx'))) offered.push(d.name);
   }
-  return { offered: offered.sort(), former: former.sort() };
+  return { offered: offered.sort() };
 }
 
 /** The `data-block` types on a page's text. */
 export const typesOnPage = (text) => [...new Set([...text.matchAll(/data-block="([^"]+)"/g)].map((m) => m[1]))].sort();
 
 /** What is wrong between the page and the editor; empty when they agree. */
-export function demoBlocksProblems(text, { offered, former }, legacy = legacyBlocks) {
+export function demoBlocksProblems(text, { offered }) {
   const problems = [];
   const onPage = typesOnPage(text);
   for (const type of onPage) {
-    if (type in legacy) problems.push(`Blocks pages show "${type}", a legacy block the editor no longer offers (${legacy[type]}).`);
-    else if (!offered.includes(type)) problems.push(`Blocks pages show "${type}", which is not an editor block.`);
+    if (!offered.includes(type)) problems.push(`Blocks pages show "${type}", which is not an editor block.`);
   }
   for (const type of offered) {
     if (!onPage.includes(type)) problems.push(`The editor offers "${type}", but the Blocks pages have no example of it.`);
-  }
-  for (const type of former) {
-    if (!(type in legacy))
-      problems.push(`"${type}" is marked former in the editor but not listed in legacyBlocks (scripts/demo-blocks.mjs).`);
-  }
-  for (const type of Object.keys(legacy)) {
-    if (!former.includes(type))
-      problems.push(`legacyBlocks lists "${type}", which is not a former block in the editor; remove it or show it.`);
   }
   return problems;
 }

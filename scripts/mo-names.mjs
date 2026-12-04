@@ -25,9 +25,8 @@ export const MAP_PATH = 'docs/superpowers/plans/mo-names/map.json';
 /** Folders and files scanned. The plan's five folders hold the stylesheets; the rest read the names (scripts, lib, the demo, the starter). */
 export const FOLDERS = ['theme', 'src', 'pages', 'defaults', 'site', 'lib', 'starter', 'demo', 'worker', 'bin', 'scripts'];
 const SCANNED = /\.(css|astro|tsx|ts|jsx|js|mjs|html|md)$/;
-/** Not scanned: this tool and its check (they quote names as fixtures), the tables of the old names the content and code rewrites replace (lib/content-class-names.mjs and the generated lib/migrate-code-maps.mjs, the old names are their input), every test file, and generated or copied content. */
-const SKIPPED =
-  /(^|\/)(mo-names|check-mo-names)[^/]*$|^lib\/(content-class-names|migrate-code-maps)\.mjs$|\.test\.mjs$|^demo\/src\/data\/|(^|\/)node_modules\//;
+/** Not scanned: this tool and its check (they quote names as fixtures), the table of old names that the rename tool replaces (the generated lib/migrate-code-maps.mjs, the old names are its input), every test file, and generated or copied content. */
+const SKIPPED = /(^|\/)(mo-names|check-mo-names)[^/]*$|^lib\/migrate-code-maps\.mjs$|\.test\.mjs$|^demo\/src\/data\/|(^|\/)node_modules\//;
 
 /** Classes of other libraries and the ones kept on purpose, with the reason (also in docs/class-names.md). */
 export const NOT_RENAMED = [
@@ -338,10 +337,7 @@ export function mapClass(name, existing = new Set()) {
   if (STATE_WORDS.includes(name)) return ok('state', `mo-is-${name}`);
   if ((m = /^color-(accent|muted)$/.exec(name))) return ok('what it holds (saved in content, M6)', `mo-has-${m[1]}-color`);
   if (name === 'block-eyebrow')
-    return q(
-      'saved in content',
-      'The former block-eyebrow is rewritten in content by lib/migrate-content.mjs; M6 decides (names saved in content).',
-    );
+    return q('saved in content', 'The former block-eyebrow was saved in content; M6 decides (names saved in content).');
   if (name.startsWith('editor-')) return ok("the editor's own part", `mo-${name}`);
   if (name.startsWith('block-')) {
     const rest = name.slice('block-'.length);

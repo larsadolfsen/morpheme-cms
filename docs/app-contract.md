@@ -158,8 +158,6 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/cards/load`
 - `@morphemecms/cms/src/standard/carousel/view`
 - `@morphemecms/cms/src/standard/carousel/load`
-- `@morphemecms/cms/src/standard/checklist/view`
-- `@morphemecms/cms/src/standard/checklist/load`
 - `@morphemecms/cms/src/standard/cookies/view`
 - `@morphemecms/cms/src/standard/cookies/load`
 - `@morphemecms/cms/src/standard/expand/view`
@@ -393,7 +391,7 @@ ones stay as aliases of the same part until a later `THEME_API` removes them, so
 
 ### Removed prop
 
-The update rewrites this in the site's own themes and apps (`lib/migrate-code.mjs`). A store item is never rewritten: its publisher releases a version written to contract 8. `ListItem` keeps Material 3's slot names (`leadingIcon`, `leadingIconSelected`, `leadingAvatar`, `leadingImage`, `leadingVideo`, `leadingMedia`, `trailingIcon`, `trailingSupporting`, `trailing`, as its list tokens name them), and `Card` has no renamed prop.
+The update rewrites nothing in the site's own themes and apps: their owner changes them. A store item is never rewritten: its publisher releases a version written to contract 8. `ListItem` keeps Material 3's slot names (`leadingIcon`, `leadingIconSelected`, `leadingAvatar`, `leadingImage`, `leadingVideo`, `leadingMedia`, `trailingIcon`, `trailingSupporting`, `trailing`, as its list tokens name them), and `Card` has no renamed prop.
 
 | Component | Old prop | New |
 | :--- | :--- | :--- |

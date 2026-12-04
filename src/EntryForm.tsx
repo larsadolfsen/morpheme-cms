@@ -63,7 +63,6 @@ import {
   clean,
   discard as discardWaiting,
   saveDraft,
-  migrateScheduled,
   versionsOf,
   schedule,
   timeOf,
@@ -82,7 +81,6 @@ import VersionSwitch, { versionTabs, WaitingNotice } from './VersionSwitch';
 import { activeApps, versionSwitchOf } from './apps';
 import { usePagePreview } from './pagePreview';
 import { ScreenHidden } from './screenHidden';
-import { migrateStatus } from '../lib/status.mjs';
 import { when } from './when';
 import { savedOn, VersionList, VersionNotice, WithVersions, type ShownVersion } from './Versions';
 import type { Env } from './App';
@@ -169,8 +167,7 @@ function addressNow(collection: MarkdownCollection, file: RepoFile, data: Record
 }
 
 function valuesOf(collection: MarkdownCollection, file: RepoFile): Record<string, unknown> {
-  // A stored `unlisted` is read as published with `noindex` on a page and `unlisted: true` on a post (lib/status.mjs); the next save writes that.
-  const data = migrateStatus(readFields(splitFrontmatter(file.text).yaml), collection.id === 'blog' ? 'post' : 'page');
+  const data = readFields(splitFrontmatter(file.text).yaml);
   return Object.fromEntries(
     collection.fields.map((f) => {
       const v = data[f.name];
@@ -709,7 +706,7 @@ function Form({
     // A standard page is on the site: it cannot be a draft or wait for its time.
     if (
       standard &&
-      (asSaved.status === 'draft' || asSaved.status === 'scheduled') &&
+      asSaved.status === 'draft' &&
       wrongField.stop({ text: t.forms.entry.standardPage(siteText(standard.label), standardPageAt(standard.key)), path: 'status' })
     )
       return;
@@ -881,9 +878,6 @@ function Form({
     const viaDraft = scheduling || (!isNew && !moved && !version && !editsLive && intent === 'save' && (livePublished || !!waiting));
     // Writing the page file from the waiting version (published now) takes its file away.
     const foldWaiting = !!waiting && !viaDraft && intent === 'publish';
-    // A page on the stored status Scheduled (an older site) becomes a draft when it is scheduled again.
-    const legacy = scheduling && !isNew ? migrateScheduled({ path: live.path, text: live.text })[0] : undefined;
-    const legacyText = legacy ? (legacy.text ?? '') : undefined;
     if (intent === 'publish') next = clean(next);
     if (intent === 'save' && next === base.text && !moved && !redirectChanges.length) {
       setBodyChanged(false);
@@ -917,9 +911,8 @@ function Form({
     const changes: Change[] = viaDraft
       ? [
           { path: waitingPath, content: waitingText, oid: waiting?.oid || null },
-          // A new page is made, as a draft, with its waiting version; one on the stored Scheduled becomes a draft.
+          // A new page is made, as a draft, with its waiting version.
           ...(isNew ? [{ path, content: next, oid: null }] : []),
-          ...(legacyText !== undefined ? [{ path: live.path, content: legacyText, oid: live.oid || null }] : []),
           ...used.map((u) => ({ path: u.path, content: u.bytes, oid: null })),
         ]
       : [
@@ -960,15 +953,11 @@ function Form({
     notify({ text: t.common.saving });
     try {
       // A waiting version changes nothing on the website, so it is not waited for; a new page file is made too.
-      const oids = await env.commit(message, changes, change, !viaDraft || isNew || legacyText !== undefined);
+      const oids = await env.commit(message, changes, change, !viaDraft || isNew);
       if (viaDraft) {
         // Kept as a waiting version: the page file, and so the website, is as it was.
         const draft = { path: waitingPath, oid: oids[waitingPath], text: waitingText };
-        const kept = isNew
-          ? { path, oid: oids[path], text: next }
-          : legacyText !== undefined
-            ? { ...live, oid: oids[live.path], text: legacyText }
-            : live;
+        const kept = isNew ? { path, oid: oids[path], text: next } : live;
         images.markSaved(used);
         setLive(kept);
         setWaiting(draft);
@@ -1292,7 +1281,7 @@ function Form({
   // A field of the theme's templates (Field.offered) shows the options the theme offers, and while only one is left that
   // one, not changed here (templateFieldOf). A page's title writes its H1 (onTitle).
   const field = (f: Field) => {
-    // Draft or published is no field: `Publish`, `Unpublish` and the status line say it (a stored `scheduled` is migrated with `Schedule`).
+    // Draft or published is no field: `Publish`, `Unpublish` and the status line say it.
     if (f.name === 'status' || f.name === 'publishAt') return false;
     if (!inUse(f, collection.fields, values)) return false;
     // A new page has no title field: its H1 is its title, typed in the text (the field comes with the saved page).

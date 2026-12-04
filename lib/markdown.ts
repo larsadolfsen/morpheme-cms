@@ -12,17 +12,11 @@ import rehypeStringify from 'rehype-stringify';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
 import { rehypeAlign } from './text-align.mjs';
 import { rehypeChecklistNames } from './rehype-checklist-names.mjs';
-import { remarkChecklists } from './remark-checklist.mjs';
-import { remarkListHeads } from './remark-list-head.mjs';
-import { remarkBlockLabels } from './remark-block-label.mjs';
 
 /** The pipeline, also for a whole page's text (pagePreview.tsx). */
 export const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
-  .use(remarkChecklists)
-  .use(remarkListHeads)
-  .use(remarkBlockLabels)
   .use(remarkSmartypants)
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)

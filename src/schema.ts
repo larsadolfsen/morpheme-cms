@@ -81,7 +81,7 @@ export type Field = {
    * instead of an icon (only with `segments`; the connected buttons' `swatch`). `hint`: shown under the label while it is
    * chosen, in place of the field's own (the status of a page: what each one means). `onPage`: offered only while
    * that relation has a choice on the page being edited (a button that opens a promotion); chosen, it is still shown.
-   * `stored`: a value an older site may still have stored: accepted when saved, but not offered to choose (shown while chosen).
+   * `stored`: a value that is accepted when saved but not offered to choose (shown while chosen).
    * `disabled`: shown, greyed, but not to choose (with `cards`: a side-panel template while no block is chosen for the side column). */
   options?: {
     label: string;
