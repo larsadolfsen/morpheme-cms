@@ -32,30 +32,27 @@
   }
   .mo-tabs__tab {
     display: flex;
-    height: var(--mo-comp-tabs-height, 3rem);
+    height: var(--mo-comp-tabs-height);
     align-items: center;
-    padding: var(--mo-comp-tabs-padding, 0 1rem);
+    padding: var(--mo-comp-tabs-padding);
     white-space: nowrap;
-    color: var(--mo-comp-tabs-text, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-tabs-font-size, var(--mo-sys-typescale-title-small-size));
+    color: var(--mo-comp-tabs-text);
+    font-size: var(--mo-comp-tabs-font-size);
     letter-spacing: var(--mo-sys-typescale-title-small-tracking);
-    font-weight: var(--mo-comp-tabs-weight, var(--mo-sys-typescale-title-small-weight));
+    font-weight: var(--mo-comp-tabs-weight);
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       color var(--mo-sys-motion-spring-default-effects);
   }
   .mo-tabs__tab:hover {
-    background: var(
-      --mo-comp-tabs-hover-surface,
-      color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
-    color: var(--mo-comp-tabs-hover-text, var(--mo-comp-block-text));
+    background: var(--mo-comp-tabs-hover-surface);
+    color: var(--mo-comp-tabs-hover-text);
   }
   .mo-tabs__tab:focus-visible {
     outline-offset: -2px;
   }
   .mo-tabs__tab:is([aria-current='page'], [aria-selected='true']) {
-    color: var(--mo-comp-tabs-selected-text, var(--mo-comp-block-accent));
+    color: var(--mo-comp-tabs-selected-text);
   }
   /* A tab of a tab list is a button, drawn as a link is. */
   button.mo-tabs__tab {
@@ -79,8 +76,8 @@
     place-items: center;
   }
   .mo-tabs__tab-icon > svg {
-    width: var(--mo-comp-tabs-icon-size, 1.5rem);
-    height: var(--mo-comp-tabs-icon-size, 1.5rem);
+    width: var(--mo-comp-tabs-icon-size);
+    height: var(--mo-comp-tabs-icon-size);
   }
   .mo-tabs__tab-label {
     display: inline-flex;
@@ -106,35 +103,29 @@
     box-shadow: inset 0 -1px 0 var(--mo-sys-color-outline-variant);
   }
   .mo-tabs:is(:where(.mo-tabs).mo-is-primary, :where(.mo-tabs).mo-is-secondary):not(:where(.mo-tabs).mo-is-fixed) .mo-tabs__tab {
-    min-width: var(--mo-comp-tabs-min-width, 5.5rem);
+    min-width: var(--mo-comp-tabs-min-width);
     justify-content: center;
   }
   :is(:where(.mo-tabs).mo-is-primary, :where(.mo-tabs).mo-is-secondary) .mo-tabs__tab:active {
-    background: var(
-      --mo-comp-tabs-pressed-surface,
-      var(
-        --mo-comp-tabs-hover-surface,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-      )
-    );
+    background: var(--mo-comp-tabs-pressed-surface);
   }
   :is(:where(.mo-tabs).mo-is-primary, :where(.mo-tabs).mo-is-secondary) .mo-tabs__tab:is(:disabled, [aria-disabled='true']) {
-    opacity: var(--mo-comp-tabs-disabled-opacity, 0.45);
+    opacity: var(--mo-comp-tabs-disabled-opacity);
     background: none;
     cursor: default;
   }
   :where(.mo-tabs).mo-is-primary:not(:where(.mo-tabs).mo-is-inline):has(.mo-tabs__tab-icon) .mo-tabs__tab {
-    height: var(--mo-comp-tabs-stacked-height, 4rem);
+    height: var(--mo-comp-tabs-stacked-height);
   }
   :is(:where(.mo-tabs).mo-is-inline, :where(.mo-tabs).mo-is-secondary) .mo-tabs__tab-content {
     flex-direction: row;
-    gap: var(--mo-comp-tabs-gap, 0.5rem);
+    gap: var(--mo-comp-tabs-gap);
   }
   :where(.mo-tabs).mo-is-primary .mo-tabs__tab-content::after,
   :where(.mo-tabs).mo-is-secondary .mo-tabs__tab::after {
     position: absolute;
     bottom: 0;
-    background: var(--mo-comp-tabs-indicator, var(--mo-comp-block-accent));
+    background: var(--mo-comp-tabs-indicator);
     content: '';
     transform: scaleX(0);
     transition: transform var(--mo-sys-motion-spring-default-spatial);
@@ -142,8 +133,8 @@
   :where(.mo-tabs).mo-is-primary .mo-tabs__tab-content::after {
     left: 0.125rem;
     right: 0.125rem;
-    height: var(--mo-comp-tabs-primary-indicator-height, 3px);
-    border-radius: var(--mo-comp-tabs-primary-indicator-radius, 3px 3px 0 0);
+    height: var(--mo-comp-tabs-primary-indicator-height);
+    border-radius: var(--mo-comp-tabs-primary-indicator-radius);
   }
   :where(.mo-tabs).mo-is-secondary .mo-tabs__tab {
     position: relative;
@@ -151,14 +142,14 @@
   :where(.mo-tabs).mo-is-secondary .mo-tabs__tab::after {
     left: 0;
     right: 0;
-    height: var(--mo-comp-tabs-secondary-indicator-height, 2px);
+    height: var(--mo-comp-tabs-secondary-indicator-height);
   }
   :where(.mo-tabs).mo-is-primary .mo-tabs__tab:is([aria-current='page'], [aria-selected='true']) .mo-tabs__tab-content::after,
   :where(.mo-tabs).mo-is-secondary .mo-tabs__tab:is([aria-current='page'], [aria-selected='true'])::after {
     transform: scaleX(1);
   }
   :where(.mo-tabs).mo-is-secondary .mo-tabs__tab:is([aria-current='page'], [aria-selected='true']) {
-    color: var(--mo-comp-tabs-secondary-selected-text, var(--mo-comp-block-text));
+    color: var(--mo-comp-tabs-secondary-selected-text);
   }
   /* Fixed: the tabs are as wide as the widest tab and never wider (M3 Tabs, Guidelines, Responsive layout: "the maximum width for each
      tab should be determined by the width of the widest tab"); where the row is narrower than that, they share it in equal sections

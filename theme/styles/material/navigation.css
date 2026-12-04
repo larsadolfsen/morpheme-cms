@@ -145,8 +145,8 @@
      destinations"; owner, 22 Nov 2026): 100% wide (Divider, Specs, Measurements: "Divider full-width 100%"), so it takes the drawer's inset
      back, as the sections' divider does; nothing above it, 8dp below (Divider bottom margin 8dp), its colour Outline variant. */
   .mo-navigation-drawer__head-divider {
-    margin-block: 0 var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
-    margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)));
+    margin-block: 0 var(--mo-comp-navigation-drawer-section-gap);
+    margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset-default));
   }
   .mo-navigation-drawer__name {
     font-size: var(--mo-sys-typescale-title-medium-size);

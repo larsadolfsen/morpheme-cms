@@ -6,3 +6,42 @@
     --mo-comp-toolbar-floating-line: transparent;
   }
 }
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-toolbar-docked-backdrop: blur(16px);
+    --mo-comp-toolbar-docked-padding-block: 0.5rem;
+    --mo-comp-toolbar-docked-padding-inline: 1rem;
+    --mo-comp-toolbar-fab-gap: 0.5rem;
+    --mo-comp-toolbar-floating-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-toolbar-floating-padding: 0.5rem;
+    --mo-comp-toolbar-floating-shadow: var(--mo-sys-elevation-level3-shadow);
+    --mo-comp-toolbar-gap: 0.5rem;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-toolbar-docked-container-color: color-mix(in srgb, var(--mo-comp-block-surface) 95%, transparent);
+    --mo-comp-toolbar-floating-line: var(--mo-comp-block-line);
+    --mo-comp-toolbar-standard-text: var(--mo-comp-block-text);
+    --mo-comp-toolbar-vibrant-surface: var(--mo-sys-color-primary-container);
+    --mo-comp-toolbar-vibrant-text: var(--mo-sys-color-on-primary-container);
+  }
+}

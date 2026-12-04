@@ -62,21 +62,13 @@ const surfaces = [
     'background: var(--mo-comp-side-sheet-modal-surface, var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level1-color)));',
     2,
   ],
-  ['scrolled top app bar', 'background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));', 1],
+  ['scrolled top app bar', 'background: var(--mo-comp-top-app-bar-stuck-surface);', 1],
   ['menu, menu group and select list', 'background: var(--mo-comp-menus-standard-container-color);', 3],
-  [
-    'modal navigation drawer (the expanded rail, modal)',
-    'background: var(--mo-comp-navigation-drawer-surface, var(--mo-sys-elevation-level2-color));',
-    1,
-  ],
-  [
-    'standard navigation drawer (the expanded rail, standard)',
-    'background: var(--mo-comp-navigation-drawer-surface, var(--mo-sys-elevation-level0-color));',
-    1,
-  ],
+  ['modal navigation drawer (the expanded rail, modal)', 'background: var(--mo-comp-navigation-drawer-surface);', 1],
+  ['standard navigation drawer (the expanded rail, standard)', 'background: var(--mo-comp-navigation-drawer-standard-surface);', 1],
   ['rich tooltip', 'background: var(--mo-comp-tooltip-rich-surface, var(--mo-sys-elevation-level2-color));', 1],
-  ['standard navigation rail', 'background: var(--mo-comp-navigation-rail-surface, var(--mo-sys-elevation-level0-color));', 1],
-  ['modal navigation rail', 'background: var(--mo-comp-navigation-rail-modal-surface, var(--mo-sys-elevation-level2-color));', 1],
+  ['standard navigation rail', 'background: var(--mo-comp-navigation-rail-surface);', 1],
+  ['modal navigation rail', 'background: var(--mo-comp-navigation-rail-modal-surface);', 1],
   ['search view', 'background: var(--mo-comp-search-view-surface);', 1],
 ];
 
@@ -88,9 +80,9 @@ for (const [part, line, times] of surfaces) {
 
 // Parts that keep their surface: the top app bar at rest, and the role parts.
 const unchanged = [
-  'background: var(--mo-comp-top-app-bar-surface, color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent));',
+  'background: var(--mo-comp-top-app-bar-surface);',
   'background: var(--mo-comp-search-bar-container-color);',
-  'background: var(--mo-comp-nav-bar-container-color, var(--mo-comp-block-surface));',
+  'background: var(--mo-comp-nav-bar-container-color);',
   'background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));',
   'background: var(--mo-comp-switch-unselected-handle-color, var(--mo-comp-block-surface));',
 ];
@@ -130,17 +122,13 @@ const restShadows = [
     'var(--mo-comp-date-picker-docked-shadow, var(--mo-comp-dialog-shadow, var(--mo-sys-elevation-level3-rest-shadow)));',
     1,
   ],
-  ['scrolled top app bar', 'box-shadow: var(--mo-comp-top-app-bar-stuck-shadow, var(--mo-sys-elevation-level2-rest-shadow));', 1],
-  ['modal navigation rail', 'box-shadow: var(--mo-comp-navigation-rail-modal-shadow, var(--mo-sys-elevation-level2-shadow));', 1],
-  [
-    'modal navigation drawer (the expanded rail, modal: M3 level 2, 3dp)',
-    'box-shadow: var(--mo-comp-navigation-drawer-shadow, var(--mo-sys-elevation-level2-shadow));',
-    1,
-  ],
+  ['scrolled top app bar', 'box-shadow: var(--mo-comp-top-app-bar-stuck-shadow);', 1],
+  ['modal navigation rail', 'box-shadow: var(--mo-comp-navigation-rail-modal-shadow);', 1],
+  ['modal navigation drawer (the expanded rail, modal: M3 level 2, 3dp)', 'box-shadow: var(--mo-comp-navigation-drawer-shadow);', 1],
   ['menu, menu group and select list', 'var(--mo-comp-menu-container-elevation);', 3],
   ['rich tooltip', 'var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));', 1],
   ['search view', 'var(--mo-comp-search-view-shadow);', 1],
-  ['floating toolbar', 'var(--mo-comp-toolbar-floating-shadow, var(--mo-sys-elevation-level3-shadow));', 1],
+  ['floating toolbar', 'var(--mo-comp-toolbar-floating-shadow);', 1],
   ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow);', 2],
   ['snackbar', 'box-shadow: var(--mo-comp-snackbar-shadow, var(--mo-sys-elevation-level3-shadow));', 1],
   ['switch handle', 'box-shadow: var(--mo-comp-switch-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 1],

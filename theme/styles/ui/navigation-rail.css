@@ -40,15 +40,15 @@
      FAB over them; wide, each destination's icon and label side by side in the pill. */
   .mo-nav-rail {
     display: flex;
-    width: var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem);
+    width: var(--mo-comp-nav-rail-collapsed-container-width);
     flex-shrink: 0;
     flex-direction: column;
     gap: 1.5rem;
     overflow: hidden;
-    border-radius: var(--mo-comp-navigation-rail-radius, 0);
-    padding: var(--mo-comp-nav-rail-padding, 1rem 0.75rem);
-    background: var(--mo-comp-navigation-rail-surface, var(--mo-sys-elevation-level0-color));
-    box-shadow: inset -1px 0 0 var(--mo-comp-nav-rail-line, var(--mo-comp-block-line));
+    border-radius: var(--mo-comp-navigation-rail-radius);
+    padding: var(--mo-comp-nav-rail-padding);
+    background: var(--mo-comp-navigation-rail-surface);
+    box-shadow: inset -1px 0 0 var(--mo-comp-nav-rail-line);
     transition:
       width var(--mo-sys-motion-spring-default-spatial),
       margin var(--mo-sys-motion-spring-default-spatial),
@@ -58,27 +58,24 @@
       visibility 0s linear var(--mo-sys-motion-spring-default-spatial-duration);
   }
   .mo-nav-rail[data-expanded] {
-    width: var(--mo-comp-nav-rail-expanded-width, 16rem);
+    width: var(--mo-comp-nav-rail-expanded-width);
     transition-delay: 0s;
   }
   /* Modal: expanded over the content, which keeps its place (the margin takes back what the rail grows by), over the
      scrim. The rail stands in a row beside the content, so its z-index holds without a position of its own. */
   .mo-nav-rail__modal[data-expanded] {
     z-index: 50;
-    margin-inline-end: calc(var(--mo-comp-nav-rail-collapsed-container-width, 5.5rem) - var(--mo-comp-nav-rail-expanded-width, 16rem));
-    border-start-end-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
-    border-end-end-radius: var(--mo-comp-nav-rail-modal-radius, var(--mo-comp-block-radius));
-    background: var(--mo-comp-navigation-rail-modal-surface, var(--mo-sys-elevation-level2-color));
-    box-shadow: var(--mo-comp-navigation-rail-modal-shadow, var(--mo-sys-elevation-level2-shadow));
+    margin-inline-end: calc(var(--mo-comp-nav-rail-collapsed-container-width) - var(--mo-comp-nav-rail-expanded-width));
+    border-start-end-radius: var(--mo-comp-nav-rail-modal-radius);
+    border-end-end-radius: var(--mo-comp-nav-rail-modal-radius);
+    background: var(--mo-comp-navigation-rail-modal-surface);
+    box-shadow: var(--mo-comp-navigation-rail-modal-shadow);
   }
   .mo-nav-rail__scrim {
     position: fixed;
     inset: 0;
     z-index: 49;
-    background: var(
-      --mo-comp-navigation-rail-scrim,
-      color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 40%, transparent)
-    );
+    background: var(--mo-comp-navigation-rail-scrim);
     animation: navigation-rail-scrim-in var(--mo-sys-motion-spring-default-effects);
   }
   .mo-nav-rail__scrim[hidden] {
@@ -97,7 +94,7 @@
     box-shadow: none;
   }
   .mo-nav-rail__hide.mo-nav-rail__modal[data-expanded] {
-    margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width, 16rem));
+    margin-inline-end: calc(-1 * var(--mo-comp-nav-rail-expanded-width));
   }
   .mo-nav-rail__header {
     display: flex;
@@ -128,7 +125,7 @@
     display: flex;
     min-height: 0;
     flex-direction: column;
-    gap: var(--mo-comp-navigation-rail-item-gap, 0.75rem);
+    gap: var(--mo-comp-navigation-rail-item-gap);
     overflow-x: hidden;
     overflow-y: auto;
   }
@@ -136,16 +133,16 @@
   .mo-nav-rail__section {
     display: flex;
     flex-direction: column;
-    gap: var(--mo-comp-navigation-rail-item-gap, 0.75rem);
+    gap: var(--mo-comp-navigation-rail-item-gap);
   }
   .mo-nav-rail__section + .mo-nav-rail__section {
-    border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
-    padding-top: var(--mo-comp-navigation-rail-item-gap, 0.75rem);
+    border-top: var(--mo-comp-divider-thickness) solid var(--mo-comp-divider-color);
+    padding-top: var(--mo-comp-navigation-rail-item-gap);
   }
   .mo-nav-rail__section-label {
     display: none;
     padding-inline: 1rem;
-    color: var(--mo-comp-navigation-rail-section-label-text, var(--mo-comp-block-muted));
+    color: var(--mo-comp-navigation-rail-section-label-text);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -163,7 +160,7 @@
   .mo-nav-rail__trailing-supporting {
     display: none;
     margin-inline-start: auto;
-    color: var(--mo-comp-navigation-rail-inactive-label-text-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-navigation-rail-inactive-label-text-color);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
@@ -178,12 +175,12 @@
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
-    color: var(--mo-comp-navigation-rail-inactive-label-text-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-navigation-rail-inactive-label-text-color);
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
   .mo-nav-rail__item[aria-current] {
-    color: var(--mo-comp-navigation-rail-active-label-text-color, var(--mo-comp-block-text));
+    color: var(--mo-comp-navigation-rail-active-label-text-color);
   }
   button.mo-nav-rail__item {
     width: 100%;
@@ -193,37 +190,34 @@
     display: contents;
   }
   .mo-nav-rail__icon {
-    width: var(--mo-comp-navigation-rail-indicator-width, 3.5rem);
-    height: var(--mo-comp-navigation-rail-indicator-height, 2rem);
-    border-radius: var(--mo-comp-navigation-rail-active-indicator-shape, var(--mo-sys-shape-corner-full));
+    width: var(--mo-comp-navigation-rail-indicator-width);
+    height: var(--mo-comp-navigation-rail-indicator-height);
+    border-radius: var(--mo-comp-navigation-rail-active-indicator-shape);
   }
   .mo-nav-rail__item:hover .mo-nav-rail__icon {
-    background: var(
-      --mo-comp-nav-rail-indicator-hover,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-nav-rail-indicator-hover);
   }
   .mo-nav-rail__item[aria-current] .mo-nav-rail__icon {
-    background: var(--mo-comp-navigation-rail-active-indicator-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
+    background: var(--mo-comp-navigation-rail-active-indicator-color);
+    color: var(--mo-comp-nav-rail-indicator-text);
   }
   .mo-nav-rail__label {
-    font-size: var(--mo-comp-navigation-rail-label-font-size, var(--mo-sys-typescale-label-medium-size));
+    font-size: var(--mo-comp-navigation-rail-label-font-size);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
-    font-weight: var(--mo-comp-navigation-rail-label-weight, var(--mo-sys-typescale-label-medium-weight));
+    font-weight: var(--mo-comp-navigation-rail-label-weight);
   }
   .mo-nav-rail__item[aria-current] .mo-nav-rail__label {
-    font-weight: var(--mo-comp-nav-rail-label-selected-weight, 700);
+    font-weight: var(--mo-comp-nav-rail-label-selected-weight);
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__item {
     align-items: stretch;
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__indicator {
     display: flex;
-    height: var(--mo-comp-navigation-rail-expanded-indicator-height, 3.5rem);
+    height: var(--mo-comp-navigation-rail-expanded-indicator-height);
     align-items: center;
     gap: 0.75rem;
-    border-radius: var(--mo-comp-navigation-rail-active-indicator-shape, var(--mo-sys-shape-corner-full));
+    border-radius: var(--mo-comp-navigation-rail-active-indicator-shape);
     padding: 0 1.5rem 0 1rem;
     transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
@@ -233,17 +227,14 @@
     background: none;
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__item:hover .mo-nav-rail__indicator {
-    background: var(
-      --mo-comp-nav-rail-indicator-hover,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    background: var(--mo-comp-nav-rail-indicator-hover);
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__item[aria-current] .mo-nav-rail__indicator {
-    background: var(--mo-comp-navigation-rail-active-indicator-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-nav-rail-indicator-text, var(--mo-comp-block-accent));
+    background: var(--mo-comp-navigation-rail-active-indicator-color);
+    color: var(--mo-comp-nav-rail-indicator-text);
   }
   .mo-nav-rail[data-expanded] .mo-nav-rail__label {
-    font-size: var(--mo-comp-navigation-rail-expanded-label-font-size, var(--mo-sys-typescale-label-large-size));
+    font-size: var(--mo-comp-navigation-rail-expanded-label-font-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
   @media (prefers-reduced-motion: reduce) {

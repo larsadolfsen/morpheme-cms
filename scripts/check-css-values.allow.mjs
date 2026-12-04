@@ -112,4 +112,10 @@ export const allow = [
     reason:
       "the video facade's play icon sits on a video, M3's case for a shadow (\"Protect elements\"); drop-shadow() takes one shadow and not the level tokens' two-part list, so it keeps a drop-shadow of level 3's strength until the icon is drawn as a box",
   },
+  {
+    file: /^theme\/styles\/tokens\/ui\/comp\/tabs\.css$/,
+    line: /^--mo-comp-tabs-primary-indicator-radius: 3px 3px 0 0$/,
+    reason:
+      "M3's primary tab indicator is 3dp high with its top corners rounded 3dp (Tabs, Specs); the corner scale has no 3dp step. It was the fallback of this variable before step 4.3 of 0.19.10 declared it.",
+  },
 ];

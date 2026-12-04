@@ -1,0 +1,50 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-top-app-bar-avatar-size: 2rem;
+    --mo-comp-top-app-bar-backdrop: blur(16px);
+    --mo-comp-top-app-bar-gap: 0.25rem;
+    --mo-comp-top-app-bar-headline-letter-spacing: var(--mo-sys-typescale-title-large-tracking);
+    --mo-comp-top-app-bar-headline-weight: var(--mo-sys-typescale-title-large-weight);
+    --mo-comp-top-app-bar-height: 4rem;
+    --mo-comp-top-app-bar-large-headline-font-size: var(--mo-sys-typescale-display-small-size);
+    --mo-comp-top-app-bar-large-padding-bottom: 1rem;
+    --mo-comp-top-app-bar-large-subtitle-font-size: var(--mo-sys-typescale-title-medium-size);
+    --mo-comp-top-app-bar-line: transparent;
+    --mo-comp-top-app-bar-line-width: 1px;
+    --mo-comp-top-app-bar-medium-headline-font-size: var(--mo-sys-typescale-headline-medium-size);
+    --mo-comp-top-app-bar-medium-padding-bottom: 0.75rem;
+    --mo-comp-top-app-bar-medium-subtitle-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-top-app-bar-padding: 0.5rem;
+    --mo-comp-top-app-bar-small-headline-font-size: var(--mo-sys-typescale-title-large-size);
+    --mo-comp-top-app-bar-small-subtitle-font-size: var(--mo-sys-typescale-label-medium-size);
+    --mo-comp-top-app-bar-stuck-shadow: var(--mo-sys-elevation-level2-rest-shadow);
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-top-app-bar-headline-color: var(--mo-comp-block-text);
+    --mo-comp-top-app-bar-stuck-line: color-mix(in oklab, var(--mo-sys-color-outline-variant) 60%, transparent);
+    --mo-comp-top-app-bar-stuck-surface: var(--mo-sys-elevation-level2-color);
+    --mo-comp-top-app-bar-subtitle-color: var(--mo-comp-block-muted);
+    --mo-comp-top-app-bar-surface: color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent);
+  }
+}

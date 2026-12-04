@@ -24,18 +24,18 @@
 @layer components {
   /* Top app bar (m3.material.io/components/top-app-bar). */
   .mo-top-app-bar {
-    border-bottom: var(--mo-comp-top-app-bar-line-width, 1px) solid var(--mo-comp-top-app-bar-line, transparent);
-    background: var(--mo-comp-top-app-bar-surface, color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent));
-    backdrop-filter: var(--mo-comp-top-app-bar-backdrop, blur(16px));
+    border-bottom: var(--mo-comp-top-app-bar-line-width) solid var(--mo-comp-top-app-bar-line);
+    background: var(--mo-comp-top-app-bar-surface);
+    backdrop-filter: var(--mo-comp-top-app-bar-backdrop);
     transition:
       background-color var(--mo-sys-motion-spring-default-effects),
       border-color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
   }
   .mo-top-app-bar[data-stuck] {
-    border-color: var(--mo-comp-top-app-bar-stuck-line, color-mix(in oklab, var(--mo-sys-color-outline-variant) 60%, transparent));
-    background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));
-    box-shadow: var(--mo-comp-top-app-bar-stuck-shadow, var(--mo-sys-elevation-level2-rest-shadow));
+    border-color: var(--mo-comp-top-app-bar-stuck-line);
+    background: var(--mo-comp-top-app-bar-stuck-surface);
+    box-shadow: var(--mo-comp-top-app-bar-stuck-shadow);
   }
   /* With a kind: the leading button, the headline (or the search bar) and the trailing elements in a row, and what else
      is in it under them. */
@@ -49,10 +49,10 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'leading headline trailing';
     align-items: center;
-    column-gap: var(--mo-comp-top-app-bar-gap, 0.25rem);
-    min-height: var(--mo-comp-top-app-bar-height, 4rem);
-    padding-inline: var(--mo-comp-top-app-bar-padding, 0.5rem);
-    color: var(--mo-comp-top-app-bar-headline-color, var(--mo-comp-block-text));
+    column-gap: var(--mo-comp-top-app-bar-gap);
+    min-height: var(--mo-comp-top-app-bar-height);
+    padding-inline: var(--mo-comp-top-app-bar-padding);
+    color: var(--mo-comp-top-app-bar-headline-color);
   }
   .mo-top-app-bar
     > :not(.mo-top-app-bar__leading, .mo-top-app-bar__headline-group, .mo-top-app-bar__search-bar, .mo-top-app-bar__trailing) {
@@ -62,7 +62,7 @@
   .mo-top-app-bar__trailing {
     display: flex;
     align-items: center;
-    gap: var(--mo-comp-top-app-bar-gap, 0.25rem);
+    gap: var(--mo-comp-top-app-bar-gap);
   }
   .mo-top-app-bar__leading {
     grid-area: leading;
@@ -75,8 +75,8 @@
     margin-inline: 0.25rem;
   }
   .mo-top-app-bar__trailing > img {
-    width: var(--mo-comp-top-app-bar-avatar-size, 2rem);
-    height: var(--mo-comp-top-app-bar-avatar-size, 2rem);
+    width: var(--mo-comp-top-app-bar-avatar-size);
+    height: var(--mo-comp-top-app-bar-avatar-size);
     margin-inline: 0.5rem;
     border-radius: var(--mo-sys-shape-corner-full);
     object-fit: cover;
@@ -93,9 +93,9 @@
     margin: 0;
     overflow: hidden;
     font-family: inherit;
-    font-size: var(--mo-comp-top-app-bar-small-headline-font-size, var(--mo-sys-typescale-title-large-size));
-    font-weight: var(--mo-comp-top-app-bar-headline-weight, var(--mo-sys-typescale-title-large-weight));
-    letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing, var(--mo-sys-typescale-title-large-tracking));
+    font-size: var(--mo-comp-top-app-bar-small-headline-font-size);
+    font-weight: var(--mo-comp-top-app-bar-headline-weight);
+    letter-spacing: var(--mo-comp-top-app-bar-headline-letter-spacing);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -103,8 +103,8 @@
   .mo-top-app-bar__subtitle {
     margin: 0;
     overflow: hidden;
-    color: var(--mo-comp-top-app-bar-subtitle-color, var(--mo-comp-block-muted));
-    font-size: var(--mo-comp-top-app-bar-small-subtitle-font-size, var(--mo-sys-typescale-label-medium-size));
+    color: var(--mo-comp-top-app-bar-subtitle-color);
+    font-size: var(--mo-comp-top-app-bar-small-subtitle-font-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -127,7 +127,7 @@
   /* Medium and large flexible: the bar with the buttons, the headline under it, larger and wrapping when it is long;
      collapsed, the headline in the bar as in a small one. */
   .mo-top-app-bar:is(:where(.mo-top-app-bar).mo-is-medium-flexible, :where(.mo-top-app-bar).mo-is-large-flexible) {
-    grid-template-rows: var(--mo-comp-top-app-bar-height, 4rem) auto;
+    grid-template-rows: var(--mo-comp-top-app-bar-height) auto;
     grid-template-areas:
       'leading . trailing'
       'headline headline headline';
@@ -138,27 +138,27 @@
     overflow-wrap: break-word;
   }
   :where(.mo-top-app-bar).mo-is-medium-flexible:not([data-collapsed]) .mo-top-app-bar__headline-group {
-    padding-bottom: var(--mo-comp-top-app-bar-medium-padding-bottom, 0.75rem);
+    padding-bottom: var(--mo-comp-top-app-bar-medium-padding-bottom);
   }
   :where(.mo-top-app-bar).mo-is-medium-flexible:not([data-collapsed]) .mo-top-app-bar__headline {
-    font-size: var(--mo-comp-top-app-bar-medium-headline-font-size, var(--mo-sys-typescale-headline-medium-size));
+    font-size: var(--mo-comp-top-app-bar-medium-headline-font-size);
     line-height: var(--mo-sys-typescale-headline-medium-line-height);
   }
   :where(.mo-top-app-bar).mo-is-medium-flexible:not([data-collapsed]) .mo-top-app-bar__subtitle {
     margin-top: 0.125rem;
-    font-size: var(--mo-comp-top-app-bar-medium-subtitle-font-size, var(--mo-sys-typescale-label-large-size));
+    font-size: var(--mo-comp-top-app-bar-medium-subtitle-font-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
   }
   :where(.mo-top-app-bar).mo-is-large-flexible:not([data-collapsed]) .mo-top-app-bar__headline-group {
-    padding-bottom: var(--mo-comp-top-app-bar-large-padding-bottom, 1rem);
+    padding-bottom: var(--mo-comp-top-app-bar-large-padding-bottom);
   }
   :where(.mo-top-app-bar).mo-is-large-flexible:not([data-collapsed]) .mo-top-app-bar__headline {
-    font-size: var(--mo-comp-top-app-bar-large-headline-font-size, var(--mo-sys-typescale-display-small-size));
+    font-size: var(--mo-comp-top-app-bar-large-headline-font-size);
     line-height: var(--mo-sys-typescale-display-small-line-height);
   }
   :where(.mo-top-app-bar).mo-is-large-flexible:not([data-collapsed]) .mo-top-app-bar__subtitle {
     margin-top: 0.25rem;
-    font-size: var(--mo-comp-top-app-bar-large-subtitle-font-size, var(--mo-sys-typescale-title-medium-size));
+    font-size: var(--mo-comp-top-app-bar-large-subtitle-font-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
   }
   .mo-top-app-bar:is(:where(.mo-top-app-bar).mo-is-medium-flexible, :where(.mo-top-app-bar).mo-is-large-flexible)[data-collapsed] {
