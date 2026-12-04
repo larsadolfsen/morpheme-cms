@@ -64,7 +64,7 @@ import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './sheetPlacement.mjs';
 import { sheetSteps } from './liveSheet.mjs';
 import { usePane } from './PaneHost';
-import { siteFollowKeyboard } from './themeUi';
+import { siteFollowKeyboard, siteSheetLeft } from './themeUi';
 import { typedInPlace } from './typedInPlace.mjs';
 import { useSheetBack } from './useSheetBack';
 import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as takeCopy } from './sheetCopy.mjs';
@@ -376,7 +376,7 @@ export function useBlockDialog(
     if (open && look === 'sheet') {
       if (sheet && !sheet.open) sheet.showModal();
     } else if (sheet?.open) sheet.close();
-  }, [look, !!open]);
+  }, [look, open]);
 
   // The subpage (a block's fields on a compact window): a modal <dialog> over the form, as the crop view is. The form under it stays as it was
   // (its scroll place too), and does not scroll; the page's top and bottom bars are the dialog's own; it keeps above the on-screen keyboard.
@@ -460,7 +460,10 @@ export function useBlockDialog(
       else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
-      setOpen(null);
+      // The sheet slides out on its own (closing does not wait for it) and keeps what it shows until it has left.
+      if (dialog.current) await siteSheetLeft(dialog.current);
+      // Something opened while it left (a row from the Insert sheet's "Fill from a list") is not closed with it.
+      if (!openNow.current) setOpen(null);
     })();
   };
 
