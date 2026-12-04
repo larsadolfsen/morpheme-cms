@@ -20,7 +20,19 @@
    and -1 for right-to-left text, declared in tokens/base/sys.css); Back reverses it. Both fade on the fast effects spring at the same time, at the start,
    the fastest part of the slide (M3, Clean fades: "If a cross fade needs to occur, keep it quick and hide it during the fastest part of the transition");
    the two have the same curve and length, so the pages' opacity always adds up to one. Never a bounce (M3, Simple style): on an expressive site motionCss
-   (lib/motion.ts) gives these two types the standard scheme's spatial springs. With reduced motion none of it slides, only the fade above applies. */
+   (lib/motion.ts) gives these two types the standard scheme's spatial springs. With reduced motion none of it slides, only the fade above applies.
+
+   Container transform (M3, Transition patterns: "This pattern is used to seamlessly transform an element to show more detail, like a Card expanding into a
+   details page", "Persistent elements are used to seamlessly connect the start and end state of the transition. The most common persistent element is a
+   container… It can also be an important element, like a hero image"; Applying transitions: "Use a container transform transition for hero moments rather
+   than a forward and backward transition"): a card whose link goes to a page that shows the card's image first (theme/ui/transitions.ts says how the two
+   match, and gives the move the type `container-transform`) moves that one image, named `mo-hero` on both pages, from its place in the card to its place in the
+   page, and back with Back, as one group on the site's own slow spatial spring (never the standard scheme's: the hero moment is M3's expressive one, plan
+   rule 8). The image's two snapshots, the card's and the page's, cross-fade on the fast effects spring (the same curve, so the two always add up to one) and are cut to fill
+   the group (they have different shapes). The rest of the page is the clean fade above (it neither slides nor scales: "Only important elements like hero images remain persistent throughout the
+   transition"). An image that has no partner on the other page (the page does not show it first) is not part of the move: it leaves with its page, as the page
+   does. With reduced motion nothing is named (theme/ui/transitions.ts), so the container's size does not move (M3: "Disable decorative effects like parallax or
+   shape morphing") and only the fade applies. */
 @view-transition {
   navigation: auto;
 }
@@ -35,13 +47,15 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(root) {
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(root),
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(mo-hero):only-child {
       animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
     }
     :root:not(:active-view-transition-type(forward, backward))::view-transition-new(root) {
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-default-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
     }
-    :root:active-view-transition-type(forward)::view-transition-old(root) {
+    :root:active-view-transition-type(forward)::view-transition-old(root),
+    :root:active-view-transition-type(forward)::view-transition-old(mo-hero):only-child {
       animation:
         mo-transition-slide-out-to-start var(--mo-sys-motion-spring-slow-spatial) both,
         mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
@@ -51,7 +65,8 @@
         mo-transition-slide-in-from-end var(--mo-sys-motion-spring-slow-spatial) both,
         mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
-    :root:active-view-transition-type(backward)::view-transition-old(root) {
+    :root:active-view-transition-type(backward)::view-transition-old(root),
+    :root:active-view-transition-type(backward)::view-transition-old(mo-hero):only-child {
       animation:
         mo-transition-slide-out-to-end var(--mo-sys-motion-spring-slow-spatial) both,
         mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
@@ -60,6 +75,21 @@
       animation:
         mo-transition-slide-in-from-start var(--mo-sys-motion-spring-slow-spatial) both,
         mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-group(mo-hero) {
+      animation: -ua-view-transition-group-anim-mo-hero var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    ::view-transition-old(mo-hero),
+    ::view-transition-new(mo-hero) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    ::view-transition-old(mo-hero) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-hero) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
   }
   @keyframes mo-transition-fade-out {

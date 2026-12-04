@@ -58,13 +58,15 @@ export function CardMedia({ card }: { card: LinkCard }) {
 }
 
 /** The `media` of a card's props (Card.tsx): the image cut to the part the owner chose, or the video with its play button, edge to edge at the
- * top; nothing for an icon (it is the card's `icon`) or none. */
+ * top; nothing for an icon (it is the card's `icon`) or none. The image of a card with a page is the one that moves into the page when the page shows it first
+ * (`data-mo-hero`, theme/ui/transitions.ts: the container transform, M3's hero moment). */
 function mediaOf(card: LinkCard) {
   if (card.media === 'image' && card.image) {
     const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
     return (
       <MediaBox ratio={w && h ? w / h : 3 / 2}>
         <img
+          data-mo-hero={card.href ? '' : undefined}
           style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
           src={card.image.src}
           srcSet={card.image.srcset}

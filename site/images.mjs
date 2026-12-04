@@ -130,6 +130,8 @@ export function rehypeResponsiveImages({ sizes, eagerFirst = true }) {
           // Without a featured image the first image in the text is often the largest element on screen: load it now.
           node.properties.loading = 'eager';
           node.properties.fetchpriority = 'high';
+          // The image a card's image moves into when the card links to this page (HERO_ID, theme/ui/transitions.ts); the page waits for it to be read (Base.astro).
+          node.properties.id = 'mo-hero';
           first = false;
         } else node.properties.loading ??= 'lazy';
         node.properties.decoding ??= 'async';

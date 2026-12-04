@@ -4,9 +4,16 @@
 // Which one a move is, is decided in the new page's <head> before its first paint (transitionTypeScript, below), with the reduced-motion question every transition asks the same way.
 
 // `top-level` is a move between two destinations of the header (M3, Top level: "navigate between top-level destinations"), `forward` and `backward` one between
-// consecutive levels of the site.
-export const TRANSITION_TYPES = ['top-level', 'forward', 'backward'] as const;
+// consecutive levels of the site, and `container-transform` the move of a card's image into the page it opens (and back), M3's hero moment.
+export const TRANSITION_TYPES = ['top-level', 'forward', 'backward', 'container-transform'] as const;
 export type TransitionType = (typeof TRANSITION_TYPES)[number];
+
+/** The name the one image that moves from a card to its page (and back) has on both pages (theme/styles/transitions.css reads it). */
+export const HERO_NAME = 'mo-hero';
+/** The id of the page's first image (rehypeResponsiveImages, site/images.mjs): the hero a card's image moves into. A card's image (theme/blocks/cards) has the attribute `data-mo-hero` instead, since a list has many. */
+export const HERO_ID = 'mo-hero';
+/** Where the old page tells the new one which card moved (a session's storage: the two pages share no memory). */
+export const HERO_KEY = 'mo-hero';
 
 /** The visitor's own setting (M3, Applying transitions: with reduced motion a transition uses "subtle fades instead of intense sliding or scaling"). */
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -19,17 +26,29 @@ export function transitionsReduced(): boolean {
 
 /**
  * The script that gives every move between two pages of the site its type, the one rule of the site's transitions (theme/styles/transitions.css reads the type):
+ * - a card whose link goes to a page that shows the card's image first is `container-transform`, in both directions (below); no `forward` or `backward`;
  * - between two destinations of the header (the front page, the logo, and each item of the main menu) the type is `top-level`, whatever the depth;
  * - else browser Back (a traversal to an earlier entry of the history) is `backward`;
  * - else a path with more segments than the one it comes from is `forward`, and one with fewer is `backward` (M3, Forward and backward: "navigating between
  *   screens at consecutive levels of hierarchy");
  * - any other move (the same depth, the same page, an address of another origin, a first visit) has no type and fades.
+ *
+ * **How a card and its page match** (docs/superpowers/plans/2026-12-01-page-transitions.md, *Container transform*): the card's image and the page's first image are
+ * the same image when they have the same address (`src`: the address of the image in the Library, with no format and crop), and the card is the one of the move when
+ * its link goes to the page. The old page names the one card image (`view-transition-name: mo-hero`) and keeps a note in the session's storage: the image's address,
+ * the list's path, the page's path and the card's place among the list's cards. The new page names its first image (`#mo-hero`), or the card of the note when it is
+ * the list again, only when the note says the move is that one and the addresses are the same. One name is on one element at a time, so no two cards, and no name
+ * of a path or an address, can clash. A note that does not fit the move is deleted. Nothing is named, and the move is `forward` or `backward`, when the page does
+ * not show the same image first, with reduced motion (the container's shape moving is a decorative effect, M3, Applying transitions: "Disable decorative effects
+ * like parallax or shape morphing") and where the session's storage is not there.
+ *
  * Written into the <head> by Base.astro: the new page's `pagereveal` comes before its first paint, so a module script, which runs after the page is read,
  * would be late. A path is its `pathname` with no trailing slash; its depth is its number of segments.
  * @param hrefs The main menu's items' addresses.
  */
 export function transitionTypeScript(hrefs: string[]): string {
   return `(function (hrefs) {
+  var HERO = ${JSON.stringify(HERO_NAME)};
   var pathOf = function (url) {
     var u = new URL(url, location.origin);
     return u.origin === location.origin ? u.pathname.replace(/\\/+$/, '') || '/' : '';
@@ -38,15 +57,96 @@ export function transitionTypeScript(hrefs: string[]): string {
     return path.split('/').filter(Boolean).length;
   };
   var destinations = ['/'].concat(hrefs).map(pathOf).filter(Boolean);
+  var reduced = function () {
+    return matchMedia(${JSON.stringify(REDUCED_MOTION_QUERY)}).matches;
+  };
+  var read = function () {
+    try {
+      return JSON.parse(sessionStorage.getItem(${JSON.stringify(HERO_KEY)}));
+    } catch (e) {
+      return null;
+    }
+  };
+  var write = function (note) {
+    try {
+      if (note) sessionStorage.setItem(${JSON.stringify(HERO_KEY)}, JSON.stringify(note));
+      else sessionStorage.removeItem(${JSON.stringify(HERO_KEY)});
+    } catch (e) {}
+  };
+  var named = null;
+  var name = function (element) {
+    if (named) named.style.viewTransitionName = '';
+    named = element;
+    if (element) element.style.viewTransitionName = HERO;
+  };
+  var cards = function () {
+    return Array.prototype.slice.call(document.querySelectorAll('img[data-mo-hero]'));
+  };
+  var hero = function () {
+    return document.getElementById(${JSON.stringify(HERO_ID)});
+  };
+  var cardLink = function (image) {
+    var link = image.closest('a');
+    return link ? pathOf(link.href) : '';
+  };
+  var clicked = null;
+  addEventListener(
+    'click',
+    function (event) {
+      clicked = event.target && event.target.closest ? event.target.closest('a') : null;
+    },
+    true,
+  );
+  addEventListener('pageswap', function (event) {
+    name(null);
+    var activation = event.activation;
+    if (!event.viewTransition || !activation || reduced()) return;
+    var here = pathOf(location.href);
+    var to = pathOf(activation.entry.url);
+    if (!here || !to || here === to) return;
+    var note = read();
+    var image = hero();
+    if (note && image && note.page === here && note.list === to && image.getAttribute('src') === note.src) return name(image);
+    var all = cards();
+    var own = all.filter(function (card) {
+      return cardLink(card) === to;
+    });
+    var card =
+      own.find(function (c) {
+        return c.closest('a') === clicked;
+      }) || own[0];
+    if (!card) return;
+    write({ src: card.getAttribute('src'), list: here, page: to, n: all.indexOf(card) });
+    name(card);
+  });
+  // The image of this page the note says moved, when this page is the one the note says the move goes to.
+  var heroOf = function (from, to) {
+    var note = read();
+    if (!note || reduced()) return null;
+    var image = null;
+    if (note.page === to && note.list === from) image = hero();
+    else if (note.list === to && note.page === from) {
+      image = cards()[note.n] || null;
+      if (image && cardLink(image) !== note.page) image = null;
+    }
+    if (image && image.getAttribute('src') === note.src) return image;
+    write(null);
+    return null;
+  };
   addEventListener('pagereveal', function (event) {
+    name(null);
     var activation = navigation.activation;
     var from = activation && activation.from;
     if (!event.viewTransition || !from) return;
     var a = pathOf(from.url);
     var b = pathOf(activation.entry.url);
     if (!a || !b || a === b) return;
+    var image = heroOf(a, b);
     var type = null;
-    if (destinations.includes(a) && destinations.includes(b)) type = 'top-level';
+    if (image) {
+      name(image);
+      type = 'container-transform';
+    } else if (destinations.includes(a) && destinations.includes(b)) type = 'top-level';
     else if (activation.navigationType === 'traverse' && activation.entry.index < from.index) type = 'backward';
     else if (depthOf(b) > depthOf(a)) type = 'forward';
     else if (depthOf(b) < depthOf(a)) type = 'backward';
