@@ -56,3 +56,11 @@
     --mo-comp-split-button-arrow-end: var(--mo-comp-split-button-xlarge-trailing-button-trailing-space);
   }
 }
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-split-button-gap: 0.125rem;
+    --mo-comp-split-button-menu-gap: 0.25rem;
+  }
+}

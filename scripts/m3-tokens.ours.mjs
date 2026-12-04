@@ -784,4 +784,499 @@ export const ours = [
     reason:
       'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size (display-large), not a weight.',
   },
+  {
+    token: '--mo-comp-button-busy-delay',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-button-busy-from',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-button-elevated-hover-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-elevated-selected-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-elevated-selected-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-elevated-selected-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-elevated-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-elevated-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-group-between',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-button-large-label-text-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-large-label-text-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-large-label-text-tracking',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-large-label-text-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-medium-label-text-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-medium-label-text-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-medium-label-text-tracking',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-medium-label-text-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-outline-width',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-button-toggle-selected-hover-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-toggle-selected-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-tonal-hover-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-tonal-selected-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-tonal-selected-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-tonal-selected-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-button-tonal-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-xlarge-label-text-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-xlarge-label-text-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-xlarge-label-text-tracking',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-button-xlarge-label-text-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-choice-group-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-choice-group-max-width',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-choice-group-sample-button-height',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-choice-group-sample-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-choice-group-sample-max-width',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-label-font-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-label-letter-spacing',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-label-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-label-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-large-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-large-label-font-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-large-label-letter-spacing',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-large-label-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-large-label-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-large-padding',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-large-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-medium-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-medium-label-font-size',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-medium-label-letter-spacing',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-medium-label-line-height',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-medium-label-weight',
+    reason:
+      'The label type of a size, pointing at its type-scale role (0.19.10, step 4.1); M3 prints the role in the specs, not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-medium-padding',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-medium-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-menu-close-icon-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-menu-close-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-menu-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-menu-item-focus-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-menu-item-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-menu-item-hover-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-menu-item-shadow',
+    reason:
+      'The default shadow of a state, read with no fallback (0.19.10, step 4.1); M3 holds an elevation as a level of the state (md.sys.elevation), not as a token of the part.',
+  },
+  {
+    token: '--mo-comp-fab-padding',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-primary-container-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-primary-container-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-primary-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-primary-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-primary-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-container-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-container-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-container-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-container-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-secondary-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-container-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-container-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-container-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-container-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-pressed',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-fab-tertiary-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-icon-button-filled-hover',
+    reason:
+      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-icon-button-filled-line',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-large-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-large-square-radius',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-narrow-ratio',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-square-radius',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-standard-line',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-standard-selected-text',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-icon-button-standard-surface',
+    reason:
+      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+  },
+  {
+    token: '--mo-comp-icon-button-tonal-line',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-wide-ratio',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-xlarge-size',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-xlarge-square-radius',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-icon-button-xsmall-square-radius',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-split-button-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
+  {
+    token: '--mo-comp-split-button-menu-gap',
+    reason:
+      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
+  },
 ];

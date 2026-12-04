@@ -46,7 +46,7 @@ async function menuIconProblems(page) {
 const iconSizeOf = (page) =>
   page.evaluate(() => {
     const probe = document.createElement('span');
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height, 2.5rem)';
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height)';
     document.querySelector('.mo-editor-tools').appendChild(probe);
     const w = probe.getBoundingClientRect().width;
     probe.remove();

@@ -2,79 +2,76 @@
 
 @layer components {
   .mo-button {
-    --mo-comp-button-box: var(--mo-comp-button-small-container-height, 3rem);
-    --mo-comp-button-inline: var(--mo-comp-button-small-leading-space, 1.6rem);
-    --mo-comp-button-glyph: var(--mo-comp-button-small-icon-size, 1.25rem);
+    --mo-comp-button-box: var(--mo-comp-button-small-container-height);
+    --mo-comp-button-inline: var(--mo-comp-button-small-leading-space);
+    --mo-comp-button-glyph: var(--mo-comp-button-small-icon-size);
     /* Round is at most half the button's height (Material's full corner), never a huge number, so a corner that
        changes shape (pressed, toggled) moves between real sizes on the spring, not through 0. */
-    --mo-comp-button-round: min(
-      var(--mo-comp-button-small-container-shape-round, var(--mo-comp-block-control-radius)),
-      var(--mo-comp-button-box) / 2
-    );
-    --mo-comp-button-square: var(--mo-comp-button-small-container-shape-square, var(--mo-comp-block-radius-small));
+    --mo-comp-button-round: min(var(--mo-comp-button-small-container-shape-round), var(--mo-comp-button-box) / 2);
+    --mo-comp-button-square: var(--mo-comp-button-small-container-shape-square);
     --mo-comp-button-corners: var(--mo-comp-button-round);
   }
 }
 @layer components {
   :is(.mo-button__busy, .mo-icon-button__busy) {
-    --mo-comp-button-busy-after: var(--mo-comp-button-busy-delay, 200ms);
+    --mo-comp-button-busy-after: var(--mo-comp-button-busy-delay);
   }
 }
 @layer components {
   .mo-button__busy {
-    --mo-comp-button-busy-size: var(--mo-comp-button-busy-indicator-size, max(1.5rem, var(--mo-comp-button-glyph)));
+    --mo-comp-button-busy-size: max(1.5rem, var(--mo-comp-button-glyph));
   }
 }
 @layer components {
   .mo-icon-button__busy {
-    --mo-comp-button-busy-size: var(--mo-comp-icon-button-busy-indicator-size, var(--mo-comp-icon-button-glyph));
+    --mo-comp-button-busy-size: var(--mo-comp-icon-button-glyph);
   }
 }
 /* The sizes, Material 3's (md.comp.button.<size>): height, leading and trailing space (one padding: M3 prints the same for both), icon size, icon and label space, the corners of a square button and of a pressed one. */
 @layer components {
   .mo-button {
-    --mo-comp-button-gap: var(--mo-comp-button-small-icon-label-space, 0.5rem);
-    --mo-comp-button-pressed: var(--mo-comp-button-small-pressed-container-shape, 0.5rem);
+    --mo-comp-button-gap: var(--mo-comp-button-small-icon-label-space);
+    --mo-comp-button-pressed: var(--mo-comp-button-small-pressed-container-shape);
   }
 }
 @layer components {
   :where(.mo-button).mo-is-xsmall {
-    --mo-comp-button-box: var(--mo-comp-button-xsmall-container-height, 2rem);
-    --mo-comp-button-inline: var(--mo-comp-button-xsmall-leading-space, 0.75rem);
-    --mo-comp-button-glyph: var(--mo-comp-button-xsmall-icon-size, 1.25rem);
-    --mo-comp-button-gap: var(--mo-comp-button-xsmall-icon-label-space, 0.25rem);
-    --mo-comp-button-square: var(--mo-comp-button-xsmall-container-shape-square, 0.75rem);
-    --mo-comp-button-pressed: var(--mo-comp-button-xsmall-pressed-container-shape, 0.5rem);
+    --mo-comp-button-box: var(--mo-comp-button-xsmall-container-height);
+    --mo-comp-button-inline: var(--mo-comp-button-xsmall-leading-space);
+    --mo-comp-button-glyph: var(--mo-comp-button-xsmall-icon-size);
+    --mo-comp-button-gap: var(--mo-comp-button-xsmall-icon-label-space);
+    --mo-comp-button-square: var(--mo-comp-button-xsmall-container-shape-square);
+    --mo-comp-button-pressed: var(--mo-comp-button-xsmall-pressed-container-shape);
   }
 }
 @layer components {
   :where(.mo-button).mo-is-medium {
-    --mo-comp-button-box: var(--mo-comp-button-medium-container-height, 3.5rem);
-    --mo-comp-button-inline: var(--mo-comp-button-medium-leading-space, 1.5rem);
-    --mo-comp-button-glyph: var(--mo-comp-button-medium-icon-size, 1.5rem);
-    --mo-comp-button-gap: var(--mo-comp-button-medium-icon-label-space, 0.5rem);
-    --mo-comp-button-square: var(--mo-comp-button-medium-container-shape-square, 1rem);
-    --mo-comp-button-pressed: var(--mo-comp-button-medium-pressed-container-shape, 0.75rem);
+    --mo-comp-button-box: var(--mo-comp-button-medium-container-height);
+    --mo-comp-button-inline: var(--mo-comp-button-medium-leading-space);
+    --mo-comp-button-glyph: var(--mo-comp-button-medium-icon-size);
+    --mo-comp-button-gap: var(--mo-comp-button-medium-icon-label-space);
+    --mo-comp-button-square: var(--mo-comp-button-medium-container-shape-square);
+    --mo-comp-button-pressed: var(--mo-comp-button-medium-pressed-container-shape);
   }
 }
 @layer components {
   :where(.mo-button).mo-is-large {
-    --mo-comp-button-box: var(--mo-comp-button-large-container-height, 6rem);
-    --mo-comp-button-inline: var(--mo-comp-button-large-leading-space, 3rem);
-    --mo-comp-button-glyph: var(--mo-comp-button-large-icon-size, 2rem);
-    --mo-comp-button-gap: var(--mo-comp-button-large-icon-label-space, 0.75rem);
-    --mo-comp-button-square: var(--mo-comp-button-large-container-shape-square, 1.75rem);
-    --mo-comp-button-pressed: var(--mo-comp-button-large-pressed-container-shape, 1rem);
+    --mo-comp-button-box: var(--mo-comp-button-large-container-height);
+    --mo-comp-button-inline: var(--mo-comp-button-large-leading-space);
+    --mo-comp-button-glyph: var(--mo-comp-button-large-icon-size);
+    --mo-comp-button-gap: var(--mo-comp-button-large-icon-label-space);
+    --mo-comp-button-square: var(--mo-comp-button-large-container-shape-square);
+    --mo-comp-button-pressed: var(--mo-comp-button-large-pressed-container-shape);
   }
 }
 @layer components {
   :where(.mo-button).mo-is-xlarge {
-    --mo-comp-button-box: var(--mo-comp-button-xlarge-container-height, 8.5rem);
-    --mo-comp-button-inline: var(--mo-comp-button-xlarge-leading-space, 4rem);
-    --mo-comp-button-glyph: var(--mo-comp-button-xlarge-icon-size, 2.5rem);
-    --mo-comp-button-gap: var(--mo-comp-button-xlarge-icon-label-space, 1rem);
-    --mo-comp-button-square: var(--mo-comp-button-xlarge-container-shape-square, 1.75rem);
-    --mo-comp-button-pressed: var(--mo-comp-button-xlarge-pressed-container-shape, 1rem);
+    --mo-comp-button-box: var(--mo-comp-button-xlarge-container-height);
+    --mo-comp-button-inline: var(--mo-comp-button-xlarge-leading-space);
+    --mo-comp-button-glyph: var(--mo-comp-button-xlarge-icon-size);
+    --mo-comp-button-gap: var(--mo-comp-button-xlarge-icon-label-space);
+    --mo-comp-button-square: var(--mo-comp-button-xlarge-container-shape-square);
+    --mo-comp-button-pressed: var(--mo-comp-button-xlarge-pressed-container-shape);
   }
 }
 /* The shapes: round (the default) or square; a toggle that is on takes the other one. */
@@ -93,50 +90,47 @@
    pressed 4, 4, 4, 12 and 16dp, between-space 2dp). The medium size is the theme's `small` (its default button); the group takes the size of its buttons. */
 @layer components {
   :where(.mo-button-group).mo-is-connected {
-    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-small-between-space, 0.125rem);
+    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-small-between-space);
   }
   :where(.mo-button-group).mo-is-connected > * {
-    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-small-inner-corner-corner-size, 0.5rem);
-    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-small-pressed-inner-corner-corner-size, 0.25rem);
+    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-small-inner-corner-corner-size);
+    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-small-pressed-inner-corner-corner-size);
   }
 }
 @layer components {
   :where(.mo-button-group).mo-is-connected:has(> :is(.mo-button, .mo-icon-button).mo-is-xsmall) {
-    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-xsmall-between-space, 0.125rem);
+    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-xsmall-between-space);
   }
   :where(.mo-button-group).mo-is-connected > :is(:where(.mo-button).mo-is-xsmall, :where(.mo-icon-button).mo-is-xsmall) {
-    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-xsmall-inner-corner-corner-size, 0.5rem);
-    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-xsmall-pressed-inner-corner-corner-size, 0.25rem);
+    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-xsmall-inner-corner-corner-size);
+    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-xsmall-pressed-inner-corner-corner-size);
   }
 }
 @layer components {
   :where(.mo-button-group).mo-is-connected:has(> :is(.mo-button, .mo-icon-button).mo-is-medium) {
-    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-medium-between-space, 0.125rem);
+    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-medium-between-space);
   }
   :where(.mo-button-group).mo-is-connected > :is(:where(.mo-button).mo-is-medium, :where(.mo-icon-button).mo-is-medium) {
-    --mo-comp-button-group-inner: var(
-      --mo-comp-button-group-connected-medium-inner-corner-corner-size,
-      calc(var(--mo-comp-block-radius-small) / 2)
-    );
-    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-medium-pressed-inner-corner-corner-size, 0.25rem);
+    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-medium-inner-corner-corner-size);
+    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-medium-pressed-inner-corner-corner-size);
   }
 }
 @layer components {
   :where(.mo-button-group).mo-is-connected:has(> :is(.mo-button, .mo-icon-button).mo-is-large) {
-    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-large-between-space, 0.125rem);
+    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-large-between-space);
   }
   :where(.mo-button-group).mo-is-connected > :is(:where(.mo-button).mo-is-large, :where(.mo-icon-button).mo-is-large) {
-    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-large-inner-corner-corner-size, 1rem);
-    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-large-pressed-inner-corner-corner-size, 0.75rem);
+    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-large-inner-corner-corner-size);
+    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-large-pressed-inner-corner-corner-size);
   }
 }
 @layer components {
   :where(.mo-button-group).mo-is-connected:has(> :is(.mo-button, .mo-icon-button).mo-is-xlarge) {
-    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-xlarge-between-space, 0.125rem);
+    --mo-comp-button-group-gap: var(--mo-comp-button-group-connected-xlarge-between-space);
   }
   :where(.mo-button-group).mo-is-connected > :is(:where(.mo-button).mo-is-xlarge, :where(.mo-icon-button).mo-is-xlarge) {
-    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-xlarge-inner-corner-corner-size, 1.25rem);
-    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-xlarge-pressed-inner-corner-corner-size, 1rem);
+    --mo-comp-button-group-inner: var(--mo-comp-button-group-connected-xlarge-inner-corner-corner-size);
+    --mo-comp-button-group-pressed-inner: var(--mo-comp-button-group-connected-xlarge-pressed-inner-corner-corner-size);
   }
 }
 /* A connected group's widest size on a wide screen (not an M3 token: M3 only says to consider a maximum width). */
@@ -149,7 +143,7 @@
      so it stays a real button of its look and fits its row. */
 @layer components {
   .mo-choice-group__sample .mo-button {
-    --mo-comp-button-xsmall-container-height: var(--mo-comp-choice-group-sample-button-height, 2rem);
+    --mo-comp-button-xsmall-container-height: var(--mo-comp-choice-group-sample-button-height);
   }
 }
 @layer components {
@@ -216,5 +210,82 @@
   }
   .mo-button.mo-is-error.mo-is-outlined:focus-visible {
     background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%), transparent);
+  }
+}
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-button-medium-label-text-size: var(--mo-sys-typescale-title-medium-size);
+    --mo-comp-button-medium-label-text-weight: var(--mo-sys-typescale-title-medium-weight);
+    --mo-comp-button-medium-label-text-tracking: var(--mo-sys-typescale-title-medium-tracking);
+    --mo-comp-button-medium-label-text-line-height: var(--mo-sys-typescale-title-medium-line-height);
+    --mo-comp-button-large-label-text-size: var(--mo-sys-typescale-headline-small-size);
+    --mo-comp-button-large-label-text-weight: var(--mo-sys-typescale-headline-small-weight);
+    --mo-comp-button-large-label-text-tracking: var(--mo-sys-typescale-headline-small-tracking);
+    --mo-comp-button-large-label-text-line-height: var(--mo-sys-typescale-headline-small-line-height);
+    --mo-comp-button-xlarge-label-text-size: var(--mo-sys-typescale-headline-large-size);
+    --mo-comp-button-xlarge-label-text-weight: var(--mo-sys-typescale-headline-large-weight);
+    --mo-comp-button-xlarge-label-text-tracking: var(--mo-sys-typescale-headline-large-tracking);
+    --mo-comp-button-xlarge-label-text-line-height: var(--mo-sys-typescale-headline-large-line-height);
+    --mo-comp-button-filled-container-elevation: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-button-filled-hovered-container-elevation: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-button-tonal-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-button-tonal-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-button-elevated-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-button-elevated-hover-shadow: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-button-outline-width: 1px;
+    --mo-comp-button-toggle-selected-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-button-toggle-selected-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-button-busy-from: auto;
+    --mo-comp-choice-group-max-width: 30rem;
+    --mo-comp-choice-group-gap: 0.25rem;
+    --mo-comp-choice-group-sample-max-width: 7rem;
+    --mo-comp-choice-group-sample-gap: 0;
+    --mo-comp-button-busy-delay: 200ms;
+    --mo-comp-choice-group-sample-button-height: 2rem;
+    --mo-comp-button-group-between: 0.5rem;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-button-filled-container-color: var(--mo-comp-block-accent);
+    --mo-comp-button-filled-label-text-color: var(--mo-comp-block-on-accent);
+    --mo-comp-button-elevated-surface: var(--mo-sys-elevation-level1-color);
+    --mo-comp-button-tonal-selected-surface: var(--mo-sys-color-secondary);
+    --mo-comp-button-tonal-selected-text: var(--mo-sys-color-on-secondary);
+    --mo-comp-button-tonal-selected-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-secondary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-secondary)
+    );
+    --mo-comp-button-elevated-selected-surface: var(--mo-comp-block-accent);
+    --mo-comp-button-elevated-selected-text: var(--mo-comp-block-on-accent);
+    --mo-comp-button-elevated-selected-hover: var(--mo-comp-block-accent-hover);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-button-filled-container-color: var(--mo-comp-block-accent);
+    --mo-comp-button-elevated-selected-surface: var(--mo-comp-block-accent);
   }
 }

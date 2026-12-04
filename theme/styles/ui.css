@@ -12,9 +12,8 @@
   ones (fast for what answers a press), a colour, a shadow or a fade the effects ones.
 
   A theme changes it with the variables below, in :root in its styles/global.css, and with rules on the classes in
-  @layer components where a variable is not enough (a state: pointed at, pressed). Each variable is read where the
-  component is, with the blocks' variable as its fallback, so a surface can set them for what is on it (the buttons on
-  a panel in the accent). Every theme imports this file: base.css does, and a theme that writes all its CSS itself
+  @layer components where a variable is not enough (a state: pointed at, pressed). Each variable is read with no fallback; a surface that
+  sets a role for what is on it declares the variables that point at that role again (`docs/theme-token-files.md`, *Adding a token*, step 5). Every theme imports this file: base.css does, and a theme that writes all its CSS itself
   imports it with blocks.css.
 
 
@@ -26,6 +25,7 @@
 @import './tokens/ui/comp/card.css';
 @import './tokens/ui/comp/carousel.css';
 @import './tokens/ui/comp/checkbox.css';
+@import './tokens/ui/comp/fab.css';
 @import './tokens/ui/comp/icon-button.css';
 @import './tokens/ui/comp/lightbox.css';
 @import './tokens/ui/comp/list.css';
