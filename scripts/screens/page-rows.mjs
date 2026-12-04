@@ -1029,8 +1029,9 @@ async function checkEmptyRow(width, height) {
     if ((await sayOf()) !== 'Expandable list has no rows. The block will be deleted.')
       problems.push(`${label}: the dialog says "${await sayOf()}"`);
     const got = await buttons();
-    if (got.join('|') !== 'Cancel|Delete and publish')
-      problems.push(`${label}: the dialog has "${got.join('|')}", not "Cancel|Delete and publish"`);
+    // The row is reversed in CSS, so the markup lists the confirming action first; it sits last, at the end edge.
+    if (got.join('|') !== 'Delete and publish|Cancel')
+      problems.push(`${label}: the dialog has "${got.join('|')}", not "Delete and publish|Cancel"`);
     const kinds = await dialog.getByRole('button').evaluateAll((b) => b.map((x) => x.className));
     if (kinds.length !== 2 || kinds.some((k) => !/\bmo-is-text\b/.test(k)))
       problems.push(`${label}: the dialog actions are not both text buttons (${kinds.join(' | ')})`);
