@@ -1,0 +1,507 @@
+{
+  "version": "0.19.8",
+  "date": "2026-12-04",
+  "notes": [
+    {
+      "id": "theme-accessibility-score",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Accessibility score",
+      "text": "You can see how accessible a theme is before you choose it. Open a theme's page, or find it in the store, and its score shows in a ring. Tap the ring on the theme's page to see each check behind it."
+    },
+    {
+      "id": "carousels-every-size",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Card carousels",
+      "text": "A carousel of cards no longer turns into a grid on a computer. Set Display to Carousel on a Cards block, and visitors scroll the row on every screen size, with more cards in view on wide screens. Every layout works at every size, and Show all lists the cards."
+    },
+    {
+      "id": "carousel-block",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Carousel is its own block",
+      "text": "A carousel and a grid are not the same thing, so Carousel is now a block of its own. Pick a layout (Multi-browse, Uncontained, Uncontained multi-aspect ratio, Hero, Center-aligned hero or Full-screen) and add images or videos; in the uncontained layouts an item can also be a card, in the Outlined, Filled or Elevated look you chose. Cards is always a grid, and a Cards block that was a carousel becomes a Carousel block when your site updates. Buttons on an item are drawn only when the item is a card; in the other layouts they are not drawn, but they stay stored."
+    },
+    {
+      "id": "carousel-image-tap",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Carousel items",
+      "text": "Visitors can look at a carousel image or video closely. Tap an item to open it full screen and swipe to the next one; a video plays there with its controls. An item with a link still opens the link. On a phone, full-screen items, also in Image grid, fill the screen."
+    },
+    {
+      "id": "carousel-video-thumbnail",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Carousel video thumbnail",
+      "text": "A video in a carousel can show your own image before it plays. Set Media to Video, press Change link and add a Thumbnail. Without one, the video’s own thumbnail shows, and the video’s provider is only contacted when a visitor plays it."
+    },
+    {
+      "id": "carousel-video-fits",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Carousel videos",
+      "text": "A video in a carousel no longer leaves empty space under it. In the multi-aspect ratio layout, each item is as wide as its own image or video, from 9:16 to 16:9, and the whole image always shows. Pick a ratio, or leave Automatic for the image’s own shape (16:9 for a video)."
+    },
+    {
+      "id": "bottom-bar-danger",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Danger section",
+      "text": "The bottom bar of a page or post now holds only Preview, Save and Publish, and Save is outlined so Publish stands out. Discard, Discard draft and Delete page or Delete post sit together in a new section, Danger, at the end of the form. Each shows only when it can act and asks before it does."
+    },
+    {
+      "id": "dynamic-list-switch",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Dynamic list",
+      "text": "It is now clear whether a list shows typed rows or rows from another list. In Block settings of a List or List - Expand, turn on Dynamic list, then choose the list under Rows from. Turn it off to see your typed rows again."
+    },
+    {
+      "id": "expandable-list",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Expandable list",
+      "text": "List - Expand is now called Expandable list, and its rows have only an icon or image, a title, a text and buttons, with no link. Add actions such as Add list row and Add button are text buttons in every block. A link stored on a row still shows on your site."
+    },
+    {
+      "id": "faster-first-paint",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Faster pages",
+      "text": "Visitors see your page sooner, because each page now carries only the styles its first screen needs. The rest of the theme loads once and stays cached for every other page. Nothing changes in how your site looks."
+    },
+    {
+      "id": "editor-forms-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Form fields",
+      "text": "A form that can't save now shows what is wrong right where it is. Save scrolls to the field and focuses it, and the field shows its error, with no flash. On this page is a side sheet whose active section is marked, and sections, lists and the image field use Material 3's spacing."
+    },
+    {
+      "id": "carousel-loads-faster",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Image loading",
+      "text": "Pages feel fast from the first moment. Every image on your site shows a small blurred preview of itself while its file loads, the image at the top loads first, and the rest wait until visitors scroll near. Nothing changes in the editor."
+    },
+    {
+      "id": "placeholder-thumbnails",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "List thumbnails",
+      "text": "Page and post lists no longer jump between rows with and without an image. A page with no image shows the first two letters of its title, in capitals on one light colour, so every row has the same height and the titles line up."
+    },
+    {
+      "id": "lists-media-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Lists and files",
+      "text": "Lists and files look the same everywhere. Rows show address, status and time on one line, filters are chips, and you pick a file with its checkbox. A file's name is a text field with its ending, and the bars under the files use Material 3's toolbar."
+    },
+    {
+      "id": "media-sheet-panel",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Media sheet",
+      "text": "Image, icon and video tools no longer crowd the text bar. Tap the media of a card, a list row or an image in the text to open its sheet. It shows the media and holds Change media, Change image, Crop, Alt text and Remove."
+    },
+    {
+      "id": "menu-section-names",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Menu sections",
+      "text": "Style opens its seven pages in a list of its own, as Globals does, so the main menu stays short on a phone. Inside a section, the top row shows its name, such as Globals, next to the arrow that goes back to the main menu."
+    },
+    {
+      "id": "pages-posts-lists",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Pages and posts lists",
+      "text": "Each page or post shows its image, so you find it faster. In Pages and Blog, a row names its versions (Published, Draft, Scheduled), shows an eye when hidden and has a drop-down for subpages. The Google button swaps the image for the SEO score."
+    },
+    {
+      "id": "safe-cms-update",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Safe updates",
+      "text": "A bad update no longer stops your website from saving. Morpheme tries each new version on a copy first and installs it only when it builds, then tries a failed one again after 24 hours. The Morpheme page shows what failed and why."
+    },
+    {
+      "id": "save-progress",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Save progress",
+      "text": "You see when a save is on your website. After Save, a bar under the top bar says Publishing, then Live. If the build fails, it says Not live, that your changes are saved, and links to the build."
+    },
+    {
+      "id": "style-menu",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Style",
+      "text": "The look of your site is now in one place. Open Style in the main menu and choose Color, Elevation, Icons, Motion, Shape, Spacing or Typography to see what the theme sets. Color and Motion keep their settings, and Spacing is new."
+    },
+    {
+      "id": "editor-follows-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Text editor",
+      "text": "The text bar and text box in the page and post editor now look like the rest of the editor, with a taller bar and larger buttons. A paragraph is drawn in the text style you set it to, also a post’s first paragraph and the front page’s first text, in the editor and on the site."
+    },
+    {
+      "id": "button-menu",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A button’s link, style and icon are set in a menu on the button itself"
+    },
+    {
+      "id": "items-inline-cards",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A card’s page and buttons are set on the card itself, with the same menu as buttons, and Block settings no longer lists the cards"
+    },
+    {
+      "id": "carousel-fast-swipe",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel no longer flickers when you swipe it fast"
+    },
+    {
+      "id": "carousel-rest-padding",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel on a tablet or computer rests 16 px from the screen's sides and slides out through its edges"
+    },
+    {
+      "id": "carousel-rtl",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel works on a right-to-left page"
+    },
+    {
+      "id": "carousel-smooth-grow",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A carousel's items grow smoothly as you swipe it on a phone, the space between cards stays the same, and Show all stands at the right under it"
+    },
+    {
+      "id": "chip-remove-version-links-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A chip's remove button and the arrows to the newer and older version have a 48 dp target"
+    },
+    {
+      "id": "carousel-full-screen-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A full-screen carousel item fills the screen below the header"
+    },
+    {
+      "id": "items-inline-list",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A list row’s link opens the page picker from its link button, and Block settings no longer lists the rows"
+    },
+    {
+      "id": "carousel-start-sliver",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A multi-browse and a hero carousel no longer show a thin sliver of an item at the start edge when they rest"
+    },
+    {
+      "id": "carousel-end-inset",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A multi-browse and a hero carousel stop 16 px before the screen's edge on the right, as they start 16 px in on the left"
+    },
+    {
+      "id": "carousel-edge-to-edge",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A Multi-browse or Hero carousel runs edge to edge on a phone"
+    },
+    {
+      "id": "carousel-slide-off-edge",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A Multi-browse or Hero carousel slides items off both screen edges, ends on its last item and no longer flickers while it loads"
+    },
+    {
+      "id": "carousel-loads-fast",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A page with a Multi-browse or Hero carousel is ready much faster on a phone"
+    },
+    {
+      "id": "items-inline-pricecards",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A price card is highlighted and its button is set on the card itself"
+    },
+    {
+      "id": "side-sheet-keyboard-focus",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A side sheet opened with the keyboard takes the focus and closes with Escape"
+    },
+    {
+      "id": "own-app-language",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A site's own app can use one default language other than English, with no English texts"
+    },
+    {
+      "id": "in-text-carousel-rest",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "A Testimonials carousel in the text rests 16 px from its edges, like the Carousel block"
+    },
+    {
+      "id": "items-inline-expand",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "An Expand row has its button typed on the row itself"
+    },
+    {
+      "id": "no-block-heading",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Block settings no longer have Heading and Subheading; type them in the page’s text, and an old block’s heading moves there when you update"
+    },
+    {
+      "id": "button-line-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Button text has room between its lines"
+    },
+    {
+      "id": "carousel-items-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Cards in a carousel show the image full size with the text on it, like Material 3 carousels"
+    },
+    {
+      "id": "carousel-four-layouts",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Carousel has four layouts, with Multi-aspect ratio and Center-aligned as settings"
+    },
+    {
+      "id": "carousel-editor-frames",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Carousel items in the editor have the same size and aspect ratio as on your site"
+    },
+    {
+      "id": "carousel-slide-out",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Carousels rest with a whole item at the left, and a multi-aspect item is as wide as its image, which fills it"
+    },
+    {
+      "id": "m3-touch-targets",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Checkboxes, radio buttons and a button typed in the page editor have a 48 dp target"
+    },
+    {
+      "id": "error-tone-buttons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Delete page is a red button, and the other danger buttons have a red outline"
+    },
+    {
+      "id": "buttons-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Dialog buttons, the action in a snackbar or a tooltip, Cancel and OK in the date and time pickers and the add actions in blocks are text buttons"
+    },
+    {
+      "id": "sheets-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Dialogs, sheets, the save bar and messages in the editor follow Material 3 for text sizes, corners and spacing"
+    },
+    {
+      "id": "carousel-every-item-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Every item of a multi-browse or hero carousel, the last ones too, can be the large item"
+    },
+    {
+      "id": "hide-guides-section-lines",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Hide helping lines also hides the line between sections"
+    },
+    {
+      "id": "icon-button-target-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Icon buttons and the block's drag handle have a 48 dp target also with a mouse"
+    },
+    {
+      "id": "icon-button-states",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Icon buttons show Material's pressed layer and a disabled icon button has Material's colour"
+    },
+    {
+      "id": "carousel-keys",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "In a carousel, Home and End go to the first and the last item and no longer scroll the page"
+    },
+    {
+      "id": "multibrowse-every-item-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "In a Multi-browse or Hero carousel, every item rests as the large one when you swipe"
+    },
+    {
+      "id": "menu-header-type",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "In the main menu, a section's name and back arrow match the page's name and back arrow"
+    },
+    {
+      "id": "expandable-list-select",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "In the page editor, a click on a row of an Expandable list opens or closes it and selects the block, and the list stays inside the block's outline"
+    },
+    {
+      "id": "carousel-no-padding-clip",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Multi-browse and Hero carousels slide items out through the screen’s edge, keep the 16 px margin clear at rest and always rest with the last item at the edge"
+    },
+    {
+      "id": "carousel-nav-buttons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a computer, a carousel has Previous and Next buttons, shown when you point at it or focus it"
+    },
+    {
+      "id": "carousel-touch-bar",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a phone, a carousel shows no Previous and Next buttons, and the title on the Show all page is centred with its back arrow"
+    },
+    {
+      "id": "swipe-keeps-scrolling",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a phone, scrolling right after you open or leave a row of a list no longer sticks and jumps up and down"
+    },
+    {
+      "id": "lightbox-counter",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a phone, the bottom bar no longer shows through under the count in the full-screen viewer"
+    },
+    {
+      "id": "section-focus-ring",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "On a Primary, Secondary or Tertiary section, the hint between blocks and the focus ring take the section's text colour"
+    },
+    {
+      "id": "billing-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Open billing at Cloudflare is a link"
+    },
+    {
+      "id": "pages-blog-segmented-lists",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Pages and Blog use segmented lists"
+    },
+    {
+      "id": "dialog-buttons-row",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Questions such as Save the changes show their buttons side by side"
+    },
+    {
+      "id": "settings-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Settings, release notes, updates, apps and the stores use Material 3’s text sizes, corners and spacing, and links such as Read more and See the build are links, not buttons, and the footer has no lines between its links"
+    },
+    {
+      "id": "carousel-show-all-page",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Show all and the arrow next to a carousel’s header open a page with every item, and Back returns to the carousel"
+    },
+    {
+      "id": "tabs-adapt",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tabs fit their labels on wide screens and line up with the content, and share the row on a phone"
+    },
+    {
+      "id": "image-grid-tap-row",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tapping an image in an Image grid shows the block's row with the image's sheet"
+    },
+    {
+      "id": "photo-credit-focus-ring",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The About the photo button has the same focus ring as every other button"
+    },
+    {
+      "id": "fab-not-disabled",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The add button shows a loading indicator while it works and is left out until it can be used"
+    },
+    {
+      "id": "see-all-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The button under a list that goes to a page is a link"
+    },
+    {
+      "id": "menu-and-sidebar-icons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The editor menu uses open and close sidebar icons, and the site's menu a hamburger icon"
+    },
+    {
+      "id": "shared-parts-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The editor's lists, menus, icons and spacing follow Material 3"
+    },
+    {
+      "id": "editor-shell-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The footer links are easier to tap, and the top bar, sign-in screen and read-only notice follow Material 3"
+    },
+    {
+      "id": "start-screen-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The start screen's cards and the dashboard's edit mode follow Material 3 for text sizes, spacing and dragging"
+    },
+    {
+      "id": "text-bar-icon-button-size",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The text bar fits themes with larger icon buttons"
+    },
+    {
+      "id": "theme-page-follows-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "The theme page, the score rings, the Preview bar and the section colours follow Material 3 more closely, list icons are 20 px and dialog text is 14 px"
+    }
+  ]
+}

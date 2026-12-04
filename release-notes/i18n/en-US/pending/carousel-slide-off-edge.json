@@ -1,6 +1,0 @@
-{
-  "id": "carousel-slide-off-edge",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A Multi-browse or Hero carousel slides items off both screen edges, ends on its last item and no longer flickers while it loads"
-}

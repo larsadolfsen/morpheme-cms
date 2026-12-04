@@ -1,6 +1,0 @@
-{
-  "id": "carousel-rest-padding",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A carousel on a tablet or computer rests 16 px from the screen's sides and slides out through its edges"
-}
