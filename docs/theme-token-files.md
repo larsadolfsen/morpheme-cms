@@ -56,10 +56,27 @@ In each folder:
 4. A new file is imported by its folder's stylesheet.
 5. A `--mo-sys-*` or `--mo-ref-*` token with a plain default (one literal on `:root`: a colour, a length in `px` or `rem`, a number, a
    time) is registered: run `node scripts/gen-token-registry.mjs`, then Prettier (`check:token-registry` fails when the files are out of date).
-   A `--mo-comp-*` token has its default, which every theme gets, in `tokens/ui/comp/<component>.css`, on the same selectors as the
-   standard theme's declaration (`:root` and the section-colour swap, so a role it points at follows the section). The standard theme
-   declares it again in `tokens/material/comp/<component>.css` only where its value differs. A rule reads it with no fallback,
-   `var(--mo-comp-x)` (`CLAUDE.md`, *No backwards compatibility, no fallback*).
+   A rule reads every `--mo-` token with no fallback, `var(--mo-comp-x)` (`CLAUDE.md`, *No backwards compatibility, no fallback*). A
+   custom property that holds a `var()` is resolved where it is declared, not where it is read, so where a `--mo-comp-*` token is
+   declared decides what it follows:
+   - A literal default (a length, a number, a time, a colour that is no role) is declared on `:root` in
+     `tokens/ui/comp/<component>.css`.
+   - A default that points at a role (`var(--mo-sys-color-…)`) is declared on `:root` and on the section-colour swap selectors (as
+     `tokens/material/comp/button.css:3-6` does). It is declared again on a selector that redeclares the role for what is on it (the
+     cards on a colour, the inverse surfaces) only where it followed that role before 0.19.10; the selectors are listed under
+     *Local selectors* below, and a theme that sets such a token in `:root` sets it on those selectors too. A selector that sets
+     component tokens directly (the vibrant toolbar and menu) keeps them. Where M3 names no component token for the value, the rule
+     reads the role directly.
+   - A token a theme sets is never declared on the component's own selector, because an element's own declaration beats the inherited
+     value whatever the layer. A working variable that only the component's rules compute (as `--mo-comp-button-box` on `.mo-button`)
+     stays on the component's selector.
+   - The standard theme declares a token again in `tokens/material/comp/<component>.css` only where its value differs, on the same
+     selectors.
+
+## Local selectors
+
+A token declared again on a selector other than `:root` and the section-colour swap (step 5). Each step of 0.19.10 that declares one
+adds its line here: the token, the selector and its file.
 
 ## Registered tokens
 
