@@ -1022,7 +1022,7 @@ async function checkDashboardEdit(width, height) {
   const rhythmSheet =
     width < 600
       ? adding.getByRole('dialog', { name: daDashboard.settingsOf(rhythm), exact: true })
-      : adding.locator('.mo-editor-side-sheet').filter({ hasText: daDashboard.settingsOf(rhythm) });
+      : adding.locator('.mo-editor-side-sheet:not([hidden])').filter({ hasText: daDashboard.settingsOf(rhythm) });
   const openRhythm = async () => {
     await adding.getByRole('button', { name: daDashboard.cardMenu(rhythm), exact: true }).click();
     await adding.getByRole('menuitem', { name: daDashboard.settings, exact: true }).click();
@@ -1049,7 +1049,7 @@ async function checkDashboardEdit(width, height) {
   } catch (e) {
     const shown = await adding
       .evaluate(() => ({
-        sheets: [...document.querySelectorAll('.mo-editor-side-sheet, dialog[open]')].map((n) => ({
+        sheets: [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden]), dialog[open]')].map((n) => ({
           visible: n.checkVisibility(),
           text: n.textContent.slice(0, 40),
         })),

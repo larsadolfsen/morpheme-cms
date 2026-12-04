@@ -121,9 +121,105 @@
       color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 50%, transparent)
     );
   }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Enter and exit (M3, Transition patterns, Enter and exit: "They can also enter and exit by crossing the screen bounds, like a navigation drawer or bottom
+     sheet that slides on and off screen"; "Android components expand and collapse along the x or y axis as they slide on and off screen"; "Scale and z-axis
+     motion is avoided since they imply elevation change"; "Components like a side sheet can also enter and exit at the same elevation as the main content.
+     Coplanar sheets shrink the available area for content"). A sheet crosses the screen's edge, so it slides along x (to the end of the line, the other way in a
+     language written from the right) and does not fade: Applying transitions, Clean fades, "Don't fade a bottom sheet as it enters and exits", and M3 prints no
+     fade for a side sheet, so there is none (only reduced motion fades, below). M3 prints no distance: the sheet's own width, from beyond the edge. A native
+     <dialog> and an element with `hidden` leave the page only when their transition has ended (display, and overlay for the top layer, with allow-discrete), so
+     close() takes effect at once (focus goes back, input is not held) and the sheet slides out where it is. Springs only, by size (plans/2026-12-01-page-transitions.md,
+     rules 7 and 8): a side sheet covers part of the screen, so it enters on the default spatial spring and leaves one step faster, on the fast one. The scrim covers
+     the whole screen: it enters on the slow effects spring and leaves on the default one, as the dialog's. Only transform and opacity change. A leaving sheet takes
+     no input. A standard sheet moves only with data-side-sheet-moves (a permanent one in the page does not). */
+  :where(.mo-sheet).mo-is-side {
+    transition:
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
+      display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
+  }
+  :where(.mo-sheet).mo-is-side[open] {
+    transition: transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  :where(.mo-sheet).mo-is-side:not([open]),
+  :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves][hidden] {
+    pointer-events: none;
+  }
+  :where(.mo-sheet).mo-is-side::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--mo-sys-motion-spring-default-effects),
+      overlay var(--mo-sys-motion-spring-default-effects-duration) allow-discrete,
+      display var(--mo-sys-motion-spring-default-effects-duration) allow-discrete;
+  }
+  :where(.mo-sheet).mo-is-side[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-slow-effects);
+  }
+  :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves] {
+    transition:
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      display var(--mo-sys-motion-spring-fast-spatial-duration) allow-discrete;
+  }
+  :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves]:not([hidden]) {
+    transition: transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  @starting-style {
     :where(.mo-sheet).mo-is-side[open]::backdrop {
-      animation: dialog-scrim-in var(--mo-sys-motion-spring-slow-effects);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.mo-sheet).mo-is-side:not([open]),
+    :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves][hidden] {
+      transform: translateX(100%);
+    }
+    :where(.mo-sheet).mo-is-side:not([open]):dir(rtl),
+    :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves][hidden]:dir(rtl) {
+      transform: translateX(-100%);
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-side[open],
+      :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves]:not([hidden]) {
+        transform: translateX(100%);
+      }
+      :where(.mo-sheet).mo-is-side[open]:dir(rtl),
+      :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves]:not([hidden]):dir(rtl) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+  /* Reduced motion (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations"): a short fade only, no slide. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mo-sheet).mo-is-side,
+    :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves] {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(.mo-sheet).mo-is-side:not([open]),
+    :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves][hidden] {
+      opacity: 0;
+    }
+    :where(.mo-sheet).mo-is-side[open],
+    :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves]:not([hidden]) {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    :where(.mo-sheet).mo-is-side::backdrop {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(.mo-sheet).mo-is-side[open]::backdrop {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-side[open],
+      :where(.mo-sheet__container).mo-is-side[data-side-sheet-moves]:not([hidden]) {
+        opacity: 0;
+      }
     }
   }
 }

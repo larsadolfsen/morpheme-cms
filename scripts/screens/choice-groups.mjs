@@ -133,7 +133,7 @@ async function checkChoiceGroupFields(width, locale) {
   await page.waitForSelector('.ProseMirror .mo-site-block-card', { timeout: 30_000 });
   const sheet = () =>
     page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .filter({ has: page.locator('.mo-choice-group, .mo-button-group.mo-is-connected') })
       .last();
   // A sheet is closed by its Cancel (nothing was changed), else by Escape (the side panel on a computer).

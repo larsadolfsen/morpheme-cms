@@ -723,7 +723,7 @@ async function checkEmptyHint() {
           // The bar shows the tool, or has it under More when it has no room for it (the width of the text decides, not the device), and only once it has caught up with the cursor being in the heading: try until one of them opens the sheet.
           const tool = page.getByRole('button', { name: 'Section settings', exact: true });
           const item = page.getByText('Section settings', { exact: true });
-          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet').count()); tries++) {
+          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').count()); tries++) {
             if (await tool.count()) await tool.first().click({ timeout: 5000 });
             else if (await page.getByRole('button', { name: 'More', exact: true }).count()) {
               await page.getByRole('button', { name: 'More', exact: true }).first().dispatchEvent('click');
@@ -734,7 +734,7 @@ async function checkEmptyHint() {
             await page.waitForTimeout(500);
           }
           // A page's H1 has no image (owner, 14 Nov 2026): its Section settings have a colour and a width only.
-          const sheet = page.locator('dialog[open], .mo-editor-side-sheet').first();
+          const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').first();
           // On a phone the section settings are a page (owner, 15 Nov): no control has the focus at the start, the page has it, with no ring.
           if (touch) {
             const start = await sheet.evaluate((d) => ({

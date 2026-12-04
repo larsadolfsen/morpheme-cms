@@ -158,7 +158,7 @@ async function typeInPage(page) {
 }
 async function editorSheet(page) {
   await page.locator('button[aria-label="Insert block"]:visible').first().click({ timeout: 5000 });
-  await page.waitForSelector('dialog[open], .mo-editor-side-sheet', { timeout: 5000 });
+  await page.waitForSelector('dialog[open], .mo-editor-side-sheet:not([hidden])', { timeout: 5000 });
 }
 async function scroll(page) {
   for (let i = 0; i < 8; i++) {

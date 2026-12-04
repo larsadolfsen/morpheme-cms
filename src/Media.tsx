@@ -1006,9 +1006,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
             }}
           />
         </div>
-        {wide && src && (
-          <SideSheet title={fileName(src)} onClose={closeFile}>
-            <div className="mo-editor-rhythm-250">{details(src)}</div>
+        {wide && (
+          <SideSheet open={!!src} title={src ? fileName(src) : ''} onClose={closeFile}>
+            {src && <div className="mo-editor-rhythm-250">{details(src)}</div>}
           </SideSheet>
         )}
       </div>
