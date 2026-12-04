@@ -1,0 +1,6 @@
+{
+  "id": "snackbar-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En snackbar glider op og toner ind, og toner ud og glider ned, når den forsvinder"
+}
