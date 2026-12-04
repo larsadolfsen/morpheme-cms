@@ -1,7 +1,8 @@
 // A tap outside a modal <dialog> (on its scrim) closes it: the platform's own light dismiss, `closedby="any"` (Modern Web
-// Guidance, guide `dialog`). The browser fires the dialog's cancelable `cancel` event first, as it does for Escape, so the
-// control's own animated close() (the `cancel` hook in dialogControl.ts and bottomSheetControl.ts) runs and Material 3's
-// motion plays. Where `closedby` is missing (Safari) the guide's fallback does the same: it tests the pointer's position,
+// Guidance, guide `dialog`). The browser fires the dialog's cancelable `cancel` event first, as it does for Escape, so a
+// control with its own animated close() (the `cancel` hook in bottomSheetControl.ts) runs it and Material 3's motion plays;
+// a dialog's exit is CSS (dialog.css), so its native close is enough. Where `closedby` is missing (Safari) the guide's
+// fallback does the same: it tests the pointer's position,
 // not event.target (the <dialog> is also the target for its own padding), needs the press and the release outside, so a
 // text-selection drag that ends on the scrim closes nothing, and calls the control's close().
 export function lightDismiss(dialog: HTMLDialogElement, close: () => unknown) {
