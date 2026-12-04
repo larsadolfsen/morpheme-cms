@@ -9,12 +9,11 @@ const COMMANDS = {
   /** Before the site is built or served: the images' smaller sizes and the videos' stills. */
   images: ['responsive-images', 'video-thumbnails'],
   /** After the site is built: what the Worker and the editor read from dist/. */
-  'after-build': ['scheduled-list', 'link-counts', 'page-colors'],
+  'after-build': ['link-counts', 'page-colors'],
   /** The Cloudflare build command: the content lane or the full lane, then the build. */
   'ci-build': ['ci-build'],
   'check:content': ['check-content'],
   /** Rewrites pages and posts that use blocks from before to the form the editor writes (idempotent; --check only lists). */
-  migrate: ['migrate'],
   'check:editor': ['editor-roundtrip'],
   'check:worker': [
     'check-worker',

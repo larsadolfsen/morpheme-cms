@@ -261,9 +261,9 @@ export function goActions(
 }
 
 /** The blocks as the editor knows them (SiteBlock, src/blocks.ts): only what an action needs. */
-type BlockInfo = { type: string; label: string; group?: string; written?: boolean; former?: boolean };
+type BlockInfo = { type: string; label: string; group?: string; written?: boolean };
 
-/** One *Insert <block>* action per block that can be put in (not a page's own written text, not a former block), in the blocks' order. */
+/** One *Insert <block>* action per block that can be put in (not a page's own written text), in the blocks' order. */
 export function insertActions(
   blocks: BlockInfo[],
   insert: (type: string) => void,
@@ -271,7 +271,7 @@ export function insertActions(
   groupLabel: (group: string | undefined) => string | undefined = () => undefined,
 ): EditorAction[] {
   return blocks
-    .filter((b) => !b.written && !b.former)
+    .filter((b) => !b.written)
     .map((b) => ({
       id: `insert.${b.type}`,
       label: labelOf(b),

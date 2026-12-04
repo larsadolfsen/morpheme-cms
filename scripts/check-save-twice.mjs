@@ -114,17 +114,11 @@ export function fakeRepo() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { server, site } = await serveBuilt(join(ROOT, 'dist'));
   const repo = fakeRepo();
+  // A post that is not on the blog (`unlisted: true`) is saved twice and published: it keeps `unlisted: true`, with no `status`, and is never refused.
   repo.written.set(
-    'src/content/pages/old-scheduled.md',
-    '---\ntitle: "Old scheduled"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\n---\n\nText\n',
+    'src/content/blog/hidden-now.md',
+    '---\ntitle: "Hidden post hidden-now"\ndate: 2026-10-03\nunlisted: true\n---\n\nText\n',
   );
-  // A post that is not on the blog (`unlisted: true`) and one stored as Hidden (`status: unlisted`, 0.16) are saved twice and published: each
-  // keeps `unlisted: true`, with no `status`, and is never refused.
-  for (const [name, front] of [
-    ['hidden-now', 'unlisted: true'],
-    ['hidden-old', 'status: unlisted'],
-  ])
-    repo.written.set(`src/content/blog/${name}.md`, `---\ntitle: "Hidden post ${name}"\ndate: 2026-10-03\n${front}\n---\n\nText\n`);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 })).newPage();
   if (process.env.DEBUG_REQ) {
@@ -204,27 +198,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await closeDialog();
   };
 
-  // A page stored as Scheduled (an older site) can be edited and saved, as a draft and as published, on a phone: its status is accepted.
-  const old = 'src/content/pages/old-scheduled.md';
-  await page.goto(`${site}/editor/#${old}`);
-  const opened = await page.waitForSelector('[contenteditable=true]', { timeout: 15_000 }).then(
-    () => true,
-    async () => {
-      fail.push(`a page stored as Scheduled did not open in the editor: ${(await toast()).slice(0, 120)}`);
-      return false;
-    },
-  );
-  for (const name of opened ? ['Save', 'Publish'] : []) {
-    await type(` ${name}`);
-    const before = repo.answered.length;
-    await page.getByRole('button', { name, exact: true }).click();
-    await page.waitForTimeout(1500);
-    if (/one of the choices/i.test(await toast()) || repo.answered.length === before)
-      fail.push(`a page stored as Scheduled was refused on ${name}: ${(await toast()).slice(0, 120)}`);
-    await closeDialog();
-  }
-
-  for (const name of ['hidden-now', 'hidden-old']) {
+  for (const name of ['hidden-now']) {
     const post = `src/content/blog/${name}.md`;
     await page.goto(`${site}/editor/#${post}`);
     await page.waitForSelector('[contenteditable=true]', { timeout: 15_000 }).catch(() => fail.push(`${name} did not open in the editor`));

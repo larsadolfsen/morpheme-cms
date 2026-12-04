@@ -29,8 +29,8 @@ const SKIP = [
   /^scripts\/m3-names(\.ours)?\.(json|mjs)$/,
   /^scripts\/renamed-(classes|tokens)\.json$/,
   /^scripts\/rename-m3-classes(\.test)?\.mjs$/,
-  /^lib\/content-class-names/,
-  /^lib\/(rename-classes|migrate-code(-maps)?|migrate-icons)(\.test)?\.mjs$/,
+
+  /^lib\/(rename-classes|migrate-code-maps)(\.test)?\.mjs$/,
   /^scripts\/(migrate-code-maps(\.test)?|check-cms-update)\.mjs$/,
   /^package-lock\.json$/,
 ];

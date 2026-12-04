@@ -77,16 +77,7 @@ const manifestOf = (version, extra = {}) => ({
  * notifications. `checks`: a commit's check run by its id ('success' | 'failure'; none: no run yet), `forbidden`: GitHub answers
  * the check runs with 403, `commitFails`: from which commit on `commitFiles` throws.
  */
-function world({
-  range = '0.1.0',
-  latest = '0.1.1',
-  manifestExtra = {},
-  lock = true,
-  content = {},
-  contracts = 6,
-  items = [],
-  releases = {},
-} = {}) {
+function world({ range = '0.1.0', latest = '0.1.1', manifestExtra = {}, lock = true, contracts = 6, items = [], releases = {} } = {}) {
   const files = {
     'wrangler.jsonc': '{\n  "build": {\n    "command": "npm run check && npm run build",\n  },\n}\n',
     'package.json': JSON.stringify({ name: 'site', dependencies: { [PACKAGE]: range } }, null, 2) + '\n',
@@ -104,7 +95,6 @@ function world({
         2,
       ) + '\n',
   };
-  Object.assign(files, content);
   if (!lock) delete files['package-lock.json'];
   const w = {
     kv: kvStore(),
@@ -134,12 +124,6 @@ function world({
       w.readCount++;
       return { head: w.head(), texts: paths.map((p) => files[p]) };
     },
-    readFolder: async (env, folder) => ({
-      head: w.head(),
-      files: Object.entries(files)
-        .filter(([path]) => path.startsWith(`${folder}/`))
-        .map(([path, text]) => ({ path, text })),
-    }),
     readStoreItems: async () => w.items,
     storeRelease: async (env, id, version) => w.releases[`${id}@${version}`] ?? null,
     previewAddress: (env, branch) => (w.noPreview ? null : previewAddress(env, branch)),
@@ -616,146 +600,6 @@ for (const [what, patch] of [
   expect(Array.isArray(status?.notes) && status.notes.length === 0, 'en forudgivelse gav noter');
 }
 
-// A version that crosses into 0.19.0 and is newer than the package running these checks: 0.19.0 itself while the package is older, otherwise the next patch
-// above RUNNING. The cases below must not depend on which version the package is (a site already running the target counts as updated, not as undone).
-const CROSSING = (() => {
-  const [major, minor, patch] = RUNNING.split('-')[0].split('.').map(Number);
-  return major === 0 && minor < 19 ? '0.19.0' : `${major}.${minor}.${patch + 1}`;
-})();
-
-// The update that crosses into 0.19.0 (from any version below it) rewrites the class names of the pages and posts in the same commit as the version, and the undo
-// writes both back in one commit (class names saved in content, M6).
-{
-  const page = (cls) => `---\ntitle: "body-small"\n---\n\n<p class="${cls[0]}">body-small</p>\n\n<span class="${cls[1]}">x</span>\n`;
-  const before = {
-    'src/content/pages/a.md': page(['label-medium', 'color-accent']),
-    'src/content/blog/b.md': page(['body-large', 'color-muted']),
-    'src/content/pages/c.md': page(['mo-type-label-medium', 'mo-has-accent-color']),
-  };
-  const w = world({ range: '0.18.1', latest: CROSSING, content: before });
-  await updated(w);
-  expect(w.commits.length === 1, `the update made ${w.commits.length} commits, not 1`);
-  const paths = w.commits[0]?.changes.map((c) => c.path) ?? [];
-  expect(
-    paths.includes('package.json') && paths.includes('src/content/pages/a.md') && paths.includes('src/content/blog/b.md'),
-    `the commit had ${paths.join()}`,
-  );
-  expect(!paths.includes('src/content/pages/c.md'), 'a page with the new names was rewritten');
-  expect(
-    w.files['src/content/pages/a.md'] === page(['mo-type-label-medium', 'mo-has-accent-color']),
-    'the class names of the page were not rewritten, or a word of text changed',
-  );
-  expect(
-    w.files['src/content/blog/b.md'] === page(['mo-type-body-large', 'mo-has-muted-color']),
-    'the class names of the post were not rewritten',
-  );
-  expect(stored(w.kv, 'cms:update')?.migrated?.length === 2, `cms:update was ${JSON.stringify(stored(w.kv, 'cms:update'))}`);
-  w.checks.c1 = 'failure';
-  await watchUpdate(w.env, w.deps, T0 + 2 * MINUTE);
-  expect(w.commits.length === 2, 'the failed update was not undone with one commit');
-  expect(JSON.parse(w.files['package.json']).dependencies[PACKAGE] === RUNNING, 'the undo did not write the version back');
-  expect(
-    w.files['src/content/pages/a.md'] === before['src/content/pages/a.md'] &&
-      w.files['src/content/blog/b.md'] === before['src/content/blog/b.md'],
-    'the undo did not write the class names back with the version',
-  );
-  expect(w.files['src/content/pages/c.md'] === before['src/content/pages/c.md'], 'the undo touched a page the update had not');
-  // An update that crosses into 0.19.0 from a 0.18.x patch rewrites too (a site already on 0.18.2 gets its content rewritten).
-  const patch = world({ range: '0.18.2', latest: CROSSING, content: before });
-  await updated(patch);
-  expect(
-    patch.commits[0]?.changes.some((c) => c.path === 'src/content/pages/a.md') &&
-      patch.files['src/content/pages/a.md'] === page(['mo-type-label-medium', 'mo-has-accent-color']) &&
-      stored(patch.kv, 'cms:update')?.migrated?.length === 2,
-    'an update from 0.18.2 to 0.19.0 did not rewrite content',
-  );
-  // An update within 0.18.x, or from 0.19.0 on, leaves the content alone.
-  const noRewrite = async (range, latest) => {
-    const x = world({ range, latest, content: before });
-    await updated(x);
-    expect(x.commits.length === 1, `the update ${range} to ${latest} made ${x.commits.length} commits`);
-    expect(
-      x.commits[0]?.changes.every((c) => !c.path.startsWith('src/content/')) && !('migrated' in (stored(x.kv, 'cms:update') ?? {})),
-      `an update from ${range} to ${latest} rewrote content`,
-    );
-  };
-  await noRewrite('0.18.0', '0.18.1');
-  await noRewrite('0.18.1', '0.18.2');
-  await noRewrite('0.18.2', '0.18.3');
-  await noRewrite('0.19.0', '0.19.1');
-}
-
-// The same update rewrites every place the editor stores markdown: a list entry (body and front matter), a data file's markdown string,
-// a global and a block's props in a page; JSON is written again as the editor writes it, and the undo writes exactly those files back.
-{
-  const NAMES = [
-    ['body-small', 'mo-type-body-small'],
-    ['body-medium', 'mo-type-body-medium'],
-    ['body-large', 'mo-type-body-large'],
-    ['label-medium', 'mo-type-label-medium'],
-    ['color-accent', 'mo-has-accent-color'],
-    ['color-muted', 'mo-has-muted-color'],
-  ];
-  const markdown = (pick) => NAMES.map(([old, now]) => `<p class="${pick(old, now)}">${old}</p>`).join('\n\n') + '\n';
-  const json = (value) => JSON.stringify(value, null, 2) + '\n';
-  const props = (pick) =>
-    `<div data-block="text" data-props="${JSON.stringify({ text: markdown(pick) })
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')}"></div>\n`;
-  const site = (pick) => ({
-    'src/content/team/anna.md': `---\ntitle: Anna\nbio: "<span class=\\"${pick('color-accent', 'mo-has-accent-color')}\\">Hi</span>"\n---\n\n${markdown(pick)}`,
-    'src/data/notes.json': json({ title: 'body-small', note: markdown(pick), n: 3 }),
-    'src/data/footer.json': json({ columns: [{ heading: 'label-medium', text: markdown(pick) }] }),
-    'src/content/pages/p.md': `---\ntitle: P\n---\n\n${props(pick)}`,
-    'src/data/other.json': json({ a: 'body-small', b: ['x'] }),
-  });
-  const before = site((old) => old);
-  const after = site((old, now) => now);
-  const changed = Object.keys(before).filter((p) => before[p] !== after[p]);
-  const w = world({ range: '0.18.1', latest: CROSSING, content: before });
-  await updated(w);
-  const paths = w.commits[0]?.changes.map((c) => c.path) ?? [];
-  const notContent = (p) => !/^src\/(content|data)\//.test(p);
-  expect(w.commits.length === 1 && paths.includes('package.json'), 'the update did not commit the version once');
-  for (const p of changed) expect(w.files[p] === after[p], `${p} was not rewritten as the editor writes it`);
-  expect(
-    !paths.includes('src/data/other.json') && w.files['src/data/other.json'] === before['src/data/other.json'],
-    'a data file without class names changed',
-  );
-  expect(
-    changed.every((p) => paths.includes(p)) && paths.filter((p) => !notContent(p)).length === changed.length,
-    `the commit had ${paths.join()}, not the version and ${changed.join()}`,
-  );
-  expect(
-    JSON.stringify(stored(w.kv, 'cms:update')?.migrated?.slice().sort()) === JSON.stringify(changed.slice().sort()),
-    'cms:update did not list the rewritten files',
-  );
-  w.checks.c1 = 'failure';
-  await watchUpdate(w.env, w.deps, T0 + 2 * MINUTE);
-  expect(w.commits.length === 2, 'the failed update was not undone with one commit');
-  expect(
-    Object.keys(before).every((p) => w.files[p] === before[p]),
-    'the undo did not write exactly the rewritten files back',
-  );
-  expect(
-    w.commits[1]?.changes
-      .map((c) => c.path)
-      .filter((p) => p !== 'package.json' && p !== 'package-lock.json')
-      .sort()
-      .join() === changed.slice().sort().join(),
-    'the undo touched other files than the update rewrote',
-  );
-  // A second run changes nothing: the content the update wrote has nothing left to rewrite.
-  const again = world({ range: '0.18.1', latest: CROSSING, content: after });
-  await updated(again);
-  expect(
-    again.commits[0]?.changes.every((c) => notContent(c.path)) && !('migrated' in (stored(again.kv, 'cms:update') ?? {})),
-    'a second run rewrote content again',
-  );
-}
-
 // 13. The contract hold: a version is taken only when the store says every installed store theme and app (id@version) is written to its contracts.
 {
   const record = (version) => JSON.stringify({ version, ref: version, files: [{ path: 'theme.json', oid: 'abc' }] }, null, 2);
@@ -859,157 +703,6 @@ const CROSSING = (() => {
   expect(stored(due.kv, 'cms:checked')?.problem?.kind === 'no-token', 'the daily check did not record a missing token');
   const none = world();
   expect((await dailyCheck({}, none.deps, T0)) === undefined && none.urls.length === 0, 'a site without KV did something');
-}
-
-// The update that crosses 0.19.6 (from 0.19.5, the fixture's own theme and app, and a store app) rewrites the site's own themes and apps to Material 3's names, and every stored icon name,
-// in the same commit as the version; the store app is left alone; the undo writes it all back; a form it cannot rewrite safely stops the update with the list.
-{
-  const themes = String(config.themes ?? 'src/themes').replace(/\/$/, '');
-  const apps = String(config.apps?.folder ?? 'src/apps').replace(/\/$/, '');
-  const STORE_CSS = '.mo-button__text { color: red; }\n';
-  const own = (pick) => ({
-    [`${themes}/mine/theme.json`]: '{ "api": 8 }\n',
-    [`${themes}/mine/styles.css`]: pick(
-      '.mo-button__text { gap: var(--mo-density-user); }\n',
-      ':where(.mo-button).mo-is-text { gap: var(--mo-sys-density-user); }\n',
-    ),
-    [`${apps}/mine/app.json`]: pick(
-      JSON.stringify({ api: 8, icon: 'format_list_numbered' }, null, 2) + '\n',
-      JSON.stringify({ api: 8, icon: 'format_list_numbered' }, null, 2) + '\n',
-    ),
-    // The one item API of ListItem and Card (docs/superpowers/specs/2026-11-24-card-list-item-api.md): `columns` goes; Material's leading and trailing names stay.
-    [`${apps}/mine/Rows.tsx`]: pick(
-      'import { ListItem } from \'@theme/ui/List\';\nexport const a = (\n  <>\n    <ListItem leadingIcon="check" columns headline="a" />\n    <ListItem leadingAvatar="A" leadingVideo={{ src: s }} headline="b" />\n  </>\n);\n',
-      'import { ListItem } from \'@theme/ui/List\';\nexport const a = (\n  <>\n    <ListItem leadingIcon="check" headline="a" />\n    <ListItem leadingAvatar="A" leadingVideo={{ src: s }} headline="b" />\n  </>\n);\n',
-    ),
-    [`${apps}/app_0123456789abcdef/store.json`]: '{ "version": "1.0.0" }\n',
-    [`${apps}/app_0123456789abcdef/styles.css`]: STORE_CSS,
-    'src/content/pages/cards.md': pick(
-      '---\ntitle: Cards\nicon: map-pin\n---\n\nText with icon: map-pin in it.\n',
-      '---\ntitle: Cards\nicon: location_on\n---\n\nText with icon: map-pin in it.\n',
-    ),
-    'src/data/footer.json': pick(
-      JSON.stringify(
-        {
-          links: [
-            { icon: 'github-logo', label: 'GitHub' },
-            { icon: 'mail', label: 'Mail' },
-          ],
-        },
-        null,
-        2,
-      ) + '\n',
-      JSON.stringify(
-        {
-          links: [
-            { icon: 'github-logo', label: 'GitHub' },
-            { icon: 'mail', label: 'Mail' },
-          ],
-        },
-        null,
-        2,
-      ) + '\n',
-    ),
-  });
-  const before = own((old) => old);
-  const after = own((old, now) => now);
-  const w = world({ range: '0.19.5', latest: CROSSING, content: before });
-  await updated(w);
-  expect(w.commits.length === 1, `the update made ${w.commits.length} commits, not 1`);
-  const paths = w.commits[0]?.changes.map((c) => c.path) ?? [];
-  for (const p of Object.keys(before)) {
-    if (p.includes('app_0123456789abcdef') || before[p] === after[p]) {
-      expect(w.files[p] === before[p] && !paths.includes(p), `${p} was changed`);
-    } else expect(w.files[p] === after[p] && paths.includes(p), `${p} was not rewritten: ${JSON.stringify(w.files[p])}`);
-  }
-  expect(/"code"/.test(w.files['.morpheme-migrations.json'] ?? ''), 'the marker file was not written in the same commit');
-  expect(paths.includes('.morpheme-migrations.json') && paths.includes('package.json'), `the commit had ${paths.join()}`);
-  expect(
-    stored(w.kv, 'cms:update')?.code?.includes(`${themes}/mine/styles.css`),
-    `cms:update was ${JSON.stringify(stored(w.kv, 'cms:update'))}`,
-  );
-  // An update that already ran is not run twice: a site with the marker keeps its own files as they are.
-  const twice = world({
-    range: '0.19.5',
-    latest: CROSSING,
-    content: { ...after, '.morpheme-migrations.json': w.files['.morpheme-migrations.json'] },
-  });
-  await updated(twice);
-  expect(
-    twice.commits.length === 1 &&
-      twice.commits[0].changes.every((c) => !c.path.startsWith('src/') && c.path !== '.morpheme-migrations.json'),
-    'an update with the marker rewrote the own files again',
-  );
-  // The undo writes the version, the own files, the icons and the marker back in one commit.
-  w.checks.c1 = 'failure';
-  await watchUpdate(w.env, w.deps, T0 + 2 * MINUTE);
-  expect(w.commits.length === 2, 'the failed update was not undone with one commit');
-  for (const p of Object.keys(before)) expect(w.files[p] === before[p], `the undo did not write ${p} back`);
-  expect(w.files['.morpheme-migrations.json'] == null, 'the undo left the marker file');
-  expect(!w.kv.map.has('cms:names-backup'), 'the undo left its backup');
-  // A site that comes from 0.19.6 on, or from below 0.19.5 into 0.19.5, is left alone.
-  const none = world({ range: '0.19.6', latest: '0.19.7', content: before });
-  await updated(none);
-  expect(
-    none.commits[0]?.changes.every((c) => !c.path.startsWith('src/')) && !('code' in (stored(none.kv, 'cms:update') ?? {})),
-    'an update from 0.19.6 rewrote',
-  );
-  // A form that cannot be rewritten safely stops the update with the list (nothing is committed), by hand and by the daily check.
-  const unsafe = {
-    ...before,
-    [`${apps}/mine/View.tsx`]:
-      "import { Button } from '@theme/ui/Button';\nexport const a = (b) => <Button size={b ? 'medium' : 'large'} />;\n",
-  };
-  const stop = world({ range: '0.19.5', latest: CROSSING, content: unsafe });
-  await stop.kv.put('cms:checked', JSON.stringify({ at: new Date(T0).toISOString(), latest: CROSSING }));
-  const res = await handleCms(post(CROSSING), stop.env, undefined, stop.deps);
-  const body = await res.json();
-  expect(
-    res.status === 422 && body.error === 'unsafe-code' && body.detail.some((l) => l.includes('View.tsx:2')),
-    `the unsafe update answered ${res.status} ${JSON.stringify(body)}`,
-  );
-  expect(stop.commits.length === 0, 'an unsafe update committed');
-  // A computed `columns` stops the same way and name the file and line.
-  const item = world({
-    range: '0.19.5',
-    latest: CROSSING,
-    content: {
-      ...before,
-      [`${apps}/mine/Rows.tsx`]:
-        'import { ListItem } from \'@theme/ui/List\';\nexport const a = (c) => <ListItem leadingVideo={c} columns={c.wide} headline="a" />;\n',
-    },
-  });
-  await item.kv.put('cms:checked', JSON.stringify({ at: new Date(T0).toISOString(), latest: CROSSING }));
-  const itemRes = await handleCms(post(CROSSING), item.env, undefined, item.deps);
-  const itemBody = await itemRes.json();
-  expect(
-    itemRes.status === 422 && itemBody.detail.some((l) => l.includes('Rows.tsx:2') && l.includes('columns')),
-    `a computed columns answered ${itemRes.status} ${JSON.stringify(itemBody)}`,
-  );
-  expect(item.commits.length === 0, 'an unsafe item update committed');
-  const auto = world({ range: '0.19.5', latest: CROSSING, content: unsafe });
-  await updated(auto);
-  expect(
-    auto.commits.length === 0 && stored(auto.kv, 'cms:checked')?.problem?.kind === 'unsafe-code',
-    'the daily check did not record the unsafe code',
-  );
-  // The Worker stops on the same Tailwind forms as `morpheme migrate` (one implementation, lib/tailwind-rules.mjs): a utility in a class attribute, a string of utilities, an import.
-  for (const [name, text] of [
-    ['View.tsx', `export const a = <div ${'class' + 'Name'}="flex gap-4 md:px-2" />;\n`],
-    ['util.ts', "export const a = 'flex items-center gap-4';\n"],
-    ['merge.ts', "import { twMerge } from 'tailwind-merge';\n"],
-    ['style.css', '.x { color: theme(--color-red); }\n'],
-  ]) {
-    const tw = world({ range: '0.19.5', latest: CROSSING, content: { ...before, [`${apps}/mine/${name}`]: text } });
-    await tw.kv.put('cms:checked', JSON.stringify({ at: new Date(T0).toISOString(), latest: CROSSING }));
-    const r = await handleCms(post(CROSSING), tw.env, undefined, tw.deps);
-    const b = await r.json();
-    expect(
-      r.status === 422 && b.error === 'unsafe-code' && b.detail.some((l) => l.includes(`${name}:1`)),
-      `the Worker let ${name} pass (${r.status} ${JSON.stringify(b)})`,
-    );
-    expect(tw.commits.length === 0, `an update with ${name} committed`);
-  }
 }
 
 // The update on a branch first: a red build, no answer, a moved site, a protected branch, no preview address and the repair.

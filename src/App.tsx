@@ -214,7 +214,6 @@ import { setBuildResult, setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
 import { ensureAnnouncer } from '../lib/announce';
 import { appRouteOf } from '../lib/appRoute.mjs';
-import { movedRoute } from './movedRoutes.mjs';
 import { appType, clearNotifications, isOn, remember, signOff, stopServerWait, syncDevice, told, waitOnServer } from './notificationData';
 import { syncDensity } from './density';
 import Notifications, { NotificationsPage } from './Notifications';
@@ -322,7 +321,7 @@ function taken(address: string, relations: Record<Relation, Option[]>, redirects
 
 // The editor's address after the "#" (nav.ts screenOf).
 function routeOf(hash: string) {
-  const route = movedRoute(screenOf(hash));
+  const route = screenOf(hash);
   // An app's settings: on the screen with its category, when it has one ("Analytics", AppList.tsx settingsRoute), and so
   // the pages of their fields (Field.page) after them. Otherwise they are on the Settings tab of its page: apps/<id>
   // (a field's page, apps/<id>/settings/<field>, stays, drawn by the same page).

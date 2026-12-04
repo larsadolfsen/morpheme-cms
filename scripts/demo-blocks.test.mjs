@@ -9,36 +9,25 @@ import {
   demoBlocksProblems,
   editorBlocks,
   exampleProblems,
-  legacyBlocks,
   offeredValues,
   pageProblems,
   styleProblems,
   typesOnPage,
 } from './demo-blocks.mjs';
 
-const editor = { offered: ['list', 'steps'], former: ['points'] };
-const legacy = { points: 'old' };
+const editor = { offered: ['list', 'steps'] };
 const page = (...types) => types.map((t) => `<div data-block="${t}"></div>`).join('\n');
 
 test('agreeing page and editor have no problems', () => {
-  assert.deepEqual(demoBlocksProblems(page('list', 'steps'), editor, legacy), []);
+  assert.deepEqual(demoBlocksProblems(page('list', 'steps'), editor), []);
 });
 
 test('a block type that is not an editor block fails', () => {
-  assert.match(demoBlocksProblems(page('list', 'steps', 'gone'), editor, legacy)[0], /"gone".*not an editor block/);
-});
-
-test('a legacy block on the page fails', () => {
-  assert.match(demoBlocksProblems(page('list', 'steps', 'points'), editor, legacy)[0], /legacy/);
+  assert.match(demoBlocksProblems(page('list', 'steps', 'gone'), editor)[0], /"gone".*not an editor block/);
 });
 
 test('an editor block without a section fails', () => {
-  assert.match(demoBlocksProblems(page('list'), editor, legacy)[0], /"steps".*no example/);
-});
-
-test('a former block missing from the legacy list fails, and so does a stale legacy entry', () => {
-  assert.match(demoBlocksProblems(page('list', 'steps'), editor, {})[0], /"points".*legacyBlocks/);
-  assert.match(demoBlocksProblems(page('list', 'steps'), { offered: editor.offered, former: [] }, legacy)[0], /"points".*not a former/);
+  assert.match(demoBlocksProblems(page('list'), editor)[0], /"steps".*no example/);
 });
 
 test('typesOnPage lists each type once', () => {
@@ -46,7 +35,7 @@ test('typesOnPage lists each type once', () => {
 });
 
 test('the real Blocks pages match the real editor', () => {
-  assert.deepEqual(demoBlocksProblems(demoBlocksPage(), editorBlocks(), legacyBlocks), []);
+  assert.deepEqual(demoBlocksProblems(demoBlocksPage(), editorBlocks()), []);
 });
 
 test('offeredValues reads the values of a field from the code', () => {

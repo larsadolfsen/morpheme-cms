@@ -4,7 +4,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { categories, isBlogCategory } from './categories';
 import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
-import { renamedPreview } from '../lib/previewAddress.mjs';
 import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
@@ -62,8 +61,7 @@ export type PostChoice = {
 // new versions of pages under /new/.
 export async function getPages({ previews = true } = {}): Promise<Page[]> {
   const pages = await getCollection('pages', ({ data }) => stateHere(data) === 'published');
-  // A page still under the old address /ny/ (its folder or its path) is read at the new one, /new/ (lib/previewAddress.mjs).
-  for (const page of pages) page.data.path = renamedPreview(page.data.path ?? `/${page.id}/`);
+  for (const page of pages) page.data.path = page.data.path ?? `/${page.id}/`;
   return (previews ? pages : pages.filter((p) => !isPreview(p.data.path!))) as Page[];
 }
 

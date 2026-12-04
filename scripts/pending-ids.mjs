@@ -2,8 +2,7 @@
 // or `text:<the first 60 characters of a Danish string literal>`. The check passes while every finding is listed here
 // and fails on a finding that is not, and on an entry that no longer matches one (so a finished batch deletes its rows).
 // Each group names the row of docs/superpowers/specs/2026-11-10-english-ids-design.md and the batch that owns it.
-// Row 18 (the starter, batch G) has no entries: English source batch 6 already renamed it. The legacy keys of
-// src/movedRoutes.mjs, the da-DK language files and worker/say.test.mjs stay Danish on purpose and are not listed here.
+// Row 18 (the starter, batch G) has no entries: English source batch 6 already renamed it. The da-DK language files and worker/say.test.mjs stay Danish on purpose and are not listed here.
 // List every current finding: node scripts/check-language.mjs --list-ids. Delete this file when the list is empty.
 // Skipped by the id and text rules itself (lib/danish.mjs isIdCheckSkipped): its entries are Danish on purpose.
 export const PENDING_IDS = [

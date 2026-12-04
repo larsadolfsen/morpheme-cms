@@ -21,7 +21,7 @@ export function BlogRhythmWidget({ settings, editing }: WidgetProps) {
   const titleId = useId();
   const every = String(settings.every ?? 'month');
   const now = Date.now();
-  const last = lastPostOf(entriesOf(files, lists), now);
+  const last = lastPostOf(entriesOf(files, lists));
   const due = last === null || isDue(last, every, now);
   if (!due && !editing) return null;
   const text =

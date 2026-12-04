@@ -40,7 +40,7 @@ const byLabel = (a: Option, b: Option) => byText(a.label, b.label);
 // A page's or post's status (packages/editor/lib/status.mjs), for the filter of the sheet it is picked in (usePickTools).
 const stateOf = (f: RepoFile): PageState => {
   const s = fm(f).status;
-  return s === 'draft' || s === 'scheduled' ? s : 'published';
+  return s === 'draft' ? s : 'published';
 };
 // The addresses the menu (config.menu) links to, at every level, without a part of a page (#…).
 type MenuEntry = { href: string; children?: MenuEntry[] };
@@ -70,7 +70,7 @@ export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
     // The pages that can be a standard page ("Settings" › "Appearance" › "Default pages"): those on the site, not a
     // draft, one waiting for its time or a new version of a page (/new/).
     standardPages: inFolder(config.folders.pages, '.md')
-      .filter((f) => !['draft', 'scheduled'].includes(String(fm(f).status ?? '')) && !inPreview(pagePath(f)))
+      .filter((f) => fm(f).status !== 'draft' && !inPreview(pagePath(f)))
       .map(page)
       .sort(byLabel),
     // The front page (/) and the blog (/blog/), whichever pages they are, the blog by its page's title.
@@ -238,7 +238,7 @@ export function siteProblems(files: { path: string; text: string }[]): string[] 
   if (files.some((f) => f.path === config.standardPages)) {
     for (const p of standardPages) {
       const page = standardFile(files as RepoFile[], p.key);
-      if (!page || ['draft', 'scheduled'].includes(String(fm(page).status ?? '')))
+      if (!page || fm(page).status === 'draft')
         problems.push(`${config.standardPages}: ${siteText('{page} must be a published page.', { page: siteText(p.the) })}`);
     }
     if (!differentPages(standardOf(files)))

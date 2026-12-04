@@ -28,7 +28,6 @@ export const collections: Record<string, string> = {
   Published: 'Udgivet',
   Scheduled: 'Planlagt',
   'On the website for everyone.': 'På hjemmesiden for alle.',
-  'On the website from its time.': 'På hjemmesiden fra sit tidspunkt.',
   'Not on the website yet. Not even at its URL.': 'Ikke på hjemmesiden endnu. Heller ikke på sin URL.',
   'Meta title': 'Metatitel',
   'At most about 60 characters.': 'Højst ca. 60 tegn.',

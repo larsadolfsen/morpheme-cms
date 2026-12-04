@@ -108,7 +108,7 @@ const topImageText: Field[] = [
 
 // "Status" of a page or post: Draft, or Published (no `status` in the file). The editor does not show it as a field: `Publish`,
 // `Unpublish` and the line under the title say it (EntryForm.tsx). When a page goes live at a time is a waiting version's
-// `publishAt` (packages/editor/lib/versions.mjs). A stored `scheduled` (an older site) is moved there by the Worker.
+// `publishAt` (packages/editor/lib/versions.mjs).
 const status = (): Field[] => [
   {
     name: 'status',
@@ -119,8 +119,6 @@ const status = (): Field[] => [
     options: [
       { value: 'draft', label: 'Draft', hint: 'Not on the website yet. Not even at its URL.' },
       { value: '', label: 'Published', hint: 'On the website for everyone.' },
-      // An older site's stored status: saving it keeps working (the check accepts it); `Schedule` moves it to a waiting version.
-      { value: 'scheduled', label: 'Scheduled', hint: 'On the website from its time.', stored: true },
     ],
   },
 ];

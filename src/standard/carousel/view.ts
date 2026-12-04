@@ -2,7 +2,7 @@
 // (`design`: 'filled' or 'elevated', else outlined; `color`, for filled) and its items. An item is what Material 3 prints (m3.material.io/components/carousel,
 // Overview: "Contain visual items like images or video, along with optional label text"; Guidelines: "Carousel items are primarily visual. Item text is
 // optional and should be brief"): an image, a video, or (only in the uncontained layouts) a card, with a brief label (title, subhead and text) and, for
-// a card, a page or buttons. A Cards block that was a carousel is read as this block (FORMER in lib/blocks.mjs, lib/migrate-carousel.mjs). In the editor: viewOf;
+// a card, a page or buttons. In the editor: viewOf;
 // on the site: load.ts, with the images' sizes, the videos' stills and the buttons' targets.
 import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';

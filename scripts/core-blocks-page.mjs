@@ -22,7 +22,6 @@ export const coreBlockTypes = () =>
 
 /** Blocks the demo's Blocks pages do not show, with valid props. */
 export const EXTRA_BLOCKS = {
-  checklist: { items: ['First point', 'Second point'] },
   rows: { from: 'highlights', howMany: 3 },
 };
 

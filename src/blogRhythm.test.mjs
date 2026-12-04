@@ -41,25 +41,15 @@ test('nextDue falls back to a month for an unknown rhythm', () => {
   assert.equal(day(nextDue('2026-11-01', 'daily')), '2026-12-01');
 });
 
-test('lastPostOf is null with only drafts, future scheduled posts and pages', () => {
-  const entries = [
-    post('2026-11-01', 'draft'),
-    post('2026-11-02', 'scheduled', '2026-12-01T08:00'),
-    post('2026-11-03', 'scheduled', 'bad'),
-    post('2026-11-05', 'published', undefined, 'pages'),
-  ];
-  assert.equal(lastPostOf(entries, NOW), null);
-  assert.equal(lastPostOf([], NOW), null);
+test('lastPostOf is null with only drafts and pages', () => {
+  const entries = [post('2026-11-01', 'draft'), post('2026-11-05', 'published', undefined, 'pages')];
+  assert.equal(lastPostOf(entries), null);
+  assert.equal(lastPostOf([]), null);
 });
 
-test('lastPostOf is the newest published post, a scheduled one counting once its time is over', () => {
-  const entries = [
-    post('2026-10-01', 'published'),
-    post('2026-11-02', 'scheduled', '2026-11-03T08:00'),
-    post('2026-10-20', 'published'),
-    post('2026-11-09', 'draft'),
-  ];
-  assert.equal(lastPostOf(entries, NOW), '2026-11-02');
+test('lastPostOf is the newest published post', () => {
+  const entries = [post('2026-10-01', 'published'), post('2026-10-20', 'published'), post('2026-11-09', 'draft')];
+  assert.equal(lastPostOf(entries), '2026-10-20');
 });
 
 test('weeksSince counts whole weeks and never goes below 0', () => {

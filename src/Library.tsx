@@ -88,7 +88,7 @@ import { CreateFab } from './CreateFab';
 import NewListDialog from './NewListDialog';
 import { useListDrafts } from './listDraft';
 import { ownListsOf } from './ownLists';
-import { isOver, untilTime } from '../lib/notice.mjs';
+import { untilTime } from '../lib/notice.mjs';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { initials } from '../lib/initials.mjs';
 import { SiteAvatar } from './themeUi';
@@ -1046,17 +1046,9 @@ type State = 'published' | 'draft' | 'unlisted' | 'scheduled';
 const STATES: State[] = ['published', 'draft', 'unlisted', 'scheduled'];
 // `w`: its waiting version in src/drafts/ (pageVersions.mjs waitingOf): a draft with a time on it is Scheduled.
 type Waiting = { publishAt?: string } | undefined;
-// `post`: a blog post, the only kind that can be Hidden (`unlisted`; on a page it is read as published, lib/status.mjs).
+// `post`: a blog post, the only kind that can be Hidden (`unlisted`).
 const stateOf = (d: Record<string, unknown>, w?: Waiting, post = false): State =>
-  d.status === 'draft'
-    ? w?.publishAt
-      ? 'scheduled'
-      : 'draft'
-    : d.status === 'scheduled' && !isOver(String(d.publishAt ?? ''))
-      ? 'scheduled'
-      : post && isUnlisted(d)
-        ? 'unlisted'
-        : 'published';
+  d.status === 'draft' ? (w?.publishAt ? 'scheduled' : 'draft') : post && isUnlisted(d) ? 'unlisted' : 'published';
 
 // What a page or post is when not simply published (`status`, packages/editor/lib/status.mjs): "Draft", "Scheduled Nov 1 at 8:00 AM", or
 // "Unpublished changes" (a published one with changes waiting in src/drafts/, `w`; "Scheduled changes Nov 1 at 8:00 AM" with a time).
@@ -1067,9 +1059,6 @@ function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string
   };
   if (d.status === 'draft')
     return w?.publishAt ? timed(w.publishAt, t.library.status.scheduledAt, t.library.status.scheduled) : t.library.status.draft;
-  // A stored Scheduled whose time has passed is on the site (lib/status.mjs stateOf): published, with no status line.
-  if (d.status === 'scheduled' && !isOver(String(d.publishAt ?? '')))
-    return timed(d.publishAt, t.library.status.scheduledAt, t.library.status.scheduled);
   if (!w) return post && isUnlisted(d) ? t.library.status.unlisted : undefined;
   return timed(w.publishAt, t.library.status.scheduledChanges, t.library.status.unpublishedChanges);
 }
@@ -1088,7 +1077,6 @@ function versionsOf(d: Record<string, unknown>, w?: Waiting): { text: string; ti
     };
   };
   if (d.status === 'draft') return w?.publishAt ? scheduled(w.publishAt) : { text: v.draft };
-  if (d.status === 'scheduled' && !isOver(String(d.publishAt ?? ''))) return scheduled(d.publishAt);
   if (!w) return { text: v.published };
   const next = w.publishAt ? scheduled(w.publishAt) : { text: v.draft };
   return { text: `${v.published} · ${next.text}`, title: next.title };
@@ -1117,7 +1105,7 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
           date,
           status: statusOf(d, waiting.get(file.path), collection.id === 'blog'),
           versions: versionsOf(d, waiting.get(file.path)),
-          hidden: post ? isUnlisted(d) : hiddenFromSearch(d, 'page'),
+          hidden: post ? isUnlisted(d) : hiddenFromSearch(d),
           image: image || undefined,
           state: stateOf(d, waiting.get(file.path), collection.id === 'blog'),
           // Hidden is on the site, so nothing is unfinished about it.

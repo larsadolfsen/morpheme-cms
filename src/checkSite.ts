@@ -25,7 +25,7 @@ import {
   seoParts,
   siteProblems,
 } from '@site/editor';
-import { colorProblems, lowContrast, MODES, withMaterialNames } from '../lib/colors';
+import { colorProblems, lowContrast, MODES } from '../lib/colors';
 import { completeColors, dynamicProblems } from '../lib/dynamic-colors';
 import { APP_HOOKS, hooksOf } from '../lib/hooks';
 import { texts } from '@site/texts';
@@ -151,7 +151,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   if (colorsFile) {
     checked.add(colorsFile.path);
     try {
-      const colors = completeColors(withMaterialNames(JSON.parse(colorsFile.text)), colorRoles);
+      const colors = completeColors(JSON.parse(colorsFile.text), colorRoles);
       const bad = colorProblems(
         colors,
         colorFields.map((f) => f.name),

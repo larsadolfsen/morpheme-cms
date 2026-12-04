@@ -3,7 +3,6 @@
 // text), or, in the uncontained layouts only, a card (`card`), drawn by the Card component in the block's variant (`design`: outlined, filled or elevated,
 // and for filled its colour). An item's media is its own (`media`: an image, the default, a video, an icon or none), so a carousel can mix them. A new block
 // starts as Multi-browse, M3's first layout. How it looks is the theme's (theme/blocks/carousel/View.tsx); what it shows: view.ts, and load.ts on the site.
-// A Cards block that was a carousel (`phone: 'carousel'`) is read as this block (lib/blocks.mjs FORMER, lib/migrate-carousel.mjs).
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';

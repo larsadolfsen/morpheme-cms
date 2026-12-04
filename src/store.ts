@@ -236,7 +236,7 @@ export type StoreRecord = { version: string; ref: string; files: StoreFile[] };
 
 /** The store's address in the editor, under "Settings" (its apps), the address of its themes under Appearance
  * (STORE_THEMES, "Theme store"), and that of a developer's page (DEVELOPER_ROUTE/<slug>); no app can have the id of the
- * last one. The store's old address is in src/movedRoutes.mjs. */
+ * last one. */
 export const STORE_ROUTE = 'settings/appstore';
 /** The installed connectors and plugins (Apps in the menu): installed/connectors and installed/plugins; the themes are
  * under appearance/themes. */

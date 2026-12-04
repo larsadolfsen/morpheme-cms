@@ -1,6 +1,5 @@
 // What "List" shows (its view, drawn by the theme's View.tsx and Rows.tsx): each row's icon, heading, text and page. A row with a page and no heading of its own has the page's title (the pages' links of "Links" are
-// rows like that), one whose page is missing is left out, and one with only a text keeps it. In the editor: viewOf, from the site's pages; on the site: load.ts. (The label,
-// heading and intro the block had are the text's own now, lib/remark-list-head.mjs.)
+// rows like that), one whose page is missing is left out, and one with only a text keeps it. In the editor: viewOf, from the site's pages; on the site: load.ts.
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { sharedIn } from '../../shared';
