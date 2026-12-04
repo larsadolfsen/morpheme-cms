@@ -198,9 +198,10 @@
       var(--mo-comp-search-view-max-width, 45rem)
     );
     height: auto;
-    /* M3 specs, Measurements: docked container "Width Min: 360dp, max: 720dp", "Height Min: 240dp, max: 2/3 of screen height". */
-    min-height: min(15rem, calc(100dvh - var(--mo-comp-search-view-top) - 1rem));
-    max-height: min(var(--mo-comp-search-view-max-height, 66.667dvh), calc(100dvh - var(--mo-comp-search-view-top) - 1rem));
+    /* M3 specs, Measurements: docked container "Width Min: 360dp, max: 720dp", "Height Min: 240dp, max: 2/3 of screen height". The height never depends on
+       where the bar is: a bar low in the window used to leave "the window below the bar" as its room, which is 0 at the bottom edge. */
+    min-height: var(--mo-comp-search-view-min-height);
+    max-height: var(--mo-comp-search-view-max-height);
   }
   @media (prefers-reduced-motion: no-preference) {
     .mo-search-view:modal,
@@ -323,8 +324,8 @@
     inset: var(--mo-comp-search-view-top-default, 4rem) 0 auto 0;
     margin: 0 auto;
     width: min(var(--mo-comp-search-view-width-default, 36rem), calc(100dvw - 2rem));
-    min-height: min(15rem, calc(100dvh - var(--mo-comp-search-view-top-default, 4rem) - 1rem));
-    max-height: min(var(--mo-comp-search-view-max-height, 66.667dvh), calc(100dvh - var(--mo-comp-search-view-top-default, 4rem) - 1rem));
+    min-height: var(--mo-comp-search-view-min-height);
+    max-height: var(--mo-comp-search-view-max-height);
   }
   .mo-search-view__live {
     position: absolute;

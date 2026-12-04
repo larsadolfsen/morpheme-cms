@@ -1,0 +1,6 @@
+{
+  "id": "search-docked-height",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Den forankrede søgevisning er mindst 240 dp høj, som Material 3 angiver"
+}
