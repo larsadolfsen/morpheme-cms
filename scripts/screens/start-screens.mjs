@@ -525,7 +525,13 @@ async function checkStyleSublist(width, height) {
     await page.waitForTimeout(300);
   };
   const openDrawer = async () => {
-    if (await page.locator(`${panel} nav`).first().isVisible()) return;
+    // Open means open, not drawn: a modal drawer that was just closed (a page change closes it) is still on screen while it slides out.
+    const isOpen = await page.evaluate((selector) => {
+      const nav = document.querySelector(`${selector} nav`);
+      const dialog = nav?.closest('dialog');
+      return !!nav && (dialog ? dialog.open : nav.getBoundingClientRect().width > 0);
+    }, panel);
+    if (isOpen) return;
     await page
       .locator(wide ? 'nav.mo-editor-main-rail button[aria-expanded]' : 'header button[aria-expanded]')
       .first()

@@ -7,18 +7,19 @@
 // with the caret at the end of their row (inside the active indicator); the one with the open page starts open.
 // It is a native <dialog> opened with showModal() (the theme's navigationDrawerDialogClass, as the editor's drawer): the
 // browser makes the page inert, keeps the focus in it, gives it its role and returns the focus to the menu button, and
-// a tap on the scrim (light dismiss, ui/lightDismiss.ts), a swipe toward its edge (lib/drawer-swipe.mjs) and Escape (its cancel event) close it. Both go through close(),
-// so the springs play on the way out. It moves with the site's motion scheme (motionSpring,
-// @morphemecms/cms/lib/motion.ts: Material 3's springs, the expressive ones unless the owner chose another under
-// "Motion"); with reduced motion it appears at once. A spring that overshoots carries the drawer a little past its
+// a tap on the scrim (light dismiss, ui/lightDismiss.ts), a swipe toward its edge (lib/drawer-swipe.mjs) and Escape close it. Its enter and exit are
+// CSS (navigation-drawer.css: it slides along x on the site's motion scheme, Material 3's springs, the expressive ones unless the owner chose another
+// under "Motion"; reduced motion fades it only), so close() takes effect at once: the focus goes back to the menu button, and the dialog
+// leaves the page when its exit has ended (left(), ui/sideSheetControl.ts). Only the sub-pages of an item that unfold (below) move with the scheme in script
+// (motionSpring, @morphemecms/cms/lib/motion.ts). A spring that overshoots carries the drawer a little past its
 // place, so the dialog is wider than the drawer by a strip off the screen at its edge (navigationDrawerBleedClass): no
 // gap opens at the edge while it settles.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { animate } from 'motion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { swipeCloses } from '@morphemecms/cms/lib/drawer-swipe.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
+import { left } from '@theme/ui/sideSheetControl';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
 import Buttons from '@theme/blocks/buttons/Buttons';
@@ -62,60 +63,41 @@ export default function MobileMenu({
   texts: { open: string; close: string; menu: string; drawer: string; subpages: string[] };
 }) {
   // `open` is what the button says (aria-expanded); `shown` is whether the dialog is in the page, which it is until its
-  // springs have played out.
+  // exit has ended.
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
   const reduce = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
-  const closing = useRef(false);
   const down = useRef<{ x: number; y: number } | null>(null);
-  // The scheme's springs (only used in the browser, where the menu opens): in at the default spatial spring, out at the
-  // fast one, and the scrim with the effects'.
-  const [spring] = useState(() => ({
-    enter: motionSpring('spatial'),
-    leave: motionSpring('spatial', 'fast'),
-    fadeIn: motionSpring('effects'),
-    fadeOut: motionSpring('effects', 'fast'),
-  }));
-  // The scrim is the dialog's ::backdrop, which inherits this variable from the dialog (navigation-drawer.css), so it fades with the
-  // effects' springs while the drawer moves with the spatial ones.
-  const scrim = '--mo-comp-navigation-drawer-scrim-fade';
-
-  // The edge it comes from is its side's: the start edge slides it in from the left (from the right in right-to-left
-  // languages), the end edge from the right (the left).
-  const away = () => ((getComputedStyle(document.documentElement).direction === 'rtl') === (side === 'end') ? '-100%' : '100%');
+  // The scheme's springs for the sub-pages that unfold (only used in the browser, where the menu opens): in at the default spatial
+  // spring, out at the fast one.
+  const [spring] = useState(() => ({ enter: motionSpring('spatial'), leave: motionSpring('spatial', 'fast') }));
 
   // The expanded rail's menu button (M3 Navigation rail, Guidelines: "When the navigation rail is expanded, the menu icon should change to
   // represent that it can be collapsed"): at the top, on the end edge as in the editor's drawer (owner, 22 Nov 2026), it closes the drawer.
-  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={() => void close()} />;
+  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={close} />;
 
   const show = () => {
     setShown(true);
     setOpen(true);
   };
 
-  async function close() {
-    const el = dialog.current;
-    if (!el?.open || closing.current) return;
-    closing.current = true;
-    setOpen(false);
-    if (!reduce) await Promise.all([animate(el, { x: away() }, spring.leave), animate(el, { [scrim]: 0 }, spring.fadeOut)]);
-    el.close();
-    setShown(false);
-    closing.current = false;
+  // At once (its exit is CSS); the dialog's close event below takes it out of the page when the exit has ended.
+  function close() {
+    dialog.current?.close();
   }
 
-  // Once the dialog is in the page: modal, with the focus on the first item; the arrow keys, Home and End are the drawer's.
+  // Once the dialog is in the page (and again when it opens while its exit still plays): modal, with the focus on the first item;
+  // the arrow keys, Home and End are the drawer's.
   useLayoutEffect(() => {
     const el = dialog.current;
-    if (!shown || !el || el.open) return;
+    if (!open || !el || el.open) return;
     el.showModal();
     focusNavigationDrawerItem(el);
-    lightDismiss(el, close);
-    if (!reduce) {
-      animate(el, { x: [away(), '0%'] }, spring.enter);
-      animate(el, { [scrim]: [0, 1] }, spring.fadeIn);
-    }
+  }, [open]);
+  // Each dialog in the page: a tap on its scrim closes it.
+  useLayoutEffect(() => {
+    if (shown && dialog.current) lightDismiss(dialog.current, close);
   }, [shown]);
 
   const isCurrent = (href: string) => current === href || current.startsWith(href);
@@ -140,26 +122,24 @@ export default function MobileMenu({
           className={[navigationDrawerDialogClass, navigationDrawerBleedClass, 'mo-drawer', side === 'end' && navigationDrawerEndClass]
             .filter(Boolean)
             .join(' ')}
-          // Escape: the springs play out instead of the dialog's instant close.
-          onCancel={(e) => {
-            e.preventDefault();
-            void close();
-          }}
           // A swipe toward the drawer's anchoring edge closes it, as M3 prints (Navigation drawer, Guidelines: "Modal drawers can be
-          // dismissed by tapping the scrim or swiping the drawer toward its anchoring screen edge"); the springs play on the way out.
+          // dismissed by tapping the scrim or swiping the drawer toward its anchoring screen edge"); it slides out where it is.
           onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
           onPointerUp={(e) => {
             const from = down.current;
             down.current = null;
             const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
-            if (from && swipeCloses(e.clientX - from.x, e.clientY - from.y, rtl !== (side === 'end'))) void close();
+            if (from && swipeCloses(e.clientX - from.x, e.clientY - from.y, rtl !== (side === 'end'))) close();
           }}
           onPointerCancel={() => (down.current = null)}
-          // Closed some other way: nothing is left open.
-          onClose={() => {
-            if (closing.current) return;
+          // However it closed (the button, a link, a swipe, the scrim, Escape): the dialog leaves the page when its exit has ended, unless it
+          // was opened again meanwhile.
+          onClose={(e) => {
+            const el = e.currentTarget;
             setOpen(false);
-            setShown(false);
+            void left(el).then(() => {
+              if (!el.open) setShown(false);
+            });
           }}
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
@@ -191,11 +171,7 @@ export default function MobileMenu({
                             {item.label}
                           </NavigationDrawerItem>
                         ) : (
-                          <NavigationDrawerItem
-                            href={item.href}
-                            onClick={() => void close()}
-                            aria-current={current === item.href ? 'page' : undefined}
-                          >
+                          <NavigationDrawerItem href={item.href} onClick={close} aria-current={current === item.href ? 'page' : undefined}>
                             {item.label}
                           </NavigationDrawerItem>
                         )}
@@ -217,7 +193,7 @@ export default function MobileMenu({
                                 <NavigationDrawerSubitem
                                   href={child.href}
                                   active={current === child.href}
-                                  onClick={() => void close()}
+                                  onClick={close}
                                   aria-current={current === child.href ? 'page' : undefined}
                                 >
                                   {child.label}
@@ -243,12 +219,12 @@ export default function MobileMenu({
                     </span>
                     {phone.page && (
                       <span className="mo-drawer__page">
-                        <HeaderPhoneButton phone={phone} kind="outlined" page onClick={() => void close()} />
+                        <HeaderPhoneButton phone={phone} kind="outlined" page onClick={close} />
                       </span>
                     )}
                   </>
                 )}
-                {button && <Buttons buttons={[button]} onClick={() => void close()} />}
+                {button && <Buttons buttons={[button]} onClick={close} />}
               </div>
             )}
           </NavigationDrawer>

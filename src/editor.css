@@ -470,21 +470,12 @@
   }
 }
 
-/* A little motion, so the editor feels like an app (a sheet and a question, ask.tsx, enter and exit as the theme's bottom sheet and dialog do, in CSS: bottom-sheet.css,
-   dialog.css); a new screen fades in; a message rises up; an item of a
+/* A little motion, so the editor feels like an app (a sheet, a question and the main drawer, ask.tsx, enter and exit as the theme's bottom sheet, dialog and navigation drawer do, in CSS: bottom-sheet.css,
+   dialog.css, navigation-drawer.css); a new screen fades in; a message rises up; an item of a
    list that is opened shows its fields softly; an image in Files fades in when it has loaded and
    grows a little under the mouse; a button's colours change softly (pressed, it ripples: the theme's .mo-ripple). Only when
    the phone or computer does not ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The main drawer (MainDrawer in ui.tsx) slides in from the start edge: the left, the right when the text runs right to left. */
-  .mo-editor-main-drawer[open] {
-    animation: editor-main-drawer-in var(--mo-sys-motion-spring-default-spatial);
-  }
-
-  .mo-editor-main-drawer[open]::backdrop {
-    animation: editor-fade var(--mo-sys-motion-spring-default-effects);
-  }
-
   .mo-editor-screen {
     animation: editor-enter var(--mo-sys-motion-spring-default-spatial);
     /* A chip set that scrolls reaches out to the screen's edges: the screen's gutter (px-4, medium:px-6 in Screen.tsx). */
@@ -501,27 +492,13 @@
   }
 }
 
-@keyframes editor-main-drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes editor-main-drawer-in-rtl {
-  from {
-    transform: translateX(100%);
-  }
-}
-
+/* The main drawer (MainDrawer in ui.tsx) is the theme's modal navigation drawer, so its enter and exit are the theme's too (navigation-drawer.css: it
+   slides from the start edge, the right one when the text runs right to left, and back on the way out, the scrim fading on its own spring). */
 /* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. A touch needs the value on the
    panel too: it scrolls itself, so the dialog's value alone does not reach it and the browser ends the swipe with pointercancel. */
 .mo-editor-main-drawer,
 .mo-editor-main-drawer > .mo-editor-main-drawer-panel {
   touch-action: pan-y;
-}
-
-.mo-editor-main-drawer:dir(rtl)[open] {
-  animation-name: editor-main-drawer-in-rtl;
 }
 
 /* From medium the drawers (MainDrawer in ui.tsx) take the rail's place (MainRail): they share its icon column, the middle
@@ -537,12 +514,6 @@
    the columns); the theme's drawer hugs its content (the expanded rail). An editor-only choice (docs/material-deviations.md, N6). */
 .mo-editor-main-drawer-panel {
   --mo-comp-navigation-drawer-width: min(22.5rem, calc(100vw - 3.5rem));
-}
-
-@keyframes editor-fade {
-  from {
-    opacity: 0;
-  }
 }
 
 @keyframes editor-enter {
