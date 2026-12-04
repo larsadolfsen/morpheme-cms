@@ -1,0 +1,39 @@
+/* How the site moves from one page to another: its cross-document view transitions, in one place (docs/superpowers/plans/2026-12-01-page-transitions.md,
+   rule 1; a block or a screen never writes its own). Springs only (rule 2): every duration and curve is the scheme's, written into the <head> by motionCss
+   (lib/motion.ts) and declared for a theme that has none in tokens/blocks/sys.css. Only opacity changes here, and nothing waits for the transition (rule 4).
+
+   Reduced motion (rule 3; M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations", "Disable decorative effects like
+   parallax or shape morphing"): the page does not slide or scale, it only fades, as M3's Top level prints it ("The exiting screen quickly fades out and then
+   the entering screen fades in"): the old page fades out on the fast effects spring, then the new one fades in on the same spring, which starts when the
+   first has ended (its delay is the spring's duration), so no frame shows two half-seen pages (M3, Clean fades: "Fully fade out content before fading new
+   content in"). A browser without view transitions changes page at once. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer fallback {
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(root) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @keyframes mo-transition-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mo-transition-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
