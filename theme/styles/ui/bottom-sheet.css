@@ -409,4 +409,155 @@
       max-height: calc(100dvh - var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
     }
   }
+
+  /* Enter and exit (M3, Transition patterns, Enter and exit: "A bottom sheet and the keyboard enters from the bottom of the screen"; "They can also enter and exit by
+     crossing the screen bounds, like a navigation drawer or bottom sheet that slides on and off screen"; "Android components expand and collapse along the x or y axis
+     as they slide on and off screen"; "Scale and z-axis motion is avoided since they imply elevation change"). Applying transitions, Clean fades: "Don't fade a bottom
+     sheet as it enters and exits, it creates distracting cross faded frames", so a bottom sheet slides along y and has no fade (only reduced motion fades, below). M3
+     prints no distance: the sheet moves its own height, from beyond the screen's bottom edge, and the on-screen keyboard's inset and 1rem for its shadow with it, so no
+     strip of it is left on screen at the start or the end (a standard sheet in a frame that clips it is clipped there). A native <dialog> leaves the page only when its
+     transition has ended (display, and overlay for the top layer, with allow-discrete), so close() takes effect at once (focus goes back, input is not held) and the sheet
+     slides out where it is. Springs only, by size (plans/2026-12-01-page-transitions.md, rules 7 and 8): a bottom sheet covers part of the screen, so it enters on the
+     default spatial spring and leaves one step faster, on the fast one. The scrim covers the whole screen: it enters on the slow effects spring and leaves on the default
+     one, as the dialog's. Only transform and opacity change. A leaving sheet takes no input. A standard sheet moves only with data-bottom-sheet-moves (one that never
+     hides, the action bar, does not). */
+  :where(.mo-sheet).mo-is-bottom {
+    transition:
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
+      display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
+  }
+  :where(.mo-sheet).mo-is-bottom[open] {
+    transition: transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  :where(.mo-sheet).mo-is-bottom:not([open]),
+  :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves][data-state='hidden'] {
+    pointer-events: none;
+  }
+  :where(.mo-sheet).mo-is-bottom::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--mo-sys-motion-spring-default-effects),
+      overlay var(--mo-sys-motion-spring-default-effects-duration) allow-discrete,
+      display var(--mo-sys-motion-spring-default-effects-duration) allow-discrete;
+  }
+  :where(.mo-sheet).mo-is-bottom[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-slow-effects);
+  }
+  :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves] {
+    transition:
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      display var(--mo-sys-motion-spring-fast-spatial-duration) allow-discrete;
+  }
+  :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves]:not([data-state='hidden']) {
+    transition: transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  @starting-style {
+    :where(.mo-sheet).mo-is-bottom[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.mo-sheet).mo-is-bottom:not([open]),
+    :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves][data-state='hidden'] {
+      transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset, 0px) + 1rem));
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-bottom[open],
+      :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves]:not([data-state='hidden']) {
+        transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset, 0px) + 1rem));
+      }
+    }
+  }
+  /* From the medium width (the same break as the wide forms above and below) the modal sheet is what data-wide says, and moves as that form does: 'sheet' stays a
+     bottom sheet, so it keeps the slide from the bottom; 'side-sheet' is a side sheet, so it slides along x as the side sheet's does (SideSheet, side-sheet.css), to the
+     end of the line and the other way in a language written from the right, and does not fade; 'dialog', or a container without the attribute (the editor's sheets),
+     is a dialog in the middle of the screen and enters and exits as the Dialog does (dialog.css: a fade on the fast effects spring and 1rem along y; M3: "If a fade is
+     needed, like with a Dialog entering in the middle of the screen, the fade should use a short duration"), so the "no fade" rule of a bottom sheet is not meant for it.
+     These rules are more specific than the ones above on purpose (no :where around :not(:has(...))). A side-sheet form, modal or standard, travels the window's width, as the
+     standard side sheet does: it starts and ends wholly off screen with its shadow, and the exit's overshoot never comes back into view. */
+  @media (width >= 37.5rem) and (prefers-reduced-motion: no-preference) {
+    :where(.mo-sheet).mo-is-bottom:not(:has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        transform var(--mo-sys-motion-spring-fast-spatial),
+        overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
+        display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
+    }
+    :where(.mo-sheet).mo-is-bottom[open]:not(:has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        transform var(--mo-sys-motion-spring-default-spatial);
+    }
+    :where(.mo-sheet).mo-is-bottom:not([open]):not(:has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-bottom[open]:not(:has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+    }
+    :where(.mo-sheet).mo-is-bottom:not([open]):has(> [data-wide='side-sheet']) {
+      transform: translateX(100vw);
+    }
+    :where(.mo-sheet).mo-is-bottom:not([open]):has(> [data-wide='side-sheet']):dir(rtl) {
+      transform: translateX(-100vw);
+    }
+    :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves][data-state='hidden'] {
+      transform: translateX(100vw);
+    }
+    :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves][data-state='hidden']:dir(rtl) {
+      transform: translateX(-100vw);
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-bottom[open]:has(> [data-wide='side-sheet']) {
+        transform: translateX(100vw);
+      }
+      :where(.mo-sheet).mo-is-bottom[open]:has(> [data-wide='side-sheet']):dir(rtl) {
+        transform: translateX(-100vw);
+      }
+      :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves]:not([data-state='hidden']) {
+        transform: translateX(100vw);
+      }
+      :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves]:not([data-state='hidden']):dir(rtl) {
+        transform: translateX(-100vw);
+      }
+    }
+  }
+  /* Reduced motion (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations"): a short fade only, no slide. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mo-sheet).mo-is-bottom,
+    :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves] {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(.mo-sheet).mo-is-bottom:not([open]),
+    :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves][data-state='hidden'] {
+      opacity: 0;
+    }
+    :where(.mo-sheet).mo-is-bottom[open],
+    :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves]:not([data-state='hidden']) {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    :where(.mo-sheet).mo-is-bottom::backdrop {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(.mo-sheet).mo-is-bottom[open]::backdrop {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    @starting-style {
+      :where(.mo-sheet).mo-is-bottom[open],
+      :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves]:not([data-state='hidden']) {
+        opacity: 0;
+      }
+    }
+  }
 }

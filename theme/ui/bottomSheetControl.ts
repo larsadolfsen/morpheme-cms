@@ -1,16 +1,16 @@
 // What a bottom sheet (BottomSheet.tsx) does in a browser.
 // A modal one (in its <dialog> with bottomSheetClass), for the script that shows it (an app's: Calendly's Sheet.astro):
 // bottomSheet(dialog) gives it its open() and close(). Native <dialog>: focus handling, Escape and screen readers work
-// out of the box. Motion: on a phone it slides up and down (a state transition); it opens at its start height
+// out of the box. Its enter and exit are CSS (bottom-sheet.css: on a phone it slides up from the bottom edge and down again,
+// with no fade; from the medium breakpoint it follows its data-wide: 'dialog' (the default, a dialog in the middle of the screen)
+// fades as the Dialog does, 'side-sheet' (a modal side sheet at the end of the screen) slides in from the end, 'sheet' (still a
+// bottom sheet) slides up and down as on a phone; reduced motion fades it only), so close() takes effect at once: focus goes
+// back, input is not held, and the sheet leaves the page when its exit has ended (left()). It opens at its start height
 // (BottomSheet's `startAt`, half the screen without it), is pulled up to full height and pulled down to close by its
 // handle, its header or its content (modalSheetSize.ts; the editor's sheets, with bottomSheetFitClass or
-// bottomSheetFullClass, keep their heights and the old handle pull down to close), on a computer (from the medium
-// breakpoint) it follows its data-wide (BottomSheet's `wide`): 'dialog' (the default, a dialog in the middle of the
-// screen) fades, 'side-sheet' (a modal side sheet at the end of the screen) slides in from the end (the left in a
-// language written from the right) and out again, 'sheet' (still a bottom sheet) slides up and down as on a phone;
-// with reduced motion it appears and disappears at once. Its close button, Escape and a tap on the scrim (outside it)
-// close it; the page under it does not scroll while it is open. It moves with the site's motion scheme (motionSpring,
-// @morphemecms/cms/lib/motion.ts).
+// bottomSheetFullClass, keep their heights and the old handle pull down to close). Its close button, Escape and a tap on
+// the scrim (outside it) close it; the page under it does not scroll while it is open. A height or a pull it was given
+// is kept until its exit has ended, so the sheet slides out from where it stands.
 // A standard one (kind 'standard', at the bottom of the screen without a scrim; bottomSheet.script.ts on every page, or
 // a block's or an app's script that wants its controls): standardBottomSheet(sheet) lets it be dragged by its handle
 // and its header between the states it rests in: the ones in its data-states (the `states` prop of BottomSheet; without
@@ -28,16 +28,17 @@
 // the marks again.
 // How high each state is, is bottom-sheet.css's (data-state), read without being painted, so a theme sets it there. It gives its
 // state() and set(state) to show it in another (also again after it is hidden). The height follows with the site's
-// motion scheme; with reduced motion it changes at once.
+// motion scheme; with reduced motion it changes at once. Hiding it and showing it again are CSS (bottom-sheet.css; see set()).
 import { animate } from 'motion';
 import { atLeast } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { defaultStates, nextOnTap, restAfterDrag, restingStops } from '@morphemecms/cms/lib/sheet-stops.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import { modalSheetSize } from '@theme/ui/modalSheetSize';
+import { left } from '@theme/ui/sideSheetControl';
 import type { BottomSheetState } from '@theme/ui/BottomSheet';
 
-export type BottomSheetControls = { open: () => void; close: () => Promise<void> };
+export type BottomSheetControls = { open: () => void; close: () => void };
 export type StandardBottomSheetControls = { state: () => BottomSheetState; set: (state: BottomSheetState) => Promise<void> };
 
 /** Lifts a modal sheet (a <dialog>, fixed to the layout viewport) above the on-screen keyboard: a phone's keyboard
@@ -85,54 +86,39 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   const panel = sheet.querySelector<HTMLElement>('[data-bottom-sheet-container]')!;
   const handle = sheet.querySelector<HTMLElement>('[data-bottom-sheet-handle]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // On a computer (from the medium breakpoint) what data-wide says (bottom-sheet.css): a dialog in the middle fades, a side sheet
-  // slides in from the end, a sheet slides up; the dialog and the side sheet have no handle to drag.
-  const wide = matchMedia(atLeast('medium'));
-  const kind = () =>
-    !wide.matches ? 'sheet' : panel.dataset.wide === 'side-sheet' ? 'side-sheet' : panel.dataset.wide === 'sheet' ? 'sheet' : 'dialog';
-  // Out past the end edge: to the right, or to the left in a language written from the right.
-  const away = () => (getComputedStyle(sheet).direction === 'rtl' ? '-100%' : '100%');
-  const enter = () => {
-    const k = kind();
-    return k === 'dialog' ? { opacity: [0, 1], scale: [0.98, 1] } : k === 'side-sheet' ? { x: [away(), '0%'] } : { y: ['100%', '0%'] };
-  };
-  const leave = () => {
-    const k = kind();
-    return k === 'dialog' ? { opacity: 0, scale: 0.98 } : k === 'side-sheet' ? { x: away() } : { y: '100%' };
-  };
-  let closing = false;
   // On a phone: its start height and the pull by handle, header and content (not for the editor's sheets).
-  const size = modalSheetSize(sheet, panel, () => void close());
+  const size = modalSheetSize(sheet, panel, close);
   followKeyboard(sheet);
 
-  function open() {
-    if (sheet.open) return;
-    sheet.showModal();
-    document.documentElement.style.overflow = 'hidden';
-    size.open();
-    if (reduce) return;
-    animate(panel, enter(), motionSpring('spatial'));
-  }
-
-  async function close() {
-    if (!sheet.open || closing) return;
-    closing = true;
-    if (!reduce) await animate(panel, leave(), motionSpring('spatial', 'fast'));
-    sheet.close();
+  // What a pull gave the sheet goes when it is back (the exit has ended) or opened again, never at close: the sheet slides out from where it stands.
+  function settle() {
     panel.style.transform = '';
     panel.style.opacity = '';
     size.reset();
-    document.documentElement.style.overflow = '';
-    closing = false;
   }
 
-  sheet.querySelector('[data-bottom-sheet-close]')?.addEventListener('click', close);
-  // Escape: animate out instead of the dialog's instant close.
-  sheet.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
+  function open() {
+    if (sheet.open) return;
+    settle();
+    sheet.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    size.open();
+  }
+
+  // The exit is CSS (bottom-sheet.css), which starts at once; nothing waits for it.
+  function close() {
+    if (sheet.open) sheet.close();
+  }
+
+  // However it was closed (the button, Escape, the scrim, a pull): the page scrolls again, and once the sheet has left it is back as it was.
+  sheet.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    void left(sheet).then(() => {
+      if (!sheet.open) settle();
+    });
   });
-  // A tap on the scrim (outside the sheet) closes it (light dismiss: lightDismiss.ts; its cancel is the hook above).
+  sheet.querySelector('[data-bottom-sheet-close]')?.addEventListener('click', close);
+  // A tap on the scrim (outside the sheet) closes it (light dismiss: lightDismiss.ts); so does Escape, natively.
   lightDismiss(sheet, close);
 
   // Drag the handle down to close (the sheets modalSheetSize does not manage).
@@ -180,8 +166,7 @@ export function standardBottomSheet(sheet: HTMLElement): StandardBottomSheetCont
   const asSideSheet = () => wideQuery.matches && sheet.dataset.wide === 'side-sheet';
 
   // How high it is in a state, as bottom-sheet.css draws it: set, measured and put back before anything is painted.
-  function heightIn(s: BottomSheetState) {
-    if (s === 'hidden') return 0;
+  function heightIn(s: Exclude<BottomSheetState, 'hidden'>) {
     const was = { state: sheet.dataset.state, height: sheet.style.height };
     sheet.style.height = '';
     sheet.dataset.state = s;
@@ -203,21 +188,36 @@ export function standardBottomSheet(sheet: HTMLElement): StandardBottomSheetCont
   }
   // The resize button's aria-expanded (and so its caret): true while the sheet is above its lowest stop.
   const settleResize = (s: BottomSheetState) => resizeButton?.setAttribute('aria-expanded', String(s !== 'hidden' && s !== lowest()));
-  const shown = (s: BottomSheetState) => {
-    sheet.dataset.state = s;
-    sheet.style.height = '';
+  const marks = (s: BottomSheetState) => {
     handle?.setAttribute('aria-expanded', String(s === 'half-expanded' || s === 'expanded'));
     settleResize(s);
     settleFull(s);
   };
+  const shown = (s: BottomSheetState) => {
+    sheet.dataset.state = s;
+    sheet.style.height = '';
+    marks(s);
+  };
 
-  // From the height it has now (0 when hidden) to the one of `to`, with all of it there while it moves.
+  // Hidden and shown again are CSS (bottom-sheet.css, data-bottom-sheet-moves: the sheet slides along y, and fades only with reduced motion), so a sheet
+  // that hides takes effect at once and leaves the page when its exit has ended; one without data-bottom-sheet-moves just goes. It keeps the height it had until
+  // then, so it slides out from where it stands. Between the states it shows in, the height follows the site's motion scheme (not an enter or an exit).
   async function set(to: BottomSheetState) {
     if (asSideSheet()) {
       sheet.dataset.state = to;
       return;
     }
-    const from = state() === 'hidden' ? 0 : sheet.offsetHeight;
+    if (to === 'hidden') {
+      if (state() === 'hidden') return;
+      sheet.style.height = `${sheet.offsetHeight}px`;
+      sheet.dataset.state = 'hidden';
+      marks('hidden');
+      await left(sheet);
+      if (state() === 'hidden') sheet.style.height = '';
+      return;
+    }
+    if (state() === 'hidden') return shown(to);
+    const from = sheet.offsetHeight;
     const height = heightIn(to);
     if (reduce || from === height) return shown(to);
     sheet.dataset.state = 'expanded';
