@@ -343,6 +343,7 @@
   .mo-icon-button > svg {
     width: var(--mo-comp-icon-button-glyph);
     height: var(--mo-comp-icon-button-glyph);
+    fill: currentColor;
   }
   .mo-icon-button:active {
     transform: scale(0.95);
