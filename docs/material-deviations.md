@@ -29,7 +29,7 @@ Source: `scripts/check-colors.allow.mjs` (came in with #469); each entry names i
   - **Fixed in 0.19.6:** the colour generator makes M3's schemes (Tonal spot, Neutral, Vibrant, Expressive, Fidelity, Content, Monochrome, Rainbow, Fruit salad) and Custom, which is Theme Builder's custom core colours (`docs/superpowers/specs/2026-11-21-m3-color-schemes-design.md`).
 - **CS9. Brand mark favicons and the example SVG image** in `src/examples.ts`. They are images, not themed parts. 2026-11-13. #469.
 - **CS10. Sign-in page of the AI connection** (`worker/mcp-oauth.js`). A standalone page with no theme CSS, so it uses CSS system colours (`ButtonFace`, `AccentColor`, …) and `color-scheme: light dark` instead of M3 roles. 2026-11-13. #478.
-- **CS11. Block variable defaults** (`--mo-sys-block-*` in `theme/styles/tokens/blocks/sys.css`). Older non-M3 variable names kept as aliases of the roles; the defaults now map to the roles, as `base.css` does. Kept because the blocks and every theme use them. 2026-11-13. #480.
+- **CS11. Block variable defaults** (the 30 `--mo-comp-block-*` tokens in `theme/styles/tokens/blocks/sys.css`, about 800 uses). Older non-M3 variable names that map to the roles, as `base.css` does. Kept because the blocks and every theme use them; renamed to M3's names in 0.19.11 (owner, 3 Dec 2026). 2026-11-13. #480.
 
 Not deviations, fixed to M3: hover 5% and 6% became M3's 8% (#474), and the snackbar fallbacks use the inverse roles (#471).
 
