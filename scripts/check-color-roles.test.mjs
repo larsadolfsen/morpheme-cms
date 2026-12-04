@@ -8,20 +8,38 @@ import { SECTION_ROLES, compare, findings, inScope, sectionKind } from './check-
 const roles = new Set(['primary', 'on-primary', 'outline', 'surface-container', 'on-surface']);
 const rules = (css, file = 'theme/styles/x.css') => findings(file, css, roles).map((f) => f.rule);
 
-test('a mix of a role with a bare percentage is a finding', () => {
-  assert.deepEqual(rules('a { background: color-mix(in srgb, var(--mo-sys-color-primary) 22%, transparent); }'), ['mix']);
+test('a mix of two roles in a token whose percentage is not an opacity token is a finding', () => {
+  assert.deepEqual(rules(':root { --mo-x: color-mix(in srgb, var(--mo-sys-color-primary) 22%, transparent); }'), ['mix']);
+  assert.deepEqual(rules(':root { --mo-x: color-mix(in srgb, var(--mo-sys-color-primary) 22%, var(--mo-sys-color-outline)); }'), ['mix']);
 });
 
-test('a state layer (its percentage is a state-layer token) is not a finding, over transparent or another colour', () => {
+test("M3's pair in a token passes: a colour and its opacity token as the percentage", () => {
+  const css =
+    ':root { --mo-comp-icon-button-filled-disabled-container: color-mix(in srgb, var(--mo-comp-icon-button-filled-disabled-container-color) calc(var(--mo-comp-icon-button-filled-disabled-container-opacity) * 100%), transparent); }';
+  assert.deepEqual(rules(css), []);
+});
+
+test('a state layer over a container in a token passes, over transparent or another colour', () => {
   const s = 'calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%)';
-  assert.deepEqual(rules(`a { background: color-mix(in srgb, currentColor ${s}, transparent); }`), []);
-  assert.deepEqual(rules(`a { background: color-mix(in srgb, var(--mo-sys-color-on-primary) ${s}, var(--mo-sys-color-primary)); }`), []);
+  assert.deepEqual(rules(`:root { --mo-x: color-mix(in srgb, currentColor ${s}, transparent); }`), []);
+  assert.deepEqual(rules(`:root { --mo-x: color-mix(in srgb, var(--mo-sys-color-on-primary) ${s}, var(--mo-sys-color-primary)); }`), []);
+});
+
+test('paint-mix: a mix in a property that paints is a finding, a state layer there included', () => {
+  assert.deepEqual(rules('a { background: color-mix(in srgb, var(--mo-sys-color-primary) 22%, transparent); }'), ['paint-mix']);
+  const s = 'calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%)';
+  assert.deepEqual(rules(`a { background: color-mix(in srgb, currentColor ${s}, transparent); }`), ['paint-mix']);
+  assert.deepEqual(
+    rules('a { background: color-mix(in srgb, var(--mo-comp-x-color) calc(var(--mo-comp-x-opacity) * 100%), transparent); }'),
+    ['paint-mix'],
+  );
 });
 
 test('a shadow is not a finding: a shadow property, the elevation files, the scrim token', () => {
-  assert.deepEqual(rules('a { box-shadow: 0 1px 2px color-mix(in srgb, var(--mo-sys-color-shadow) 30%, transparent); }'), []);
+  assert.deepEqual(rules(':root { --mo-x-shadow: 0 1px 2px color-mix(in srgb, var(--mo-sys-color-shadow) 30%, transparent); }'), []);
+  assert.deepEqual(rules('a { box-shadow: 0 1px 2px color-mix(in srgb, var(--mo-sys-color-shadow) 30%, transparent); }'), ['paint-mix']);
   assert.deepEqual(
-    rules('a { --mo-x: color-mix(in srgb, var(--mo-sys-color-shadow) 30%, transparent); }', 'theme/styles/tokens/ui/ref.css'),
+    rules(':root { --mo-x: color-mix(in srgb, var(--mo-sys-color-shadow) 30%, transparent); }', 'theme/styles/tokens/ui/ref.css'),
     [],
   );
   assert.deepEqual(rules(':root { --mo-sys-color-scrim-overlay: color-mix(in srgb, var(--mo-sys-color-scrim) 32%, transparent); }'), []);
@@ -56,6 +74,11 @@ test('the allowlist: new, more, fewer and stale entries all fail; an exact count
   assert.equal(compare({ 'a.css|mix': 1 }, [entry]).length, 1);
   assert.equal(compare({}, [entry]).length, 1);
   assert.ok(compare({ 'a.css|mix': 2 }, [{ ...entry, why: '' }]).length >= 1);
+  // the paint-mix rule is compared like any other, with its own message
+  const paint = { file: 'a.css', rule: 'paint-mix', max: 1, why: 'to fix' };
+  assert.deepEqual(compare({ 'a.css|paint-mix': 1 }, [paint]), []);
+  assert.match(compare({ 'b.css|paint-mix': 1 }, [])[0], /property that paints/);
+  assert.equal(compare({ 'a.css|paint-mix': 2 }, [paint]).length, 1);
 });
 
 test('section-roles: a role in a section scope is the M3 pair for that kind of section', () => {

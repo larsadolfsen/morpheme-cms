@@ -253,7 +253,7 @@ and `currentColor`: never a fixed value, never a mix of a role (only M3's state 
 Primary, Secondary or Tertiary is painted with M3's container of its colour, with the container's on-colour for text and icons. The
 remap is in `theme/styles/tokens/material/sys.css` (the site's `.mo-text-section` with its `mo-is-<color>` kinds, the editor's
 `[data-section-color]` nodes), so a part that uses the normal tokens follows every section colour by itself. `npm run
-check:editor-colors` fails on a fixed colour (its allowlist gives the reasons), `npm run check:color-roles` on a mix of a role or a role
+check:editor-colors` fails on a fixed colour (its allowlist gives the reasons), `npm run check:color-roles` on a mix of a role, on a `color-mix()` in a property that paints (`paint-mix`) or a role
 declared as anything but another role (its allowlist, `scripts/color-roles.allow.mjs`, only shrinks), and `check:screens` checks text,
 placeholder, slot icons and outline of every entry of `inlineBlocks` on every section colour.
 
