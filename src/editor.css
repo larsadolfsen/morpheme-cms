@@ -545,10 +545,13 @@
   --mo-editor-fab-safe-end: env(safe-area-inset-left);
 }
 
-/* A FAB whose action runs or cannot be used now (FabAction.busy, .disabled): nothing to press. */
-.mo-editor-fab :is(.mo-extended-fab, .mo-fab):disabled {
-  opacity: 0.38;
-  pointer-events: none;
+/* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
+   placed within other components, such as buttons, to indicate that the action is ongoing"; sizes 24 to 240 dp; the shape is 38/48 of it),
+   in the icon's colour. A FAB is never disabled (FAB, Accessibility). */
+.mo-editor-fab__busy {
+  --mo-comp-loading-indicator-active-indicator-size: 1.5rem;
+  --mo-comp-loading-indicator-shape-size: 1.1875rem;
+  --mo-comp-loading-indicator-active-indicator-color: currentColor;
 }
 
 :root:has(.mo-editor-fab) .mo-snackbar__stack {
@@ -830,12 +833,12 @@ html {
   transition: opacity var(--mo-sys-motion-spring-default-effects);
 }
 
-/* The handle is drawn 40 dp (Material 3's small icon button); its target is the part's own 48 dp on a touch and 44 dp for a mouse (--mo-sys-target-size,
-   theme/styles/ui/target-size.css), an invisible area out from its middle. */
+/* The handle is drawn 40 dp (Material 3's small icon button); its target is 48 dp, as an icon button's (m3.material.io/components/icon-buttons/specs, Target sizes), an
+   invisible area out from its middle. */
 .mo-editor-text .mo-site-block-handle::after {
   content: '';
   position: absolute;
-  inset: calc((100% - var(--mo-sys-target-size)) / 2);
+  inset: calc((100% - 3rem) / 2);
 }
 
 /* The active block's action row (blockRow.ts): inside the block's dotted outline (the card), at the top of its padding, 48 dp high, with the drag handle at its start, in the card's flow so
@@ -899,12 +902,9 @@ html {
   padding-inline-end: calc(3rem - var(--mo-comp-editor-frame-outset));
 }
 
-/* A button that cannot be used (a block that cannot move further): shown, in its place, with the reason; the theme's disabled look, no state layer. */
-.mo-editor-text .mo-site-block-row [data-row][aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
-  cursor: default;
-}
-
+/* A row button that cannot be used (a block that cannot move further) is shown in its place with the reason; the theme's icon button draws it
+   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no opacity rule of the row's own; its hover layer is reset here (0.19.9's; an icon
+   button disabled elsewhere is 0.19.10 step 6.3's). */
 .mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
   background: transparent;
 }
@@ -1297,10 +1297,10 @@ html {
   margin-bottom: 0;
 }
 
-/* A section of a fixed page in the type of the site's pages, not that of the text. */
+/* A section of a fixed page is body-medium (14/20 px), as the site draws it, not the text's 17 px at 1.5. */
 .mo-editor-text .mo-site-block-section {
-  font-size: var(--mo-sys-typescale-body-large-size);
-  line-height: var(--mo-sys-typescale-body-large-line-height);
+  font-size: var(--mo-sys-typescale-body-medium-size);
+  line-height: var(--mo-sys-typescale-body-medium-line-height);
 }
 
 .mo-editor-text .mo-site-block-lines {
@@ -1427,11 +1427,6 @@ html {
 /* A text with blocks (a page, a fixed page's sections): the cards close together, with the free line
    between two of them to write in: thin, until the cursor is in it (mo-editor-gap-here, MarkdownEditor.tsx)
    or the pointer over it, when it opens up and says so. */
-.mo-editor-spaced {
-  /* The hints are the placeholder's colour, on-surface-variant (the section's remapped role on a section colour). */
-  --mo-comp-editor-hint-color: var(--mo-sys-color-on-surface-variant);
-}
-
 .mo-editor-spaced .mo-site-block {
   margin-block: 0.25rem;
 }
@@ -1458,7 +1453,8 @@ html {
 .mo-editor-spaced .ProseMirror:focus > p.mo-editor-gap-here:has(> br:only-child)::before {
   content: var(--mo-comp-editor-gap-text);
   position: absolute;
-  color: var(--mo-comp-editor-hint-color);
+  /* The hint is the placeholder's colour, on-surface-variant, read where the hint is drawn so that on a section colour it is the section's remapped role. */
+  color: var(--mo-sys-color-on-surface-variant);
   pointer-events: none;
 }
 
@@ -1470,7 +1466,7 @@ html {
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child):hover::before {
     content: var(--mo-comp-editor-gap-text);
     position: absolute;
-    color: var(--mo-comp-editor-hint-color);
+    color: var(--mo-sys-color-on-surface-variant);
     pointer-events: none;
   }
 }
@@ -1481,7 +1477,7 @@ html {
 .mo-editor-spaced .ProseMirror > h1:first-child:nth-last-child(2) + p:last-child:has(> br:only-child)::before {
   content: var(--mo-comp-editor-empty-text);
   position: absolute;
-  color: var(--mo-comp-editor-hint-color);
+  color: var(--mo-sys-color-on-surface-variant);
   pointer-events: none;
 }
 

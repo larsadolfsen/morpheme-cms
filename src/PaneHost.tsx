@@ -158,10 +158,22 @@ function Pane({
       return;
     }
     shownBefore.current = true;
-    // The settings of a row are beside the row being typed in: the cursor stays where it is.
-    const typing = latest.current.keepFocus ? document.activeElement : null;
+    // The settings of a row are beside the row being typed in: the cursor stays where it is. Only a text field keeps it: opened from a button
+    // (an item's media or icon), by keyboard or not, the focus goes into the pane, to its first control, so Escape there closes it and the
+    // focus goes back to the button (M3 Side sheets, Accessibility).
+    const at = document.activeElement;
+    const typing =
+      latest.current.keepFocus && at instanceof HTMLElement && at.matches('input, textarea, select, [contenteditable]') ? at : null;
     controls.current.open(latest.current.opener ?? undefined);
-    if (typing instanceof HTMLElement && typing !== document.body) typing.focus({ preventScroll: true });
+    if (typing) typing.focus({ preventScroll: true });
+    else if (latest.current.keepFocus) {
+      const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
+      sheet
+        ?.querySelector<HTMLElement>(
+          '.mo-sheet__content :is(button, a[href], input, textarea, select, [tabindex]:not([tabindex="-1"])):not(:disabled)',
+        )
+        ?.focus({ preventScroll: true });
+    }
   }, [top, going]);
   // Its exit: the sheet slides out (hidden, below) and takes no input; the pane is gone when that has ended. Nothing else waits for it.
   useEffect(() => {

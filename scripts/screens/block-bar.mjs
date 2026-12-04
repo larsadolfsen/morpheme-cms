@@ -55,7 +55,7 @@ async function checkCardBar(width, height = 800) {
   const tools = await barTools(page);
   if (tools.bar.some((b) => b.height < 39.4 || b.width < 39.4)) problems.push(`${label}: a button of the card's bar is under 40 x 40 dp`);
   const small = await barSmallTargets(page, width < 600);
-  if (small.length) problems.push(`${label}: a target of the card's bar is under ${width < 600 ? 48 : 44} dp (${small})`);
+  if (small.length) problems.push(`${label}: a target of the card's bar is under 48 dp (${small})`);
   // Remove is in the card's ⋮ at every width (from expanded the side sheet has none).
   if (!tools.names.includes('Remove')) problems.push(`${label}: the card's menu has no Remove (${tools.names})`);
   const rowNames = await page
@@ -139,7 +139,7 @@ async function checkBlockBar(width, height = 800) {
       problems.push(`${label}: the bar has no icon button "${name}" (${bar.map((b) => b.label)})`);
   if (bar.some((b) => b.height < 39.4 || b.width < 39.4)) problems.push(`${label}: a button of the block's bar is under 40 x 40 dp`);
   const small = await barSmallTargets(page, width < 600);
-  if (small.length) problems.push(`${label}: a target of the block's bar is under ${width < 600 ? 48 : 44} dp (${small})`);
+  if (small.length) problems.push(`${label}: a target of the block's bar is under 48 dp (${small})`);
   // The List's tools in the owner's order (14 Nov), the bar's first and then the ⋮'s: Add below, Add above, Settings (Edit), Fill from a list, Move up, Move down;
   // Undo, Redo, Insert block and the ⋮ close the bar, with no divider.
   const order = ['Add below', 'Add above', 'Edit'];
@@ -608,14 +608,14 @@ async function checkBlockDrag(width) {
   }
   const box = (i) => handles.nth(i).boundingBox();
   const first = await box(0);
-  // The handle is M3's small icon button (batch 9): drawn 40 dp, with a target of the part's own size (48 dp on a touch, 44 for a mouse), as an icon button's.
+  // The handle is M3's small icon button (batch 9): drawn 40 dp, with a target of the part's own size (48 dp), as an icon button's.
   if (first.width < 39.4 || first.height < 39.4)
     problems.push(`${label}: a handle is smaller than 40 x 40 (${first.width}x${first.height})`);
   const hit = await handles.first().evaluate((h) => {
     const a = getComputedStyle(h, '::after');
     return { w: parseFloat(a.width), h: parseFloat(a.height) };
   });
-  const need = phone ? 47.4 : 43.4;
+  const need = 47.4;
   if (!(hit.w >= need) || !(hit.h >= need))
     problems.push(`${label}: a handle's target is ${hit.w}x${hit.h}, under ${Math.round(need + 0.6)} x ${Math.round(need + 0.6)}`);
   const opacity = (want) => handleOpacity(page, 1, want);
@@ -850,8 +850,8 @@ async function checkBlockHandleCorner(width) {
       if (!m.handle) problems.push(`${at}: no handle`);
       else {
         if (m.handle.w < 39.4 || m.handle.h < 39.4) problems.push(`${at}: the handle is ${m.handle.w}x${m.handle.h}, under 40x40`);
-        // Its target is the part's own: 48 dp on a touch, 44 for a mouse.
-        const need = width < 600 ? 47.4 : 43.4;
+        // Its target is 48 dp, as an icon button's.
+        const need = 47.4;
         if (!(m.handle.tw >= need) || !(m.handle.th >= need))
           problems.push(
             `${at}: the handle's target is ${m.handle.tw}x${m.handle.th}, under ${Math.round(need + 0.6)}x${Math.round(need + 0.6)}`,

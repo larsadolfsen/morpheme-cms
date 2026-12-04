@@ -365,15 +365,23 @@
   .mo-icon-button > svg {
     width: var(--mo-comp-icon-button-glyph);
     height: var(--mo-comp-icon-button-glyph);
+    fill: currentColor;
   }
   .mo-icon-button:active {
     transform: scale(0.95);
     border-radius: var(--mo-comp-icon-button-pressed, var(--mo-comp-icon-button-corners));
   }
-  /* Disabled content is on-surface at 38 % (M3 states: md.sys.state, "disabled"; md.comp.icon-button.standard disabled icon.opacity 0.38). */
-  .mo-icon-button:disabled {
+  /* Disabled content is on-surface at 38 % (M3 states: md.sys.state, "disabled"; md.comp.icon-button.standard disabled icon.opacity 0.38).
+     The whole button is dimmed until the base theme draws M3's disabled colours (0.19.10, step 6.3). */
+  .mo-icon-button:is(:disabled, [aria-disabled='true']) {
     opacity: var(--mo-sys-state-disabled-state-layer-opacity, 0.38);
     cursor: default;
+  }
+  /* Pressed: the state layer is 10 % (m3.material.io/foundations/interaction/states/state-layers, "Pressed state layer opacity 0.1"), where
+     hovered is 8 %; the pointer is still over the button, so the hover rules read the pressed opacity while it is pressed. */
+  .mo-icon-button:active:not(:is(:disabled, [aria-disabled='true'])) {
+    --mo-sys-state-hover-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-sys-state-hover-state-layer-color: var(--mo-sys-state-pressed-state-layer-color);
   }
   /* Standard: only the icon, a light shade when pointed at. */
   :where(.mo-icon-button).mo-is-standard {
