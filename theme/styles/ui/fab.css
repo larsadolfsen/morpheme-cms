@@ -254,7 +254,7 @@
   .mo-extended-fab__label {
     max-width: 14rem;
     overflow: hidden;
-    padding-left: var(--mo-comp-fab-gap, 0.75rem);
+    padding-inline-start: var(--mo-comp-fab-gap, 0.75rem);
     white-space: nowrap;
     transition:
       max-width var(--mo-sys-motion-spring-default-spatial),
@@ -263,15 +263,15 @@
   }
   :where(.mo-extended-fab).mo-is-medium > .mo-extended-fab__label {
     max-width: 20rem;
-    padding-left: var(--mo-comp-fab-medium-gap, 0.75rem);
+    padding-inline-start: var(--mo-comp-fab-medium-gap, 0.75rem);
   }
   :where(.mo-extended-fab).mo-is-large > .mo-extended-fab__label {
     max-width: 20rem;
-    padding-left: var(--mo-comp-fab-large-gap, 1rem);
+    padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
   }
   .mo-extended-fab[data-collapsed] > .mo-extended-fab__label {
     max-width: 0;
-    padding-left: 0;
+    padding-inline-start: 0;
     opacity: 0;
   }
   @media (prefers-reduced-motion: reduce) {

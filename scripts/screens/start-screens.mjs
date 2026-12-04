@@ -1653,7 +1653,7 @@ export function register(unit) {
 
 /** The create FAB and its menu stand at the window's trailing edge, mirrored in right-to-left text (M3, Floating action button menu, Guidelines: "The FAB menu should be
  * aligned to the trailing edge of the window. In right-to-left (RTL) languages, this means the FAB and FAB menu should be aligned to the left edge"): the button and every open
- * action lie inside the window, the open list never covers the navigation rail or drawer (which move to the start edge), the button is at the right in left-to-right and at
+ * action lie inside the window, each action's icon and label are mirrored, the open list never covers the navigation rail or drawer (which move to the start edge), the button is at the right in left-to-right and at
  * the left in right-to-left text, and with the side panel open (from medium) it stands beside the panel on the trailing side in both directions. */
 async function checkFabTrailingEdge(width, height, dir) {
   const label = `${width}px ${dir} create button at the trailing edge`;
@@ -1674,6 +1674,11 @@ async function checkFabTrailingEdge(width, height, dir) {
       .filter((e) => e.getBoundingClientRect().width)
       .map(box);
     const fab = box(document.querySelector('.mo-editor-fab'));
+    // An action's gap between its icon and its label is on the icon's trailing side (padding at the label's start), mirrored in right-to-left text.
+    const labels = [...document.querySelectorAll('.mo-editor-fab .mo-extended-fab__label')].map((e) => {
+      const c = getComputedStyle(e);
+      return { left: parseFloat(c.paddingLeft), right: parseFloat(c.paddingRight) };
+    });
     const frames = [...document.querySelectorAll('.mo-editor-main-rail-frame, .mo-editor-main-drawer-frame')]
       .filter((e) => e.getBoundingClientRect().width)
       .map(box);
@@ -1685,7 +1690,7 @@ async function checkFabTrailingEdge(width, height, dir) {
     probe.remove();
     document.documentElement.setAttribute('data-side-panel', '');
     const besidePanel = box(document.querySelector('.mo-editor-fab'));
-    return { parts, fab, frames, besidePanel, panelWidth, vw: innerWidth };
+    return { parts, labels, fab, frames, besidePanel, panelWidth, vw: innerWidth };
   });
   const rtl = dir === 'rtl';
   for (const p of got.parts)
@@ -1699,6 +1704,14 @@ async function checkFabTrailingEdge(width, height, dir) {
         problems.push(
           `${label}: the button or its list covers the navigation (${Math.round(p.left)}–${Math.round(p.right)} on ${Math.round(f.left)}–${Math.round(f.right)})`,
         );
+  if (!got.labels.length) problems.push(`${label}: no action label was found in the open list`);
+  for (const l of got.labels) {
+    const [gap, other] = rtl ? [l.right, l.left] : [l.left, l.right];
+    if (gap < 0.5 || other > 0.5)
+      problems.push(
+        `${label}: the gap between an action's icon and label is not on the icon's trailing side (padding left ${l.left}, right ${l.right})`,
+      );
+  }
   if (rtl ? got.fab.left > got.vw / 2 : got.fab.right < got.vw / 2)
     problems.push(
       `${label}: the button is not at the ${rtl ? 'left' : 'right'} (trailing) edge (${Math.round(got.fab.left)}–${Math.round(got.fab.right)} of ${got.vw})`,
