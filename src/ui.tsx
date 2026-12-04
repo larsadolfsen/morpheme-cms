@@ -4290,7 +4290,12 @@ function ChoiceSheet<T extends string>({
   const q = query.trim().toLocaleLowerCase();
   const shown = q ? options.filter((o) => `${o.label} ${o.words ?? ''}`.toLocaleLowerCase().includes(q)) : options;
   return (
-    <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()} onClose={() => setQuery('')}>
+    <BottomSheet
+      ref={dialog}
+      aria-label={title}
+      onClick={(e) => e.target === dialog.current && close()}
+      onClose={() => dialog.current && void siteSheetLeft(dialog.current).then(() => setQuery(''))}
+    >
       <SheetTitle title={title} onClose={close} />
       {search && <SearchBar value={query} onChange={setQuery} label={search} className="mo-keep mo-editor-sheet-search" />}
       <SheetList>
