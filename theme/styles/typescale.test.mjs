@@ -41,13 +41,16 @@ const M3 = {
   'label-small': [11, 16, 500, 0.5],
 };
 
+/** md.sys.typescale.<style>.font: brand for display, headline and title-large, plain for the other 8 (docs/m3-tokens/md.sys.typescale.emphasized.json). */
+const typeface = (style) => (/^(display|headline)-|^title-large$/.test(style) ? 'brand' : 'plain');
+
 for (const [style, [size, lineHeight, weight, tracking]] of Object.entries(M3)) {
   test(`type-${style} is Material 3's md.sys.typescale.${style}`, () => {
     assert.equal(px(token(`mo-sys-typescale-${style}-size`)), size);
     assert.equal(px(token(`mo-sys-typescale-${style}-line-height`)), lineHeight);
     assert.equal(Number(token(`mo-sys-typescale-${style}-weight`)), weight);
     assert.equal(px(token(`mo-sys-typescale-${style}-tracking`)), tracking);
-    assert.equal(token(`mo-sys-typescale-${style}-font`), 'var(--mo-ref-typeface-plain)');
+    assert.equal(token(`mo-sys-typescale-${style}-font`), `var(--mo-ref-typeface-${typeface(style)})`);
   });
 }
 
@@ -76,7 +79,7 @@ for (const [style, [size, lineHeight, weight, tracking]] of Object.entries(EMPHA
     assert.equal(px(token(`mo-sys-typescale-emphasized-${style}-line-height`)), lineHeight);
     assert.equal(Number(token(`mo-sys-typescale-emphasized-${style}-weight`)), weight);
     assert.equal(px(token(`mo-sys-typescale-emphasized-${style}-tracking`)), tracking);
-    assert.equal(token(`mo-sys-typescale-emphasized-${style}-font`), 'var(--mo-ref-typeface-plain)');
+    assert.equal(token(`mo-sys-typescale-emphasized-${style}-font`), `var(--mo-ref-typeface-${typeface(style)})`);
   });
 }
 

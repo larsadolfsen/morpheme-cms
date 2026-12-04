@@ -65,7 +65,8 @@
   --mo-sys-elevation-level4-color: var(--mo-sys-color-surface-container-highest);
   --mo-sys-elevation-level5-color: var(--mo-sys-color-surface-container-highest);
 }
-/* Material's typeface (the plain typeface of tokens/base/ref.css). */
+/* Material's typefaces (the brand and plain typefaces of tokens/base/ref.css), one family for both. */
 :root {
+  --mo-ref-typeface-brand: 'Roboto Variable', Roboto, ui-sans-serif, system-ui, sans-serif;
   --mo-ref-typeface-plain: 'Roboto Variable', Roboto, ui-sans-serif, system-ui, sans-serif;
 }
