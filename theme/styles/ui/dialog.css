@@ -18,7 +18,7 @@
       0 0 0 1px var(--mo-comp-dialog-line, var(--mo-comp-block-line)),
       var(--mo-comp-dialog-shadow, var(--mo-sys-elevation-level3-shadow));
   }
-  /* A modal dialog: in the middle of the screen over the scrim, coming up a little as it opens. */
+  /* A modal dialog: in the middle of the screen over the scrim, with its enter and exit (below). */
   :where(dialog).mo-is-modal {
     width: calc(100% - 2rem);
     /* Dialogs, Specs: "Container width: Min 280dp; Max 560dp" (the full-screen kind: "Max 560dp"). */
@@ -40,18 +40,79 @@
       color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 50%, transparent)
     );
   }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Enter and exit (M3, Transition patterns, Enter and exit: "Android components expand and collapse along the x or y axis as they enter and exit. Scale
+     and z-axis motion is avoided since they imply elevation change"; Applying transitions, Clean fades: "a Dialog entering in the middle of the screen, the
+     fade should use a short duration"). A native <dialog> leaves the page only when its transition has ended (display and overlay with allow-discrete), so
+     close() takes effect at once (focus goes back, input is not held) and the dialog fades out where it stands. Springs only, by size (plans/2026-12-01-page-transitions.md,
+     rules 7 and 8): a dialog covers part of the screen, so it enters on the default spatial spring, and what exits goes one step faster, on the fast one; its fade
+     is the fast effects spring both ways. The scrim covers the whole screen: it enters on the slow effects spring and leaves on the default one. Only transform
+     and opacity change. A closed (leaving) dialog takes no input. */
+  :where(dialog).mo-is-modal {
+    opacity: 0;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
+      display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
+  }
+  :where(dialog).mo-is-modal[open] {
+    opacity: 1;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  :where(dialog).mo-is-modal:not([open]) {
+    pointer-events: none;
+  }
+  :where(dialog).mo-is-modal::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--mo-sys-motion-spring-default-effects),
+      overlay var(--mo-sys-motion-spring-default-effects-duration) allow-discrete,
+      display var(--mo-sys-motion-spring-default-effects-duration) allow-discrete;
+  }
+  :where(dialog).mo-is-modal[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-slow-effects);
+  }
+  @starting-style {
     :where(dialog).mo-is-modal[open] {
-      animation: dialog-in var(--mo-sys-motion-spring-default-spatial);
+      opacity: 0;
     }
     :where(dialog).mo-is-modal[open]::backdrop {
-      animation: dialog-scrim-in var(--mo-sys-motion-spring-slow-effects);
+      opacity: 0;
     }
   }
-  @keyframes dialog-in {
-    from {
-      opacity: 0;
-      transform: translateY(1rem) scale(0.98);
+  /* It slides a little along y, away from where it rests (M3 prints no distance for a dialog in the middle: 1 rem, as before). */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dialog).mo-is-modal:not([open]) {
+      transform: translateY(1rem);
+    }
+    @starting-style {
+      :where(dialog).mo-is-modal[open] {
+        transform: translateY(1rem);
+      }
+    }
+  }
+  /* Reduced motion (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations"): a short fade only, no slide. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(dialog).mo-is-modal {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(dialog).mo-is-modal[open] {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    :where(dialog).mo-is-modal::backdrop {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    :where(dialog).mo-is-modal[open]::backdrop {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
     }
   }
   @keyframes dialog-scrim-in {

@@ -1,10 +1,10 @@
 # 0.19.10 Clean foundation (plan)
 
-## PM status (updated 4 Dec 2026 by PM 0.19.10 (1), handing over)
+## PM status (updated 4 Dec 2026 by PM 0.19.10 (2))
 
-- **Merged into `feature/0.19.10`:** forward merge #1484 (feature/0.19.9 → 0.19.10, merge commit e0b6756).
-- **Open:** #1485 (second forward merge from feature/0.19.9 at 795f67c; merge with a merge commit, never squash, when `check` and CodeQL are green; screens shards were still running) and #1489 (this docs pull request: plan, review report, edits 1–4; squash-merge when `check` is green on its head; if #1485 lands first, merge the base into it).
-- **Next:** plan steps 1–5, one pull request each, one at a time (step 4 one per component, 4.1–4.7), each with a QA session on its Preview; step 4.1's developer also changes the `theme/styles/ui.css` header comment. Forward-merge feature/0.19.9 again the same day anything more lands on it.
+- **Merged into `feature/0.19.10`:** forward merges #1484 (e0b6756) and #1485 (fc2de6b), docs #1489 (824599f), this forward merge (#1491, from feature/0.19.9 at 3e07b7c).
+- **Open:** step 1 (the update and the content migrations) in its own pull request, by its own session; steps 2 to 5 not started.
+- **Next:** plan steps 1 to 5, one pull request each (step 4 one per component, 4.1 to 4.7), each with a QA session on its Preview; step 4.1's developer also changes the `theme/styles/ui.css` header comment; forward-merge `feature/0.19.9` again the same day anything more lands on it.
 
 **Status:** approved by the owner, 3 Dec 2026 ("Yes"), after its review. Written by the Architect, 3 Dec 2026, as 0.19.9's batch 15; made a
 version of its own (owner, 3 Dec 2026: "Yes") and revised from the review (`docs/superpowers/reviews/2026-12-03-0-19-10-clean-foundation.md`)
