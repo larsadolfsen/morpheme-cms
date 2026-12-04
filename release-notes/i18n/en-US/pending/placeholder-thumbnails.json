@@ -3,5 +3,5 @@
   "kind": "paragraph",
   "mark": "improvement",
   "title": "List thumbnails",
-  "text": "A page with no image shows the first two letters of its title, in capitals on one light colour, so every row has the same height and the titles line up."
+  "text": "Page and post lists no longer jump between rows with and without an image. A page with no image shows the first two letters of its title, in capitals on one light colour, so every row has the same height and the titles line up."
 }
