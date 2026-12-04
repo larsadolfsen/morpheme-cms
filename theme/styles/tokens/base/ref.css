@@ -33,6 +33,8 @@
   --mo-ref-breakpoint-expanded: 52.5rem;
   --mo-ref-breakpoint-large: 75rem;
   --mo-ref-breakpoint-extra-large: 100rem;
-  /* The plain typeface the type scale's fonts read (`--mo-sys-typescale-*-font`); a theme sets its own (tokens/material/ref.css). */
+  /* The two typefaces of Material 3 (md.ref.typeface.brand and .plain) the type scale's fonts read (`--mo-sys-typescale-*-font`): brand for display, headline and
+     title large, plain for the rest. A theme sets its fonts only through these two (tokens/material/ref.css). */
+  --mo-ref-typeface-brand: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mo-ref-typeface-plain: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
