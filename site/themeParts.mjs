@@ -94,6 +94,7 @@ export const NOT_PARTS = [
   'mo-is-input',
   'mo-is-suggestion',
   'mo-is-dragged',
+  'mo-is-leaving',
   'mo-is-modal',
   'mo-is-basic',
   'mo-is-bottom',

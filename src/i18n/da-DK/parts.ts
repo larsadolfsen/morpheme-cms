@@ -345,7 +345,8 @@ export const parts: Messages['parts'] = {
       dragged: (part) => `${part} (mens de trækkes)`,
     },
     type: {
-      typeface: 'Skrifttype',
+      typefaceBrand: 'Brandskrifttype',
+      typefacePlain: 'Almindelig skrifttype',
       roles: { display: 'Display', headline: 'Overskrift', title: 'Titel', body: 'Brødtekst', label: 'Etiket' },
       sizes: { large: 'stor', medium: 'mellem', small: 'lille' },
       step: (role, size) => `${role} ${size}`,

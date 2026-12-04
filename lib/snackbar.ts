@@ -12,6 +12,11 @@
 // scroll the page. A swipe that started on a link does not also follow it.
 // One about something going on ("Saving…") stays until the next message replaces it; snackbar(null) only
 // takes that one away.
+//
+// A message comes and goes with an enter and an exit (the theme's, theme/styles/ui/snackbar.css: CSS only). It leaves the way
+// every part of the page that goes away does: at once for the page (it takes no input, is inert and no longer announced) and off the
+// screen when its exit has ended (leave). A message that another one replaces (the same text, or the one about something going on)
+// goes at once, as Material 3 prints it: "a snackbar with updated information can immediately replace an outdated snackbar".
 import arrow from '@material-symbols/svg-400/outlined/arrow_forward.svg?raw';
 import { announce } from './announce';
 
@@ -41,15 +46,31 @@ export function snackbar(next: SnackbarMessage | null) {
   stack.popover = 'manual';
   if (!stack.isConnected) document.body.append(stack);
   for (const el of stack.querySelectorAll<HTMLElement>('.mo-snackbar')) {
-    if (working(el.dataset.text!) || el.dataset.text === next?.text) el.remove();
+    if (!working(el.dataset.text!) && el.dataset.text !== next?.text) continue;
+    // Replaced by the next message: gone at once. Taken away with null: it leaves.
+    if (next) el.remove();
+    else leave(stack, el);
   }
-  if (next) show(stack, next);
-  if (!stack.childElementCount) return stack.remove();
+  if (!next) return stack.childElementCount ? undefined : stack.remove();
+  show(stack, next);
   // Shown again for each message, so it comes in front of a sheet opened after the last one.
   if (stack.showPopover) {
     if (stack.matches(':popover-open')) stack.hidePopover();
     stack.showPopover();
   }
+}
+
+/** Takes a message away: for the page it is gone at once (it takes no input and is inert), and it leaves the screen when its exit (a CSS
+ * transition on .mo-is-leaving, snackbar.css) has ended, at once when nothing moves (reduced motion with no fade, a stack not shown). */
+function leave(stack: HTMLDivElement, el: HTMLElement) {
+  if (el.classList.contains('mo-is-leaving')) return;
+  el.classList.add('mo-is-leaving');
+  el.inert = true;
+  // getAnimations() brings the style up to date, so the exit is already running when it is asked.
+  void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
+    el.remove();
+    if (!stack.childElementCount) stack.remove();
+  });
 }
 
 function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: SnackbarMessage) {
@@ -79,8 +100,7 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
 
   const remove = () => {
     clearTimeout(timer);
-    el.remove();
-    if (!stack.childElementCount) stack.remove();
+    leave(stack, el);
   };
   // Goes by itself, but not while it is being read or swiped.
   const wait = working(text) ? 0 : (ms ?? (error ? SNACKBAR_ERROR_MS : SNACKBAR_MS));
@@ -88,7 +108,8 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
   const hold = () => clearTimeout(timer);
   const resume = () => {
     clearTimeout(timer);
-    if (wait && el.isConnected && !el.matches(':hover, :focus-within')) timer = setTimeout(remove, wait / 2);
+    if (wait && el.isConnected && !el.classList.contains('mo-is-leaving') && !el.matches(':hover, :focus-within'))
+      timer = setTimeout(remove, wait / 2);
   };
   el.addEventListener('pointerenter', hold);
   el.addEventListener('pointerleave', resume);
@@ -116,6 +137,8 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
       dragging = true;
       el.setPointerCapture(e.pointerId);
       el.getAnimations().forEach((a) => a.finish());
+      // It follows the finger at once: the enter and exit transition (snackbar.css) waits until the swipe is over.
+      el.style.transition = 'none';
     }
     el.style.transform = `translateX(${dx}px)`;
     el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
@@ -133,7 +156,9 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
       el.animate([from, to], { duration, easing: 'ease-out', fill: 'forwards' }).finished.then(remove);
       return;
     }
-    el.animate([from, { transform: 'none', opacity: 1 }], { duration, easing: 'ease-out' });
+    // Back in its place; the enter and exit transition is on again when it is there, so the exit still moves.
+    const back = () => (el.style.transition = '');
+    el.animate([from, { transform: 'none', opacity: 1 }], { duration, easing: 'ease-out' }).finished.then(back, back);
     el.style.transform = '';
     el.style.opacity = '';
   };

@@ -76,6 +76,9 @@ theme's design: only Material is held to Material 3's exact values, and no theme
   own folder, and only when no `--mo-` token exists. A theme never redeclares a name the CMS declares for something else.
 - **Every class starts with `mo-`** (`docs/class-names.md`: `mo-<component>`, `mo-<component>__<part>`, `mo-is-<state>`,
   `mo-has-<what>`, `mo-block-<type>`); no Tailwind (`check:tailwind`, `check:mo-names`).
+- **Fonts.** A theme sets its fonts only through `--mo-ref-typeface-brand` (display, headline and title large, baseline and emphasized) and
+  `--mo-ref-typeface-plain` (the other eight styles), the two typefaces of Material 3. It never sets a `--mo-sys-typescale-*-font` token or a
+  `font-family` of its own for text (`docs/theme-token-files.md`, *Fonts*).
 - Material's tokens are in `theme/styles/tokens/` (`docs/theme-token-files.md`); its exact Material 3 values are Material's only.
 
 ## 4. Material is different

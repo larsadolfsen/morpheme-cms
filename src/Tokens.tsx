@@ -5,7 +5,7 @@
 // Material 3's corner radius scale where the size is one of its steps, with what has it under. Elevation: one row for
 // each of Material 3's elevation levels (ui.css, set by the theme to its own look) with what has it under (the theme's
 // panels and blocks and its UI parts at rest, hovered and dragged), and one for each shadow that is none of them, and the
-// elevation classes. Typography: the typeface and Material 3's type scale (ui.css), each step with its size, line height,
+// elevation classes. Typography: the brand and plain typefaces and Material 3's type scale (ui.css), each step with its size, line height,
 // weight and tracking. Spacing: the theme's spacing steps (--mo-ref-space-*) and its density steps. Colors: the site's colours
 // (colorFields, "Colors") in the mode the editor is in. Each row has a sample drawn with the value (LeadingToken), read from the
 // page (getComputedStyle), so a theme's own values show without the editor knowing them, and they follow light and dark mode.
@@ -151,7 +151,11 @@ const shadows: Token[] = [
   },
 ];
 
-const typeface: Token = { token: '--mo-ref-typeface-plain', label: say.type.typeface };
+/** Material 3's two typefaces (md.ref.typeface.brand and .plain): brand is the font of display, headline and title large, plain of the rest. */
+const typefaces: Token[] = [
+  { token: '--mo-ref-typeface-brand', label: say.type.typefaceBrand },
+  { token: '--mo-ref-typeface-plain', label: say.type.typefacePlain },
+];
 
 /** Material 3's type scale (m3.material.io/styles/typography/type-scale-tokens, ui.css): its five roles, each in three
  * sizes, largest first, each a set of variables (--mo-sys-typescale-display-large-size, -line-height, -weight, -tracking). */
@@ -378,14 +382,16 @@ export function StylePage({ page }: { page: StyleKind }) {
       )}
       {page === 'typography' && (
         <Group title={say.groups.type}>
-          <TokenRow kind="font" value={cssValue(typeface)} label={typeface.label}>
-            {described(typeface, style, rootSize)}
-          </TokenRow>
+          {typefaces.map((x) => (
+            <TokenRow key={x.token} kind="font" value={cssValue(x)} label={x.label}>
+              {described(x, style, rootSize)}
+            </TokenRow>
+          ))}
           {typeScale.map(({ role, size, token }) => (
             <TokenRow
               key={token}
               kind="font"
-              value={cssValue(typeface)}
+              value={`var(${token}-font)`}
               weight={`var(${token}-weight)`}
               label={say.type.step(say.type.roles[role], say.type.sizes[size])}
             >
