@@ -91,4 +91,5 @@ export const OTHER_BASE_FILES = [
   'blocks/prose.css',
   'lists.css',
   ...SITE_SHELL_FILES,
+  'transitions.css',
 ];
