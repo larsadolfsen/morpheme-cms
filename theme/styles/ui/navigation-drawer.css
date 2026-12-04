@@ -2,7 +2,7 @@
   Navigation drawer (NavigationDrawer, NavigationDrawerItem, NavigationDrawerToggle, NavigationDrawerSubitem,
   navigationDrawerClass, navigationDrawerScrimClass): .mo-navigation-drawer, the drawer, over .mo-navigation-drawer__scrim;
   .mo-navigation-drawer__standard, the standard one, beside the content (--mo-comp-navigation-drawer-standard-shadow, level 0);
-  .mo-navigation-drawer__dialog, a <dialog> it is in, at the start edge (at the end edge with .mo-navigation-drawer__end on it too; its ::backdrop the scrim, faded through --mo-comp-navigation-drawer-scrim-fade); .mo-navigation-drawer__end,
+  .mo-navigation-drawer__dialog, a <dialog> it is in, at the start edge (at the end edge with .mo-navigation-drawer__end on it too; its ::backdrop the scrim; both enter and exit in CSS, below); .mo-navigation-drawer__end,
   one at the end edge (its corners towards the page, mirrored); .mo-navigation-drawer__bleed, one that springs in (on the
   drawer, or on the <dialog> it is in): wider by --mo-comp-navigation-drawer-bleed-default (32dp) at the edge it comes from, that strip
   off the screen, so a spring that overshoots shows no gap at the edge; .mo-navigation-drawer__item,
@@ -152,9 +152,105 @@
   }
   .mo-navigation-drawer__dialog::backdrop {
     background: var(--mo-comp-navigation-drawer-scrim-color);
-    /* The menu fades it with the motion scheme's springs through this variable, which the backdrop inherits from the dialog. */
-    /* M3's scrim opacity (0.4) times the menu's fade, 0 to 1, which the springs play (--mo-comp-navigation-drawer-scrim-fade, MobileMenu.tsx). */
-    opacity: calc(var(--mo-comp-navigation-drawer-scrim-opacity) * var(--mo-comp-navigation-drawer-scrim-fade));
+    opacity: 0;
+  }
+  .mo-navigation-drawer__dialog[open]::backdrop {
+    opacity: var(--mo-comp-navigation-drawer-scrim-opacity);
+  }
+  /* Enter and exit (M3, Navigation drawer, Guidelines, Behavior, Appearing: "When a navigation drawer animates on screen, it uses an enter and exit
+     transition pattern"; Transition patterns, Enter and exit, Beyond screen bounds: "Commonly used with: ... navigation drawer, and sheets"; "Android
+     components expand and collapse along the x or y axis as they slide on and off screen"; and, for what stays inside the screen, "Scale and z-axis motion is
+     avoided since they imply elevation change"). The drawer stands at the start edge, or at the end edge with .mo-navigation-drawer__end, so it slides along x
+     to that edge (the other way round in a language written from the right) and does not fade: Applying transitions, Clean fades, "Don't fade a bottom
+     sheet as it enters and exits", and M3 prints no fade for a drawer, so only reduced motion fades (below). The dialog is wider than the drawer by the
+     bleed, so the dialog's own width carries the whole drawer past the edge, and the overshoot of a spring never opens a gap. A native <dialog> leaves the page only when its
+     transition has ended (display, and overlay for the top layer, with allow-discrete), so close() takes effect at once (focus goes back to the menu button,
+     input is not held) and the drawer slides out where it is: a swipe, the scrim, Escape and the close button all end in close(). Springs only, by size
+     (plans/2026-12-01-page-transitions.md, rules 7 and 8): a drawer covers part of the screen, so it enters on the default spatial spring and leaves one step
+     faster, on the fast one. The scrim covers the whole screen: it enters on the slow effects spring and leaves on the default one, as the dialog's and the
+     side sheet's. Only transform and opacity change. A leaving drawer takes no input. A drag does not move the drawer with the finger (the swipe is judged when
+     the finger lifts, drawer-swipe.mjs), so there is nothing to switch off while a finger is down. */
+  .mo-navigation-drawer__dialog {
+    transition:
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      overlay max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete,
+      display max(var(--mo-sys-motion-spring-fast-spatial-duration), var(--mo-sys-motion-spring-default-effects-duration)) allow-discrete;
+  }
+  .mo-navigation-drawer__dialog[open] {
+    transition: transform var(--mo-sys-motion-spring-default-spatial);
+  }
+  .mo-navigation-drawer__dialog:not([open]) {
+    pointer-events: none;
+  }
+  .mo-navigation-drawer__dialog::backdrop {
+    transition:
+      opacity var(--mo-sys-motion-spring-default-effects),
+      overlay var(--mo-sys-motion-spring-default-effects-duration) allow-discrete,
+      display var(--mo-sys-motion-spring-default-effects-duration) allow-discrete;
+  }
+  .mo-navigation-drawer__dialog[open]::backdrop {
+    transition: opacity var(--mo-sys-motion-spring-slow-effects);
+  }
+  @starting-style {
+    .mo-navigation-drawer__dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-navigation-drawer__dialog:not([open]) {
+      transform: translateX(-100%);
+    }
+    .mo-navigation-drawer__dialog:not([open]):dir(rtl) {
+      transform: translateX(100%);
+    }
+    .mo-navigation-drawer__dialog.mo-navigation-drawer__end:not([open]) {
+      transform: translateX(100%);
+    }
+    .mo-navigation-drawer__dialog.mo-navigation-drawer__end:not([open]):dir(rtl) {
+      transform: translateX(-100%);
+    }
+    @starting-style {
+      .mo-navigation-drawer__dialog[open] {
+        transform: translateX(-100%);
+      }
+      .mo-navigation-drawer__dialog[open]:dir(rtl) {
+        transform: translateX(100%);
+      }
+      .mo-navigation-drawer__dialog.mo-navigation-drawer__end[open] {
+        transform: translateX(100%);
+      }
+      .mo-navigation-drawer__dialog.mo-navigation-drawer__end[open]:dir(rtl) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+  /* Reduced motion (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations"): a short fade only, no slide. */
+  @media (prefers-reduced-motion: reduce) {
+    .mo-navigation-drawer__dialog {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+      opacity: 0;
+    }
+    .mo-navigation-drawer__dialog[open] {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+      opacity: 1;
+    }
+    .mo-navigation-drawer__dialog::backdrop {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        overlay var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete,
+        display var(--mo-sys-motion-spring-fast-effects-duration) allow-discrete;
+    }
+    .mo-navigation-drawer__dialog[open]::backdrop {
+      transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    }
+    @starting-style {
+      .mo-navigation-drawer__dialog[open] {
+        opacity: 0;
+      }
+    }
   }
   /* Scrolling in or over it does not move the page behind it (no overflow: hidden on the page). */
   .mo-navigation-drawer__dialog:modal {

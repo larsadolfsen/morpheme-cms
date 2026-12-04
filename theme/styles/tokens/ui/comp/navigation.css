@@ -76,7 +76,6 @@
     --mo-comp-navigation-drawer-radius-rtl: var(--mo-sys-shape-corner-large) 0 0 var(--mo-sys-shape-corner-large);
     --mo-comp-navigation-drawer-row-gap: 0.25rem;
     --mo-comp-navigation-drawer-scrim-color: color-mix(in srgb, var(--mo-sys-color-scrim) 80%, transparent);
-    --mo-comp-navigation-drawer-scrim-fade: 1;
     --mo-comp-navigation-drawer-scrim-opacity: 0.4;
     --mo-comp-navigation-drawer-section-gap: 0.5rem;
     --mo-comp-navigation-drawer-shadow: var(--mo-sys-elevation-level2-shadow);

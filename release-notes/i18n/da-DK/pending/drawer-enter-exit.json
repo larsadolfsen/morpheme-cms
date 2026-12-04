@@ -1,0 +1,6 @@
+{
+  "id": "drawer-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Menuskuffen glider ind fra sin kant og glider ud, når den lukker"
+}
