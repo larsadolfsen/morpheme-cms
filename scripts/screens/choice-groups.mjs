@@ -103,14 +103,14 @@ function checkChoiceGroups(label, groups) {
 }
 
 /** A page with every block whose settings have a choice of a few (the choice group's places, spec section 4): Banner, Blog posts,
- * Testimonials, Cards (Filled, so Color shows), Image grid, Segmented list and Buttons. */
+ * Testimonials, Cards (Filled, so Color shows), Image grid, Expandable list and Buttons. */
 const CHOICE_PAGE = [
   '---\ntitle: "Choices"\ndescription: "d"\n---\n\n# Choices\n\nIntro.\n',
   block('posts', {}),
   block('testimonials', { show: 'all' }),
   block('cards', { design: 'filled', items: [{ title: 'One', text: 'First' }] }),
   block('imagegrid', {}),
-  block('segmented', { items: [{ title: 'Row', text: 'Text' }] }),
+  block('expand', { design: 'segmented', items: [{ title: 'Row', text: 'Text' }] }),
   block('buttons', { items: [{ label: 'Book a time', to: 'page', kind: 'filled' }] }),
 ].join('\n\n');
 
@@ -443,24 +443,24 @@ async function checkConnectedButtons(width) {
   await page.close();
 }
 
-/** The Buttons block offers four styles (Filled, Tonal, Outlined, Text; no Elevated), and a button saved as `elevated` is drawn, and shown in its
- * Variant choice, as Tonal: on a phone and a computer, the picker has exactly those four options in that order and the saved page does not crash. */
+/** The Buttons block offers four styles (Filled, Tonal, Outlined, Text; no Elevated), and a saved Tonal button is drawn, and shown in its
+ * Variant choice, as Tonal: on a phone and a computer, the picker has exactly those four options in that order. */
 async function checkButtonStyleOptions(width) {
   const label = `${width}px button style options`;
   const touch = width < 600;
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  const path = 'src/content/pages/zz-elevated.md';
-  const md = `---\ntitle: "Elevated"\ndescription: "d"\n---\n\n# Elevated\n\nIntro.\n\n${block('buttons', { items: [{ label: 'Old one', to: 'page', kind: 'elevated' }] })}\n`;
+  const path = 'src/content/pages/zz-tonal.md';
+  const md = `---\ntitle: "Tonal"\ndescription: "d"\n---\n\n# Tonal\n\nIntro.\n\n${block('buttons', { items: [{ label: 'Saved one', to: 'page', kind: 'tonal' }] })}\n`;
   await openEditor(page, site, { [path]: md });
   await page.goto(`${site}/editor/#${path}`);
   await page.waitForSelector('.ProseMirror .mo-site-block-card, .ProseMirror .mo-editor-inline-buttons', { timeout: 30_000 });
   await page.locator('.ProseMirror [data-field="label"]').last().click();
   await page.waitForTimeout(300);
   if (!(await page.locator('.ProseMirror .mo-button.mo-is-tonal').count()))
-    problems.push(`${label}: a saved elevated button is not drawn as tonal in the editor`);
+    problems.push(`${label}: a saved tonal button is not drawn as tonal in the editor`);
   if (await page.locator('.ProseMirror .mo-button.mo-is-elevated').count())
-    problems.push(`${label}: a saved elevated button is still drawn elevated`);
+    problems.push(`${label}: a saved tonal button is drawn elevated`);
   await page
     .locator('.ProseMirror [aria-label="Button options"]')
     .first()
@@ -480,7 +480,7 @@ async function checkButtonStyleOptions(width) {
       problems.push(`${label}: the styles are "${styles}", not "Filled,Tonal,Outlined,Text"`);
     const chosen = await menu.locator('[role^=menuitem][aria-checked="true"], [role^=menuitem][aria-current="true"]').allTextContents();
     if (chosen.filter((n) => n.startsWith('Style: ')).join() !== 'Style: Tonal')
-      problems.push(`${label}: a saved elevated button does not show Tonal as chosen (${chosen})`);
+      problems.push(`${label}: a saved tonal button does not show Tonal as chosen (${chosen})`);
   }
   await page.close();
 }
