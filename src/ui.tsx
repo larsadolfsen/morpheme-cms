@@ -2142,10 +2142,15 @@ export function Menu({
     // A popover (always over everything, also a dialog), placed by CSS anchor positioning at the button (editor.css, .mo-editor-menu);
     // where the browser lacks it, by the theme's script (sitePlaceMenu) as before.
     try {
-      if (el) el.inert = false;
+      if (el) {
+        el.inert = false;
+        el.setAttribute('role', 'menu');
+        el.setAttribute('aria-label', label);
+        el.removeAttribute('aria-hidden');
+      }
       if (el && !el.matches(':popover-open')) el.showPopover();
     } catch {}
-    if (anchoredByCss) anchor.style.setProperty('anchor-name', anchorName);
+    if (anchoredByCss) anchor.style.setProperty('anchor-name', [...new Set([...anchorNames(anchor), anchorName])].join(', '));
     const close = (e: Event) => {
       if (e.type === 'keydown' && (e as globalThis.KeyboardEvent).key !== 'Escape') return;
       // A tap on the button itself is its own: it closes the menu.
@@ -2219,10 +2224,19 @@ export function Menu({
       try {
         el?.hidePopover();
       } catch {}
-      if (el) el.inert = true;
-      // Opened again at the same button before it has left: the name stays.
+      if (el) {
+        el.inert = true;
+        // A menu that is leaving is only a picture: it is no menu any more, for the page and for the screen reader (the open show effect sets these again).
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden', 'true');
+      }
+      // Opened again at the same button before it has left: the name stays (another menu at it keeps its own).
       void (el ? siteSheetLeft(el) : Promise.resolve()).then(() => {
-        if (anchoredByCss && current.current !== anchor) anchor.style.removeProperty('anchor-name');
+        if (!anchoredByCss || current.current === anchor) return;
+        const rest = anchorNames(anchor).filter((n) => n !== anchorName);
+        if (rest.length) anchor.style.setProperty('anchor-name', rest.join(', '));
+        else anchor.style.removeProperty('anchor-name');
       });
     };
   }, [anchor, wide, anchorName]);
@@ -2303,6 +2317,14 @@ export function Menu({
     </SiteMenu>
   );
 }
+
+// The anchor names on a button (a menu hands over to the next at the same button while the first is still leaving: each keeps its own name until it has left).
+const anchorNames = (anchor: HTMLElement) =>
+  anchor.style
+    .getPropertyValue('anchor-name')
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean);
 
 // A bar menu (`popup` of Menu): under the button, opening downwards (M3: "If opened at the top of the screen, it expands downwards to avoid being
 // cropped"), inside the visible screen (the visual viewport: not under the keyboard), with a height that leaves 8 dp to the edge, so a list
