@@ -2108,6 +2108,14 @@ export function Menu({
   back.current = onBack;
   const sheet = useRef<HTMLDialogElement>(null);
   const wide = useAtLeast('medium') || !!popup;
+  // Drawn while it is open and while it leaves, with what it showed last (Material 3 gives a menu an exit: Transition patterns, Enter and exit).
+  const [drawn, setDrawn] = useState(false);
+  if (anchor && wide && !drawn) setDrawn(true);
+  const last = useRef({ label, children });
+  if (anchor) last.current = { label, children };
+  const current = useRef(anchor);
+  current.current = anchor;
+  const shown = anchor ? { label, children } : last.current;
   // Whether it was opened with a key, read when it opens.
   const byKey = useRef(false);
   useLayoutEffect(() => {
@@ -2134,9 +2142,15 @@ export function Menu({
     // A popover (always over everything, also a dialog), placed by CSS anchor positioning at the button (editor.css, .mo-editor-menu);
     // where the browser lacks it, by the theme's script (sitePlaceMenu) as before.
     try {
+      if (el) {
+        el.inert = false;
+        el.setAttribute('role', 'menu');
+        el.setAttribute('aria-label', label);
+        el.removeAttribute('aria-hidden');
+      }
       if (el && !el.matches(':popover-open')) el.showPopover();
     } catch {}
-    if (anchoredByCss) anchor.style.setProperty('anchor-name', anchorName);
+    if (anchoredByCss) anchor.style.setProperty('anchor-name', [...new Set([...anchorNames(anchor), anchorName])].join(', '));
     const close = (e: Event) => {
       if (e.type === 'keydown' && (e as globalThis.KeyboardEvent).key !== 'Escape') return;
       // A tap on the button itself is its own: it closes the menu.
@@ -2199,9 +2213,43 @@ export function Menu({
       removeEventListener('scroll', place, { capture: true });
       removeEventListener('resize', place);
       visualViewport?.removeEventListener('resize', place);
-      if (anchoredByCss) anchor.style.removeProperty('anchor-name');
     };
   }, [anchor, wide, attached, keyboard, popup, anchorName]);
+  // Its exit: hidePopover() takes effect at once (the focus is back on its button, input is not held) and the menu leaves where it stands, still
+  // at its button (the anchor name stays until it has left), then is gone.
+  useLayoutEffect(() => {
+    if (!anchor || !wide) return;
+    const el = menu.current;
+    return () => {
+      try {
+        el?.hidePopover();
+      } catch {}
+      if (el) {
+        el.inert = true;
+        // A menu that is leaving is only a picture: it is no menu any more, for the page and for the screen reader (the open show effect sets these again).
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden', 'true');
+      }
+      // Opened again at the same button before it has left: the name stays (another menu at it keeps its own).
+      void (el ? siteSheetLeft(el) : Promise.resolve()).then(() => {
+        if (!anchoredByCss || current.current === anchor) return;
+        const rest = anchorNames(anchor).filter((n) => n !== anchorName);
+        if (rest.length) anchor.style.setProperty('anchor-name', rest.join(', '));
+        else anchor.style.removeProperty('anchor-name');
+      });
+    };
+  }, [anchor, wide, anchorName]);
+  useEffect(() => {
+    if (anchor || !drawn) return;
+    const el = menu.current;
+    if (!el) return setDrawn(false);
+    let waiting = true;
+    void siteSheetLeft(el).then(() => waiting && setDrawn(false));
+    return () => {
+      waiting = false;
+    };
+  }, [anchor, drawn]);
   // A next level (Change type) or the way back replaces the rows the focus was on: it goes to the first row of the new ones.
   const level = useRef(label);
   useEffect(() => {
@@ -2238,12 +2286,12 @@ export function Menu({
         </SheetList>
       </BottomSheet>
     );
-  if (!anchor) return null;
+  if (!anchor && !drawn) return null;
   return (
     <SiteMenu
       ref={menu}
       role="menu"
-      aria-label={label}
+      aria-label={shown.label}
       className="mo-editor-menu mo-dropdown-menu__menu"
       popover="manual"
       data-menu-attached={attached ? '' : undefined}
@@ -2253,22 +2301,30 @@ export function Menu({
       onClick={(e: MouseEvent) => {
         // A row that opens the next level, or goes back from it, keeps the menu open.
         if (!(e.target as Element).closest('[role^="menuitem"]') || (e.target as Element).closest('[data-menu-stays]')) return;
-        if (attached || e.currentTarget.contains(document.activeElement)) openerOf(anchor)?.focus();
+        if (anchor && (attached || e.currentTarget.contains(document.activeElement))) openerOf(anchor)?.focus();
         onClose();
       }}
       onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
         // Tab leaves the menu: its button has the focus, so Tab goes on from there.
         if (e.key === 'Tab') {
-          openerOf(anchor)?.focus();
+          if (anchor) openerOf(anchor)?.focus();
           return onClose();
         }
         moveInMenu(e);
       }}
     >
-      {children}
+      {shown.children}
     </SiteMenu>
   );
 }
+
+// The anchor names on a button (a menu hands over to the next at the same button while the first is still leaving: each keeps its own name until it has left).
+const anchorNames = (anchor: HTMLElement) =>
+  anchor.style
+    .getPropertyValue('anchor-name')
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean);
 
 // A bar menu (`popup` of Menu): under the button, opening downwards (M3: "If opened at the top of the screen, it expands downwards to avoid being
 // cropped"), inside the visible screen (the visual viewport: not under the keyboard), with a height that leaves 8 dp to the edge, so a list

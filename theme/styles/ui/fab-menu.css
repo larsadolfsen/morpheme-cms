@@ -60,17 +60,31 @@
     top: calc(100% + var(--mo-comp-split-button-menu-gap));
     inset-inline-end: 0;
     z-index: 20;
+    /* Enter and exit, as the Menu's popovers (ui/menus.css has the M3 quotes and the reasons): the fast springs both ways, a short fade, and 1rem along y from
+       its button without scale. display holds the menu on screen until its exit has ended (allow-discrete); a leaving menu takes no input. */
     transition:
-      opacity var(--mo-sys-motion-spring-default-effects),
-      translate var(--mo-sys-motion-spring-fast-spatial);
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      display var(--mo-sys-motion-spring-fast-spatial-duration) allow-discrete;
   }
   .mo-split-button__menu[hidden] {
     display: none;
+    opacity: 0;
+    pointer-events: none;
   }
   @starting-style {
-    .mo-split-button__menu {
+    .mo-split-button__menu:not([hidden]) {
       opacity: 0;
-      translate: 0 -0.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-split-button__menu[hidden] {
+      transform: translateY(-1rem);
+    }
+    @starting-style {
+      .mo-split-button__menu:not([hidden]) {
+        transform: translateY(-1rem);
+      }
     }
   }
 
@@ -210,7 +224,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mo-split-button__menu,
     .mo-split-button__arrow,
     .mo-fab-menu__list > li,
     .mo-fab-menu__button > .mo-fab-menu__close-icon {
