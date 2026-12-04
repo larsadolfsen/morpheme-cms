@@ -64,7 +64,7 @@ import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './sheetPlacement.mjs';
 import { sheetSteps } from './liveSheet.mjs';
 import { usePane } from './PaneHost';
-import { siteFollowKeyboard } from './themeUi';
+import { siteFollowKeyboard, siteSheetLeft } from './themeUi';
 import { typedInPlace } from './typedInPlace.mjs';
 import { useSheetBack } from './useSheetBack';
 import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as takeCopy } from './sheetCopy.mjs';
@@ -460,6 +460,8 @@ export function useBlockDialog(
       else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
+      // The sheet slides out on its own (closing does not wait for it) and keeps what it shows until it has left.
+      if (dialog.current) await siteSheetLeft(dialog.current);
       setOpen(null);
     })();
   };

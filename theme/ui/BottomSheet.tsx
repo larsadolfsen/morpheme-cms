@@ -3,7 +3,8 @@
 // close button, `closeLabel`), what it shows (`children`, filling the rest; what stands in place of a frame while it
 // loads has bottomSheetCoverClass) and evt. a footer (`footer`). Its kind (`kind`) is Material's:
 // - 'modal' (the default): over the page and its scrim, in a <dialog> with bottomSheetClass (an app's: Calendly's
-//   Sheet.astro), which bottomSheet() in bottomSheetControl.ts opens, closes and lets be dragged down; in the editor only
+//   Sheet.astro), which bottomSheet() in bottomSheetControl.ts opens, closes and lets be dragged down, and which slides up from the bottom of
+//   the screen and down again (bottom-sheet.css); in the editor only
 //   drawn, as high as `height` says.
 // - 'standard': at the bottom of the screen with the page usable behind it, without a scrim, a <section> named by its
 //   headline. It rests in one of its states (`state`, where it starts: 'collapsed', only the handle and the header;
@@ -11,7 +12,8 @@
 //   'hidden'), and its handle is a button (`dragHandleLabel`, what it says to a screen reader) that is dragged between
 //   them or tapped to step through them (up one at a time, from the highest back to the lowest); with a close button
 //   it can be hidden. `states` (data-states, space-separated) lists the states it may rest in; without it Material 3's
-//   (defaultStates in lib/sheet-stops.mjs, 'hidden' first when it has a close button). On the site bottomSheet.script.ts
+//   (defaultStates in lib/sheet-stops.mjs, 'hidden' first when it has a close button). A sheet that can be hidden has
+//   data-bottom-sheet-moves: it slides out and in along y as it is hidden and shown (bottom-sheet.css); one that cannot stays in the page. On the site bottomSheet.script.ts
 //   lets it be dragged (standardBottomSheet() in bottomSheetControl.ts, which a block's or an app's script can also use); in
 //   the editor it is drawn in its state and dragged here, at the bottom of its frame (which holds it with
 //   contain: layout, and is a size container).
@@ -20,7 +22,7 @@
 // standardBottomSheet() does nothing while the window is that wide) or 'sheet' (stays a bottom sheet, with margins,
 // --mo-comp-bottom-sheet-margin-wide); a modal one's 'dialog' (the default), 'side-sheet' or 'sheet' (TypeScript rejects
 // 'dialog' on a standard sheet). For a modal one 'side-sheet' is a modal side sheet at the end of the screen (full height,
-// its scrim and tokens, without the handle) that bottomSheet() slides in from the end, and 'sheet' stays a bottom sheet
+// its scrim and tokens, without the handle) that slides in from the end (bottom-sheet.css), and 'sheet' stays a bottom sheet
 // with the margins and slides up; a container without the attribute (hand-written) is a 'dialog'.
 // `startAt` (a modal sheet only, data-start; 'half' without it, also for a hand-written container without the attribute,
 // Calendly's) is how high it opens on a phone: 'half', half the screen's height or as high as what is in it if that is
@@ -234,6 +236,7 @@ export default function BottomSheet({
       data-start={standard ? undefined : (startAt ?? 'half')}
       data-state={standard ? shownState : undefined}
       data-states={standard && states ? states.join(' ') : undefined}
+      data-bottom-sheet-moves={standard && (states ? states.includes('hidden') : !!closeLabel) ? '' : undefined}
       style={height ? { height } : undefined}
       {...rest}
     >
