@@ -91,15 +91,15 @@
     --mo-comp-list-list-item-leading-space: var(--mo-comp-list-expand-padding-inline, 1rem);
     --mo-comp-list-list-item-trailing-space: var(--mo-comp-list-expand-padding-inline, 1rem);
     --mo-comp-list-list-item-between-space: var(--mo-comp-list-expand-gap-inline, 1rem);
-    --mo-comp-list-item-headline-size: var(--mo-comp-list-expand-headline-size, var(--mo-sys-typescale-title-medium-size));
-    --mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight, var(--mo-sys-typescale-title-medium-weight));
+    --mo-comp-list-item-headline-size: var(--mo-comp-list-expand-headline-size, var(--mo-sys-typescale-body-large-size));
+    --mo-comp-list-item-headline-weight: var(--mo-comp-list-expand-headline-weight, var(--mo-sys-typescale-body-large-weight));
     --mo-comp-list-item-headline-line-height: var(
       --mo-comp-list-expand-headline-line-height,
-      var(--mo-sys-typescale-title-medium-line-height)
+      var(--mo-sys-typescale-body-large-line-height)
     );
     --mo-comp-list-item-headline-letter-spacing: var(
       --mo-comp-list-expand-headline-letter-spacing,
-      var(--mo-sys-typescale-title-medium-tracking)
+      var(--mo-sys-typescale-body-large-tracking)
     );
   }
 }
