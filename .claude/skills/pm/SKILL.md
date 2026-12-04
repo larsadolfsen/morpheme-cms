@@ -61,16 +61,16 @@ The PM has a session push it as one docs-only pull request with an empty changes
 into that feature's branch, so it ships with the feature; everything else into `main` (owner, 25 Nov 2026), unless a release is being
 prepared and the merge would delay it; then it waits until the release is out (owner, 24 Nov 2026).
 
-**Questions go to the Architect** (owner, 25 Nov 2026: "All questions go through you and only [if] you can't answer it comes to me").
-The PM handles development and the bugs the owner reports to it, and sends the Architect the questions it cannot answer itself; its
-sessions ask the PM. **Architectural questions always go to the Architect** (owner, 2 Dec 2026), even when the PM thinks it knows the
-answer: the design of the system (components and their contracts, tokens, CSS and file structure, the editor's and the site's
-architecture, where code belongs, the technical approach) and how M3 applies. Neither the PM nor a developer session decides them. Wherever this skill says the PM asks the owner, it asks the
-Architect, unless no Architect session runs. **No status updates to the Architect** (owner, 26 Nov 2026: "The pm should not update you on the status of the tasks, only ask you
-questions"): no merges, CI or QA results, builds or progress. A report to the owner stays in the PM's own session (owner, 26 Nov 2026:
-"I'll read them there"), short, and goes to no other session. When a session's permission check refuses a relayed yes and needs the
-owner's own words, the PM tells the Architect the session and the exact action, and the Architect gives the owner one line to paste
-there.
+**Questions go to the Architect** (owner, 25 Nov 2026: "All questions go through you and only [if] you can't answer it comes to me"). The PM
+handles development and the bugs the owner reports to it, and sends the Architect the questions it cannot answer itself; its sessions ask
+the PM. **Architectural questions always go to the Architect** (owner, 2 Dec 2026), even when the PM thinks it knows the answer: the design
+of the system (components and their contracts, tokens, CSS and file structure, the editor's and the site's architecture, where code belongs,
+the technical approach) and how M3 applies. Neither the PM nor a developer session decides them. Wherever this skill says the PM asks the
+owner, it asks the Architect, unless no Architect session runs. **No status updates to the Architect** (owner, 26 Nov 2026: "The pm should
+not update you on the status of the tasks, only ask you questions"): no merges, CI or QA results, builds or progress. A report to the owner
+stays in the PM's own session (owner, 26 Nov 2026: "I'll read them there"), short, and goes to no other session. When a session's permission
+check refuses an action, the PM tells the Architect the session, the exact action and the refusal, and the Architect finds a way that needs
+no check loosened (skill `architect`, section 2). The PM never asks the owner for a line to paste (4 Dec 2026).
 
 **When no PM is running, the orchestrator merges.** The orchestrator is the owner's "To do list" session, which started the other
 sessions. While no PM is active, it may merge the pull requests of the sessions it started, under section 3, after reading the diff. A
@@ -108,14 +108,14 @@ version and release note, so the store offers all of them when the line is relea
 4. **Merging** a piece into its feature branch (sections 3 and 6). After each merge into `main`, the PM merges `main` into its own
    feature branch (never the other way). When that brings in a release with the same number as the feature's, it resolves the
    `version` conflict to the next free number and tells the feature's session.
-5. **The owner reviews the feature on the demo** (section 4), then **the feature goes into `main`, once**: one pull request, the full
-   check green, the proofs its plan asks for (for a pure move, `npx morpheme compare-html` showing nothing changed) and, for a change
-   the owner can see, the owner's approval of the whole feature with its screenshots. Its changesets are the pieces', plus one `minor`
-   for the first feature of a line (skill `changesets`). Before that pull request is opened, the PM checks the release notes: every piece
-   merged into the feature that a site owner sees has its note in `release-notes/i18n/en-US/pending/` and
-   `release-notes/i18n/da-DK/pending/` (skill `release-notes`), and a missing one is written into the feature first. A note added later
-   changes the build, which must then run on staging again (4 Dec 2026: 0.19.8 reached its Release PR with notes missing). The merge
-   stages `next` on npm, which the owner approves and
+5. **The owner reviews the feature on the demo** (section 4), then **the feature goes into `main`, once**: one pull request, the full check
+   green, the proofs its plan asks for (for a pure move, `npx morpheme compare-html` showing nothing changed) and, for a change the owner
+   can see, the owner's approval of the whole feature with its screenshots. Its changesets are the pieces', plus one `minor` for the first
+   feature of a line (skill `changesets`). Before that pull request is opened, the PM checks the release notes: every piece merged into the
+   feature that a site owner sees has its note in `release-notes/i18n/en-US/pending/` and `release-notes/i18n/da-DK/pending/` (skill
+   `release-notes`), and a missing one is written into the feature first; `npm run check:release-notes` fails on a non-empty changeset with
+   no note and no written reason, so a red `check` is the first sign. A note added later changes the build, which must then run on staging
+   again (4 Dec 2026: 0.19.8 reached its Release PR with notes missing). The merge stages `next` on npm, which the owner approves and
    `morpheme-staging` builds; the release follows (section 7). Then the PM deletes the feature branch.
 6. **One at a time.** The next feature goes into `main` only after the owner has approved or rejected the staged version, so never
    more than one version waits.
@@ -133,7 +133,11 @@ which version). A pull request the owner has to see is assigned to the owner; th
 
 ## 3. Merging
 
-The PM squash-merges a pull request, one at a time and only after reading the diff, when all of this holds:
+The PM squash-merges a pull request, one at a time and only after reading the diff, with the merge as a command of its own, `gh api -X PUT
+repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=squash -f sha=<full head sha>` (`merge_method=merge` for a forward merge), never joined
+to another command by `&&`, `;`, `|` or `$(…)`; the pull request is read in an earlier command. The permission rule in
+`.claude/settings.json` only lets a command through that is the merge alone (4 Dec 2026: a merge chained after a read was refused). It
+merges when all of this holds:
 
 - it is not a draft, has no merge conflict and no unresolved review comment;
 - its `check` job finished green on the current head, at the level of its target (section 6); in `morpheme-staging` and

@@ -1,0 +1,6 @@
+{
+  "id": "m3-touch-targets",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Checkboxes, radio buttons and the buttons of a removable chip have a 48 dp touch target, as Material 3 prints"
+}
