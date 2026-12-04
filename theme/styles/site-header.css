@@ -37,7 +37,18 @@
     visibility: hidden;
     padding-block-start: 0.25rem;
     opacity: 0;
-    transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Enter and exit, as the Menu's popovers (ui/menus.css has the M3 quotes and the reasons): the fast springs both ways, a short fade, and along y from
+       its item without scale. visibility holds the menu on screen until its exit has ended; a leaving menu takes no input. */
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      transform var(--mo-sys-motion-spring-fast-spatial),
+      visibility var(--mo-sys-motion-spring-fast-spatial-duration);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-header__submenu {
+      transform: translateY(-1rem);
+    }
   }
   .mo-header__submenu.mo-is-end {
     inset-inline-start: auto;
@@ -47,11 +58,15 @@
     .mo-header__item:hover .mo-header__submenu {
       visibility: visible;
       opacity: 1;
+      pointer-events: auto;
+      transform: none;
     }
   }
   .mo-header__item[data-open] .mo-header__submenu {
     visibility: visible;
     opacity: 1;
+    pointer-events: auto;
+    transform: none;
   }
   /* The menu button's box at either side of the row: shown where the menu's items are not (below 1200 dp, or when they do not fit). */
   .mo-header__menu.mo-is-start {
