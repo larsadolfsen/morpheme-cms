@@ -527,14 +527,22 @@
   bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
 }
 
-/* The screen's main actions (FabMenu in ui.tsx) at the bottom right, above the content; the messages above them. */
+/* The screen's main actions (FabMenu in ui.tsx) at the bottom, at the window's trailing edge (right, in right-to-left text left), above the
+   content; the messages above them. M3 (Floating action button menu, Guidelines): "The FAB menu should be aligned to the trailing edge of the
+   window. In right-to-left (RTL) languages, this means the FAB and FAB menu should be aligned to the left edge". The device's cut-out at that
+   edge is env()'s own physical name, so the one custom property below names it for the direction. */
 .mo-editor-fab {
   --mo-editor-fab-margin: 1rem;
+  --mo-editor-fab-safe-end: env(safe-area-inset-right);
   position: fixed;
-  right: calc(var(--mo-editor-fab-margin) + env(safe-area-inset-right));
+  inset-inline-end: calc(var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
   /* The window's margin above the bottom edge, or above a bar that stays there (the Save bar: its height is measured by useScrollClearance). */
   bottom: calc(var(--mo-editor-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
   z-index: 30;
+}
+
+.mo-editor-fab:dir(rtl) {
+  --mo-editor-fab-safe-end: env(safe-area-inset-left);
 }
 
 /* A FAB whose action runs or cannot be used now (FabAction.busy, .disabled): nothing to press. */
@@ -670,13 +678,13 @@
   }
   /* The screen's create button stands beside the pane, not on it (a redirect or a new list opens the pane from it). */
   :root[data-side-panel] .mo-editor-fab {
-    right: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + env(safe-area-inset-right));
+    inset-inline-end: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
   }
   /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
      stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
   @media (width < 73.5rem) {
     :root:has(main :where(.mo-sheet__container).mo-is-side:not([hidden])) .mo-editor-fab {
-      right: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 2.5rem + env(safe-area-inset-right));
+      inset-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 2.5rem + var(--mo-editor-fab-safe-end));
     }
   }
   .mo-editor-side-sheet {
