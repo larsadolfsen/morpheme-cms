@@ -128,9 +128,6 @@ test('a class or a property that does not start with mo- fails in a stylesheet, 
     { 'a.css': '.card-new {}', 'a.mjs': "el.classList.add('card-new'); el.querySelector('.card-new'); el.matches('.card-new > p');" },
     /a\.mjs: 3 unprefixed class names/,
   );
-  // An old name of the rename (renamed-classes.json) fails even when no stylesheet defines it any more: the rename missed a string.
-  fails({ 'a.mjs': "document.querySelector('.card-body')" }, /a\.mjs: 1 unprefixed class names/);
-  fails({ 'a.mjs': "el.classList.contains('block-accordion-answer')" }, /a\.mjs: 1 unprefixed class names/);
 });
 
 test('a substring selector that spells an old or non-mo name fails, in CSS and in strings', () => {

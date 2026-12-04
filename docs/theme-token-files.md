@@ -101,12 +101,6 @@ with its default as `initial-value`:
   value in a token that is not registered (one that points at another token) is not caught; the token it points at is.
 - A registered length reads in `px` (`getPropertyValue` gives `24px`, not `1.5rem`), and a registered colour in `rgb()` or `color()`.
 
-## Renamed tokens
-
-The tokens have Material 3's names, in the pattern (`--mo-ref-*`, `--mo-sys-*`, `--mo-comp-<component>-*`; plan and table in
-`docs/superpowers/plans/2026-11-16-token-rename-table.md`), with no alias. `scripts/renamed-tokens.json` lists the old names of every
-rename that has landed, and `npm run check:token-names` fails on one that comes back.
-
 ## Public tokens (contract 8)
 
 A theme or an app may read the tokens of the public parts listed in `docs/app-contract.md`, *Public imports*. The shared Divider is one: `theme/ui/Divider.tsx`, `dividerClass`, `.mo-divider` with `.mo-is-inset`, `.mo-is-middle-inset` and `.mo-is-vertical`, and its tokens `--mo-comp-divider-thickness` and `--mo-comp-divider-color`. A token only one block uses stays declared on that block.

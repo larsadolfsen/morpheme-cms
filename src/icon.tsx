@@ -1,7 +1,7 @@
 // Every icon the site draws, on the site and in the editor alike, by its Material Symbols name (`location_on`; the filled one is `weight="fill"`,
 // `<name>-fill` in a pack): the theme's own (src/themes/<theme>/icons/) or the icon pack in use's file of that name (virtual:theme-icons, themePlugin in
 // packages/editor/site/theme.mjs), else Material Symbols' own (Outlined; marked data-icon-fallback), else MISSING (`help`). A brand's logo is the brand
-// pack's, whichever pack the site picks. Phosphor and Lucide are not in the package: a name stored the Phosphor way is rewritten by the update
+// pack's, whichever pack the site picks. Phosphor and Lucide are not in the package.
 // Exposes Svg, AnyIcon, Icon, Glyph, SvgFile, MISSING, iconFile, drawsFilled, iconNames; uses lib/materialIcon.mjs (the order), materialIcons.ts (lazy set).
 //
 // Material Symbols is in the server render at once (virtual:material-symbols-ssr); in the browser it is one lazy chunk, loaded the

@@ -107,11 +107,11 @@ export const RULES = [
   [/^scripts\/check-announce\.mjs$/, 'none'],
   // The version rule (job `static`) and the release version step: read changesets, package.json and CHANGELOG.md only.
   [/^scripts\/(version-rule\.mjs|release-version\.mjs)$/, 'none'],
-  // The token checks of `npm run check` and their lists (only check-css-tokens.mjs and check-token-names.mjs read them), and the checks
+  // The token checks of `npm run check` and their lists (only check-css-tokens.mjs reads them), and the checks
   // that `check:screens:extra` runs over the whole site: none is imported by a unit of scripts/screens/. The light levels skip
   // screens-extra; the full level runs it and every unit.
-  [/^scripts\/(css-tokens-allowlist|renamed-tokens)\.json$/, 'none'],
-  [/^scripts\/(check-css-tokens|check-token-names|check-token-registry|check-release-notes|gen-token-registry)\.mjs$/, 'none'],
+  [/^scripts\/css-tokens-allowlist\.json$/, 'none'],
+  [/^scripts\/(check-css-tokens|check-token-registry|check-release-notes|gen-token-registry)\.mjs$/, 'none'],
   [/^scripts\/check-(save-twice|unlisted|imagegrid|popup-focus|test-page|text-measure|preview)\.mjs$/, 'none'],
   // The notes and the changelog are bundled into the editor (src/bundledNotes.ts) and show on the start screen's updates card.
   [/^(release-notes\/|CHANGELOG\.md$)/, ['start-screens']],

@@ -4,7 +4,7 @@
 // It fails on:
 //   classDefs     an unprefixed class defined in a stylesheet,
 //   markup        an unprefixed class written in markup or code (a class attribute, classList, querySelector, matches, closest, a `.name` selector in a string)
-//                 that a stylesheet defines or that is an old name of the rename (scripts/renamed-classes.json, M1's map), so a rename that missed a string fails,
+//                 that a stylesheet defines,
 //   propsDeclared / propsRead   an unprefixed custom property declared or read, in a stylesheet or in code,
 //   and the rules the counts cannot see (scanStrict): an attribute selector on `class` or `style` that spells a non-mo name (`[class*="card-"]`, `[class^=block-]`,
 //   `[style*="--card"]`), a `mo-` class that does not have the shape of docs/class-names.md, and an unprefixed class in a plain `class="…"` attribute.

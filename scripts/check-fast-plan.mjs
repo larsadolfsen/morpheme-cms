@@ -15,13 +15,12 @@ import { ruleFor } from '../lib/affected.mjs';
 export const TEST_FOLDERS = ['defaults', 'lib', 'scripts', 'site', 'src', 'theme', 'worker'];
 const TEST_FILE = /\.test\.mjs$/;
 
-/** Paths no static check reads: agent files, changesets, root notes. (`docs/` is read by language, token-names, css-tokens and density.) */
+/** Paths no static check reads: agent files, changesets, root notes. (`docs/` is read by language, css-tokens and density.) */
 const NOTHING_READS = [/^\.claude\//, /^\.agents\//, /^\.changeset\//, /^(README|CLAUDE|AGENTS|SECURITY)\.md$/, /^LICENSE$/];
 
 /** What each static check reads. A check runs unless every changed path is outside its list. `null`: always runs (it is quick and scans everything). */
 const STATIC = [
   { name: 'check:language', reads: null },
-  { name: 'check:token-names', reads: null }, // scans every tracked file for an old token name
   {
     name: 'check:css-tokens',
     reads: /\.(css|mjs|ts|tsx)$|^(docs\/css-tokens\.md|scripts\/css-tokens-allowlist\.json)$|^(starter|theme|src|demo)\//,

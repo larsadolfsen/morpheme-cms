@@ -35,7 +35,7 @@ test('a CSS file in the theme selects the theme checks, the theme tests, the bui
 
 test('a docs file selects almost nothing', () => {
   const p = plan(['docs/superpowers/plans/x.md']);
-  assert.deepEqual(ids(p), ['format', 'check:language', 'check:token-names', 'check:density']);
+  assert.deepEqual(ids(p), ['format', 'check:language', 'check:density']);
   for (const id of ['build', 'check:editor', 'screens', 'check:types', 'unit tests']) assert.ok(skipped(p).includes(id), id);
 });
 
@@ -44,8 +44,8 @@ test('a doc that a test names selects that test', () => {
   assert.equal(p.run.find((r) => r.id === 'unit tests').command, 'node --test scripts/s.test.mjs');
 });
 
-test('a changeset or an agent skill runs nothing but format, language and the token-name scan', () => {
-  assert.deepEqual(ids(plan(['.changeset/a.md', '.claude/skills/checks/SKILL.md'])), ['format', 'check:language', 'check:token-names']);
+test('a changeset or an agent skill runs nothing but format and language', () => {
+  assert.deepEqual(ids(plan(['.changeset/a.md', '.claude/skills/checks/SKILL.md'])), ['format', 'check:language']);
 });
 
 test('an unknown path selects everything', () => {
