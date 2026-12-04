@@ -61,6 +61,14 @@ In each folder:
    declares it again in `tokens/material/comp/<component>.css` only where its value differs. A rule reads it with no fallback,
    `var(--mo-comp-x)` (`CLAUDE.md`, *No backwards compatibility, no fallback*).
 
+## Fonts
+
+Material 3 has two typefaces, `md.ref.typeface.brand` and `md.ref.typeface.plain`, and the theme has the same two: `--mo-ref-typeface-brand` and
+`--mo-ref-typeface-plain`, declared once in `tokens/base/ref.css` and again by Material in `tokens/material/ref.css`. The `-font` token of seven
+type styles, baseline and emphasized (display large, medium and small, headline large, medium and small, and title large), reads
+`--mo-ref-typeface-brand`; the other eight read `--mo-ref-typeface-plain` (`tokens/ui/ref.css`, `theme/styles/typescale.test.mjs`). A theme sets
+its fonts only through these two tokens, and no rule reads a font family any other way. A font family is not registered (*Registered tokens*).
+
 ## Registered tokens
 
 A theme that writes a faulty value, `--mo-sys-color-primary: banana` or `--mo-sys-shape-corner-large: 3 apples`, must still draw a
