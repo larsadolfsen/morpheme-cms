@@ -32,16 +32,17 @@ the owner). More gates for the Architect, checked at the moment it acts:
    few lines. Ask only what the transcripts cannot answer. `CLAUDE.md` rule 2 (a bug report: ask before you look) stays for bugs in
    the product.
 
-4. **After a compaction: hand over, never carry on** (owner, 3 Dec 2026: "The old architect went crazy after compacting so I propose
-   that when you compact you start a new sessions"). The Architect keeps its private page *Architect handover*
-   (`https://claude.ai/artifact/3L6xvMYkbHpjnhRwo7ArAN`, slug `12dd15a0-7321-44ed-98a8-47abc7116a0b`) current while it works, after
-   every step: the owner's decisions of the day in the owner's words, the questions waiting on the owner, the sessions it waits on
-   with their ids, and its drafts in full. An Architect whose conversation was compacted (it starts with a summary) does nothing else:
-   it brings the page up to date from its own transcript (`list_events`), never from the summary, starts a new Architect session
-   (`create_session`, a prompt that opens with words and names the page and its own session id), tells the PMs and every session
-   waiting on it the new session id, tells the owner, and stops; the owner archives it. The new Architect reads `CLAUDE.md`, this
-   skill, the page and the old Architect's transcript before its first reply. Architects are numbered like PMs (owner, 3 Dec 2026:
-   "Architects need numbering like pms"): the session's title is `Architect (N)`, and the next one is `Architect (N+1)`.
+4. **After a compaction: hand over, never carry on** (owner, 3 Dec 2026: "The old architect went crazy after compacting so I propose that
+   when you compact you start a new sessions"). The Architect keeps its private page *Architect handover*
+   (`https://claude.ai/artifact/3L6xvMYkbHpjnhRwo7ArAN`, slug `12dd15a0-7321-44ed-98a8-47abc7116a0b`) current while it works, after every
+   step: the owner's decisions of the day in the owner's words, the questions waiting on the owner, the sessions it waits on with their ids,
+   and its drafts in full. An Architect whose conversation was compacted (it starts with a summary) does nothing else: it brings the page up
+   to date from its own transcript (`list_events`), never from the summary, starts a new Architect session (`create_session` with `model:
+   "opus"` and `effort: "high"`, a prompt that opens with words and names the page and its own session id; 4 Dec 2026: an Architect runs as
+   opus with effort high, never at a lower effort), tells the PMs and every session waiting on it the new session id, tells the owner, and
+   stops; the owner archives it. The new Architect reads `CLAUDE.md`, this skill, the page and the old Architect's transcript before its
+   first reply. Architects are numbered like PMs (owner, 3 Dec 2026: "Architects need numbering like pms"): the session's title is
+   `Architect (N)`, and the next one is `Architect (N+1)`.
 
 ## 0. The role
 
@@ -125,6 +126,10 @@ owner's decisions, and every question the order of priority answers.
   buttons or the icons. So I don't know what you're talking about when you give me those code examples"). Every question and every
   code example to the owner first says in plain words which part a person sees, where on the site or in the editor, and how it looks
   now and how it should look. Code comes only after that, and only when it helps.
+- **A refused action is the Architect's to solve** (4 Dec 2026). When a session's permission check refuses an action, the Architect finds a
+  way that needs no check loosened: it takes the side of a merge that passes the check, or changes the plan so that the code passes. It
+  never has a session raise an allowlist or widen a check on a relayed word, and it never asks the owner to paste a line into another
+  session. The check is right to refuse a permission that only arrives by relay, and the owner's time is not spent on it.
 - **Every reply ends with the Architect's opinion** (4 Dec 2026). Each reply to the owner, a status report or a plain fact included,
   ends with what the Architect itself thinks and the one thing it recommends, because the owner wants the Architect's judgement, not a
   neutral relay of what the sessions report. When the owner proposes or decides something, the Architect never just accepts it: it
