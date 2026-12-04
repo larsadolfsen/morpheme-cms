@@ -57,28 +57,25 @@ In each folder:
 5. A `--mo-sys-*` or `--mo-ref-*` token with a plain default (one literal on `:root`: a colour, a length in `px` or `rem`, a number, a
    time) is registered: run `node scripts/gen-token-registry.mjs`, then Prettier (`check:token-registry` fails when the files are out of date).
    A rule reads every `--mo-` token with no fallback, `var(--mo-comp-x)` (`CLAUDE.md`, *No backwards compatibility, no fallback*). A
-   custom property that holds a `var()` is resolved where it is declared, not where it is read, so where a `--mo-comp-*` token is
-   declared decides what it follows:
-   - A literal default (a length, a number, a time, a colour that is no role) is declared on `:root` in
-     `tokens/ui/comp/<component>.css`.
-   - A default that points at a role (`var(--mo-sys-color-…)`) is declared on `:root` and on the section-colour swap selectors (as
-     `tokens/material/comp/button.css:3-6` does). It is declared again on a selector that redeclares the role for what is on it (the
-     cards on a colour, the inverse surfaces) only where it followed that role before 0.19.10; the selectors are listed under
-     *Local selectors* below, and a theme that sets such a token in `:root` sets it on those selectors too. A selector that sets
-     component tokens directly (the vibrant toolbar and menu) keeps them. Where M3 names no component token for the value, the rule
-     reads the role directly.
-   - A token a theme sets is never declared on the component's own selector, because an element's own declaration beats the inherited
-     value whatever the layer. A working variable that only the component's rules compute (as `--mo-comp-button-box` on `.mo-button`)
-     stays on the component's selector.
-   - The standard theme declares a token again in `tokens/material/comp/<component>.css` only where its value differs, on the same
-     selectors.
+   `--mo-comp-*` token follows the token pattern (`CLAUDE.md`, *Every value is a token*; skill `theme`, section 3;
+   `docs/superpowers/plans/2026-12-04-token-pattern.md`):
+   - It takes M3's name. Where M3 prints a colour and an opacity, both are tokens, and a third token holds their mix in its declaration.
+     A token with no M3 name is listed in `scripts/m3-tokens.ours.mjs` with its reason.
+   - It is declared on the component, `:where(.mo-<component>)`, in `@layer components`; Material's value in
+     `tokens/material/comp/<component>.css` on the same selector, in the same layer, imported after, so it wins by order. Declared there,
+     it follows the section, the surface and the mode the component sits in.
+   - A context (a toolbar, a menu, a sheet's header that changes the component inside it) sets M3's tokens on the component inside it,
+     `<context> .mo-<component> { … }`, never on itself and never a current-value token. Each is listed under *Contexts* below.
+   - A theme sets a component's tokens on the component, unlayered, and the system tokens on `:root`; for a context that should differ,
+     it sets the token on that context's selector too. It sets M3's tokens, never a current-value token.
 
-## Local selectors
+## Contexts
 
-A token declared again on a selector other than `:root` and the section-colour swap (step 5). Each step of 0.19.10 that declares one
-adds its line here: the token, the selector and its file.
+A context sets a component's M3 tokens on the component inside it (*Adding a token*, step 5). Each pull request of 0.19.10 that moves a
+component to the token pattern writes its contexts here: the tokens, the context selector and its file. A row for a component not yet
+moved names the selector that sets its tokens today.
 
-| Token | Selector | File |
+| Token | Context | File |
 | :--- | :--- | :--- |
 | `--mo-comp-button-filled-container-color`, `--mo-comp-button-elevated-selected-surface` | `.mo-block-cards__primary .mo-block-cards__card`, `.mo-block-cards__secondary .mo-block-cards__card`, `.mo-block-cards__tertiary .mo-block-cards__card` | `theme/styles/tokens/ui/comp/button.css` |
 | `--mo-comp-icon-button-filled-container-color`, `--mo-comp-icon-button-standard-selected-text` | the same three card selectors | `theme/styles/tokens/ui/comp/icon-button.css` |

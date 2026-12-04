@@ -37,6 +37,7 @@ All of it, before the first edit.
 | Skill | Load it when |
 | :--- | :--- |
 | `material-3` | **Any design work, or any change a person sees** (the site, the theme, an editor screen). Owner rule: read the real m3.material.io pages with Playwright, never from memory, WebFetch or curl, for every component you build or edit. Say in the pull request which pages you read (the URLs) and that you loaded the skill. |
+| `theme` | **any change to a stylesheet or a token** (`theme/`, `src/*.css`, the CSS in `src/*.tsx`): the token pattern of its section 3 (every value a token, a calculation only in a token's declaration, a component's tokens on the component, a state switches tokens and one rule paints; `CLAUDE.md`, *Every value is a token*). |
 | `site-editor-writing` | a text of the editor changes (labels, buttons, hints, messages) |
 | `release-notes` | a site owner sees the change |
 | `changesets` | before you open the pull request |
