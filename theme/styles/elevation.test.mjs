@@ -220,9 +220,13 @@ for (const name of removedDeclarations) {
 
 // The rail and the expanded rail (the editor's main drawer) are in the surface container, the Container role the Navigation rail page prints
 // (Specs, Color), not in the page's own surface: 0.19.5 removed these two declarations and the rail lost its colour (0.19.7).
-for (const name of ['--mo-comp-navigation-rail-surface', '--mo-comp-navigation-drawer-surface']) {
-  test(`global.css gives ${name} the surface container`, () => {
-    assert.equal(count(globalCss, `${name}: var(--mo-sys-color-surface-container);`), 1);
+for (const [name, role] of [
+  ['--mo-comp-navigation-rail-surface', 'surface-container'],
+  // The navigation drawer page prints "Surface container low" (Specs, Color).
+  ['--mo-comp-navigation-drawer-surface', 'surface-container-low'],
+]) {
+  test(`global.css gives ${name} the ${role}`, () => {
+    assert.equal(count(globalCss, `${name}: var(--mo-sys-color-${role});`), 1);
   });
 }
 
