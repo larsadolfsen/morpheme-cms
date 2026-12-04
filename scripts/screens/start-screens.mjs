@@ -1635,6 +1635,11 @@ export function register(unit) {
   for (const width of [1280, 375]) unit(`checkKeyboardFlows ${width}`, () => checkKeyboardFlows(width));
   for (const width of [1280, 375]) unit(`checkAnnounceFlows ${width}`, () => checkAnnounceFlows(width));
   unit('checkStartSubtitle', () => checkStartSubtitle());
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl']) unit(`checkFabTrailingEdge ${width} ${dir}`, () => checkFabTrailingEdge(width, height, dir));
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1650,6 +1655,81 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkListInCard ${width}`, () => checkListInCard(width, height));
+}
+
+/** The create FAB and its menu stand at the window's trailing edge, mirrored in right-to-left text (M3, Floating action button menu, Guidelines: "The FAB menu should be
+ * aligned to the trailing edge of the window. In right-to-left (RTL) languages, this means the FAB and FAB menu should be aligned to the left edge"): the button and every open
+ * action lie inside the window, each action's icon and label are mirrored, the open list never covers the navigation rail or drawer (which move to the start edge), the button is at the right in left-to-right and at
+ * the left in right-to-left text, and with the side panel open (from medium) it stands beside the panel on the trailing side in both directions. */
+async function checkFabTrailingEdge(width, height, dir) {
+  const label = `${width}px ${dir} create button at the trailing edge`;
+  const phone = width < 600;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('.mo-editor-fab', { timeout: 30_000 });
+  await page.locator('.mo-editor-fab button').first().click();
+  await page.waitForTimeout(800);
+  const got = await page.evaluate(() => {
+    const box = (e) => {
+      const r = e.getBoundingClientRect();
+      return { left: r.left, right: r.right };
+    };
+    const parts = [...document.querySelectorAll('.mo-editor-fab button, .mo-editor-fab a')]
+      .filter((e) => e.getBoundingClientRect().width)
+      .map(box);
+    const fab = box(document.querySelector('.mo-editor-fab'));
+    // An action's gap between its icon and its label is on the icon's trailing side (padding at the label's start), mirrored in right-to-left text.
+    const labels = [...document.querySelectorAll('.mo-editor-fab .mo-extended-fab__label')].map((e) => {
+      const c = getComputedStyle(e);
+      return { left: parseFloat(c.paddingLeft), right: parseFloat(c.paddingRight) };
+    });
+    const frames = [...document.querySelectorAll('.mo-editor-main-rail-frame, .mo-editor-main-drawer-frame')]
+      .filter((e) => e.getBoundingClientRect().width)
+      .map(box);
+    // The side panel's room (its token, measured on a probe): with it open the button moves beside it.
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;width:var(--mo-comp-side-panel-width)';
+    document.body.append(probe);
+    const panelWidth = probe.getBoundingClientRect().width;
+    probe.remove();
+    document.documentElement.setAttribute('data-side-panel', '');
+    const besidePanel = box(document.querySelector('.mo-editor-fab'));
+    return { parts, labels, fab, frames, besidePanel, panelWidth, vw: innerWidth };
+  });
+  const rtl = dir === 'rtl';
+  for (const p of got.parts)
+    if (p.left < -0.5 || p.right > got.vw + 0.5)
+      problems.push(
+        `${label}: a part of the button or its list is outside the window (${Math.round(p.left)}–${Math.round(p.right)} of ${got.vw})`,
+      );
+  for (const f of got.frames)
+    for (const p of got.parts)
+      if (p.left < f.right - 0.5 && p.right > f.left + 0.5)
+        problems.push(
+          `${label}: the button or its list covers the navigation (${Math.round(p.left)}–${Math.round(p.right)} on ${Math.round(f.left)}–${Math.round(f.right)})`,
+        );
+  if (!got.labels.length) problems.push(`${label}: no action label was found in the open list`);
+  for (const l of got.labels) {
+    const [gap, other] = rtl ? [l.right, l.left] : [l.left, l.right];
+    if (gap < 0.5 || other > 0.5)
+      problems.push(
+        `${label}: the gap between an action's icon and label is not on the icon's trailing side (padding left ${l.left}, right ${l.right})`,
+      );
+  }
+  if (rtl ? got.fab.left > got.vw / 2 : got.fab.right < got.vw / 2)
+    problems.push(
+      `${label}: the button is not at the ${rtl ? 'left' : 'right'} (trailing) edge (${Math.round(got.fab.left)}–${Math.round(got.fab.right)} of ${got.vw})`,
+    );
+  if (!phone) {
+    const side = rtl ? got.besidePanel.left - got.panelWidth : got.vw - got.panelWidth - got.besidePanel.right;
+    if (side < 0.5)
+      problems.push(
+        `${label}: with the side panel open the button is not beside it (${Math.round(got.besidePanel.left)}–${Math.round(got.besidePanel.right)}, panel ${Math.round(got.panelWidth)} wide)`,
+      );
+  }
+  await page.close();
 }
 
 /** No ring on the screen title after a load (owner, 22 Nov 2026): at 390 px with touch and no keyboard the title has the focus by script, and nothing the
