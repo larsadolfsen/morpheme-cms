@@ -1,0 +1,6 @@
+{
+  "id": "move-up-bounce-back",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Flyt op og Flyt ned på en bloks række flytter den ét sted pr. tryk og holder den markeret"
+}

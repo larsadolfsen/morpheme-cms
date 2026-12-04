@@ -1,7 +1,7 @@
-import { openEditor } from '../built-site.mjs';
+import { openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, browser, problems, site } from './support/context.mjs';
+import { ROOT, block, browser, problems, site } from './support/context.mjs';
 import {
   barOrMore,
   barSmallTargets,
@@ -1494,6 +1494,169 @@ async function checkRowSwipeScrolls(width = 375) {
   await page.close();
 }
 
+/** A block moved with its row's Move up or Move down moves one place per press, the same every time, and stays selected with its row (mouse and keyboard alike): the row's actions read the block's place
+ * at the press, not the place it had when the row was drawn (it bounced back down on the second press). Move up is disabled under the page's H1, and the saved order is the one on the screen. */
+async function checkBlockRowMove() {
+  const label = '1280px block row move';
+  const file = 'src/content/pages/zz-row-move.md';
+  virtualFile(
+    file,
+    [
+      '---\ntitle: "Row move"\ndescription: "d"\n---\n\n# Row move\n\nIntro text.\n',
+      block('list', { items: [{ icon: 'call', title: 'Call', text: 'Now' }] }),
+      block('buttons', { items: [{ label: '', to: 'phone', kind: 'filled', icon: 'call' }] }),
+      block('expand', { items: [{ title: 'Why?', text: 'Because.' }] }),
+    ].join('\n\n'),
+  );
+  const kinds = { List: 'List', Buttons: 'Buttons', 'Expandable list': 'Expand' };
+  const open = async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1500 }, locale: 'en-US' });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const commits = [];
+    await openEditor(page, site);
+    await page.route('**/api/github/commit', (r) => {
+      commits.push(JSON.parse(r.request().postData() || '{}'));
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ commit: 'head', blobs: {} }) });
+    });
+    await page.route('**/api/autosave**', (r) =>
+      r.request().method() === 'GET'
+        ? r.fulfill({ status: 404, body: '' })
+        : r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'off' }) }),
+    );
+    await page.goto(`${site}/editor/#${file}`);
+    await page.waitForSelector('.ProseMirror .mo-site-block', { timeout: 30_000 });
+    await page.waitForTimeout(500);
+    return { page, commits };
+  };
+  const order = (page) =>
+    page.evaluate((kinds) => {
+      const top = [...document.querySelectorAll('.ProseMirror > *')].filter(
+        // An empty line between blocks is a gap, not text.
+        (e) => !e.matches('.ProseMirror-trailingBreak, .ProseMirror-gapcursor') && (e.matches('.mo-site-block') || e.textContent.trim()),
+      );
+      return top
+        .map((e) =>
+          e.matches('.mo-site-block')
+            ? (kinds[e.querySelector('[data-base]')?.dataset.base] ?? '?')
+            : e.tagName === 'H1'
+              ? 'H1'
+              : e.tagName === 'P'
+                ? 'Intro'
+                : e.tagName,
+        )
+        .join(' > ');
+    }, kinds);
+  // The block that is active (its row open) and the row's own button.
+  const active = (page) =>
+    page.evaluate((kinds) => {
+      const hosts = [...document.querySelectorAll('.ProseMirror .mo-site-block-has-row')];
+      return hosts.length === 1 && hosts[0].querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)')
+        ? (kinds[hosts[0].querySelector('[data-base]')?.dataset.base] ?? '?')
+        : `${hosts.length} rows`;
+    }, kinds);
+  const select = async (page, kind) => {
+    const target = page
+      .locator('.ProseMirror .mo-site-block')
+      .filter({ has: page.locator(`[data-base="${Object.keys(kinds).find((k) => kinds[k] === kind)}"]`) });
+    await target.scrollIntoViewIfNeeded();
+    await target.locator('[data-field]').first().click();
+    await page.waitForTimeout(600);
+  };
+  const press = async (page, dir, keyboard) => {
+    const button = page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="${dir}"]`);
+    if (keyboard) {
+      await button.focus();
+      await page.keyboard.press('Enter');
+    } else await button.click({ timeout: 5000 });
+    await page.waitForTimeout(700);
+  };
+  const walk = async (name, kind, dir, keyboard, expected, start) => {
+    const { page } = await open();
+    if ((await order(page)) !== start) problems.push(`${label}: ${name} starts as "${await order(page)}", not "${start}"`);
+    await select(page, kind);
+    for (const [n, want] of expected.entries()) {
+      try {
+        await press(page, dir, keyboard);
+      } catch {
+        problems.push(`${label}: ${name}, press ${n + 1}: ${kind} has no row to press (not selected, or Move ${dir} is gone)`);
+        break;
+      }
+      const got = await order(page);
+      if (got !== want) problems.push(`${label}: ${name}, press ${n + 1}: "${got}", not "${want}"`);
+      const who = await active(page);
+      if (who !== kind) problems.push(`${label}: ${name}, press ${n + 1}: ${kind} is not the selected block with its row (${who})`);
+    }
+    await page.close();
+  };
+  const start = 'H1 > Intro > List > Buttons > Expand';
+  await walk(
+    'Buttons up with the mouse',
+    'Buttons',
+    'up',
+    false,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Buttons > Intro > List > Expand'],
+    start,
+  );
+  await walk(
+    'Buttons up with the keyboard',
+    'Buttons',
+    'up',
+    true,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Buttons > Intro > List > Expand'],
+    start,
+  );
+  await walk(
+    'Expand up three times',
+    'Expand',
+    'up',
+    false,
+    ['H1 > Intro > List > Expand > Buttons', 'H1 > Intro > Expand > List > Buttons', 'H1 > Expand > Intro > List > Buttons'],
+    start,
+  );
+  await walk(
+    'List down with the mouse',
+    'List',
+    'down',
+    false,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Intro > Buttons > Expand > List'],
+    start,
+  );
+  await walk(
+    'List down with the keyboard',
+    'List',
+    'down',
+    true,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Intro > Buttons > Expand > List'],
+    start,
+  );
+  // Right under the H1: Move up is disabled, a press moves nothing, and the saved order is the one on the screen.
+  const { page, commits } = await open();
+  await select(page, 'Buttons');
+  await press(page, 'up', false);
+  await press(page, 'up', false);
+  const up = page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="up"]');
+  if ((await up.getAttribute('aria-disabled', { timeout: 5000 }).catch(() => null)) !== 'true')
+    problems.push(`${label}: Move up is not disabled for the block under the H1`);
+  await up.dispatchEvent('click', undefined, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  const shown = await order(page);
+  if (shown !== 'H1 > Buttons > Intro > List > Expand')
+    problems.push(`${label}: a press of the disabled Move up moved the block ("${shown}")`);
+  await page.keyboard.press('Control+s');
+  for (let i = 0; i < 40 && !commits.length; i++) await page.waitForTimeout(200);
+  const saved = commits
+    .flatMap((c) => (c.changes ?? []).map((x) => Buffer.from(x.content ?? '', 'base64').toString('utf8')))
+    .find((text) => text.includes('Row move'));
+  const savedOrder = saved
+    ? [...saved.matchAll(/^# |^Intro text|data-block="(\w+)"/gm)]
+        .map((m) => (m[1] ? { list: 'List', buttons: 'Buttons', expand: 'Expand' }[m[1]] : m[0] === '# ' ? 'H1' : 'Intro'))
+        .join(' > ')
+    : '';
+  if (savedOrder !== shown) problems.push(`${label}: the saved order is "${savedOrder}", the one on the screen "${shown}"`);
+  await page.close();
+  removeVirtualFile(file);
+}
+
 export function register(unit) {
   for (const width of [375, 1280]) unit(`checkBlockBar ${width}`, () => checkBlockBar(width));
   for (const width of [375, 1280]) unit(`checkCardBar ${width}`, () => checkCardBar(width));
@@ -1507,5 +1670,6 @@ export function register(unit) {
   for (const w of [375, 1280]) unit(`checkBlockSelect ${w}`, () => checkBlockSelect(w));
   for (const w of [375, 1280]) unit(`checkInsertDialogClosesLate ${w}`, () => checkInsertDialogClosesLate(w));
   for (const w of [375, 1280]) unit(`checkBlockMove ${w}`, () => checkBlockMove(w));
+  unit('checkBlockRowMove 1280', () => checkBlockRowMove());
   unit('checkRowSwipeScrolls 375', () => checkRowSwipeScrolls(375));
 }
