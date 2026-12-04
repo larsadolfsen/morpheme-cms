@@ -1,6 +1,0 @@
-{
-  "id": "carousel-start-sliver",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A multi-browse and a hero carousel no longer show a thin sliver of an item at the start edge when they rest"
-}
