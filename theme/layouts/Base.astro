@@ -17,7 +17,8 @@ import { colorsCss } from '@morphemecms/cms/lib/colors';
 // as the CSS variables every transition takes, and its name on <html> for the scripts (packages/editor/lib/motion.ts).
 import { motionCss } from '@morphemecms/cms/lib/motion';
 import { motionScheme } from '@morphemecms/cms/site/motion';
-import { site } from '@morphemecms/cms/site/site';
+import { site, nav, navShown } from '@morphemecms/cms/site/site';
+import { topLevelScript } from '@theme/ui/transitions';
 import { business, businessRef, person, website, webPage, type Crumb, type Question } from '@morphemecms/cms/site/schema';
 import { seo } from '@morphemecms/cms/site/seo';
 import { cookieBanner } from '../../site/consent';
@@ -147,6 +148,8 @@ const jsonLd = {
     <meta name="theme-color" content={colors.dark.surface} media="(prefers-color-scheme: dark)" />
     <style is:inline data-page-colors data-app={colorsApp} data-picture={colorsPicture} set:html={colorsCss(colors)}></style>
     <style is:inline data-motion-springs set:html={motionCss(motionScheme)}></style>
+    {/* A move between two destinations of the header is M3's Top level (theme/styles/transitions.css). */}
+    <script is:inline set:html={topLevelScript(navShown ? nav.map((item) => item.href) : [])}></script>
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       document.documentElement.classList.add('mo-js');
