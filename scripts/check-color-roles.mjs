@@ -1,8 +1,12 @@
 // Only Material 3's colour roles are used (spec `docs/superpowers/specs/2026-11-20-section-colours-design.md`, *The check*).
 // In theme/styles/**/*.css, src/*.css and the CSS in src/*.tsx it fails on
-//   mix            a color-mix() that is not a state layer (its percentage is one of the --mo-sys-state-*-opacity tokens, any second
-//                  colour), not a shadow (a *shadow property, or a file of the elevation shadows: tokens/ui/ref.css and
-//                  tokens/material/ref.css, which M3 leaves to the platform) and not the scrim token's own declaration;
+//   mix            in the declaration of a --mo-… token, a color-mix() that is not M3's pair (its percentage is
+//                  calc(var(--mo-…-opacity) * 100%): a colour and its opacity token), a state layer (its percentage is one of the
+//                  --mo-sys-state-*-opacity tokens, any second colour), a shadow (a *shadow property, or a file of the elevation
+//                  shadows: tokens/ui/ref.css and tokens/material/ref.css, which M3 leaves to the platform) or the scrim token's own
+//                  declaration (owner, 4 Dec 2026: a calculation sits in a token);
+//   paint-mix      a color-mix() in any property that is not a custom property, state layers and shadows included: the property reads a
+//                  token that holds the mix (plan docs/superpowers/plans/2026-12-04-token-pattern.md, rule 2);
 //   role-redeclare a colour role (--mo-sys-color-<role>) declared as anything but another variable (one var() reference, or one with another as its fallback).
 //   section-roles inside a section's scope (a rule whose selector names .mo-text-section or data-section-…) a role may be declared only as the
 //                  role of M3's pair for that kind of section (SECTION_ROLES: Primary, Secondary and Tertiary are their container and its on-colour,
@@ -127,6 +131,9 @@ export function sectionKind(selector) {
   return kinds.size === 0 ? '' : kinds.size === 1 ? [...kinds][0] : 'mixed';
 }
 
+/** M3's pair as a percentage: the opacity token of a colour, as calc(var(--mo-…-opacity) * 100%). */
+const PAIR_PERCENT = /calc\(\s*var\(\s*--mo-[\w-]*-opacity\s*\)\s*\*\s*100%\s*\)/;
+
 const SIMPLE_VAR = /^var\(\s*--[\w-]+\s*(,\s*var\(\s*--[\w-]+\s*\)\s*)?\)$/;
 
 /**
@@ -166,6 +173,11 @@ export function findings(file, source, roles) {
     if (inRole.some(([a, b]) => mix.start >= a && mix.start < b)) continue; // counted once, with its role
     const flat = mix.text.replace(/\s+/g, ' ');
     const property = propertyAt(text, mix.start);
+    if (!property.startsWith('--')) {
+      out.push({ rule: 'paint-mix', line: lineOf(text, mix.start), text: flat });
+      continue;
+    }
+    if (PAIR_PERCENT.test(flat)) continue; // M3's pair: a colour and its opacity token
     if (/-opacity\b/.test(flat) && /--mo-sys-state-[\w-]*opacity/.test(flat)) continue; // a state layer
     if (/shadow/.test(property) || SHADOW_FILES.test(file)) continue; // the platform's
     if (property === '--mo-sys-color-scrim-overlay') continue; // the scrim token names M3's 32 %
@@ -193,10 +205,12 @@ export function compare(counts, allow) {
     if (max === undefined)
       problems.push(
         rule === 'mix'
-          ? `${file}: ${n} color-mix() that is not a state layer or a shadow. Use a colour role of Material 3 (or a state-layer opacity token), or add an allowlist entry with its reason.`
-          : rule === 'section-roles'
-            ? `${file}: ${n} role in a section's scope that is not M3's pair for that section (SECTION_ROLES in scripts/check-color-roles.mjs).`
-            : `${file}: ${n} colour role declared as something other than another variable. A role is another role (a var() reference to a --mo-sys role), never a mix or a value.`,
+          ? `${file}: ${n} color-mix() in a token that is not M3's pair (a colour and calc(var(--mo-…-opacity) * 100%)), a state layer or a shadow. Use a colour role of Material 3 with its opacity token, or add an allowlist entry with its reason.`
+          : rule === 'paint-mix'
+            ? `${file}: ${n} color-mix() in a property that paints. Write the mix as the value of a --mo-… token and read that token (plan 2026-12-04-token-pattern.md, rule 2), or add an allowlist entry with its reason.`
+            : rule === 'section-roles'
+              ? `${file}: ${n} role in a section's scope that is not M3's pair for that section (SECTION_ROLES in scripts/check-color-roles.mjs).`
+              : `${file}: ${n} colour role declared as something other than another variable. A role is another role (a var() reference to a --mo-sys role), never a mix or a value.`,
       );
     else if (n > max) problems.push(`${key}: ${n} findings, the allowlist says at most ${max}. Fix the new one.`);
     else if (n < max) problems.push(`${key}: ${n} findings, the allowlist says ${max}. Lower "max" to ${n} (the list only shrinks).`);
@@ -234,7 +248,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (problems.length) {
     console.error(`check:color-roles: ${problems.length} problem(s)\n${problems.join('\n')}`);
     for (const p of problems) {
-      const key = /^([^:]+)\|(mix|role-redeclare|section-roles):/.exec(p)?.[0].slice(0, -1);
+      const key = /^([^:]+)\|(mix|paint-mix|role-redeclare|section-roles):/.exec(p)?.[0].slice(0, -1);
       for (const w of where[key] ?? []) console.error(`  ${w}`);
     }
     process.exit(1);

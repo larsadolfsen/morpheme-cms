@@ -254,8 +254,9 @@ a token*). A section on Primary, Secondary or Tertiary is painted with M3's cont
 and icons. The remap is in `theme/styles/tokens/material/sys.css` (the site's `.mo-text-section` with its `mo-is-<color>` kinds, the
 editor's `[data-section-color]` nodes), so a part that uses the normal tokens follows every section colour by itself. `npm run
 check:editor-colors` fails on a fixed colour (its allowlist gives the reasons), `npm run check:color-roles` on a mix outside a token's
-declaration or not of an M3 pair, or a role declared as anything but another role (its allowlist, `scripts/color-roles.allow.mjs`, only
-shrinks), and `check:screens` checks text, placeholder, slot icons and outline of every entry of `inlineBlocks` on every section colour.
+declaration or not of an M3 pair, on a `color-mix()` in a property that paints (`paint-mix`), or a role declared as anything but another
+role (its allowlist, `scripts/color-roles.allow.mjs`, only shrinks), and `check:screens` checks text, placeholder, slot icons and outline of
+every entry of `inlineBlocks` on every section colour.
 
 ### Every value is a token
 
