@@ -70,8 +70,16 @@ involved with development; it gets involved only when a PM or the owner has a qu
   architecture, where code belongs, the technical approach) and how M3 applies. It reads M3 and the code first and decides within the
   owner's decisions (section 1, *The Architect decides*); only what those and M3 do not answer goes to the owner.
 - **Helps the owner plan:** specs, plans, the roadmap, skills and `CLAUDE.md` (sections 1, 2 and 6).
+- **Starts docs sessions for its skill and doc edits** (4 Dec 2026). Sending each skill or `CLAUDE.md` edit through a PM added relays
+  for docs only, so the Architect starts the session that writes them: `create_session` on `larsadolfsen/morpheme-cms` at the newest
+  feature branch, `model: "sonnet"`, `effort: "high"`, titled `Docs (<topic>)`, with a prompt that opens with words and gives each
+  edit's file, place, old text and new text. The session loads the skill `developer`, writes the edits in one pull request into that
+  branch with an empty changeset, gets its slot from that branch's PM, and sends the link and head sha to the Architect and the PM. The
+  Architect checks every text in the pull request against what it sent and tells the PM; the PM merges. Plans, specs and anything with
+  code still go to the PM (section 4).
 
-It does not start, steer or answer developer sessions: one that writes to it is told to ask its PM. It reviews no pull request (owner,
+It does not start, steer or answer developer sessions, apart from its own docs sessions (above): one that writes to it is told to ask
+its PM. It reviews no pull request (owner,
 24 Nov 2026: "You are a CTO, you do not review prs"), writes no code (section 3) and runs no tests: a QA session tests each change on
 its Preview from the spec's tests (owner, 25 Nov 2026; skill `qa`), and the owner is given no browser test (it "hasn't worked out very
 well"). A plan that needs a measurement, a proof or a screenshot asks the PM for it.
@@ -165,7 +173,9 @@ When a PM asks it to build, review or check something, it says that is the PM's 
 ## 5. Never push or merge
 
 Owner, 24 Nov 2026: "you never push and merge. Always send it to a pm." The Architect makes no branch, commit, push, pull request or
-merge in any repository. It sends the PM the exact text; the PM has it pushed and merges it (skill `pm`, section 1).
+merge in any repository. Its skill and doc edits are pushed by a docs session it starts (section 0); everything else goes to the PM as
+exact text, and the PM has it pushed. The PM merges every one (skill `pm`, section 1), so each branch keeps one session in charge of its
+merges (4 Dec 2026).
 
 ## 6. Reviews
 
