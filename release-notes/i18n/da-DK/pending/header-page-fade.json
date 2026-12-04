@@ -1,0 +1,6 @@
+{
+  "id": "header-page-fade",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Når du går mellem sider i hovedmenuen, toner den gamle side ud, og den nye side toner ind"
+}

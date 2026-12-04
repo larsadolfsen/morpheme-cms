@@ -6,7 +6,12 @@
    parallax or shape morphing"): the page does not slide or scale, it only fades, as M3's Top level prints it ("The exiting screen quickly fades out and then
    the entering screen fades in"): the old page fades out on the fast effects spring, then the new one fades in on the same spring, which starts when the
    first has ended (its delay is the spring's duration), so no frame shows two half-seen pages (M3, Clean fades: "Fully fade out content before fading new
-   content in"). A browser without view transitions changes page at once. */
+   content in"). A browser without view transitions changes page at once.
+
+   Top level (M3, Transition patterns: "This pattern is used to navigate between top-level destinations"): a move between two destinations of the header
+   (the logo and the main menu's items; theme/ui/transitions.ts gives it the type `top-level`) is the same clean fade for every visitor, out on the fast
+   effects spring and then in on the default effects spring, which starts when the first has ended. The content's colours change inside the fade. Any other
+   move keeps the page's own cross-fade (site-page.css) until the move to a deeper page has its own. */
 @view-transition {
   navigation: auto;
 }
@@ -18,6 +23,14 @@
     }
     ::view-transition-new(root) {
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(top-level)::view-transition-old(root) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(top-level)::view-transition-new(root) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-default-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
     }
   }
   @keyframes mo-transition-fade-out {

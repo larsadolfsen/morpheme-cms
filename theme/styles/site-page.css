@@ -20,8 +20,8 @@
 }
 
 /* Going from one page of the site to another, the old page fades into the new (a cross-document view transition, enabled in transitions.css),
-   so the colours change softly when every page has its own (content-based colour, packages/editor/site/pageColors.ts). With reduced motion
-   transitions.css gives the clean fade instead. It does not touch the first paint or the first visit (Lighthouse), and a browser without it
+   so the colours change softly when every page has its own (content-based colour, packages/editor/site/pageColors.ts). With reduced motion, and
+   between two destinations of the header, transitions.css gives the clean fade instead. It does not touch the first paint or the first visit (Lighthouse), and a browser without it
    shows the page at once. */
 @layer fallback {
   @media (prefers-reduced-motion: no-preference) {
