@@ -1,0 +1,6 @@
+{
+  "id": "page-forward-backward",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A link to a deeper page slides the new page in, and Back slides it out again"
+}
