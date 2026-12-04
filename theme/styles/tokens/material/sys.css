@@ -67,7 +67,7 @@
   --mo-sys-grid-gutter: 1rem;
   --mo-sys-grid-layout-columns: 4;
   /* M3's focus indicator: the component tokens print its colour as `secondary`; `md.sys.state.focus-indicator` prints 3dp thick, 2dp outside
-     the part and 3dp inside it (a list item). The editor draws it in `primary` (src/editor.css). */
+     the part and 3dp inside it (a list item). On a section colour the ring takes the container's on-colour (the remap below). */
   --mo-sys-state-focus-indicator-color: var(--mo-sys-color-secondary);
   --mo-sys-state-focus-indicator-thickness: 3px;
   --mo-sys-state-focus-indicator-outer-offset: 2px;
@@ -95,6 +95,21 @@
   --mo-sys-color-surface: var(--mo-sys-color-tertiary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-container);
+}
+/* The focus ring on a section colour is the container's on-colour, like the text (M3 prints the ring as `secondary`, which on a container is the
+   wrong pair). A rule of its own: the head above declares the ring on the same parts and, in the editor, is more specific than the rules above; a
+   section with an image keeps the inverse set below. */
+:where(.mo-text-section).mo-is-primary:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary-container);
+}
+:where(.mo-text-section).mo-is-secondary:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary-container);
+}
+:where(.mo-text-section).mo-is-tertiary:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-tertiary-container);
 }
 /* A section with an image (any colour but Surface) is the inverse set M3 prints for an area that contrasts with the page: text, icons and edges
    inverse-on-surface, actions inverse-primary, every surface and container inverse-surface, on the panel behind the text (text-section.css). After the
