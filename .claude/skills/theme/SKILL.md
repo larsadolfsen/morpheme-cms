@@ -1,6 +1,6 @@
 ---
 name: theme
-description: Use when a session builds, changes or checks a theme for @morphemecms/cms - Material (`theme/`), Venus or another store theme (`morpheme-apps/themes/<id>/`), or a site's own theme (`src/themes/<id>/`) - "theme", "Venus", "Material", "look", "tokens", "--mo-", "accessibility.json", "check:themes", "theme page". Holds the theme contract (what a theme must, may and may not do), its tokens and class names, and how a theme is measured and classified for accessibility.
+description: Use when a session builds, changes or checks a theme for @morphemecms/cms - Material (`theme/`), Venus or another store theme (`morpheme-apps/themes/<id>/`), or a site's own theme (`src/themes/<id>/`) - "theme", "Venus", "Material", "look", "tokens", "--mo-", "accessibility.json", "check:themes", "theme page", or any change to a stylesheet or a token in `theme/` or `src/*.css`. Holds the theme contract (what a theme must, may and may not do), its tokens and class names, and how a theme is measured and classified for accessibility.
 ---
 
 # Theme
@@ -68,10 +68,65 @@ theme's design: only Material is held to Material 3's exact values, and no theme
 
 ## 3. Tokens and class names
 
-- **A shared value is a `--mo-…` token** (`docs/css-tokens.md`). The CMS owns the name; the theme sets its value once on `:root`; a
-  block or a section may override it on its own root element. A token that `docs/theme-token-files.md` lists under *Local selectors* is
-  set on those selectors too, not only on `:root`. A role is set by its name (`--mo-sys-color-primary`, `--mo-sys-color-on-surface`; an
-  elevation level has `-color` and `-shadow`).
+- **A shared value is a `--mo-…` token** (`docs/css-tokens.md`); the CMS owns the name. A role is set by its name
+  (`--mo-sys-color-primary`, `--mo-sys-color-on-surface`; an elevation level has `-color` and `-shadow`).
+- **The token pattern** (owner, 4 Dec 2026; `CLAUDE.md`, *Every value is a token*; `docs/superpowers/plans/2026-12-04-token-pattern.md`),
+  for the CMS's stylesheets and every theme:
+  1. **Every value is a token.** A stylesheet's property that paints or sizes (a colour, a length other than `0`, an opacity, a time,
+     a shadow) reads one `var(--mo-…)`. A literal sits only in a token's declaration.
+  2. **A calculation sits in a token's declaration**, never in the property that paints: `color-mix()` and `calc()` that use a token
+     are written as the value of a `--mo-…` token, and the property reads that token.
+  3. **M3's names and M3's pairs.** A token takes M3's name (`md.comp.icon-button.filled.disabled.container.color` is
+     `--mo-comp-icon-button-filled-disabled-container-color`). Where M3 prints a colour and an opacity, both are tokens, and a third
+     token holds their mix. A token with no M3 name (a current value, see 5; the mix of a pair; an editor part's own token) is listed
+     in `scripts/m3-tokens.ours.mjs` with its reason.
+  4. **A component's tokens are declared on the component**, in `@layer components`, on `:where(.mo-<component>)` so the specificity
+     stays low. Material's own values (`tokens/material/comp/<component>.css`) are declared the same way, in the same layer, after the
+     base, so they win by order. A token declared on the component shadows one of the same name inherited from any ancestor, whatever
+     the layer, so a component moves to this rule in one pull request with Material's declarations and every context that sets its
+     tokens. Declared there, a token follows what the component sits in (a section on Primary, Secondary or Tertiary, an inverse
+     surface, dark mode) with no extra selectors. System (`--mo-sys-*`) and reference (`--mo-ref-*`) tokens stay on `:root` and the
+     section swap selectors.
+  5. **A state switches tokens; one rule paints.** A component has a few current-value tokens (for the icon button
+     `--mo-comp-icon-button-container`, `-icon`, `-outline`, `-outline-width`, `-state-layer`). A kind (`.mo-is-filled`), a size or a
+     state (`:hover`, `:focus-visible`, `:active`, `[aria-pressed='true']`, `:is(:disabled, [aria-disabled='true'])`) only sets
+     current-value tokens to M3's tokens. Every hover, focus and pressed selector excludes `:is(:disabled, [aria-disabled='true'])`.
+     One rule reads the current-value tokens and paints; no kind, state or context rule paints.
+  6. **A context sets M3's tokens on the component inside it**, never on itself and never a current-value token:
+     `:where(.mo-toolbar).mo-is-vibrant .mo-icon-button { --mo-comp-icon-button-standard-icon-color: … }`. The contexts are listed per
+     component in `docs/theme-token-files.md`, *Contexts*.
+  7. **No fallback.** A rule reads `var(--mo-…)` with no second argument: the CMS declares every token with its M3 value.
+  8. **A theme** sets a component's tokens on the component (`.mo-icon-button { --mo-comp-icon-button-filled-container-color: … }`),
+     unlayered, so it wins over the CMS's declarations in `@layer components`, and the system tokens on `:root`. A theme that wants a
+     context to differ sets the token on that context's selector too. A theme sets M3's tokens (the pairs), never a current-value
+     token.
+
+  The example, the icon button (tonal, outlined, standard, hover, focus and pressed are built the same way):
+
+  ```css
+  /* theme/styles/tokens/ui/comp/icon-button.css, in @layer components */
+  :where(.mo-icon-button) {
+    --mo-comp-icon-button-filled-disabled-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-filled-disabled-container-opacity: 0.1;
+    --mo-comp-icon-button-filled-disabled-container: color-mix(in srgb, var(--mo-comp-icon-button-filled-disabled-container-color)
+      calc(var(--mo-comp-icon-button-filled-disabled-container-opacity) * 100%), transparent);
+    --mo-comp-icon-button-container: transparent;
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-icon-color);
+  }
+  :where(.mo-icon-button).mo-is-filled {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-icon-color);
+  }
+  :where(.mo-icon-button).mo-is-filled:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-disabled-container);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-disabled-icon);
+  }
+  /* theme/styles/ui/buttons.css: the one rule that paints */
+  .mo-icon-button {
+    background: var(--mo-comp-icon-button-container);
+    color: var(--mo-comp-icon-button-icon);
+  }
+  ```
 - **Never a second name for a value that has a `--mo-` name.** A theme's private value is `--mo-theme-*`, declared and read only in its
   own folder, and only when no `--mo-` token exists. A theme never redeclares a name the CMS declares for something else.
 - **Every class starts with `mo-`** (`docs/class-names.md`: `mo-<component>`, `mo-<component>__<part>`, `mo-is-<state>`,

@@ -84,31 +84,9 @@ description.
   each size, `theme/styles/ui/fab.css:237-243`). `--mo-comp-slider-track-thickness` reads five size tokens
   (`theme/styles/tokens/ui/comp/slider.css:5,15,24,34,44`).
 
-## The token rule (replaces `docs/theme-token-files.md`, *Adding a token*, step 5, in this plan's docs pull request)
+## The token rule
 
-A custom property that holds a `var()` is resolved where it is declared, not where it is read. So where a token is declared decides what
-it follows:
-
-1. **A literal default** (a length, a number, a time, a colour that is no role) is declared on `:root` in
-   `tokens/ui/comp/<component>.css` (a `--mo-sys-*` or `--mo-ref-*` one is registered, as today).
-2. **A default that points at a role** (`var(--mo-sys-color-…)`) is declared on `:root` and on the section-colour swap selectors (as
-   `tokens/material/comp/button.css:3-6` does). Each token keeps exactly what it follows today, no more: it is declared again on a
-   selector that redeclares the role for what is on it (the cards on a colour, `.mo-block-cards__<color> .mo-block-cards__card`,
-   `tokens/blocks/sys.css:196-223`; the inverse surfaces: snackbar, plain tooltip, slider value indicator) only where today the token is
-   declared nowhere and its fallback resolves inside that selector, so it follows the role there today. A token that is declared today
-   (as Material's button label colours, `tokens/material/comp/button.css:59-122`, which resolve at `:root` and do not follow the cards'
-   remap) is not declared again. A selector that sets component tokens directly (the vibrant toolbar, `:where(.mo-toolbar).mo-is-vibrant`,
-   `tokens/ui/comp/button.css:167-176`, `icon-button.css:143`; the vibrant menu, `:where(.mo-menu).mo-is-vibrant`,
-   `tokens/ui/comp/menu.css:6`) keeps them. Each step lists its selectors in its pull request, and `docs/theme-token-files.md` lists
-   every local selector a token is declared on: a theme that sets such a token in `:root` sets it on those selectors too (the
-   `theme` skill gets the same line in this plan's docs pull request). Where M3 names no component token for the value, the rule reads the role
-   directly and the component token goes.
-3. **A token a theme sets** (in `:root`, `theme/styles/ui.css`: "A theme changes it with the variables below, in :root") is never
-   declared on the component's own selector, because an element's own declaration beats the inherited value whatever the layer. A
-   working variable that only the component's rules compute (as `--mo-comp-button-box` from the size tokens on `.mo-button`) stays on the
-   component's selector.
-4. The standard theme declares a token again in `tokens/material/comp/<component>.css` only where its value differs, on the same
-   selectors. A rule reads every `--mo-` token with no fallback.
+Replaced by `plans/2026-12-04-token-pattern.md` (owner, 4 Dec 2026).
 
 ## Steps
 
@@ -144,10 +122,10 @@ it follows:
    3. navigation bar, navigation rail, navigation drawer, top app bar, toolbar, tabs;
    4. dialog, side sheet, bottom sheet, snackbar, tooltip;
    5. list, card, carousel, avatar, badge, divider, Lightbox;
-   6. slider, switch, checkbox, radio button, progress indicators, loading indicator, pickers;
+   6. slider, switch, checkbox, radio button, progress indicators, loading indicator, pickers (by `plans/2026-12-04-token-pattern.md`);
    7. ripple and target size; `theme/styles/tokens/` not yet covered; the blocks and the rest of `theme/styles/` (one pull request per
       block, then prose, then layout); the editor's CSS (`src/*.css`) and the five scripts that read a token with a fallback
-      (`src/Library.tsx`, `src/MarkdownEditor.tsx`, `src/Tokens.tsx`, `src/ui.tsx`, `theme/ui/modalSheetSize.ts`); `lib/`.
+      (`src/Library.tsx`, `src/MarkdownEditor.tsx`, `src/Tokens.tsx`, `src/ui.tsx`, `theme/ui/modalSheetSize.ts`); `lib/` (by `plans/2026-12-04-token-pattern.md`).
 
    Each is proven unchanged by `compare-styles` (`.claude/skills/checks/SKILL.md`, *Proving that a class rename did not change the
    look*): the site built before and after, `node scripts/compare-styles.mjs <before> <after>`, and the editor's snapshots for a
@@ -158,7 +136,10 @@ it follows:
    that nothing declares: a token file, the registry, `colorsCss`, or a run-time writer in the source (`setProperty('--mo-…')` and
    style objects: `src/InlineCarousel.tsx`, `theme/blocks/carousel/View.tsx`, `theme/ui/Button.tsx`, `bottomSheetControl.ts`,
    `carouselLayout.ts`, `lightboxControl.ts`, `ripple.script.ts`, `search.script.ts`, `sliderUpdate.ts`, `tooltip.script.ts`). It
-   covers the package only; a site's own theme and apps are theirs. Its row goes in skill `checks`; `docs/theme-token-files.md` names it.
+   covers the package only; a site's own theme and apps are theirs. Its row goes in skill `checks`; `docs/theme-token-files.md` names it. By `plans/2026-12-04-token-pattern.md`.
+
+6. **The token pattern, its check and the icon button** (after step 4.5, before 4.6): `plans/2026-12-04-token-pattern.md`, step 6.
+7. **Every other component by the token pattern** (after step 5): `plans/2026-12-04-token-pattern.md`, step 7.
 
 ## Docs, in this plan's docs pull request (with the plan and the review report)
 
@@ -192,7 +173,7 @@ the proof, and the PM names them in the QA brief.
    Where: a page with sections on Primary, Secondary and Tertiary (`/blocks/` lists them).
    Do: look at the buttons, chips, slider, toolbar and text in each such section, light and dark.
    Expect: each is painted with its section's container colours, as before the step (`CLAUDE.md`, *Colours in editor-drawn block parts*).
-   Source: this plan, *The token rule*, 2.
+   Source: `plans/2026-12-04-token-pattern.md`, *The pattern*, 4 and 6.
 3. **The editor works and looks the same.**
    Where: the Preview's `/editor/` at 390 and 1280 px.
    Do: open the start screen, Pages, one page, its text bar and block menu, Settings, the theme page and the parts gallery; change a
@@ -222,4 +203,4 @@ the proof, and the PM names them in the QA brief.
    two vibrant menus (actions and groups).
    Do: look at each card's text and icons, at the vibrant toolbar's surface and icons and at both vibrant menus, light and dark.
    Expect: the same colours as before the step.
-   Source: this plan, *The token rule*, 2.
+   Source: `plans/2026-12-04-token-pattern.md`, *The pattern*, 4 and 6.
