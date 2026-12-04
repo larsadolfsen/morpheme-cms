@@ -1,0 +1,6 @@
+{
+  "id": "drag-handle-disabled-opacity",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En bloks håndtag til at trække er nedtonet, når flere blokke er markeret"
+}
