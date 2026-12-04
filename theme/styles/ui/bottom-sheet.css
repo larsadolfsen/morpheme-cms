@@ -475,8 +475,8 @@
      end of the line and the other way in a language written from the right, and does not fade; 'dialog', or a container without the attribute (the editor's sheets),
      is a dialog in the middle of the screen and enters and exits as the Dialog does (dialog.css: a fade on the fast effects spring and 1rem along y; M3: "If a fade is
      needed, like with a Dialog entering in the middle of the screen, the fade should use a short duration"), so the "no fade" rule of a bottom sheet is not meant for it.
-     These rules are more specific than the ones above on purpose (no :where around :not(:has(...))). A standard sheet at 'side-sheet' travels the window's width, as the
-     standard side sheet does, which takes it past the edge wherever it stands. */
+     These rules are more specific than the ones above on purpose (no :where around :not(:has(...))). A side-sheet form, modal or standard, travels the window's width, as the
+     standard side sheet does: it starts and ends wholly off screen with its shadow, and the exit's overshoot never comes back into view. */
   @media (width >= 37.5rem) and (prefers-reduced-motion: no-preference) {
     :where(.mo-sheet).mo-is-bottom:not(:has(> [data-wide='side-sheet'], > [data-wide='sheet'])) {
       transition:
@@ -501,10 +501,10 @@
       }
     }
     :where(.mo-sheet).mo-is-bottom:not([open]):has(> [data-wide='side-sheet']) {
-      transform: translateX(100%);
+      transform: translateX(100vw);
     }
     :where(.mo-sheet).mo-is-bottom:not([open]):has(> [data-wide='side-sheet']):dir(rtl) {
-      transform: translateX(-100%);
+      transform: translateX(-100vw);
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves][data-state='hidden'] {
       transform: translateX(100vw);
@@ -514,10 +514,10 @@
     }
     @starting-style {
       :where(.mo-sheet).mo-is-bottom[open]:has(> [data-wide='side-sheet']) {
-        transform: translateX(100%);
+        transform: translateX(100vw);
       }
       :where(.mo-sheet).mo-is-bottom[open]:has(> [data-wide='side-sheet']):dir(rtl) {
-        transform: translateX(-100%);
+        transform: translateX(-100vw);
       }
       :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'][data-bottom-sheet-moves]:not([data-state='hidden']) {
         transform: translateX(100vw);
