@@ -470,27 +470,12 @@
   }
 }
 
-/* A little motion, so the editor feels like an app: a sheet slides up from the bottom (on a
-   computer, where it is a dialog in the middle, it fades in and grows a little) and the page behind
-   it darkens (a question, ask.tsx, comes up as the theme's dialog does); a new screen fades in; a message rises up; an item of a
+/* A little motion, so the editor feels like an app (a sheet and a question, ask.tsx, enter and exit as the theme's bottom sheet and dialog do, in CSS: bottom-sheet.css,
+   dialog.css); a new screen fades in; a message rises up; an item of a
    list that is opened shows its fields softly; an image in Files fades in when it has loaded and
    grows a little under the mouse; a button's colours change softly (pressed, it ripples: the theme's .mo-ripple). Only when
    the phone or computer does not ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .mo-editor-sheet[open] {
-    animation: editor-sheet-in var(--mo-sys-motion-spring-default-spatial);
-  }
-
-  .mo-editor-sheet[open]::backdrop {
-    animation: editor-fade var(--mo-sys-motion-spring-default-effects);
-  }
-
-  @media (width >= 37.5rem) {
-    .mo-editor-sheet[open] {
-      animation: editor-pop var(--mo-sys-motion-spring-fast-spatial);
-    }
-  }
-
   /* The main drawer (MainDrawer in ui.tsx) slides in from the start edge: the left, the right when the text runs right to left. */
   .mo-editor-main-drawer[open] {
     animation: editor-main-drawer-in var(--mo-sys-motion-spring-default-spatial);
@@ -513,12 +498,6 @@
 
   .mo-editor-reveal {
     animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
-  }
-}
-
-@keyframes editor-sheet-in {
-  from {
-    transform: translateY(100%);
   }
 }
 
@@ -558,13 +537,6 @@
    the columns); the theme's drawer hugs its content (the expanded rail). An editor-only choice (docs/material-deviations.md, N6). */
 .mo-editor-main-drawer-panel {
   --mo-comp-navigation-drawer-width: min(22.5rem, calc(100vw - 3.5rem));
-}
-
-@keyframes editor-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
 }
 
 @keyframes editor-fade {
