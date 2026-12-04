@@ -113,7 +113,8 @@ version and release note, so the store offers all of them when the line is relea
    the owner can see, the owner's approval of the whole feature with its screenshots. Its changesets are the pieces', plus one `minor`
    for the first feature of a line (skill `changesets`). Before that pull request is opened, the PM checks the release notes: every piece
    merged into the feature that a site owner sees has its note in `release-notes/i18n/en-US/pending/` and
-   `release-notes/i18n/da-DK/pending/` (skill `release-notes`), and a missing one is written into the feature first. A note added later
+   `release-notes/i18n/da-DK/pending/` (skill `release-notes`), and a missing one is written into the feature first; `npm run check:release-notes` fails on a non-empty changeset with no note and no
+   written reason, so a red `check` is the first sign. A note added later
    changes the build, which must then run on staging again (4 Dec 2026: 0.19.8 reached its Release PR with notes missing). The merge
    stages `next` on npm, which the owner approves and
    `morpheme-staging` builds; the release follows (section 7). Then the PM deletes the feature branch.

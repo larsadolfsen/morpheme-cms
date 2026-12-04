@@ -1,0 +1,6 @@
+{
+  "id": "text-field-error-alert",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En skærmlæser oplæser fejlteksten i et tekstfelt, når den vises, som Material 3 angiver"
+}
