@@ -232,7 +232,6 @@
     --mo-comp-button-filled-hovered-container-elevation: var(--mo-sys-elevation-level1-shadow);
     --mo-comp-button-tonal-shadow: var(--mo-sys-elevation-level0-shadow);
     --mo-comp-button-tonal-hover-shadow: var(--mo-sys-elevation-level1-shadow);
-    --mo-comp-button-elevated-surface: var(--mo-sys-elevation-level1-color);
     --mo-comp-button-elevated-shadow: var(--mo-sys-elevation-level1-shadow);
     --mo-comp-button-elevated-hover-shadow: var(--mo-sys-elevation-level2-shadow);
     --mo-comp-button-outline-width: 1px;
@@ -268,6 +267,7 @@
     ) {
     --mo-comp-button-filled-container-color: var(--mo-comp-block-accent);
     --mo-comp-button-filled-label-text-color: var(--mo-comp-block-on-accent);
+    --mo-comp-button-elevated-surface: var(--mo-sys-elevation-level1-color);
     --mo-comp-button-tonal-selected-surface: var(--mo-sys-color-secondary);
     --mo-comp-button-tonal-selected-text: var(--mo-sys-color-on-secondary);
     --mo-comp-button-tonal-selected-hover: color-mix(
