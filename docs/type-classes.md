@@ -2,10 +2,10 @@
 
 The theme's 15 type styles (Material 3's 15 type roles) are plain classes in `theme/styles/type.css`: `mo-type-display-large` to
 `mo-type-label-small`. Each sets size, line height, weight and tracking from the role's four tokens (`--type-<role>-size`,
-`-line-height`, `-weight`, `-tracking`), which the theme sets in `theme/styles/tokens/ui/ref.css`. The classes sit in `@layer utilities`, in
+`-line-height`, `-weight`, `-tracking`), which the theme sets in `theme/styles/tokens/ui/ref.css`, beside the 15 emphasized styles (`--mo-sys-typescale-emphasized-<role>-<size>-<font|weight|size|line-height|tracking>`, Material 3's `md.sys.typescale.emphasized.*`), which no class or component reads by default (Material 3: components use the baseline). The classes sit in `@layer utilities`, in
 alphabetical order, where Tailwind's `@utility` rules were.
 
-The lead (`mo-type-lead` and the post's and the front page's lead size) is gone (owner, 27 Nov 2026): a paragraph is drawn in the text style it is set to. The `--mo-sys-typescale-lead-*` tokens stay declared, for later (owner, 27 Nov 2026); nothing uses them.
+The lead (`mo-type-lead` and the post's and the front page's lead size) is gone (owner, 27 Nov 2026): a paragraph is drawn in the text style it is set to. The `--mo-sys-typescale-lead-*` tokens are removed (0.19.9, step 2.11); nothing used them.
 
 The demo's page `/typography/` shows every style with its class name and the size, line height, tracking and weight read from the computed style
 (`demo/src/content/pages/typography.md`, `demo/public/demo-type.js`). `theme/styles/typescale.test.mjs` checks the tokens against Material 3's table
