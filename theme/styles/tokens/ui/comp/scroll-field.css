@@ -1,0 +1,27 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-scroll-field-active-container-outline-color: var(--mo-sys-color-primary);
+    --mo-comp-scroll-field-active-container-outline-width: 0.125rem;
+    --mo-comp-scroll-field-active-item-selected-color: var(--mo-sys-color-primary);
+    --mo-comp-scroll-field-container-2-digits-min-width: 6.25rem;
+    --mo-comp-scroll-field-container-3-digits-min-width: 7.5rem;
+    --mo-comp-scroll-field-container-4-digits-min-width: 11.625rem;
+    --mo-comp-scroll-field-container-color: var(--mo-sys-color-surface-container-lowest);
+    --mo-comp-scroll-field-container-height: 12.5rem;
+    --mo-comp-scroll-field-container-min-height: 7.5rem;
+    --mo-comp-scroll-field-container-shape: var(--mo-sys-shape-corner-large);
+    --mo-comp-scroll-field-focused-indicator-color: var(--mo-sys-color-secondary);
+    --mo-comp-scroll-field-focused-indicator-outline-outer-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-scroll-field-focused-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-scroll-field-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-scroll-field-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-scroll-field-item-selected-color: var(--mo-sys-color-on-surface);
+    --mo-comp-scroll-field-item-selected-label-text-weight: 500;
+    --mo-comp-scroll-field-item-unselected-color: var(--mo-sys-color-outline);
+    --mo-comp-scroll-field-items-gap: 1rem;
+    --mo-comp-scroll-field-state-layer-color: var(--mo-sys-color-on-surface);
+  }
+}

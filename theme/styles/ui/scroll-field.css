@@ -15,21 +15,19 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: var(--mo-comp-scroll-field-items-gap, 1rem);
+    gap: var(--mo-comp-scroll-field-items-gap);
     box-sizing: border-box;
-    min-width: var(--mo-comp-scroll-field-container-2-digits-min-width, 6.25rem);
-    height: var(--mo-comp-scroll-field-container-height, 12.5rem);
-    min-height: var(--mo-comp-scroll-field-container-min-height, 7.5rem);
-    padding-block: calc(
-      (var(--mo-comp-scroll-field-container-height, 12.5rem) - var(--mo-sys-typescale-display-large-line-height, 4rem)) / 2
-    );
+    min-width: var(--mo-comp-scroll-field-container-2-digits-min-width);
+    height: var(--mo-comp-scroll-field-container-height);
+    min-height: var(--mo-comp-scroll-field-container-min-height);
+    padding-block: calc((var(--mo-comp-scroll-field-container-height) - var(--mo-sys-typescale-display-large-line-height, 4rem)) / 2);
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-snap-type: y mandatory;
     scrollbar-width: none;
-    border-radius: var(--mo-comp-scroll-field-container-shape, var(--mo-sys-shape-corner-large));
-    background: var(--mo-comp-scroll-field-container-color, var(--mo-sys-color-surface-container-lowest));
-    color: var(--mo-comp-scroll-field-item-unselected-color, var(--mo-sys-color-outline));
+    border-radius: var(--mo-comp-scroll-field-container-shape);
+    background: var(--mo-comp-scroll-field-container-color);
+    color: var(--mo-comp-scroll-field-item-unselected-color);
     cursor: grab;
     touch-action: pan-y;
     outline: none;
@@ -53,10 +51,10 @@
     user-select: none;
   }
   .mo-scroll-field__item[data-selected] {
-    color: var(--mo-comp-scroll-field-item-selected-color, var(--mo-sys-color-on-surface));
+    color: var(--mo-comp-scroll-field-item-selected-color);
     font-size: var(--mo-sys-typescale-display-large-size);
     line-height: var(--mo-sys-typescale-display-large-line-height);
-    font-weight: var(--mo-comp-scroll-field-item-selected-label-text-weight, 500);
+    font-weight: var(--mo-comp-scroll-field-item-selected-label-text-weight);
     letter-spacing: var(--mo-sys-typescale-display-large-tracking);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -71,34 +69,31 @@
   .mo-scroll-field__list:hover {
     background: color-mix(
       in srgb,
-      var(--mo-comp-scroll-field-state-layer-color, var(--mo-sys-color-on-surface))
-        calc(var(--mo-comp-scroll-field-hovered-state-layer-opacity, var(--mo-sys-state-hover-state-layer-opacity)) * 100%),
-      var(--mo-comp-scroll-field-container-color, var(--mo-sys-color-surface-container-lowest))
+      var(--mo-comp-scroll-field-state-layer-color) calc(var(--mo-comp-scroll-field-hovered-state-layer-opacity) * 100%),
+      var(--mo-comp-scroll-field-container-color)
     );
   }
   .mo-scroll-field__list:focus {
     background: color-mix(
       in srgb,
-      var(--mo-comp-scroll-field-state-layer-color, var(--mo-sys-color-on-surface))
-        calc(var(--mo-comp-scroll-field-focused-state-layer-opacity, var(--mo-sys-state-focus-state-layer-opacity)) * 100%),
-      var(--mo-comp-scroll-field-container-color, var(--mo-sys-color-surface-container-lowest))
+      var(--mo-comp-scroll-field-state-layer-color) calc(var(--mo-comp-scroll-field-focused-state-layer-opacity) * 100%),
+      var(--mo-comp-scroll-field-container-color)
     );
-    box-shadow: inset 0 0 0 var(--mo-comp-scroll-field-active-container-outline-width, 0.125rem)
-      var(--mo-comp-scroll-field-active-container-outline-color, var(--mo-sys-color-primary));
+    box-shadow: inset 0 0 0 var(--mo-comp-scroll-field-active-container-outline-width)
+      var(--mo-comp-scroll-field-active-container-outline-color);
   }
   .mo-scroll-field__list:focus .mo-scroll-field__item[data-selected] {
-    color: var(--mo-comp-scroll-field-active-item-selected-color, var(--mo-sys-color-primary));
+    color: var(--mo-comp-scroll-field-active-item-selected-color);
   }
   .mo-scroll-field__list:focus-visible {
-    outline: var(--mo-comp-scroll-field-focused-indicator-thickness, var(--mo-sys-state-focus-indicator-thickness)) solid
-      var(--mo-comp-scroll-field-focused-indicator-color, var(--mo-sys-color-secondary));
-    outline-offset: var(--mo-comp-scroll-field-focused-indicator-outline-outer-offset, var(--mo-sys-state-focus-indicator-outer-offset));
+    outline: var(--mo-comp-scroll-field-focused-indicator-thickness) solid var(--mo-comp-scroll-field-focused-indicator-color);
+    outline-offset: var(--mo-comp-scroll-field-focused-indicator-outline-outer-offset);
   }
   .mo-scroll-field.mo-is-medium .mo-scroll-field__list {
-    min-width: var(--mo-comp-scroll-field-container-3-digits-min-width, 7.5rem);
+    min-width: var(--mo-comp-scroll-field-container-3-digits-min-width);
   }
   .mo-scroll-field.mo-is-large .mo-scroll-field__list {
-    min-width: var(--mo-comp-scroll-field-container-4-digits-min-width, 11.625rem);
+    min-width: var(--mo-comp-scroll-field-container-4-digits-min-width);
   }
   .mo-scroll-field.mo-is-disabled .mo-scroll-field__list {
     opacity: var(--mo-comp-scroll-field-container-disabled-opacity);

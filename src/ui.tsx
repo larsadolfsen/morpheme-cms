@@ -2185,7 +2185,7 @@ export function Menu({
         Object.assign(menu.current.style, {
           width: 'max-content',
           minWidth: `${width}px`,
-          maxWidth: `max(${width}px, var(--mo-comp-menu-width, 18rem))`,
+          maxWidth: `max(${width}px, var(--mo-comp-menu-width))`,
         });
       }
       sitePlaceMenu(menu.current, anchor);

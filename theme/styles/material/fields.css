@@ -36,7 +36,7 @@
       .mo-text-field:where(:has(> .mo-text-field__container > .mo-text-field__input:user-invalid):has(.mo-text-field__invalid-text))
     )
     .mo-text-field__container:has(> .mo-text-field__input:focus) {
-    box-shadow: inset 0 -2px 0 var(--mo-comp-text-field-error, var(--mo-sys-color-primary));
+    box-shadow: inset 0 -2px 0 var(--mo-comp-text-field-error);
   }
 
   /* An M3 checkbox: an 18px box with a 2px edge in on-surface-variant and 2px corners, filled in the primary colour

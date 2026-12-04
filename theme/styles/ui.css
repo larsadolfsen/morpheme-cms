@@ -25,6 +25,7 @@
 @import './tokens/ui/comp/card.css';
 @import './tokens/ui/comp/carousel.css';
 @import './tokens/ui/comp/checkbox.css';
+@import './tokens/ui/comp/chip.css';
 @import './tokens/ui/comp/fab.css';
 @import './tokens/ui/comp/icon-button.css';
 @import './tokens/ui/comp/lightbox.css';
@@ -34,6 +35,8 @@
 @import './tokens/ui/comp/navigation.css';
 @import './tokens/ui/comp/progress-indicator.css';
 @import './tokens/ui/comp/radio.css';
+@import './tokens/ui/comp/scroll-field.css';
+@import './tokens/ui/comp/search.css';
 @import './tokens/ui/comp/side-sheet.css';
 @import './tokens/ui/comp/slider.css';
 @import './tokens/ui/comp/split-button.css';

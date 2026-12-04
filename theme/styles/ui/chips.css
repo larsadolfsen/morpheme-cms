@@ -27,18 +27,18 @@
   .mo-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--mo-comp-chip-gap, 0.5rem);
-    min-height: calc(var(--mo-comp-filter-chip-container-height, 0px) + var(--mo-sys-density) * var(--mo-sys-density-step));
+    gap: var(--mo-comp-chip-gap);
+    min-height: calc(var(--mo-comp-filter-chip-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step));
     border: 0;
-    border-radius: var(--mo-comp-filter-chip-container-shape, var(--mo-comp-block-control-radius));
-    padding: var(--mo-comp-chip-padding, 0.55rem 1rem);
+    border-radius: var(--mo-comp-filter-chip-container-shape);
+    padding: var(--mo-comp-chip-padding);
     /* Density takes 2 px off each side, never the text; --mo-comp-chip-padding-block (else 0.55rem) is the room today. */
-    padding-block: calc(var(--mo-comp-chip-padding-block, 0.55rem) + var(--mo-sys-density) * var(--mo-sys-density-step) / 2);
-    background: var(--mo-comp-chip-surface, var(--mo-comp-block-surface));
-    color: var(--mo-comp-filter-chip-unselected-label-text-color, inherit);
-    box-shadow: inset 0 0 0 1px var(--mo-comp-filter-chip-flat-unselected-outline-color, var(--mo-comp-block-line));
+    padding-block: calc(var(--mo-comp-chip-padding-block) + var(--mo-sys-density) * var(--mo-sys-density-step) / 2);
+    background: var(--mo-comp-chip-surface);
+    color: var(--mo-comp-filter-chip-unselected-label-text-color);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-filter-chip-flat-unselected-outline-color);
     font-family: inherit;
-    font-size: var(--mo-comp-chip-font-size, var(--mo-sys-typescale-label-large-size));
+    font-size: var(--mo-comp-chip-font-size);
     line-height: var(--mo-sys-typescale-label-large-line-height);
     font-weight: var(--mo-sys-typescale-label-large-weight);
     letter-spacing: var(--mo-sys-typescale-label-large-tracking);
@@ -73,12 +73,12 @@
   :where(.mo-chip) > .mo-is-action > svg,
   .mo-chip__remove > svg {
     flex-shrink: 0;
-    width: var(--mo-comp-chip-icon-size, 1.125rem);
-    height: var(--mo-comp-chip-icon-size, 1.125rem);
+    width: var(--mo-comp-chip-icon-size);
+    height: var(--mo-comp-chip-icon-size);
   }
   .mo-chip:hover {
-    box-shadow: inset 0 0 0 1px var(--mo-comp-chip-hover-line, var(--mo-comp-block-accent));
-    color: var(--mo-comp-chip-hover-text, var(--mo-comp-block-accent));
+    box-shadow: inset 0 0 0 1px var(--mo-comp-chip-hover-line);
+    color: var(--mo-comp-chip-hover-text);
   }
   /* A filter chip's check: only on the chosen one, and only where the theme shows it. */
   .mo-chip > .mo-chip__check {
@@ -88,23 +88,23 @@
   :where(.mo-chip).mo-is-filter:is([aria-pressed='true'], [aria-current='page']),
   .mo-chip:is(:where(.mo-chip).mo-is-input, :where(.mo-chip).mo-is-suggestion)[aria-pressed='true'],
   :where(.mo-chip).mo-is-removable[data-selected] {
-    background: var(--mo-comp-filter-chip-flat-selected-container-color, var(--mo-comp-block-accent));
+    background: var(--mo-comp-filter-chip-flat-selected-container-color);
     box-shadow: none;
-    color: var(--mo-comp-filter-chip-selected-label-text-color, var(--mo-comp-block-on-accent));
+    color: var(--mo-comp-filter-chip-selected-label-text-color);
   }
   :where(.mo-chip).mo-is-filter:is([aria-pressed='true'], [aria-current='page']):hover,
   .mo-chip:is(:where(.mo-chip).mo-is-input, :where(.mo-chip).mo-is-suggestion)[aria-pressed='true']:hover,
   :where(.mo-chip).mo-is-removable[data-selected]:hover {
-    background: var(--mo-comp-chip-selected-hover, var(--mo-comp-filter-chip-flat-selected-container-color, var(--mo-comp-block-accent)));
+    background: var(--mo-comp-chip-selected-hover);
     box-shadow: none;
-    color: var(--mo-comp-filter-chip-selected-label-text-color, var(--mo-comp-block-on-accent));
+    color: var(--mo-comp-filter-chip-selected-label-text-color);
   }
   :where(.mo-chip).mo-is-filter:is([aria-pressed='true'], [aria-current='page']) > .mo-chip__check {
-    display: var(--mo-comp-chip-selected-check, none);
+    display: var(--mo-comp-chip-selected-check);
   }
   /* A chosen filter chip is lifted to level 1 when pointed at, and is on the page again while pressed (M3). */
   :where(.mo-chip).mo-is-filter:is([aria-pressed='true'], [aria-current='page']):hover {
-    box-shadow: var(--mo-comp-chip-selected-hover-shadow, var(--mo-sys-elevation-level1-shadow));
+    box-shadow: var(--mo-comp-chip-selected-hover-shadow);
   }
   :where(.mo-chip).mo-is-filter:is([aria-pressed='true'], [aria-current='page']):active {
     box-shadow: var(--mo-sys-elevation-level0-shadow);
@@ -113,33 +113,33 @@
   /* Elevated: on a surface with a shadow instead of the edge, where it stands on an image or a colour; also chosen.
      Level 1, level 2 when pointed at, and as at rest while pressed (M3). */
   :where(.mo-chip).mo-is-elevated {
-    background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));
+    background: var(--mo-comp-chip-elevated-surface);
   }
   :where(.mo-chip).mo-is-elevated,
   .mo-chip.mo-is-elevated:is([aria-pressed='true'], [aria-current='page']) {
-    box-shadow: var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level1-shadow));
+    box-shadow: var(--mo-comp-chip-elevated-shadow);
   }
   :where(.mo-chip).mo-is-elevated:hover,
   .mo-chip.mo-is-elevated:is([aria-pressed='true'], [aria-current='page']):hover {
-    box-shadow: var(--mo-comp-chip-elevated-hover-shadow, var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level2-shadow)));
+    box-shadow: var(--mo-comp-chip-elevated-hover-shadow);
   }
   :where(.mo-chip).mo-is-elevated:active,
   .mo-chip.mo-is-elevated:is([aria-pressed='true'], [aria-current='page']):active {
-    box-shadow: var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level1-shadow));
+    box-shadow: var(--mo-comp-chip-elevated-shadow);
   }
 
   /* A person's image before the label (an input chip): round, nearer the start. */
   .mo-chip__avatar {
     flex-shrink: 0;
-    width: var(--mo-comp-chip-avatar-size, 1.5rem);
-    height: var(--mo-comp-chip-avatar-size, 1.5rem);
+    width: var(--mo-comp-chip-avatar-size);
+    height: var(--mo-comp-chip-avatar-size);
     border-radius: var(--mo-sys-shape-corner-full);
     object-fit: cover;
   }
   .mo-chip:has(.mo-chip__avatar) {
-    padding-inline-start: var(--mo-comp-chip-avatar-padding, 0.3rem);
+    padding-inline-start: var(--mo-comp-chip-avatar-padding);
     /* Chips, Specs, Input chip: "Container height 32dp", "Avatar size 24dp", the avatar centred, so 4dp above and below it. */
-    padding-block: calc((var(--mo-comp-filter-chip-container-height, 2rem) - var(--mo-comp-chip-avatar-size, 1.5rem)) / 2);
+    padding-block: calc((var(--mo-comp-filter-chip-container-height) - var(--mo-comp-chip-avatar-size)) / 2);
   }
 
   /* An input chip with the button that removes it: the chip's own button and the cross, side by side in it. */
@@ -159,7 +159,7 @@
     cursor: pointer;
   }
   :where(.mo-chip) > .mo-is-action {
-    gap: var(--mo-comp-chip-gap, 0.5rem);
+    gap: var(--mo-comp-chip-gap);
   }
   .mo-chip__remove {
     justify-content: center;
@@ -202,29 +202,26 @@
   :where(.mo-chip).mo-is-dragged,
   :where(.mo-chip).mo-is-dragged:hover {
     box-shadow:
-      inset 0 0 0 1px var(--mo-comp-filter-chip-flat-unselected-outline-color, var(--mo-comp-block-line)),
-      var(--mo-comp-chip-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
+      inset 0 0 0 1px var(--mo-comp-filter-chip-flat-unselected-outline-color),
+      var(--mo-comp-chip-dragged-shadow);
     cursor: grabbing;
   }
   .mo-chip.mo-is-elevated:where(.mo-chip).mo-is-dragged {
-    box-shadow: var(--mo-comp-chip-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
+    box-shadow: var(--mo-comp-chip-dragged-shadow);
   }
 
   /* Disabled (M3 Chips: the label and icon at 38% of on surface, the edge at 12%, a chosen chip's container at 12%), and not to be used. */
   .mo-chip:is(:disabled, [aria-disabled='true']) {
-    color: var(
-      --mo-comp-chip-disabled-text,
-      color-mix(in srgb, var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%), transparent)
-    );
-    box-shadow: inset 0 0 0 1px var(--mo-comp-chip-disabled-line, color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent));
+    color: var(--mo-comp-chip-disabled-text);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-chip-disabled-line);
     pointer-events: none;
   }
   .mo-chip:is(:disabled, [aria-disabled='true']):is([aria-pressed='true'], [aria-current='page'], [data-selected]) {
-    background: var(--mo-comp-chip-disabled-selected-surface, color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent));
+    background: var(--mo-comp-chip-disabled-selected-surface);
     box-shadow: none;
   }
   :where(.mo-chip).mo-is-elevated:is(:disabled, [aria-disabled='true']) {
-    background: var(--mo-comp-chip-disabled-selected-surface, color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent));
+    background: var(--mo-comp-chip-disabled-selected-surface);
     box-shadow: none;
   }
 }
@@ -240,7 +237,7 @@
 @layer components {
   .mo-chip__set {
     display: flex;
-    gap: var(--mo-comp-chip-set-gap, 0.5rem);
+    gap: var(--mo-comp-chip-set-gap);
   }
   .mo-chip__set-wrap {
     flex-wrap: wrap;
@@ -252,9 +249,9 @@
     scrollbar-width: none;
     /* The row clips what is outside it, so the room round a chip is at least its focus ring (3 px and 2 px offset, 0.5rem): the first and the last chip
        have it at the ends, and a chip that Tab brings into view is scrolled to it (scroll-padding), never with the right side of its ring cut off. */
-    padding: 0.5rem max(var(--mo-comp-chip-set-bleed, 0rem), 0.5rem);
-    margin: -0.5rem calc(-1 * max(var(--mo-comp-chip-set-bleed, 0rem), 0.5rem));
-    scroll-padding-inline: max(var(--mo-comp-chip-set-bleed, 0rem), 0.5rem);
+    padding: 0.5rem max(var(--mo-comp-chip-set-bleed), 0.5rem);
+    margin: -0.5rem calc(-1 * max(var(--mo-comp-chip-set-bleed), 0.5rem));
+    scroll-padding-inline: max(var(--mo-comp-chip-set-bleed), 0.5rem);
   }
   .mo-chip__set-scroll::-webkit-scrollbar {
     display: none;

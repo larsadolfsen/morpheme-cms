@@ -4,27 +4,95 @@
    the selected item Tertiary with On tertiary. */
 @layer components {
   :where(.mo-menu).mo-is-vibrant {
-    --mo-comp-menus-standard-container-color: var(--mo-comp-menu-vibrant-surface, var(--mo-sys-color-tertiary-container));
+    --mo-comp-menus-standard-container-color: var(--mo-comp-menu-vibrant-surface);
     --mo-comp-menu-line: transparent;
-    --mo-comp-menu-list-item-label-text-color: var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container));
-    --mo-comp-menu-item-icon-color: var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container));
-    --mo-comp-menu-item-supporting-text: var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container));
-    --mo-comp-menu-item-hover-surface: color-mix(
-      in srgb,
-      var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container)) 14%,
-      transparent
-    );
-    --mo-comp-menu-item-hover-text: var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container));
-    --mo-comp-menus-standard-menu-item-selected-container-color: var(--mo-comp-menu-vibrant-selected-surface, var(--mo-sys-color-tertiary));
-    --mo-comp-menus-standard-menu-item-selected-label-text-color: var(
-      --mo-comp-menu-vibrant-selected-text,
-      var(--mo-sys-color-on-tertiary)
-    );
-    --mo-comp-menu-group-label-text: var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container));
-    --mo-comp-divider-color: color-mix(
-      in srgb,
-      var(--mo-comp-menu-vibrant-text, var(--mo-sys-color-on-tertiary-container)) 30%,
-      transparent
-    );
+    --mo-comp-menu-list-item-label-text-color: var(--mo-comp-menu-vibrant-text);
+    --mo-comp-menu-item-icon-color: var(--mo-comp-menu-vibrant-text);
+    --mo-comp-menu-item-supporting-text: var(--mo-comp-menu-vibrant-text);
+    --mo-comp-menu-item-hover-surface: color-mix(in srgb, var(--mo-comp-menu-vibrant-text) 14%, transparent);
+    --mo-comp-menu-item-hover-text: var(--mo-comp-menu-vibrant-text);
+    --mo-comp-menus-standard-menu-item-selected-container-color: var(--mo-comp-menu-vibrant-selected-surface);
+    --mo-comp-menus-standard-menu-item-selected-label-text-color: var(--mo-comp-menu-vibrant-selected-text);
+    --mo-comp-menu-group-label-text: var(--mo-comp-menu-vibrant-text);
+    --mo-comp-divider-color: color-mix(in srgb, var(--mo-comp-menu-vibrant-text) 30%, transparent);
+  }
+}
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-dropdown-menu-gap: 0.25rem;
+    --mo-comp-exposed-dropdown-menu-icon-gap: 1rem;
+    --mo-comp-exposed-dropdown-menu-icon-padding: 0.75rem;
+    --mo-comp-exposed-dropdown-menu-icon-size: 1.5rem;
+    --mo-comp-menu-container-elevation: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-menu-divider-margin: 0.375rem;
+    --mo-comp-menu-group-gap: 0.25rem;
+    --mo-comp-menu-item-disabled-opacity: 0.5;
+    --mo-comp-menu-item-gap: 0.75rem;
+    --mo-comp-menu-item-padding: 0.5rem 0.75rem;
+    --mo-comp-menu-item-selected-weight: 500;
+    --mo-comp-menu-max-height: calc(100dvh - 2rem);
+    --mo-comp-menu-max-width: none;
+    --mo-comp-menu-min-width: 0;
+    --mo-comp-menu-padding: 0.5rem;
+    --mo-comp-menu-submenu-gap: 0.25rem;
+    --mo-comp-menu-width: 18rem;
+    --mo-comp-menus-container-shape: var(--mo-comp-block-radius-small);
+    --mo-comp-menus-menu-item-first-child-shape: var(--mo-comp-block-radius-small);
+    --mo-comp-menus-menu-item-height: 0px;
+    --mo-comp-menus-menu-item-label-text-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-menus-menu-item-label-text-tracking: var(--mo-sys-typescale-body-medium-tracking);
+    --mo-comp-menus-menu-item-label-text-weight: inherit;
+    --mo-comp-menus-menu-item-last-child-shape: var(--mo-comp-block-radius-small);
+    --mo-comp-menus-menu-item-selected-shape: var(--mo-comp-block-radius-small);
+    --mo-comp-menus-menu-item-shape: calc(var(--mo-comp-block-radius-small) - 0.25rem);
+    --mo-comp-menus-standard-menu-item-selected-container-color: transparent;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-exposed-dropdown-menu-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-menu-group-label-text: var(--mo-comp-block-muted);
+    --mo-comp-menu-item-hover-surface: var(--mo-comp-block-tint);
+    --mo-comp-menu-item-hover-text: var(--mo-comp-block-accent);
+    --mo-comp-menu-item-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-menu-item-supporting-text: var(--mo-comp-block-muted);
+    --mo-comp-menu-line: var(--mo-comp-block-line);
+    --mo-comp-menu-list-item-label-text-color: color-mix(in oklab, var(--mo-comp-block-text) 80%, transparent);
+    --mo-comp-menu-vibrant-selected-surface: var(--mo-sys-color-tertiary);
+    --mo-comp-menu-vibrant-selected-text: var(--mo-sys-color-on-tertiary);
+    --mo-comp-menu-vibrant-surface: var(--mo-sys-color-tertiary-container);
+    --mo-comp-menu-vibrant-text: var(--mo-sys-color-on-tertiary-container);
+    --mo-comp-menus-menu-item-first-child-inner-corner-corner-size: var(--mo-comp-menus-container-shape);
+    --mo-comp-menus-standard-container-color: var(--mo-sys-elevation-level2-color);
+    --mo-comp-menus-standard-menu-item-selected-label-text-color: var(--mo-comp-block-accent);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-exposed-dropdown-menu-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-menu-group-label-text: var(--mo-comp-block-muted);
+    --mo-comp-menu-item-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-menu-item-supporting-text: var(--mo-comp-block-muted);
   }
 }

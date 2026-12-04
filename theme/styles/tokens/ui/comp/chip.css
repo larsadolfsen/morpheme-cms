@@ -1,0 +1,72 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-chip-avatar-padding: 0.3rem;
+    --mo-comp-chip-avatar-size: 1.5rem;
+    --mo-comp-chip-dragged-shadow: var(--mo-sys-elevation-level4-shadow);
+    --mo-comp-chip-elevated-hover-shadow: var(--mo-sys-elevation-level2-shadow);
+    --mo-comp-chip-elevated-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-chip-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-chip-gap: 0.5rem;
+    --mo-comp-chip-icon-size: 1.125rem;
+    --mo-comp-chip-padding: 0.55rem 1rem;
+    --mo-comp-chip-padding-block: 0.55rem;
+    --mo-comp-chip-selected-check: none;
+    --mo-comp-chip-selected-hover-shadow: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-chip-set-gap: 0.5rem;
+    --mo-comp-filter-chip-container-height: 2rem;
+    --mo-comp-filter-chip-container-shape: var(--mo-comp-block-control-radius);
+    --mo-comp-filter-chip-unselected-label-text-color: inherit;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-chip-disabled-line: color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent);
+    --mo-comp-chip-disabled-selected-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent);
+    --mo-comp-chip-disabled-text: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-chip-elevated-surface: var(--mo-sys-elevation-level1-color);
+    --mo-comp-chip-hover-line: var(--mo-comp-block-accent);
+    --mo-comp-chip-hover-text: var(--mo-comp-block-accent);
+    --mo-comp-chip-selected-hover: var(--mo-comp-filter-chip-flat-selected-container-color);
+    --mo-comp-chip-surface: var(--mo-comp-block-surface);
+    --mo-comp-filter-chip-flat-selected-container-color: var(--mo-comp-block-accent);
+    --mo-comp-filter-chip-flat-unselected-outline-color: var(--mo-comp-block-line);
+    --mo-comp-filter-chip-selected-label-text-color: var(--mo-comp-block-on-accent);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-chip-disabled-line: color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent);
+    --mo-comp-chip-disabled-selected-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 12%, transparent);
+    --mo-comp-chip-disabled-text: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%),
+      transparent
+    );
+  }
+}

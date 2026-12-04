@@ -3,9 +3,7 @@
 @layer components {
   .mo-text-field {
     /* The field's height with the person's and the theme's density (--mo-sys-density, in base.css): 4 px a step, never the text. */
-    --mo-comp-text-field-box: calc(
-      var(--mo-comp-filled-text-field-container-height, 3rem) + var(--mo-sys-density) * var(--mo-sys-density-step)
-    );
+    --mo-comp-text-field-box: calc(var(--mo-comp-filled-text-field-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step));
   }
 }
 /* Text fields, Specs, Filled text field: the leading and trailing icon are 24dp (md.comp.filled-text-field.leading-icon.size, trailing-icon.size), with "Left/right padding with
@@ -13,47 +11,117 @@
    Both kinds: "Padding between icons and text: 16dp", so the gap is 16dp. */
 @layer components {
   :where(.mo-text-field).mo-is-filled {
-    --mo-comp-text-field-icon-size: var(--mo-comp-filled-text-field-icon-size, 1.5rem);
-    --mo-comp-text-field-icon-padding: var(--mo-comp-filled-text-field-icon-padding, 0.75rem);
-    --mo-comp-text-field-icon-gap: var(--mo-comp-filled-text-field-icon-gap, 1rem);
+    --mo-comp-text-field-icon-size: var(--mo-comp-filled-text-field-icon-size);
+    --mo-comp-text-field-icon-padding: var(--mo-comp-filled-text-field-icon-padding);
+    --mo-comp-text-field-icon-gap: var(--mo-comp-filled-text-field-icon-gap);
   }
   :where(.mo-text-field).mo-is-outlined {
-    --mo-comp-text-field-icon-size: var(--mo-comp-outlined-text-field-icon-size, 1.5rem);
-    --mo-comp-text-field-icon-padding: var(--mo-comp-outlined-text-field-icon-padding, 0.75rem);
-    --mo-comp-text-field-icon-gap: var(--mo-comp-outlined-text-field-icon-gap, 1rem);
+    --mo-comp-text-field-icon-size: var(--mo-comp-outlined-text-field-icon-size);
+    --mo-comp-text-field-icon-padding: var(--mo-comp-outlined-text-field-icon-padding);
+    --mo-comp-text-field-icon-gap: var(--mo-comp-outlined-text-field-icon-gap);
   }
 }
 @layer components {
   :where(.mo-text-field).mo-is-small {
-    --mo-comp-filled-text-field-container-height: var(--mo-comp-text-field-small-height, 2.5rem);
-    --mo-comp-text-field-padding: var(--mo-comp-text-field-small-padding, 0.75rem);
-    --mo-comp-text-field-font-size: var(--mo-comp-text-field-small-font-size, var(--mo-sys-typescale-body-medium-size));
-    --mo-comp-text-field-icon-padding: var(--mo-comp-text-field-small-icon-padding, 0.5rem);
-    --mo-comp-text-field-icon-gap: var(--mo-comp-text-field-small-icon-gap, 0.5rem);
+    --mo-comp-filled-text-field-container-height: var(--mo-comp-text-field-small-height);
+    --mo-comp-text-field-padding: var(--mo-comp-text-field-small-padding);
+    --mo-comp-text-field-font-size: var(--mo-comp-text-field-small-font-size);
+    --mo-comp-text-field-icon-padding: var(--mo-comp-text-field-small-icon-padding);
+    --mo-comp-text-field-icon-gap: var(--mo-comp-text-field-small-icon-gap);
   }
 }
 @layer components {
   .mo-text-field__label {
-    --mo-comp-text-field-label-start: var(--mo-comp-text-field-padding, 1.25rem);
+    --mo-comp-text-field-label-start: var(--mo-comp-text-field-padding);
   }
 }
 /* After the icon before it. */
 @layer components {
   :where(.mo-text-field).mo-has-leading-icon .mo-text-field__label {
     --mo-comp-text-field-label-start: calc(
-      var(--mo-comp-text-field-icon-padding, 0.875rem) + var(--mo-comp-text-field-icon-size, 1.25rem) +
-        var(--mo-comp-text-field-icon-gap, 0.75rem)
+      var(--mo-comp-text-field-icon-padding) + var(--mo-comp-text-field-icon-size) + var(--mo-comp-text-field-icon-gap)
     );
   }
 }
 @layer components {
   :where(.mo-text-field).mo-is-outlined .mo-text-field__input:focus + .mo-text-field__label,
   :where(.mo-text-field).mo-is-outlined .mo-text-field__input:not(:placeholder-shown) + .mo-text-field__label {
-    --mo-comp-text-field-label-start: var(--mo-comp-text-field-padding, 1.25rem);
+    --mo-comp-text-field-label-start: var(--mo-comp-text-field-padding);
   }
 }
 @layer components {
   .mo-date-picker__input {
     --mo-comp-text-field-label-surface: var(--mo-comp-dialog-surface, var(--mo-sys-elevation-level3-color));
+  }
+}
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-filled-text-field-container-height: 3rem;
+    --mo-comp-filled-text-field-icon-gap: 1rem;
+    --mo-comp-filled-text-field-icon-padding: 0.75rem;
+    --mo-comp-filled-text-field-icon-size: 1.5rem;
+    --mo-comp-outlined-text-field-icon-gap: 1rem;
+    --mo-comp-outlined-text-field-icon-padding: 0.75rem;
+    --mo-comp-outlined-text-field-icon-size: 1.5rem;
+    --mo-comp-text-field-disabled-opacity: 0.6;
+    --mo-comp-text-field-filled-line: transparent;
+    --mo-comp-text-field-font-size: var(--mo-sys-typescale-body-large-size);
+    --mo-comp-text-field-icon-gap: 0.75rem;
+    --mo-comp-text-field-icon-padding: 0.875rem;
+    --mo-comp-text-field-icon-size: 1.25rem;
+    --mo-comp-text-field-multiline-radius: var(--mo-comp-block-radius);
+    --mo-comp-text-field-padding: 1.25rem;
+    --mo-comp-text-field-radius: var(--mo-comp-block-control-radius);
+    --mo-comp-text-field-small-font-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-text-field-small-height: 2.5rem;
+    --mo-comp-text-field-small-icon-gap: 0.5rem;
+    --mo-comp-text-field-small-icon-padding: 0.5rem;
+    --mo-comp-text-field-small-padding: 0.75rem;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-filled-text-field-container-color: var(--mo-comp-block-tint);
+    --mo-comp-outlined-text-field-focus-outline-color: var(--mo-comp-block-accent);
+    --mo-comp-outlined-text-field-hover-outline-color: var(--mo-comp-outlined-text-field-outline-color);
+    --mo-comp-outlined-text-field-outline-color: var(--mo-comp-block-line);
+    --mo-comp-text-field-affix-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-error: var(--mo-comp-block-accent);
+    --mo-comp-text-field-filled-focus-line: var(--mo-comp-block-accent);
+    --mo-comp-text-field-filled-hover-line: var(--mo-comp-text-field-filled-line);
+    --mo-comp-text-field-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-label-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-label-surface: var(--mo-comp-text-field-outlined-surface);
+    --mo-comp-text-field-outlined-surface: var(--mo-comp-block-surface);
+    --mo-comp-text-field-supporting-color: var(--mo-comp-block-muted);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-text-field-affix-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-icon-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-label-color: var(--mo-comp-block-muted);
+    --mo-comp-text-field-supporting-color: var(--mo-comp-block-muted);
   }
 }

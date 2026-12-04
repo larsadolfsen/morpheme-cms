@@ -1,0 +1,74 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-search-bar-container-height: 3.5rem;
+    --mo-comp-search-bar-container-shape: var(--mo-comp-block-control-radius);
+    --mo-comp-search-bar-font-size: var(--mo-sys-typescale-body-large-size);
+    --mo-comp-search-bar-leading-icon-leading-icon-label-space: 1rem;
+    --mo-comp-search-bar-leading-space: 1rem;
+    --mo-comp-search-bar-shadow: var(--mo-sys-elevation-level3-rest-shadow);
+    --mo-comp-search-view-contained-docked-results-shape: var(--mo-sys-shape-corner-medium);
+    --mo-comp-search-view-divided-docked-header-height: 3.5rem;
+    --mo-comp-search-view-divided-header-height: 4.5rem;
+    --mo-comp-search-view-divider-thickness: 1px;
+    --mo-comp-search-view-docked-container-shape: var(--mo-sys-shape-corner-extra-large);
+    --mo-comp-search-view-docked-gap: 0.125rem;
+    --mo-comp-search-view-docked-shadow: none;
+    --mo-comp-search-view-group-gap: 0.5rem;
+    --mo-comp-search-view-header-height: 3.5rem;
+    --mo-comp-search-view-header-margin: 0.75rem;
+    --mo-comp-search-view-max-width: 45rem;
+    --mo-comp-search-view-min-width: 22.5rem;
+    --mo-comp-search-view-results-padding: 0.5rem 0;
+    --mo-comp-search-view-scrim: transparent;
+    --mo-comp-search-view-shadow: var(--mo-sys-elevation-level3-rest-shadow);
+    --mo-comp-search-view-top-default: 4rem;
+    --mo-comp-search-view-width-default: 36rem;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-search-bar-container-color: var(--mo-comp-block-surface);
+    --mo-comp-search-bar-hover: color-mix(in srgb, var(--mo-comp-block-text) 4%, var(--mo-comp-search-bar-container-color));
+    --mo-comp-search-bar-line: var(--mo-comp-block-line);
+    --mo-comp-search-bar-supporting-text-color: var(--mo-comp-block-muted);
+    --mo-comp-search-bar-text: var(--mo-comp-block-text);
+    --mo-comp-search-view-container-surface: var(--mo-sys-color-surface-container-low);
+    --mo-comp-search-view-divided-container-surface: var(--mo-sys-color-surface-container-high);
+    --mo-comp-search-view-divider-color: var(--mo-sys-color-outline);
+    --mo-comp-search-view-docked-surface: var(--mo-sys-color-surface-container-high);
+    --mo-comp-search-view-group-label-text: var(--mo-comp-block-muted);
+    --mo-comp-search-view-header-radius: var(--mo-comp-search-bar-container-shape);
+    --mo-comp-search-view-header-surface: var(--mo-comp-search-bar-container-color);
+    --mo-comp-search-view-line: var(--mo-comp-block-line);
+    --mo-comp-search-view-option-surface: var(--mo-comp-block-tint);
+    --mo-comp-search-view-surface: var(--mo-sys-elevation-level3-color);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-search-bar-text: var(--mo-comp-block-text);
+    --mo-comp-search-view-group-label-text: var(--mo-comp-block-muted);
+  }
+}
