@@ -1,0 +1,48 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-dialog-container-shape: var(--mo-comp-block-radius);
+    --mo-comp-dialog-headline-size: var(--mo-sys-typescale-headline-small-size);
+    --mo-comp-dialog-headline-weight: var(--mo-sys-typescale-headline-small-weight);
+    --mo-comp-dialog-max-width: 35rem;
+    --mo-comp-dialog-min-width: 17.5rem;
+    --mo-comp-dialog-padding: 1.5rem;
+    --mo-comp-dialog-scrim: color-mix(in srgb, var(--mo-comp-theme-scrim-colour) 50%, transparent);
+    --mo-comp-dialog-shadow: var(--mo-sys-elevation-level3-shadow);
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-dialog-icon-color: var(--mo-comp-block-accent);
+    --mo-comp-dialog-line: var(--mo-comp-block-line);
+    --mo-comp-dialog-supporting-text-color: var(--mo-comp-block-muted);
+    --mo-comp-dialog-surface: var(--mo-sys-elevation-level3-color);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-dialog-icon-color: var(--mo-comp-block-accent);
+    --mo-comp-dialog-supporting-text-color: var(--mo-comp-block-muted);
+  }
+}

@@ -8,10 +8,10 @@
   /* A bottom sheet. */
   :where(.mo-sheet).mo-is-bottom {
     position: fixed;
-    inset: auto 0 var(--mo-comp-bottom-sheet-keyboard-inset, 0px) 0;
+    inset: auto 0 var(--mo-comp-bottom-sheet-keyboard-inset) 0;
     width: 100%;
     max-width: 44rem;
-    height: min(92dvh, 56rem, var(--mo-comp-bottom-sheet-visual-height, 100dvh));
+    height: min(92dvh, 56rem, var(--mo-comp-bottom-sheet-visual-height));
     max-height: none;
     margin: 0 auto;
     padding: 0;
@@ -34,7 +34,7 @@
   /* As high as what is in it (bottomSheetFitClass: the editor's sheets), at most --mo-comp-bottom-sheet-start-max-height. */
   .mo-sheet__fit {
     height: fit-content;
-    max-height: min(var(--mo-comp-bottom-sheet-start-max-height, 50dvh), 56rem, var(--mo-comp-bottom-sheet-visual-height, 100dvh));
+    max-height: min(var(--mo-comp-bottom-sheet-start-max-height), 56rem, var(--mo-comp-bottom-sheet-visual-height));
   }
   .mo-sheet__fit > :where(.mo-sheet__container).mo-is-bottom {
     max-height: inherit;
@@ -49,20 +49,19 @@
      page in it, the editor's preview). */
   .mo-sheet__full {
     max-width: none;
-    height: min(var(--mo-comp-bottom-sheet-start-max-height, 50dvh), var(--mo-comp-bottom-sheet-visual-height, 100dvh));
+    height: min(var(--mo-comp-bottom-sheet-start-max-height), var(--mo-comp-bottom-sheet-visual-height));
   }
   :where(.mo-sheet).mo-is-bottom::backdrop {
-    background: var(--mo-comp-sheet-bottom-scrim, color-mix(in srgb, var(--mo-comp-block-text) 50%, transparent));
+    background: var(--mo-comp-sheet-bottom-scrim);
   }
   :where(.mo-sheet__container).mo-is-bottom {
     display: flex;
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border-radius: var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius))
-      var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius)) 0 0;
-    background: var(--mo-comp-bottom-sheet-surface, var(--mo-sys-elevation-level1-color));
-    box-shadow: var(--mo-comp-bottom-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
+    border-radius: var(--mo-comp-sheet-bottom-docked-container-shape) var(--mo-comp-sheet-bottom-docked-container-shape) 0 0;
+    background: var(--mo-comp-bottom-sheet-surface);
+    box-shadow: var(--mo-comp-bottom-sheet-shadow);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .mo-sheet__drag-handle {
@@ -83,7 +82,7 @@
     width: 3rem;
     height: 0.375rem;
     border-radius: var(--mo-sys-shape-corner-full);
-    background: var(--mo-comp-sheet-bottom-docked-drag-handle-color, var(--mo-comp-block-line));
+    background: var(--mo-comp-sheet-bottom-docked-drag-handle-color);
   }
   /* The handle shows its focus by a darker bar, as M3's does: a focus ring is cut off by the sheet's rounded top and
      would show as a coloured line between the handle and the headline. */
@@ -91,7 +90,7 @@
     outline: none;
   }
   .mo-sheet__drag-handle:focus-visible::before {
-    background: var(--mo-comp-bottom-sheet-handle-focus, var(--mo-comp-block-text));
+    background: var(--mo-comp-bottom-sheet-handle-focus);
   }
   :where(.mo-is-bottom) .mo-sheet__header {
     display: flex;
@@ -99,7 +98,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0 var(--mo-sys-grid-margin, 1rem) 0.75rem;
+    padding: 0 var(--mo-sys-grid-margin) 0.75rem;
     border-bottom: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
   .mo-sheet__heading {
@@ -131,7 +130,7 @@
   }
   .mo-sheet__peek {
     flex: none;
-    padding: 0.75rem var(--mo-sys-grid-margin, 1rem) 1rem;
+    padding: 0.75rem var(--mo-sys-grid-margin) 1rem;
   }
   :where(.mo-is-bottom) .mo-sheet__content {
     position: relative;
@@ -171,7 +170,7 @@
     overflow-y: auto;
     margin: 0;
     padding: 1.25rem;
-    background: var(--mo-comp-bottom-sheet-surface, var(--mo-sys-elevation-level1-color));
+    background: var(--mo-comp-bottom-sheet-surface);
     color: var(--mo-comp-block-muted);
     text-align: center;
   }
@@ -181,7 +180,7 @@
   .mo-sheet__footer {
     flex-shrink: 0;
     margin: 0;
-    padding: 0.75rem var(--mo-sys-grid-margin, 1rem);
+    padding: 0.75rem var(--mo-sys-grid-margin);
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
@@ -204,8 +203,8 @@
     :where(.mo-sheet__container).mo-is-bottom:where(
         :not(:where(.mo-sheet__standard).mo-is-bottom, [data-wide='side-sheet'], [data-wide='sheet'])
       ) {
-      border-radius: var(--mo-comp-sheet-bottom-docked-container-shape, var(--mo-comp-block-radius));
-      box-shadow: var(--mo-comp-bottom-sheet-shadow-large, var(--mo-sys-elevation-level1-shadow));
+      border-radius: var(--mo-comp-sheet-bottom-docked-container-shape);
+      box-shadow: var(--mo-comp-bottom-sheet-shadow-large);
       padding-bottom: 0;
     }
     :where(
@@ -242,12 +241,12 @@
      the frame's that is a size container (the editor's drawing, which holds it with contain: layout). */
   :where(.mo-sheet__standard).mo-is-bottom {
     position: fixed;
-    inset: auto 0 var(--mo-comp-bottom-sheet-keyboard-inset, 0px);
+    inset: auto 0 var(--mo-comp-bottom-sheet-keyboard-inset);
     z-index: 30;
     width: 100%;
-    max-width: var(--mo-comp-bottom-sheet-max-width, 40rem);
+    max-width: var(--mo-comp-bottom-sheet-max-width);
     height: auto;
-    max-height: calc(100cqh - var(--mo-comp-bottom-sheet-top-gap, 4.5rem));
+    max-height: calc(100cqh - var(--mo-comp-bottom-sheet-top-gap));
     margin-inline: auto;
     color: var(--mo-comp-block-text);
   }
@@ -277,7 +276,7 @@
   :where(.mo-sheet__standard).mo-is-bottom > .mo-sheet__content {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem var(--mo-sys-grid-margin, 1rem);
+    padding: 1rem var(--mo-sys-grid-margin);
   }
   :where(.mo-sheet__standard).mo-is-bottom[data-state='collapsed'] > :is(.mo-sheet__content, .mo-sheet__footer) {
     display: none;
@@ -311,15 +310,15 @@
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] {
       inset-block: 0;
       inset-inline: auto 0;
-      width: var(--mo-comp-side-sheet-width, 22.5rem);
+      width: var(--mo-comp-side-sheet-width);
       max-width: 100%;
       height: auto;
       max-height: none;
       margin: 0;
       padding-bottom: 0;
       border-radius: 0;
-      border-inline-start: 1px solid var(--mo-comp-side-sheet-line, var(--mo-comp-block-line));
-      background: var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level0-color));
+      border-inline-start: 1px solid var(--mo-comp-side-sheet-line);
+      background: var(--mo-comp-side-sheet-surface);
       box-shadow: none;
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__drag-handle,
@@ -334,17 +333,16 @@
       touch-action: auto;
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__content {
-      padding: var(--mo-comp-side-sheet-content-top, 1rem) var(--mo-comp-side-sheet-padding, 1.5rem)
-        var(--mo-comp-side-sheet-padding, 1.5rem);
+      padding: var(--mo-comp-side-sheet-content-top) var(--mo-comp-side-sheet-padding) var(--mo-comp-side-sheet-padding);
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='side-sheet'] > :is(.mo-sheet__content, .mo-sheet__footer) {
       display: revert;
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='sheet'] {
-      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
+      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide));
     }
     :where(.mo-sheet__standard).mo-is-bottom[data-wide='sheet']:not([data-state='half-expanded']) {
-      max-height: calc(100cqh - var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
+      max-height: calc(100cqh - var(--mo-comp-bottom-sheet-margin-wide));
     }
   }
   /* A modal sheet from the medium width. 'side-sheet': a modal side sheet (.mo-sheet__modal's look, through its tokens) at
@@ -354,7 +352,7 @@
   @media (width >= 37.5rem) {
     :where(.mo-sheet).mo-is-bottom:has(> [data-wide='side-sheet']) {
       inset: 0 0 0 auto;
-      width: var(--mo-comp-side-sheet-width, 22.5rem);
+      width: var(--mo-comp-side-sheet-width);
       max-width: 100%;
       height: 100%;
       max-height: none;
@@ -364,17 +362,14 @@
       inset: 0 auto 0 0;
     }
     :where(.mo-sheet).mo-is-bottom:has(> [data-wide='side-sheet'])::backdrop {
-      background: var(
-        --mo-comp-sheet-side-scrim,
-        color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 50%, transparent)
-      );
+      background: var(--mo-comp-sheet-side-scrim);
     }
     :where(.mo-sheet__container).mo-is-bottom:not(:where(.mo-sheet__standard).mo-is-bottom)[data-wide='side-sheet'] {
       border-radius: 0;
-      border-start-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape, var(--mo-comp-block-radius));
-      border-end-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape, var(--mo-comp-block-radius));
-      background: var(--mo-comp-side-sheet-modal-surface, var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level1-color)));
-      box-shadow: var(--mo-comp-side-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
+      border-start-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape);
+      border-end-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape);
+      background: var(--mo-comp-side-sheet-modal-surface);
+      box-shadow: var(--mo-comp-side-sheet-shadow);
       padding-bottom: 0;
     }
     :where(.mo-sheet__container).mo-is-bottom:not(:where(.mo-sheet__standard).mo-is-bottom)[data-wide='side-sheet']
@@ -388,25 +383,24 @@
        the top and end edges, 12 from the headline), the headline in title large, and the actions row of M3's measures. */
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__header {
       gap: 0;
-      padding-block: calc(var(--mo-comp-side-sheet-padding, 1.5rem) - var(--mo-comp-sheet-side-icon-inset)) 0;
-      padding-inline: var(--mo-comp-side-sheet-padding, 1.5rem)
-        calc(var(--mo-comp-side-sheet-padding, 1.5rem) - var(--mo-comp-sheet-side-icon-inset));
+      padding-block: calc(var(--mo-comp-side-sheet-padding) - var(--mo-comp-sheet-side-icon-inset)) 0;
+      padding-inline: var(--mo-comp-side-sheet-padding) calc(var(--mo-comp-side-sheet-padding) - var(--mo-comp-sheet-side-icon-inset));
     }
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] .mo-sheet__headline {
-      font-size: var(--mo-comp-side-sheet-headline-size, var(--mo-sys-typescale-title-large-size));
-      font-weight: var(--mo-comp-side-sheet-headline-weight, var(--mo-sys-typescale-title-large-weight));
+      font-size: var(--mo-comp-side-sheet-headline-size);
+      font-weight: var(--mo-comp-side-sheet-headline-weight);
       line-height: var(--mo-sys-typescale-title-large-line-height);
       letter-spacing: var(--mo-sys-typescale-title-large-tracking);
     }
     :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__footer {
       min-height: 4.5rem;
-      padding: 1rem var(--mo-comp-side-sheet-padding, 1.5rem) max(var(--mo-comp-side-sheet-padding, 1.5rem), env(safe-area-inset-bottom));
+      padding: 1rem var(--mo-comp-side-sheet-padding) max(var(--mo-comp-side-sheet-padding), env(safe-area-inset-bottom));
       text-align: start;
     }
     :where(.mo-sheet).mo-is-bottom:has(> [data-wide='sheet']) {
-      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
-      max-width: var(--mo-comp-bottom-sheet-max-width, 40rem);
-      max-height: calc(100dvh - var(--mo-comp-bottom-sheet-margin-wide, 3.5rem));
+      width: calc(100% - 2 * var(--mo-comp-bottom-sheet-margin-wide));
+      max-width: var(--mo-comp-bottom-sheet-max-width);
+      max-height: calc(100dvh - var(--mo-comp-bottom-sheet-margin-wide));
     }
   }
 
@@ -461,12 +455,12 @@
   @media (prefers-reduced-motion: no-preference) {
     :where(.mo-sheet).mo-is-bottom:not([open]),
     :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves][data-state='hidden'] {
-      transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset, 0px) + 1rem));
+      transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset) + 1rem));
     }
     @starting-style {
       :where(.mo-sheet).mo-is-bottom[open],
       :where(.mo-sheet__standard).mo-is-bottom[data-bottom-sheet-moves]:not([data-state='hidden']) {
-        transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset, 0px) + 1rem));
+        transform: translateY(calc(100% + var(--mo-comp-bottom-sheet-keyboard-inset) + 1rem));
       }
     }
   }

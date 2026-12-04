@@ -148,14 +148,8 @@
 }
 @layer components {
   .mo-snackbar {
-    --mo-comp-button-text-label-text-color: var(
-      --mo-comp-snackbar-action-label-text-color,
-      var(--mo-comp-snackbar-supporting-text-color, var(--mo-sys-color-inverse-on-surface))
-    );
-    --mo-comp-button-text-hover: var(
-      --mo-comp-snackbar-action-hover,
-      color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-    );
+    --mo-comp-button-text-label-text-color: var(--mo-comp-snackbar-action-label-text-color);
+    --mo-comp-button-text-hover: var(--mo-comp-snackbar-action-hover);
   }
 }
 @layer components {

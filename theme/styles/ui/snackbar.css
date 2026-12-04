@@ -44,18 +44,18 @@
     /* M3, Density: "Don't increase the density in components that alert a person of changes, such as snackbars or dialogs": Medium at every step, with its button. */
     --mo-sys-density: 0;
     pointer-events: auto;
-    max-width: var(--mo-comp-snackbar-max-width, 28rem);
+    max-width: var(--mo-comp-snackbar-max-width);
     cursor: default;
-    border-radius: var(--mo-comp-snackbar-container-shape, 1rem);
-    background: var(--mo-comp-snackbar-container-color, var(--mo-sys-color-inverse-surface));
-    padding: var(--mo-comp-snackbar-padding-block, 0.75rem) var(--mo-comp-snackbar-padding-inline, 1rem);
-    color: var(--mo-comp-snackbar-supporting-text-color, var(--mo-sys-color-inverse-on-surface));
-    font-size: var(--mo-comp-snackbar-font-size, var(--mo-sys-typescale-body-medium-size));
+    border-radius: var(--mo-comp-snackbar-container-shape);
+    background: var(--mo-comp-snackbar-container-color);
+    padding: var(--mo-comp-snackbar-padding-block) var(--mo-comp-snackbar-padding-inline);
+    color: var(--mo-comp-snackbar-supporting-text-color);
+    font-size: var(--mo-comp-snackbar-font-size);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
-    line-height: var(--mo-comp-snackbar-line-height, var(--mo-sys-typescale-body-medium-line-height));
-    box-shadow: var(--mo-comp-snackbar-shadow, var(--mo-sys-elevation-level3-shadow));
-    -webkit-backdrop-filter: var(--mo-comp-snackbar-backdrop, blur(8px));
-    backdrop-filter: var(--mo-comp-snackbar-backdrop, blur(8px));
+    line-height: var(--mo-comp-snackbar-line-height);
+    box-shadow: var(--mo-comp-snackbar-shadow);
+    -webkit-backdrop-filter: var(--mo-comp-snackbar-backdrop);
+    backdrop-filter: var(--mo-comp-snackbar-backdrop);
     -webkit-user-select: none;
     user-select: none;
     touch-action: pan-y;
@@ -64,7 +64,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-weight: var(--mo-comp-snackbar-link-weight, 500);
+    font-weight: var(--mo-comp-snackbar-link-weight);
     text-decoration-line: underline;
     text-underline-offset: 2px;
   }
@@ -80,7 +80,7 @@
   .mo-snackbar:has(> .mo-snackbar__actions) > .mo-snackbar__supporting-text {
     flex: 1 1 auto;
     min-width: 0;
-    padding-block: calc(var(--mo-comp-snackbar-padding-block, 0.75rem) - 0.25rem);
+    padding-block: calc(var(--mo-comp-snackbar-padding-block) - 0.25rem);
   }
   .mo-snackbar__actions {
     display: flex;
@@ -93,7 +93,7 @@
     align-items: stretch;
   }
   :where(.mo-snackbar).mo-is-longer-action > .mo-snackbar__supporting-text {
-    padding-inline-end: calc(var(--mo-comp-snackbar-padding-inline, 1rem) - 0.25rem);
+    padding-inline-end: calc(var(--mo-comp-snackbar-padding-inline) - 0.25rem);
     padding-bottom: 0;
   }
   :where(.mo-snackbar).mo-is-longer-action > .mo-snackbar__actions {
