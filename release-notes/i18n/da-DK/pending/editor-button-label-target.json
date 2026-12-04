@@ -1,0 +1,6 @@
+{
+  "id": "editor-button-label-target",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En knap, der skrives i sideeditoren, har et trykområde på 48 dp, som Material 3 angiver"
+}
