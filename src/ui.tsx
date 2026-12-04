@@ -1783,7 +1783,12 @@ export function ChoiceTile({
     '--mo-comp-icon-button-outlined-selected-icon-color': role
       ? `var(--mo-sys-color-on-${role})`
       : 'var(--mo-sys-color-inverse-on-surface)',
-    ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
+    ...(iconColor
+      ? {
+          '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)',
+          '--mo-comp-icon-button-outlined-unselected-icon-color': 'var(--mo-comp-icon-color)',
+        }
+      : {}),
   } as CSSProperties;
   return (
     <SiteIconButton
