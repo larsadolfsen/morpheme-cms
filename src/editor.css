@@ -903,7 +903,11 @@ html {
 }
 
 /* A row button that cannot be used (a block that cannot move further) is shown in its place with the reason; the theme's icon button draws it
-   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no rule of the row's own. */
+   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no opacity rule of the row's own; its hover layer is reset here (0.19.9's; an icon
+   button disabled elsewhere is 0.19.10 step 6.3's). */
+.mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
+  background: transparent;
+}
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
