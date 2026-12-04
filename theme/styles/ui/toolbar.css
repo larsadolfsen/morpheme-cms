@@ -54,97 +54,11 @@
     background: var(--mo-comp-toolbar-docked-container-color);
     color: var(--mo-comp-toolbar-standard-text);
   }
-  /* A toggle icon button on a standard toolbar is selected as M3's toggle tonal button: Toolbars, Specs, Color, Standard: "Toggle tonal button (Secondary
-     container, On secondary container)"; "Standard button (Primary)" for the others, so unselected it rests as a standard one. */
-  :where(.mo-toolbar).mo-is-standard :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
-    background: var(--mo-sys-color-secondary-container);
-    color: var(--mo-sys-color-on-secondary-container);
-  }
-  /* Its state layers (md.comp.toolbar.standard.selected.hovered, .focused and .pressed .state-layer.color: On secondary container, at 8 %, 10 % and
-     10 %): over the container it is painted with, so a selected toggle keeps them. Pressed is the ripple's wave alone, over the container at rest
-     (buttons.css, Pressed). The specificity is above the buttons' pointed-at and pressed rules. */
-  @media (hover: hover) {
-    :where(.mo-toolbar).mo-is-standard :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:hover {
-      background: color-mix(
-        in srgb,
-        var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-secondary-container)
-      );
-      color: var(--mo-sys-color-on-secondary-container);
-    }
-  }
-  :where(.mo-toolbar).mo-is-standard :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:focus-visible {
-    background: color-mix(
-      in srgb,
-      var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      var(--mo-sys-color-secondary-container)
-    );
-  }
-  .mo-toolbar.mo-is-standard .mo-icon-button.mo-is-standard[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-sys-color-secondary-container);
-    color: var(--mo-sys-color-on-secondary-container);
-  }
-  /* Vibrant: its container is Primary container and what stands on it On primary container (md.comp.toolbar.vibrant.container.color, .button.container.color,
-     .icon.color, .label-text.color). An unselected icon button rests on the toolbar, with its icon in On primary container in every state; its state layers
-     (.hovered, .focused and .pressed .state-layer.color: On primary container, at 8 %, 10 % and 10 %) are mixed over the toolbar, and pressed is the ripple's wave
-     alone (buttons.css, Pressed). The specificity is above the Material theme's pointed-at rule (on surface variant) and the buttons' pressed rule. */
-  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']) {
-    color: var(--mo-comp-toolbar-vibrant-text);
-  }
-  @media (hover: hover) {
-    :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):hover {
-      background: color-mix(
-        in srgb,
-        var(--mo-comp-toolbar-vibrant-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        transparent
-      );
-      color: var(--mo-comp-toolbar-vibrant-text);
-    }
-  }
-  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard:not([aria-pressed='true']):focus-visible {
-    background: color-mix(
-      in srgb,
-      var(--mo-comp-toolbar-vibrant-text) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      transparent
-    );
-  }
-  .mo-toolbar.mo-is-vibrant .mo-icon-button.mo-is-standard:not([aria-pressed='true']):active:not(:disabled) {
-    background: transparent;
-    color: var(--mo-comp-toolbar-vibrant-text);
-  }
-  /* Vibrant: without a line, in the colours above. */
+  /* Vibrant: without a line, in the colours above. The icon buttons on a standard or vibrant toolbar take their colours from the contexts in
+     tokens/ui/comp/icon-button.css (docs/theme-token-files.md, Contexts). */
   :where(.mo-toolbar).mo-is-vibrant {
     background: var(--mo-comp-toolbar-vibrant-surface);
     color: var(--mo-comp-toolbar-vibrant-text);
-  }
-  /* A toggle icon button on a vibrant toolbar, selected (md.comp.toolbar.vibrant.selected.button.container.color: Surface container; .selected.icon.color:
-     On surface): unselected it rests as a standard one, in the toolbar's own text colour. Its state layers (.selected.hovered, .focused and .pressed
-     .state-layer.color: On surface, at 8 %, 10 % and 10 %) are mixed over the container; pressed is the ripple's wave alone, over the container at
-     rest (buttons.css, Pressed). The specificity is above the buttons' pointed-at and pressed rules, as for the standard toolbar above. */
-  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
-    background: var(--mo-sys-color-surface-container);
-    color: var(--mo-sys-color-on-surface);
-  }
-  @media (hover: hover) {
-    :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:hover {
-      background: color-mix(
-        in srgb,
-        var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-surface-container)
-      );
-      color: var(--mo-sys-color-on-surface);
-    }
-  }
-  :where(.mo-toolbar).mo-is-vibrant :where(.mo-icon-button).mo-is-standard[aria-pressed='true']:focus-visible {
-    background: color-mix(
-      in srgb,
-      var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      var(--mo-sys-color-surface-container)
-    );
-  }
-  .mo-toolbar.mo-is-vibrant .mo-icon-button.mo-is-standard[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-sys-color-surface-container);
-    color: var(--mo-sys-color-on-surface);
   }
   /* Paired with a FAB: the FAB beside a floating toolbar (under a vertical one); collapsed into it, only the FAB,
      the toolbar shrinking towards it. */

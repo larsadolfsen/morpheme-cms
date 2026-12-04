@@ -136,7 +136,7 @@
   }
 }
 
-/* The same defaults on a card on a colour, where the card redeclares the roles they follow (docs/theme-token-files.md, Local selectors). */
+/* The same defaults on a card on a colour, where the card redeclares the roles they follow (docs/theme-token-files.md, Contexts). */
 @layer components {
   .mo-block-cards__primary .mo-block-cards__card,
   .mo-block-cards__secondary .mo-block-cards__card,

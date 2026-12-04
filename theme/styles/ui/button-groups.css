@@ -114,12 +114,12 @@
   }
   /* Pressed, the corners between buttons shrink (the pressed inner corner of the size). */
   :where(.mo-button-group).mo-is-connected
-    > :is(.mo-button, .mo-icon-button):not([aria-pressed='true']):active:not(:disabled):not(:first-child) {
+    > :is(.mo-button, .mo-icon-button):not([aria-pressed='true']):active:not(:is(:disabled, [aria-disabled='true'])):not(:first-child) {
     border-start-start-radius: var(--mo-comp-button-group-pressed-inner);
     border-end-start-radius: var(--mo-comp-button-group-pressed-inner);
   }
   :where(.mo-button-group).mo-is-connected
-    > :is(.mo-button, .mo-icon-button):not([aria-pressed='true']):active:not(:disabled):not(:last-child) {
+    > :is(.mo-button, .mo-icon-button):not([aria-pressed='true']):active:not(:is(:disabled, [aria-disabled='true'])):not(:last-child) {
     border-start-end-radius: var(--mo-comp-button-group-pressed-inner);
     border-end-end-radius: var(--mo-comp-button-group-pressed-inner);
   }

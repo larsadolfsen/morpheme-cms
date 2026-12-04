@@ -9,51 +9,12 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 
-  /* Icon buttons (their variables above): a state layer when pointed at (the ripple when pressed), no shrinking. The
-     cross on a sheet is 40 by 40 with a 22px icon. */
+  /* Icon buttons: a state layer when pointed at (the ripple when pressed), no shrinking; the colours are M3's tokens
+     (tokens/material/comp/icon-button.css). The cross on a sheet is 40 by 40 with a 22px icon. */
   .mo-icon-button {
     transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
   .mo-icon-button:active {
     transform: none;
-  }
-  @media (hover: hover) {
-    :where(.mo-icon-button).mo-is-standard:hover,
-    :where(.mo-icon-button).mo-is-outlined:hover {
-      background: var(--mo-sys-state-hover-state-layer-color);
-      color: var(--mo-sys-color-on-surface-variant);
-    }
-  }
-  @media (hover: hover) {
-    :where(.mo-icon-button).mo-is-outlined:hover {
-      box-shadow: inset 0 0 0 1px var(--mo-sys-color-outline);
-    }
-  }
-  @media (hover: hover) {
-    :where(.mo-icon-button).mo-is-tonal:hover {
-      background: color-mix(
-        in srgb,
-        var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-surface-container-high)
-      );
-    }
-  }
-  /* On a snackbar (the inverse surface): the state layers in its colours. */
-  .mo-snackbar :where(.mo-button).mo-is-text:focus-visible {
-    background: color-mix(
-      in srgb,
-      var(--mo-sys-color-inverse-primary) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      transparent
-    );
-  }
-  @media (hover: hover) {
-    .mo-snackbar :where(.mo-icon-button).mo-is-standard:hover {
-      background: color-mix(
-        in srgb,
-        var(--mo-sys-color-inverse-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        transparent
-      );
-      color: var(--mo-sys-color-inverse-on-surface);
-    }
   }
 }

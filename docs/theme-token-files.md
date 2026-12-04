@@ -78,7 +78,14 @@ moved names the selector that sets its tokens today.
 | Token | Context | File |
 | :--- | :--- | :--- |
 | `--mo-comp-button-filled-container-color`, `--mo-comp-button-elevated-selected-surface` | `.mo-block-cards__primary .mo-block-cards__card`, `.mo-block-cards__secondary .mo-block-cards__card`, `.mo-block-cards__tertiary .mo-block-cards__card` | `theme/styles/tokens/ui/comp/button.css` |
-| `--mo-comp-icon-button-filled-container-color`, `--mo-comp-icon-button-standard-selected-text` | the same three card selectors | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-standard-icon-color` and `-unselected-icon-color` | `.mo-text-field__container .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-small-container-height`, `-small-icon-size` | `:where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__header .mo-icon-button`; Material: `:where(.mo-is-bottom) .mo-sheet__header .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css`, `theme/styles/tokens/material/comp/icon-button.css` |
+| `--mo-comp-icon-button-small-container-height`, `-standard-*-icon-color` and `-hovered-` and `-focused-state-layer-color` | `.mo-snackbar .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-standard-*`, `-standard-selected-container-color`, `-filled-container-color`, `-filled-icon-color` and the filled state layer colours | `:where(.mo-toolbar).mo-is-vibrant .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-standard-selected-container-color`, `-standard-selected-icon-color` and its state layer colours | `:where(.mo-toolbar).mo-is-standard .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-filled-container-color`, `-filled-icon-color`, `-filled-*-state-layer-color`, `-standard-selected-icon-color` and its state layer colours | a section on Primary, Secondary or Tertiary or with an image, and the editor's nodes of one, `… .mo-icon-button` | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-icon-button-small-container-height` | `.mo-editor-screen-bar .mo-icon-button`, `[data-search-controlled] .mo-search-view__header .mo-icon-button` | `src/editor.css` |
+| `--mo-comp-icon-button-standard-icon-color`, `-standard-selected-icon-color` | `.mo-editor-color-tile .mo-icon-button` | `src/editor.css` |
 | `--mo-comp-fab-primary-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/fab.css` |
 | `--mo-comp-text-field-affix-color`, `--mo-comp-text-field-icon-color`, `--mo-comp-text-field-label-color`, `--mo-comp-text-field-supporting-color` | the same three card selectors | `theme/styles/tokens/ui/comp/text-field.css` |
 | `--mo-comp-exposed-dropdown-menu-icon-color`, `--mo-comp-menu-group-label-text`, `--mo-comp-menu-item-icon-color`, `--mo-comp-menu-item-supporting-text` | the same three card selectors | `theme/styles/tokens/ui/comp/menu.css` |

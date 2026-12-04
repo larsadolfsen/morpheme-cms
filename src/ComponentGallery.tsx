@@ -293,9 +293,13 @@ function ButtonParts() {
                     <SiteIconButton kind={k} icon="call" label={screens.disabled} disabled />
                   </Example>
                 ))}
-                <Example label={screens.selected} flat>
-                  <SiteIconButton kind="filled" icon="call" label={screens.disabled} selected disabled />
-                </Example>
+                {iconButtonKinds
+                  .filter((k) => k !== 'standard')
+                  .map((k) => (
+                    <Example key={`${k}-selected`} label={`${screens.iconKinds[k]} · ${screens.selected}`} flat>
+                      <SiteIconButton kind={k} icon="call" label={screens.disabled} selected disabled />
+                    </Example>
+                  ))}
               </div>
             </PartSub>
           </div>

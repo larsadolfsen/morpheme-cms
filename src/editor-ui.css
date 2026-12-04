@@ -279,6 +279,18 @@
     margin-block-start: auto;
     margin-inline-start: calc(var(--mo-ref-space-100) * -1);
   }
+  /* The icon buttons in a tile (a context of the icon button, docs/theme-token-files.md): the tile's text colour, on and off, set inline as --mo-comp-editor-color-tile-text (ui.tsx). */
+  .mo-editor-color-tile .mo-icon-button {
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-selected-icon-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-hovered-state-layer-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-focused-state-layer-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-unselected-hovered-state-layer-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-unselected-focused-state-layer-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-selected-hovered-state-layer-color: var(--mo-comp-editor-color-tile-text);
+    --mo-comp-icon-button-standard-selected-focused-state-layer-color: var(--mo-comp-editor-color-tile-text);
+  }
 
   /* The preview of a colour scheme (ColorsPreview). */
   .mo-editor-colors-preview {

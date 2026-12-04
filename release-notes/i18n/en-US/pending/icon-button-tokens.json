@@ -1,0 +1,6 @@
+{
+  "id": "icon-button-tokens",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Disabled icon buttons use Material 3’s disabled colours"
+}
