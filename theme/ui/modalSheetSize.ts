@@ -48,7 +48,7 @@ export function modalSheetSize(dialog: HTMLDialogElement, panel: HTMLElement, cl
     dialog.style.height = was.height;
     dialog.style.maxHeight = was.maxHeight;
     const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--mo-comp-bottom-sheet-top-gap, 4.5rem)';
+    probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--mo-comp-bottom-sheet-top-gap)';
     dialog.append(probe);
     const topGap = probe.offsetHeight;
     probe.remove();

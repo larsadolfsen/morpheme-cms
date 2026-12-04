@@ -51,7 +51,7 @@
 }
 @layer components {
   .mo-date-picker__input {
-    --mo-comp-text-field-label-surface: var(--mo-comp-dialog-surface, var(--mo-sys-elevation-level3-color));
+    --mo-comp-text-field-label-surface: var(--mo-comp-dialog-surface);
   }
 }
 

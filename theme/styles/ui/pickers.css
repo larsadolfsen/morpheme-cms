@@ -116,7 +116,7 @@
     border-radius: var(--mo-comp-date-picker-docked-container-shape, var(--mo-comp-dialog-container-shape, var(--mo-comp-block-radius)));
     box-shadow:
       0 0 0 1px var(--mo-comp-dialog-line, var(--mo-comp-block-line)),
-      var(--mo-comp-date-picker-docked-shadow, var(--mo-comp-dialog-shadow, var(--mo-sys-elevation-level3-rest-shadow)));
+      var(--mo-comp-date-picker-docked-shadow, var(--mo-sys-elevation-level3-rest-shadow));
   }
   /* The modal date picker is a surface on level 3 with no shadow (M3 Date pickers, Specs: md.comp.date-picker.modal container elevation 3, drawn flat); the dialog around the time picker is elevated. */
   .mo-dialog.mo-date-picker {

@@ -87,6 +87,8 @@ adds its line here: the token, the selector and its file.
 | `--mo-comp-exposed-dropdown-menu-icon-color`, `--mo-comp-menu-group-label-text`, `--mo-comp-menu-item-icon-color`, `--mo-comp-menu-item-supporting-text` | the same three card selectors | `theme/styles/tokens/ui/comp/menu.css` |
 | `--mo-comp-chip-disabled-line`, `--mo-comp-chip-disabled-selected-surface`, `--mo-comp-chip-disabled-text` | the same three card selectors | `theme/styles/tokens/ui/comp/chip.css` |
 | `--mo-comp-search-bar-text`, `--mo-comp-search-view-group-label-text` | the same three card selectors | `theme/styles/tokens/ui/comp/search.css` |
+| `--mo-comp-dialog-icon-color`, `--mo-comp-dialog-supporting-text-color` | the same three card selectors | `theme/styles/tokens/ui/comp/dialog.css` |
+| `--mo-comp-bottom-sheet-handle-focus` | the same three card selectors | `theme/styles/tokens/ui/comp/bottom-sheet.css` |
 
 ## Fonts
 
