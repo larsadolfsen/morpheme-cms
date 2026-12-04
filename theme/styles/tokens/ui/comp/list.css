@@ -163,7 +163,6 @@
 /* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
 @layer components {
   :root {
-    --mo-comp-list-expand-body-padding-bottom: var(--mo-comp-list-expand-padding-block);
     --mo-comp-list-expand-gap: 0;
     --mo-comp-list-expand-gap-inline: 1rem;
     --mo-comp-list-expand-headline-letter-spacing: var(--mo-sys-typescale-title-medium-tracking);

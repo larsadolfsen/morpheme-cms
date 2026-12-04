@@ -2533,11 +2533,6 @@ export const ours = [
       'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
   },
   {
-    token: '--mo-comp-list-expand-body-padding-bottom',
-    reason:
-      'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
-  },
-  {
     token: '--mo-comp-list-expand-gap',
     reason:
       'A size, space, type or timing value M3 prints only on its specs page, not as a token (0.19.10, step 4.5: read with no fallback).',
