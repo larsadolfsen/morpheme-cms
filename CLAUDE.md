@@ -248,14 +248,29 @@ components). The editor has no font or style system of its own: everything inher
 
 ### Colours in editor-drawn block parts
 
-Colours in the editor's block parts (`src/editor.css`, `src/Inline*.tsx`) come only from the theme's context tokens, the `--mo-*` roles
-and `currentColor`: never a fixed value, never a mix of a role (only M3's state layers and shadows may use `color-mix`). A section on
-Primary, Secondary or Tertiary is painted with M3's container of its colour, with the container's on-colour for text and icons. The
-remap is in `theme/styles/tokens/material/sys.css` (the site's `.mo-text-section` with its `mo-is-<color>` kinds, the editor's
-`[data-section-color]` nodes), so a part that uses the normal tokens follows every section colour by itself. `npm run
-check:editor-colors` fails on a fixed colour (its allowlist gives the reasons), `npm run check:color-roles` on a mix of a role or a role
-declared as anything but another role (its allowlist, `scripts/color-roles.allow.mjs`, only shrinks), and `check:screens` checks text,
-placeholder, slot icons and outline of every entry of `inlineBlocks` on every section colour.
+Colours in the editor's block parts (`src/editor.css`, `src/Inline*.tsx`) come only from the theme's context tokens, the `--mo-*` roles and
+`currentColor`: never a fixed value, and a mix only in a token's declaration, as M3's pair of a colour and an opacity token (*Every value is
+a token*). A section on Primary, Secondary or Tertiary is painted with M3's container of its colour, with the container's on-colour for text
+and icons. The remap is in `theme/styles/tokens/material/sys.css` (the site's `.mo-text-section` with its `mo-is-<color>` kinds, the
+editor's `[data-section-color]` nodes), so a part that uses the normal tokens follows every section colour by itself. `npm run
+check:editor-colors` fails on a fixed colour (its allowlist gives the reasons), `npm run check:color-roles` on a mix outside a token's
+declaration or not of an M3 pair, or a role declared as anything but another role (its allowlist, `scripts/color-roles.allow.mjs`, only
+shrinks), and `check:screens` checks text, placeholder, slot icons and outline of every entry of `inlineBlocks` on every section colour.
+
+### Every value is a token
+
+Owner, 4 Dec 2026: "Everything must come from a token. If there is a calculation the calculation must be in a token."; "the
+calculated value sits in the token declaration rather than the css"; "I want to implement this all over".
+
+- A stylesheet's property that paints or sizes (a colour, a length other than `0`, an opacity, a time, a shadow) reads one
+  `var(--mo-…)`; a literal sits only in a token's declaration.
+- A `color-mix()` or `calc()` that uses a token is the value of a `--mo-…` token, never of the property that paints.
+- A component's tokens are declared on the component (`:where(.mo-icon-button)`, in `@layer components`), so they follow the section,
+  the surface and the mode it sits in.
+- A kind, a size or a state only switches the component's current-value tokens to M3's tokens; one rule reads them and paints.
+
+The pattern, its example and what a theme does: skill `theme`, *Tokens and class names*. 0.19.10 moves every component to it
+(`docs/superpowers/plans/2026-12-04-token-pattern.md`).
 
 ### Accessibility: not a rule until the base theme
 
