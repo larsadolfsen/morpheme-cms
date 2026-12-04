@@ -45,7 +45,7 @@ for (const [name, value] of Object.entries(tokens)) {
 
 // Neutral parts: the resting surface reads the part's own variable, then its level's colour.
 const surfaces = [
-  ['elevated button', 'background: var(--mo-comp-button-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
+  ['elevated button', 'background: var(--mo-comp-button-elevated-surface);', 1],
   ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['elevated card', 'background: var(--mo-comp-card-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['outlined card', 'background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));', 1],
@@ -118,7 +118,7 @@ test('no part reads the old surface fallbacks', () => {
 // Shadows: the part's own variable first, then the level's token: an elevated object reads --mo-sys-elevation-levelN-shadow, a surface
 // --mo-sys-elevation-levelN-rest-shadow, which Material sets to no shadow (elevation spec, batch 3).
 const restShadows = [
-  ['elevated button', 'box-shadow: var(--mo-comp-button-elevated-shadow, var(--mo-sys-elevation-level1-shadow));', 2],
+  ['elevated button', 'box-shadow: var(--mo-comp-button-elevated-shadow);', 2],
   ['elevated chip', 'box-shadow: var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level1-shadow));', 2],
   ['elevated card', '--mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level1-shadow));', 1],
   [
@@ -145,7 +145,7 @@ const restShadows = [
   ['rich tooltip', 'var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));', 1],
   ['search view', 'var(--mo-comp-search-view-shadow, var(--mo-sys-elevation-level3-rest-shadow));', 1],
   ['floating toolbar', 'var(--mo-comp-toolbar-floating-shadow, var(--mo-sys-elevation-level3-shadow));', 1],
-  ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow, var(--mo-sys-elevation-level3-shadow));', 2],
+  ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow);', 2],
   ['snackbar', 'box-shadow: var(--mo-comp-snackbar-shadow, var(--mo-sys-elevation-level3-shadow));', 1],
   ['switch handle', 'box-shadow: var(--mo-comp-switch-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 1],
   ['slider handle (both directions)', 'box-shadow: var(--mo-comp-slider-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 2],
@@ -319,9 +319,9 @@ test('the modal date picker is a surface (rest shadow), the dialog around a time
 });
 
 test('the FAB menu actions are level 0 at rest, level 4 pointed at, level 3 with focus or pressed', () => {
-  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-shadow, var(--mo-sys-elevation-level0-shadow))'), 1);
-  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-hover-shadow, var(--mo-sys-elevation-level4-shadow))'), 1);
-  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-focus-shadow, var(--mo-sys-elevation-level3-shadow))'), 1);
+  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-shadow)'), 1);
+  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-hover-shadow)'), 1);
+  assert.equal(count(uiCss, 'var(--mo-comp-fab-menu-item-focus-shadow)'), 1);
 });
 
 test('a list that expands has no shadow of its own (level 0, not the block shadow)', () => {

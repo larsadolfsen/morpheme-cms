@@ -78,6 +78,12 @@ In each folder:
 A token declared again on a selector other than `:root` and the section-colour swap (step 5). Each step of 0.19.10 that declares one
 adds its line here: the token, the selector and its file.
 
+| Token | Selector | File |
+| :--- | :--- | :--- |
+| `--mo-comp-button-filled-container-color`, `--mo-comp-button-elevated-selected-surface` | `.mo-block-cards__primary .mo-block-cards__card`, `.mo-block-cards__secondary .mo-block-cards__card`, `.mo-block-cards__tertiary .mo-block-cards__card` | `theme/styles/tokens/ui/comp/button.css` |
+| `--mo-comp-icon-button-filled-container-color`, `--mo-comp-icon-button-standard-selected-text` | the same three card selectors | `theme/styles/tokens/ui/comp/icon-button.css` |
+| `--mo-comp-fab-primary-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/fab.css` |
+
 ## Fonts
 
 Material 3 has two typefaces, `md.ref.typeface.brand` and `md.ref.typeface.plain`, and the theme has the same two: `--mo-ref-typeface-brand` and

@@ -33,8 +33,6 @@
   label's colour, without a container, stands in the middle (an icon button keeps its size and the indicator takes
   its icon's).
     --mo-comp-button-busy-delay   the wait before it shows (200ms; a shorter wait shows nothing)
-    --mo-comp-button-busy-indicator-size   a button's indicator (1.5rem, or its icon's size where that is larger)
-    --mo-comp-icon-button-busy-indicator-size   an icon button's indicator (its icon's size)
   Icon buttons (IconButton.tsx, iconButtonClass): .mo-icon-button with its kind, .mo-icon-button.mo-is-standard, -filled, -tonal or
   -outlined, its size, .mo-icon-button.mo-is-xsmall, none (small), -medium, -large or -xlarge, its width, .mo-icon-button.mo-is-narrow,
   none or -wide, and its shape, none (round) or .mo-icon-button.mo-is-square. A toggle as a button's (aria-pressed; the filled
@@ -65,10 +63,10 @@
     min-height: calc(var(--mo-comp-button-box) + var(--mo-sys-density) * var(--mo-sys-density-step));
     padding: 0 var(--mo-comp-button-inline);
     font-family: inherit;
-    font-weight: var(--mo-comp-button-weight, var(--mo-sys-typescale-title-medium-weight));
-    font-size: var(--mo-comp-button-font-size, var(--mo-sys-typescale-title-medium-size));
-    letter-spacing: var(--mo-comp-button-letter-spacing, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: var(--mo-sys-typescale-label-large-line-height, 1.25rem);
+    font-weight: var(--mo-comp-button-weight);
+    font-size: var(--mo-comp-button-font-size);
+    letter-spacing: var(--mo-comp-button-letter-spacing);
+    line-height: var(--mo-sys-typescale-label-large-line-height);
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -85,7 +83,7 @@
   }
   .mo-button:active {
     transform: scale(0.98);
-    border-radius: var(--mo-comp-button-pressed, var(--mo-comp-button-corners));
+    border-radius: var(--mo-comp-button-pressed);
   }
   .mo-button:disabled {
     opacity: 0.6;
@@ -125,99 +123,92 @@
   /* The sizes: Material 3's five (xsmall 32, small 40, medium 56, large 96, xlarge 136 dp), the small one the default. Each has its label type:
      label large (14) up to small, title medium (16), headline small (24) and headline large (32). */
   :where(.mo-button).mo-is-medium {
-    font-size: var(--mo-comp-button-medium-label-text-size, var(--mo-sys-typescale-title-medium-size));
-    font-weight: var(--mo-comp-button-medium-label-text-weight, var(--mo-sys-typescale-title-medium-weight));
-    letter-spacing: var(--mo-comp-button-medium-label-text-tracking, var(--mo-sys-typescale-title-medium-tracking));
-    line-height: var(--mo-comp-button-medium-label-text-line-height, var(--mo-sys-typescale-title-medium-line-height, 1.5rem));
+    font-size: var(--mo-comp-button-medium-label-text-size);
+    font-weight: var(--mo-comp-button-medium-label-text-weight);
+    letter-spacing: var(--mo-comp-button-medium-label-text-tracking);
+    line-height: var(--mo-comp-button-medium-label-text-line-height);
   }
   :where(.mo-button).mo-is-large {
-    font-size: var(--mo-comp-button-large-label-text-size, var(--mo-sys-typescale-headline-small-size));
-    font-weight: var(--mo-comp-button-large-label-text-weight, var(--mo-sys-typescale-headline-small-weight));
-    letter-spacing: var(--mo-comp-button-large-label-text-tracking, var(--mo-sys-typescale-headline-small-tracking));
-    line-height: var(--mo-comp-button-large-label-text-line-height, var(--mo-sys-typescale-headline-small-line-height, 2rem));
+    font-size: var(--mo-comp-button-large-label-text-size);
+    font-weight: var(--mo-comp-button-large-label-text-weight);
+    letter-spacing: var(--mo-comp-button-large-label-text-tracking);
+    line-height: var(--mo-comp-button-large-label-text-line-height);
   }
   :where(.mo-button).mo-is-xlarge {
-    font-size: var(--mo-comp-button-xlarge-label-text-size, var(--mo-sys-typescale-headline-large-size));
-    font-weight: var(--mo-comp-button-xlarge-label-text-weight, var(--mo-sys-typescale-headline-large-weight));
-    letter-spacing: var(--mo-comp-button-xlarge-label-text-tracking, var(--mo-sys-typescale-headline-large-tracking));
-    line-height: var(--mo-comp-button-xlarge-label-text-line-height, var(--mo-sys-typescale-headline-large-line-height, 2.5rem));
+    font-size: var(--mo-comp-button-xlarge-label-text-size);
+    font-weight: var(--mo-comp-button-xlarge-label-text-weight);
+    letter-spacing: var(--mo-comp-button-xlarge-label-text-tracking);
+    line-height: var(--mo-comp-button-xlarge-label-text-line-height);
   }
   /* The outline of an outlined button grows with the size (md.comp.button.<size>.outlined.outline.width: 1, 1, 1, 2 and 3 dp). */
   :where(.mo-button).mo-is-large.mo-is-outlined {
-    --mo-comp-button-outline-width: var(--mo-comp-button-large-outlined-outline-width, 2px);
+    --mo-comp-button-outline-width: var(--mo-comp-button-large-outlined-outline-width);
   }
   :where(.mo-button).mo-is-xlarge.mo-is-outlined {
-    --mo-comp-button-outline-width: var(--mo-comp-button-xlarge-outlined-outline-width, 3px);
+    --mo-comp-button-outline-width: var(--mo-comp-button-xlarge-outlined-outline-width);
   }
 
   /* Filled: the main action, in the accent. */
   /* Elevation (M3's): filled and tonal on the page (level 0), lifted to level 1 when pointed at; elevated at level 1,
      at level 2 when pointed at; pressed as at rest (below), disabled without a shadow. */
   :where(.mo-button).mo-is-filled {
-    background: var(--mo-comp-button-filled-container-color, var(--mo-comp-block-accent));
-    color: var(--mo-comp-button-filled-label-text-color, var(--mo-comp-block-on-accent));
-    box-shadow: var(--mo-comp-button-filled-container-elevation, var(--mo-sys-elevation-level0-shadow));
+    background: var(--mo-comp-button-filled-container-color);
+    color: var(--mo-comp-button-filled-label-text-color);
+    box-shadow: var(--mo-comp-button-filled-container-elevation);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-filled:hover {
-      background: var(--mo-comp-button-filled-hover, var(--mo-comp-block-accent-hover));
-      box-shadow: var(
-        --mo-comp-button-filled-hovered-container-elevation,
-        var(--mo-comp-button-filled-container-elevation, var(--mo-sys-elevation-level1-shadow))
-      );
+      background: var(--mo-comp-button-filled-hover);
+      box-shadow: var(--mo-comp-button-filled-hovered-container-elevation);
     }
   }
   /* Tonal: an important step that is not the main one, on the tint. */
   :where(.mo-button).mo-is-tonal {
-    background: var(--mo-comp-button-tonal-container-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-button-tonal-label-text-color, var(--mo-comp-block-text));
-    box-shadow: var(--mo-comp-button-tonal-shadow, var(--mo-sys-elevation-level0-shadow));
+    background: var(--mo-comp-button-tonal-container-color);
+    color: var(--mo-comp-button-tonal-label-text-color);
+    box-shadow: var(--mo-comp-button-tonal-shadow);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-tonal:hover {
-      background: var(
-        --mo-comp-button-tonal-hover,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), var(--mo-comp-block-tint))
-      );
-      box-shadow: var(--mo-comp-button-tonal-hover-shadow, var(--mo-comp-button-tonal-shadow, var(--mo-sys-elevation-level1-shadow)));
+      background: var(--mo-comp-button-tonal-hover);
+      box-shadow: var(--mo-comp-button-tonal-hover-shadow);
     }
   }
   /* Elevated: on a surface with its shadow, where the page behind it has a colour. */
   :where(.mo-button).mo-is-elevated {
-    background: var(--mo-comp-button-elevated-surface, var(--mo-sys-elevation-level1-color));
-    color: var(--mo-comp-button-elevated-label-text-color, var(--mo-comp-block-accent));
-    box-shadow: var(--mo-comp-button-elevated-shadow, var(--mo-sys-elevation-level1-shadow));
+    background: var(--mo-comp-button-elevated-surface);
+    color: var(--mo-comp-button-elevated-label-text-color);
+    box-shadow: var(--mo-comp-button-elevated-shadow);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-elevated:hover {
-      box-shadow: var(--mo-comp-button-elevated-hover-shadow, var(--mo-comp-button-elevated-shadow, var(--mo-sys-elevation-level2-shadow)));
+      box-shadow: var(--mo-comp-button-elevated-hover-shadow);
     }
   }
   /* Pressed: back at rest (M3: only pointing at it lifts it). */
   :where(.mo-button).mo-is-filled:active {
-    box-shadow: var(--mo-comp-button-filled-container-elevation, var(--mo-sys-elevation-level0-shadow));
+    box-shadow: var(--mo-comp-button-filled-container-elevation);
   }
   :where(.mo-button).mo-is-tonal:active {
-    box-shadow: var(--mo-comp-button-tonal-shadow, var(--mo-sys-elevation-level0-shadow));
+    box-shadow: var(--mo-comp-button-tonal-shadow);
   }
   :where(.mo-button).mo-is-elevated:active {
-    box-shadow: var(--mo-comp-button-elevated-shadow, var(--mo-sys-elevation-level1-shadow));
+    box-shadow: var(--mo-comp-button-elevated-shadow);
   }
   /* Outlined: another choice beside the main one, with a thin edge. */
   :where(.mo-button).mo-is-outlined {
-    background: var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface));
-    color: var(--mo-comp-button-outlined-label-text-color, var(--mo-comp-block-text));
-    box-shadow: inset 0 0 0 var(--mo-comp-button-outline-width, 1px) var(--mo-comp-button-outlined-outline-color, var(--mo-comp-block-line));
+    background: var(--mo-comp-button-outlined-surface);
+    color: var(--mo-comp-button-outlined-label-text-color);
+    box-shadow: inset 0 0 0 var(--mo-comp-button-outline-width) var(--mo-comp-button-outlined-outline-color);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-outlined:hover {
-      color: var(--mo-comp-button-outlined-hovered-label-text-color, var(--mo-comp-block-accent));
-      box-shadow: inset 0 0 0 var(--mo-comp-button-outline-width, 1px)
-        var(--mo-comp-button-outlined-hovered-outline-color, var(--mo-comp-block-accent));
+      color: var(--mo-comp-button-outlined-hovered-label-text-color);
+      box-shadow: inset 0 0 0 var(--mo-comp-button-outline-width) var(--mo-comp-button-outlined-hovered-outline-color);
       background: color-mix(
         in srgb,
-        var(--mo-comp-button-outlined-hovered-state-layer-color, currentColor) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface))
+        var(--mo-comp-button-outlined-hovered-state-layer-color) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+        var(--mo-comp-button-outlined-surface)
       );
     }
   }
@@ -225,37 +216,31 @@
   :where(.mo-button).mo-is-outlined:focus-visible {
     background: color-mix(
       in srgb,
-      var(--mo-comp-button-outlined-focused-state-layer-color, currentColor) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface))
+      var(--mo-comp-button-outlined-focused-state-layer-color) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-comp-button-outlined-surface)
     );
   }
   /* Text: no container, only its label in the accent; its side padding is the other buttons' of its size (M3 prints no spacing token of its own for a text button: md.comp.button.small.leading-space and trailing-space, 16 dp). */
   :where(.mo-button).mo-is-text {
     background: transparent;
-    color: var(--mo-comp-button-text-label-text-color, var(--mo-comp-block-accent));
+    color: var(--mo-comp-button-text-label-text-color);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-text:hover {
-      background: var(
-        --mo-comp-button-text-hover,
-        color-mix(in srgb, var(--mo-comp-block-accent) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
-      );
+      background: var(--mo-comp-button-text-hover);
     }
   }
 
   /* Toggle buttons (aria-pressed): a filled one that is off would look on, so it is in the toggle's surface; the others
      are as their kind when off. On, each kind in its selected colours. */
   :where(.mo-button).mo-is-filled[aria-pressed='false'] {
-    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-button-filled-unselected-label-text-color, var(--mo-comp-block-text));
+    background: var(--mo-comp-button-filled-unselected-container-color);
+    color: var(--mo-comp-button-filled-unselected-label-text-color);
     box-shadow: var(--mo-sys-elevation-level0-shadow);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-filled[aria-pressed='false']:hover {
-      background: var(
-        --mo-comp-button-toggle-hover,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), var(--mo-comp-block-tint))
-      );
+      background: var(--mo-comp-button-toggle-hover);
       box-shadow: var(--mo-sys-elevation-level1-shadow);
     }
   }
@@ -263,74 +248,55 @@
     box-shadow: var(--mo-sys-elevation-level0-shadow);
   }
   :where(.mo-button).mo-is-filled[aria-pressed='true'] {
-    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
-    color: var(--mo-comp-button-filled-selected-label-text-color, var(--mo-comp-block-on-accent));
-    box-shadow: var(--mo-comp-button-toggle-selected-shadow, var(--mo-sys-elevation-level0-shadow));
+    background: var(--mo-comp-button-filled-selected-container-color);
+    color: var(--mo-comp-button-filled-selected-label-text-color);
+    box-shadow: var(--mo-comp-button-toggle-selected-shadow);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-filled[aria-pressed='true']:hover {
-      background: var(--mo-comp-button-toggle-selected-hover, var(--mo-comp-block-accent-hover));
-      box-shadow: var(
-        --mo-comp-button-toggle-selected-hover-shadow,
-        var(--mo-comp-button-toggle-selected-shadow, var(--mo-sys-elevation-level1-shadow))
-      );
+      background: var(--mo-comp-button-toggle-selected-hover);
+      box-shadow: var(--mo-comp-button-toggle-selected-hover-shadow);
     }
   }
   :where(.mo-button).mo-is-filled[aria-pressed='true']:active {
-    box-shadow: var(--mo-comp-button-toggle-selected-shadow, var(--mo-sys-elevation-level0-shadow));
+    box-shadow: var(--mo-comp-button-toggle-selected-shadow);
   }
   :where(.mo-button).mo-is-tonal[aria-pressed='true'] {
-    background: var(--mo-comp-button-tonal-selected-surface, var(--mo-sys-color-secondary));
-    color: var(--mo-comp-button-tonal-selected-text, var(--mo-sys-color-on-secondary));
+    background: var(--mo-comp-button-tonal-selected-surface);
+    color: var(--mo-comp-button-tonal-selected-text);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-tonal[aria-pressed='true']:hover {
-      background: var(
-        --mo-comp-button-tonal-selected-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-secondary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-secondary)
-        )
-      );
+      background: var(--mo-comp-button-tonal-selected-hover);
     }
   }
   :where(.mo-button).mo-is-elevated[aria-pressed='true'] {
-    background: var(--mo-comp-button-elevated-selected-surface, var(--mo-comp-block-accent));
-    color: var(--mo-comp-button-elevated-selected-text, var(--mo-comp-block-on-accent));
+    background: var(--mo-comp-button-elevated-selected-surface);
+    color: var(--mo-comp-button-elevated-selected-text);
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-elevated[aria-pressed='true']:hover {
-      background: var(--mo-comp-button-elevated-selected-hover, var(--mo-comp-block-accent-hover));
+      background: var(--mo-comp-button-elevated-selected-hover);
     }
   }
   /* On, the outlined toggle is painted with Inverse surface and Inverse on surface (M3: md.comp.button.outlined.selected.container.color), without its edge. */
   :where(.mo-button).mo-is-outlined[aria-pressed='true'] {
-    background: var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text));
-    color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
+    background: var(--mo-comp-button-outlined-selected-container-color);
+    color: var(--mo-comp-button-outlined-selected-label-text-color);
     box-shadow: none;
   }
   @media (hover: hover) {
     :where(.mo-button).mo-is-outlined[aria-pressed='true']:hover {
-      background: var(
-        --mo-comp-button-outlined-selected-hover,
-        color-mix(
-          in srgb,
-          var(--mo-comp-button-outlined-selected-hovered-state-layer-color, var(--mo-comp-block-surface))
-            calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text))
-        )
-      );
-      color: var(--mo-comp-button-outlined-selected-label-text-color, var(--mo-comp-block-surface));
+      background: var(--mo-comp-button-outlined-selected-hover);
+      color: var(--mo-comp-button-outlined-selected-label-text-color);
       box-shadow: none;
     }
   }
   :where(.mo-button).mo-is-outlined[aria-pressed='true']:focus-visible {
     background: color-mix(
       in srgb,
-      var(--mo-comp-button-outlined-selected-focused-state-layer-color, var(--mo-comp-block-surface))
-        calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
-      var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text))
+      var(--mo-comp-button-outlined-selected-focused-state-layer-color) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%),
+      var(--mo-comp-button-outlined-selected-container-color)
     );
   }
   /* A toggle's icon filled while it is on, where the site draws it filled. */
@@ -368,59 +334,59 @@
   }
   .mo-icon-button:active {
     transform: scale(0.95);
-    border-radius: var(--mo-comp-icon-button-pressed, var(--mo-comp-icon-button-corners));
+    border-radius: var(--mo-comp-icon-button-pressed);
   }
   /* Disabled content is on-surface at 38 % (M3 states: md.sys.state, "disabled"; md.comp.icon-button.standard disabled icon.opacity 0.38). */
   .mo-icon-button:disabled {
-    opacity: var(--mo-sys-state-disabled-state-layer-opacity, 0.38);
+    opacity: var(--mo-sys-state-disabled-state-layer-opacity);
     cursor: default;
   }
   /* Standard: only the icon, a light shade when pointed at. */
   :where(.mo-icon-button).mo-is-standard {
-    background: var(--mo-comp-icon-button-standard-surface, transparent);
-    color: var(--mo-comp-icon-button-standard-icon-color, var(--mo-comp-block-text));
-    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-standard-line, transparent);
+    background: var(--mo-comp-icon-button-standard-surface);
+    color: var(--mo-comp-icon-button-standard-icon-color);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-standard-line);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-standard:hover {
       background: color-mix(
         in srgb,
         currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-icon-button-standard-surface, transparent)
+        var(--mo-comp-icon-button-standard-surface)
       );
     }
   }
   /* Filled: the main action, in the accent. */
   :where(.mo-icon-button).mo-is-filled {
-    background: var(--mo-comp-icon-button-filled-container-color, var(--mo-comp-block-accent));
-    color: var(--mo-comp-icon-button-filled-icon-color, var(--mo-comp-block-on-accent));
-    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-filled-line, transparent);
+    background: var(--mo-comp-icon-button-filled-container-color);
+    color: var(--mo-comp-icon-button-filled-icon-color);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-filled-line);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-filled:hover {
-      background: var(--mo-comp-icon-button-filled-hover, var(--mo-comp-block-accent-hover));
+      background: var(--mo-comp-icon-button-filled-hover);
     }
   }
   /* Tonal: on the tint, also where it stands on an image (the cross on a pop-up). */
   :where(.mo-icon-button).mo-is-tonal {
-    background: var(--mo-comp-icon-button-tonal-container-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-icon-button-tonal-icon-color, var(--mo-comp-block-text));
-    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-tonal-line, transparent);
+    background: var(--mo-comp-icon-button-tonal-container-color);
+    color: var(--mo-comp-icon-button-tonal-icon-color);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-tonal-line);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-tonal:hover {
       background: color-mix(
         in srgb,
         currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-icon-button-tonal-container-color, var(--mo-comp-block-tint))
+        var(--mo-comp-icon-button-tonal-container-color)
       );
     }
   }
   /* Outlined: with a thin edge. */
   :where(.mo-icon-button).mo-is-outlined {
-    background: var(--mo-comp-icon-button-outlined-surface, var(--mo-comp-block-surface));
-    color: var(--mo-comp-icon-button-outlined-icon-color, var(--mo-comp-block-text));
-    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-outlined-outline-color, var(--mo-comp-block-line));
+    background: var(--mo-comp-icon-button-outlined-surface);
+    color: var(--mo-comp-icon-button-outlined-icon-color);
+    box-shadow: inset 0 0 0 1px var(--mo-comp-icon-button-outlined-outline-color);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-outlined:hover {
@@ -433,69 +399,62 @@
      filled toggle button; the tonal one off in the secondary container and on in Secondary; the outlined one on
      turned round, as an outlined toggle button. */
   :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
-    color: var(--mo-comp-icon-button-standard-selected-text, var(--mo-comp-block-accent));
+    color: var(--mo-comp-icon-button-standard-selected-text);
   }
   :where(.mo-icon-button).mo-is-filled[aria-pressed='false'] {
-    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
-    color: var(--mo-comp-button-filled-unselected-label-text-color, var(--mo-comp-block-text));
+    background: var(--mo-comp-button-filled-unselected-container-color);
+    color: var(--mo-comp-button-filled-unselected-label-text-color);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-filled[aria-pressed='false']:hover {
-      background: var(
-        --mo-comp-button-toggle-hover,
-        color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), var(--mo-comp-block-tint))
-      );
+      background: var(--mo-comp-button-toggle-hover);
     }
   }
   :where(.mo-icon-button).mo-is-filled[aria-pressed='true'] {
-    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
-    color: var(--mo-comp-button-filled-selected-label-text-color, var(--mo-comp-block-on-accent));
-    box-shadow: var(--mo-comp-button-toggle-selected-shadow, none);
+    background: var(--mo-comp-button-filled-selected-container-color);
+    color: var(--mo-comp-button-filled-selected-label-text-color);
+    box-shadow: none;
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-filled[aria-pressed='true']:hover {
-      background: var(--mo-comp-button-toggle-selected-hover, var(--mo-comp-block-accent-hover));
+      background: var(--mo-comp-button-toggle-selected-hover);
     }
   }
   :where(.mo-icon-button).mo-is-tonal[aria-pressed='false'] {
-    background: var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container));
-    color: var(--mo-comp-icon-button-tonal-unselected-icon-color, var(--mo-sys-color-on-secondary-container));
+    background: var(--mo-comp-icon-button-tonal-unselected-container-color);
+    color: var(--mo-comp-icon-button-tonal-unselected-icon-color);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-tonal[aria-pressed='false']:hover {
       background: color-mix(
         in srgb,
         currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container))
+        var(--mo-comp-icon-button-tonal-unselected-container-color)
       );
     }
   }
   :where(.mo-icon-button).mo-is-tonal[aria-pressed='true'] {
-    background: var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary));
-    color: var(--mo-comp-icon-button-tonal-selected-icon-color, var(--mo-sys-color-on-secondary));
+    background: var(--mo-comp-icon-button-tonal-selected-container-color);
+    color: var(--mo-comp-icon-button-tonal-selected-icon-color);
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-tonal[aria-pressed='true']:hover {
       background: color-mix(
         in srgb,
         currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary))
+        var(--mo-comp-icon-button-tonal-selected-container-color)
       );
     }
   }
   :where(.mo-icon-button).mo-is-outlined[aria-pressed='true'] {
-    background: var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text));
-    color: var(--mo-comp-icon-button-outlined-selected-icon-color, var(--mo-comp-block-surface));
+    background: var(--mo-comp-icon-button-outlined-selected-container-color);
+    color: var(--mo-comp-icon-button-outlined-selected-icon-color);
     box-shadow: none;
   }
   @media (hover: hover) {
     :where(.mo-icon-button).mo-is-outlined[aria-pressed='true']:hover {
-      background: color-mix(
-        in srgb,
-        currentColor 14%,
-        var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text))
-      );
-      color: var(--mo-comp-icon-button-outlined-selected-icon-color, var(--mo-comp-block-surface));
+      background: color-mix(in srgb, currentColor 14%, var(--mo-comp-icon-button-outlined-selected-container-color));
+      color: var(--mo-comp-icon-button-outlined-selected-icon-color);
       box-shadow: none;
     }
   }
@@ -509,58 +468,58 @@
      pressed button is back in its colours at rest, with no 8 % hover layer under the 10 % wave: the layers do not add up to 18 %.
      One rule per kind, with a specificity above the pointed-at rules of the theme. */
   .mo-button.mo-is-filled:active:not([aria-pressed]):not(:disabled) {
-    background: var(--mo-comp-button-filled-container-color, var(--mo-comp-block-accent));
+    background: var(--mo-comp-button-filled-container-color);
   }
   .mo-button.mo-is-tonal:active:not([aria-pressed='true']):not(:disabled) {
-    background: var(--mo-comp-button-tonal-container-color, var(--mo-comp-block-tint));
+    background: var(--mo-comp-button-tonal-container-color);
   }
   .mo-button.mo-is-outlined:active:not([aria-pressed='true']):not(:disabled) {
-    background: var(--mo-comp-button-outlined-surface, var(--mo-comp-block-surface));
+    background: var(--mo-comp-button-outlined-surface);
   }
   .mo-button.mo-is-text:active:not(:disabled) {
     background: transparent;
   }
   .mo-button.mo-is-filled[aria-pressed='false']:active:not(:disabled) {
-    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
+    background: var(--mo-comp-button-filled-unselected-container-color);
   }
   .mo-button.mo-is-filled[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
+    background: var(--mo-comp-button-filled-selected-container-color);
   }
   .mo-button.mo-is-tonal[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-button-tonal-selected-surface, var(--mo-sys-color-secondary));
+    background: var(--mo-comp-button-tonal-selected-surface);
   }
   .mo-button.mo-is-elevated[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-button-elevated-selected-surface, var(--mo-comp-block-accent));
+    background: var(--mo-comp-button-elevated-selected-surface);
   }
   .mo-button.mo-is-outlined[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-button-outlined-selected-container-color, var(--mo-comp-block-text));
+    background: var(--mo-comp-button-outlined-selected-container-color);
   }
   .mo-icon-button.mo-is-standard:active:not(:disabled) {
-    background: var(--mo-comp-icon-button-standard-surface, transparent);
+    background: var(--mo-comp-icon-button-standard-surface);
   }
   .mo-icon-button.mo-is-filled:active:not([aria-pressed]):not(:disabled) {
-    background: var(--mo-comp-icon-button-filled-container-color, var(--mo-comp-block-accent));
+    background: var(--mo-comp-icon-button-filled-container-color);
   }
   .mo-icon-button.mo-is-tonal:active:not([aria-pressed]):not(:disabled) {
-    background: var(--mo-comp-icon-button-tonal-container-color, var(--mo-comp-block-tint));
+    background: var(--mo-comp-icon-button-tonal-container-color);
   }
   .mo-icon-button.mo-is-outlined:active:not([aria-pressed='true']):not(:disabled) {
-    background: var(--mo-comp-icon-button-outlined-surface, var(--mo-comp-block-surface));
+    background: var(--mo-comp-icon-button-outlined-surface);
   }
   .mo-icon-button.mo-is-filled[aria-pressed='false']:active:not(:disabled) {
-    background: var(--mo-comp-button-filled-unselected-container-color, var(--mo-comp-block-tint));
+    background: var(--mo-comp-button-filled-unselected-container-color);
   }
   .mo-icon-button.mo-is-filled[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-button-filled-selected-container-color, var(--mo-comp-block-accent));
+    background: var(--mo-comp-button-filled-selected-container-color);
   }
   .mo-icon-button.mo-is-tonal[aria-pressed='false']:active:not(:disabled) {
-    background: var(--mo-comp-icon-button-tonal-unselected-container-color, var(--mo-sys-color-secondary-container));
+    background: var(--mo-comp-icon-button-tonal-unselected-container-color);
   }
   .mo-icon-button.mo-is-tonal[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-icon-button-tonal-selected-container-color, var(--mo-sys-color-secondary));
+    background: var(--mo-comp-icon-button-tonal-selected-container-color);
   }
   .mo-icon-button.mo-is-outlined[aria-pressed='true']:active:not(:disabled) {
-    background: var(--mo-comp-icon-button-outlined-selected-container-color, var(--mo-comp-block-text));
+    background: var(--mo-comp-icon-button-outlined-selected-container-color);
   }
 
   /* Without motion: the corners and the colours change at once. */
@@ -574,7 +533,7 @@
 
 @keyframes button-busy-shrink {
   from {
-    width: var(--mo-comp-button-busy-from, auto);
+    width: var(--mo-comp-button-busy-from);
   }
   to {
     width: var(--mo-comp-button-box);
