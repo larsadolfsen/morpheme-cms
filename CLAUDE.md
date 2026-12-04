@@ -228,9 +228,9 @@ that touches a part a person sees. An older decision, spec or rule that differs 
 
 ### No backwards compatibility, no fallback
 
-Owner, 3 Dec 2026: "We have no live sites running on the cms", "no fall back in code eg aliases", "we are trying to build a solid
-foundation with clean code". Until the owner says otherwise, a change replaces the old way everywhere in the same pull request and
-leaves nothing behind for the old one:
+Owner, 3 Dec 2026: "We have no live sites running on the cms", "no fall back in code eg aliases", "we are trying to build a solid foundation
+with clean code". Until 0.20 Safe updates is released (owner, 4 Dec 2026; from 0.20.0 the contract only grows and the previous one is
+supported), a change replaces the old way everywhere in the same pull request and leaves nothing behind for the old one:
 
 - no alias, former name or second name for a component, prop, export, class, token, id or keyword;
 - no `var(--mo-…, <fallback>)`: each `--mo-` token is declared in its token file (`docs/theme-token-files.md`, *Adding a token*) and
