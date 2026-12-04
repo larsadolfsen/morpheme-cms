@@ -6,10 +6,11 @@
 // context (the form's fields, for one). The pane fed last is shown (one opened from inside another is on top of it; when it goes, the first
 // shows again). While one is open the root has [data-side-panel] (the page makes room for it) and setPanelOpen(true) (sidePanel.ts). The
 // theme's standardSideSheet() opens it (the pane itself has the focus, no control shows a ring) and asks `beforeClose` before the close button
-// or Escape closes it. Exposes PaneHost, usePane, type PaneEntry.
-import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+// or Escape closes it. A pane that goes slides out first (the theme's side-sheet.css): close() takes effect at once (the focus is back, nothing waits), and
+// the pane is drawn, leaving and taking no input, until its exit has ended (siteSheetLeft). Exposes PaneHost, usePane, type PaneEntry.
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SiteSideSheet, siteStandardSideSheet } from './themeUi';
+import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
 import { setPanelOpen } from './sidePanel';
 import { t } from './i18n';
 
@@ -37,7 +38,9 @@ export type PaneEntry = {
 // The slot, the ids of the panes that are open (the last is on top) and how to close each: outside React, so every screen sees the same.
 let slot: HTMLElement | null = null;
 let open: string[] = [];
-const closers = new Map<string, () => Promise<void>>();
+const closers = new Map<string, () => void>();
+// The panes that are sliding out: the page keeps the room for them until they have gone.
+const leaving = new Set<string>();
 const listeners = new Set<() => void>();
 let version = 0;
 const publish = () => {
@@ -51,40 +54,87 @@ const subscribe = (changed: () => void) => {
 const snapshot = () => version;
 
 function add(id: string) {
+  // Fed again while it slides out: it is open again.
+  leaving.delete(id);
   if (open.includes(id)) return;
   open = [...open, id];
   publish();
 }
 function drop(id: string) {
-  if (!open.includes(id)) return;
+  const was = leaving.delete(id);
+  const isOpen = open.includes(id);
+  if (!was && !isOpen) return;
   open = open.filter((o) => o !== id);
   closers.delete(id);
   publish();
 }
+/** The pane is no longer fed: it is not one of the open ones (the one below shows again) but stays drawn until its exit has ended. */
+function leave(id: string) {
+  if (!open.includes(id)) return;
+  leaving.add(id);
+  open = open.filter((o) => o !== id);
+  publish();
+}
 
 /** Feeds the pane (entry) or takes it away (null). Call it on every render with what is to be shown now, and put the returned `portal` in what the
- * component renders. close() hides the pane (the focus goes back to its opener); the caller then stops feeding it. A pane on top of another
- * (opened from inside it) shows its `onBack`, as a back icon button. */
+ * component renders. close() hides the pane (the focus goes back to its opener, at once); the caller then stops feeding it, and the pane slides out
+ * with what it showed last. A pane on top of another (opened from inside it) shows its `onBack`, as a back icon button. */
 export function usePane(entry: PaneEntry | null) {
   const id = useId();
   useSyncExternalStore(subscribe, snapshot, snapshot);
   const has = !!entry;
+  // What was shown last, which a pane that is leaving still draws. It is leaving from the render that stops feeding it until its exit has ended.
+  const last = useRef<PaneEntry | null>(null);
+  if (entry) last.current = entry;
+  const going = !has && !!last.current && (open.includes(id) || leaving.has(id));
   useLayoutEffect(() => {
     if (has) add(id);
+    else if (open.includes(id) && slot) leave(id);
     else drop(id);
   }, [has, id]);
   useLayoutEffect(() => () => drop(id), [id]);
+  const shown = entry ?? (going ? last.current : null);
   const portal =
-    entry && slot
-      ? createPortal(<Pane id={id} entry={entry} top={open.at(-1) === id} nested={open.length > 1 && open.at(-1) === id} />, slot)
+    shown && slot
+      ? createPortal(
+          <Pane
+            id={id}
+            entry={shown}
+            leaving={going}
+            top={going || open.at(-1) === id}
+            nested={!going && open.length > 1 && open.at(-1) === id}
+            gone={() => {
+              if (!leaving.has(id)) return;
+              last.current = null;
+              drop(id);
+            }}
+          />,
+          slot,
+        )
       : null;
-  return { portal, close: () => closers.get(id)?.() ?? Promise.resolve() };
+  return { portal, close: () => closers.get(id)?.() };
 }
 
-function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: boolean; nested: boolean }) {
+function Pane({
+  id,
+  entry,
+  leaving: going,
+  top,
+  nested,
+  gone,
+}: {
+  id: string;
+  entry: PaneEntry;
+  leaving: boolean;
+  top: boolean;
+  nested: boolean;
+  gone: () => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(entry);
   latest.current = entry;
+  const ended = useRef(gone);
+  ended.current = gone;
   const controls = useRef<ReturnType<typeof siteStandardSideSheet> | null>(null);
   // The theme's controls, made once for this pane.
   useEffect(() => {
@@ -102,7 +152,7 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
   // (the pane opened from inside it has gone) takes the focus back.
   const shownBefore = useRef(false);
   useEffect(() => {
-    if (!top || !controls.current) return;
+    if (going || !top || !controls.current) return;
     if (shownBefore.current) {
       box.current?.querySelector<HTMLElement>('[data-side-sheet-container]')?.focus({ preventScroll: true });
       return;
@@ -112,7 +162,18 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
     const typing = latest.current.keepFocus ? document.activeElement : null;
     controls.current.open(latest.current.opener ?? undefined);
     if (typing instanceof HTMLElement && typing !== document.body) typing.focus({ preventScroll: true });
-  }, [top]);
+  }, [top, going]);
+  // Its exit: the sheet slides out (hidden, below) and takes no input; the pane is gone when that has ended. Nothing else waits for it.
+  useEffect(() => {
+    if (!going) return;
+    const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
+    if (!sheet) return ended.current();
+    sheet.inert = true;
+    void siteSheetLeft(sheet).then(() => ended.current());
+    return () => {
+      sheet.inert = false;
+    };
+  }, [going]);
   return (
     <div
       ref={box}
@@ -123,6 +184,7 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
         headline={entry.headline}
         headlineId={entry.headlineId}
         closeLabel={t.common.close}
+        hidden={going}
         className="mo-editor-side-sheet"
         onBack={nested ? entry.onBack : undefined}
         backLabel={entry.backLabel}
@@ -144,7 +206,7 @@ function place(el: HTMLElement | null) {
 
 export default function PaneHost() {
   useSyncExternalStore(subscribe, snapshot, snapshot);
-  const shown = open.length > 0;
+  const shown = open.length > 0 || leaving.size > 0;
   useEffect(() => {
     if (!shown) return;
     document.documentElement.setAttribute('data-side-panel', '');

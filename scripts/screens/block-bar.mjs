@@ -33,7 +33,7 @@ async function checkCardBar(width, height = 800) {
   await page.locator('dialog[open] button', { hasText: 'Add a video or calendar.' }).first().click();
   // The block's fields are in a sheet on a phone (Insert puts it in) and in the live side panel from expanded (it is in already; the close button closes the panel).
   const sheet = page
-    .locator('dialog[open], .mo-editor-side-sheet')
+    .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
     .filter({ has: page.locator('textarea') })
     .last();
   await sheet.locator('textarea').fill('<iframe src="https://www.youtube.com/embed/abc" title="Clip"></iframe>');

@@ -1,10 +1,10 @@
 # 0.19.10 Clean foundation (plan)
 
-## PM status (updated 4 Dec 2026 by PM 0.19.10 (2))
+## PM status (updated 4 Dec 2026 by PM 0.19.10 (3))
 
-- **Merged into `feature/0.19.10`:** forward merges #1484 (e0b6756) and #1485 (fc2de6b), docs #1489 (824599f), this forward merge (#1491, from feature/0.19.9 at 3e07b7c).
-- **Open:** step 1 (the update and the content migrations) in its own pull request, by its own session; steps 2 to 5 not started.
-- **Next:** plan steps 1 to 5, one pull request each (step 4 one per component, 4.1 to 4.7), each with a QA session on its Preview; step 4.1's developer also changes the `theme/styles/ui.css` header comment; forward-merge `feature/0.19.9` again the same day anything more lands on it.
+- **Merged into `feature/0.19.10`:** forward merges #1484 (e0b6756), #1485 (fc2de6b), #1491 (c1400c2, from feature/0.19.9 at 3e07b7c); docs #1489 (824599f); step 1 #1492 (89dccf1; QA 5 pass, 0 fail on head 18742a7; `check:worker` and `check:starter` green in the full-level run on 885539b, whose only later change is `scripts/check-save-twice.mjs`); this forward merge (#1493 SideSheet, 7a2e41f).
+- **Open:** step 2 (rename maps) in its own pull request by its own session; steps 3 to 5 not started.
+- **Next:** steps 2 to 5, one pull request each (step 4 one per component 4.1 to 4.7); step 3's developer: `/ny/` was already removed in step 1 (`lib/previewAddress.mjs` keeps `PREVIEW` and `inPreview`), so nothing to do for it there; step 4.1's developer also changes the `theme/styles/ui.css` header comment; forward-merge `feature/0.19.9` again the same day anything more lands on it.
 
 **Status:** approved by the owner, 3 Dec 2026 ("Yes"), after its review. Written by the Architect, 3 Dec 2026, as 0.19.9's batch 15; made a
 version of its own (owner, 3 Dec 2026: "Yes") and revised from the review (`docs/superpowers/reviews/2026-12-03-0-19-10-clean-foundation.md`)

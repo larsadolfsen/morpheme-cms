@@ -47,7 +47,7 @@ export async function saveOrClose(page, which = 'first') {
     .locator('visible=true')
     .and(page.locator(':not(.mo-editor-save-bar *)'));
   if (await save.count()) return void (await save[which]().click());
-  await page.locator('.mo-editor-side-sheet [data-side-sheet-close]').last().click();
+  await page.locator('.mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]').last().click();
 }
 
 /** The bar's Insert block (always on the bar, never in the ⋮ menu). */

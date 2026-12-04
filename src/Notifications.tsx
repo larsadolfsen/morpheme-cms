@@ -6,7 +6,7 @@
 // unselects the others; while some are selected the buttons delete them or unselect them. Closing unselects them (when it has slid out, which keeps the list until then). Its
 // cross, Escape, a tap on the scrim, the phone's back gesture (only the sheet) and going to another address (a
 // notification's link) close it; Escape while some are selected only unselects them. Its open, close and
-// slide are the theme's (sideSheet(), sideSheetControl.ts). The old address #notifications opens it over the start screen
+// slide in and out are the theme's (sideSheet(), sideSheetControl.ts, side-sheet.css). The old address #notifications opens it over the start screen
 // (App.tsx).
 import { useEffect, useId, useRef, useState } from 'react';
 import { EmptyNote, Group, IconButton, ListItem } from './ui';
@@ -14,7 +14,7 @@ import SelectionBar from './SelectionBar';
 import Screen from './Screen';
 import { useSelection } from './useSelection';
 import NotificationActions from './NotificationActions';
-import { SiteSideSheet, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
+import { SiteSideSheet, siteSheetLeft, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
 import { apps } from './registry';
 import {
   clearNotifications,
@@ -133,11 +133,13 @@ export default function Notifications() {
       return;
     }
     let reopened = false;
-    void controls.current?.close().then(() => {
-      if (reopened) return;
-      setKept(false);
-      unselect();
-    });
+    controls.current?.close();
+    if (dialog.current)
+      void siteSheetLeft(dialog.current).then(() => {
+        if (reopened) return;
+        setKept(false);
+        unselect();
+      });
     return () => {
       reopened = true;
     };
