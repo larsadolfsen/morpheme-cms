@@ -3505,7 +3505,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       const style = getComputedStyle(bar);
       setBarWidth(bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
       const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height, 2.5rem)';
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height)';
       bar.appendChild(probe);
       const size = probe.getBoundingClientRect().width;
       probe.remove();

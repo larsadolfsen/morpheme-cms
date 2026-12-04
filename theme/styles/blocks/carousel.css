@@ -152,13 +152,13 @@
   }
   .mo-block-carousel__item-title {
     font-size: var(--mo-sys-typescale-title-medium-size, 1rem);
-    line-height: var(--mo-sys-typescale-title-medium-line-height, 1.5rem);
+    line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight, 500);
   }
   .mo-block-carousel__item-subhead,
   .mo-block-carousel__item-text {
     font-size: var(--mo-sys-typescale-body-medium-size, 0.875rem);
-    line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
   }
   .mo-block-carousel__item-title,
   .mo-block-carousel__item-subhead,
@@ -304,7 +304,7 @@
     padding: 0.25rem 0;
   }
   .mo-js .mo-block-carousel__show-all > .mo-button {
-    margin-inline-end: calc(-1 * var(--mo-comp-button-text-padding, 1rem));
+    margin-inline-end: calc(-1 * var(--mo-comp-button-text-padding));
   }
   /* M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead [of Show all]. Place the arrow icon directly next to the header or in the
      same row. Make sure the header is also displayed on the page of all carousel items." and "Headers should align with the leading edge, and the arrow icon should have a size of 48dp."

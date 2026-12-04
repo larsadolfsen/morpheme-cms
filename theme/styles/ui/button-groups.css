@@ -44,19 +44,19 @@
   /* The space between the buttons of a standard group follows their size (M3: 18, 12, 8, 8 and 8 dp; a group of one size has one space,
      a group that mixes sizes takes the largest one's), so a target stays 48 dp (the target-size rules read the same name). */
   :where(.mo-button-group).mo-is-standard {
-    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-small-between-space, 0.75rem);
+    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-small-between-space);
   }
   :where(.mo-button-group).mo-is-standard:has(> .mo-is-xsmall) {
-    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-xsmall-between-space, 1.125rem);
+    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-xsmall-between-space);
   }
   :where(.mo-button-group).mo-is-standard:has(> .mo-is-medium) {
-    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-medium-between-space, 0.5rem);
+    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-medium-between-space);
   }
   :where(.mo-button-group).mo-is-standard:has(> .mo-is-large) {
-    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-large-between-space, 0.5rem);
+    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-large-between-space);
   }
   :where(.mo-button-group).mo-is-standard:has(> .mo-is-xlarge) {
-    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-xlarge-between-space, 0.5rem);
+    --mo-comp-button-group-between: var(--mo-comp-button-group-standard-xlarge-between-space);
   }
   :where(.mo-button-group).mo-is-connected {
     flex-wrap: nowrap;
@@ -125,7 +125,7 @@
   }
   /* A toggle that is on (its colours are the button's): with the selected corners, fully round in a connected group. */
   .mo-button-group > [aria-pressed='true'] {
-    border-radius: var(--mo-comp-button-group-selected-radius, var(--mo-comp-button-round, var(--mo-comp-icon-button-round)));
+    border-radius: var(--mo-comp-button-group-selected-radius);
   }
   :where(.mo-button-group).mo-is-connected > .mo-button[aria-pressed='true'] {
     border-radius: var(--mo-comp-button-round);
@@ -165,7 +165,7 @@
   @media (width >= 37.5rem) {
     .mo-choice-group__measure,
     .mo-choice-group__buttons {
-      max-width: var(--mo-comp-choice-group-max-width, 30rem);
+      max-width: var(--mo-comp-choice-group-max-width);
     }
   }
   /* Each button as wide as the others (Material: "increasing the button widths inside"). */
@@ -174,7 +174,7 @@
     min-width: 0;
   }
   .mo-choice-group__list {
-    gap: var(--mo-comp-choice-group-gap, 0.25rem);
+    gap: var(--mo-comp-choice-group-gap);
   }
   /* The circle on the row's middle line, as the label is (the box's margins are equal above and below it). */
   .mo-choice-group__list .mo-radio-button__box {
@@ -182,10 +182,10 @@
   }
   .mo-choice-group__sample {
     display: flex;
-    max-width: var(--mo-comp-choice-group-sample-max-width, 7rem);
+    max-width: var(--mo-comp-choice-group-sample-max-width);
     align-items: center;
     justify-content: flex-end;
-    margin-inline-start: var(--mo-comp-choice-group-sample-gap, 0);
+    margin-inline-start: var(--mo-comp-choice-group-sample-gap);
     pointer-events: none;
   }
   /* A sample with no surface (a text button) ends with its text at the row's end, as the others end with their edge. */

@@ -1324,12 +1324,12 @@ html {
    rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
 .mo-toolbar__menu-button,
 .mo-toolbar__menu-button:hover {
-  color: var(--mo-comp-icon-button-standard-icon-color, var(--mo-comp-block-text));
+  color: var(--mo-comp-icon-button-standard-icon-color);
 }
 
 /* Disabled (Alignment beside a block): on-surface at 38 %, as the standard icon buttons beside it (M3 States: "Disabled state layer opacity 0.38"). */
 .mo-toolbar__menu-button:disabled {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity, 0.38);
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
 }
 
 /* Only drawn: the taps go to the card. */

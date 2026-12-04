@@ -1,0 +1,109 @@
+/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+
+/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+@layer components {
+  :root {
+    --mo-comp-fab-size: 3.5rem;
+    --mo-comp-fab-padding: 1rem;
+    --mo-comp-fab-icon-size: 1.5rem;
+    --mo-comp-fab-medium-size: 5rem;
+    --mo-comp-fab-medium-icon-size: 1.75rem;
+    --mo-comp-fab-large-size: 6rem;
+    --mo-comp-fab-large-icon-size: 2.25rem;
+    --mo-comp-fab-medium-padding: 1.625rem;
+    --mo-comp-fab-large-padding: 1.75rem;
+    --mo-comp-fab-label-font-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-fab-label-line-height: var(--mo-sys-typescale-label-large-line-height);
+    --mo-comp-fab-label-weight: var(--mo-sys-typescale-label-large-weight);
+    --mo-comp-fab-label-letter-spacing: var(--mo-sys-typescale-label-large-tracking);
+    --mo-comp-fab-medium-label-font-size: var(--mo-sys-typescale-title-large-size);
+    --mo-comp-fab-medium-label-line-height: var(--mo-sys-typescale-title-large-line-height);
+    --mo-comp-fab-medium-label-weight: var(--mo-sys-typescale-title-large-weight);
+    --mo-comp-fab-medium-label-letter-spacing: var(--mo-sys-typescale-title-large-tracking);
+    --mo-comp-fab-large-label-font-size: var(--mo-sys-typescale-headline-small-size);
+    --mo-comp-fab-large-label-line-height: var(--mo-sys-typescale-headline-small-line-height);
+    --mo-comp-fab-large-label-weight: var(--mo-sys-typescale-headline-small-weight);
+    --mo-comp-fab-large-label-letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
+    --mo-comp-fab-gap: 0.75rem;
+    --mo-comp-fab-medium-gap: 0.75rem;
+    --mo-comp-fab-large-gap: 1rem;
+    --mo-comp-fab-menu-close-size: 3.5rem;
+    --mo-comp-fab-menu-gap: 0.5rem;
+    --mo-comp-fab-menu-item-gap: 0.25rem;
+    --mo-comp-fab-menu-item-shadow: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-fab-menu-item-hover-shadow: var(--mo-sys-elevation-level4-shadow);
+    --mo-comp-fab-menu-item-focus-shadow: var(--mo-sys-elevation-level3-shadow);
+    --mo-comp-fab-menu-close-icon-size: 1.5rem;
+  }
+}
+/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+@layer components {
+  :root,
+  :is(
+      :where(.mo-text-section).mo-is-primary,
+      :where(.mo-text-section).mo-is-secondary,
+      :where(.mo-text-section).mo-is-tertiary,
+      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
+    )
+    > *,
+  .mo-editor-text
+    .ProseMirror
+    > :is(
+      [data-section-color='primary'],
+      [data-section-color='secondary'],
+      [data-section-color='tertiary'],
+      [data-section-picture]:not([data-section-color])
+    ) {
+    --mo-comp-fab-primary-surface: var(--mo-comp-block-accent);
+    --mo-comp-fab-primary-text: var(--mo-comp-block-on-accent);
+    --mo-comp-fab-primary-pressed: var(--mo-comp-fab-primary-hover);
+    --mo-comp-fab-secondary-surface: var(--mo-sys-color-secondary);
+    --mo-comp-fab-secondary-text: var(--mo-sys-color-on-secondary);
+    --mo-comp-fab-secondary-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-secondary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-secondary)
+    );
+    --mo-comp-fab-secondary-pressed: var(--mo-comp-fab-secondary-hover);
+    --mo-comp-fab-tertiary-surface: var(--mo-sys-color-tertiary);
+    --mo-comp-fab-tertiary-text: var(--mo-sys-color-on-tertiary);
+    --mo-comp-fab-tertiary-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-tertiary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-tertiary)
+    );
+    --mo-comp-fab-tertiary-pressed: var(--mo-comp-fab-tertiary-hover);
+    --mo-comp-fab-primary-container-container-color: var(--mo-sys-color-primary-container);
+    --mo-comp-fab-primary-container-icon-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-fab-primary-container-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-primary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-primary-container)
+    );
+    --mo-comp-fab-primary-container-pressed: var(--mo-comp-fab-primary-container-hover);
+    --mo-comp-fab-secondary-container-surface: var(--mo-sys-color-secondary-container);
+    --mo-comp-fab-secondary-container-text: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-fab-secondary-container-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-secondary-container)
+    );
+    --mo-comp-fab-secondary-container-pressed: var(--mo-comp-fab-secondary-container-hover);
+    --mo-comp-fab-tertiary-container-surface: var(--mo-sys-color-tertiary-container);
+    --mo-comp-fab-tertiary-container-text: var(--mo-sys-color-on-tertiary-container);
+    --mo-comp-fab-tertiary-container-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-tertiary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-sys-color-tertiary-container)
+    );
+    --mo-comp-fab-tertiary-container-pressed: var(--mo-comp-fab-tertiary-container-hover);
+  }
+}
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+@layer components {
+  .mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-cards__tertiary .mo-block-cards__card {
+    --mo-comp-fab-primary-surface: var(--mo-comp-block-accent);
+  }
+}

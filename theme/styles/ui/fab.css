@@ -22,13 +22,13 @@
   .mo-fab,
   .mo-extended-fab {
     display: inline-flex;
-    height: var(--mo-comp-fab-size, 3.5rem);
-    min-width: var(--mo-comp-fab-size, 3.5rem);
+    height: var(--mo-comp-fab-size);
+    min-width: var(--mo-comp-fab-size);
     align-items: center;
     justify-content: center;
-    border-radius: var(--mo-comp-fab-container-shape, var(--mo-comp-block-radius-small));
-    padding: 0 var(--mo-comp-fab-padding, 1rem);
-    box-shadow: var(--mo-comp-fab-shadow, var(--mo-sys-elevation-level3-shadow));
+    border-radius: var(--mo-comp-fab-container-shape);
+    padding: 0 var(--mo-comp-fab-padding);
+    box-shadow: var(--mo-comp-fab-shadow);
     transition:
       box-shadow var(--mo-sys-motion-spring-default-effects),
       background-color var(--mo-sys-motion-spring-default-effects),
@@ -40,221 +40,136 @@
   .mo-fab > svg,
   .mo-extended-fab > svg {
     flex-shrink: 0;
-    width: var(--mo-comp-fab-icon-size, 1.5rem);
-    height: var(--mo-comp-fab-icon-size, 1.5rem);
+    width: var(--mo-comp-fab-icon-size);
+    height: var(--mo-comp-fab-icon-size);
   }
   .mo-fab:hover,
   .mo-extended-fab:hover {
-    box-shadow: var(--mo-comp-fab-hover-shadow, var(--mo-comp-fab-shadow, var(--mo-sys-elevation-level4-shadow)));
+    box-shadow: var(--mo-comp-fab-hover-shadow);
   }
   .mo-fab:active,
   .mo-extended-fab:active {
-    box-shadow: var(--mo-comp-fab-shadow, var(--mo-sys-elevation-level3-shadow));
+    box-shadow: var(--mo-comp-fab-shadow);
   }
   /* The medium and the large size (M3 Expressive): taller, with rounder corners and a larger icon, the theme's corners
      scaled as Material's are (16, 20 and 28px). */
   :where(.mo-fab).mo-is-medium,
   :where(.mo-extended-fab).mo-is-medium {
-    height: var(--mo-comp-fab-medium-size, 5rem);
-    min-width: var(--mo-comp-fab-medium-size, 5rem);
-    border-radius: var(--mo-comp-fab-medium-container-shape, calc(var(--mo-comp-block-radius-small) * 1.25));
+    height: var(--mo-comp-fab-medium-size);
+    min-width: var(--mo-comp-fab-medium-size);
+    border-radius: var(--mo-comp-fab-medium-container-shape);
   }
   :where(.mo-fab).mo-is-medium > svg,
   :where(.mo-extended-fab).mo-is-medium > svg {
-    width: var(--mo-comp-fab-medium-icon-size, 1.75rem);
-    height: var(--mo-comp-fab-medium-icon-size, 1.75rem);
+    width: var(--mo-comp-fab-medium-icon-size);
+    height: var(--mo-comp-fab-medium-icon-size);
   }
   :where(.mo-fab).mo-is-large,
   :where(.mo-extended-fab).mo-is-large {
-    height: var(--mo-comp-fab-large-size, 6rem);
-    min-width: var(--mo-comp-fab-large-size, 6rem);
-    border-radius: var(--mo-comp-fab-large-container-shape, calc(var(--mo-comp-block-radius-small) * 1.75));
+    height: var(--mo-comp-fab-large-size);
+    min-width: var(--mo-comp-fab-large-size);
+    border-radius: var(--mo-comp-fab-large-container-shape);
   }
   :where(.mo-fab).mo-is-large > svg,
   :where(.mo-extended-fab).mo-is-large > svg {
-    width: var(--mo-comp-fab-large-icon-size, 2.25rem);
-    height: var(--mo-comp-fab-large-icon-size, 2.25rem);
+    width: var(--mo-comp-fab-large-icon-size);
+    height: var(--mo-comp-fab-large-icon-size);
   }
   :where(.mo-extended-fab).mo-is-medium {
-    padding: 0 var(--mo-comp-fab-medium-padding, 1.625rem);
+    padding: 0 var(--mo-comp-fab-medium-padding);
   }
   :where(.mo-extended-fab).mo-is-large {
-    padding: 0 var(--mo-comp-fab-large-padding, 1.75rem);
+    padding: 0 var(--mo-comp-fab-large-padding);
   }
 
   /* The colours (M3 Expressive): filled in primary, secondary or tertiary, or tonal in their containers; a state layer
      of the text's colour when pointed at, and pressed under the ripple. */
   :where(.mo-fab, .mo-extended-fab).mo-is-primary {
-    background: var(--mo-comp-fab-primary-surface, var(--mo-comp-block-accent));
-    color: var(--mo-comp-fab-primary-text, var(--mo-comp-block-on-accent));
+    background: var(--mo-comp-fab-primary-surface);
+    color: var(--mo-comp-fab-primary-text);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-primary:hover {
-    background: var(--mo-comp-fab-primary-hover, var(--mo-comp-block-accent-hover));
+    background: var(--mo-comp-fab-primary-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-primary:active {
-    background: var(--mo-comp-fab-primary-pressed, var(--mo-comp-fab-primary-hover, var(--mo-comp-block-accent-hover)));
+    background: var(--mo-comp-fab-primary-pressed);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary {
-    background: var(--mo-comp-fab-secondary-surface, var(--mo-sys-color-secondary));
-    color: var(--mo-comp-fab-secondary-text, var(--mo-sys-color-on-secondary));
+    background: var(--mo-comp-fab-secondary-surface);
+    color: var(--mo-comp-fab-secondary-text);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary:hover {
-    background: var(
-      --mo-comp-fab-secondary-hover,
-      color-mix(
-        in srgb,
-        var(--mo-sys-color-on-secondary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-secondary)
-      )
-    );
+    background: var(--mo-comp-fab-secondary-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary:active {
-    background: var(
-      --mo-comp-fab-secondary-pressed,
-      var(
-        --mo-comp-fab-secondary-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-secondary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-secondary)
-        )
-      )
-    );
+    background: var(--mo-comp-fab-secondary-pressed);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary {
-    background: var(--mo-comp-fab-tertiary-surface, var(--mo-sys-color-tertiary));
-    color: var(--mo-comp-fab-tertiary-text, var(--mo-sys-color-on-tertiary));
+    background: var(--mo-comp-fab-tertiary-surface);
+    color: var(--mo-comp-fab-tertiary-text);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary:hover {
-    background: var(
-      --mo-comp-fab-tertiary-hover,
-      color-mix(
-        in srgb,
-        var(--mo-sys-color-on-tertiary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-tertiary)
-      )
-    );
+    background: var(--mo-comp-fab-tertiary-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary:active {
-    background: var(
-      --mo-comp-fab-tertiary-pressed,
-      var(
-        --mo-comp-fab-tertiary-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-tertiary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-tertiary)
-        )
-      )
-    );
+    background: var(--mo-comp-fab-tertiary-pressed);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-primary-container {
-    background: var(--mo-comp-fab-primary-container-container-color, var(--mo-sys-color-primary-container));
-    color: var(--mo-comp-fab-primary-container-icon-color, var(--mo-sys-color-on-primary-container));
+    background: var(--mo-comp-fab-primary-container-container-color);
+    color: var(--mo-comp-fab-primary-container-icon-color);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-primary-container:hover {
-    background: var(
-      --mo-comp-fab-primary-container-hover,
-      color-mix(
-        in srgb,
-        var(--mo-sys-color-on-primary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-primary-container)
-      )
-    );
+    background: var(--mo-comp-fab-primary-container-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-primary-container:active {
-    background: var(
-      --mo-comp-fab-primary-container-pressed,
-      var(
-        --mo-comp-fab-primary-container-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-primary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-primary-container)
-        )
-      )
-    );
+    background: var(--mo-comp-fab-primary-container-pressed);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary-container {
-    background: var(--mo-comp-fab-secondary-container-surface, var(--mo-sys-color-secondary-container));
-    color: var(--mo-comp-fab-secondary-container-text, var(--mo-sys-color-on-secondary-container));
+    background: var(--mo-comp-fab-secondary-container-surface);
+    color: var(--mo-comp-fab-secondary-container-text);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary-container:hover {
-    background: var(
-      --mo-comp-fab-secondary-container-hover,
-      color-mix(
-        in srgb,
-        var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-secondary-container)
-      )
-    );
+    background: var(--mo-comp-fab-secondary-container-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-secondary-container:active {
-    background: var(
-      --mo-comp-fab-secondary-container-pressed,
-      var(
-        --mo-comp-fab-secondary-container-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-secondary-container)
-        )
-      )
-    );
+    background: var(--mo-comp-fab-secondary-container-pressed);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary-container {
-    background: var(--mo-comp-fab-tertiary-container-surface, var(--mo-sys-color-tertiary-container));
-    color: var(--mo-comp-fab-tertiary-container-text, var(--mo-sys-color-on-tertiary-container));
+    background: var(--mo-comp-fab-tertiary-container-surface);
+    color: var(--mo-comp-fab-tertiary-container-text);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary-container:hover {
-    background: var(
-      --mo-comp-fab-tertiary-container-hover,
-      color-mix(
-        in srgb,
-        var(--mo-sys-color-on-tertiary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-        var(--mo-sys-color-tertiary-container)
-      )
-    );
+    background: var(--mo-comp-fab-tertiary-container-hover);
   }
   :where(.mo-fab, .mo-extended-fab).mo-is-tertiary-container:active {
-    background: var(
-      --mo-comp-fab-tertiary-container-pressed,
-      var(
-        --mo-comp-fab-tertiary-container-hover,
-        color-mix(
-          in srgb,
-          var(--mo-sys-color-on-tertiary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-          var(--mo-sys-color-tertiary-container)
-        )
-      )
-    );
+    background: var(--mo-comp-fab-tertiary-container-pressed);
   }
 
   /* An extended FAB's label, in its size's type style (the small: label large; medium: title large; large: headline
      small). */
   /* The type of every size is on the button, the label inheriting it. */
   :where(.mo-extended-fab):not(.mo-is-medium, .mo-is-large) {
-    font-size: var(--mo-comp-fab-label-font-size, var(--mo-sys-typescale-label-large-size));
-    line-height: var(--mo-comp-fab-label-line-height, var(--mo-sys-typescale-label-large-line-height));
-    font-weight: var(--mo-comp-fab-label-weight, var(--mo-sys-typescale-label-large-weight));
-    letter-spacing: var(--mo-comp-fab-label-letter-spacing, var(--mo-sys-typescale-label-large-tracking));
+    font-size: var(--mo-comp-fab-label-font-size);
+    line-height: var(--mo-comp-fab-label-line-height);
+    font-weight: var(--mo-comp-fab-label-weight);
+    letter-spacing: var(--mo-comp-fab-label-letter-spacing);
   }
   :where(.mo-extended-fab).mo-is-medium {
-    font-size: var(--mo-comp-fab-medium-label-font-size, var(--mo-sys-typescale-title-large-size));
-    line-height: var(--mo-comp-fab-medium-label-line-height, var(--mo-sys-typescale-title-large-line-height));
-    font-weight: var(--mo-comp-fab-medium-label-weight, var(--mo-sys-typescale-title-large-weight));
-    letter-spacing: var(--mo-comp-fab-medium-label-letter-spacing, var(--mo-sys-typescale-title-large-tracking));
+    font-size: var(--mo-comp-fab-medium-label-font-size);
+    line-height: var(--mo-comp-fab-medium-label-line-height);
+    font-weight: var(--mo-comp-fab-medium-label-weight);
+    letter-spacing: var(--mo-comp-fab-medium-label-letter-spacing);
   }
   :where(.mo-extended-fab).mo-is-large {
-    font-size: var(--mo-comp-fab-large-label-font-size, var(--mo-sys-typescale-headline-small-size));
-    line-height: var(--mo-comp-fab-large-label-line-height, var(--mo-sys-typescale-headline-small-line-height));
-    font-weight: var(--mo-comp-fab-large-label-weight, var(--mo-sys-typescale-headline-small-weight));
-    letter-spacing: var(--mo-comp-fab-large-label-letter-spacing, var(--mo-sys-typescale-headline-small-tracking));
+    font-size: var(--mo-comp-fab-large-label-font-size);
+    line-height: var(--mo-comp-fab-large-label-line-height);
+    font-weight: var(--mo-comp-fab-large-label-weight);
+    letter-spacing: var(--mo-comp-fab-large-label-letter-spacing);
   }
   .mo-extended-fab__label {
     max-width: 14rem;
     overflow: hidden;
-    padding-left: var(--mo-comp-fab-gap, 0.75rem);
+    padding-left: var(--mo-comp-fab-gap);
     white-space: nowrap;
     transition:
       max-width var(--mo-sys-motion-spring-default-spatial),
@@ -263,11 +178,11 @@
   }
   :where(.mo-extended-fab).mo-is-medium > .mo-extended-fab__label {
     max-width: 20rem;
-    padding-left: var(--mo-comp-fab-medium-gap, 0.75rem);
+    padding-left: var(--mo-comp-fab-medium-gap);
   }
   :where(.mo-extended-fab).mo-is-large > .mo-extended-fab__label {
     max-width: 20rem;
-    padding-left: var(--mo-comp-fab-large-gap, 1rem);
+    padding-left: var(--mo-comp-fab-large-gap);
   }
   .mo-extended-fab[data-collapsed] > .mo-extended-fab__label {
     max-width: 0;
