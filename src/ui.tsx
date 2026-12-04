@@ -4717,17 +4717,20 @@ export function NewChoice<T extends string>({
 }
 
 /** One action of a FAB menu: its icon, its name and what it does: a link (`href`) or a button (`onClick`). While `busy` its
- * action runs, and it is disabled as with `disabled`. */
-export type FabAction = { icon: Icon; label: string; href?: string; onClick?: () => void; busy?: boolean; disabled?: boolean };
+ * action runs: the icon is Material 3's loading indicator and a press does nothing. A FAB is never disabled (Material 3, FAB
+ * Accessibility: "Don't disable the FAB. If the action represented in the FAB is unavailable, the FAB shouldn't appear."): a screen
+ * whose action is unavailable leaves the action out. */
+export type FabAction = { icon: Icon; label: string; href?: string; onClick?: () => void; busy?: boolean };
 
-// An action's icon, drawn.
-const iconOf = ({ icon: Item }: FabAction) => <Item />;
+// An action's icon, drawn; while its action runs, the loading indicator in the icon's place (24 dp, in the FAB's icon colour).
+const iconOf = ({ icon: Item, busy }: FabAction) =>
+  busy ? <SiteLoadingIndicator label="" aria-hidden className="mo-editor-fab__busy" /> : <Item />;
 
-// What an action's element gets besides its icon and name: busy is disabled and aria-busy (a link has neither).
-const fabProps = ({ href, onClick, busy, disabled }: FabAction) => ({
+// What an action's element gets besides its icon and name: while busy a press does nothing, and a button says aria-busy (a link has neither).
+const fabProps = ({ href, onClick, busy }: FabAction) => ({
   href,
-  onClick,
-  ...(href === undefined ? { disabled: disabled || busy, 'aria-busy': busy || undefined } : {}),
+  onClick: busy ? undefined : onClick,
+  ...(href === undefined ? { 'aria-busy': busy || undefined } : {}),
 });
 
 /** The screen's main actions at the bottom right (.mo-editor-fab, editor.css): the theme's FAB menu, opened and closed as
