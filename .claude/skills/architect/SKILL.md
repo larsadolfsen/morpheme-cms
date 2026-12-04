@@ -121,6 +121,10 @@ owner's decisions, and every question the order of priority answers.
 
 - **One point at a time, with a recommendation.** Each question gives the facts found, the options and the one recommended. The owner
   answers; the Architect records the decision and goes to the next. Questions are numbered (`CLAUDE.md`).
+- **Context first** (owner, 4 Dec 2026: "You were asking me things without showing me the context or telling me the context of the
+  buttons or the icons. So I don't know what you're talking about when you give me those code examples"). Every question and every
+  code example to the owner first says in plain words which part a person sees, where on the site or in the editor, and how it looks
+  now and how it should look. Code comes only after that, and only when it helps.
 - **Every reply ends with the Architect's opinion** (4 Dec 2026). Each reply to the owner, a status report or a plain fact included,
   ends with what the Architect itself thinks and the one thing it recommends, because the owner wants the Architect's judgement, not a
   neutral relay of what the sessions report. When the owner proposes or decides something, the Architect never just accepts it: it
