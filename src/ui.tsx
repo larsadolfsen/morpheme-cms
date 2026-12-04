@@ -3219,6 +3219,8 @@ export function SideSheet({
   children: ReactNode;
 }) {
   const id = useId();
+  const closing = useRef(onClose);
+  closing.current = onClose;
   // On arrival the focus goes to the heading (a reader says the sheet's name, and the keyboard goes on from there); on close it goes back to what had it, as
   // long as it has not moved on by then (WCAG 2.4.3, 4.1.2; plan 0.19.4, *Focus and what is said on open and close*).
   useEffect(() => {
@@ -3229,7 +3231,18 @@ export function SideSheet({
       heading.style.outline = 'none';
       heading.focus({ preventScroll: true });
     }
+    // Escape inside the sheet closes it (not one meant for a dialog or a menu in it); the cleanup below gives the focus back.
+    const sheet = heading?.closest('[data-side-sheet-container]');
+    const escape = (e: Event) => {
+      if ((e as globalThis.KeyboardEvent).key !== 'Escape' || e.defaultPrevented) return;
+      const dialog = (e.target as Element).closest('dialog');
+      if (dialog && sheet?.contains(dialog)) return;
+      e.preventDefault();
+      closing.current();
+    };
+    sheet?.addEventListener('keydown', escape);
     return () => {
+      sheet?.removeEventListener('keydown', escape);
       const at = document.activeElement;
       if ((!at || at === document.body) && before?.isConnected) before.focus({ preventScroll: true });
     };
