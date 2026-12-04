@@ -102,15 +102,14 @@ export type AppCookie = { name?: string; provider?: string; purpose: string; las
 /** An image of an app in its store page, picked to give an idea of it (`screenshots` in its index.ts, as a theme's):
  * what it shows (`shows`: one of its blocks, `block:<type>`; a variant of its kind of a list, `kind:<list>:<n>`, 0
  * without variants; one of its lists, `list:<id>`; its settings, `settings`, with made-up `values`, never the
- * site's own; its own page, `page`; the old Danish words still work for one
- * release, lib/appShots.mjs) and what it says under it (`label`, an app's text). Only made-up content, never the
+ * site's own; its own page, `page`, lib/appShots.mjs) and what it says under it (`label`, an app's text). Only made-up content, never the
  * site's (packages/editor/scripts/app-screenshots.mjs takes them with the examples). */
 export type AppShot = { shows: string; label: string; values?: Record<string, unknown> };
 
 /** An image of an app as the catalog has it: its file in the app's screenshots/ and what it says under it. */
 export type AppScreenshot = { file: string; label: string };
 
-export { shotOf, shotFile, shotFiles } from '../lib/appShots.mjs';
+export { shotOf, shotFile } from '../lib/appShots.mjs';
 
 /** The folder of an app's images. */
 export const SCREENSHOTS = 'screenshots';

@@ -154,8 +154,8 @@ export default function Parts({ env }: { env: Env }) {
   const [seo, setSeo] = useState(false);
   const [asMenu, setAsMenu] = useState(false);
   const [color, setColor] = useState('#3f6db3');
-  // The colour wheel's and the base colours' example: a harmony with the source colour locked.
-  const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', harmony: 'triadic', contrast: 'standard', sourceLocked: true });
+  // The colour wheel's and the base colours' example: Tonal Spot with the source colour locked.
+  const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', variant: 'tonalSpot', contrast: 'standard', sourceLocked: true });
   const [phone, setPhone] = useState({ code: '+45', number: examples.contact.phone });
   const [tile, setTile] = useState(0);
   const [placement, setPlacement] = useState('top');

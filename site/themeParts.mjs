@@ -18,7 +18,7 @@ export const THEME_PARTS = [
   { id: 'Carousel', group: 'ui', prefixes: ['mo-carousel'] },
   { id: 'Menu', group: 'ui', prefixes: ['mo-menu'] },
   { id: 'DropdownMenu', group: 'ui', prefixes: ['mo-dropdown-menu'] },
-  { id: 'ExposedDropdownMenu', group: 'ui', prefixes: ['mo-select'] },
+  { id: 'TextFieldMenu', group: 'ui', prefixes: ['mo-select'] },
   { id: 'Tabs', group: 'ui', prefixes: ['mo-tabs'] },
   { id: 'ButtonGroup', group: 'ui', prefixes: ['mo-button-group'] },
   { id: 'ChoiceGroup', group: 'ui', prefixes: ['mo-choice-group'] },
@@ -42,7 +42,7 @@ export const THEME_PARTS = [
   { id: 'DatePicker', group: 'ui', prefixes: ['mo-date-picker'] },
   { id: 'TimePicker', group: 'ui', prefixes: ['mo-time-picker'] },
   { id: 'ScrollField', group: 'ui', prefixes: ['mo-scroll-field'] },
-  { id: 'TopAppBar', group: 'frame', prefixes: ['mo-top-app-bar'] },
+  { id: 'AppBar', group: 'frame', prefixes: ['mo-top-app-bar'] },
   { id: 'HeaderMenu', group: 'frame', prefixes: ['mo-header__nav-item', 'mo-header__nav-toggle'] },
   { id: 'NavigationDrawer', group: 'frame', prefixes: ['mo-navigation-drawer'] },
   {

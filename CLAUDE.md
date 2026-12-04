@@ -235,8 +235,7 @@ leaves nothing behind for the old one:
 - no alias, former name or second name for a component, prop, export, class, token, id or keyword;
 - no `var(--mo-…, <fallback>)`: each `--mo-` token is declared in its token file (`docs/theme-token-files.md`, *Adding a token*) and
   read with no fallback;
-- no migration, rename map or reader for an older form of content, settings or code (`lib/migrate-*.mjs`, `FORMER` in
-  `lib/blocks.mjs`, `scripts/renamed-*.json`);
+- no migration, rename map or reader for an older form of content, settings or code;
 - the demo, the starter and the owner's own themes and apps (Venus, the store apps, *Sara*) are changed to the new way in their own
   repositories, never kept working by the CMS.
 
@@ -273,9 +272,8 @@ which keep working; no theme is asked to fill it in.
 
 ### Icons are Material Symbols
 
-Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6). The
-fallback for a site whose chosen pack is `phosphor` or `lucide` goes in 0.19.10 (*No backwards
-compatibility, no fallback*). Code draws icons by their Material name (`location_on`; `<name>-fill` is the filled one)
+Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6), and a
+pack other than Material Symbols, a theme's own or a store's does not exist: a site that names `phosphor` or `lucide` fails the check. Code draws icons by their Material name (`location_on`; `<name>-fill` is the filled one)
 through the shared `Icon` (`src/icon.tsx`). A theme may bring its own pack (`icon-packs/`, files keyed by Material names, only the icons
 it draws its own way); the brand logos (`site/brand/`) are drawn whatever pack is picked. `npm run check:phosphor` fails on any import of
 `@phosphor-icons/*` or Lucide, with no allowlist, and `check:screens` fails on a Phosphor glyph and on a MISSING icon.

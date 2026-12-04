@@ -41,8 +41,6 @@ An app is a connector or a plugin (the field `role`, contract 5; `ROLES` and `ro
   (`docs/app-contract.md`). A subcategory that is not listed for the item's category is dropped.
 - The editor reads categories leniently (`categoryOf`). An item with an unknown category stays in the catalog, without
   a category.
-- The old ids `newsletter`, `payment` and `design` are still accepted and mapped to `email`, `payments` and
-  `appearance`, and `redirects` and `links` to those subcategories of `seo`. The old id `content` has no new home and is dropped.
 - A theme sets `category` and `subcategory` in its `theme.json`; an app sets them in its `defineApp`.
 
 ## Where the catalog lives

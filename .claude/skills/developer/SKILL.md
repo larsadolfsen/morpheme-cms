@@ -188,7 +188,7 @@ are `…/specs`, `…/guidelines` and `…/accessibility` under the same address
 | `IconButton` (`ui.tsx` `IconButton`, `IconLink`) | one icon action, labelled | [icon-buttons](https://m3.material.io/components/icon-buttons/overview) |
 | `Fab`, `ExtendedFab`, `FabMenu` (`ui.tsx` `FabMenu`) | the screen's main action, or a few related ones | [floating-action-button](https://m3.material.io/components/floating-action-button/overview), [extended-fab](https://m3.material.io/components/extended-fab/overview), [fab-menu](https://m3.material.io/components/fab-menu/overview) |
 | `TextField`, `TextFieldButton` (`ui.tsx` `TextField`, `TextArea`) | a text to write | [text-fields](https://m3.material.io/components/text-fields/overview) |
-| `TextFieldMenu`, `ExposedDropdownMenu` (`ui.tsx` `Select`) | a field that picks one value from a menu | [menus](https://m3.material.io/components/menus/overview) |
+| `TextFieldMenu` (`ui.tsx` `Select`) | a field that picks one value from a menu | [menus](https://m3.material.io/components/menus/overview) |
 | `Menu`, `MenuItem`, `MenuDivider` (`ui.tsx` same names) | a list of actions or choices that opens from a button | [menus](https://m3.material.io/components/menus/overview) |
 | `Checkbox` (`ui.tsx` `Checkbox`) | select none, one or several of a set | [checkbox](https://m3.material.io/components/checkbox/overview) |
 | `RadioButton`, `RadioGroup` | pick one of a few options | [radio-button](https://m3.material.io/components/radio-button/overview) |
@@ -205,7 +205,7 @@ are `…/specs`, `…/guidelines` and `…/accessibility` under the same address
 | `Dialog` (`ui.tsx` `Dialog`, `ask.tsx`) | a question or a task that interrupts | [dialogs](https://m3.material.io/components/dialogs/overview) |
 | `BottomSheet` (`ui.tsx` `BottomSheet`, `ActionSheet`) | extra content or actions at the bottom on a phone, and the Save bar | [bottom-sheets](https://m3.material.io/components/bottom-sheets/overview) |
 | `SideSheet` (`ui.tsx` `SideSheet`) | secondary content beside the page on a computer | [side-sheets](https://m3.material.io/components/side-sheets/overview) |
-| `AppBar` / `TopAppBar` (`ui.tsx` `TopAppBar`) | the title, back arrow and actions at the top of a screen | [app-bars](https://m3.material.io/components/app-bars/overview) |
+| `AppBar` (`ui.tsx` `TopAppBar`) | the title, back arrow and actions at the top of a screen | [app-bars](https://m3.material.io/components/app-bars/overview) |
 | `Toolbar` (`ui.tsx` `Toolbar`, `ToolbarButton`) | actions for the content in view | [toolbars](https://m3.material.io/components/toolbars/overview) |
 | `NavigationBar`, `NavigationRail`, `NavigationDrawer` (`ui.tsx` `MainDrawer…`, `MainRail…`) | moving between the main places | [navigation-bar](https://m3.material.io/components/navigation-bar/overview), [navigation-rail](https://m3.material.io/components/navigation-rail/overview), [navigation-drawer](https://m3.material.io/components/navigation-drawer/overview) |
 | `Tabs` (`ui.tsx` `TabRow`, `TabPanel`) | switching between views of the same content | [tabs](https://m3.material.io/components/tabs/overview) |

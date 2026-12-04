@@ -2,18 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filterByRole, readSection, saveSection, mcpOf, serviceOf, SECTIONS } from './sectionChoice.mjs';
 
-const catalog = [
-  { id: 'a', role: 'connector' },
-  { id: 'b', role: 'plugin' },
-  { id: 'c' },
-  { id: 'd', role: 'nonsense' },
-  { id: 'e', category: 'connectors' },
-];
+const catalog = [{ id: 'a', role: 'connector' }, { id: 'b', role: 'plugin' }, { id: 'c' }, { id: 'd', role: 'nonsense' }];
 
 test('each section lists only its role; apps with no role are plugins', () => {
   assert.deepEqual(
     filterByRole(catalog, 'connector').map((a) => a.id),
-    ['a', 'e'],
+    ['a'],
   );
   assert.deepEqual(
     filterByRole(catalog, 'plugin').map((a) => a.id),

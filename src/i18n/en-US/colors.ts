@@ -51,9 +51,6 @@ export const colors = {
       rainbow: 'Rainbow',
       fruitSalad: 'Fruit salad',
     },
-    /** A file made by the older generator (a harmony): opened on Tonal spot, its colors kept until a change. */
-    olderTitle: 'Colors from an older generator',
-    older: 'The current colors come from an older generator. They stay as they are until you change something here.',
     contrast: 'Contrast',
     contrastHint: 'Higher contrast makes the text easier to read.',
     contrasts: { standard: 'Standard', medium: 'Medium', high: 'High' },

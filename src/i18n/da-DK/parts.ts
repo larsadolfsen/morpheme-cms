@@ -530,7 +530,7 @@ export const parts: Messages['parts'] = {
       topAppBar:
         'Bjælken øverst på en side: kun fladen med hjemmesidens egen header, eller knappen forrest, overskriften og knapperne bagerst, lille, mellem eller stor, eller med søgefeltet. Den får en anden flade, når siden rulles under den.',
       stuck: 'Når siden rulles',
-      /** The top app bar's kinds and what is in them (TopAppBar.tsx). */
+      /** The top app bar's kinds and what is in them (AppBar.tsx). */
       appBar: {
         kinds: { search: 'Søgning', small: 'Lille', 'medium-flexible': 'Mellem', 'large-flexible': 'Stor' },
         subtitle: 'Undertitel',

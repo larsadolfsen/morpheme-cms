@@ -52,15 +52,14 @@ try {
   const { companyParts } = await load('@site/company');
   const { colorRoles } = await load('@site/colors');
   const { dynamicColors } = await load('@morphemecms/cms/lib/dynamic-colors.ts');
-  const { canonicalShot, shotFile } = await load('@morphemecms/cms/lib/appShots.mjs');
+  const { shotFile } = await load('@morphemecms/cms/lib/appShots.mjs');
   blue = { ...dynamicColors(BLUE, colorRoles), dynamic: BLUE };
   for (const id of ids) {
     const app = (await load(`/src/apps/${id}/index.ts`)).default;
     settings[id] = { ...app.settings?.values };
     shots[id] = [];
     for (const [i, shot] of (app.screenshots ?? []).entries()) {
-      // The old keywords still work for one release (DEPRECATED_SHOT_WORDS); the images are saved under the new names.
-      const [what, key, n] = canonicalShot(shot.shows).split(':');
+      const [what, key, n] = shot.shows.split(':');
       const name = shotFile(i, shot.shows);
       if (what === 'block')
         shots[id].push({
