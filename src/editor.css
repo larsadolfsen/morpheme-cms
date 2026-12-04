@@ -919,12 +919,6 @@ html {
   background: transparent;
 }
 
-/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
-.mo-editor-text .mo-site-block-handle[aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
-  cursor: default;
-}
-
 /* A block that is not active shows no handle (it is the start of the action row), with a mouse or a touch. A mouse pointing at a block shows the row's buttons over its top but not the handle:
    at the block's left it would cover the first item. The handle is there while the block is active, being dragged, in focus with the keyboard, or while blocks are being selected. Hidden, it takes no pointer. */
 .mo-editor-text .mo-site-block-handle {
@@ -936,6 +930,12 @@ html {
 .mo-editor-text .mo-site-block-handle:focus-visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
+.mo-editor-text .mo-site-block-handle[aria-disabled] {
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  cursor: default;
 }
 
 /* The mark on a block that can be selected with others (Material's Selection page, the photo grid): a round circle centred on the block's top left corner (so it covers nothing in the block, as in M3's example), empty, filled with a check
