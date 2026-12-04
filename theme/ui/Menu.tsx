@@ -19,7 +19,8 @@
 // the button with CSS anchor positioning. On the site ui/dropdownMenu.script.ts gives it the keyboard of WAI-ARIA's
 // menu button (the arrow keys, Home, End, a letter, Escape, Tab, and the arrow keys into and out of a submenu), places
 // it where anchor positioning is missing, opens a submenu when the mouse rests on its item, and ticks and chooses
-// items. `open` draws it open (the editor). How all of it looks is the theme's.
+// items. `open` draws it open (the editor). How all of it looks is the theme's. A menu enters and leaves on the scheme's fast springs
+// (ui/menus.css): a short fade and 1 rem along y (a submenu along x, mirrored in RTL), and closing takes effect at once.
 import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link, type ButtonKind } from '@morphemecms/cms/src/standard/view';

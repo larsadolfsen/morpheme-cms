@@ -239,20 +239,55 @@
     margin: 0;
     border: 0;
     color: var(--mo-comp-block-text);
+    opacity: 0;
+    /* Enter and exit (M3, Transition patterns, Enter and exit: "Android components expand and collapse along the x or y axis as they enter and exit. Scale and
+       z-axis motion is avoided since they imply elevation change, which doesn't match M3's reduced elevation model"; "The direction a component enters is informed by
+       their location on screen, expanding away from the device edge. A menu at the top of the screen expands downwards"; Menus, Guidelines, Motion: "Menus use an
+       enter and exit transition. This animation creates a relationship between the menu and the element that generates it"; Applying transitions, Clean fades: "If a
+       fade is needed ... the fade should use a short duration"). A popover leaves the page only when its transition has ended (display, and overlay for the top
+       layer, with allow-discrete), so hidePopover() takes effect at once (focus goes back, input is not held) and the menu leaves where it stands. Springs only, by
+       size (plans/2026-12-01-page-transitions.md, rules 7 and 8): a menu covers a small part of the screen, so it takes the fast springs both ways (fast is the
+       fastest step, so what exits goes no faster); its fade is the fast effects spring. Only transform and opacity change. M3 prints no distance: the menu travels
+       1rem, as the Dialog does, along y from its button, along x from its item for a submenu (mirrored for a language written from the right). */
     transition:
       opacity var(--mo-sys-motion-spring-fast-effects),
-      scale var(--mo-sys-motion-spring-fast-spatial),
+      transform var(--mo-sys-motion-spring-fast-spatial),
       overlay var(--mo-sys-motion-spring-fast-spatial-duration) allow-discrete,
       display var(--mo-sys-motion-spring-fast-spatial-duration) allow-discrete;
   }
-  /* Closed, also when its groups lay it out (display: flex). */
+  /* Closed, also when its groups lay it out (display: flex); a leaving menu takes no input. */
   .mo-menu[popover]:not(:popover-open) {
     display: none;
+    pointer-events: none;
+  }
+  .mo-menu[popover]:popover-open {
+    opacity: 1;
   }
   @starting-style {
     .mo-menu[popover]:popover-open {
       opacity: 0;
-      scale: 0.97;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-menu[popover]:not(:popover-open) {
+      transform: translateY(-1rem);
+    }
+    .mo-menu__submenu[popover]:not(:popover-open) {
+      transform: translateX(-1rem);
+    }
+    .mo-menu__submenu[popover]:not(:popover-open):dir(rtl) {
+      transform: translateX(1rem);
+    }
+    @starting-style {
+      .mo-menu[popover]:popover-open {
+        transform: translateY(-1rem);
+      }
+      .mo-menu__submenu[popover]:popover-open {
+        transform: translateX(-1rem);
+      }
+      .mo-menu__submenu[popover]:popover-open:dir(rtl) {
+        transform: translateX(1rem);
+      }
     }
   }
   /* Under the button from its start (beside the item for a submenu); the other side when there is no room (flip-block,
@@ -274,11 +309,6 @@
         flip-block,
         flip-block flip-inline;
       inset: 0 0.5rem 0.5rem var(--mo-comp-menu-submenu-gap, 0.25rem);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mo-menu[popover] {
-      transition: none;
     }
   }
   .mo-menu__item-submenu,
