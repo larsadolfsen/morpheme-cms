@@ -376,7 +376,7 @@ export function useBlockDialog(
     if (open && look === 'sheet') {
       if (sheet && !sheet.open) sheet.showModal();
     } else if (sheet?.open) sheet.close();
-  }, [look, !!open]);
+  }, [look, open]);
 
   // The subpage (a block's fields on a compact window): a modal <dialog> over the form, as the crop view is. The form under it stays as it was
   // (its scroll place too), and does not scroll; the page's top and bottom bars are the dialog's own; it keeps above the on-screen keyboard.
@@ -462,7 +462,8 @@ export function useBlockDialog(
       card?.focus();
       // The sheet slides out on its own (closing does not wait for it) and keeps what it shows until it has left.
       if (dialog.current) await siteSheetLeft(dialog.current);
-      setOpen(null);
+      // Something opened while it left (a row from the Insert sheet's "Fill from a list") is not closed with it.
+      if (!openNow.current) setOpen(null);
     })();
   };
 
