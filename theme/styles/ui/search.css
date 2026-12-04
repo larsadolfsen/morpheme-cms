@@ -24,38 +24,35 @@
   /* Search (m3.material.io/components/search): the bar, and the view it opens. */
   .mo-search-bar {
     display: flex;
-    min-height: var(--mo-comp-search-bar-container-height, 3.5rem);
+    min-height: var(--mo-comp-search-bar-container-height);
     align-items: center;
     gap: 0.25rem;
-    border-radius: var(--mo-comp-search-bar-container-shape, var(--mo-comp-block-control-radius));
+    border-radius: var(--mo-comp-search-bar-container-shape);
     padding-inline-end: 0.25rem;
-    background: var(--mo-comp-search-bar-container-color, var(--mo-comp-block-surface));
-    color: var(--mo-comp-search-bar-text, var(--mo-comp-block-text));
+    background: var(--mo-comp-search-bar-container-color);
+    color: var(--mo-comp-search-bar-text);
     box-shadow:
-      inset 0 0 0 1px var(--mo-comp-search-bar-line, var(--mo-comp-block-line)),
-      var(--mo-comp-search-bar-shadow, var(--mo-sys-elevation-level3-rest-shadow));
+      inset 0 0 0 1px var(--mo-comp-search-bar-line),
+      var(--mo-comp-search-bar-shadow);
     transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
   .mo-search-bar:has(> .mo-search-bar__field:hover) {
-    background: var(
-      --mo-comp-search-bar-hover,
-      color-mix(in srgb, var(--mo-comp-block-text) 4%, var(--mo-comp-search-bar-container-color, var(--mo-comp-block-surface)))
-    );
+    background: var(--mo-comp-search-bar-hover);
   }
   .mo-search-bar__field {
     display: flex;
     min-width: 0;
-    min-height: var(--mo-comp-search-bar-container-height, 3.5rem);
+    min-height: var(--mo-comp-search-bar-container-height);
     flex: 1;
     align-items: center;
-    gap: var(--mo-comp-search-bar-leading-icon-leading-icon-label-space, 1rem);
+    gap: var(--mo-comp-search-bar-leading-icon-leading-icon-label-space);
     border: 0;
     border-radius: inherit;
-    padding: 0 0.5rem 0 var(--mo-comp-search-bar-leading-space, 1rem);
+    padding: 0 0.5rem 0 var(--mo-comp-search-bar-leading-space);
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size));
+    font-size: var(--mo-comp-search-bar-font-size);
     text-align: start;
     cursor: text;
   }
@@ -75,7 +72,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--mo-comp-search-bar-supporting-text-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-search-bar-supporting-text-color);
   }
   .mo-search-bar__trailing {
     display: flex;
@@ -93,7 +90,7 @@
     font: inherit;
   }
   .mo-search-bar__input::placeholder {
-    color: var(--mo-comp-search-bar-supporting-text-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-search-bar-supporting-text-color);
   }
   .mo-search-bar__input:focus {
     outline: none;
@@ -101,7 +98,7 @@
   :root[data-mo-input='keyboard'] .mo-search-bar:has(.mo-search-bar__input:focus-visible) {
     box-shadow:
       inset 0 0 0 var(--mo-sys-state-focus-indicator-thickness) var(--mo-sys-state-focus-indicator-color),
-      var(--mo-comp-search-bar-shadow, var(--mo-sys-elevation-level3-rest-shadow));
+      var(--mo-comp-search-bar-shadow);
   }
   /* The view: over the whole screen on a phone; docked from the medium width, where the bar is (search.script.ts sets where), and
      as the editor draws it. */
@@ -115,7 +112,7 @@
     overflow: hidden;
     border: 0;
     padding: 0;
-    background: var(--mo-comp-search-view-surface, var(--mo-sys-elevation-level3-color));
+    background: var(--mo-comp-search-view-surface);
     color: var(--mo-comp-block-text);
   }
   .mo-search-view[open] {
@@ -123,7 +120,7 @@
     flex-direction: column;
   }
   .mo-search-view::backdrop {
-    background: var(--mo-comp-search-view-scrim, transparent);
+    background: var(--mo-comp-search-view-scrim);
   }
   .mo-search-view:not(:modal) {
     position: relative;
@@ -136,14 +133,14 @@
   @media (min-width: 37.5rem) {
     .mo-search-view:not(:modal),
     .mo-search-view__docked {
-      min-width: var(--mo-comp-search-view-min-width, 22.5rem);
-      max-width: var(--mo-comp-search-view-max-width, 45rem);
+      min-width: var(--mo-comp-search-view-min-width);
+      max-width: var(--mo-comp-search-view-max-width);
     }
   }
   /* The view's container full screen: M3 specs, Color: "Surface container low", with the bar in "Surface container high". Docked (below) the bar and
      the results are two containers, both "Surface container high", with a gap between them. */
   dialog.mo-search-view {
-    background: var(--mo-comp-search-view-container-surface, var(--mo-sys-color-surface-container-low));
+    background: var(--mo-comp-search-view-container-surface);
   }
   /* From medium the view is a dropdown (M3 docked, "with a scrim covering main content"), not a layer over the page: a panel on the bar (--mo-comp-search-view-top, -left,
      -width: where the bar is), not modal. The scrim is a ::before of the panel behind its parts (the page stays reachable by pointer: a press on it closes the view). */
@@ -162,7 +159,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: var(--mo-comp-search-view-scrim, transparent);
+    background: var(--mo-comp-search-view-scrim);
   }
   /* M3 specs, tokens (contained, read 15 Nov 2026): "Search view contained docked bar results gap 2dp": the bar, where the bar was, and the results container
      under it. The bar has no margin of its own then (Compose and Material Web keep the bar where it was). Shapes, from Material Web's tokens (`search-view`): bar `contained-docked-bar-shape` corner-full, results `contained-docked-results-shape` corner-medium (12dp, as Compose's `dockedDropdownShape`); 28dp (`docked-container-shape`, extra large) is the divided style's one container. */
@@ -170,11 +167,11 @@
     margin: 0;
   }
   div.mo-search-view__docked .mo-search-view__body {
-    margin-top: var(--mo-comp-search-view-docked-gap, 0.125rem);
+    margin-top: var(--mo-comp-search-view-docked-gap);
     overflow: hidden;
-    border-radius: var(--mo-comp-search-view-contained-docked-results-shape, var(--mo-sys-shape-corner-medium));
-    background: var(--mo-comp-search-view-docked-surface, var(--mo-sys-color-surface-container-high));
-    box-shadow: var(--mo-comp-search-view-docked-shadow, none);
+    border-radius: var(--mo-comp-search-view-contained-docked-results-shape);
+    background: var(--mo-comp-search-view-docked-surface);
+    box-shadow: var(--mo-comp-search-view-docked-shadow);
   }
   /* The chips are 12dp from the container's top edge (the chip set's own 8dp room for the focus ring and 4dp): M3 prints no space for the row. */
   div.mo-search-view__docked .mo-search-view__filters {
@@ -185,18 +182,14 @@
   }
   .mo-search-view:not(:modal),
   .mo-search-view__docked {
-    border-radius: var(--mo-comp-search-view-docked-container-shape, var(--mo-comp-block-radius));
+    border-radius: var(--mo-comp-search-view-docked-container-shape);
     box-shadow:
-      0 0 0 1px var(--mo-comp-search-view-line, var(--mo-comp-block-line)),
-      var(--mo-comp-search-view-shadow, var(--mo-sys-elevation-level3-rest-shadow));
+      0 0 0 1px var(--mo-comp-search-view-line),
+      var(--mo-comp-search-view-shadow);
   }
   .mo-search-view__docked {
     inset: var(--mo-comp-search-view-top) auto auto var(--mo-comp-search-view-left);
-    width: clamp(
-      var(--mo-comp-search-view-min-width, 22.5rem),
-      var(--mo-comp-search-view-width),
-      var(--mo-comp-search-view-max-width, 45rem)
-    );
+    width: clamp(var(--mo-comp-search-view-min-width), var(--mo-comp-search-view-width), var(--mo-comp-search-view-max-width));
     height: auto;
     /* M3 specs, Measurements: docked container "Width Min: 360dp, max: 720dp", "Height Min: 240dp, max: 2/3 of screen height". The height never depends on
        where the bar is: a bar low in the window used to leave "the window below the bar" as its room, which is 0 at the bottom edge. */
@@ -220,19 +213,16 @@
      the divided style (.mo-search.mo-is-divided, below) has no filled bar. */
   .mo-search-view__header {
     display: flex;
-    min-height: var(--mo-comp-search-view-header-height, 3.5rem);
+    min-height: var(--mo-comp-search-view-header-height);
     flex-shrink: 0;
     align-items: center;
     gap: 0;
-    margin: var(--mo-comp-search-view-header-margin, 0.75rem);
+    margin: var(--mo-comp-search-view-header-margin);
     border-bottom: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
-    border-radius: var(--mo-comp-search-view-header-radius, var(--mo-comp-search-bar-container-shape, var(--mo-sys-shape-corner-full)));
+    border-radius: var(--mo-comp-search-view-header-radius);
     padding: 0 0.25rem;
-    background: var(
-      --mo-comp-search-view-header-surface,
-      var(--mo-comp-search-bar-container-color, var(--mo-sys-color-surface-container-high))
-    );
-    color: var(--mo-comp-search-bar-text, var(--mo-sys-color-on-surface));
+    background: var(--mo-comp-search-view-header-surface);
+    color: var(--mo-comp-search-bar-text);
   }
   .mo-search-view__input {
     min-width: 0;
@@ -243,7 +233,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: var(--mo-comp-search-bar-font-size, var(--mo-sys-typescale-body-large-size));
+    font-size: var(--mo-comp-search-bar-font-size);
     outline: none;
   }
   /* Keyboard focus in the field: M3's focus indicator (colour, thickness) as the search bar's, drawn on the bar container (the M3 search page
@@ -255,7 +245,7 @@
     outline: 2px solid transparent;
   }
   .mo-search-view__input::placeholder {
-    color: var(--mo-comp-search-bar-supporting-text-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-search-bar-supporting-text-color);
   }
   .mo-search-view__input::-webkit-search-cancel-button {
     appearance: none;
@@ -280,10 +270,10 @@
     min-height: 0;
     flex: 1;
     overflow-y: auto;
-    padding: var(--mo-comp-search-view-results-padding, 0.5rem 0);
+    padding: var(--mo-comp-search-view-results-padding);
   }
   .mo-search-view__results [role='option'][aria-selected='true'] {
-    background: var(--mo-comp-search-view-option-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-search-view-option-surface);
   }
   /* M3 Lists, tokens: "List list item trailing space 16dp": the icon of a button after an item is 16dp from the edge (its 48dp target holds 12dp). */
   .mo-search-view__results .mo-list__item-multi-action {
@@ -291,14 +281,14 @@
   }
   /* An item with a button after it (a recent search): the one highlight covers the item and its button. */
   .mo-search-view__results .mo-list__item-multi-action:has(> [role='option'][aria-selected='true']) {
-    background: var(--mo-comp-search-view-option-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-search-view-option-surface);
   }
   .mo-search-view__results .mo-list__item-multi-action > [role='option'][aria-selected='true'] {
     background: transparent;
   }
   /* Full screen: the bar clears the notch. */
   .mo-search-view:modal .mo-search-view__header {
-    margin-top: max(var(--mo-comp-search-view-header-margin, 0.75rem), env(safe-area-inset-top));
+    margin-top: max(var(--mo-comp-search-view-header-margin), env(safe-area-inset-top));
   }
   .mo-search-view__empty {
     margin: 0;
@@ -309,21 +299,21 @@
      separate a list of suggestions or results into groups"); with no bar to dock under it stands near the top, in the middle (M3 is silent
      there: the size is the view's own, --mo-comp-search-view-width). */
   .mo-search-view__group + .mo-search-view__group {
-    margin-top: var(--mo-comp-search-view-group-gap, 0.5rem);
+    margin-top: var(--mo-comp-search-view-group-gap);
   }
   .mo-search-view__group-label {
     /* In line with the list items' text and icons (M3 lists, specs: "Leading element left padding 16dp"). */
     padding: 0.5rem 1rem 0.25rem;
-    color: var(--mo-comp-search-view-group-label-text, var(--mo-comp-block-muted));
+    color: var(--mo-comp-search-view-group-label-text);
     font-size: var(--mo-sys-typescale-label-medium-size);
     line-height: var(--mo-sys-typescale-label-medium-line-height);
     font-weight: var(--mo-sys-typescale-label-medium-weight);
     letter-spacing: var(--mo-sys-typescale-label-medium-tracking);
   }
   .mo-search-view__docked:not([style*='--mo-comp-search-view-top']) {
-    inset: var(--mo-comp-search-view-top-default, 4rem) 0 auto 0;
+    inset: var(--mo-comp-search-view-top-default) 0 auto 0;
     margin: 0 auto;
-    width: min(var(--mo-comp-search-view-width-default, 36rem), calc(100dvw - 2rem));
+    width: min(var(--mo-comp-search-view-width-default), calc(100dvw - 2rem));
     min-height: var(--mo-comp-search-view-min-height);
     max-height: var(--mo-comp-search-view-max-height);
   }
@@ -344,13 +334,12 @@
      container with no gap. The bar is not a filled pill in the view: its header is transparent and straight, the divider under it. The unfocused search bar
      is the same in both styles (M3 prints no other). */
   .mo-search.mo-is-divided .mo-search-view {
-    background: var(--mo-comp-search-view-divided-container-surface, var(--mo-sys-color-surface-container-high));
+    background: var(--mo-comp-search-view-divided-container-surface);
   }
   .mo-search.mo-is-divided .mo-search-view__header {
-    min-height: var(--mo-comp-search-view-divided-header-height, 4.5rem);
+    min-height: var(--mo-comp-search-view-divided-header-height);
     margin: 0;
-    border-bottom: var(--mo-comp-search-view-divider-thickness, 1px) solid
-      var(--mo-comp-search-view-divider-color, var(--mo-sys-color-outline));
+    border-bottom: var(--mo-comp-search-view-divider-thickness) solid var(--mo-comp-search-view-divider-color);
     border-radius: 0;
     background: transparent;
   }
@@ -359,17 +348,16 @@
     padding-top: env(safe-area-inset-top);
   }
   .mo-search.mo-is-divided div.mo-search-view__docked .mo-search-view__header {
-    min-height: var(--mo-comp-search-view-divided-docked-header-height, 3.5rem);
+    min-height: var(--mo-comp-search-view-divided-docked-header-height);
   }
   /* Docked: the one container (the panel is transparent in the contained style, with the bar and the results as two containers). */
   .mo-search.mo-is-divided div.mo-search-view.mo-search-view__docked {
-    border-radius: var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large));
-    background: var(--mo-comp-search-view-divided-container-surface, var(--mo-sys-color-surface-container-high));
+    border-radius: var(--mo-comp-search-view-docked-container-shape);
+    background: var(--mo-comp-search-view-divided-container-surface);
   }
   .mo-search.mo-is-divided div.mo-search-view__docked .mo-search-view__body {
     margin-top: 0;
-    border-radius: 0 0 var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large))
-      var(--mo-comp-search-view-docked-container-shape, var(--mo-sys-shape-corner-extra-large));
+    border-radius: 0 0 var(--mo-comp-search-view-docked-container-shape) var(--mo-comp-search-view-docked-container-shape);
     background: transparent;
     box-shadow: none;
   }

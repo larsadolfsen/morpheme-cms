@@ -10,6 +10,13 @@ export const allow = [
     line: /--mo-comp-button-pressed-radius/,
     reason: 'a hook for a theme to set; unset on purpose, so the pressed shape is not drawn (M3 pressed shape)',
   },
+  // The vibrant menu's hover layer was 14% before 0.19.10 step 4.2 (read with no fallback); the same value, now on one line the check can see.
+  {
+    kind: 'state-layer',
+    file: /^theme\/styles\/tokens\/ui\/comp\/menu\.css$/,
+    line: /--mo-comp-menu-item-hover-surface: color-mix\(in srgb, var\(--mo-comp-menu-vibrant-text\) 14%/,
+    reason: "the vibrant menu's hover layer, 14%, unchanged by step 4.2; M3's 8% is a visible change for the base theme",
+  },
   // The text style's keys and code blocks: the typography plugin's own greys, kept as they were (batch T13); a later, visible change moves them to roles.
   {
     kind: 'fixed-colour',

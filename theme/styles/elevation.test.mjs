@@ -46,7 +46,7 @@ for (const [name, value] of Object.entries(tokens)) {
 // Neutral parts: the resting surface reads the part's own variable, then its level's colour.
 const surfaces = [
   ['elevated button', 'background: var(--mo-comp-button-elevated-surface);', 1],
-  ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
+  ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface);', 1],
   ['elevated card', 'background: var(--mo-comp-card-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['outlined card', 'background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));', 1],
   ['dialog (also date and time picker)', 'background: var(--mo-comp-dialog-surface, var(--mo-sys-elevation-level3-color));', 1],
@@ -63,11 +63,7 @@ const surfaces = [
     2,
   ],
   ['scrolled top app bar', 'background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));', 1],
-  [
-    'menu, menu group and select list',
-    'background: var(--mo-comp-menus-standard-container-color, var(--mo-sys-elevation-level2-color));',
-    3,
-  ],
+  ['menu, menu group and select list', 'background: var(--mo-comp-menus-standard-container-color);', 3],
   [
     'modal navigation drawer (the expanded rail, modal)',
     'background: var(--mo-comp-navigation-drawer-surface, var(--mo-sys-elevation-level2-color));',
@@ -81,7 +77,7 @@ const surfaces = [
   ['rich tooltip', 'background: var(--mo-comp-tooltip-rich-surface, var(--mo-sys-elevation-level2-color));', 1],
   ['standard navigation rail', 'background: var(--mo-comp-navigation-rail-surface, var(--mo-sys-elevation-level0-color));', 1],
   ['modal navigation rail', 'background: var(--mo-comp-navigation-rail-modal-surface, var(--mo-sys-elevation-level2-color));', 1],
-  ['search view', 'background: var(--mo-comp-search-view-surface, var(--mo-sys-elevation-level3-color));', 1],
+  ['search view', 'background: var(--mo-comp-search-view-surface);', 1],
 ];
 
 for (const [part, line, times] of surfaces) {
@@ -93,7 +89,7 @@ for (const [part, line, times] of surfaces) {
 // Parts that keep their surface: the top app bar at rest, and the role parts.
 const unchanged = [
   'background: var(--mo-comp-top-app-bar-surface, color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent));',
-  'background: var(--mo-comp-search-bar-container-color, var(--mo-comp-block-surface));',
+  'background: var(--mo-comp-search-bar-container-color);',
   'background: var(--mo-comp-nav-bar-container-color, var(--mo-comp-block-surface));',
   'background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));',
   'background: var(--mo-comp-switch-unselected-handle-color, var(--mo-comp-block-surface));',
@@ -119,7 +115,7 @@ test('no part reads the old surface fallbacks', () => {
 // --mo-sys-elevation-levelN-rest-shadow, which Material sets to no shadow (elevation spec, batch 3).
 const restShadows = [
   ['elevated button', 'box-shadow: var(--mo-comp-button-elevated-shadow);', 2],
-  ['elevated chip', 'box-shadow: var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level1-shadow));', 2],
+  ['elevated chip', 'box-shadow: var(--mo-comp-chip-elevated-shadow);', 2],
   ['elevated card', '--mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level1-shadow));', 1],
   [
     'modal side sheet (container and wide layout)',
@@ -141,9 +137,9 @@ const restShadows = [
     'box-shadow: var(--mo-comp-navigation-drawer-shadow, var(--mo-sys-elevation-level2-shadow));',
     1,
   ],
-  ['menu, menu group and select list', 'var(--mo-comp-menu-container-elevation, var(--mo-sys-elevation-level2-shadow));', 3],
+  ['menu, menu group and select list', 'var(--mo-comp-menu-container-elevation);', 3],
   ['rich tooltip', 'var(--mo-comp-tooltip-rich-shadow, var(--mo-sys-elevation-level2-shadow));', 1],
-  ['search view', 'var(--mo-comp-search-view-shadow, var(--mo-sys-elevation-level3-rest-shadow));', 1],
+  ['search view', 'var(--mo-comp-search-view-shadow);', 1],
   ['floating toolbar', 'var(--mo-comp-toolbar-floating-shadow, var(--mo-sys-elevation-level3-shadow));', 1],
   ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow);', 2],
   ['snackbar', 'box-shadow: var(--mo-comp-snackbar-shadow, var(--mo-sys-elevation-level3-shadow));', 1],

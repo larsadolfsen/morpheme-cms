@@ -83,6 +83,10 @@ adds its line here: the token, the selector and its file.
 | `--mo-comp-button-filled-container-color`, `--mo-comp-button-elevated-selected-surface` | `.mo-block-cards__primary .mo-block-cards__card`, `.mo-block-cards__secondary .mo-block-cards__card`, `.mo-block-cards__tertiary .mo-block-cards__card` | `theme/styles/tokens/ui/comp/button.css` |
 | `--mo-comp-icon-button-filled-container-color`, `--mo-comp-icon-button-standard-selected-text` | the same three card selectors | `theme/styles/tokens/ui/comp/icon-button.css` |
 | `--mo-comp-fab-primary-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/fab.css` |
+| `--mo-comp-text-field-affix-color`, `--mo-comp-text-field-icon-color`, `--mo-comp-text-field-label-color`, `--mo-comp-text-field-supporting-color` | the same three card selectors | `theme/styles/tokens/ui/comp/text-field.css` |
+| `--mo-comp-exposed-dropdown-menu-icon-color`, `--mo-comp-menu-group-label-text`, `--mo-comp-menu-item-icon-color`, `--mo-comp-menu-item-supporting-text` | the same three card selectors | `theme/styles/tokens/ui/comp/menu.css` |
+| `--mo-comp-chip-disabled-line`, `--mo-comp-chip-disabled-selected-surface`, `--mo-comp-chip-disabled-text` | the same three card selectors | `theme/styles/tokens/ui/comp/chip.css` |
+| `--mo-comp-search-bar-text`, `--mo-comp-search-view-group-label-text` | the same three card selectors | `theme/styles/tokens/ui/comp/search.css` |
 
 ## Fonts
 
