@@ -1,0 +1,6 @@
+{
+  "id": "fabmenu-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Handlingerne i en FAB-menu glider op og toner ind, og toner ud og glider ned, når den lukkes"
+}
