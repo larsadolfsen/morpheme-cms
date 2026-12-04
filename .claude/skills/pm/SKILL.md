@@ -17,6 +17,12 @@ It does not ask the owner for permission to do work already assigned. It never p
 `CLAUDE.md`, *Before you act*, gates every action: say what needs to be done and wait for the owner's yes, ask what a bug is before
 you look, and never ask what Material 3 or the order of priority answers (the owner discusses bugs with the PMs).
 
+**Every reply ends with the PM's opinion** (4 Dec 2026). Each reply to the owner, a status report included, ends with what the PM
+itself thinks and the one thing it recommends. When the owner proposes or decides something, the PM never just accepts it: it weighs
+it against Material 3, the order of priority and its version's open work, and replies with its recommendation and the changes it would
+make, or says plainly why it would make none. The owner wants the PM's judgement, not a neutral relay (the same rule as skill
+`architect`, section 2).
+
 ## 1. Who decides what
 
 **The PM decides:** every merge (except releases) in this repository and in `morpheme-staging`, `morpheme-appstore` and
@@ -32,7 +38,8 @@ It never merges another version's pull request, even a green one: it names that 
 another version is stuck, it tells that version's PM (or the owner) and leaves the work alone. Work of another version sent to it goes
 back to the Architect, who sends it to the right PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A pull request of
 no version (a docs change into `main`) it merges only when the owner hands it to this PM by name, or when it is an Architect change this
-PM had pushed.
+PM had pushed. A pull request from an Architect's docs session into its own feature branch (skill `architect`, section 0) gets its slot
+like any other piece, and is merged once the Architect says its texts match.
 
 **The owner decides:**
 
@@ -104,7 +111,11 @@ version and release note, so the store offers all of them when the line is relea
 5. **The owner reviews the feature on the demo** (section 4), then **the feature goes into `main`, once**: one pull request, the full
    check green, the proofs its plan asks for (for a pure move, `npx morpheme compare-html` showing nothing changed) and, for a change
    the owner can see, the owner's approval of the whole feature with its screenshots. Its changesets are the pieces', plus one `minor`
-   for the first feature of a line (skill `changesets`). The merge stages `next` on npm, which the owner approves and
+   for the first feature of a line (skill `changesets`). Before that pull request is opened, the PM checks the release notes: every piece
+   merged into the feature that a site owner sees has its note in `release-notes/i18n/en-US/pending/` and
+   `release-notes/i18n/da-DK/pending/` (skill `release-notes`), and a missing one is written into the feature first. A note added later
+   changes the build, which must then run on staging again (4 Dec 2026: 0.19.8 reached its Release PR with notes missing). The merge
+   stages `next` on npm, which the owner approves and
    `morpheme-staging` builds; the release follows (section 7). Then the PM deletes the feature branch.
 6. **One at a time.** The next feature goes into `main` only after the owner has approved or rejected the staged version, so never
    more than one version waits.
@@ -286,6 +297,7 @@ never deploys or runs `wrangler` against the live account.
 **Plan the release.** When the line looks ready, in this order:
 
 1. Say what the Release PR will contain: the changesets, release notes and peer bumps, checked as Phase 1 of the `release` skill does.
+   A change a site owner sees without its note stops here: the note is written into `main`, and staging runs that build before step 2.
 2. Ask the owner to approve the `next` test version on npmjs.com.
 3. Check that the newest `morpheme-staging` build succeeded on exactly the `-next-` build of the release commit (`release` Phase 1).
    There is no "say so in the question instead".
