@@ -39,7 +39,7 @@ export function transitionsReduced(): boolean {
  * the list's path, the page's path and the card's place among the list's cards. The new page names its first image (`#mo-hero`), or the card of the note when it is
  * the list again, only when the note says the move is that one and the addresses are the same. One name is on one element at a time, so no two cards, and no name
  * of a path or an address, can clash. A note that does not fit the move is deleted. Nothing is named, and the move is `forward` or `backward`, when the page does
- * not show the same image first, with reduced motion (the container's shape moving is a decorative effect, M3, Applying transitions: "Disable decorative effects
+ * not show the same image first, when the card is hidden (the posts block that shows a few at random hides the rest), with reduced motion (the container's shape moving is a decorative effect, M3, Applying transitions: "Disable decorative effects
  * like parallax or shape morphing") and where the session's storage is not there.
  *
  * Written into the <head> by Base.astro: the new page's `pagereveal` comes before its first paint, so a module script, which runs after the page is read,
@@ -85,6 +85,9 @@ export function transitionTypeScript(hrefs: string[]): string {
   var hero = function () {
     return document.getElementById(${JSON.stringify(HERO_ID)});
   };
+  var shown = function (image) {
+    return !image.closest('[hidden]');
+  };
   var cardLink = function (image) {
     var link = image.closest('a');
     return link ? pathOf(link.href) : '';
@@ -109,7 +112,7 @@ export function transitionTypeScript(hrefs: string[]): string {
     if (note && image && note.page === here && note.list === to && image.getAttribute('src') === note.src) return name(image);
     var all = cards();
     var own = all.filter(function (card) {
-      return cardLink(card) === to;
+      return cardLink(card) === to && shown(card);
     });
     var card =
       own.find(function (c) {
@@ -127,7 +130,7 @@ export function transitionTypeScript(hrefs: string[]): string {
     if (note.page === to && note.list === from) image = hero();
     else if (note.list === to && note.page === from) {
       image = cards()[note.n] || null;
-      if (image && cardLink(image) !== note.page) image = null;
+      if (image && (cardLink(image) !== note.page || !shown(image))) image = null;
     }
     if (image && image.getAttribute('src') === note.src) return image;
     write(null);

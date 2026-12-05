@@ -50,6 +50,7 @@ export default function PostList({
                 <Img
                   image={post.image}
                   alt=""
+                  hero={Boolean(post.href)}
                   className="mo-list__item-image mo-post-list__image"
                   sizes={`(min-width: ${BREAKPOINTS.medium}px) 128px, 88px`}
                 />

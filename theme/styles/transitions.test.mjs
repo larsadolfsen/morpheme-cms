@@ -170,15 +170,15 @@ test('an expressive site slides its pages on the standard scheme springs; no oth
   assert.deepEqual(SPRINGS.expressive.effects, SPRINGS.standard.effects, 'the fades move the same on every scheme');
 });
 
-// A page for the script: its cards' images (each `{ src, href }`, a card whose link goes to `href`), its first image (`hero`, an address) and the session's
+// A page for the script: its cards' images (each `{ src, href, hidden }`, a card whose link goes to `href`, in a hidden list item or not), its first image (`hero`, an address) and the session's
 // storage (`store`, shared by the pages of one visit), the visitor's motion setting (`motion`) and whether storage is there at all.
 function pageOf({ cards = [], hero, store = new Map(), motion = false, storage = true } = {}) {
-  const images = cards.map(({ src, href }) => {
+  const images = cards.map(({ src, href, hidden = false }) => {
     const link = { href: new URL(href, 'https://site.test').href };
     const image = {
       style: { viewTransitionName: '' },
       getAttribute: (name) => (name === 'src' ? src : null),
-      closest: (selector) => (selector === 'a' ? link : null),
+      closest: (selector) => (selector === 'a' ? link : selector === '[hidden]' && hidden ? link : null),
     };
     link.closest = () => link;
     return Object.assign(image, { link });
@@ -564,4 +564,56 @@ test("the match is written down where it is made: the card has data-mo-hero, the
   const base = read('../layouts/Base.astro');
   assert.match(base, /\{hero && <link rel="expect" href=\{`#\$\{HERO_ID\}`\} blocking="render" \/>\}/);
   assert.match(read('../layouts/PageLayout.astro'), /hero=\{Boolean\(image\)\}/);
+});
+
+test('a card in a hidden item (the posts block that picks a few at random) is none of the move, in either direction', () => {
+  // Leaving: the hidden card to the same page is not named; the shown one is.
+  const store = new Map();
+  const list = pageOf({
+    store,
+    cards: [
+      { src: '/images/a.webp', href: '/blog/a', hidden: true },
+      { src: '/images/a.webp', href: '/blog/a' },
+    ],
+  });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), [list.images[1]], 'only the shown card, though the hidden one is first');
+  // Back: the list is drawn again with another pick, so the card of the note is hidden: no container transform, the move is backward.
+  const page = pageOf({ store, hero: '/images/a.webp' });
+  arrive(page, { here: '/blog/a/', from: '/blog/' });
+  const again = pageOf({
+    store,
+    cards: [
+      { src: '/images/a.webp', href: '/blog/a', hidden: true },
+      { src: '/images/a.webp', href: '/blog/a', hidden: true },
+    ],
+  });
+  assert.deepEqual(arrive(again, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
+  assert.deepEqual(
+    again.images.filter((image) => image.style.viewTransitionName),
+    [],
+    'nothing named',
+  );
+  assert.ok(!store.has(HERO_KEY), 'the note is deleted');
+});
+
+test("a post card is a source too: the image of a posts-block card (list or newest large) has data-mo-hero, and the post's first image the id mo-hero and the wait", () => {
+  const img = read('../components/Img.tsx');
+  assert.match(img, /data-mo-hero=\{hero \? '' : undefined\}/, 'the shared image draws the attribute on request');
+  assert.match(read('../components/PostList.tsx'), /hero=\{Boolean\(post\.href\)\}/, 'the posts of a list');
+  assert.match(read('../components/BlogPosts.tsx'), /hero=\{Boolean\(featured\.href\)\}/, 'the newest post, large');
+  assert.equal(
+    (read('../components/PostCard.tsx').match(/hero/g) ?? []).length,
+    0,
+    'the related post card under a post is not a source (the block is)',
+  );
+  assert.match(read('../components/Img.astro'), /\bid=\{id\}/);
+  const layout = read('../layouts/PostLayout.astro');
+  assert.match(layout, /<Img\s+id=\{HERO_ID\}/, "the featured image is the page's first image");
+  assert.match(
+    layout,
+    /const hero = Boolean\(image \|\| firstImage\(post\.body\)\);/,
+    'or the text shows it first (rehypeResponsiveImages names that one)',
+  );
+  assert.match(layout, /hero=\{hero\}/, 'and the page waits for it');
 });
