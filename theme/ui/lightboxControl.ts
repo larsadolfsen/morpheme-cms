@@ -19,7 +19,9 @@
 // A pinch of two fingers (the pointers) or of a touchpad (`wheel` events with `ctrlKey`, which the browser would zoom the page by) zooms the image round the centre of the pinch (M3, Gestures, Pinch: "People can scale surfaces"), from fit
 // to the image's own size, never beyond it (zoomLimit): M3 prints no limit, and the 2x of the double tap is that gesture's alone. The centre moves the image as the pan does, kept so its edges leave no gap (pinchPan, lightboxMath.mjs);
 // a pinch that ends at fit puts the image back in the middle. The zoom, its limit and the edges that leave no gap are those of the picture the image draws (containFit), not of its box: with `object-fit: contain`
-// a portrait image in a wide box is a narrower picture with bars at its sides, and measured by the box it would be "already at its own size". The `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
+// a portrait image in a wide box is a narrower picture with bars at its sides, and measured by the box it would be "already at its own size". The `+` and `-` keys and the two buttons in the header (M3, Desktop interaction, Zooming & panning:
+// "Include dedicated + and - icon buttons"; the keys are the shortcuts it asks for, "Support keyboard shortcuts") take the same step as the double tap, round the middle of the picture at fit and of what is seen when zoomed (steppedZoom),
+// with no pan of their own: the zoom keeps the edges that leave no gap. A button is disabled where it has nothing to do (zoomAvailable). The largest copy is a later step of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
 import { dialog } from '@theme/ui/dialogControl';
 import {
   containFit,
@@ -33,7 +35,9 @@ import {
   pinchPan,
   pinchScale,
   reanchored,
+  steppedZoom,
   wheelScale,
+  zoomAvailable,
   zoomLimit,
 } from '@theme/ui/lightboxMath.mjs';
 import { heroShown, transitionDocument, transitionHero } from '@theme/ui/transitions';
@@ -94,6 +98,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   const previous = el.querySelector<HTMLButtonElement>('[data-lightbox-previous]');
   const next = el.querySelector<HTMLButtonElement>('[data-lightbox-next]');
   const count = el.querySelector<HTMLElement>('[data-lightbox-count]');
+  const zoomIn = el.querySelector<HTMLButtonElement>('[data-lightbox-zoom-in]');
+  const zoomOut = el.querySelector<HTMLButtonElement>('[data-lightbox-zoom-out]');
   let total = 0;
   let current = 0;
   // The image the track is moving to: `current` once the move has been drawn, so two quick presses of Next count two.
@@ -114,6 +120,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (previous) previous.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
     play(index);
+    syncZoom();
   }
 
   // The zoom (M3, Gestures, Double tap: "Two quick taps allows people to zoom in and out of content"): the one image zoomed in, if any, by `data-zoomed` (lightbox.css scales it).
@@ -131,6 +138,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let originY = 0;
   let scale = 1;
   let limit = 1;
+  // The double tap's zoom of the image that is zoomed (its token), which + and - take as their step.
+  let step = 1;
   // The drag that is panning, or a press that may become one.
   let drag: {
     id: number;
@@ -201,6 +210,28 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       void getComputedStyle(image).scale;
       delete el.dataset.zoomInstant;
     }
+    syncZoom();
+  }
+
+  // The double tap's zoom: what the image's token says (the same step the + and - buttons take).
+  const stepOf = (image: HTMLElement) => parseFloat(getComputedStyle(image).getPropertyValue('--mo-comp-lightbox-zoom-double-tap')) || 1;
+
+  // + and - are disabled where they have nothing to do. A button that has the focus when it is disabled hands it to the other one, or to the track, so the keys keep reaching the dialog.
+  function syncZoom() {
+    if (!zoomIn || !zoomOut) return;
+    const image = heroOf(current);
+    const shown = image instanceof HTMLImageElement ? image : null;
+    const zoomed = shown !== null && zoomedImage() === shown;
+    const available = zoomAvailable(
+      zoomed ? scale : 1,
+      zoomed ? step : shown ? stepOf(shown) : 1,
+      zoomed ? limit : shown ? limitOf(shown) : 1,
+    );
+    const had = document.activeElement;
+    zoomIn.disabled = !available.zoomIn;
+    zoomOut.disabled = !available.zoomOut;
+    if (had === zoomIn && zoomIn.disabled) (zoomOut.disabled ? track : zoomOut).focus();
+    else if (had === zoomOut && zoomOut.disabled) (zoomIn.disabled ? track : zoomIn).focus();
   }
 
   // How many times the image can be enlarged: its own size, the width in pixels of its largest copy, over the width of the picture it is shown as (its layout box, which a transition's scale does not change, and not the box
@@ -222,6 +253,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     fitBox = image.getBoundingClientRect();
     layout = pictureOf(image, fitBox);
     limit = max;
+    step = stepOf(image);
     scale = 1;
     originX = (originPercent(x, layout.left, layout.width) / 100) * layout.width;
     originY = (originPercent(y, layout.top, layout.height) / 100) * layout.height;
@@ -239,6 +271,29 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (max <= 1) return;
     // The zoom is the double tap's own (`zoom-factor`, lightbox.css); a pinch measures it when it begins.
     startZoom(image, max, x, y);
+    // It goes to the double tap's zoom (the token), never beyond its own size.
+    scale = Math.min(step, max);
+    syncZoom();
+  }
+
+  // + or -, the keys and the buttons: one step of the double tap's. From fit, + zooms round the middle of the picture; zoomed, round the middle of what is seen (a pinch that stopped short is taken up to the step);
+  // - goes back to fit.
+  function zoomBy(direction: 1 | -1) {
+    if (leaving || opening) return;
+    const image = heroOf(current);
+    if (!(image instanceof HTMLImageElement)) return;
+    const zoomed = zoomedImage() === image;
+    if (direction < 0) return void (zoomed && resetZoom());
+    const view = track.getBoundingClientRect();
+    if (!zoomed) {
+      const picture = pictureOf(image, image.getBoundingClientRect());
+      return toggleZoom(image, picture.left + picture.width / 2, picture.top + picture.height / 2);
+    }
+    const centre = { x: view.left + view.width / 2, y: view.top + view.height / 2 };
+    const ready = pinchable(centre);
+    if (!ready) return;
+    const to = steppedZoom(scale, 1, step, limit);
+    if (to > scale) zoomTo(grip(ready, centre), to, centre);
   }
 
   // A pinch (of fingers or a touchpad) holds the image by one point for as long as it lasts: the image point under the centre of the pinch when it began. The zoom grows from that point and the image follows the centre,
@@ -279,6 +334,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       ),
     );
     image.style.setProperty('--mo-comp-lightbox-zoom-factor', String(scale));
+    syncZoom();
   }
 
   // The image in view that a pinch zooms, ready for it: a zoom that is going is let finish, one that has not begun begins at the centre of the pinch.
@@ -460,6 +516,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
           opening = false;
         }
         await ready(heroOf(current));
+        syncZoom();
       },
     );
   }
@@ -607,6 +664,10 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     const image = imageAt(e.target);
     if (pointer === 'mouse' && image) toggleZoom(image, e.clientX, e.clientY);
   });
+  // An image that is decoded after the Lightbox has drawn it has a size to zoom to only then (a `load` does not bubble).
+  track.addEventListener('load', () => syncZoom(), true);
+  zoomIn?.addEventListener('click', () => zoomBy(1));
+  zoomOut?.addEventListener('click', () => zoomBy(-1));
   previous?.addEventListener('click', () => move(-1));
   next?.addEventListener('click', () => move(1));
   el.addEventListener('keydown', (e) => {
@@ -615,6 +676,9 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     else if (e.key === 'ArrowRight') move(step);
     else if (e.key === 'Home') slide(0);
     else if (e.key === 'End') slide(total - 1);
+    // The keys of the browser's own zoom (Ctrl or Cmd with + or -) and Alt's are not ours.
+    else if ((e.key === '+' || e.key === '=') && !(e.ctrlKey || e.metaKey || e.altKey)) zoomBy(1);
+    else if (e.key === '-' && !(e.ctrlKey || e.metaKey || e.altKey)) zoomBy(-1);
     else return;
     e.preventDefault();
   });

@@ -179,3 +179,31 @@ export function pinchPan(wanted, pivot, fraction, size, viewStart, viewSize) {
   const atEnd = viewStart + viewSize - (1 - fraction) * size - pivot;
   return Math.min(Math.max(wanted, Math.min(atStart, atEnd)), Math.max(atStart, atEnd));
 }
+
+/**
+ * The zoom a press of + or - reaches. The step is the double tap's: fit (1) and `step` times fit, never beyond the image's own size (`limit`, `zoomLimit`), so + goes from fit to the
+ * smaller of `step` and `limit` and - goes back to fit. Material 3 prints no step size ("Include dedicated + and - icon buttons", Desktop interaction, Zooming & panning). A pinch can leave
+ * the image between fit and the step or past it: + takes it up to the step and never down from beyond it, - always goes to fit.
+ * @param {number} scale The zoom now (1 is fit).
+ * @param {1 | -1} direction 1 for +, -1 for -.
+ * @param {number} step The double tap's zoom.
+ * @param {number} limit
+ * @returns {number}
+ */
+export function steppedZoom(scale, direction, step, limit) {
+  if (direction < 0) return 1;
+  return Math.max(scale, Math.min(step, Math.max(1, limit)));
+}
+
+/**
+ * Whether + and - have anything to do at this zoom: + until the zoom is at the step (or the image's own size, when that is smaller), - while the zoom is above fit. The buttons are disabled
+ * where they have not.
+ * @param {number} scale The zoom now (1 is fit).
+ * @param {number} step The double tap's zoom.
+ * @param {number} limit
+ * @returns {{ zoomIn: boolean, zoomOut: boolean }}
+ */
+export function zoomAvailable(scale, step, limit) {
+  const to = steppedZoom(scale, 1, step, limit);
+  return { zoomIn: to - scale > 1e-3, zoomOut: scale - 1 > 1e-3 };
+}

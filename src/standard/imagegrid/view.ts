@@ -38,6 +38,8 @@ export type ImageGridTexts = {
   close: string;
   previous: string;
   next: string;
+  zoomIn: string;
+  zoomOut: string;
   position: string;
   /** The name of a card's link when its image has no text and the card no caption ("Image"). */
   linkName: string;

@@ -1247,6 +1247,154 @@ async function checkLightboxZoom(kind, width, height, rtl) {
   await run(true);
 }
 
+/** The `+` and `-` keys and the two buttons of the Lightbox zoom an image (M3, Desktop interaction, Zooming & panning: "Single-pointer control: Include dedicated + and - icon buttons", and "Support keyboard shortcuts";
+ * plan `2026-12-02-0-19-9.md`, batch 9 step 4): one step, the double tap's (twice the fit size, or the image's own size when that is less), round the middle of the picture, which stays where it is; `-` and Zoom out go back to fit.
+ * Zoom out is disabled at fit and Zoom in at the step, and a button that holds the focus when it is disabled hands it to the other one, so the keys still reach the dialog. A zoomed image leaves no gap in the track,
+ * Ctrl or Cmd with the keys (the browser's own zoom) does nothing, and moving to another image puts the zoom and the buttons back. With reduced motion the zoom has no motion. 390 px uses a real touch for the buttons (a tap),
+ * 1280 px a real mouse; the keys are the keyboard's. Chromium ignores a press during a view transition, so each press waits for the one before to end. */
+async function checkLightboxZoomKeys(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox zoom keys and buttons${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, settled, read, first, start, expected, near } = setup;
+    const zoomIn = dialog.locator('[data-lightbox-zoom-in]');
+    const zoomOut = dialog.locator('[data-lightbox-zoom-out]');
+    const closeButton = dialog.locator('[data-dialog-close]');
+    const wait = () => page.waitForTimeout(reducedMotion ? 60 : 1200);
+    const state = async () => ({ zoomIn: !(await zoomIn.isDisabled()), zoomOut: !(await zoomOut.isDisabled()) });
+    const expectState = async (what, zoomInOn, zoomOutOn) => {
+      const now = await state();
+      if (now.zoomIn !== zoomInOn || now.zoomOut !== zoomOutOn)
+        problems.push(
+          `${label}: ${mode}: ${what}: Zoom in is ${now.zoomIn ? 'on' : 'disabled'} and Zoom out ${now.zoomOut ? 'on' : 'disabled'}, not ${zoomInOn ? 'on' : 'disabled'} and ${zoomOutOn ? 'on' : 'disabled'}`,
+        );
+    };
+    // No gap: where the zoomed picture is larger than the track it covers it, and where it is not it stays inside it.
+    const gaps = (r) => {
+      const p = r.picture;
+      const v = r.view;
+      const slack = 2;
+      const along = (start, size, viewStart, viewSize) =>
+        size > viewSize + 1
+          ? start <= viewStart + slack && start + size >= viewStart + viewSize - slack
+          : start >= viewStart - slack && start + size <= viewStart + viewSize + slack;
+      return !along(p.left, p.width, v.left, v.width) || !along(p.top, p.height, v.top, v.height);
+    };
+    const keyTo = async (key, what) => {
+      await closeButton.focus();
+      await page.keyboard.press(key);
+      await wait();
+      return read();
+    };
+    // The buttons: named, in the window, Zoom out disabled at fit.
+    const names = await dialog.evaluate((d) => ({
+      zoomIn: d.querySelector('[data-lightbox-zoom-in]')?.getAttribute('aria-label') ?? '',
+      zoomOut: d.querySelector('[data-lightbox-zoom-out]')?.getAttribute('aria-label') ?? '',
+    }));
+    if (!names.zoomIn || !names.zoomOut || names.zoomIn === names.zoomOut)
+      problems.push(`${label}: ${mode}: the zoom buttons' names are "${names.zoomIn}" and "${names.zoomOut}"`);
+    for (const [name, button] of [
+      ['Zoom in', zoomIn],
+      ['Zoom out', zoomOut],
+    ]) {
+      const box = await button.boundingBox();
+      if (!box || box.x < 0 || box.x + box.width > width || box.y < 0 || box.y + box.height > height)
+        problems.push(`${label}: ${mode}: the ${name} button is not inside the window (${JSON.stringify(box)})`);
+    }
+    await expectState('at fit', true, false);
+    // `-` at fit does nothing.
+    let now = await keyTo('-', 'minus at fit');
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: - at fit zoomed the image (scale ${now.scale})`);
+    // The browser's own zoom keys are not ours.
+    now = await keyTo('Control+Equal', 'Ctrl and plus');
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: Ctrl and + zoomed the image (scale ${now.scale})`);
+    // `+` zooms to the step, round the middle of the picture, which stays where it is.
+    await closeButton.focus();
+    await page.keyboard.press('+');
+    if (reducedMotion) {
+      const at = await read();
+      if (!near(at.scale, expected, 0.02))
+        problems.push(`${label}: ${mode}: the zoom is not at once (${at.scale} straight after +, not ${expected})`);
+    } else await page.waitForTimeout(1200);
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02))
+      problems.push(`${label}: ${mode}: + zooms to ${now.scale}${now.marked ? '' : ' (not marked)'}, not ${expected}`);
+    else {
+      const was = { x: first.picture.left + first.picture.width / 2, y: first.picture.top + first.picture.height / 2 };
+      const is = { x: now.picture.left + now.picture.width / 2, y: now.picture.top + now.picture.height / 2 };
+      if (!near(was.x, is.x, 3) || !near(was.y, is.y, 3))
+        problems.push(
+          `${label}: ${mode}: the middle of the picture moved from ${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(is.x)},${Math.round(is.y)} as + zoomed`,
+        );
+      if (gaps(now))
+        problems.push(
+          `${label}: ${mode}: + leaves a gap in the track (picture ${JSON.stringify(now.picture)}, track ${JSON.stringify(now.view)})`,
+        );
+    }
+    await expectState('at the step', false, true);
+    // `+` again, and `=` (the same key without Shift), do nothing more.
+    const stepped = now;
+    now = await keyTo('=', 'equal');
+    if (!near(now.scale, stepped.scale, 0.02))
+      problems.push(`${label}: ${mode}: = at the step went on to ${now.scale} from ${stepped.scale}`);
+    // The numpad's minus goes back to fit.
+    now = await keyTo('NumpadSubtract', 'numpad minus');
+    if (now.marked || now.scale !== 1 || (now.translate !== '0px 0px' && now.translate !== 'none'))
+      problems.push(`${label}: ${mode}: - did not zoom out (scale ${now.scale}, translate ${now.translate}, marked ${now.marked})`);
+    await expectState('back at fit', true, false);
+    // The buttons: Zoom in zooms to the step, and the focus it had goes to Zoom out, which is the one that works now.
+    await zoomIn.focus();
+    await page.keyboard.press('Enter');
+    await wait();
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02)) problems.push(`${label}: ${mode}: Zoom in zooms to ${now.scale}, not ${expected}`);
+    else if (gaps(now)) problems.push(`${label}: ${mode}: Zoom in leaves a gap in the track`);
+    await expectState('after Zoom in', false, true);
+    let at = await page.evaluate(() => document.activeElement?.getAttribute('data-lightbox-zoom-out') !== null);
+    if (!at) problems.push(`${label}: ${mode}: the focus did not go to Zoom out when Zoom in was disabled`);
+    await page.keyboard.press('Enter');
+    await wait();
+    now = await read();
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: Zoom out did not go back to fit (scale ${now.scale})`);
+    await expectState('after Zoom out', true, false);
+    at = await page.evaluate(() => document.activeElement?.getAttribute('data-lightbox-zoom-in') !== null);
+    if (!at) problems.push(`${label}: ${mode}: the focus did not go to Zoom in when Zoom out was disabled`);
+    // The pointer: a click or a tap on the buttons does the same.
+    if (touch) await zoomIn.tap();
+    else await zoomIn.click();
+    await wait();
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02))
+      problems.push(`${label}: ${mode}: a ${touch ? 'tap' : 'click'} on Zoom in zooms to ${now.scale}, not ${expected}`);
+    // A double tap or click, which also zooms out, keeps the buttons in step.
+    if (touch) await zoomOut.tap();
+    else await zoomOut.click();
+    await wait();
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: a ${touch ? 'tap' : 'click'} on Zoom out did not go back to fit (scale ${now.scale})`);
+    // Moving to another image puts the zoom and the buttons back.
+    await keyTo('+', 'plus');
+    await expectState('before moving', false, true);
+    await closeButton.focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    now = await read();
+    if (now.index !== start + 1) problems.push(`${label}: ${mode}: the key went to image ${now.index + 1}, not ${start + 2}`);
+    if (now.zoomedImages || now.scale !== 1)
+      problems.push(`${label}: ${mode}: the next image is zoomed (${now.zoomedImages} zoomed, scale ${now.scale})`);
+    const next = await state();
+    if (next.zoomOut) problems.push(`${label}: ${mode}: Zoom out is on at the next image, which is at fit`);
+    await closeButton.focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** A drag pans a zoomed image of the Lightbox (M3, Desktop interaction, Zooming & panning: "People should be able to swipe, scroll, or click and drag to pan zoomed-in content"; plan `2026-12-02-0-19-9.md`, batch 9 step 2): the
  * image follows the pointer at once (no spring behind it), on the axes where it is larger than the track (on the other there is nothing to pan), and stops where its edge meets the track's, so no gap opens in the track. A drag does
  * not swipe to the next image (the track's count and scroll stay), does not scroll the page behind, starts no view transition and does not zoom out. Zooming out, and moving to another image, put the pan back to the middle; zooming in
@@ -4494,6 +4642,9 @@ export function register(unit) {
     unit(`checkLightboxPinch ${kind} 390`, () => checkLightboxPinch(kind, 390, 800, false));
     unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));
     unit(`checkLightboxPinch ${kind} 390 rtl`, () => checkLightboxPinch(kind, 390, 800, true));
+    unit(`checkLightboxZoomKeys ${kind} 390`, () => checkLightboxZoomKeys(kind, 390, 800, false));
+    unit(`checkLightboxZoomKeys ${kind} 1280`, () => checkLightboxZoomKeys(kind, 1280, 900, false));
+    unit(`checkLightboxZoomKeys ${kind} 390 rtl`, () => checkLightboxZoomKeys(kind, 390, 800, true));
   }
   unit('checkLightboxPortrait 390', () => checkLightboxPortrait(390, 800));
   unit('checkLightboxPortrait 1280', () => checkLightboxPortrait(1280, 900));
