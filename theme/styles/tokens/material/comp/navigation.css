@@ -32,10 +32,11 @@
      "Surface container"; the token table prints md.comp.nav-rail.*.container.color as surface, which is the page's own colour and
      the regression of 25 Nov 2026), without a line, the same indicator (56px high when wide), the labels in label medium, wide
      in label large. The expanded rail, standard (the editor's main drawer) and the collapsed rail share the one colour, so the
-     rail does not change colour when the drawer opens. */
+     rail does not change colour when the drawer opens. The navigation drawer, standard and modal, is in the surface container low
+     (Navigation drawer, Specs, Color: "Surface container low"; QA 2.1, 3 Dec 2026, replacing the shared colour). */
   --mo-comp-navigation-rail-surface: var(--mo-sys-color-surface-container);
-  --mo-comp-navigation-drawer-surface: var(--mo-sys-color-surface-container);
-  --mo-comp-navigation-drawer-standard-surface: var(--mo-sys-color-surface-container);
+  --mo-comp-navigation-drawer-surface: var(--mo-sys-color-surface-container-low);
+  --mo-comp-navigation-drawer-standard-surface: var(--mo-sys-color-surface-container-low);
   --mo-comp-nav-rail-collapsed-container-width: 6rem;
   --mo-comp-nav-rail-expanded-width: 13.75rem;
   --mo-comp-nav-rail-padding: 1.5rem 0.5rem;

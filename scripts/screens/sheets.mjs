@@ -694,7 +694,9 @@ async function checkCloseChangedSheet(width, height = 800) {
     text: d.textContent,
     buttons: [...d.querySelectorAll('button')]
       .filter((b) => b.offsetParent)
-      .map((b) => ({ name: b.textContent.trim(), x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y })),
+      .map((b) => ({ name: b.textContent.trim(), x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y }))
+      // In reading order: the row is reversed in CSS, so the markup order is not the order a person sees.
+      .sort((a, b) => a.y - b.y || a.x - b.x),
   }));
   if (!asked.text.includes('Your changes stay in the page until you save it.'))
     problems.push(`${label}: the question does not say the changes stay in the page (${asked.text.trim()})`);

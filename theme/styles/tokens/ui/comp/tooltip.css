@@ -11,7 +11,7 @@
     --mo-comp-tooltip-plain-padding: 0.25rem 0.5rem;
     --mo-comp-tooltip-plain-weight: var(--mo-sys-typescale-body-small-weight);
     --mo-comp-tooltip-rich-max-width: 20rem;
-    --mo-comp-tooltip-rich-padding: 0.75rem 1rem;
+    --mo-comp-tooltip-rich-padding: 0.75rem 1rem 0.5rem;
     --mo-comp-tooltip-rich-shadow: var(--mo-sys-elevation-level2-shadow);
     --mo-comp-tooltip-rich-subhead-weight: var(--mo-sys-typescale-title-small-weight);
     --mo-comp-tooltip-shift: 0px;

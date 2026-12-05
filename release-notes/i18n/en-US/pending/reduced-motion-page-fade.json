@@ -1,0 +1,6 @@
+{
+  "id": "reduced-motion-page-fade",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "With reduced motion on, a page fades out and the next page fades in"
+}

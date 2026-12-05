@@ -1,0 +1,6 @@
+{
+  "id": "header-page-fade",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Moving between the pages of the main menu fades the old page out and then the new page in"
+}

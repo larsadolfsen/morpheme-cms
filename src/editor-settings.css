@@ -7,11 +7,9 @@
   .mo-editor-ask-buttons {
     margin-block-start: var(--mo-comp-editor-rhythm-300);
     display: flex;
+    /* Reversed: the first button of the markup, the confirming one, sits at the end edge, and on top when the row wraps. */
+    flex-flow: row-reverse wrap;
     gap: var(--mo-ref-space-100);
-  }
-
-  .mo-editor-ask-buttons-stacked {
-    flex-direction: column;
   }
 
   .mo-editor-ask-dialog {
@@ -168,7 +166,7 @@
 
   .mo-editor-crop-bar {
     display: flex;
-    block-size: var(--mo-ref-space-800);
+    block-size: var(--mo-ref-space-700);
     align-items: center;
     gap: var(--mo-ref-space-50);
     padding-inline: var(--mo-ref-space-100);

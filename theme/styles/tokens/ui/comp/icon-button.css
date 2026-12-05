@@ -3,6 +3,9 @@
 @layer components {
   :where(.mo-icon-button) {
     --mo-comp-icon-button-box: var(--mo-comp-icon-button-small-container-height);
+    /* The target is 48 dp for a mouse too (m3.material.io/components/icon-buttons/specs, Target sizes: "must have a target size of 48x48dp or
+       larger"; Architect, 3 Dec 2026); target-size.css reads this name. */
+    --mo-sys-target-size: 3rem;
     --mo-comp-icon-button-ratio: 1;
     --mo-comp-icon-button-width: calc(var(--mo-comp-icon-button-box) * var(--mo-comp-icon-button-ratio));
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-small-icon-size);
