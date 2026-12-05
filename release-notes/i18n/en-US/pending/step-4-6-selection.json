@@ -1,0 +1,7 @@
+{
+  "id": "step-4-6-selection",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Switches, checkboxes and radio buttons",
+  "text": "Selection controls follow Material 3 in every state. Switch handles have a shadow and change colour on hover, checkboxes have a larger tick and a dash, and disabled controls use Material 3’s disabled colours."
+}

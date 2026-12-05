@@ -1,7 +1,308 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
-
+/* Design tokens (custom-property declarations) of the switch and its setting row: Material 3's tokens (docs/m3-tokens/md.comp.switch.json), the current
+   values that the one paint rule of ui/switch.css reads, the states that switch them, and the contexts. See docs/theme-token-files.md. */
+/* M3 (Switch, Specs): the 52 by 32 track with a 2dp outline when off, the handle 16dp off, 24dp with its icon and on, 28dp pressed, the state layer 40dp, level 1. */
 @layer components {
-  .mo-list__item-control {
+  :where(.mo-switch) {
+    --mo-comp-switch-track-width: 3.25rem;
+    --mo-comp-switch-track-height: 2rem;
+    --mo-comp-switch-track-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-switch-track-outline-width: 0.125rem;
+    --mo-comp-switch-handle-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-switch-handle-width: 1.25rem;
+    --mo-comp-switch-handle-height: 1.25rem;
+    --mo-comp-switch-unselected-handle-width: 1rem;
+    --mo-comp-switch-unselected-handle-height: 1rem;
+    --mo-comp-switch-with-icon-handle-width: 1.5rem;
+    --mo-comp-switch-with-icon-handle-height: 1.5rem;
+    --mo-comp-switch-selected-handle-width: 1.5rem;
+    --mo-comp-switch-selected-handle-height: 1.5rem;
+    --mo-comp-switch-pressed-handle-width: 1.75rem;
+    --mo-comp-switch-pressed-handle-height: 1.75rem;
+    --mo-comp-switch-state-layer-size: 2.5rem;
+    --mo-comp-switch-state-layer-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-switch-selected-icon-size: 1rem;
+    --mo-comp-switch-unselected-icon-size: 1rem;
+    --mo-comp-switch-handle-elevation: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-switch-focus-indicator-color: var(--mo-sys-state-focus-indicator-color);
+    --mo-comp-switch-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-switch-focus-indicator-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-switch-selected-track-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-track-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-unselected-track-outline-color: var(--mo-sys-color-outline);
+    --mo-comp-switch-selected-handle-color: var(--mo-sys-color-on-primary);
+    --mo-comp-switch-unselected-handle-color: var(--mo-sys-color-outline);
+    --mo-comp-switch-selected-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-icon-color: var(--mo-sys-color-surface-container-highest);
+  }
+}
+/* M3 (Switch, States): hovered, focused and pressed, on and off. The handle is Primary container when on and On surface variant when off; the state layer is Primary when on and On surface when off. */
+@layer components {
+  :where(.mo-switch) {
+    --mo-comp-switch-selected-hover-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-hover-icon-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-selected-hover-track-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-hover-track-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-unselected-hover-track-outline-color: var(--mo-sys-color-outline);
+    --mo-comp-switch-selected-hover-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-selected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-switch-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-unselected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-switch-selected-hover-handle-color: var(--mo-sys-color-primary-container);
+    --mo-comp-switch-unselected-hover-handle-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-switch-selected-focus-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-focus-icon-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-selected-focus-track-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-focus-track-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-unselected-focus-track-outline-color: var(--mo-sys-color-outline);
+    --mo-comp-switch-selected-focus-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-selected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-switch-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-unselected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-switch-selected-focus-handle-color: var(--mo-sys-color-primary-container);
+    --mo-comp-switch-unselected-focus-handle-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-switch-selected-pressed-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-pressed-icon-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-selected-pressed-track-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-unselected-pressed-track-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-unselected-pressed-track-outline-color: var(--mo-sys-color-outline);
+    --mo-comp-switch-selected-pressed-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-switch-selected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-switch-unselected-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-unselected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-switch-selected-pressed-handle-color: var(--mo-sys-color-primary-container);
+    --mo-comp-switch-unselected-pressed-handle-color: var(--mo-sys-color-on-surface-variant);
+  }
+}
+/* M3 (Switch, States, Disabled): the track at 12 %, the handle and the icon at 38 %, no shadow; each part has its own colour and opacity. */
+@layer components {
+  :where(.mo-switch) {
+    --mo-comp-switch-disabled-track-opacity: 0.12;
+    --mo-comp-switch-disabled-selected-track-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-disabled-unselected-track-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-disabled-unselected-track-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-disabled-unselected-handle-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-switch-disabled-selected-handle-opacity: 1;
+    --mo-comp-switch-disabled-selected-handle-color: var(--mo-sys-color-surface);
+    --mo-comp-switch-disabled-unselected-handle-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-disabled-selected-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-switch-disabled-selected-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-switch-disabled-unselected-icon-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-switch-disabled-unselected-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-switch-disabled-handle-elevation: var(--mo-sys-elevation-level0-shadow);
+  }
+}
+/* A colour and its opacity as one colour, for what M3 prints as a pair (a theme sets the pair's two tokens, never the mix). */
+@layer components {
+  :where(.mo-switch) {
+    --mo-comp-switch-disabled-selected-track-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-selected-track-color) calc(var(--mo-comp-switch-disabled-track-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-unselected-track-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-unselected-track-color) calc(var(--mo-comp-switch-disabled-track-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-unselected-track-outline-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-unselected-track-outline-color) calc(var(--mo-comp-switch-disabled-track-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-selected-handle-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-selected-handle-color) calc(var(--mo-comp-switch-disabled-selected-handle-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-unselected-handle-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-unselected-handle-color) calc(var(--mo-comp-switch-disabled-unselected-handle-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-selected-icon-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-selected-icon-color) calc(var(--mo-comp-switch-disabled-selected-icon-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-disabled-unselected-icon-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-disabled-unselected-icon-color) calc(var(--mo-comp-switch-disabled-unselected-icon-opacity) * 100%),
+      transparent
+    );
+  }
+}
+/* The room between the name and the track; a list row that holds the switch takes it to 0 (Contexts). */
+@layer components {
+  :where(.mo-switch) {
+    --mo-comp-switch-gap: var(--mo-comp-setting-row-gap);
+  }
+}
+/* The current values: what the paint rule of ui/switch.css reads. The selection and the states only switch these to M3's tokens above. */
+@layer components {
+  :where(.mo-switch) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-unselected-track-color);
+    --mo-comp-switch-paint-track-outline: var(--mo-comp-switch-unselected-track-outline-color);
+    --mo-comp-switch-paint-outline-width: var(--mo-comp-switch-track-outline-width);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-unselected-handle-color);
+    --mo-comp-switch-paint-handle-width: var(--mo-comp-switch-unselected-handle-width);
+    --mo-comp-switch-paint-handle-height: var(--mo-comp-switch-unselected-handle-height);
+    --mo-comp-switch-paint-handle-start: calc(var(--mo-comp-switch-track-height) / 2);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-unselected-icon-color);
+    --mo-comp-switch-paint-shadow: var(--mo-comp-switch-handle-elevation);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-unselected-hover-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: 0;
+    --mo-comp-switch-state-layer-mix: color-mix(
+      in srgb,
+      var(--mo-comp-switch-state-layer-color) calc(var(--mo-comp-switch-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-switch-state-layer: transparent;
+  }
+}
+/* On. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:checked) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-selected-track-color);
+    --mo-comp-switch-paint-outline-width: 0;
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-selected-handle-color);
+    --mo-comp-switch-paint-handle-width: var(--mo-comp-switch-selected-handle-width);
+    --mo-comp-switch-paint-handle-height: var(--mo-comp-switch-selected-handle-height);
+    --mo-comp-switch-paint-handle-start: calc(100% - var(--mo-comp-switch-track-height) / 2);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-selected-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-selected-hover-state-layer-color);
+  }
+}
+/* Off with its icon: the larger handle. */
+@layer components {
+  :where(.mo-switch):is(.mo-switch__icons):has(.mo-switch__input:not(:checked)) {
+    --mo-comp-switch-paint-handle-width: var(--mo-comp-switch-with-icon-handle-width);
+    --mo-comp-switch-paint-handle-height: var(--mo-comp-switch-with-icon-handle-height);
+  }
+}
+/* Pointed at, on. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):checked):is(:hover, :has(.mo-switch__input:hover)) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-selected-hover-track-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-selected-hover-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-selected-hover-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-selected-hover-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-selected-hover-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+  }
+}
+/* Pointed at, off. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked)):is(
+      :hover,
+      :has(.mo-switch__input:hover)
+    ) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-unselected-hover-track-color);
+    --mo-comp-switch-paint-track-outline: var(--mo-comp-switch-unselected-hover-track-outline-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-unselected-hover-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-unselected-hover-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-unselected-hover-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-unselected-hover-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+  }
+}
+/* Focused by the keyboard, on. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):checked:focus-visible) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-selected-focus-track-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-selected-focus-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-selected-focus-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-selected-focus-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-selected-focus-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+  }
+}
+/* Focused by the keyboard, off. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked):focus-visible) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-unselected-focus-track-color);
+    --mo-comp-switch-paint-track-outline: var(--mo-comp-switch-unselected-focus-track-outline-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-unselected-focus-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-unselected-focus-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-unselected-focus-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-unselected-focus-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+  }
+}
+/* Pressed, on. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):checked:active) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-selected-pressed-track-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-selected-pressed-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-selected-pressed-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-selected-pressed-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-selected-pressed-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+    --mo-comp-switch-paint-handle-width: var(--mo-comp-switch-pressed-handle-width);
+    --mo-comp-switch-paint-handle-height: var(--mo-comp-switch-pressed-handle-height);
+  }
+}
+/* Pressed, off. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked):active) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-unselected-pressed-track-color);
+    --mo-comp-switch-paint-track-outline: var(--mo-comp-switch-unselected-pressed-track-outline-color);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-unselected-pressed-handle-color);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-unselected-pressed-icon-color);
+    --mo-comp-switch-state-layer-color: var(--mo-comp-switch-unselected-pressed-state-layer-color);
+    --mo-comp-switch-state-layer-opacity: var(--mo-comp-switch-unselected-pressed-state-layer-opacity);
+    --mo-comp-switch-state-layer: var(--mo-comp-switch-state-layer-mix);
+    --mo-comp-switch-paint-handle-width: var(--mo-comp-switch-pressed-handle-width);
+    --mo-comp-switch-paint-handle-height: var(--mo-comp-switch-pressed-handle-height);
+  }
+}
+/* Disabled, off: M3's disabled colours and opacities, no opacity on the switch. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:is(:disabled, [aria-disabled='true']):not(:checked)) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-disabled-unselected-track-mix);
+    --mo-comp-switch-paint-track-outline: var(--mo-comp-switch-disabled-unselected-track-outline-mix);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-disabled-unselected-handle-mix);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-disabled-unselected-icon-mix);
+    --mo-comp-switch-paint-shadow: var(--mo-comp-switch-disabled-handle-elevation);
+    --mo-comp-switch-state-layer-opacity: 0;
+    --mo-comp-switch-state-layer: transparent;
+  }
+}
+/* Disabled, on. */
+@layer components {
+  :where(.mo-switch):has(.mo-switch__input:is(:disabled, [aria-disabled='true']):checked) {
+    --mo-comp-switch-paint-track: var(--mo-comp-switch-disabled-selected-track-mix);
+    --mo-comp-switch-paint-handle: var(--mo-comp-switch-disabled-selected-handle-mix);
+    --mo-comp-switch-paint-icon: var(--mo-comp-switch-disabled-selected-icon-mix);
+    --mo-comp-switch-paint-shadow: var(--mo-comp-switch-disabled-handle-elevation);
+    --mo-comp-switch-state-layer-opacity: 0;
+    --mo-comp-switch-state-layer: transparent;
+  }
+}
+/* A setting row (the editor's settings, a name and what sets it): ours, M3 has none; its name and line under it are a list item's. */
+@layer components {
+  :where(.mo-setting-row) {
+    --mo-comp-setting-row-gap: 1rem;
+    --mo-comp-setting-row-label-weight: 500;
+    --mo-comp-setting-row-supporting-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-setting-row-min-height: max(
+      var(--mo-sys-target-size),
+      calc(var(--mo-comp-list-list-item-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step))
+    );
+    --mo-comp-setting-row-two-line-min-height: max(
+      var(--mo-sys-target-size),
+      calc(var(--mo-comp-list-list-item-two-line-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step))
+    );
+  }
+}
+/* The button after the rows has its icon at the left edge of the names. */
+@layer components {
+  :where(.mo-setting-list__action) {
+    --mo-comp-setting-list-action-margin: calc(-1 * var(--mo-comp-button-inline));
+  }
+}
+/* Contexts (docs/theme-token-files.md, Contexts): a list item's control stands in the item's own space. */
+@layer components {
+  .mo-list__item-control .mo-switch {
     --mo-comp-switch-gap: 0;
   }
 }

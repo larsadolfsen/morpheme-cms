@@ -55,6 +55,15 @@ export default function SelectionParts() {
             <Example label={t.parts.screens.example(6)}>
               <SiteSwitch label={say.switchLabel} checked disabled />
             </Example>
+            <Example label={t.parts.screens.example(7)}>
+              <SiteSwitch label={say.switchLabel} disabled />
+            </Example>
+            <Example label={t.parts.screens.example(8)}>
+              <SiteSwitch label={say.switchLabel} icons="both" disabled />
+            </Example>
+            <Example label={t.parts.screens.example(9)}>
+              <SiteSwitch label={say.switchLabel} icons="both" checked disabled />
+            </Example>
           </div>
         </Preview>
       </Part>

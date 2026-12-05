@@ -5,7 +5,6 @@
 @import './tokens/material/comp/button.css';
 @import './tokens/material/comp/card.css';
 @import './tokens/material/comp/carousel.css';
-@import './tokens/material/comp/checkbox.css';
 @import './tokens/material/comp/chip.css';
 @import './tokens/material/comp/date-picker.css';
 @import './tokens/material/comp/dialog.css';
@@ -17,7 +16,6 @@
 @import './tokens/material/comp/menu.css';
 @import './tokens/material/comp/navigation.css';
 @import './tokens/material/comp/progress-indicator.css';
-@import './tokens/material/comp/radio.css';
 @import './tokens/material/comp/scroll-field.css';
 @import './tokens/material/comp/search.css';
 @import './tokens/material/comp/setting.css';
@@ -25,7 +23,6 @@
 @import './tokens/material/comp/slider.css';
 @import './tokens/material/comp/snackbar.css';
 @import './tokens/material/comp/split-button.css';
-@import './tokens/material/comp/switch.css';
 @import './tokens/material/comp/text-field.css';
 @import './tokens/material/comp/time-picker.css';
 @import './tokens/material/comp/toolbar.css';

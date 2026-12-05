@@ -82,7 +82,7 @@ const shadows: Token[] = [
     label: say.partShadows.cardElevated,
     fallback: '--mo-sys-elevation-level1-shadow',
   },
-  { token: '--mo-comp-switch-handle-shadow', label: say.partShadows.switchHandle, fallback: '--mo-sys-elevation-level1-shadow' },
+  { token: '--mo-comp-switch-handle-elevation', label: say.partShadows.switchHandle, fallback: '--mo-sys-elevation-level1-shadow' },
   { token: '--mo-comp-slider-handle-shadow', label: say.partShadows.sliderHandle, fallback: '--mo-sys-elevation-level1-shadow' },
   { token: '--mo-comp-menu-container-elevation', label: say.partShadows.menu, fallback: '--mo-sys-elevation-level2-shadow' },
   { token: '--mo-comp-tooltip-rich-shadow', label: say.partShadows.tooltipRich, fallback: '--mo-sys-elevation-level2-shadow' },

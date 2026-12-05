@@ -31,7 +31,7 @@ export const PARTS = [
   {
     name: 'setting row',
     file: 'theme/styles/ui/switch.css',
-    selector: '.mo-setting-list > .mo-setting-row',
+    selector: ':where(.mo-setting-row)',
     reads: '--mo-sys-density',
   },
   {
@@ -122,6 +122,7 @@ export function readStyles(root) {
     'ui.css': 'ui',
     'text-field.css': 'ui',
     'list.css': 'ui',
+    'switch.css': 'ui',
     'person-facts.css': 'blocks',
     'base.css': 'base',
     'global.css': 'material',

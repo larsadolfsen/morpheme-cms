@@ -431,6 +431,12 @@ function FieldParts() {
             <Example label={screens.example(8)} flat>
               <SiteCheckbox label={screens.checkboxLabel} error={screens.checkboxError} checked />
             </Example>
+            <Example label={screens.example(9)} flat>
+              <SiteCheckbox label={screens.checkboxLabel} disabled />
+            </Example>
+            <Example label={screens.example(10)} flat>
+              <SiteCheckbox label={screens.checkboxParent} error={screens.checkboxError} indeterminate />
+            </Example>
           </div>
         </Preview>
       </Part>

@@ -76,7 +76,7 @@ const unchanged = [
   'background: var(--mo-comp-search-bar-container-color);',
   'background: var(--mo-comp-nav-bar-container-color);',
   'background: var(--mo-comp-filled-card-container-color);',
-  'background: var(--mo-comp-switch-unselected-handle-color, var(--mo-comp-block-surface));',
+  'background: var(--mo-comp-switch-paint-handle);',
 ];
 
 for (const line of unchanged) {
@@ -115,7 +115,7 @@ const restShadows = [
   ['floating toolbar', 'var(--mo-comp-toolbar-floating-shadow);', 1],
   ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow);', 2],
   ['snackbar', 'box-shadow: var(--mo-comp-snackbar-shadow);', 1],
-  ['switch handle', 'box-shadow: var(--mo-comp-switch-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 1],
+  ['switch handle', 'box-shadow: var(--mo-comp-switch-paint-shadow);', 1],
   ['slider handle (both directions)', 'box-shadow: var(--mo-comp-slider-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 2],
 ];
 
