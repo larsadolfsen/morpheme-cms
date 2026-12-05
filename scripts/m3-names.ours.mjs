@@ -962,51 +962,6 @@ export const ours = {
         "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
     },
     {
-      token: '--mo-comp-slider-active-track',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-    },
-    {
-      token: '--mo-comp-slider-handle-inset',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-    },
-    {
-      token: '--mo-comp-slider-handle-line-width',
-      reason:
-        "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-    },
-    {
-      token: '--mo-comp-slider-height',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-    },
-    {
-      token: '--mo-comp-slider-inactive-track',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-    },
-    {
-      token: '--mo-comp-slider-large-track-radius',
-      reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-    },
-    {
-      token: '--mo-comp-slider-medium-track-radius',
-      reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-    },
-    {
-      token: '--mo-comp-slider-track-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-    },
-    {
-      token: '--mo-comp-slider-value-radius',
-      reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-    },
-    {
-      token: '--mo-comp-slider-value-room',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-    },
-    {
-      token: '--mo-comp-slider-xlarge-track-radius',
-      reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-    },
-    {
       token: '--mo-comp-snackbar-action-hover',
       reason:
         'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
@@ -1688,7 +1643,8 @@ export const ours = {
     },
     {
       token: '--mo-comp-slider-*',
-      reason: 'A part of the slider the theme names by what it does (reach, room, gap); M3 has no token for it.',
+      reason:
+        'A part of the slider the theme names by what it does and M3 prints no token for: the current values a size, a kind or a state switches (thickness, corner, fill, opacity), where things sit (reach, room, gap, positions, margins), the colour and opacity mixes of its disabled look, the value pill (48 by 44) and the length of a vertical slider.',
     },
     {
       token: '--mo-comp-text-field-*',

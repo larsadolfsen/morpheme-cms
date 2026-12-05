@@ -1,0 +1,7 @@
+{
+  "id": "step-4-6-slider",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Sliders",
+  "text": "Sliders follow Material 3’s sizes: thicker tracks, taller handles and bigger icons. The handle narrows on focus, an end stop shows, the number over the handle is lighter, and a disabled slider uses Material 3’s disabled colours."
+}

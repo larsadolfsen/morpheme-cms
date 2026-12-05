@@ -37,7 +37,7 @@ export const allow = [
     reason: 'the fallback corners for a theme that sets no steps (global.css sets the ten steps and maps these to them)',
   },
   {
-    file: /global\.css$|tokens\/material\/comp\/slider\.css$/,
+    file: /global\.css$|tokens\/ui\/comp\/slider\.css$/,
     line: /^--mo-comp-slider-active-track-inner-corner-corner-size: 0\.125rem/,
     reason: "the slider's inner track corner: M3 draws it 2dp",
   },

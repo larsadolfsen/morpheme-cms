@@ -116,7 +116,7 @@ const restShadows = [
   ['FAB and FAB menu', 'box-shadow: var(--mo-comp-fab-shadow);', 2],
   ['snackbar', 'box-shadow: var(--mo-comp-snackbar-shadow);', 1],
   ['switch handle', 'box-shadow: var(--mo-comp-switch-paint-shadow);', 1],
-  ['slider handle (both directions)', 'box-shadow: var(--mo-comp-slider-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));', 2],
+  ['slider handle (both directions)', 'box-shadow: var(--mo-comp-slider-handle-shadow);', 2],
 ];
 
 for (const [part, line, times] of restShadows) {
