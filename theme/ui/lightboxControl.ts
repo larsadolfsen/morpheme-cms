@@ -11,12 +11,19 @@
 // opens from (the tapped item's image) and closes into, and transitionHero (transitions.ts) moves the one into the other; the page's change, the dialog's own enter and exit
 // (dialog.css) and the image's enter (lightbox.css) are off while it runs (transitions.css). It closes into the item of the image in view, which is not the tapped one after a swipe;
 // without a `from` that is shown, or with reduced motion, it is the plain fade.
+// A double tap or double click on an image toggles its zoom (M3, Gestures: "Two quick taps allows people to zoom in and out of content"): at fit it grows to twice its size, never beyond its own size,
+// round the point tapped, and zoomed in it goes back to fit (lightbox.css scales an image marked `data-zoomed`). A move to another image (the buttons, the keys, a swipe) and closing put the zoom back to fit, closing
+// at once so the shrink into the item starts from the fitted image. Pan, pinch, the `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
 import { dialog } from '@theme/ui/dialogControl';
-import { countText, indexAt, moved } from '@theme/ui/lightboxMath.mjs';
+import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, zoomLimit } from '@theme/ui/lightboxMath.mjs';
 import { heroShown, transitionDocument, transitionHero } from '@theme/ui/transitions';
 
 // The longest the first drawing of the Lightbox waits for its image to be decoded: the transition grows the image from its item, so an image that is not there yet would be a blank (ms).
 const IMAGE_WAIT = 200;
+
+// A double tap: the second tap within this time (ms) and this distance (px) of the first. Material 3 prints only "Two quick taps" (Gestures, Double tap), so these are the web's usual double click.
+const DOUBLE_TAP_WITHIN = 300;
+const DOUBLE_TAP_NEAR = 24;
 
 /** An image of the lightbox: its address, the srcset and sizes that make the browser fetch the large copy (never the 160 px one), its own
  * proportions (`width` and `height`), its text and its caption (shown under it). */
@@ -61,11 +68,41 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
 
   // The count, and the buttons at the first and the last image.
   function show(index: number) {
+    // Moving to another image (Previous, Next, a key, a swipe) puts the zoom back to fit.
+    if (index !== current) resetZoom();
     current = target = index;
     if (count) count.textContent = countText(texts.count, index, total);
     if (previous) previous.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
     play(index);
+  }
+
+  // The zoom (M3, Gestures, Double tap: "Two quick taps allows people to zoom in and out of content"): the one image zoomed in, if any, by `data-zoomed` (lightbox.css scales it).
+  const zoomedImage = () => track.querySelector<HTMLElement>('.mo-lightbox__image[data-zoomed]');
+
+  // Back to fit. At once (`instant`) when the picture is about to be taken, as when the Lightbox closes: the shrink into the item then starts from the fitted image.
+  function resetZoom(instant = false) {
+    const image = zoomedImage();
+    if (!image) return;
+    if (instant) el.dataset.zoomInstant = '';
+    delete image.dataset.zoomed;
+    if (instant) {
+      void getComputedStyle(image).scale;
+      delete el.dataset.zoomInstant;
+    }
+  }
+
+  // A double tap or double click: zoomed in, it goes back to fit; at fit, the image grows round the point tapped, never beyond its own size.
+  function toggleZoom(image: HTMLElement, x: number, y: number) {
+    if (zoomedImage()) return resetZoom();
+    if (!(image instanceof HTMLImageElement)) return;
+    const limit = zoomLimit(copyWidth(image.srcset, image.naturalWidth), image.clientWidth * devicePixelRatio);
+    if (limit <= 1) return;
+    const box = image.getBoundingClientRect();
+    image.style.setProperty('--mo-comp-lightbox-zoom-limit', String(limit));
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${originPercent(x, box.left, box.width)}%`);
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${originPercent(y, box.top, box.height)}%`);
+    image.dataset.zoomed = '';
   }
 
   // The image `index` in view at once: by scrolling the track to it.
@@ -185,6 +222,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   function leave(close: () => void) {
     if (leaving || opening) return;
     leaving = true;
+    resetZoom(true);
     const at = current;
     // The old image is named only when the item it shrinks into is shown now too: an item off screen gets the plain fade, with no image left to fade out on its own.
     transitionHero(
@@ -225,6 +263,37 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       const at = indexAt(track.scrollLeft, stride(), total);
       if (at !== current) show(at);
     });
+  });
+  // A double click of a mouse is the browser's `dblclick`; a touch or a pen has none that can be trusted, so its taps are counted here: a press and a release that did not move
+  // (a swipe ends in `pointercancel`, which the scroll takes over), and a second one near the first and soon after it.
+  const imageAt = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement>('.mo-lightbox__image') : null);
+  let pointer = 'mouse';
+  let pressed: { x: number; y: number } | null = null;
+  let lastTap: { time: number; x: number; y: number } | null = null;
+  track.addEventListener('pointerdown', (e) => {
+    pointer = e.pointerType;
+    pressed = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+    if (!e.isPrimary) lastTap = null;
+  });
+  track.addEventListener('pointercancel', () => {
+    pressed = null;
+    lastTap = null;
+  });
+  track.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' || !pressed) return;
+    const start = pressed;
+    pressed = null;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > DOUBLE_TAP_NEAR) return void (lastTap = null);
+    const tap = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+    const image = imageAt(e.target);
+    if (image && isDoubleTap(lastTap, tap, DOUBLE_TAP_WITHIN, DOUBLE_TAP_NEAR)) {
+      lastTap = null;
+      toggleZoom(image, tap.x, tap.y);
+    } else lastTap = image ? tap : null;
+  });
+  track.addEventListener('dblclick', (e) => {
+    const image = imageAt(e.target);
+    if (pointer === 'mouse' && image) toggleZoom(image, e.clientX, e.clientY);
   });
   previous?.addEventListener('click', () => move(-1));
   next?.addEventListener('click', () => move(1));
