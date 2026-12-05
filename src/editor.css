@@ -64,18 +64,6 @@
   --mo-comp-editor-frame-outset: 0.5rem;
   --mo-comp-editor-frame-line: 1px;
 
-  /* A block's drag handle (.mo-site-block-handle): its icon is on-surface-variant, and disabled (while several blocks are selected) on-surface at 38 %
-     (M3 States: disabled content opacity 0.38), as the standard icon button's disabled icon. */
-  --mo-comp-editor-block-handle-icon-color: var(--mo-sys-color-on-surface-variant);
-  --mo-comp-editor-block-handle-disabled-icon-color: var(--mo-sys-color-on-surface);
-  --mo-comp-editor-block-handle-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
-  --mo-comp-editor-block-handle-disabled-icon: color-mix(
-    in srgb,
-    var(--mo-comp-editor-block-handle-disabled-icon-color) calc(var(--mo-comp-editor-block-handle-disabled-icon-opacity) * 100%),
-    transparent
-  );
-  --mo-comp-editor-block-handle-icon: var(--mo-comp-editor-block-handle-icon-color);
-
   /* The side panel of a block's fields and the section settings (BlockDialog's standard side sheet from expanded, BottomSheet
      `panel` in ui.tsx from large): M3's side sheet is 400dp (25rem) wide at most; where the window is narrower it is half
      the space beside the start panel, the content column taking the other half (see below). */
@@ -815,6 +803,21 @@ html {
 .mo-editor-text .mo-site-block-row:not(.mo-site-block-row-hover) {
   position: relative;
   z-index: 1;
+}
+
+/* A block's drag handle (.mo-site-block-handle): its icon is on-surface-variant, and disabled (while several blocks are selected) on-surface at 38 %
+   (M3 States: disabled content opacity 0.38), as the standard icon button's disabled icon. The tokens are declared on the handle, so the mix is resolved where the
+   handle sits and follows a section's swap of on-surface (Primary, Secondary, Tertiary, an image); declared on :root it would be resolved once, from the page's. */
+:where(.mo-editor-text .mo-site-block-handle) {
+  --mo-comp-editor-block-handle-icon-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-editor-block-handle-disabled-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-editor-block-handle-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  --mo-comp-editor-block-handle-disabled-icon: color-mix(
+    in srgb,
+    var(--mo-comp-editor-block-handle-disabled-icon-color) calc(var(--mo-comp-editor-block-handle-disabled-icon-opacity) * 100%),
+    transparent
+  );
+  --mo-comp-editor-block-handle-icon: var(--mo-comp-editor-block-handle-icon-color);
 }
 
 .mo-editor-text .mo-site-block-handle {
