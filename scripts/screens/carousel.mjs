@@ -1012,7 +1012,10 @@ async function checkCarousel(width, height) {
       );
     if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
     // The arrow keys move between the cards.
-    await root.locator('[data-carousel-item]').first().focus();
+    await root
+      .locator('[data-carousel-item]')
+      .first()
+      .evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).focus());
     await page.keyboard.press('ArrowRight');
     const at = await root.evaluate((el) =>
       [...el.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')),
@@ -2292,6 +2295,8 @@ async function checkCarouselTouchNav(width, height, touch) {
     const at = `carousel ${k + 1} (${layout})`;
     const item = block.locator('[data-carousel-item]').first();
     if (touch) {
+      // An item with a page goes to it on a tap; this unit measures the buttons, not the navigation, so the tap's link is not followed (as in checkCarouselImageTap).
+      await item.evaluate((el) => el.querySelector('a[href]')?.addEventListener('click', (e) => e.preventDefault(), { once: true }));
       await item.tap({ timeout: 3000 }).catch(() => {});
       // The viewer an image or video opens is closed with a tap on its close button, as on a phone (an Escape key would make the item's focus a keyboard focus).
       const close = block.locator('dialog[open] [data-dialog-close]');
