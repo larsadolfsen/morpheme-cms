@@ -1985,6 +1985,34 @@ async function checkCarouselMixedRow(width, height) {
 }
 
 /** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, an item with a page does not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+// An item that links to a page is the shared element of the container transform (`ui/transitions.ts`). An element whose contents `content-visibility: auto` skips when the page
+// appears again with Back has no captured new state, so its photo would fade instead of shrinking into the item. Every item with `data-mo-hero` is drawn, the lazy rows keep their rest.
+async function checkCarouselHeroDrawn(width, height) {
+  const label = `${width}px carousel hero drawn`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const m = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.mo-block-carousel [data-carousel-item]')];
+    const skipped = (el) => getComputedStyle(el).contentVisibility === 'auto';
+    const linked = items.filter((el) => el.querySelector('img[data-mo-hero]'));
+    return {
+      linked: linked.length,
+      plain: linked.filter((el) => !el.closest('.mo-has-cards')).length,
+      skippedLinked: linked.filter(skipped).length,
+      lazy: items.filter((el) => !el.querySelector('img[data-mo-hero]')).filter(skipped).length,
+    };
+  });
+  if (!m.linked) problems.push(`${label}: no carousel item with a page on the Blocks page`);
+  if (!m.plain) problems.push(`${label}: no plain row with an item that links to a page`);
+  if (m.skippedLinked)
+    problems.push(
+      `${label}: ${m.skippedLinked} items that link to a page skip their contents (content-visibility: auto), so Back cannot move their photo`,
+    );
+  if (!m.lazy) problems.push(`${label}: no item of a lazy row keeps content-visibility: auto`);
+  await page.close();
+}
+
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -2973,6 +3001,7 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
+  unit('checkCarouselHeroDrawn 1280', () => checkCarouselHeroDrawn(1280, 900));
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
