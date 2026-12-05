@@ -1766,18 +1766,9 @@ async function recordTransitions(page) {
 
 /** Whether an animation or transition the page starts of its own moves or fades something (a change of colour or shadow is no motion). */
 function movesSomething(a) {
-  const quiet = [
-    'color',
-    'background-color',
-    'border-color',
-    'outline-color',
-    'text-decoration-color',
-    'caret-color',
-    'box-shadow',
-    'fill',
-    'stroke',
-  ];
-  return a.properties.some((p) => !quiet.includes(p));
+  const quiet = ['box-shadow', 'fill', 'stroke'];
+  // A colour property, whole or by side (`border-top-color`: the browser reports a `border-color` transition by its longhands).
+  return a.properties.some((p) => !quiet.includes(p) && p !== 'color' && !p.endsWith('-color'));
 }
 
 /** A motion spring's duration, as the scheme's variable gives it (measured on a probe, in ms): `name` is the spring's, `fast-effects`, `slow-spatial`. */
