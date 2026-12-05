@@ -102,9 +102,9 @@ export function motionCss(scheme: MotionScheme): string {
   return `:root{${declarations.join('')}--mo-sys-motion-ease:${ease};--mo-sys-motion-ease-quick:${quick};}${commonTransitionCss(scheme)}`;
 }
 
-/** The pages' own slide, forward and backward, takes the standard scheme's spatial springs whatever the site's scheme (M3, Applying transitions, *Simple
+/** The pages' own slide, forward and backward, and the slide between peers, lateral, take the standard scheme's spatial springs whatever the site's scheme (M3, Applying transitions, *Simple
  * style*: "Common transitions should not use overt style effects like bouncy springs"; How it works, level 3: "on certain elements swap it for another
- * scheme, like standard"), so on an expressive site it gets them here, on the pseudo-elements of the two types (theme/styles/transitions.css). The effects
+ * scheme, like standard"), so on an expressive site they get them here, on the pseudo-elements of the types (theme/styles/transitions.css). The effects
  * springs are the same in both schemes and calm does not overshoot, so no other scheme and no fade needs it. */
 function commonTransitionCss(scheme: MotionScheme): string {
   if (scheme !== 'expressive') return '';
@@ -113,8 +113,12 @@ function commonTransitionCss(scheme: MotionScheme): string {
     const name = motionVariable('spatial', speed);
     return `${name}:${duration}ms ${easing};${name}-duration:${duration}ms;`;
   });
-  const types = ':root:active-view-transition-type(forward,backward)';
-  return `${types}::view-transition-old(root),${types}::view-transition-new(root){${declarations.join('')}}`;
+  const pages = ':root:active-view-transition-type(forward,backward)';
+  const peers = ':root:active-view-transition-type(lateral-next,lateral-previous)';
+  return (
+    `${pages}::view-transition-old(root),${pages}::view-transition-new(root){${declarations.join('')}}` +
+    `${peers}::view-transition-old(mo-lateral),${peers}::view-transition-new(mo-lateral){${declarations.join('')}}`
+  );
 }
 
 /** A spring as Motion takes it (motion.dev: `animate(el, …, motionSpring('spatial'))`), in the scheme on the page

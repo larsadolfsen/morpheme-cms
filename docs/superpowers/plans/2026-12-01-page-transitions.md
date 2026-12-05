@@ -77,7 +77,7 @@ slide. Each batch's own PM hands its part out (*Order*).
    `@view-transition` moves out of `@media (prefers-reduced-motion: no-preference)`, and the slides and the container transform are
    replaced by the fade inside `@media (prefers-reduced-motion: reduce)` (the `motion` guide's way to adjust, not remove). The skeleton
    loader's pulse is the one thing reduced motion turns off (opted in with `no-preference`); its content still fades in.
-4. **Nothing waits for a transition.** Focus moves at once, as each component's own rule says. Input is not blocked. A transition never
+4. **Nothing waits for a transition.** Focus moves at once, as each component's own rule says. Keys work during a move and the next press after it; a mouse or touch press during a move is ignored by the browser (Chromium hit-tests the transition's own layers, not the page, for the whole move, with or without `pointer-events: none`; checked on a bare page, 5 Dec 2026). A transition never
    delays the first paint (`consistent-cross-document-transitions`: no render-blocking beyond the critical CSS of 0.19.8).
 5. **Direction follows the reading direction** (inline end is "forward"), so it is mirrored when the site's language is right to left.
 6. **Themes.** Not now: every site slides. What a theme may change about transitions is decided with the new base theme (owner,
