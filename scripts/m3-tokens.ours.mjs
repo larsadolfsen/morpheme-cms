@@ -223,25 +223,6 @@ export const ours = [
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
   },
   {
-    token: '--mo-comp-date-picker-day-hover',
-    reason:
-      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-date-picker-menu-button-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-date-picker-range-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-date-picker-supporting-color',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-  },
-  {
     token: '--mo-comp-dialog-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
@@ -744,30 +725,6 @@ export const ours = [
   {
     token: '--mo-comp-theme-title-size-large',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
-  },
-  {
-    token: '--mo-comp-time-picker-box-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-time-picker-box-selected-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-box-selected-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-box-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-dial-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   { token: '--mo-comp-toolbar-docked-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
   {

@@ -1,0 +1,302 @@
+/* Design tokens (custom-property declarations) of the date picker, on the parts. M3's values are the base's (docs/m3-tokens/md.comp.date-picker.docked.json
+   and md.comp.date-picker.modal.json); a theme re-declares what it changes, on the same selector after this file. A kind (docked, modal, a range) or a
+   state (today, picked) only switches the current-value tokens (--mo-comp-date-picker-day-*, -container-*) to M3's tokens; pickers.css reads them
+   and paints once. See docs/theme-token-files.md. */
+
+/* The field with its button, and where the picker opens: under the field (docked) or in the middle of the screen (modal). */
+@layer components {
+  :where(.mo-date-picker__field) {
+    --mo-comp-date-picker-field-box: calc(
+      var(--mo-comp-filled-text-field-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step)
+    );
+    --mo-comp-date-picker-field-button-size: 2.5rem;
+    --mo-comp-date-picker-field-button-inset: 0.25rem;
+    --mo-comp-date-picker-field-input-end: calc(var(--mo-comp-date-picker-field-button-size) + 0.5rem);
+    --mo-comp-date-picker-field-button-top: calc((var(--mo-comp-date-picker-field-box) - var(--mo-comp-date-picker-field-button-size)) / 2);
+    --mo-comp-date-picker-popover-top: calc(var(--mo-comp-date-picker-field-box) + 0.25rem);
+  }
+}
+
+/* The picker: M3's container (docked: large corners; modal: extra-large corners), flat on the third elevation, in the dialog's surface. */
+@layer components {
+  :where(.mo-date-picker__popover, [data-date-picker-dialog], .mo-date-picker) {
+    --mo-comp-date-picker-docked-container-width: 22.5rem;
+    --mo-comp-date-picker-docked-container-shape: var(--mo-sys-shape-corner-large);
+    --mo-comp-date-picker-docked-container-elevation: var(--mo-sys-elevation-level3-rest-shadow);
+    --mo-comp-date-picker-modal-container-width: 22.5rem;
+    --mo-comp-date-picker-modal-container-shape: var(--mo-sys-shape-corner-extra-large);
+    --mo-comp-date-picker-modal-container-elevation: var(--mo-sys-elevation-level3-rest-shadow);
+    --mo-comp-date-picker-popover-width: min(var(--mo-comp-date-picker-docked-container-width), calc(100vw - 2rem));
+    --mo-comp-date-picker-popover-z-index: 35;
+    --mo-comp-date-picker-popover-enter: -0.5rem;
+  }
+  :where(.mo-date-picker) {
+    --mo-comp-date-picker-text: var(--mo-comp-block-text);
+    --mo-comp-date-picker-max-height: calc(100dvh - 2rem);
+    --mo-comp-date-picker-container-shape: var(--mo-comp-date-picker-modal-container-shape);
+    --mo-comp-date-picker-container-elevation: var(--mo-comp-date-picker-modal-container-elevation);
+    --mo-comp-date-picker-container-shadow:
+      0 0 0 var(--mo-comp-divider-thickness) var(--mo-comp-dialog-line), var(--mo-comp-date-picker-container-elevation);
+    --mo-comp-date-picker-modal-header-supporting-text-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-header-headline-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-header-padding: 1rem 0.75rem 0.75rem 1.5rem;
+    --mo-comp-date-picker-headline-gap: 0.5rem;
+    --mo-comp-date-picker-headline-top: 1.25rem;
+    --mo-comp-date-picker-controls-gap: 0.25rem;
+    --mo-comp-date-picker-controls-padding: 0.5rem 0.75rem 0 1rem;
+    --mo-comp-date-picker-content-padding: 0 0.75rem;
+    --mo-comp-date-picker-row-height: 3rem;
+    --mo-comp-date-picker-input-gap: 1rem;
+    --mo-comp-date-picker-input-padding: 1.25rem 0.75rem 0.5rem;
+    --mo-comp-date-picker-actions-gap: 0.5rem;
+    --mo-comp-date-picker-actions-padding: 0.5rem 0.75rem 0.75rem;
+    --mo-comp-date-picker-weekday-color: var(--mo-comp-date-picker-modal-weekdays-label-text-color);
+    --mo-comp-date-picker-modal-weekdays-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-docked-weekdays-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-years-gap: 0.5rem 0;
+    --mo-comp-date-picker-years-padding: 0.5rem 0;
+    --mo-comp-date-picker-years-max-height: 18rem;
+    --mo-comp-date-picker-menu-padding: 0.5rem 0;
+    --mo-comp-date-picker-range-headline-scale: 0.75;
+    --mo-comp-date-picker-headline-size: var(--mo-sys-typescale-headline-large-size);
+  }
+  /* A range's two days, smaller, so they fit on one line. */
+  :where(.mo-date-picker)[data-range] {
+    --mo-comp-date-picker-headline-size: calc(
+      var(--mo-sys-typescale-headline-large-size) * var(--mo-comp-date-picker-range-headline-scale)
+    );
+  }
+  :where(.mo-date-picker).mo-is-docked {
+    --mo-comp-date-picker-container-shape: var(--mo-comp-date-picker-docked-container-shape);
+    --mo-comp-date-picker-container-elevation: var(--mo-comp-date-picker-docked-container-elevation);
+    --mo-comp-date-picker-weekday-color: var(--mo-comp-date-picker-docked-weekdays-label-text-color);
+    --mo-comp-date-picker-controls-padding: 0.5rem 0.25rem 0;
+  }
+}
+
+/* The month and year button (docked: M3 prints it for the docked picker; the modal one has none, so it reads these too). */
+@layer components {
+  :where(.mo-date-picker__menu-button) {
+    --mo-comp-date-picker-docked-menu-button-container-height: 2.5rem;
+    --mo-comp-date-picker-docked-menu-button-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-date-picker-docked-menu-button-label-text-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-docked-menu-button-hover-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-docked-menu-button-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-docked-menu-button-focus-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-docked-menu-button-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-docked-menu-button-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-date-picker-docked-menu-button-disabled-label-text-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-date-picker-menu-button-height: var(--mo-comp-date-picker-docked-menu-button-container-height);
+    --mo-comp-date-picker-menu-button-padding: 0 0.5rem;
+    --mo-comp-date-picker-menu-button-gap: 0.25rem;
+    --mo-comp-date-picker-menu-button-color: var(--mo-comp-date-picker-docked-menu-button-label-text-color);
+    --mo-comp-date-picker-menu-button-container: transparent;
+    --mo-comp-date-picker-menu-button-layer-color: var(--mo-comp-date-picker-docked-menu-button-hover-state-layer-color);
+    --mo-comp-date-picker-menu-button-layer-opacity: 0;
+    --mo-comp-date-picker-menu-button-layer: color-mix(
+      in srgb,
+      var(--mo-comp-date-picker-menu-button-layer-color) calc(var(--mo-comp-date-picker-menu-button-layer-opacity) * 100%),
+      var(--mo-comp-date-picker-menu-button-container)
+    );
+    --mo-comp-date-picker-menu-button-turn: 180deg;
+  }
+}
+
+/* A day (and a year in the modal picker's grid): the unselected day is the base; today and the picked day switch it; a range's days between
+   take the active indicator's colours. The modal picker's values are the default, the docked picker re-points them to its own. */
+@layer components {
+  :where(.mo-date-picker__day, .mo-date-picker__year) {
+    --mo-comp-date-picker-docked-date-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-date-picker-docked-date-state-layer-width: 2.5rem;
+    --mo-comp-date-picker-docked-date-today-container-outline-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-docked-date-today-container-outline-width: 1px;
+    --mo-comp-date-picker-docked-date-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-docked-date-unselected-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-docked-date-today-label-text-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-docked-date-selected-label-text-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-docked-date-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-docked-date-today-hover-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-docked-date-selected-hover-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-docked-date-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-docked-date-today-focus-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-docked-date-selected-focus-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-docked-date-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-docked-date-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-modal-date-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-date-picker-modal-date-container-width: 2.5rem;
+    --mo-comp-date-picker-modal-date-today-container-outline-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-date-today-container-outline-width: 1px;
+    --mo-comp-date-picker-modal-date-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-date-unselected-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-modal-date-today-label-text-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-date-selected-label-text-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-date-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-date-today-hover-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-date-selected-hover-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-date-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-date-today-focus-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-date-selected-focus-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-date-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-modal-date-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-modal-range-selection-active-indicator-container-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-date-picker-modal-range-selection-date-in-range-label-text-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-date-picker-modal-range-selection-date-in-range-hover-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-date-picker-modal-range-selection-date-in-range-focus-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-date-picker-modal-range-selection-date-in-range-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-modal-range-selection-date-in-range-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-modal-year-selection-year-container-width: 4.5rem;
+    --mo-comp-date-picker-modal-year-selection-year-container-height: 2.25rem;
+    --mo-comp-date-picker-modal-year-selection-year-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-date-picker-modal-year-selection-year-selected-label-text-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-year-selection-year-unselected-label-text-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-year-selection-year-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-year-selection-year-selected-hover-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-year-selection-year-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-date-picker-modal-year-selection-year-selected-focus-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-date-picker-modal-year-selection-year-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-modal-year-selection-year-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-day-disabled-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    /* The current values: the unselected day. */
+    --mo-comp-date-picker-day-size: var(--mo-comp-date-picker-modal-date-container-width);
+    --mo-comp-date-picker-day-width: var(--mo-comp-date-picker-day-size);
+    --mo-comp-date-picker-day-height: var(--mo-comp-date-picker-day-size);
+    --mo-comp-date-picker-day-fit: min(var(--mo-comp-date-picker-day-width), 100%);
+    --mo-comp-date-picker-day-shape: var(--mo-comp-date-picker-modal-date-container-shape);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-date-unselected-label-text-color);
+    --mo-comp-date-picker-day-container: transparent;
+    --mo-comp-date-picker-day-outline-color: transparent;
+    --mo-comp-date-picker-day-outline-width: 0px;
+    --mo-comp-date-picker-day-outline: inset 0 0 0 var(--mo-comp-date-picker-day-outline-width) var(--mo-comp-date-picker-day-outline-color);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-date-unselected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-date-unselected-focus-state-layer-color);
+    --mo-comp-date-picker-day-hovered-opacity: var(--mo-comp-date-picker-modal-date-hover-state-layer-opacity);
+    --mo-comp-date-picker-day-focused-opacity: var(--mo-comp-date-picker-modal-date-focus-state-layer-opacity);
+    --mo-comp-date-picker-day-layer-color: var(--mo-comp-date-picker-day-hovered-layer-color);
+    --mo-comp-date-picker-day-layer-opacity: 0;
+    --mo-comp-date-picker-day-layer: color-mix(
+      in srgb,
+      var(--mo-comp-date-picker-day-layer-color) calc(var(--mo-comp-date-picker-day-layer-opacity) * 100%),
+      var(--mo-comp-date-picker-day-container)
+    );
+  }
+  :where(.mo-date-picker__year) {
+    --mo-comp-date-picker-day-width: var(--mo-comp-date-picker-modal-year-selection-year-container-width);
+    --mo-comp-date-picker-day-height: var(--mo-comp-date-picker-modal-year-selection-year-container-height);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-year-selection-year-unselected-label-text-color);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-year-selection-year-unselected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-year-selection-year-unselected-focus-state-layer-color);
+    --mo-comp-date-picker-day-hovered-opacity: var(--mo-comp-date-picker-modal-year-selection-year-hover-state-layer-opacity);
+    --mo-comp-date-picker-day-focused-opacity: var(--mo-comp-date-picker-modal-year-selection-year-focus-state-layer-opacity);
+  }
+  :where(.mo-date-picker).mo-is-docked .mo-date-picker__day {
+    --mo-comp-date-picker-day-size: var(--mo-comp-date-picker-docked-date-state-layer-width);
+    --mo-comp-date-picker-day-shape: var(--mo-comp-date-picker-docked-date-container-shape);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-docked-date-unselected-label-text-color);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-docked-date-unselected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-docked-date-unselected-focus-state-layer-color);
+    --mo-comp-date-picker-day-hovered-opacity: var(--mo-comp-date-picker-docked-date-hover-state-layer-opacity);
+    --mo-comp-date-picker-day-focused-opacity: var(--mo-comp-date-picker-docked-date-focus-state-layer-opacity);
+  }
+  /* Today. */
+  :where(.mo-date-picker__day, .mo-date-picker__year)[aria-current='date'] {
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-date-today-label-text-color);
+    --mo-comp-date-picker-day-outline-color: var(--mo-comp-date-picker-modal-date-today-container-outline-color);
+    --mo-comp-date-picker-day-outline-width: var(--mo-comp-date-picker-modal-date-today-container-outline-width);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-date-today-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-date-today-focus-state-layer-color);
+  }
+  :where(.mo-date-picker).mo-is-docked .mo-date-picker__day[aria-current='date'] {
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-docked-date-today-label-text-color);
+    --mo-comp-date-picker-day-outline-color: var(--mo-comp-date-picker-docked-date-today-container-outline-color);
+    --mo-comp-date-picker-day-outline-width: var(--mo-comp-date-picker-docked-date-today-container-outline-width);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-docked-date-today-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-docked-date-today-focus-state-layer-color);
+  }
+  /* The day picked (the cell holds aria-selected) and the year shown: M3's primary container, its on-colour, no outline. */
+  .mo-date-picker__cell[aria-selected='true'] .mo-date-picker__day {
+    --mo-comp-date-picker-day-container: var(--mo-comp-date-picker-modal-date-selected-container-color);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-date-selected-label-text-color);
+    --mo-comp-date-picker-day-outline-color: transparent;
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-date-selected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-date-selected-focus-state-layer-color);
+  }
+  :where(.mo-date-picker).mo-is-docked .mo-date-picker__cell[aria-selected='true'] .mo-date-picker__day {
+    --mo-comp-date-picker-day-container: var(--mo-comp-date-picker-docked-date-selected-container-color);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-docked-date-selected-label-text-color);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-docked-date-selected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-docked-date-selected-focus-state-layer-color);
+  }
+  :where(.mo-date-picker__year)[aria-selected='true'] {
+    --mo-comp-date-picker-day-container: var(--mo-comp-date-picker-modal-year-selection-year-selected-container-color);
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-year-selection-year-selected-label-text-color);
+    --mo-comp-date-picker-day-outline-color: transparent;
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-year-selection-year-selected-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-year-selection-year-selected-focus-state-layer-color);
+  }
+  /* A range: the band of the days between, behind the circles; the days between take the band's text and state layer. */
+  .mo-date-picker__cell[data-range='middle'] .mo-date-picker__day {
+    --mo-comp-date-picker-day-color: var(--mo-comp-date-picker-modal-range-selection-date-in-range-label-text-color);
+    --mo-comp-date-picker-day-hovered-layer-color: var(--mo-comp-date-picker-modal-range-selection-date-in-range-hover-state-layer-color);
+    --mo-comp-date-picker-day-focused-layer-color: var(--mo-comp-date-picker-modal-range-selection-date-in-range-focus-state-layer-color);
+    --mo-comp-date-picker-day-hovered-opacity: var(--mo-comp-date-picker-modal-range-selection-date-in-range-hover-state-layer-opacity);
+    --mo-comp-date-picker-day-focused-opacity: var(--mo-comp-date-picker-modal-range-selection-date-in-range-focus-state-layer-opacity);
+  }
+}
+
+/* The cell behind a day: a range's band. */
+@layer components {
+  :where(.mo-date-picker__cell) {
+    --mo-comp-date-picker-cell-band: transparent;
+    --mo-comp-date-picker-cell-band-image: none;
+    --mo-comp-date-picker-cell-band-start: linear-gradient(
+      to right,
+      transparent 50%,
+      var(--mo-comp-date-picker-modal-range-selection-active-indicator-container-color) 50%
+    );
+    --mo-comp-date-picker-cell-band-end: linear-gradient(
+      to left,
+      transparent 50%,
+      var(--mo-comp-date-picker-modal-range-selection-active-indicator-container-color) 50%
+    );
+    --mo-comp-date-picker-modal-range-selection-active-indicator-container-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-date-picker-cell-height: var(--mo-comp-date-picker-row-height);
+  }
+  :where(.mo-date-picker__cell)[data-range='middle'] {
+    --mo-comp-date-picker-cell-band: var(--mo-comp-date-picker-modal-range-selection-active-indicator-container-color);
+  }
+  :where(.mo-date-picker__cell)[data-range='start'] {
+    --mo-comp-date-picker-cell-band-image: var(--mo-comp-date-picker-cell-band-start);
+  }
+  :where(.mo-date-picker__cell)[data-range='end'] {
+    --mo-comp-date-picker-cell-band-image: var(--mo-comp-date-picker-cell-band-end);
+  }
+}
+
+/* A month or year in the docked picker's list: M3's list item, the shown one in the surface variant. */
+@layer components {
+  :where(.mo-date-picker__menu-item) {
+    --mo-comp-date-picker-docked-menu-list-item-container-height: 3rem;
+    --mo-comp-date-picker-docked-menu-list-item-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-docked-menu-list-item-selected-container-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-date-picker-docked-menu-list-item-hover-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-docked-menu-list-item-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-date-picker-docked-menu-list-item-focus-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-date-picker-docked-menu-list-item-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-date-picker-menu-item-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-date-picker-menu-item-height: var(--mo-comp-date-picker-docked-menu-list-item-container-height);
+    --mo-comp-date-picker-menu-item-padding: 0 1rem;
+    --mo-comp-date-picker-menu-item-gap: 1rem;
+    --mo-comp-date-picker-menu-item-color: var(--mo-comp-date-picker-docked-menu-list-item-label-text-color);
+    --mo-comp-date-picker-menu-item-container: transparent;
+    --mo-comp-date-picker-menu-item-layer-color: var(--mo-comp-date-picker-docked-menu-list-item-hover-state-layer-color);
+    --mo-comp-date-picker-menu-item-layer-opacity: 0;
+    --mo-comp-date-picker-menu-item-layer: color-mix(
+      in srgb,
+      var(--mo-comp-date-picker-menu-item-layer-color) calc(var(--mo-comp-date-picker-menu-item-layer-opacity) * 100%),
+      var(--mo-comp-date-picker-menu-item-container)
+    );
+  }
+  :where(.mo-date-picker__menu-item)[aria-selected='true'] {
+    --mo-comp-date-picker-menu-item-container: var(--mo-comp-date-picker-docked-menu-list-item-selected-container-color);
+  }
+}
