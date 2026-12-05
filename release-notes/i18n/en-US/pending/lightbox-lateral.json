@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-lateral",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Images in the Lightbox slide sideways when you use Previous, Next or the arrow keys, and only fade with reduced motion"
+}

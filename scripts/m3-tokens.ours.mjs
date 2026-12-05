@@ -687,6 +687,14 @@ export const ours = [
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
+    token: '--mo-comp-theme-lateral-slide-end',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-lateral-slide-start',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
     token: '--mo-comp-theme-page-slide-direction',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },

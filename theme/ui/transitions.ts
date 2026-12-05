@@ -4,8 +4,9 @@
 // Which one a move is, is decided in the new page's <head> before its first paint (transitionTypeScript, below), with the reduced-motion question every transition asks the same way.
 
 // `top-level` is a move between two destinations of the header (M3, Top level: "navigate between top-level destinations"), `forward` and `backward` one between
-// consecutive levels of the site, and `container-transform` the move of a card's image into the page it opens (and back), M3's hero moment.
-export const TRANSITION_TYPES = ['top-level', 'forward', 'backward', 'container-transform'] as const;
+// consecutive levels of the site, `container-transform` the move of a card's image into the page it opens (and back), M3's hero moment, and `lateral-next` and
+// `lateral-previous` the slide between peers (M3, Lateral: "tabs, carousels and image galleries") towards the next one and towards the previous one.
+export const TRANSITION_TYPES = ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous'] as const;
 export type TransitionType = (typeof TRANSITION_TYPES)[number];
 
 /** The name the one image that moves from a card to its page (and back) has on both pages (theme/styles/transitions.css reads it). */
@@ -25,16 +26,13 @@ export function transitionsReduced(): boolean {
 }
 
 /**
- * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward`, `backward` or `container-transform`: the one mechanism
+ * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward`, `backward`, `container-transform`, `lateral-next` or `lateral-previous`: the one mechanism
  * of the site's page transitions (theme/styles/transitions.css reads the type, the same rules as for a move between two pages), for a change that is no navigation of its own:
  * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4) and the Lightbox's opening and closing (transitionHero, below).
  * The new state is drawn after `update` (which may return a promise: the drawing waits for it) ran; `update` runs at once, with no transition, in a browser that has none, and
  * the result is then null. With reduced motion the CSS fades instead of sliding (rule 3).
  */
-export function transitionDocument(
-  type: 'forward' | 'backward' | 'container-transform',
-  update: () => void | Promise<void>,
-): ViewTransition | null {
+export function transitionDocument(type: Exclude<TransitionType, 'top-level'>, update: () => void | Promise<void>): ViewTransition | null {
   if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
     void update();
     return null;

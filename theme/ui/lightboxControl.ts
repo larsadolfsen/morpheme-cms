@@ -2,8 +2,9 @@
 // lightbox(el, { count }) gives it open(images, index, opener), close(), move(delta) and the index it shows. open() fills the track with the images (an <li> with a
 // <figure>: the image in its own proportions, its caption under it), opens the dialog (native <dialog>: dialogControl.ts: the focus moves into it and
 // is trapped, Escape and the close button close it, the scrim and the page behind it are the dialog's) and puts the image `index` in view at once; the
-// track snaps, so a swipe, a trackpad and the arrow keys scroll one image at a time, and the Previous and Next buttons scroll by one image's width (at
-// once with reduced motion). Left and Right move (the other way on a right-to-left page), Home and End go to the first and the last; the count
+// track snaps, so a swipe and a trackpad scroll one image at a time, as the browser does it. Previous, Next, Left and Right (the other way on a right-to-left page),
+// Home and End are a lateral move (M3, Lateral: transitionDocument, transitions.ts: `lateral-next` and `lateral-previous`): the track is put at the image at once inside a view transition, in which the
+// old state slides out and the new one in on a spring (transitions.css), or fades with reduced motion. Home and End go to the first and the last; the count
 // (the site's text, "3 of 12") is written where the image changes, which is announced politely. close() puts the focus back on what opened it.
 // Opening it pushes one history entry with no address change, so Back closes it; closing it any other way goes back over that entry. It needs no library, no inline script and no address outside the site.
 // It opens and closes as a container transform (M3, Transition patterns: "seamlessly transform an element to show more detail"): an image carries `from`, the element of the page it
@@ -12,7 +13,7 @@
 // without a `from` that is shown, or with reduced motion, it is the plain fade.
 import { dialog } from '@theme/ui/dialogControl';
 import { countText, indexAt, moved } from '@theme/ui/lightboxMath.mjs';
-import { heroShown, transitionHero } from '@theme/ui/transitions';
+import { heroShown, transitionDocument, transitionHero } from '@theme/ui/transitions';
 
 // The longest the first drawing of the Lightbox waits for its image to be decoded: the transition grows the image from its item, so an image that is not there yet would be a blank (ms).
 const IMAGE_WAIT = 200;
@@ -49,32 +50,42 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   const count = el.querySelector<HTMLElement>('[data-lightbox-count]');
   let total = 0;
   let current = 0;
+  // The image the track is moving to: `current` once the move has been drawn, so two quick presses of Next count two.
+  let target = 0;
   let from: HTMLElement | null = null;
   let sources: (HTMLElement | null)[] = [];
   let opening = false;
-  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const rtl = () => getComputedStyle(el).direction === 'rtl';
   // One image's step along the track: its width and the gap to the next (a phone has a 16 dp gap).
   const stride = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
 
   // The count, and the buttons at the first and the last image.
   function show(index: number) {
-    current = index;
+    current = target = index;
     if (count) count.textContent = countText(texts.count, index, total);
     if (previous) previous.disabled = index <= 0;
     if (next) next.disabled = index >= total - 1;
     play(index);
   }
 
-  // The image `index` in view: by scrolling the track to it.
-  function go(index: number, behavior: ScrollBehavior) {
+  // The image `index` in view at once: by scrolling the track to it.
+  function go(index: number) {
     const at = moved(index, 0, total);
-    track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior });
+    track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior: 'auto' });
     show(at);
   }
 
+  // The image `index` in view by a lateral move: towards the next one or the previous one, the count and the buttons changing as it is drawn.
+  function slide(index: number) {
+    const at = moved(index, 0, total);
+    if (at === target) return;
+    const towards = at > target ? 'next' : 'previous';
+    target = at;
+    transitionDocument(towards === 'next' ? 'lateral-next' : 'lateral-previous', () => go(at));
+  }
+
   function move(delta: number) {
-    go(moved(current, delta, total), smooth());
+    slide(target + delta);
   }
 
   // A video plays only while it is the one in view: its address is set then and taken away when the track moves on (so a swipe stops it).
@@ -159,7 +170,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
           track.replaceChildren(...images.map(item));
           show(current);
           controls.open();
-          go(current, 'auto');
+          go(current);
           // One history entry, the address unchanged, so the phone's and the browser's Back close it (below).
           history.pushState({ moLightbox: true }, '');
         } finally {
@@ -221,8 +232,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     const step = rtl() ? -1 : 1;
     if (e.key === 'ArrowLeft') move(-step);
     else if (e.key === 'ArrowRight') move(step);
-    else if (e.key === 'Home') go(0, smooth());
-    else if (e.key === 'End') go(total - 1, smooth());
+    else if (e.key === 'Home') slide(0);
+    else if (e.key === 'End') slide(total - 1);
     else return;
     e.preventDefault();
   });
