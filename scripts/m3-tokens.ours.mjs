@@ -526,51 +526,6 @@ export const ours = [
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
   },
   {
-    token: '--mo-comp-slider-active-track',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-  },
-  {
-    token: '--mo-comp-slider-handle-inset',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-handle-line-width',
-    reason:
-      "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  {
-    token: '--mo-comp-slider-height',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-inactive-track',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-  },
-  {
-    token: '--mo-comp-slider-large-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-medium-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-track-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-value-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-value-room',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-xlarge-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
     token: '--mo-comp-snackbar-action-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',

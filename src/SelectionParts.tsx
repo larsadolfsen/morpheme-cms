@@ -128,6 +128,23 @@ export default function SelectionParts() {
               <SiteSlider label={`${say.brightness}: ${say.sliderSizes.large}`} size="large" value={4} icon="light_mode" />
             </Example>
           </div>
+          <div className="mo-editor-selection-sliders">
+            <Example label={say.sliderStates.enabled}>
+              <SiteSlider label={say.volume} value={40} />
+            </Example>
+            <Example label={say.sliderStates.disabled}>
+              <SiteSlider label={say.volume} value={40} disabled />
+            </Example>
+            <Example label={say.sliderStates.disabledStops}>
+              <SiteSlider label={say.count} max={10} value={6} stops disabled />
+            </Example>
+            <Example label={say.sliderStates.disabledIcon}>
+              <SiteSlider label={`${say.brightness}: ${say.sliderSizes.medium}`} size="medium" value={60} icon="light_mode" disabled />
+            </Example>
+            <Example label={say.sliderStates.value}>
+              <SiteSlider label={say.volume} value={40} valueLabel="always" />
+            </Example>
+          </div>
           <div className="mo-editor-selection-vertical-sliders" role="group" aria-label={say.verticalSliders}>
             <SiteSlider label={say.volume} orientation="vertical" value={40} valueLabel />
             <SiteSlider label={say.count} orientation="vertical" max={10} value={6} stops />

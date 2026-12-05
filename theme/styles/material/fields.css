@@ -186,10 +186,4 @@
   .mo-radio-group {
     gap: 0;
   }
-
-  /* An M3 slider's value: label large in its pill. */
-  .mo-slider__value {
-    min-width: 3rem;
-    padding: 0.75rem 1rem;
-  }
 }

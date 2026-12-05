@@ -681,6 +681,13 @@ export const parts = {
       brightness: 'Brightness',
       sliderSizes: { xsmall: 'Extra small', small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large' },
       verticalSliders: 'Vertical',
+      sliderStates: {
+        enabled: 'Enabled',
+        disabled: 'Disabled',
+        disabledStops: 'Disabled, in steps',
+        disabledIcon: 'Disabled, with an icon',
+        value: 'Number over the handle',
+      },
       kinds: { 'full-width': 'Full width', inset: 'Inset', 'middle-inset': 'Inset from both sides', vertical: 'Vertical' },
       sheetKinds: { standard: 'Beside the page', withBack: 'Beside the page, with a back arrow', modal: 'Over the page' },
       page: 'The page the sheet belongs to.',
