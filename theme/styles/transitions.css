@@ -21,6 +21,8 @@
    the fastest part of the slide (M3, Clean fades: "If a cross fade needs to occur, keep it quick and hide it during the fastest part of the transition");
    the two have the same curve and length, so the pages' opacity always adds up to one. Never a bounce (M3, Simple style): on an expressive site motionCss
    (lib/motion.ts) gives these two types the standard scheme's spatial springs. With reduced motion none of it slides, only the fade above applies.
+   The Carousel's Show all page (theme/ui/pageView.ts) is the same move inside one page: it opens as `forward` and closes as `backward` through
+   transitionDocument (theme/ui/transitions.ts), a view transition of the document, so the rules above are its rules too and it has none of its own.
 
    Container transform (M3, Transition patterns: "This pattern is used to seamlessly transform an element to show more detail, like a Card expanding into a
    details page", "Persistent elements are used to seamlessly connect the start and end state of the transition. The most common persistent element is a

@@ -523,6 +523,136 @@ async function checkCarouselEdgeToEdge(width, height) {
   await page.close();
 }
 
+/** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
+ * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
+ * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
+ * *Unified direction*), and a quick fade at the same time. With reduced motion nothing slides: only opacity changes (M3: "Use subtle fades instead of intense sliding or scaling animations").
+ * Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
+async function checkCarouselShowAllSlide(width, height, rtl) {
+  const label = `${width}px carousel show all slide${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition of the document: its types, and once it is ready the animations of its pseudo-elements.
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], animations: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              entry.animations = document
+                .getAnimations()
+                .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-') && !a.effect.pseudoElement.includes('group'))
+                .map((a) => {
+                  const frames = a.effect.getKeyframes();
+                  return {
+                    at: a.effect.pseudoElement,
+                    name: a.animationName,
+                    duration: a.effect.getComputedTiming().duration,
+                    properties: [
+                      ...new Set(
+                        frames
+                          .flatMap((f) => Object.keys(f))
+                          .filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)),
+                      ),
+                    ].sort(),
+                    start: frames[0]?.transform ?? null,
+                  };
+                });
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const block = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+    await block.scrollIntoViewIfNeeded();
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    // The transition at `index`, once the browser has made its snapshot and its animations run (a large page takes a while).
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const judge = (at, entry, type, from) => {
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      const slides = entry.animations.filter((a) => a.properties.includes('transform'));
+      if (entry.types.join() !== type)
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not ${type}`);
+      if (reducedMotion) {
+        if (slides.length) problems.push(`${label}: ${mode}: ${at} slides with reduced motion (${slides.map((a) => a.name).join(', ')})`);
+        const faded = entry.animations.filter((a) => a.properties.join() === 'opacity');
+        if (faded.length < 2)
+          problems.push(
+            `${label}: ${mode}: ${at} fades the old and the new page in and out with reduced motion (${JSON.stringify(entry.animations)})`,
+          );
+        return;
+      }
+      const newer = slides.find((a) => a.at === '::view-transition-new(root)');
+      const older = slides.find((a) => a.at === '::view-transition-old(root)');
+      if (!newer || !older)
+        return problems.push(`${label}: ${mode}: ${at} does not slide both the new and the old page (${JSON.stringify(entry.animations)})`);
+      if (newer.duration !== older.duration)
+        problems.push(`${label}: ${mode}: ${at}: the two pages slide for ${older.duration} and ${newer.duration} ms, not as one group`);
+      // Forward: the new page comes from the inline end (right, left in right to left), Back: from the inline start. The old page's own start is none.
+      const side = (from === 'end') === !rtl ? 1 : -1;
+      const x = Number.parseFloat(newer.start?.match(/translateX\((-?[\d.]+)px\)/)?.[1] ?? 'NaN');
+      if (!(Math.sign(x) === side))
+        problems.push(`${label}: ${mode}: ${at}: the new page starts at ${newer.start}, not from the inline ${from}`);
+      if (!entry.animations.some((a) => a.properties.join() === 'opacity'))
+        problems.push(`${label}: ${mode}: ${at} has no quick fade with the slide`);
+      if (entry.animations.some((a) => a.properties.some((p) => !['opacity', 'transform'].includes(p))))
+        problems.push(`${label}: ${mode}: ${at} animates more than opacity and transform (${JSON.stringify(entry.animations)})`);
+    };
+    // Open by `Show all` (or the header's arrow), close by the browser's Back, then again and close by the page's own back arrow.
+    for (const closeBy of ['Back', 'the back arrow']) {
+      const before = (await transitions()).length;
+      await block.locator('[data-carousel-show-all]').first().click();
+      const opened = await readyTransition(before);
+      if (!opened) {
+        problems.push(`${label}: ${mode}: opening the Show all page started no view transition`);
+        break;
+      }
+      judge('opening', opened, 'forward', 'end');
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: the Show all page is not open after its transition`);
+      if (closeBy === 'Back') await page.goBack();
+      else await block.locator('[data-carousel-back]').click();
+      const closed = await readyTransition(before + 1);
+      if (!closed) {
+        problems.push(`${label}: ${mode}: closing the Show all page by ${closeBy} started no view transition`);
+        break;
+      }
+      judge(`closing by ${closeBy}`, closed, 'backward', 'start');
+      await page.waitForTimeout(SETTLE);
+      if (await block.evaluate((el) => el.hasAttribute('data-view')))
+        problems.push(`${label}: ${mode}: the Show all page is still open after ${closeBy}`);
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** `Show all` (or the header's arrow) opens the Show all page, the items of every layout in the theme's grid, each a sensible size (QA #1330, test 4: at 840 and 1280 px Multi-browse, Hero and Full-screen items collapsed to 24 x 16 px).
  * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page, and the back arrow closes the page.
  * It is opened three ways, the paths the old bug could take: a plain click, after a swipe to the end of the row, and after the page was loaded at 390 px and resized to the width
@@ -3086,6 +3216,9 @@ export function register(unit) {
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
+  unit('checkCarouselShowAllSlide 390', () => checkCarouselShowAllSlide(390, 800, false));
+  unit('checkCarouselShowAllSlide 1280', () => checkCarouselShowAllSlide(1280, 900, false));
+  unit('checkCarouselShowAllSlide 390 rtl', () => checkCarouselShowAllSlide(390, 800, true));
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));

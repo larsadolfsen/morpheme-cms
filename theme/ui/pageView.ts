@@ -4,6 +4,11 @@
 // unchanged (`history.pushState({ moView: 'all' }, '')`) so the phone's and the browser's Back close it, and moves the focus to `title` (the bar's headline,
 // tabindex="-1"). closePageView() goes `history.back()`, so the entry is not left behind. However it closes (the back arrow, Back), everything is put back
 // and the focus returns to `opener`. A reload shows the normal page: a leftover entry is cleared when this file loads. Escape does nothing: it is a page, not a dialog.
+// It opens and closes as Forward and backward (M3, Transition patterns: "A horizontal sliding motion indicates moving forward or backward between screens"): the page slides out
+// and the view in from the inline end, Back reverses it (transitionDocument, theme/ui/transitions.ts; the slide and the reduced-motion fade are theme/styles/transitions.css's).
+// The history entry and `current` change at once, the page's own change (what is inert, `data-view`, the focus) inside the transition.
+import { transitionDocument } from './transitions.ts';
+
 type Open = { root: HTMLElement; opener: HTMLElement | null; inerted: HTMLElement[] };
 
 const STATE = 'moView';
@@ -17,9 +22,11 @@ function settle() {
   if (!current) return;
   const { root, opener, inerted } = current;
   current = null;
-  root.removeAttribute('data-view');
-  for (const el of inerted) el.inert = false;
-  opener?.focus();
+  transitionDocument('backward', () => {
+    root.removeAttribute('data-view');
+    for (const el of inerted) el.inert = false;
+    opener?.focus();
+  });
 }
 
 if (typeof window !== 'undefined')
@@ -31,20 +38,22 @@ if (typeof window !== 'undefined')
 export function openPageView(root: HTMLElement, opener: HTMLElement | null, title?: HTMLElement | null) {
   if (current) return;
   const inerted: HTMLElement[] = [];
-  for (let node: HTMLElement = root; node !== document.body && node.parentElement; node = node.parentElement)
-    for (const sibling of node.parentElement.children)
-      if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
-        sibling.inert = true;
-        inerted.push(sibling);
-      }
   current = { root, opener, inerted };
-  root.setAttribute('data-view', '');
   history.pushState({ [STATE]: 'all' }, '');
-  if (title) {
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
-  }
-  root.scrollTop = 0;
+  transitionDocument('forward', () => {
+    for (let node: HTMLElement = root; node !== document.body && node.parentElement; node = node.parentElement)
+      for (const sibling of node.parentElement.children)
+        if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
+          sibling.inert = true;
+          inerted.push(sibling);
+        }
+    root.setAttribute('data-view', '');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    root.scrollTop = 0;
+  });
 }
 
 /** Closes the open page view (the back arrow): one step back in the history, which closes it. */

@@ -25,6 +25,17 @@ export function transitionsReduced(): boolean {
 }
 
 /**
+ * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward` or `backward`: the one mechanism of the site's
+ * page transitions (theme/styles/transitions.css reads the type, the same rules as for a move between two pages), for a change that is no navigation of its own,
+ * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4). The new state is drawn after `update` ran;
+ * `update` runs at once, with no transition, in a browser that has none. With reduced motion the CSS fades instead of sliding (rule 3).
+ */
+export function transitionDocument(type: 'forward' | 'backward', update: () => void): void {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return update();
+  document.startViewTransition({ update, types: [type] });
+}
+
+/**
  * The script that gives every move between two pages of the site its type, the one rule of the site's transitions (theme/styles/transitions.css reads the type):
  * - a card whose link goes to a page that shows the card's image first is `container-transform`, in both directions (below); no `forward` or `backward`;
  * - between two destinations of the header (the front page, the logo, and each item of the main menu) the type is `top-level`, whatever the depth;
