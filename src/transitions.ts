@@ -24,10 +24,11 @@ export function betweenDestinations(from: string, to: string, files: RepoFile[] 
 /**
  * Shows the screen of `to` through `update` (which sets the new route): between two destinations of the main menu as M3's Top level transition ("The exiting screen quickly fades
  * out and then the entering screen fades in", no grouping and no persistent element), else at once, as before. The CSS is the site's (theme/styles/transitions.css: out on the
- * fast effects spring, in on the default effects spring after the fast one's duration; with reduced motion both on the fast one).
+ * fast effects spring, in on the default effects spring after the fast one's duration; with reduced motion both on the fast one). `update` is told whether the move is a Top level
+ * one, so the screen it draws can leave out its own rise (editor.css, `[data-move='top-level']`): the fade is the whole motion, with no slide.
  */
-export function moveScreen(from: string, to: string, files: RepoFile[] | null, update: () => void): void {
-  if (!betweenDestinations(from, to, files)) return update();
+export function moveScreen(from: string, to: string, files: RepoFile[] | null, update: (topLevel: boolean) => void): void {
+  if (!betweenDestinations(from, to, files)) return update(false);
   // A transition another one skipped ends in a rejection nobody waits for.
-  transitionDocument('top-level', () => flushSync(update))?.finished.catch(() => {});
+  transitionDocument('top-level', () => flushSync(() => update(true)))?.finished.catch(() => {});
 }

@@ -1687,12 +1687,35 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
   await page.evaluate((d) => (document.documentElement.dir = d), dir);
   await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(800);
-  // Every view transition: its types, whether it has finished, and once it is ready the animations of its pseudo-elements.
+  // Every view transition: its types, whether it has finished, and once it is ready the animations of its pseudo-elements. Also every animation an element of the page starts of its own
+  // (not the transition's), and whether a view transition was running then: the new screen's own enter motion would be one.
   await page.evaluate(() => {
     window.__moTransitions = [];
+    window.__moOwn = [];
+    window.__moRunning = 0;
+    document.addEventListener(
+      'animationstart',
+      (e) => {
+        if (e.pseudoElement) return;
+        const animation = e.target.getAnimations?.().find((a) => a.animationName === e.animationName);
+        const properties = animation
+          ? [...new Set(animation.effect.getKeyframes().flatMap((f) => Object.keys(f)))].filter(
+              (k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k),
+            )
+          : [];
+        window.__moOwn.push({
+          name: e.animationName,
+          on: `${e.target.localName}.${String(e.target.getAttribute('class') ?? '').split(' ')[0]}`,
+          properties,
+          during: window.__moRunning > 0,
+        });
+      },
+      true,
+    );
     const start = document.startViewTransition.bind(document);
     document.startViewTransition = (options) => {
       const transition = start(options);
+      window.__moRunning++;
       const entry = { types: [...transition.types], animations: [], ready: false, finished: false };
       window.__moTransitions.push(entry);
       transition.ready.then(
@@ -1717,8 +1740,8 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
         () => {},
       );
       transition.finished.then(
-        () => (entry.finished = true),
-        () => (entry.finished = true),
+        () => ((entry.finished = true), window.__moRunning--),
+        () => ((entry.finished = true), window.__moRunning--),
       );
       return transition;
     };
@@ -1784,11 +1807,21 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
       if (a.properties.some((p) => p !== 'opacity') || !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at))
         problems.push(`${label}: ${a.at} animates ${a.properties.join(', ')}: a clean fade moves and groups nothing`);
   }
+  // The new screen has no motion of its own under the fade: no slide (a transform) and no fade of its own (an opacity) while the view transition runs (M3, Applying transitions: "Use subtle
+  // fades instead of intense sliding or scaling animations").
+  const own = await page.evaluate(() => window.__moOwn);
+  for (const a of own.filter((a) => a.during && a.properties.some((p) => p === 'transform' || p === 'opacity')))
+    problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
   const settings = await main();
   if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
-  // Inside one destination (Settings to a screen under it) there is no transition.
+  // Inside one destination (Settings to a screen under it) there is no transition, and the screen keeps its own enter motion (with motion allowed).
   await page.evaluate(() => (location.hash = '#appearance'));
   await page.waitForTimeout(1200);
+  if (
+    !reduced &&
+    !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
+  )
+    problems.push(`${label}: Settings to a screen of Settings lost the screen's enter motion (editor-enter)`);
   moves = await page.evaluate(() => window.__moTransitions);
   if (moves.length !== 1) problems.push(`${label}: Settings to a screen of Settings made a transition (${moves.length} in all)`);
   if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);

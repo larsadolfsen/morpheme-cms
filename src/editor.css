@@ -487,6 +487,13 @@
     }
   }
 
+  /* A move between the main menu's destinations is M3's Top level transition, a plain fade out and in (src/transitions.ts; "Use subtle fades instead of intense sliding or scaling
+     animations", Applying transitions), so the screen it brings leaves out its own rise. The mark is set with the screen (App.tsx) and stays while it stays, so the animation
+     is not started later when it goes. */
+  [data-move='top-level'] .mo-editor-screen {
+    animation: none;
+  }
+
   .mo-editor-reveal {
     animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
   }
