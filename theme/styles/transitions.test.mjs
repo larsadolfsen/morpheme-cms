@@ -419,9 +419,11 @@ test('a hero with no partner leaves with its page, as the page does, on every ty
 
 test('the hero moves on no calculation of its own and the container transform is not forward or backward', () => {
   assert.ok(!/calc\(/.test(css));
+  // The only rules that name the type are the Lightbox's, which switch the dialog's own motion off (below); the root fades as it does for a move with no direction.
+  const named = css.match(/[^{}]*active-view-transition-type\(container-transform\)[^{}]*\{/g) ?? [];
   assert.ok(
-    !/active-view-transition-type\(container-transform/.test(css),
-    'the type needs no rule: the root fades as it does for a move with no direction',
+    named.every((selector) => /\.mo-lightbox__modal/.test(selector)),
+    'the type needs no rule of its own for the page: the root fades as it does for a move with no direction',
   );
   assert.ok(TRANSITION_TYPES.includes('container-transform'));
 });
@@ -880,5 +882,236 @@ test('the Show all page has no transition of its own: its slide and fade are the
   assert.ok(
     !/(?:^|[^-])startViewTransition/.test(read('../blocks/carousel/script.ts')),
     'the carousel script opens it through pageView.ts',
+  );
+});
+
+// The Lightbox (theme/ui/lightboxControl.ts) opens from the item tapped and closes into the item in view as a container transform inside one page: transitionHero names the two
+// images `mo-hero` one after the other, through transitionDocument, the one mechanism.
+test('transitionDocument takes the type container-transform, waits for a change that is async and hands back the transition', async () => {
+  const { transitionDocument } = await import('../ui/transitions.ts');
+  const had = globalThis.document;
+  try {
+    const made = { finished: Promise.resolve() };
+    const calls = [];
+    globalThis.document = {
+      startViewTransition: (options) => (calls.push(options), made),
+    };
+    assert.equal(
+      transitionDocument('container-transform', async () => {}),
+      made,
+    );
+    assert.deepEqual(calls[0].types, ['container-transform']);
+    assert.ok(calls[0].update() instanceof Promise, 'the browser waits for what the change returns');
+    globalThis.document = {};
+    assert.equal(
+      transitionDocument('container-transform', () => {}),
+      null,
+      'no view transitions: no transition',
+    );
+  } finally {
+    if (had) globalThis.document = had;
+    else delete globalThis.document;
+  }
+});
+
+function stage({ reduce = false, rows = [] } = {}) {
+  const saved = Object.fromEntries(
+    ['document', 'matchMedia', 'getComputedStyle', 'innerWidth', 'innerHeight'].map((k) => [k, globalThis[k]]),
+  );
+  const queued = [];
+  const finish = { resolve: () => {}, reject: () => {} };
+  const finished = new Promise((resolve, reject) => ((finish.resolve = resolve), (finish.reject = reject)));
+  globalThis.document = { startViewTransition: (options) => (queued.push(options), { finished }) };
+  globalThis.matchMedia = () => ({ matches: reduce });
+  globalThis.innerWidth = 400;
+  globalThis.innerHeight = 800;
+  globalThis.getComputedStyle = (el) => ({ overflowX: el.scrolls ? 'auto' : 'visible' });
+  const box = (left, top, width = 100, height = 100) => ({ left, top, right: left + width, bottom: top + height, width, height });
+  const element = (rect, { parent = null, hidden = false, connected = true, scrolls = false, scrollWidth = 0, clientWidth = 0 } = {}) => ({
+    style: { viewTransitionName: '' },
+    isConnected: connected,
+    parentElement: parent,
+    scrolls,
+    scrollWidth,
+    clientWidth,
+    closest: (selector) => (selector === '[hidden]' && hidden ? {} : null),
+    getBoundingClientRect: () => rect,
+  });
+  return {
+    queued,
+    finish,
+    box,
+    element,
+    restore() {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete globalThis[k];
+        else globalThis[k] = v;
+      }
+    },
+    rows,
+  };
+}
+
+test('the Lightbox opens from the item: its image is named before the browser takes the old state, the dialog’s after the change, and the names go when the transition ends', async () => {
+  const s = stage();
+  try {
+    const { transitionHero } = await import('../ui/transitions.ts');
+    const item = s.element(s.box(10, 300));
+    const image = s.element(s.box(0, 100, 400, 500));
+    let changed = 0;
+    transitionHero(
+      item,
+      () => image,
+      () => changed++,
+    );
+    assert.equal(item.style.viewTransitionName, 'mo-hero', 'the old state has the item’s image named');
+    assert.deepEqual(s.queued[0].types, ['container-transform']);
+    assert.equal(changed, 0);
+    await s.queued[0].update();
+    assert.equal(changed, 1);
+    assert.equal(item.style.viewTransitionName, '', 'one name on one element at a time');
+    assert.equal(image.style.viewTransitionName, 'mo-hero', 'the new state has the dialog’s image named');
+    s.finish.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(image.style.viewTransitionName, '', 'taken off when it ended');
+  } finally {
+    s.restore();
+  }
+});
+
+test('the Lightbox closes into the item: the dialog’s image is named first and the item’s after the change; a transition that fails leaves no name', async () => {
+  const s = stage();
+  try {
+    const { transitionHero } = await import('../ui/transitions.ts');
+    const image = s.element(s.box(0, 100, 400, 500));
+    const item = s.element(s.box(10, 300));
+    transitionHero(
+      image,
+      () => item,
+      () => {},
+    );
+    assert.equal(image.style.viewTransitionName, 'mo-hero');
+    await s.queued[0].update();
+    assert.equal(image.style.viewTransitionName, '');
+    assert.equal(item.style.viewTransitionName, 'mo-hero');
+    s.finish.reject(new Error('skipped'));
+    await new Promise((done) => setTimeout(done, 0));
+    assert.equal(item.style.viewTransitionName, '', 'skipped: no name left behind');
+  } finally {
+    s.restore();
+  }
+});
+
+test('an item that is off screen, cut off by its row, hidden, gone or not drawn is no hero: nothing is named and the move is the plain fade', async () => {
+  const { transitionHero, heroShown } = await import('../ui/transitions.ts');
+  const cases = {
+    'below the window': (s) => s.element(s.box(10, 900)),
+    'left of the window': (s) => s.element(s.box(-200, 100)),
+    'in a hidden item': (s) => s.element(s.box(10, 100), { hidden: true }),
+    'taken out of the page': (s) => s.element(s.box(10, 100), { connected: false }),
+    'with no size': (s) => s.element(s.box(10, 100, 0, 0)),
+    'cut off by its row': (s) => {
+      const row = s.element(s.box(0, 0, 300, 800), { scrolls: true, scrollWidth: 900, clientWidth: 300 });
+      return s.element(s.box(250, 100), { parent: row });
+    },
+  };
+  for (const [name, make] of Object.entries(cases)) {
+    const s = stage();
+    try {
+      const item = make(s);
+      assert.equal(heroShown(item), false, name);
+      const image = s.element(s.box(0, 100, 400, 500));
+      transitionHero(
+        item,
+        () => image,
+        () => {},
+      );
+      await s.queued[0].update();
+      assert.equal(item.style.viewTransitionName, '', `${name}: the item is not named`);
+      assert.equal(image.style.viewTransitionName, '', `${name}: the dialog’s image is not named either`);
+      assert.deepEqual(s.queued[0].types, ['container-transform'], `${name}: it is still a view transition`);
+    } finally {
+      s.restore();
+    }
+  }
+  const s = stage();
+  try {
+    assert.equal(heroShown(null), false);
+    assert.equal(heroShown(undefined), false);
+    const row = s.element(s.box(0, 0, 300, 800), { scrolls: true, scrollWidth: 900, clientWidth: 300 });
+    assert.equal(heroShown(s.element(s.box(20, 100), { parent: row })), true, 'whole inside its row');
+  } finally {
+    s.restore();
+  }
+});
+
+test('with reduced motion, or when the dialog’s image is not there, nothing is named and the fade is all there is', async () => {
+  const { transitionHero } = await import('../ui/transitions.ts');
+  for (const [name, options, target] of [
+    ['reduced motion', { reduce: true }, true],
+    ['no image in the dialog', {}, false],
+  ]) {
+    const s = stage(options);
+    try {
+      const item = s.element(s.box(10, 300));
+      const image = target ? s.element(s.box(0, 100, 400, 500)) : null;
+      transitionHero(
+        item,
+        () => image,
+        () => {},
+      );
+      await s.queued[0].update();
+      assert.equal(item.style.viewTransitionName, '', name);
+      assert.equal(image?.style.viewTransitionName ?? '', '', name);
+    } finally {
+      s.restore();
+    }
+  }
+});
+
+test('in a browser without view transitions the change runs at once and nothing is named', async () => {
+  const s = stage();
+  try {
+    const { transitionHero } = await import('../ui/transitions.ts');
+    globalThis.document = {};
+    const item = s.element(s.box(10, 300));
+    let changed = 0;
+    transitionHero(
+      item,
+      () => null,
+      () => changed++,
+    );
+    assert.equal(changed, 1);
+    assert.equal(item.style.viewTransitionName, '');
+  } finally {
+    s.restore();
+  }
+});
+
+test('the Lightbox is the one helper’s: it names nothing and starts no transition itself, its images say what they open from, and the dialog’s own motion is off while it runs', () => {
+  const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const control = strip(read('../ui/lightboxControl.ts'));
+  assert.match(control, /import \{ heroShown, transitionHero \} from '@theme\/ui\/transitions';/);
+  assert.ok(!/startViewTransition|viewTransitionName/.test(control), 'lightboxControl.ts calls transitionHero, never the browser’s API');
+  assert.ok(
+    /transitionHero\(\s*sources\[current\],/.test(control) &&
+      /transitionHero\(\s*heroShown\(sources\[at\]\) \? heroOf\(at\) : null,/.test(control),
+    'it opens from the image’s source and closes from the image in view',
+  );
+  assert.match(control, /\(\) => sources\[at\]/, 'it closes into the item of the image in view, which is not the tapped one after a swipe');
+  assert.match(control, /dialog\(el, leave\)/, 'Escape, the close button and Back all go through leave');
+  const dialog = strip(read('../ui/dialogControl.ts'));
+  assert.match(dialog, /el\.addEventListener\('cancel'/, 'Escape is taken over by a dialog that has its own closing');
+  assert.match(read('../blocks/imagegrid/script.ts'), /from: img,/, 'the Image grid’s card image is its source');
+  const carousel = read('../blocks/carousel/script.ts');
+  assert.match(carousel, /from: img,/, 'the Carousel’s image is its source');
+  assert.match(carousel, /from: el\.querySelector<HTMLElement>\('\.mo-block-carousel__item-media'\) \?\? el,/, 'and its video’s media');
+  const rules = css.match(/:root:active-view-transition-type\(container-transform\) \.mo-lightbox__modal,[^}]*\}/)?.[0] ?? '';
+  assert.match(rules, /::backdrop[^{]*\{\s*transition: none;/, 'the dialog and its scrim do not fade by themselves while it runs');
+  assert.match(
+    css,
+    /:root:active-view-transition-type\(container-transform\)\s+\.mo-lightbox__modal\[open\]\s+:is\([^)]*\.mo-lightbox__image\) \{\s*animation: none;/,
+    'nor does the image scale in',
   );
 });

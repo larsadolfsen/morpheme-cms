@@ -104,6 +104,8 @@ function grid(root: HTMLElement) {
         alt: img.alt,
         // The caption of the record, also when the card does not show it.
         caption: item.dataset.caption || undefined,
+        // The card's image is the one the Lightbox grows from and closes into (a container transform).
+        from: img,
       };
     });
     e.preventDefault();
