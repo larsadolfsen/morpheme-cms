@@ -91,7 +91,7 @@ import { textActions, type TextApi, type TextLabels } from './textActions';
 import { SiteSnackbar } from './themeUi';
 import { changeTo, targets } from '../lib/changeTo.mjs';
 import { t } from './i18n';
-import { motionReduced, motionTiming } from '../lib/motion';
+import { inTransition, motionReduced, motionTiming } from '../lib/motion';
 import { barSlideKind } from './barMotion.mjs';
 import { caretScrollStep } from './caretScroll.mjs';
 import { dragSteps, limitSteps } from './blockDrag.mjs';
@@ -3574,7 +3574,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     const mainLeft = main.offsetLeft;
     const was = slid.current;
     const kind = was ? barSlideKind(was.key, contextKey) : 'none';
-    if (was && kind !== 'none' && !motionReduced()) {
+    // Not under a screen's move (src/transitions.ts): a new page's bar finds its text context there, and the move is the whole motion.
+    if (was && kind !== 'none' && !motionReduced() && !inTransition()) {
       const spatial = motionTiming('spatial', 'fast');
       // A slide that is not over is reversed from where it is: its place now counts, not its end.
       const visibleShift = new DOMMatrixReadOnly(getComputedStyle(main).transform).m41;
