@@ -99,6 +99,10 @@ moved names the selector that sets its tokens today.
 | `--mo-comp-switch-gap` | `.mo-list__item-control .mo-switch` | `theme/styles/tokens/ui/comp/switch.css` |
 | `--mo-comp-checkbox-gap` | `.mo-list__item-control .mo-checkbox`, `.mo-list__item-select-box.mo-checkbox` | `theme/styles/tokens/ui/comp/checkbox.css` |
 | `--mo-comp-radio-button-gap` | `.mo-list__item-control .mo-radio-button` | `theme/styles/tokens/ui/comp/radio.css` |
+| `--mo-comp-loading-indicator-container-height`, `-container-width`, `-active-indicator-size`, `-active-indicator-color` | `:is(.mo-button__busy, .mo-icon-button__busy) > .mo-loading-indicator` | `theme/styles/tokens/ui/comp/loading-indicator.css` |
+| `--mo-comp-loading-indicator-container-height`, `-container-width`, `-active-indicator-size`, `-active-indicator-color` | `.mo-editor-fab__busy` | `src/editor.css` |
+| `--mo-comp-progress-indicator-active-indicator-color` | `.mo-editor-score-<tone> .mo-circular-progress-indicator` | `src/editor-ui.css` |
+| `--mo-comp-progress-indicator-circular-size` | `.mo-editor-score-ring-large .mo-circular-progress-indicator` | `src/editor-ui.css` |
 
 ## Fonts
 

@@ -215,10 +215,6 @@ export const ours = [
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
-    token: '--mo-comp-circular-progress-indicator-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
     token: '--mo-comp-date-picker-day-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',

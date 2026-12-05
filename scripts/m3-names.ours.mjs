@@ -724,10 +724,6 @@ export const ours = {
         'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
     },
     {
-      token: '--mo-comp-circular-progress-indicator-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-    },
-    {
       token: '--mo-comp-date-picker-day-hover',
       reason:
         'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
@@ -1275,7 +1271,6 @@ export const ours = {
       reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
     },
     { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
-    { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
       reason: 'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size, not a weight.',
@@ -1569,8 +1564,14 @@ export const ours = {
     { token: '--mo-comp-search-view-*', reason: 'A part of the search view the theme names by what it does; M3 has no token for it.' },
     { token: '--mo-comp-navigation-drawer-*', reason: 'A part of the navigation drawer (inset, width); M3 prints them on the specs page.' },
     {
-      token: '--mo-comp-circular-progress-indicator-*',
-      reason: 'A part of the circular progress indicator the theme names by what it does; M3 has no token for it.',
+      token: '--mo-comp-progress-indicator-*',
+      reason:
+        "A current value, a value derived from the progress, a time or a keyframe's value of the linear or circular progress indicator (0.19.10, step 4.6: the token pattern, read with no fallback), by what it does; M3 has no token for it.",
+    },
+    {
+      token: '--mo-comp-loading-indicator-*',
+      reason:
+        'A current value, a time or the turn of the loading indicator (0.19.10, step 4.6: the token pattern, read with no fallback), by what it does; M3 has no token for it.',
     },
     {
       token: '--mo-comp-navigation-bar-horizontal-gap',

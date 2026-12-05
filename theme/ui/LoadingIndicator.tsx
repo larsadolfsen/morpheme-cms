@@ -3,7 +3,7 @@
 // takes only a moment is on its way (where how far it has come is known, a progress indicator says it instead). By
 // itself, or in its round container (`contained`, where it stands on something else). Screen readers read it as a
 // progress bar without a value, named by `label` (e.g. "Loading…"). With reduced motion it only turns, slowly. How it
-// looks is the theme's (--loading-indicator-*). An Astro component gives an element the same classes with
+// looks is the theme's (--mo-comp-loading-indicator-*, Material 3's tokens). An Astro component gives an element the same classes with
 // loadingIndicatorClass, with a .mo-loading-indicator__shape in it.
 
 /** A loading indicator's classes, with its container or without. */

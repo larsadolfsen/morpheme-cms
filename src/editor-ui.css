@@ -585,16 +585,22 @@
   }
   /* The score's tone (CS2's status colours, deviation EP1): the ring's indicator, its number and a check's mark. */
   .mo-editor-score-good {
-    --mo-comp-circular-progress-indicator-active: var(--mo-comp-editor-status-good);
     --mo-editor-score-text: var(--mo-comp-editor-status-good-text);
   }
+  .mo-editor-score-good .mo-circular-progress-indicator {
+    --mo-comp-progress-indicator-active-indicator-color: var(--mo-comp-editor-status-good);
+  }
   .mo-editor-score-average {
-    --mo-comp-circular-progress-indicator-active: var(--mo-comp-editor-status-average);
     --mo-editor-score-text: var(--mo-comp-editor-status-average-text);
   }
+  .mo-editor-score-average .mo-circular-progress-indicator {
+    --mo-comp-progress-indicator-active-indicator-color: var(--mo-comp-editor-status-average);
+  }
   .mo-editor-score-bad {
-    --mo-comp-circular-progress-indicator-active: var(--mo-comp-editor-status-bad);
     --mo-editor-score-text: var(--mo-comp-editor-status-bad-text);
+  }
+  .mo-editor-score-bad .mo-circular-progress-indicator {
+    --mo-comp-progress-indicator-active-indicator-color: var(--mo-comp-editor-status-bad);
   }
   .mo-editor-check-good-mark {
     color: var(--mo-comp-editor-status-good);
@@ -628,8 +634,10 @@
     block-size: 2.5rem;
   }
   /* The part's size is flexible, 24 to 240 dp (progress indicators, Guidelines). */
+  .mo-editor-score-ring-large .mo-circular-progress-indicator {
+    --mo-comp-progress-indicator-circular-size: 7rem;
+  }
   .mo-editor-score-ring-large {
-    --mo-comp-circular-progress-indicator-size: 7rem;
     position: relative;
     inline-size: 7rem;
     block-size: 7rem;
