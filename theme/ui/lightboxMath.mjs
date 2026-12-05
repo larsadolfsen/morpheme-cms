@@ -77,6 +77,25 @@ export function containFit(naturalWidth, naturalHeight, boxWidth, boxHeight) {
   return { x: (boxWidth - width) / 2, y: (boxHeight - height) / 2, width, height };
 }
 
+/** The largest copy of an image: the address and width in pixels (the widest `w`) of the candidate of its srcset that is widest, or null when the srcset has no width candidate. (A srcset's `naturalWidth`
+ * is in CSS pixels at the density the browser picked, so it is not the file's width.)
+ * @param {string | undefined} srcset
+ * @returns {{ src: string, width: number } | null}
+ */
+export function largestCopy(srcset) {
+  let largest = null;
+  for (const candidate of String(srcset ?? '').split(',')) {
+    const match = /^(\S+)\s+(\d+)w$/.exec(candidate.trim());
+    if (match && (!largest || Number(match[2]) > largest.width)) largest = { src: match[1], width: Number(match[2]) };
+  }
+  return largest;
+}
+
+/** The width in pixels of the largest copy of an image: that of `largestCopy`, or its natural width when the srcset has none. */
+export function copyWidth(srcset, naturalWidth) {
+  return largestCopy(srcset)?.width ?? naturalWidth;
+}
+
 /**
  * How many times larger than it is shown an image can be drawn without going beyond its own size ("Zoom goes from fit to the image's own size, never
  * beyond it"): its width in pixels over the width it is shown at. Less than 1 never happens: a shown image is not zoomed out.
@@ -84,17 +103,6 @@ export function containFit(naturalWidth, naturalHeight, boxWidth, boxHeight) {
  * @param {number} shownWidth
  * @returns {number}
  */
-/** The width in pixels of the largest copy of an image: the widest `w` of its srcset, or its natural width when it has none. (A srcset's `naturalWidth`
- * is in CSS pixels at the density the browser picked, so it is not the file's width.) */
-export function copyWidth(srcset, naturalWidth) {
-  const widths = String(srcset ?? '')
-    .split(',')
-    .map((candidate) => /\s(\d+)w\s*$/.exec(candidate.trim()))
-    .filter(Boolean)
-    .map((match) => Number(match[1]));
-  return widths.length ? Math.max(...widths) : naturalWidth;
-}
-
 export function zoomLimit(naturalWidth, shownWidth) {
   if (!(naturalWidth > 0) || !(shownWidth > 0)) return 1;
   return Math.max(1, naturalWidth / shownWidth);
