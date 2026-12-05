@@ -699,8 +699,8 @@ async function checkLightboxTransition(kind, width, height, rtl) {
  * Instead elements are grouped and slide in unison, creating a strong peer relationship"; plan `2026-12-02-0-19-9.md`, batch 8 step 3): Previous, Next, the arrow keys, Home and End are a view transition of the
  * type `lateral-next` or `lateral-previous` in which the track is one named group (`mo-lateral`) that slides, with no fade, towards the inline start (next) or the inline end (previous), mirrored in right to left
  * text, while the Previous and Next buttons are named too so the sliding images never cover them; the page itself does not move. With reduced motion nothing slides: the old image fades out and the new one in.
- * A swipe is the browser's own scroll and starts no transition, a press during a move counts, and nothing keeps its name after the move. Chromium blocks clicks for the whole view transition unless the
- * `::view-transition` lets them through, which the second part of the unit checks. */
+ * A swipe is the browser's own scroll and starts no transition, a key pressed during a move counts, and nothing keeps its name after the move. Chromium ignores a mouse or touch press for the whole view
+ * transition (it hit-tests the transition's layers, not the page, whatever their `pointer-events`), so a button is pressed with a real mouse click once `elementFromPoint` gives it, and quick presses are keys. */
 async function checkLightboxLateral(kind, width, height, rtl) {
   const label = `${width}px ${kind} lightbox lateral move${rtl ? ' (right to left)' : ''}`;
   const run = async (reducedMotion) => {
@@ -818,6 +818,15 @@ async function checkLightboxLateral(kind, width, height, rtl) {
       const n = parseFloat(/-?\d+(\.\d+)?/.exec(value)?.[0] ?? 'NaN');
       return Number.isNaN(n) ? null : Math.sign(n) * (rtl ? -1 : 1);
     };
+    // A real mouse click at the button's centre (not `locator.click()`, which waits until the button can take events and so hides a press the browser lost): the button must be what is under the pointer.
+    const clickButton = async (button, what) => {
+      const box = await button.boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const hit = await button.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x, y]);
+      if (!hit) problems.push(`${label}: ${mode}: ${what} is not under the pointer when it is pressed`);
+      await page.mouse.click(x, y);
+    };
     // One move: do it, wait for its transition to end, then judge what it was.
     const moveBy = async (at, towards, how) => {
       const before = (await transitions()).length;
@@ -888,10 +897,10 @@ async function checkLightboxLateral(kind, width, height, rtl) {
     const arrows = await next.isVisible();
     let at = first;
     if (arrows) {
-      at = await moveBy('Next', 'next', () => next.click());
+      at = await moveBy('Next', 'next', () => clickButton(next, 'Next'));
       if (at.index !== 1) problems.push(`${label}: ${mode}: Next went to image ${at.index + 1}, not 2`);
       if (!at.focusInside) problems.push(`${label}: ${mode}: the focus left the Lightbox after Next`);
-      at = await moveBy('Previous', 'previous', () => previous.click());
+      at = await moveBy('Previous', 'previous', () => clickButton(previous, 'Previous'));
       if (at.index !== 0) problems.push(`${label}: ${mode}: Previous went to image ${at.index + 1}, not 1`);
     }
     at = await moveBy(`${forwardKey}`, 'next', () => press(forwardKey));
@@ -922,21 +931,22 @@ async function checkLightboxLateral(kind, width, height, rtl) {
     if (Math.round(Math.abs(swiped.left) / swiped.width) < 1 || !/\b[23]\b/.test(swiped.count))
       problems.push(`${label}: ${mode}: a scroll of the track did not change the count ("${swiped.count}")`);
     if ((await transitions()).length !== before) problems.push(`${label}: ${mode}: a scroll of the track started a view transition`);
-    // Two quick presses count two, and the second is not blocked by the move the first started.
+    // Two quick key presses count two: the second one starts the next move while the first is running.
     if (!reducedMotion) {
       await press('Home');
       await page.waitForTimeout(SETTLE_LATERAL);
       const quick = (await transitions()).length;
-      const once = () => (arrows ? next.click({ timeout: 3000 }) : press(forwardKey));
-      await once();
+      await press(forwardKey);
       await page.waitForTimeout(120);
-      await once().catch((e) => problems.push(`${label}: ${mode}: the second quick press was blocked: ${e.message.split('\n')[0]}`));
+      await press(forwardKey);
       await page.waitForTimeout(SETTLE_LATERAL);
       const twice = await state();
       if (Math.round(Math.abs(twice.left) / twice.width) !== 2)
-        problems.push(`${label}: ${mode}: two quick presses went to image ${Math.round(Math.abs(twice.left) / twice.width) + 1}, not 3`);
+        problems.push(
+          `${label}: ${mode}: two quick key presses went to image ${Math.round(Math.abs(twice.left) / twice.width) + 1}, not 3`,
+        );
       if (!(await transitions()).slice(quick).every((t) => t.finished))
-        problems.push(`${label}: ${mode}: a transition has not finished after quick presses`);
+        problems.push(`${label}: ${mode}: a transition has not finished after quick key presses`);
     }
     await page.close();
   };

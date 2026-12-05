@@ -49,7 +49,7 @@
    side, by the track's own width (--mo-comp-theme-lateral-slide-start and -end, mirrored for right-to-left text), on the slow spatial spring (a full screen, plan rule 7;
    on an expressive site the standard scheme's, plan rule 8, from motionCss) and with no fade, as the two pictures are side by side and never overlap. The group is cut to the
    track, so a picture never leaves it. The two buttons are named too, so they stay above the pictures (a group is drawn over the page) and only change their state, on a quick fade of the same spring in and out. The rest of the page does not move: its old state is not drawn and its new one is there at once (the count and the buttons change their text
-   and state), with no cross-fade of the browser's, and the move does not block a click on the buttons (the overlay lets pointer events through). With reduced motion nothing
+   and state), with no cross-fade of the browser's, and a mouse or touch press during the move is ignored by the browser (Chromium hit-tests the transition's own layers, not the page, for the whole move, whatever `pointer-events` they have), while keys and the next press after the move work. With reduced motion nothing
    slides: the old picture fades out on the fast effects spring and then the new one in. A swipe is the browser's own scroll and starts no transition. */
 @view-transition {
   navigation: auto;
@@ -130,9 +130,6 @@
   }
   :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__next {
     view-transition-name: mo-lateral-next;
-  }
-  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition {
-    pointer-events: none;
   }
   :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-old(root) {
     display: none;

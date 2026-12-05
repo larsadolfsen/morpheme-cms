@@ -1153,7 +1153,11 @@ test('a lateral move names the track and the two buttons by its type, so the pag
     new RegExp(`${types}::view-transition-new\\(root\\) \\{\\s*animation: none;\\s*mix-blend-mode: normal;`),
     'the new page is there at once, not blended into the old one',
   );
-  assert.match(css, new RegExp(`${types}::view-transition \\{\\s*pointer-events: none;`), 'the move does not block a click');
+  assert.doesNotMatch(
+    css,
+    /::view-transition\s*\{[^}]*pointer-events/,
+    'no pointer-events rule: Chromium ignores a press during any view transition whatever it says',
+  );
   assert.match(css, /::view-transition-group\(mo-lateral\) \{\s*overflow: clip;/, 'a picture never leaves the track');
 });
 
