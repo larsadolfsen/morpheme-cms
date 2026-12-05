@@ -695,6 +695,256 @@ async function checkLightboxTransition(kind, width, height, rtl) {
   await run(true);
 }
 
+/** The Lightbox's images move laterally (M3, Transition patterns, *Lateral*: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
+ * Instead elements are grouped and slide in unison, creating a strong peer relationship"; plan `2026-12-02-0-19-9.md`, batch 8 step 3): Previous, Next, the arrow keys, Home and End are a view transition of the
+ * type `lateral-next` or `lateral-previous` in which the track is one named group (`mo-lateral`) that slides, with no fade, towards the inline start (next) or the inline end (previous), mirrored in right to left
+ * text, while the Previous and Next buttons are named too so the sliding images never cover them; the page itself does not move. With reduced motion nothing slides: the old image fades out and the new one in.
+ * A swipe is the browser's own scroll and starts no transition, a press during a move counts, and nothing keeps its name after the move. Chromium blocks clicks for the whole view transition unless the
+ * `::view-transition` lets them through, which the second part of the unit checks. */
+async function checkLightboxLateral(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox lateral move${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition: its types, whether it has finished, and once it is ready the pseudo-element animations (which of them move and which fade) and the elements that carry a lateral name.
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], moves: [], fades: [], groups: [], named: [], ready: false, finished: false };
+        window.__moTransitions.push(entry);
+        transition.ready.then(
+          () => {
+            const animations = document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'));
+            const frames = (a) => a.effect.getKeyframes();
+            entry.moves = animations
+              .filter((a) => !a.effect.pseudoElement.includes('group') && frames(a).some((f) => 'transform' in f))
+              .map((a) => ({
+                at: a.effect.pseudoElement,
+                to: String(frames(a).at(-1).transform),
+                from: String(frames(a)[0].transform),
+              }));
+            entry.fades = animations
+              .filter((a) => !a.effect.pseudoElement.includes('group') && frames(a).some((f) => 'opacity' in f))
+              .map((a) => a.effect.pseudoElement);
+            entry.groups = animations.filter((a) => a.effect.pseudoElement.includes('group')).map((a) => a.effect.pseudoElement);
+            entry.named = [...document.querySelectorAll('*')]
+              .filter((el) => el.closest('dialog')?.open)
+              .map((el) => [el, getComputedStyle(el).viewTransitionName])
+              .filter(([, name]) => name.startsWith('mo-lateral'))
+              .map(([el, name]) => `${name}:${typeof el.className === 'string' ? el.className : ''}`);
+            entry.ready = true;
+          },
+          () => {},
+        );
+        transition.finished.then(
+          () => (entry.finished = true),
+          () => (entry.finished = true),
+        );
+        return transition;
+      };
+    });
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const settled = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.finished, index, { timeout: 8000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tapper =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
+        : block.locator('[data-carousel-image]').first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    await tapper.click();
+    await page
+      .waitForFunction(() => window.__moTransitions.length && window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 })
+      .catch(() => {});
+    await page.waitForTimeout(300);
+    if (!(await dialog.evaluate((d) => d.open))) {
+      problems.push(`${label}: ${mode}: the Lightbox did not open`);
+      return page.close();
+    }
+    const state = () =>
+      dialog.evaluate((d) => {
+        const track = d.querySelector('[data-lightbox-track]');
+        const at = track.getBoundingClientRect();
+        const go = (name) => d.querySelector(name);
+        return {
+          count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
+          left: track.scrollLeft,
+          width: track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0),
+          total: track.children.length,
+          name: getComputedStyle(track).viewTransitionName,
+          previous: !go('[data-lightbox-previous]')?.disabled,
+          next: !go('[data-lightbox-next]')?.disabled,
+          focusInside: d.contains(document.activeElement),
+          at: Math.round(at.left),
+        };
+      });
+    const first = await state();
+    if (first.total < 3) {
+      problems.push(`${label}: ${mode}: the Lightbox has ${first.total} images, so a lateral move cannot be tried`);
+      return page.close();
+    }
+    const forwardKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+    // The sign of the slide: towards the inline start is negative in left to right text and positive in right to left text.
+    const sign = (value) => {
+      const n = parseFloat(/-?\d+(\.\d+)?/.exec(value)?.[0] ?? 'NaN');
+      return Number.isNaN(n) ? null : Math.sign(n) * (rtl ? -1 : 1);
+    };
+    // One move: do it, wait for its transition to end, then judge what it was.
+    const moveBy = async (at, towards, how) => {
+      const before = (await transitions()).length;
+      const was = await state();
+      await how();
+      const entry = await settled(before);
+      const now = await state();
+      const type = `lateral-${towards}`;
+      if (!entry) {
+        problems.push(`${label}: ${mode}: ${at} started no view transition`);
+        return now;
+      }
+      if (entry.types.join() !== type)
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not ${type}`);
+      const track = (list) => list.filter((m) => (typeof m === 'string' ? m : m.at).includes('(mo-lateral)'));
+      if (reducedMotion) {
+        if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} moves with reduced motion (${JSON.stringify(entry.moves)})`);
+        if (track(entry.fades).length < 2)
+          problems.push(`${label}: ${mode}: ${at} does not fade the old and the new image (${JSON.stringify(entry.fades)})`);
+      } else {
+        const moved = track(entry.moves);
+        const old = moved.find((m) => m.at.includes('view-transition-old'));
+        const fresh = moved.find((m) => m.at.includes('view-transition-new'));
+        if (!old || !fresh)
+          problems.push(`${label}: ${mode}: ${at} does not slide the old and the new image as one group (${JSON.stringify(entry.moves)})`);
+        else {
+          // Next: the old images go towards the inline start and the new ones come from the inline end; previous is the other way.
+          const out = towards === 'next' ? -1 : 1;
+          if (sign(old.to) !== out)
+            problems.push(
+              `${label}: ${mode}: ${at}: the old images leave towards ${old.to}, not towards the inline ${out < 0 ? 'start' : 'end'}`,
+            );
+          if (sign(fresh.from) !== -out)
+            problems.push(
+              `${label}: ${mode}: ${at}: the new images come in from ${fresh.from}, not from the inline ${out < 0 ? 'end' : 'start'}`,
+            );
+        }
+        if (track(entry.fades).length)
+          problems.push(`${label}: ${mode}: ${at} fades the sliding images (${JSON.stringify(entry.fades)}); a lateral move has no fade`);
+        if (entry.moves.some((m) => m.at.includes('(root)'))) problems.push(`${label}: ${mode}: ${at} slides the page itself`);
+        const names = entry.named.map((n) => n.split(':')[0]).sort();
+        if (names.join() !== ['mo-lateral', 'mo-lateral-next', 'mo-lateral-previous'].join())
+          problems.push(`${label}: ${mode}: ${at} names ${JSON.stringify(entry.named)}, not the track and the two buttons`);
+        if (!/mo-lightbox__track/.test(entry.named.find((n) => n.startsWith('mo-lateral:')) ?? ''))
+          problems.push(`${label}: ${mode}: ${at} does not name the track as one group`);
+      }
+      if (now.name !== 'none') problems.push(`${label}: ${mode}: ${at} leaves the name ${now.name} on the track`);
+      // The track is at the image and the count and the buttons show it.
+      const index = Math.round(Math.abs(now.left) / now.width);
+      if (!new RegExp(`\\b${index + 1}\\b.*\\b${now.total}\\b`).test(now.count))
+        problems.push(`${label}: ${mode}: ${at}: the count says "${now.count}" with the track at image ${index + 1} of ${now.total}`);
+      if (now.previous !== index > 0 || now.next !== index < now.total - 1)
+        problems.push(
+          `${label}: ${mode}: ${at}: Previous is ${now.previous ? 'on' : 'off'} and Next ${now.next ? 'on' : 'off'} at image ${index + 1} of ${now.total}`,
+        );
+      if (was.count === now.count && index !== 0 && index !== now.total - 1)
+        problems.push(`${label}: ${mode}: ${at} did not change the image`);
+      return { ...now, index };
+    };
+    const next = dialog.locator('[data-lightbox-next]');
+    const previous = dialog.locator('[data-lightbox-previous]');
+    // A key goes to the Lightbox from its close button: Previous and Next switch themselves off at the first and the last image, which takes the focus off them.
+    const press = async (key) => {
+      await dialog.locator('[data-dialog-close]').focus();
+      await page.keyboard.press(key);
+    };
+    // The arrows are drawn from 600 dp (a phone swipes), so on a phone the keys are the only way to move but a swipe.
+    const arrows = await next.isVisible();
+    let at = first;
+    if (arrows) {
+      at = await moveBy('Next', 'next', () => next.click());
+      if (at.index !== 1) problems.push(`${label}: ${mode}: Next went to image ${at.index + 1}, not 2`);
+      if (!at.focusInside) problems.push(`${label}: ${mode}: the focus left the Lightbox after Next`);
+      at = await moveBy('Previous', 'previous', () => previous.click());
+      if (at.index !== 0) problems.push(`${label}: ${mode}: Previous went to image ${at.index + 1}, not 1`);
+    }
+    at = await moveBy(`${forwardKey}`, 'next', () => press(forwardKey));
+    if (at.index !== 1) problems.push(`${label}: ${mode}: ${forwardKey} went to image ${at.index + 1}, not 2`);
+    at = await moveBy(`${backKey}`, 'previous', () => press(backKey));
+    if (at.index !== 0) problems.push(`${label}: ${mode}: ${backKey} went to image ${at.index + 1}, not 1`);
+    at = await moveBy('End', 'next', () => press('End'));
+    if (at.index !== at.total - 1) problems.push(`${label}: ${mode}: End went to image ${at.index + 1}, not the last`);
+    at = await moveBy('Home', 'previous', () => press('Home'));
+    if (at.index !== 0) problems.push(`${label}: ${mode}: Home went to image ${at.index + 1}, not the first`);
+    // Home at the first image and End at the last one move nothing and start no transition.
+    const before = (await transitions()).length;
+    await press('Home');
+    await page.waitForTimeout(300);
+    if ((await transitions()).length !== before) problems.push(`${label}: ${mode}: Home at the first image started a view transition`);
+    // A swipe is the browser's own scroll: the count follows and no transition starts.
+    await dialog.locator('[data-lightbox-track]').evaluate((track) =>
+      track.scrollTo({
+        left:
+          (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+          (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)) *
+          2,
+        behavior: 'auto',
+      }),
+    );
+    await page.waitForTimeout(600);
+    const swiped = await state();
+    if (Math.round(Math.abs(swiped.left) / swiped.width) < 1 || !/\b[23]\b/.test(swiped.count))
+      problems.push(`${label}: ${mode}: a scroll of the track did not change the count ("${swiped.count}")`);
+    if ((await transitions()).length !== before) problems.push(`${label}: ${mode}: a scroll of the track started a view transition`);
+    // Two quick presses count two, and the second is not blocked by the move the first started.
+    if (!reducedMotion) {
+      await press('Home');
+      await page.waitForTimeout(SETTLE_LATERAL);
+      const quick = (await transitions()).length;
+      const once = () => (arrows ? next.click({ timeout: 3000 }) : press(forwardKey));
+      await once();
+      await page.waitForTimeout(120);
+      await once().catch((e) => problems.push(`${label}: ${mode}: the second quick press was blocked: ${e.message.split('\n')[0]}`));
+      await page.waitForTimeout(SETTLE_LATERAL);
+      const twice = await state();
+      if (Math.round(Math.abs(twice.left) / twice.width) !== 2)
+        problems.push(`${label}: ${mode}: two quick presses went to image ${Math.round(Math.abs(twice.left) / twice.width) + 1}, not 3`);
+      if (!(await transitions()).slice(quick).every((t) => t.finished))
+        problems.push(`${label}: ${mode}: a transition has not finished after quick presses`);
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+const SETTLE_LATERAL = 1500;
+
 /** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
  * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
  * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
@@ -3395,6 +3645,11 @@ export function register(unit) {
     unit(`checkLightboxTransition ${kind} 390`, () => checkLightboxTransition(kind, 390, 800, false));
     unit(`checkLightboxTransition ${kind} 1280`, () => checkLightboxTransition(kind, 1280, 900, false));
     unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
+  }
+  for (const kind of ['carousel', 'imagegrid']) {
+    unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
+    unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
+    unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
   }
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));

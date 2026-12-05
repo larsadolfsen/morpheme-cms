@@ -24,6 +24,10 @@
   --mo-comp-theme-page-slide-direction: 1;
   --mo-comp-theme-page-slide-end: calc(var(--mo-comp-theme-page-slide-distance) * var(--mo-comp-theme-page-slide-direction));
   --mo-comp-theme-page-slide-start: calc(var(--mo-comp-theme-page-slide-distance) * var(--mo-comp-theme-page-slide-direction) * -1);
+  /* How far a row of peers slides in a lateral move (the Lightbox's images, transitions.css; M3, Lateral: "elements are grouped and slide in unison"): the row's whole width, with the
+     same direction, so the next one comes in from the inline end. A percentage is the width of the snapshot it moves, so no distance is written down. */
+  --mo-comp-theme-lateral-slide-end: calc(100% * var(--mo-comp-theme-page-slide-direction));
+  --mo-comp-theme-lateral-slide-start: calc(100% * var(--mo-comp-theme-page-slide-direction) * -1);
   /* The page's side gutters (Container.astro and a post's head): 16 dp on a phone, 24 dp from 600 dp; a carousel and a chip set reach out by the first. */
   --mo-comp-theme-page-gutter: 1rem;
   --mo-comp-theme-page-gutter-large: 1.5rem;

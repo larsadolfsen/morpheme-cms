@@ -40,7 +40,17 @@
    grows to its place in the dialog, and closes into the item of the image in view, which it shrinks back to. It is the same rules: the image is named `mo-hero` on
    one side and then the other, the group moves on the slow spatial spring (a full screen is the slowest, plan rule 7), the two snapshots cross-fade, and the rest is the
    clean fade. Where the item is off screen, cut off by its row or gone, nothing is named and it is the plain fade. The dialog is drawn in its end state when the
-   browser takes the new snapshot, so its own enter and exit (ui/dialog.css) and the enter of its parts (ui/lightbox.css) are off while the transition runs. */
+   browser takes the new snapshot, so its own enter and exit (ui/dialog.css) and the enter of its parts (ui/lightbox.css) are off while the transition runs.
+
+   Lateral (M3, Transition patterns: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
+   Instead elements are grouped and slide in unison, creating a strong peer relationship", "commonly used with tabs, carousels and image galleries"): the Lightbox's Previous,
+   Next, arrow keys, Home and End (theme/ui/lightboxControl.ts through transitionDocument: `lateral-next` and `lateral-previous`) move its track of images.
+   The track is named `mo-lateral` while the move runs (by the type, below), so its old state and its new one are two pictures that slide as one group, the old one out and the new one in from the same
+   side, by the track's own width (--mo-comp-theme-lateral-slide-start and -end, mirrored for right-to-left text), on the slow spatial spring (a full screen, plan rule 7;
+   on an expressive site the standard scheme's, plan rule 8, from motionCss) and with no fade, as the two pictures are side by side and never overlap. The group is cut to the
+   track, so a picture never leaves it. The two buttons are named too, so they stay above the pictures (a group is drawn over the page) and only change their state, on a quick fade of the same spring in and out. The rest of the page does not move: its old state is not drawn and its new one is there at once (the count and the buttons change their text
+   and state), with no cross-fade of the browser's, and the move does not block a click on the buttons (the overlay lets pointer events through). With reduced motion nothing
+   slides: the old picture fades out on the fast effects spring and then the new one in. A swipe is the browser's own scroll and starts no transition. */
 @view-transition {
   navigation: auto;
 }
@@ -112,6 +122,67 @@
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
   }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__track {
+    view-transition-name: mo-lateral;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__previous {
+    view-transition-name: mo-lateral-previous;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__next {
+    view-transition-name: mo-lateral-next;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition {
+    pointer-events: none;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(mo-lateral),
+  ::view-transition-group(mo-lateral-previous),
+  ::view-transition-group(mo-lateral-next) {
+    animation: none;
+  }
+  ::view-transition-group(mo-lateral) {
+    overflow: clip;
+  }
+  ::view-transition-old(mo-lateral),
+  ::view-transition-new(mo-lateral) {
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(mo-lateral-previous),
+  ::view-transition-old(mo-lateral-next) {
+    animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  ::view-transition-new(mo-lateral-previous),
+  ::view-transition-new(mo-lateral-next) {
+    animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(mo-lateral) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-lateral) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(lateral-next)::view-transition-old(mo-lateral) {
+      animation: mo-transition-lateral-to-start var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-next)::view-transition-new(mo-lateral) {
+      animation: mo-transition-lateral-from-end var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-previous)::view-transition-old(mo-lateral) {
+      animation: mo-transition-lateral-to-end var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-previous)::view-transition-new(mo-lateral) {
+      animation: mo-transition-lateral-from-start var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+  }
   @keyframes mo-transition-fade-out {
     from {
       opacity: 1;
@@ -146,6 +217,26 @@
   @keyframes mo-transition-slide-in-from-start {
     from {
       transform: translateX(var(--mo-comp-theme-page-slide-start));
+    }
+  }
+  @keyframes mo-transition-lateral-to-start {
+    to {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-start));
+    }
+  }
+  @keyframes mo-transition-lateral-to-end {
+    to {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-end));
+    }
+  }
+  @keyframes mo-transition-lateral-from-end {
+    from {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-end));
+    }
+  }
+  @keyframes mo-transition-lateral-from-start {
+    from {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-start));
     }
   }
 }

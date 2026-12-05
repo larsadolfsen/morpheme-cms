@@ -46,13 +46,17 @@ test('with reduced motion only opacity changes: no slide, no scale', () => {
   assert.deepEqual(names, [
     'mo-transition-fade-in',
     'mo-transition-fade-out',
+    'mo-transition-lateral-from-end',
+    'mo-transition-lateral-from-start',
+    'mo-transition-lateral-to-end',
+    'mo-transition-lateral-to-start',
     'mo-transition-slide-in-from-end',
     'mo-transition-slide-in-from-start',
     'mo-transition-slide-out-to-end',
     'mo-transition-slide-out-to-start',
   ]);
   for (const [, name, body] of keyframes) {
-    assert.equal(/transform/.test(body), name.includes('slide'), `${name} moves exactly when it is a slide`);
+    assert.equal(/transform/.test(body), /slide|lateral/.test(name), `${name} moves exactly when it is a slide`);
     assert.ok(!/scale|opacity.*translate/.test(body), `${name} has no scale`);
   }
   assert.ok(!/transform|translate|scale|slide/.test(reduced.slice(0, reduced.indexOf('@media (prefers-reduced-motion: no-preference)'))));
@@ -68,7 +72,7 @@ test('every value is a spring variable, with no fallback, no duration and no cur
 });
 
 test('the types are named, and reduced motion is the visitor setting', () => {
-  assert.deepEqual([...TRANSITION_TYPES], ['top-level', 'forward', 'backward', 'container-transform']);
+  assert.deepEqual([...TRANSITION_TYPES], ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous']);
   assert.equal(REDUCED_MOTION_QUERY, '(prefers-reduced-motion: reduce)');
   assert.equal(transitionsReduced(), true, 'without a browser it is reduced');
   const had = globalThis.matchMedia;
@@ -166,6 +170,16 @@ test('an expressive site slides its pages on the standard scheme springs; no oth
   );
   assert.ok(rule.includes(`--mo-sys-motion-spring-slow-spatial-duration:${standard.duration}ms;`));
   assert.notEqual(springCss(SPRINGS.expressive.spatial.slow).easing, standard.easing, 'it is not the expressive one');
+  const peers = ':root:active-view-transition-type(lateral-next,lateral-previous)';
+  const lateral = expressive.slice(expressive.indexOf(peers));
+  assert.match(
+    lateral,
+    /::view-transition-old\(mo-lateral\),:root:active-view-transition-type\(lateral-next,lateral-previous\)::view-transition-new\(mo-lateral\)\{/,
+  );
+  assert.ok(
+    lateral.includes(`--mo-sys-motion-spring-slow-spatial:${standard.duration}ms ${standard.easing};`),
+    'the slide between peers moves on the standard scheme too',
+  );
   for (const scheme of ['standard', 'calm']) assert.ok(!motionCss(scheme).includes('view-transition'), scheme);
   assert.deepEqual(SPRINGS.expressive.effects, SPRINGS.standard.effects, 'the fades move the same on every scheme');
 });
@@ -1092,7 +1106,7 @@ test('in a browser without view transitions the change runs at once and nothing 
 test('the Lightbox is the one helper’s: it names nothing and starts no transition itself, its images say what they open from, and the dialog’s own motion is off while it runs', () => {
   const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const control = strip(read('../ui/lightboxControl.ts'));
-  assert.match(control, /import \{ heroShown, transitionHero \} from '@theme\/ui\/transitions';/);
+  assert.match(control, /import \{ heroShown, transitionDocument, transitionHero \} from '@theme\/ui\/transitions';/);
   assert.ok(!/startViewTransition|viewTransitionName/.test(control), 'lightboxControl.ts calls transitionHero, never the browser’s API');
   assert.ok(
     /transitionHero\(\s*sources\[current\],/.test(control) &&
@@ -1113,5 +1127,144 @@ test('the Lightbox is the one helper’s: it names nothing and starts no transit
     css,
     /:root:active-view-transition-type\(container-transform\)\s+\.mo-lightbox__modal\[open\]\s+:is\([^)]*\.mo-lightbox__image\) \{\s*animation: none;/,
     'nor does the image scale in',
+  );
+});
+
+// Lateral (M3, Transition patterns: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect. Instead
+// elements are grouped and slide in unison"): the Lightbox's track slides between its images (batch 8 step 3).
+const motionBlock = (from) => {
+  const start = css.indexOf('@media (prefers-reduced-motion: no-preference)', from);
+  return css.slice(start, css.indexOf('@keyframes', start));
+};
+const lateralStart = css.indexOf(':root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-old(root)');
+
+test('a lateral move names the track and the two buttons by its type, so the page itself does not move', () => {
+  const types = ':root:active-view-transition-type\\(lateral-next, lateral-previous\\)';
+  for (const [part, name] of [
+    ['track', 'mo-lateral'],
+    ['previous', 'mo-lateral-previous'],
+    ['next', 'mo-lateral-next'],
+  ]) {
+    assert.match(css, new RegExp(`${types} \\.mo-lightbox__${part} \\{\\s*view-transition-name: ${name};`), part);
+  }
+  assert.match(css, new RegExp(`${types}::view-transition-old\\(root\\) \\{\\s*display: none;`), 'the old page is not drawn');
+  assert.match(
+    css,
+    new RegExp(`${types}::view-transition-new\\(root\\) \\{\\s*animation: none;\\s*mix-blend-mode: normal;`),
+    'the new page is there at once, not blended into the old one',
+  );
+  assert.match(css, new RegExp(`${types}::view-transition \\{\\s*pointer-events: none;`), 'the move does not block a click');
+  assert.match(css, /::view-transition-group\(mo-lateral\) \{\s*overflow: clip;/, 'a picture never leaves the track');
+});
+
+test('a lateral move slides the track’s two pictures as one group on the slow spatial spring with no fade, the next one in from the inline end and the previous one from the inline start', () => {
+  const rules = motionBlock(lateralStart);
+  const rule = (type, side, name) =>
+    assert.match(
+      rules,
+      new RegExp(
+        `:root:active-view-transition-type\\(${type}\\)::view-transition-${side}\\(mo-lateral\\) \\{\\s*animation: ${name} var\\(--mo-sys-motion-spring-slow-spatial\\) both;\\s*\\}`,
+      ),
+      `${type} ${side}`,
+    );
+  rule('lateral-next', 'old', 'mo-transition-lateral-to-start');
+  rule('lateral-next', 'new', 'mo-transition-lateral-from-end');
+  rule('lateral-previous', 'old', 'mo-transition-lateral-to-end');
+  rule('lateral-previous', 'new', 'mo-transition-lateral-from-start');
+  assert.ok(!/opacity|fade/.test(rules), 'no fade of the track');
+  assert.ok(!/spring-(fast|default)-spatial|bounce|overshoot/.test(rules), 'the slow spatial spring only, never a bounce');
+});
+
+test('the lateral slide is the track’s own width, from tokens, mirrored for right-to-left text, and nothing in the style sheet calculates', () => {
+  const tokens = read('./tokens/base/sys.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(tokens, /--mo-comp-theme-lateral-slide-end:\s*calc\(100% \* var\(--mo-comp-theme-page-slide-direction\)\);/);
+  assert.match(tokens, /--mo-comp-theme-lateral-slide-start:\s*calc\(100% \* var\(--mo-comp-theme-page-slide-direction\) \* -1\);/);
+  for (const [name, token] of [
+    ['mo-transition-lateral-to-start', 'start'],
+    ['mo-transition-lateral-to-end', 'end'],
+    ['mo-transition-lateral-from-end', 'end'],
+    ['mo-transition-lateral-from-start', 'start'],
+  ]) {
+    assert.match(
+      css,
+      new RegExp(
+        `@keyframes ${name}\\s*\\{\\s*(to|from)\\s*\\{\\s*transform: translateX\\(var\\(--mo-comp-theme-lateral-slide-${token}\\)\\);`,
+      ),
+      name,
+    );
+  }
+  assert.ok(!/calc\(/.test(css));
+  for (const file of ['../../scripts/m3-names.ours.mjs', '../../scripts/m3-tokens.ours.mjs']) {
+    for (const token of ['end', 'start'])
+      assert.ok(read(file).includes(`'--mo-comp-theme-lateral-slide-${token}'`), `${file} lists ${token}`);
+  }
+});
+
+test('with reduced motion a lateral move fades the old picture out and then the new one in on the fast effects spring, and slides nothing', () => {
+  const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)', lateralStart));
+  const rules = block.slice(0, block.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  assert.match(
+    rules,
+    /::view-transition-old\(mo-lateral\) \{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,
+  );
+  assert.match(
+    rules,
+    /::view-transition-new\(mo-lateral\) \{\s*animation: mo-transition-fade-in var\(--mo-sys-motion-spring-fast-effects\) var\(--mo-sys-motion-spring-fast-effects-duration\) both;/,
+  );
+  assert.ok(!/slide|lateral-(to|from)/.test(rules), 'no slide');
+  // The buttons only change their state: a quick fade of the same spring, in both modes, and no group animation of the browser's (a 250 ms of its own).
+  assert.match(
+    css,
+    /::view-transition-old\(mo-lateral-previous\),\s*::view-transition-old\(mo-lateral-next\) \{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,
+  );
+  assert.match(
+    css,
+    /::view-transition-new\(mo-lateral-previous\),\s*::view-transition-new\(mo-lateral-next\) \{\s*animation: mo-transition-fade-in var\(--mo-sys-motion-spring-fast-effects\) both;/,
+  );
+  assert.match(
+    css,
+    /::view-transition-group\(mo-lateral\),\s*::view-transition-group\(mo-lateral-previous\),\s*::view-transition-group\(mo-lateral-next\) \{\s*animation: none;/,
+  );
+});
+
+test('transitionDocument takes the lateral types', async () => {
+  const { transitionDocument } = await import('../ui/transitions.ts');
+  const had = globalThis.document;
+  try {
+    const calls = [];
+    globalThis.document = { startViewTransition: (options) => (calls.push(options), { finished: Promise.resolve() }) };
+    transitionDocument('lateral-next', () => {});
+    transitionDocument('lateral-previous', () => {});
+    assert.deepEqual(
+      calls.map((c) => c.types),
+      [['lateral-next'], ['lateral-previous']],
+    );
+  } finally {
+    if (had) globalThis.document = had;
+    else delete globalThis.document;
+  }
+});
+
+test('the Lightbox’s Previous, Next, arrow keys, Home and End are one lateral move to the image, a swipe stays the browser’s scroll, and nothing scrolls smoothly any more', () => {
+  const control = read('../ui/lightboxControl.ts')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
+  assert.ok(!/smooth/.test(control), 'no native smooth scrolling is left');
+  assert.match(control, /transitionDocument\(towards === 'next' \? 'lateral-next' : 'lateral-previous', \(\) => go\(at\)\);/);
+  assert.match(
+    control,
+    /function move\(delta: number\) \{\s*slide\(target \+ delta\);/,
+    'Previous and Next count from where the track is going, so two quick presses count two',
+  );
+  assert.match(control, /e\.key === 'Home'\) slide\(0\)/);
+  assert.match(control, /e\.key === 'End'\) slide\(total - 1\)/);
+  assert.match(control, /previous\?\.addEventListener\('click', \(\) => move\(-1\)\)/);
+  assert.match(control, /next\?\.addEventListener\('click', \(\) => move\(1\)\)/);
+  assert.match(control, /behavior: 'auto'/, 'inside the transition the track is put at the image at once');
+  assert.match(control, /if \(at === target\) return;/, 'a move to the image it is at starts no transition');
+  assert.match(control, /track\.addEventListener\('scroll'/, 'a swipe moves the count as it did');
+  assert.ok(
+    !/transitionDocument[^;]*scroll/.test(control.slice(control.indexOf("track.addEventListener('scroll'"))),
+    'a swipe starts no transition',
   );
 });
