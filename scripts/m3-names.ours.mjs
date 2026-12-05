@@ -870,6 +870,11 @@ export const ours = {
       reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
     },
     { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
+    {
+      token: '--mo-comp-lightbox-zoom-*',
+      reason:
+        'How far a double tap zooms a lightbox image, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" (Gestures), with no factor.',
+    },
     { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
