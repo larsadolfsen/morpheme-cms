@@ -1313,7 +1313,7 @@ export const ours = {
     {
       token: '--mo-comp-lightbox-zoom-*',
       reason:
-        'How far a double tap zooms a lightbox image, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" (Gestures), with no factor.',
+        'How far a double tap zooms a lightbox image, how far a pinch has zoomed it, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" and "People can scale surfaces" (Gestures), with no factor.',
     },
     {
       token: '--mo-comp-lightbox-pan-*',

@@ -60,6 +60,24 @@ export function originPercent(point, start, size) {
 }
 
 /**
+ * The picture an image draws inside its box with `object-fit: contain` (and the default `object-position`, the middle): the largest size of its own proportions that fits the box,
+ * centred in it. A box of another proportion than the image (a portrait image in a box as wide as the window) has bars at its sides or above and below, so the picture is smaller than
+ * the box on one axis; the zoom's limit, the point it grows from and the edges that leave no gap are the picture's, not the box's. An image that has not loaded has no size: the picture is the box.
+ * @param {number} naturalWidth The image's own width, or any width of its proportions (px).
+ * @param {number} naturalHeight The image's own height, in the same unit as its width.
+ * @param {number} boxWidth The box's width (px).
+ * @param {number} boxHeight The box's height (px).
+ * @returns {{ x: number, y: number, width: number, height: number }} The picture's start from the box's (`x`, `y`) and its size (px).
+ */
+export function containFit(naturalWidth, naturalHeight, boxWidth, boxHeight) {
+  if (!(naturalWidth > 0) || !(naturalHeight > 0)) return { x: 0, y: 0, width: boxWidth, height: boxHeight };
+  const fit = Math.min(boxWidth / naturalWidth, boxHeight / naturalHeight);
+  const width = naturalWidth * fit;
+  const height = naturalHeight * fit;
+  return { x: (boxWidth - width) / 2, y: (boxHeight - height) / 2, width, height };
+}
+
+/**
  * How many times larger than it is shown an image can be drawn without going beyond its own size ("Zoom goes from fit to the image's own size, never
  * beyond it"): its width in pixels over the width it is shown at. Less than 1 never happens: a shown image is not zoomed out.
  * @param {number} naturalWidth
@@ -101,4 +119,63 @@ export function panned(start, delta, base, size, viewStart, viewSize) {
   const most = viewStart - base;
   const least = viewStart + viewSize - (base + size);
   return Math.min(Math.max(start + delta, Math.min(least, start)), Math.max(most, start));
+}
+
+/**
+ * The zoom a pinch has reached: the zoom it started at, times how much the two fingers (or the two points of a touchpad) have moved apart, kept from fit (1) to
+ * `limit` (the image's own size, `zoomLimit`). Material 3 prints no limit for a pinch ("People can scale surfaces", Gestures, Pinch), so the image's own size is the
+ * one the double tap uses, only without that gesture's 2x cap. The zoom is measured from where the pinch began, so a pinch held past the limit comes back as soon as
+ * the fingers do not go further.
+ * @param {number} start The zoom when the pinch began (1 at fit).
+ * @param {number} startSpan The distance between the two points when the pinch began (px).
+ * @param {number} span The distance between them now (px).
+ * @param {number} limit
+ * @returns {number}
+ */
+export function pinchScale(start, startSpan, span, limit) {
+  const to = startSpan > 0 ? start * (span / startSpan) : start;
+  return Math.min(Math.max(1, limit), Math.max(1, to));
+}
+
+/**
+ * The zoom a touchpad's pinch has reached. A two-finger pinch on a touchpad reaches a page as `wheel` events with `ctrlKey` set and the distance in `deltaY`
+ * (negative is outward): the zoom changes by a constant factor per pixel, so equal moves of the fingers give equal ratios in both directions. Kept from fit to `limit`.
+ * @param {number} scale The zoom now.
+ * @param {number} delta The wheel's `deltaY`, in pixels.
+ * @param {number} perFactor The distance (px) that changes the zoom by the factor e (about 2.7).
+ * @param {number} limit
+ * @returns {number}
+ */
+export function wheelScale(scale, delta, perFactor, limit) {
+  return Math.min(Math.max(1, limit), Math.max(1, scale * Math.exp(-delta / perFactor)));
+}
+
+/**
+ * The pan (px) an image needs to keep the same place when the point its zoom grows from moves (`transform-origin`): the image's start edge is
+ * `layout + pan + origin * (1 - scale)`, so moving the origin from `from` to `to` (px from the image's own start, in its layout box) changes the pan by `(from - to) * (1 - scale)`.
+ * @param {number} pan The pan with the old origin (px).
+ * @param {number} scale The zoom (1 is fit).
+ * @param {number} from The old origin (px from the image's start).
+ * @param {number} to The new origin (px from the image's start).
+ * @returns {number} The pan with the new origin (px).
+ */
+export const reanchored = (pan, scale, from, to) => pan + (from - to) * (1 - scale);
+
+/**
+ * Where a zoomed image sits along one axis during a pinch: the pan it is asked for (`wanted`: the pan it had, moved by the centre of the pinch), kept so the image leaves no gap in
+ * the viewport (larger than the viewport it covers it, so its start edge is at or before the viewport's start and its end edge at or after the viewport's end; smaller
+ * than the viewport it stays inside it). `panned` is for a drag, where the image keeps its size: it never pulls a gap closed, which a shrinking pinch opens, so the pinch has this clamp.
+ * @param {number} wanted The pan asked for (px).
+ * @param {number} pivot Where the point the zoom grows from is in the page's window with no pan (px).
+ * @param {number} fraction The point the zoom grows from, as a fraction of the image's side (0 to 1).
+ * @param {number} size The zoomed image's side (px).
+ * @param {number} viewStart Where the viewport's side starts (px, in the page's window).
+ * @param {number} viewSize The viewport's side (px).
+ * @returns {number} The pan (px).
+ */
+export function pinchPan(wanted, pivot, fraction, size, viewStart, viewSize) {
+  // The image's start edge is `pivot + pan - fraction * size`, its end edge that plus `size`: the pans that put them at the viewport's edges.
+  const atStart = viewStart + fraction * size - pivot;
+  const atEnd = viewStart + viewSize - (1 - fraction) * size - pivot;
+  return Math.min(Math.max(wanted, Math.min(atStart, atEnd)), Math.max(atStart, atEnd));
 }
