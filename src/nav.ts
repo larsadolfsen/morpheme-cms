@@ -26,8 +26,9 @@ if (!step()) history.replaceState({ at, prev: null } satisfies Step, '');
 
 /** Called by the app on every new address, with the screen it came from: null when it is a step back
  * that `undo` asked for, else how to undo the step (back to the screen it came from) and take it again
- * (when the owner leaves without saving). */
-export function arrived(from: string): { undo: () => void; redo: () => void } | null {
+ * (when the owner leaves without saving), and whether the step goes back in the history (the back button
+ * or gesture, or the back arrow where it goes back; transitions.ts moves backward then). */
+export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean } | null {
   const now = step();
   if (undoing !== null && now?.at === undoing) {
     at = undoing;
@@ -42,6 +43,7 @@ export function arrived(from: string): { undo: () => void; redo: () => void } | 
     return {
       undo: () => ((undoing = before), history.go(before - now.at)),
       redo: () => history.go(now.at - before),
+      back: now.at < before,
     };
   }
   // A new step (a link, or the address typed): after this one.
@@ -51,6 +53,7 @@ export function arrived(from: string): { undo: () => void; redo: () => void } | 
   return {
     undo: () => ((undoing = before), history.back()),
     redo: () => (location.hash = href),
+    back: false,
   };
 }
 

@@ -108,7 +108,7 @@ import { countries, countryName, dialCodes, flagOf, regionOf } from './countries
 import { byText } from './schema';
 import { contrast } from '../lib/colors';
 import { isActionEnter } from '../lib/enterKey.mjs';
-import { motionTiming } from '../lib/motion';
+import { inTransition, motionTiming } from '../lib/motion';
 import { atLeast, type Breakpoint } from '../lib/breakpoints.mjs';
 import { swipeCloses } from '../lib/drawer-swipe.mjs';
 import { menuLayout } from '../lib/menu-layout.mjs';
@@ -2958,7 +2958,8 @@ export function FormHeading({ first, children }: { first?: boolean; children: Re
 /** A section of a long form that folds in and out (the sections of a page; Material 3 has no accordion, so it has its
  * own name): its heading, as large as a FormHeading, is a button with the arrow at its right, which turns while the
  * section is open, and a line under each section. The title's box is trimmed to the capitals and the baseline, so the space above and below the letters is equal; sections that follow each other touch (no gap from a parent's `space-y`), so the line above a title is as far from it as the line below. Folded, only the heading is shown; what is in it stays (hidden), so
- * the text and the fields keep what was written, and it shows softly when opened (.mo-editor-reveal). It stops under the
+ * the text and the fields keep what was written, and it shows softly when opened (.mo-editor-reveal; a fixed section is never opened, so its body has none and
+ * does not rise a second time under the screen's own motion or a page transition). It stops under the
  * top bar when the page scrolls to it. `ref`: the section, for what scrolls to it and marks it. `fixed`: always open,
  * its heading plain text in the same row, with no arrow and nothing to press (a page's and a post's Content). */
 export function FoldSection({
@@ -3006,7 +3007,7 @@ export function FoldSection({
         </SiteList>
       )}
       {fixed && (
-        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
+        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-section-body">
           {children}
         </div>
       )}
@@ -4133,6 +4134,8 @@ export function BottomSheet({
  * (wide="sheet"), as wide as the theme allows, between the navigation rail and the panels (editor.css). */
 export function ActionSheet({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   useScrollClearance('bottom', '.mo-editor-action-sheet');
+  // A bar that comes with a screen's move (a new page has its Publish bar from the start) does not rise under it: the transition is the whole motion (editor.css). It stays so for as long as the bar does.
+  const [moved] = useState(inTransition);
   return (
     <SiteBottomSheet
       kind="standard"
@@ -4141,7 +4144,7 @@ export function ActionSheet({ label, className, children }: { label: string; cla
       dragHandle={false}
       label={label}
       liftAboveKeyboard
-      className={['mo-editor-action-sheet', className].filter(Boolean).join(' ')}
+      className={['mo-editor-action-sheet', moved && 'mo-editor-moved', className].filter(Boolean).join(' ')}
     >
       {children}
     </SiteBottomSheet>

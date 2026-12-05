@@ -209,7 +209,7 @@ import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
 import { arrived, screenOf, up } from './nav';
-import { moveScreen } from './transitions';
+import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildResult, setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
@@ -371,9 +371,9 @@ function Editor() {
   // Counts the visits to an address: a form starts fresh on each, but not when a new entry that was
   // just saved gets its own address.
   const [visit, setVisit] = useState(0);
-  // Whether the screen shown came by a Top level move (transitions.ts): it is a pure fade, so the screen leaves out its own enter motion (editor.css). Set with `visit`, so it
+  // The transition the screen shown came by (transitions.ts): the transition is its whole motion, so the screen leaves out its own enter motion (editor.css). Set with `visit`, so it
   // changes with the screen it belongs to and never while that screen stays.
-  const [topLevelMove, setTopLevelMove] = useState(false);
+  const [move, setMove] = useState<Move | null>(null);
   // The messages at the bottom and the save bar stand next to the standard drawer while it is open (editor.css).
   const { open: menuOpen } = useMenuOpen();
   useEffect(() => {
@@ -432,11 +432,12 @@ function Editor() {
         step.undo();
         return leaveTo(step.redo);
       }
-      // Between two destinations of the main menu the screen changes as the clean fade of M3's Top level (transitions.ts), else at once.
-      moveScreen(here.current, next, filesNow.current, (topLevel) => {
+      // Between two destinations of the main menu the screen changes as the clean fade of M3's Top level, on a phone a list's page or post slides in and out (Forward and backward),
+      // else at once (transitions.ts).
+      moveScreen(here.current, next, filesNow.current, step.back, (kind) => {
         setRoute(next);
         setVisit((v) => v + 1);
-        setTopLevelMove(topLevel);
+        setMove(kind);
         scrollTo(0, 0);
       });
     };
@@ -819,7 +820,7 @@ function Editor() {
         }
       >
         <>
-          <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={topLevelMove ? 'top-level' : undefined}>
+          <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={move ?? undefined}>
             {files ? (
               <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
             ) : (
