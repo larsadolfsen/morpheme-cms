@@ -2,5 +2,5 @@
   "id": "lightbox-zoom-double-tap",
   "kind": "line",
   "mark": "feature",
-  "text": "Zoom an image in the Lightbox with a double tap, a double click, a pinch, the + and - keys or the Zoom in and Zoom out buttons, and drag it to move it"
+  "text": "Zoom an image in the Lightbox with a double tap, a double click, a pinch, the + and - keys or the Zoom in and Zoom out buttons, and drag it to move it; a zoomed image is sharp"
 }
