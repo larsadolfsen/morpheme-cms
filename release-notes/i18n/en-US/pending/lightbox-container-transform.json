@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-container-transform",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An image or video grows full screen from the item you tap and shrinks back when you close it, and only fades with reduced motion"
+}

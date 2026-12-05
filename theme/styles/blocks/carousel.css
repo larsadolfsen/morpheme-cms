@@ -22,9 +22,13 @@
   /* A lazy list: an item that is out of the row's view costs no style or layout until it comes near (`content-visibility: auto`; the row is as high as the theme says, so
      the item keeps its height while skipped, `contain-intrinsic-block-size` for a theme that sets it otherwise). Only where an item is a plain box that draws only inside
      itself: not the contained layouts (their masks are moved and clipped outside the item by carouselLayout.ts), not multi-aspect ratio (an item's width comes from its aspect, which a skipped item would lose: every item would count as in view and load its image), not a row of cards (as high as the tallest card, so a card that
-     was not drawn yet would change the row's height) and not the Show all page. Scrolling, snapping and the arrow keys are as before: a skipped item stays in
-     the accessibility tree, and focusing it or scrolling to it draws it. */
-  .mo-block-carousel:not(.mo-has-cards):not([data-view]) .mo-carousel:not(.mo-is-contained):not(.mo-is-multi-aspect) .mo-carousel__item {
+     was not drawn yet would change the row's height), not the Show all page and not an item that links to a page. Scrolling, snapping and the arrow keys are as before: a skipped item stays in
+     the accessibility tree, and focusing it or scrolling to it draws it. An item that links to a page (its image has `data-mo-hero`, ui/transitions.ts) is always drawn: it is the
+     shared element of the container transform, and an element whose contents are skipped when the page appears again with Back has no captured new state, so its photo would fade
+     instead of shrinking into the item. Chrome's Modern Web Guidance (defer-rendering-heavy-content) keeps `content-visibility: auto` off what is in view at first. */
+  .mo-block-carousel:not(.mo-has-cards):not([data-view])
+    .mo-carousel:not(.mo-is-contained):not(.mo-is-multi-aspect)
+    .mo-carousel__item:not(:has([data-mo-hero])) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--mo-comp-carousel-height, 20rem);
   }

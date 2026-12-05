@@ -523,6 +523,308 @@ async function checkCarouselEdgeToEdge(width, height) {
   await page.close();
 }
 
+/** The Lightbox opens and closes as a container transform (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; Applying transitions: "Use a container transform
+ * transition for hero moments rather than a forward and backward transition"; plan `2026-12-02-0-19-9.md`, batch 8 step 2): from the Carousel, the Image grid and the Show all page, opening an image or video is a view
+ * transition of the type `container-transform` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
+ * Escape, the browser's or the phone's Back) names the item the Lightbox shows and shrinks back into it, leaves no history entry and gives the focus back to the tapped item. An item that is off screen is not named
+ * and the move is the plain fade, never a broken state; with reduced motion nothing is named and only opacity changes. Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
+async function checkLightboxTransition(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox transition${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition of the document: its types, and once it is ready the animations of its pseudo-elements and the elements that carry the name `mo-hero`.
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], pseudos: [], moves: [], named: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              const animations = document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'));
+              entry.pseudos = [...new Set(animations.map((a) => a.effect.pseudoElement))];
+              entry.moves = animations
+                .filter((a) => !a.effect.pseudoElement.includes('group') && a.effect.getKeyframes().some((f) => 'transform' in f))
+                .map((a) => a.effect.pseudoElement);
+              entry.named = [...document.querySelectorAll('*')]
+                .filter((el) => getComputedStyle(el).viewTransitionName === 'mo-hero')
+                .map((el) => `${el.tagName}.${typeof el.className === 'string' ? el.className : ''}`);
+              entry.ready = true;
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    // Where the tapped item is: its block, the image to tap and the dialog.
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page
+            .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+            .first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tapper =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
+        : block.locator('[data-carousel-image]').first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    const thumb = tapper.locator('img').first();
+    const isOpen = () => dialog.evaluate((d) => d.open);
+    const stateOpen = () => page.evaluate(() => !!history.state?.moLightbox);
+    // The names a move carries: the image in the dialog on the way in, the item's own image on the way out.
+    const judge = (at, entry, to) => {
+      if (!entry) return problems.push(`${label}: ${mode}: ${at} started no view transition`);
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      if (entry.types.join() !== 'container-transform')
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform`);
+      const hero = entry.pseudos.some((p) => p.includes('(mo-hero)'));
+      if (reducedMotion) {
+        if (hero || entry.named.length)
+          problems.push(`${label}: ${mode}: ${at} names the image with reduced motion (${JSON.stringify(entry.named)})`);
+        if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} moves with reduced motion (${entry.moves.join(', ')})`);
+        return;
+      }
+      if (to === 'none') {
+        if (hero || entry.named.length)
+          problems.push(
+            `${label}: ${mode}: ${at}: an item that is off screen is named (${JSON.stringify(entry.named)}), not the plain fade`,
+          );
+        return;
+      }
+      if (!hero) return problems.push(`${label}: ${mode}: ${at} does not move one image (${JSON.stringify(entry.pseudos)})`);
+      if (entry.named.length !== 1)
+        problems.push(
+          `${label}: ${mode}: ${at}: ${entry.named.length} elements are named mo-hero at once (${JSON.stringify(entry.named)}), not one`,
+        );
+      const named = entry.named[0] ?? '';
+      if (to === 'dialog' ? !/mo-lightbox__(image|video)/.test(named) : /mo-lightbox/.test(named) || !/^(IMG|SPAN|DIV)\./.test(named))
+        problems.push(`${label}: ${mode}: ${at} ends on ${named}, not ${to === 'dialog' ? "the Lightbox's item" : 'the tapped item'}`);
+      if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} slides the page (${entry.moves.join(', ')}); only the image moves`);
+    };
+    // Show all: the page of every item opens first (a transition of its own), then the tap is inside it.
+    if (kind === 'showall') {
+      await block.locator('[data-carousel-show-all]').first().click();
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view')))) {
+        problems.push(`${label}: ${mode}: the Show all page did not open`);
+        return page.close();
+      }
+    }
+    const closers = reducedMotion ? ['the close button'] : ['the close button', 'Escape', 'Back'];
+    for (const closeBy of closers) {
+      const before = (await transitions()).length;
+      await tapper.click();
+      judge(`opening (${closeBy})`, await readyTransition(before), 'dialog');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) {
+        problems.push(`${label}: ${mode}: the Lightbox is not open after its transition (${closeBy})`);
+        break;
+      }
+      if (!(await stateOpen())) problems.push(`${label}: ${mode}: opening leaves no history entry (${closeBy})`);
+      if (closeBy === 'the close button') await dialog.locator('[data-dialog-close]').click();
+      else if (closeBy === 'Escape') await page.keyboard.press('Escape');
+      else await page.goBack();
+      judge(`closing by ${closeBy}`, await readyTransition(before + 1), 'item');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after ${closeBy}`);
+      if (await stateOpen()) problems.push(`${label}: ${mode}: a history entry of the Lightbox is left after ${closeBy}`);
+      if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
+      if (closeBy !== 'Back') {
+        const focus = await page.evaluate(
+          (sel) => {
+            const item = document.querySelector(sel);
+            const at = document.activeElement;
+            return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+          },
+          kind === 'imagegrid'
+            ? '[data-imagegrid][data-open] .mo-block-imagegrid__grid li:not([hidden]) a[data-image]'
+            : '[data-carousel-image]',
+        );
+        if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
+      }
+    }
+    // An item that is off screen opens and closes as the plain fade: nothing is named.
+    if (!reducedMotion) {
+      await thumb.evaluate((img) => (img.style.translate = '0 -5000px'));
+      const before = (await transitions()).length;
+      await thumb.evaluate((img) => img.click());
+      judge('opening from an item off screen', await readyTransition(before), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) problems.push(`${label}: ${mode}: the Lightbox did not open from an item off screen`);
+      await page.keyboard.press('Escape');
+      judge('closing into an item off screen', await readyTransition(before + 1), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after Escape (the item off screen)`);
+      await thumb.evaluate((img) => (img.style.translate = ''));
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+/** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
+ * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
+ * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
+ * *Unified direction*), and a quick fade at the same time. With reduced motion nothing slides: only opacity changes (M3: "Use subtle fades instead of intense sliding or scaling animations").
+ * Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
+async function checkCarouselShowAllSlide(width, height, rtl) {
+  const label = `${width}px carousel show all slide${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition of the document: its types, and once it is ready the animations of its pseudo-elements.
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], animations: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              entry.animations = document
+                .getAnimations()
+                .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-') && !a.effect.pseudoElement.includes('group'))
+                .map((a) => {
+                  const frames = a.effect.getKeyframes();
+                  return {
+                    at: a.effect.pseudoElement,
+                    name: a.animationName,
+                    duration: a.effect.getComputedTiming().duration,
+                    properties: [
+                      ...new Set(
+                        frames
+                          .flatMap((f) => Object.keys(f))
+                          .filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)),
+                      ),
+                    ].sort(),
+                    start: frames[0]?.transform ?? null,
+                  };
+                });
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const block = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+    await block.scrollIntoViewIfNeeded();
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    // The transition at `index`, once the browser has made its snapshot and its animations run (a large page takes a while).
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const judge = (at, entry, type, from) => {
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      const slides = entry.animations.filter((a) => a.properties.includes('transform'));
+      if (entry.types.join() !== type)
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not ${type}`);
+      if (reducedMotion) {
+        if (slides.length) problems.push(`${label}: ${mode}: ${at} slides with reduced motion (${slides.map((a) => a.name).join(', ')})`);
+        const faded = entry.animations.filter((a) => a.properties.join() === 'opacity');
+        if (faded.length < 2)
+          problems.push(
+            `${label}: ${mode}: ${at} fades the old and the new page in and out with reduced motion (${JSON.stringify(entry.animations)})`,
+          );
+        return;
+      }
+      const newer = slides.find((a) => a.at === '::view-transition-new(root)');
+      const older = slides.find((a) => a.at === '::view-transition-old(root)');
+      if (!newer || !older)
+        return problems.push(`${label}: ${mode}: ${at} does not slide both the new and the old page (${JSON.stringify(entry.animations)})`);
+      if (newer.duration !== older.duration)
+        problems.push(`${label}: ${mode}: ${at}: the two pages slide for ${older.duration} and ${newer.duration} ms, not as one group`);
+      // Forward: the new page comes from the inline end (right, left in right to left), Back: from the inline start. The old page's own start is none.
+      const side = (from === 'end') === !rtl ? 1 : -1;
+      const x = Number.parseFloat(newer.start?.match(/translateX\((-?[\d.]+)px\)/)?.[1] ?? 'NaN');
+      if (!(Math.sign(x) === side))
+        problems.push(`${label}: ${mode}: ${at}: the new page starts at ${newer.start}, not from the inline ${from}`);
+      if (!entry.animations.some((a) => a.properties.join() === 'opacity'))
+        problems.push(`${label}: ${mode}: ${at} has no quick fade with the slide`);
+      if (entry.animations.some((a) => a.properties.some((p) => !['opacity', 'transform'].includes(p))))
+        problems.push(`${label}: ${mode}: ${at} animates more than opacity and transform (${JSON.stringify(entry.animations)})`);
+    };
+    // Open by `Show all` (or the header's arrow), close by the browser's Back, then again and close by the page's own back arrow.
+    for (const closeBy of ['Back', 'the back arrow']) {
+      const before = (await transitions()).length;
+      await block.locator('[data-carousel-show-all]').first().click();
+      const opened = await readyTransition(before);
+      if (!opened) {
+        problems.push(`${label}: ${mode}: opening the Show all page started no view transition`);
+        break;
+      }
+      judge('opening', opened, 'forward', 'end');
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: the Show all page is not open after its transition`);
+      if (closeBy === 'Back') await page.goBack();
+      else await block.locator('[data-carousel-back]').click();
+      const closed = await readyTransition(before + 1);
+      if (!closed) {
+        problems.push(`${label}: ${mode}: closing the Show all page by ${closeBy} started no view transition`);
+        break;
+      }
+      judge(`closing by ${closeBy}`, closed, 'backward', 'start');
+      await page.waitForTimeout(SETTLE);
+      if (await block.evaluate((el) => el.hasAttribute('data-view')))
+        problems.push(`${label}: ${mode}: the Show all page is still open after ${closeBy}`);
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** `Show all` (or the header's arrow) opens the Show all page, the items of every layout in the theme's grid, each a sensible size (QA #1330, test 4: at 840 and 1280 px Multi-browse, Hero and Full-screen items collapsed to 24 x 16 px).
  * Every carousel block on the Blocks page that has a `Show all` button is opened at the width, and every item of it must be at least 96 x 64 px and inside the page, and the back arrow closes the page.
  * It is opened three ways, the paths the old bug could take: a plain click, after a swipe to the end of the row, and after the page was loaded at 390 px and resized to the width
@@ -1012,7 +1314,10 @@ async function checkCarousel(width, height) {
       );
     if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
     // The arrow keys move between the cards.
-    await root.locator('[data-carousel-item]').first().focus();
+    await root
+      .locator('[data-carousel-item]')
+      .first()
+      .evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).focus());
     await page.keyboard.press('ArrowRight');
     const at = await root.evaluate((el) =>
       [...el.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')),
@@ -1982,6 +2287,114 @@ async function checkCarouselMixedRow(width, height) {
 }
 
 /** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, an item with a page does not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+// An item that links to a page is the shared element of the container transform (`ui/transitions.ts`). An element whose contents `content-visibility: auto` skips when the page
+// appears again with Back has no captured new state, so its photo would fade instead of shrinking into the item. Every item with `data-mo-hero` is drawn, the lazy rows keep their rest.
+async function checkCarouselHeroDrawn(width, height) {
+  const label = `${width}px carousel hero drawn`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const m = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.mo-block-carousel [data-carousel-item]')];
+    const skipped = (el) => getComputedStyle(el).contentVisibility === 'auto';
+    const linked = items.filter((el) => el.querySelector('img[data-mo-hero]'));
+    return {
+      linked: linked.length,
+      plain: linked.filter((el) => !el.closest('.mo-has-cards')).length,
+      skippedLinked: linked.filter(skipped).length,
+      lazy: items.filter((el) => !el.querySelector('img[data-mo-hero]')).filter(skipped).length,
+    };
+  });
+  if (!m.linked) problems.push(`${label}: no carousel item with a page on the Blocks page`);
+  if (!m.plain) problems.push(`${label}: no plain row with an item that links to a page`);
+  if (m.skippedLinked)
+    problems.push(
+      `${label}: ${m.skippedLinked} items that link to a page skip their contents (content-visibility: auto), so Back cannot move their photo`,
+    );
+  if (!m.lazy) problems.push(`${label}: no item of a lazy row keeps content-visibility: auto`);
+  await page.close();
+}
+
+// A move to a page and Back leave the note of the container transform in the tab (`ui/transitions.ts`, kept for Back). A later click in the same tab on an item that is cut off by its row
+// names nothing, so the move is forward and Back is backward: a note left over must not name the page's image (QA of 0.19.9, step 4). Real Chromium, the plain row of the test page.
+async function checkCarouselHeroStaleNote(width, height) {
+  const label = `${width}px carousel stale note`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (!vt) return;
+      const log = (types) => {
+        const pseudos = document
+          .getAnimations()
+          .map((a) => a.effect?.pseudoElement ?? '')
+          .filter((p) => p.includes('mo-hero'));
+        const list = JSON.parse(sessionStorage.getItem('reveals') || '[]');
+        list.push({ types, hero: pseudos.length > 0 });
+        sessionStorage.setItem('reveals', JSON.stringify(list));
+      };
+      vt.ready.then(
+        () => log([...vt.types]),
+        () => log([...vt.types]),
+      );
+    });
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  const test = page.url();
+  const reveals = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('reveals') || '[]'));
+  const link = page.locator('.mo-block-carousel:not(.mo-has-cards) a[href$="/saturn/"]').first();
+  if (!(await link.count())) {
+    problems.push(`${label}: no plain row with an item that links to the Saturn page`);
+    return page.close();
+  }
+  // A finished move and Back, until the note is in the tab (the list may still be read when Back is revealed, which deletes it).
+  let noted = false;
+  for (let attempt = 0; attempt < 3 && !noted; attempt++) {
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await link.click();
+    await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.goBack();
+    await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    noted = await page.evaluate(() => sessionStorage.getItem('mo-hero') !== null);
+  }
+  if (!noted) {
+    problems.push(`${label}: no move and Back left the note of the move in the tab`);
+    return page.close();
+  }
+  // The same tab: the Saturn item is cut off by the row's edge, and a click that does not scroll goes to its page.
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  const cut = await link.evaluate((a) => {
+    const row = a.closest('[data-carousel-items]');
+    const item = a.closest('[data-carousel-item]');
+    row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.getBoundingClientRect().width / 2;
+    return new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done(a.getBoundingClientRect().left < row.getBoundingClientRect().left - 1))),
+    );
+  });
+  if (!cut) {
+    problems.push(`${label}: the Saturn item could not be cut off by its row`);
+    return page.close();
+  }
+  await link.evaluate((a) => a.click());
+  await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const forward = (await reveals()).at(-1);
+  if (!forward || forward.types.join() !== 'forward' || forward.hero)
+    problems.push(`${label}: a cut-off item after a finished move and Back got ${JSON.stringify(forward)}, not forward with no mo-hero`);
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  await page.goBack();
+  await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const back = (await reveals()).at(-1);
+  if (!back || back.types.join() !== 'backward' || back.hero)
+    problems.push(`${label}: Back from it got ${JSON.stringify(back)}, not backward with no mo-hero`);
+  await page.close();
+}
+
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -2292,6 +2705,8 @@ async function checkCarouselTouchNav(width, height, touch) {
     const at = `carousel ${k + 1} (${layout})`;
     const item = block.locator('[data-carousel-item]').first();
     if (touch) {
+      // An item with a page goes to it on a tap; this unit measures the buttons, not the navigation, so the tap's link is not followed (as in checkCarouselImageTap).
+      await item.evaluate((el) => el.querySelector('a[href]')?.addEventListener('click', (e) => e.preventDefault(), { once: true }));
       await item.tap({ timeout: 3000 }).catch(() => {});
       // The viewer an image or video opens is closed with a tap on its close button, as on a phone (an Escape key would make the item's focus a keyboard focus).
       const close = block.locator('dialog[open] [data-dialog-close]');
@@ -2968,9 +3383,19 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
+  unit('checkCarouselHeroDrawn 1280', () => checkCarouselHeroDrawn(1280, 900));
+  unit('checkCarouselHeroStaleNote 1280', () => checkCarouselHeroStaleNote(1280, 900));
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
+  unit('checkCarouselShowAllSlide 390', () => checkCarouselShowAllSlide(390, 800, false));
+  unit('checkCarouselShowAllSlide 1280', () => checkCarouselShowAllSlide(1280, 900, false));
+  unit('checkCarouselShowAllSlide 390 rtl', () => checkCarouselShowAllSlide(390, 800, true));
+  for (const kind of ['carousel', 'imagegrid', 'showall']) {
+    unit(`checkLightboxTransition ${kind} 390`, () => checkLightboxTransition(kind, 390, 800, false));
+    unit(`checkLightboxTransition ${kind} 1280`, () => checkLightboxTransition(kind, 1280, 900, false));
+    unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
+  }
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));

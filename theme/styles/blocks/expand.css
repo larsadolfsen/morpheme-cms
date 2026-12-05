@@ -24,6 +24,10 @@
     /* A text button has no container at rest, so its label stands in from its edge by the button's side padding: the button moves out by that much and its label lines up with the list's edge. */
     margin-inline-start: calc(-1 * var(--mo-comp-button-text-padding));
   }
+  /* A button with a page is a link (ArrowLink): it has no side padding to pull out, so it stands at the list's edge. */
+  .mo-block-list__button.mo-is-link {
+    margin-inline-start: 0;
+  }
   /* `Max rows` of "Segmented list" (MoreRows.tsx, segmented/more.ts): without script all rows show and the button is hidden; with
      script (data-cut) the rows after the first ones are hidden until the button shows them. The last row left has no line under it. */
   .mo-block-more:not([data-cut]) .mo-block-more__button {
@@ -38,6 +42,10 @@
   }
   .mo-block-more > .mo-block-buttons__row > .mo-block-list__button {
     margin: 0;
+  }
+  /* The row is pulled out by a text button's padding; a link in it gets the same padding back so it lines up with the list. */
+  .mo-block-more > .mo-block-buttons__row > .mo-block-list__button.mo-is-link {
+    padding-inline-start: var(--mo-comp-button-text-padding);
   }
   .mo-block-more[data-cut] [data-extra],
   .mo-block-more[data-cut] li:has(> [data-extra]) {

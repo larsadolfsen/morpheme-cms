@@ -353,12 +353,16 @@ type CardItem = {
 };
 
 // The part of the text at the top level before or after the one at index i (a block, or a paragraph
-// with an image), skipping the free lines between; null at the start or end.
+// with an image), skipping the free lines between; null at the start or end, and at the page's H1, which nothing is moved above.
 function neighbour(doc: Node, i: number, by: -1 | 1) {
   let j = i + by;
   while (doc.maybeChild(j) && isGap(doc.child(j))) j += by;
-  return doc.maybeChild(j) ? j : null;
+  const next = doc.maybeChild(j);
+  return next && !(next.type.name === 'heading' && next.attrs.level === 1) ? j : null;
 }
+
+// The index at the top level of the part at `pos` (a node view's getPos()), null when it is gone.
+const placeOf = (view: EditorView, pos: number | undefined) => (pos === undefined ? null : view.state.doc.resolve(pos).index(0));
 
 // The element of the part at the top level at index k.
 const partDOM = (view: EditorView, k: number) => view.nodeDOM(view.state.doc.resolve(0).posAtIndex(k)) as HTMLElement | null;
@@ -404,11 +408,18 @@ function move(view: EditorView, i: number, by: -1 | 1): number | null {
 }
 
 // Selects the card at the top level at index k again (after it moved, it is a new card), so its tools are on the bar still and it can be moved again at once.
-type CardHost = HTMLElement & { select?: () => void; leave?: () => void; refresh?: () => void; describe?: (focus?: EditFocus) => void };
+type CardHost = HTMLElement & {
+  select?: () => void;
+  leave?: () => void;
+  refresh?: () => void;
+  describe?: (focus?: EditFocus) => void;
+  /** A block typed in place: the row that is active in it, null when none is. */
+  activeRow?: () => number | null;
+};
 function reopen(view: EditorView, k: number) {
   const el = partDOM(view, k);
   const host = (el?.matches('.mo-site-block') ? el : el?.querySelector('.mo-site-block')) as CardHost | null;
-  host?.select?.();
+  (host?.select ?? host?.refresh)?.call(host);
 }
 
 // Moves the selected blocks one place together (Move up, Move down), as `groupMove` plans it: the part they move past goes to their other side, and the
@@ -458,11 +469,22 @@ const blocksOf = (doc: Node) => {
 // "Move up" and "Move down" for the part at the top level at index i, where it can be moved: not past
 // the start or end, nor past a block the template locks (locked: their types). The moved card stays selected,
 // so it can be moved again at once.
-const moves = (view: EditorView, i: number | null, locked: string[] = []): CardItem[] => {
-  if (i === null) return [];
+const moves = (view: EditorView, place: () => number | null, locked: string[] = []): CardItem[] => {
+  if (place() === null) return [];
   const step = (by: -1 | 1) => (keyboard: boolean) => {
+    // The block's place now, at the press: the row's buttons outlive a move, so a place read when the row was drawn is the old one.
+    const i = place();
+    if (i === null) return;
     const name = cardName(view, i);
+    // The text may draw the moved block again (a new node view starts with no row active): it starts with the row that was active, by its props, which the
+    // moved node keeps (`fresh`, as for a block made by Change type). A view that was kept never reads it, so it is dropped again.
+    const part = partDOM(view, i);
+    const was =
+      ((part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null)?.activeRow?.() ?? null;
+    const props = view.state.doc.child(i).attrs.props;
+    if (was !== null && props) fresh.set(props, was);
     const at = move(view, i, by);
+    if (props) fresh.delete(props);
     if (at === null) return;
     reopen(view, at);
     const spot = spotOf(view.state.doc, at);
@@ -486,6 +508,8 @@ const moves = (view: EditorView, i: number | null, locked: string[] = []): CardI
   };
   // Why it cannot move that way, or undefined: shown disabled in the block's action row, not left out (the buttons keep their places).
   const why = (by: -1 | 1) => {
+    const i = place();
+    if (i === null) return undefined;
     const j = neighbour(view.state.doc, i, by);
     if (j === null) return by < 0 ? t.text.moveAtTop : t.text.moveAtBottom;
     const next = view.state.doc.child(j);
@@ -1348,11 +1372,10 @@ function imageCard(
     card,
     t.text.image,
     () => {
-      const pos = getPos();
       // Remove is a tool on the bar now, not in the ⋮.
       return [
         !inPanelNow() && { icon: blockSettingsIcon, label: t.common.edit, action: () => void describe(), row: 'settings' as const },
-        ...moves(view, pos === undefined ? null : view.state.doc.resolve(pos).index(0), sheet()?.template?.locked),
+        ...moves(view, () => placeOf(view, getPos()), sheet()?.template?.locked),
       ];
     },
     () => void describe(),
@@ -1441,8 +1464,7 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
     card,
     t.text.divider,
     () => {
-      const pos = getPos();
-      return moves(view, pos === undefined ? null : view.state.doc.resolve(pos).index(0));
+      return moves(view, () => placeOf(view, getPos()));
     },
     undefined,
     { tools, remove },
@@ -2048,7 +2070,6 @@ function blockCard(
   // The block's own menu: Edit, Hide or Show, Move up and down, Remove. A block typed in place has these in the text bar's `⋮` (blockBar.ts); any other block
   // opens them as a row on its card.
   const menuItems = () => {
-    const i = top();
     const { rules, locked, stays } = keeps();
     return [
       block?.fields.length
@@ -2068,7 +2089,7 @@ function blockCard(
             action: toggle,
             row: 'visibility' as const,
           },
-      ...(locked ? [] : moves(view, i, rules?.locked)),
+      ...(locked ? [] : moves(view, top, rules?.locked)),
       { icon: selectAllBlocksIcon, label: t.text.selectBlock, action: () => selectable.start() },
       stays ? undefined : { icon: trashIcon, label: t.common.remove, action: remove, danger: true },
     ];
@@ -2371,6 +2392,9 @@ function blockCard(
         blockBar.hide(owner);
       },
     };
+    // After a move the block's row is drawn again from its new place (Move up is disabled at the top).
+    (dom as CardHost).refresh = () => bar?.refresh(active !== null || dynSelected);
+    (dom as CardHost).activeRow = () => active;
     // The settings of the active row (its icon and link), live: from medium in the side panel while a row is active, below it in a bottom
     // sheet that Edit opens (`open`: a row's slot or Edit; else only an open sheet is updated).
     syncRow = (open) => {

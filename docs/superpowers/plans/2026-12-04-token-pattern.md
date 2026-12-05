@@ -203,6 +203,88 @@ declared on `:root` or a section swap selector). Each pull request names its cou
 `paint-mix`, `paint-calc`, `paint-literal` and `comp-on-root`; the rules then have none. `docs/theme-token-files.md`, *Contexts*, is
 complete at the end.
 
+#### Step 7.L: a list item's layout from its anatomy, not from line classes
+
+From Architect (18), decided 5 Dec 2026. It is its own pull request in 0.19.10, the step just before the List component's
+step-7 pull request. It is a gap from Material 3 in a part 0.19.10 rebuilds. It changes what people see, so it cannot ride inside step 7,
+where nothing visible changes. Running it first means the step-7 List pull request rebuilds on it.
+
+Material 3 as printed (m3.material.io/components/lists, Overview, Specs and Guidelines, read with Playwright on 5 Dec 2026):
+
+- Specs, Anatomy: "Container and label text are required. All other elements are optional: Container, Overline, Label text, Trailing text,
+  Supporting text, Trailing icon, Divider, Leading avatar, Leading icon, Leading media - image or video".
+- One-, two- and three-line items appear only under "List (baseline)". The baseline variant "is available and continues to work in
+  existing products. However, the expressive list variant is recommended for new designs."
+- Overview: "Height: The tallest element within a list item determines the list item's height - either 56dp, 72dp, or 88dp". Also: "In most
+  cases, elements in a list item are middle-aligned. If a list is 88dp or larger, or contains three or more lines of text, elements are
+  top-aligned".
+- Specs: "Label alignment when height is 88dp or taller: Top".
+- Guidelines: "If the text doesn't fit on one line, it can wrap or be truncated." "Both the label and supporting text can wrap or be
+  truncated." "Limit supporting text to one to three lines". "Truncate supporting text, depending on screen size".
+
+**What:**
+
+- An item's height and alignment come only from which anatomy parts it has, read with `:has()` on `.mo-list__item-content`: label text
+  alone: 56 dp, centred; label text with an overline or a supporting text: 72 dp, its first two lines centred; overline, label text and
+  supporting text: 88 dp, everything at the top.
+- Text that wraps makes the item grow. What leads and trails stays beside the first two lines, as today.
+- Supporting text is cut after three lines, on `.mo-list__item-supporting` itself, with no class or prop (M3's "one to three lines").
+- The token names `--mo-comp-list-item-two-line-box` and `--mo-comp-list-item-three-line-box` stay, because they are M3's tokens.
+
+**Removed, with nothing left behind** (`CLAUDE.md`, *No backwards compatibility, no fallback*):
+
+- the `lines` prop and `ListItemLines`;
+- the line count in `ListItem` and the `lines` argument of `listItemClass` (`theme/ui/List.tsx`);
+- the classes `mo-list__item-two-line` and `mo-list__item-three-line`;
+- the two-line `:has()` fallback and the three-line clamp rules in `theme/styles/ui/list.css`. The anatomy rule replaces them.
+
+Every `lines={3}` goes: `src/CmsPage.tsx:74`, `src/BlockSettings.tsx:460`, `src/Library.tsx:568`, `src/ThemeStore.tsx:310`,
+`src/ComponentGallery.tsx:522` and `:542`, `src/AppList.tsx:860`, `theme/components/PostList.tsx:47`.
+
+These follow the change: `scripts/screens/lists.mjs` `checkListItemLines` (about :1678 to :1705) and `theme/ui/listItemLines.test.mjs` check
+the anatomy rule instead of the class.
+
+No contract raise here: `THEME_API` and `APP_API` rise once, in 0.19.13 (the 1.0 settlement spec, 1.4).
+
+**Three questions the owner's session left open, answered by Material 3:**
+
+1. The posts list's equal 88 dp height goes: M3 sizes an item by "the tallest element within a list item" and prints no equal heights.
+2. Cutting supporting text stays, at three lines, on the supporting text itself.
+3. The status line and the block settings text become label-only items that wrap and are not cut. When they grow to 88 dp or more, they
+   are top-aligned, as M3 prints.
+
+**Release note:** a `paragraph` with mark `improvement`, in both languages (skill `release-notes`).
+
+**Tests** (QA runs these on the step's Preview against the Preview of `feature/0.19.10` before the step, at 390 and 1280 px, light):
+
+1. **Heights by anatomy.**
+   Where: the editor's parts gallery, the List part.
+   Do: read each item's container height and its first text line's position.
+   Expect: a label-only item is 56 dp and centred; label with supporting text (one line) or with an overline is 72 dp; overline, label
+   and supporting text together are 88 dp with the text at the top; no item has `mo-list__item-two-line` or `mo-list__item-three-line`.
+   Source: M3 Lists, Overview and Specs.
+2. **Wrapping.**
+   Where: the same part, at 390 px.
+   Do: find a label-only item whose label wraps.
+   Expect: it grows with its text, and its leading and trailing parts sit beside its first two lines.
+   Source: Guidelines, "it can wrap".
+3. **Supporting text is cut at three lines.**
+   Where: the same part, the long supporting text example (`src/ComponentGallery.tsx:542`, `lists.long`).
+   Do: read the supporting text's rendered line count.
+   Expect: at most three lines, the last one ending in an ellipsis, with or without an overline.
+   Source: Guidelines, "Limit supporting text to one to three lines".
+4. **The posts list.**
+   Where: the site's posts list on the demo, e.g. `/blog/`.
+   Do: compare a post with an excerpt and one without.
+   Expect: each is as tall as its content needs (no forced 88 dp), and none is cut off.
+   Source: Overview, "The tallest element ... determines the list item's height".
+5. **Status line and block settings.**
+   Where: the editor's start screen status line, and Block settings' about text for any block.
+   Do: read the text at 390 px.
+   Expect: the whole text shows, not cut; when the item is 88 dp or taller, its icon is at the top.
+   Source: Overview, the alignment rule.
+6. **Smoke.** The `qa` skill's smoke test.
+
 ## 0.19.9
 
 `main`'s #1497 (05a2946) is live: it was released in 0.19.8 (`CHANGELOG.md:62` on `main`; `latest` is 0.19.8), so the Move buttons on

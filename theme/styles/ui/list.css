@@ -84,6 +84,17 @@
       (var(--mo-comp-list-item-two-line-box) - var(--mo-comp-list-item-first-lines)) / 2
     );
   }
+  /* A two-line item with a leading image is as high as the two-line item (M3: 72dp, Lists, Specs), so its image's room over and under it is
+     what is left of that height (8dp for a 56dp image), never more than the item's own top space. */
+  :is(
+    .mo-list__item-two-line,
+    .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-content > .mo-list__item-supporting)
+  ):has(> :is(.mo-list__item-leading-image, .mo-list__item-leading-video)) {
+    padding-block: min(
+      var(--mo-comp-list-list-item-top-space),
+      max(0px, (var(--mo-comp-list-item-two-line-box) - var(--mo-comp-list-item-image-size)) / 2)
+    );
+  }
   .mo-list__item-three-line {
     min-height: var(--mo-comp-list-item-three-line-box);
   }
@@ -360,7 +371,7 @@
        --mo-comp-list-expand-gap, --mo-comp-list-expand-item-surface, --mo-comp-list-expand-item-radius   items on surfaces of their own (segmented)
        --mo-comp-list-expand-padding-inline, --mo-comp-list-expand-padding-block, --mo-comp-list-expand-gap-inline   the item's padding and gap
        --mo-comp-list-expand-headline-size, -weight, -line-height, -letter-spacing   its headline
-       --mo-comp-list-expand-icon-size, --mo-comp-list-expand-icon-radius, --mo-comp-list-expand-icon-open-surface   the trailing icon
+       --mo-comp-list-expand-icon-size, --mo-comp-list-expand-glyph-size, --mo-comp-list-expand-icon-radius, --mo-comp-list-expand-icon-open-surface   the trailing icon and its glyph
        --mo-comp-list-expand-open-radius   the corners of an item while it is open (M3 prints a selected item's corners: 16dp all around) */
   .mo-list__expand {
     display: grid;
@@ -411,9 +422,9 @@
     width: var(--mo-comp-list-expand-icon-size);
     height: var(--mo-comp-list-expand-icon-size);
     /* The container is wider than the caret: the caret stays where the padding puts it. */
-    margin-inline-end: calc((var(--mo-comp-list-item-icon-size) - var(--mo-comp-list-expand-icon-size)) / 2);
+    margin-inline-end: calc((var(--mo-comp-list-expand-glyph-size) - var(--mo-comp-list-expand-icon-size)) / 2);
     /* ... and never makes the item higher than its text. */
-    margin-block: calc((1.5rem - var(--mo-comp-list-expand-icon-size)) / 2);
+    margin-block: calc((var(--mo-comp-list-expand-glyph-size) - var(--mo-comp-list-expand-icon-size)) / 2);
     border-radius: var(--mo-comp-list-expand-icon-radius);
     background: transparent;
     transition:
@@ -441,8 +452,8 @@
     outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-comp-list-item-focus-indicator-color);
   }
   .mo-list__item-expand-icon > svg {
-    width: var(--mo-comp-list-item-icon-size);
-    height: var(--mo-comp-list-item-icon-size);
+    width: var(--mo-comp-list-expand-glyph-size);
+    height: var(--mo-comp-list-expand-glyph-size);
   }
   .mo-list__item-expand[open] > .mo-list__item-expand-summary .mo-list__item-expand-icon {
     rotate: 180deg;

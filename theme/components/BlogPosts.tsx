@@ -29,6 +29,7 @@ export default function BlogPosts({ posts }: { posts: PostView[] }) {
               image={featured.image}
               alt={featured.imageAlt ?? ''}
               fetchPriority="high"
+              hero={Boolean(featured.href)}
               className="mo-blog-featured__image"
               sizes={`(min-width: ${BREAKPOINTS.expanded}px) 55vw, calc(100vw - 40px)`}
             />

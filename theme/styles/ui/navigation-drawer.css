@@ -18,7 +18,7 @@
   (.mo-navigation-drawer__section-divider, edge to edge).
     --mo-comp-navigation-drawer-width-min-default and --mo-comp-navigation-drawer-container-width (it hugs its content from 220dp, 320dp on a compact window, to 360dp, at most the screen less 56dp),
     --mo-comp-navigation-drawer-radius (0 16dp 16dp 0; under right-to-left --mo-comp-navigation-drawer-radius-rtl), --mo-comp-navigation-drawer-surface
-    (the modal one: the surface container, level 2's colour), --mo-comp-navigation-drawer-standard-surface (the standard one: level 0's colour; the surface container in Material),
+    (the modal one: level 2's colour; the surface container low in Material), --mo-comp-navigation-drawer-standard-surface (the standard one: level 0's colour; the surface container low in Material),
     --mo-comp-navigation-drawer-shadow (the modal one: level 2, the lift shadow), --mo-comp-navigation-drawer-scrim-color, --mo-comp-navigation-drawer-inset-default (12dp each side, from
     the edges to the items), the drawer's block padding (12dp, with room for the home indicator),
     --mo-comp-navigation-drawer-section-gap (8dp around the divider), --mo-comp-navigation-drawer-section-label-text
@@ -84,7 +84,7 @@
     height: 100%;
     flex-shrink: 0;
     box-shadow: var(--mo-comp-navigation-drawer-standard-shadow);
-    /* Expanded rail, standard: the surface container, the rail page's Container role (the token table prints the surface; see --mo-comp-navigation-drawer-standard-surface in the Material tokens). */
+    /* Expanded rail, standard: the surface container low, as the drawer's Container (Navigation drawer, Specs, Color; see --mo-comp-navigation-drawer-standard-surface in the Material tokens). */
     background: var(--mo-comp-navigation-drawer-standard-surface);
   }
   .mo-navigation-drawer__item {

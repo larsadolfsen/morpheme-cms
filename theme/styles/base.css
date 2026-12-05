@@ -50,6 +50,8 @@
 @import './site-footer.css';
 @import './site-popups.css';
 @import './site-blog.css';
+/* How the site moves from one page to another: the view transitions and their reduced-motion fade. */
+@import './transitions.css';
 @import './tokens/base/comp/card.css';
 @import './tokens/base/comp/carousel.css';
 @import './tokens/base/comp/chip.css';
