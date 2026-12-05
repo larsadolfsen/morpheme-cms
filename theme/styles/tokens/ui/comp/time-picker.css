@@ -1,7 +1,282 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+/* Design tokens (custom-property declarations) of the time picker, on the parts. M3's values are the base's: md.comp.time-pickers (the Expressive
+   time pickers: the dial's face, the period selector, the gaps and the focus ring) first, and md.comp.time-picker (the baseline) where the Expressive
+   set is silent (the boxes for the hours and the minutes, the headline, the hand). A theme re-declares what it changes, on the same selector after
+   this file. A kind (horizontal, inline, 12-hour) or a state (picked, covered) only switches the current-value tokens; pickers.css reads them and
+   paints once. See docs/theme-token-files.md. */
 
+/* The field with its button. */
 @layer components {
-  .mo-time-picker__dial {
-    --mo-comp-time-picker-ring: calc(var(--mo-comp-time-picker-dial-size, 16rem) / 2 - var(--mo-comp-time-picker-dial-knob, 3rem) / 2);
+  :where(.mo-time-picker__field) {
+    --mo-comp-time-picker-field-box: calc(
+      var(--mo-comp-filled-text-field-container-height) + var(--mo-sys-density) * var(--mo-sys-density-step)
+    );
+    --mo-comp-time-picker-field-button-size: 2.5rem;
+    --mo-comp-time-picker-field-button-inset: 0.25rem;
+    --mo-comp-time-picker-field-input-end: calc(var(--mo-comp-time-picker-field-button-size) + 0.5rem);
+    --mo-comp-time-picker-field-button-top: calc((var(--mo-comp-time-picker-field-box) - var(--mo-comp-time-picker-field-button-size)) / 2);
+  }
+}
+
+/* The picker: its dialog, the room round the parts and the room between them. */
+@layer components {
+  :where([data-time-picker-dialog], .mo-time-picker) {
+    --mo-comp-time-picker-width: 20.5rem;
+    --mo-comp-time-picker-horizontal-width: 36rem;
+    --mo-comp-time-pickers-dial-horizontal-gap-horizontal: 3.25rem;
+    --mo-comp-time-pickers-dial-horizontal-gap-vertical: 1.5rem;
+    --mo-comp-time-pickers-dial-horizontal-gap-fields-periods: 1rem;
+    --mo-comp-time-pickers-dial-horizontal-padding-horizontal: 1.5rem;
+    --mo-comp-time-pickers-dial-horizontal-padding-vertical: 1.5rem;
+    --mo-comp-time-pickers-dial-gap-vertical: 0.75rem;
+    --mo-comp-time-pickers-gap-fields-periods: 0.5rem;
+    --mo-comp-time-pickers-gap-actions: 0.5rem;
+    --mo-comp-time-pickers-inline-gap-periods-input-toggle: 0.5rem;
+    --mo-comp-time-pickers-padding-horizontal: 0.75rem;
+    --mo-comp-time-pickers-padding-vertical: 0.75rem;
+  }
+  :where(.mo-time-picker) {
+    --mo-comp-time-picker-box-font-size: var(--mo-sys-typescale-display-large-size);
+    --mo-comp-time-picker-box-weight: var(--mo-sys-typescale-display-large-weight);
+    --mo-comp-time-picker-time-selector-container-width: 6rem;
+    --mo-comp-time-picker-time-selector-container-height: 5rem;
+    --mo-comp-time-picker-time-selector-container-shape: var(--mo-sys-shape-corner-small);
+    --mo-comp-time-picker-text: var(--mo-comp-block-text);
+    --mo-comp-time-picker-padding: var(--mo-comp-time-pickers-dial-horizontal-padding-vertical)
+      var(--mo-comp-time-pickers-dial-horizontal-padding-horizontal) 0;
+    --mo-comp-time-picker-inline-padding: 0;
+    --mo-comp-time-picker-gap-fields-periods: var(--mo-comp-time-pickers-gap-fields-periods);
+    --mo-comp-time-picker-column-gap: auto;
+    --mo-comp-time-picker-row-gap: 0px;
+    --mo-comp-time-picker-actions-margin: 1.5rem calc(-1 * var(--mo-comp-time-pickers-padding-horizontal)) 0;
+    --mo-comp-time-picker-actions-inline-margin: var(--mo-comp-time-pickers-inline-gap-periods-input-toggle) 0 0;
+    --mo-comp-time-picker-actions-gap: var(--mo-comp-time-pickers-gap-actions);
+    --mo-comp-time-picker-actions-padding: 0.5rem 0 0.75rem;
+    --mo-comp-time-picker-actions-inline-padding: 0;
+    --mo-comp-time-picker-actions-justify: space-between;
+    --mo-comp-time-picker-actions-inline-justify: flex-start;
+    --mo-comp-time-picker-error-margin: 0.75rem 0 0;
+    --mo-comp-time-picker-dial-gap: 1.5rem;
+    --mo-comp-time-picker-headline-gap: 1.25rem;
+    --mo-comp-time-picker-headline-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-time-picker-error-color: var(--mo-comp-text-field-error);
+    --mo-comp-time-pickers-separator-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-pickers-separator-width: 1rem;
+    --mo-comp-time-picker-separator-width: 1.5rem;
+    --mo-comp-time-picker-selector-row-gap: 0.75rem;
+    --mo-comp-time-picker-selector-horizontal-width: calc(
+      2 * var(--mo-comp-time-picker-time-selector-container-width) + var(--mo-comp-time-picker-separator-width)
+    );
+  }
+  :where(.mo-time-picker).mo-is-horizontal[data-view='dial'] {
+    --mo-comp-time-picker-column-gap: var(--mo-comp-time-pickers-dial-horizontal-gap-horizontal);
+    --mo-comp-time-picker-gap-fields-periods: var(--mo-comp-time-pickers-dial-horizontal-gap-fields-periods);
+    --mo-comp-time-picker-dial-gap: 0px;
+  }
+  :where(.mo-time-picker).mo-is-inline {
+    --mo-comp-time-picker-padding: var(--mo-comp-time-picker-inline-padding);
+    --mo-comp-time-picker-actions-margin: var(--mo-comp-time-picker-actions-inline-margin);
+    --mo-comp-time-picker-actions-padding: var(--mo-comp-time-picker-actions-inline-padding);
+    --mo-comp-time-picker-actions-justify: var(--mo-comp-time-picker-actions-inline-justify);
+  }
+}
+
+/* The hours' and the minutes' boxes (also the input mode's fields): unselected in the highest surface container, the one on the dial in the primary container. */
+@layer components {
+  :where(.mo-time-picker__box, .mo-time-picker__text-field .mo-text-field__container) {
+    --mo-comp-time-picker-time-selector-selected-container-color: var(--mo-sys-color-primary-container);
+    --mo-comp-time-picker-time-selector-unselected-container-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-time-picker-time-selector-selected-label-text-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-picker-time-selector-unselected-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-picker-time-selector-selected-hover-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-picker-time-selector-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-picker-time-selector-selected-focus-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-picker-time-selector-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-picker-time-selector-selected-pressed-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-picker-time-selector-unselected-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-picker-time-selector-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-time-picker-time-selector-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-time-picker-time-selector-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-time-picker-box-container: var(--mo-comp-time-picker-time-selector-unselected-container-color);
+    --mo-comp-time-picker-box-color: var(--mo-comp-time-picker-time-selector-unselected-label-text-color);
+    --mo-comp-time-picker-box-hovered-layer-color: var(--mo-comp-time-picker-time-selector-unselected-hover-state-layer-color);
+    --mo-comp-time-picker-box-focused-layer-color: var(--mo-comp-time-picker-time-selector-unselected-focus-state-layer-color);
+    --mo-comp-time-picker-box-pressed-layer-color: var(--mo-comp-time-picker-time-selector-unselected-pressed-state-layer-color);
+    --mo-comp-time-picker-box-layer-color: var(--mo-comp-time-picker-box-hovered-layer-color);
+    --mo-comp-time-picker-box-layer-opacity: 0;
+    --mo-comp-time-picker-box-layer: color-mix(
+      in srgb,
+      var(--mo-comp-time-picker-box-layer-color) calc(var(--mo-comp-time-picker-box-layer-opacity) * 100%),
+      var(--mo-comp-time-picker-box-container)
+    );
+  }
+  :where(.mo-time-picker__box)[aria-pressed='true'] {
+    --mo-comp-time-picker-box-container: var(--mo-comp-time-picker-time-selector-selected-container-color);
+    --mo-comp-time-picker-box-color: var(--mo-comp-time-picker-time-selector-selected-label-text-color);
+    --mo-comp-time-picker-box-hovered-layer-color: var(--mo-comp-time-picker-time-selector-selected-hover-state-layer-color);
+    --mo-comp-time-picker-box-focused-layer-color: var(--mo-comp-time-picker-time-selector-selected-focus-state-layer-color);
+    --mo-comp-time-picker-box-pressed-layer-color: var(--mo-comp-time-picker-time-selector-selected-pressed-state-layer-color);
+  }
+}
+
+/* The dial: the face in the lowest surface container (Expressive), the hand, its circle and its dot in the primary colour. */
+@layer components {
+  :where(.mo-time-picker__dial) {
+    --mo-comp-time-pickers-dial-face-container-color: var(--mo-sys-color-surface-container-lowest);
+    --mo-comp-time-pickers-dial-hour-unselected-label-text-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-pickers-dial-hour-selected-label-text-color: var(--mo-sys-color-on-primary);
+    --mo-comp-time-pickers-dial-selector-track-width: 2px;
+    --mo-comp-time-pickers-dial-selector-handle-container-color: var(--mo-sys-color-primary);
+    --mo-comp-time-pickers-dial-selector-center-container-color: var(--mo-sys-color-primary);
+    --mo-comp-time-pickers-dial-selector-track-color: var(--mo-sys-color-primary);
+    --mo-comp-time-pickers-focused-indicator-color: var(--mo-sys-color-secondary);
+    --mo-comp-time-pickers-focused-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-time-pickers-focused-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-time-picker-dial-size: 16rem;
+    --mo-comp-time-picker-dial-knob: 3rem;
+    --mo-comp-time-picker-dial-center-size: 0.5rem;
+    --mo-comp-time-picker-dial-between-size: 0.25rem;
+    --mo-comp-time-picker-ring: calc(var(--mo-comp-time-picker-dial-size) / 2 - var(--mo-comp-time-picker-dial-knob) / 2);
+    --mo-comp-time-picker-dial-surface: var(--mo-comp-time-pickers-dial-face-container-color);
+    --mo-comp-time-picker-dial-text: var(--mo-comp-time-pickers-dial-hour-unselected-label-text-color);
+    --mo-comp-time-picker-hand-text: var(--mo-comp-time-pickers-dial-hour-selected-label-text-color);
+    --mo-comp-time-picker-hand: var(--mo-comp-time-pickers-dial-selector-handle-container-color);
+    --mo-comp-time-picker-hand-width: var(--mo-comp-time-pickers-dial-selector-track-width);
+    --mo-comp-time-picker-hand-length: var(--mo-comp-time-picker-ring);
+    --mo-comp-time-picker-number-reach: calc(-1 * var(--mo-comp-time-picker-ring));
+  }
+  /* The hours 12–23 in the ring inside: the numbers three quarters of a circle in, and the hand that long. */
+  :where(.mo-time-picker__dial-number)[data-inner],
+  :where(.mo-time-picker__dial-hand)[data-inner] {
+    --mo-comp-time-picker-hand-length: calc(var(--mo-comp-time-picker-ring) - var(--mo-comp-time-picker-dial-knob) * 0.75);
+    --mo-comp-time-picker-number-reach: calc(var(--mo-comp-time-picker-dial-knob) * 0.75 - var(--mo-comp-time-picker-ring));
+  }
+}
+/* Each number is put where its angle says (the angle is set on it by the component), upright; the hand turns by the angle. */
+@layer components {
+  :where(.mo-time-picker__dial-number) {
+    --mo-comp-time-picker-number-margin: calc(var(--mo-comp-time-picker-dial-knob) / -2);
+    --mo-comp-time-picker-number-size: var(--mo-sys-typescale-body-large-size);
+    --mo-comp-time-picker-number-line-height: var(--mo-sys-typescale-body-large-line-height);
+    --mo-comp-time-picker-number-weight: var(--mo-sys-typescale-body-large-weight);
+    --mo-comp-time-picker-number-tracking: var(--mo-sys-typescale-body-large-tracking);
+    --mo-comp-time-picker-number-color: var(--mo-comp-time-picker-dial-text);
+    --mo-comp-time-picker-number-paint: var(--mo-comp-time-picker-number-color);
+    --mo-comp-time-picker-number-fill: none;
+    --mo-comp-time-picker-number-transform: rotate(var(--mo-comp-time-picker-angle)) translateY(var(--mo-comp-time-picker-number-reach))
+      rotate(calc(-1 * var(--mo-comp-time-picker-angle)));
+    /* A number the hand's circle overlaps is two-tone: the hand's text colour inside the circle (centred where the hand ends, found from the
+       two angles and the ring), the normal text colour outside. */
+    --mo-comp-time-picker-number-covered: radial-gradient(
+      circle at
+        calc(50% + var(--mo-comp-time-picker-ring) * (sin(var(--mo-comp-time-picker-hand-angle)) - sin(var(--mo-comp-time-picker-angle))))
+        calc(50% - var(--mo-comp-time-picker-ring) * (cos(var(--mo-comp-time-picker-hand-angle)) - cos(var(--mo-comp-time-picker-angle)))),
+      var(--mo-comp-time-picker-hand-text) calc(var(--mo-comp-time-picker-dial-knob) / 2),
+      var(--mo-comp-time-picker-dial-text) 0
+    );
+  }
+  /* The inner ring's numbers are smaller. */
+  :where(.mo-time-picker__dial-number)[data-inner] {
+    --mo-comp-time-picker-number-size: var(--mo-sys-typescale-body-medium-size);
+    --mo-comp-time-picker-number-line-height: var(--mo-sys-typescale-body-medium-line-height);
+    --mo-comp-time-picker-number-weight: var(--mo-sys-typescale-body-medium-weight);
+    --mo-comp-time-picker-number-tracking: var(--mo-sys-typescale-body-medium-tracking);
+  }
+  /* The one the hand points at takes the hand's text colour; one the hand's circle overlaps is painted by the gradient. */
+  :where(.mo-time-picker__dial-number)[data-selected] {
+    --mo-comp-time-picker-number-color: var(--mo-comp-time-picker-hand-text);
+  }
+  :where(.mo-time-picker__dial-number)[data-covered] {
+    --mo-comp-time-picker-number-paint: transparent;
+    --mo-comp-time-picker-number-fill: var(--mo-comp-time-picker-number-covered);
+  }
+  :where(.mo-time-picker__dial-hand) {
+    --mo-comp-time-picker-hand-transform: rotate(var(--mo-comp-time-picker-angle));
+    --mo-comp-time-picker-hand-margin: calc(-1 * var(--mo-comp-time-picker-hand-width) / 2);
+    --mo-comp-time-picker-hand-dot-offset: calc(-1 * var(--mo-comp-time-picker-dial-center-size) / 2);
+    --mo-comp-time-picker-hand-dot-start: calc((var(--mo-comp-time-picker-hand-width) - var(--mo-comp-time-picker-dial-center-size)) / 2);
+    --mo-comp-time-picker-knob-top: calc(var(--mo-comp-time-picker-dial-knob) / -2);
+    --mo-comp-time-picker-knob-start: calc(var(--mo-comp-time-picker-hand-width) / 2 - var(--mo-comp-time-picker-dial-knob) / 2);
+    --mo-comp-time-picker-between-inset: calc(50% - var(--mo-comp-time-picker-dial-between-size) / 2);
+  }
+}
+
+/* The period selector (a 12-hour clock): AM and PM as two buttons with a gap, the unselected a lowest-container circle, the one shown a
+   primary-container with large corners (Expressive: a medium corner inline and horizontal). */
+@layer components {
+  :where(.mo-time-picker__period) {
+    --mo-comp-time-pickers-modal-period-selector-width: 3.5rem;
+    --mo-comp-time-pickers-inline-period-selector-width: 2.5rem;
+    --mo-comp-time-pickers-dial-horizontal-period-selector-width: 6.25rem;
+    --mo-comp-time-pickers-period-selector-gap: 0.5rem;
+    --mo-comp-time-pickers-dial-horizontal-period-selector-gap: 1rem;
+    --mo-comp-time-picker-period-selector-horizontal-container-height: 2.375rem;
+    --mo-comp-time-picker-period-width: var(--mo-comp-time-pickers-modal-period-selector-width);
+    --mo-comp-time-picker-period-height: var(--mo-comp-time-picker-time-selector-container-height);
+    --mo-comp-time-picker-period-gap: var(--mo-comp-time-pickers-period-selector-gap);
+    --mo-comp-time-picker-period-start: var(--mo-comp-time-picker-gap-fields-periods);
+    --mo-comp-time-picker-period-direction: column;
+  }
+  :where(.mo-time-picker__period-button) {
+    --mo-comp-time-pickers-period-selector-unselected-container-color: var(--mo-sys-color-surface-container-lowest);
+    --mo-comp-time-pickers-period-selector-selected-container-color: var(--mo-sys-color-primary-container);
+    --mo-comp-time-pickers-period-selector-unselected-label-text-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-time-pickers-period-selector-selected-label-text-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-pickers-modal-period-selector-unselected-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-time-pickers-modal-period-selector-selected-shape: var(--mo-sys-shape-corner-large);
+    --mo-comp-time-pickers-inline-period-selector-selected-shape: var(--mo-sys-shape-corner-medium);
+    --mo-comp-time-pickers-dial-horizontal-period-selector-selected-shape: var(--mo-sys-shape-corner-medium);
+    --mo-comp-time-pickers-modal-period-selector-unselected-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-time-pickers-modal-period-selector-selected-state-layer-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-time-pickers-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-time-pickers-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-time-pickers-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-time-pickers-focused-indicator-color: var(--mo-sys-color-secondary);
+    --mo-comp-time-pickers-focused-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-time-pickers-focused-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-time-picker-period-button-title-size: var(--mo-sys-typescale-title-medium-size);
+    --mo-comp-time-picker-period-button-shape: var(--mo-comp-time-pickers-modal-period-selector-unselected-shape);
+    --mo-comp-time-picker-period-button-container: var(--mo-comp-time-pickers-period-selector-unselected-container-color);
+    --mo-comp-time-picker-period-button-color: var(--mo-comp-time-pickers-period-selector-unselected-label-text-color);
+    --mo-comp-time-picker-period-button-layer-color: var(--mo-comp-time-pickers-modal-period-selector-unselected-state-layer-color);
+    --mo-comp-time-picker-period-button-layer-opacity: 0;
+    --mo-comp-time-picker-period-button-layer: color-mix(
+      in srgb,
+      var(--mo-comp-time-picker-period-button-layer-color) calc(var(--mo-comp-time-picker-period-button-layer-opacity) * 100%),
+      var(--mo-comp-time-picker-period-button-container)
+    );
+  }
+  :where(.mo-time-picker__period-button)[aria-pressed='true'] {
+    --mo-comp-time-picker-period-button-shape: var(--mo-comp-time-pickers-modal-period-selector-selected-shape);
+    --mo-comp-time-picker-period-button-container: var(--mo-comp-time-pickers-period-selector-selected-container-color);
+    --mo-comp-time-picker-period-button-color: var(--mo-comp-time-pickers-period-selector-selected-label-text-color);
+    --mo-comp-time-picker-period-button-layer-color: var(--mo-comp-time-pickers-modal-period-selector-selected-state-layer-color);
+  }
+  :where(.mo-time-picker.mo-is-inline) .mo-time-picker__period {
+    --mo-comp-time-picker-period-width: var(--mo-comp-time-pickers-inline-period-selector-width);
+  }
+  :where(.mo-time-picker.mo-is-inline) .mo-time-picker__period-button[aria-pressed='true'] {
+    --mo-comp-time-picker-period-button-shape: var(--mo-comp-time-pickers-inline-period-selector-selected-shape);
+  }
+  /* Beside the boxes in the horizontal picker: side by side, as wide as the two boxes. */
+  :where(.mo-time-picker.mo-is-horizontal) .mo-time-picker__period {
+    --mo-comp-time-picker-period-width: 100%;
+    --mo-comp-time-picker-period-height: var(--mo-comp-time-picker-period-selector-horizontal-container-height);
+    --mo-comp-time-picker-period-gap: var(--mo-comp-time-pickers-dial-horizontal-period-selector-gap);
+    --mo-comp-time-picker-period-start: 0px;
+    --mo-comp-time-picker-period-direction: row;
+  }
+  :where(.mo-time-picker.mo-is-horizontal) .mo-time-picker__period-button[aria-pressed='true'] {
+    --mo-comp-time-picker-period-button-shape: var(--mo-comp-time-pickers-dial-horizontal-period-selector-selected-shape);
+  }
+}
+
+/* The scroll time picker's fields, separator and period selector: M3's sizes (md.comp.time-pickers). */
+@layer components {
+  :where(.mo-time-picker__scroll) {
+    --mo-comp-time-pickers-scroll-field-container-height: 7.5rem;
+    --mo-comp-time-pickers-scroll-field-container-width: 6.25rem;
+    --mo-comp-time-picker-scroll-separator-width: var(--mo-comp-time-pickers-separator-width);
+    --mo-comp-time-picker-scroll-period-height: var(--mo-comp-time-pickers-scroll-field-container-height);
+    --mo-comp-time-picker-scroll-period-gap: var(--mo-comp-time-pickers-inline-gap-periods-input-toggle);
   }
 }

@@ -1,9 +1,48 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+/* Design tokens (custom-property declarations) of the loading indicator, on the component: Material 3's tokens
+   (docs/m3-tokens/md.comp.loading-indicator.json), the current values that the one paint rule of ui/loading-indicator.css reads, the contained
+   kind that switches them, and the contexts. See docs/theme-token-files.md. */
 
+/* Material 3's colours, sizes and shape: the shape of the indicator (38 dp) turns in a container (48 dp). The container's own colour
+   (md.comp.loading-indicator.container.color, secondary container) is not drawn: M3 draws a container only for the contained one. */
 @layer components {
-  :is(.mo-button__busy, .mo-icon-button__busy) > .mo-button__busy-indicator {
-    --mo-comp-loading-indicator-active-indicator-size: var(--mo-comp-button-busy-size);
-    --mo-comp-loading-indicator-shape-size: calc(var(--mo-comp-button-busy-size) * 2.375 / 3);
+  :where(.mo-loading-indicator) {
+    --mo-comp-loading-indicator-active-indicator-color: var(--mo-sys-color-primary);
+    --mo-comp-loading-indicator-contained-container-color: var(--mo-sys-color-primary-container);
+    --mo-comp-loading-indicator-contained-active-indicator-color: var(--mo-sys-color-on-primary-container);
+    --mo-comp-loading-indicator-active-indicator-size: 2.375rem;
+    --mo-comp-loading-indicator-container-height: 3rem;
+    --mo-comp-loading-indicator-container-width: 3rem;
+    --mo-comp-loading-indicator-container-shape: var(--mo-sys-shape-corner-full);
+  }
+}
+
+/* The current values: the one without a container. The shape morphs through Material's shapes in 4.55 s, turning three times (the turning alone
+   once in 6 s with reduced motion, ui/reduced-motion.css). */
+@layer components {
+  :where(.mo-loading-indicator) {
+    --mo-comp-loading-indicator-fill: transparent;
+    --mo-comp-loading-indicator-color: var(--mo-comp-loading-indicator-active-indicator-color);
+    --mo-comp-loading-indicator-duration: 4.55s;
+    --mo-comp-loading-indicator-turn: 1turn;
+    --mo-comp-loading-indicator-reduced-duration: 6s;
+  }
+}
+
+/* Contained: in its round container, where it stands on something else. */
+@layer components {
+  :where(.mo-loading-indicator).mo-loading-indicator__contained {
+    --mo-comp-loading-indicator-fill: var(--mo-comp-loading-indicator-contained-container-color);
+    --mo-comp-loading-indicator-color: var(--mo-comp-loading-indicator-contained-active-indicator-color);
+  }
+}
+
+/* A busy button's or icon button's: the indicator as big as the busy button's mark (M3's 38 dp shape in its 48 dp container), in the button's text
+   colour. */
+@layer components {
+  :is(.mo-button__busy, .mo-icon-button__busy) > .mo-loading-indicator {
+    --mo-comp-loading-indicator-container-height: var(--mo-comp-button-busy-size);
+    --mo-comp-loading-indicator-container-width: var(--mo-comp-button-busy-size);
+    --mo-comp-loading-indicator-active-indicator-size: calc(var(--mo-comp-button-busy-size) * 2.375 / 3);
     --mo-comp-loading-indicator-active-indicator-color: currentColor;
   }
 }

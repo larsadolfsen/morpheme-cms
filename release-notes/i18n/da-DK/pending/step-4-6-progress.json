@@ -1,0 +1,7 @@
+{
+  "id": "step-4-6-progress",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Fremdriftsindikatorer",
+  "text": "Ventetid ser nu ud, som Material 3 tegner den. Fremdriftslinjer, ringe og indlæsningsindikatoren bruger Material 3’s farver og størrelser: en tyk linje er 8 dp og en tyk ring 52 dp. Bølgede og almindelige er ellers uændrede."
+}

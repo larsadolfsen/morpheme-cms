@@ -651,6 +651,13 @@ export const parts: Messages['parts'] = {
       balance: 'Balance',
       brightness: 'Lysstyrke',
       sliderSizes: { xsmall: 'Ekstra lille', small: 'Lille', medium: 'Mellem', large: 'Stor', xlarge: 'Ekstra stor' },
+      sliderStates: {
+        enabled: 'Aktiv',
+        disabled: 'Kan ikke bruges',
+        disabledStops: 'Kan ikke bruges, i trin',
+        disabledIcon: 'Kan ikke bruges, med et ikon',
+        value: 'Tal over håndtaget',
+      },
       verticalSliders: 'Lodret',
       kinds: { 'full-width': 'Fuld bredde', inset: 'Rykket ind', 'middle-inset': 'Rykket ind fra begge sider', vertical: 'Lodret' },
       sheetKinds: { standard: 'Ved siden af siden', withBack: 'Ved siden af siden, med en tilbage-pil', modal: 'Over siden' },

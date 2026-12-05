@@ -47,6 +47,7 @@
 @import './tokens/ui/comp/tabs.css';
 @import './tokens/ui/comp/text-field.css';
 @import './tokens/ui/comp/time-picker.css';
+@import './tokens/ui/comp/date-picker.css';
 @import './tokens/ui/comp/toolbar.css';
 @import './tokens/ui/comp/tooltip.css';
 @import './tokens/ui/comp/top-app-bar.css';

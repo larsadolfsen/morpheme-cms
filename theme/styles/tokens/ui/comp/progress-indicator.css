@@ -1,34 +1,308 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+/* Design tokens (custom-property declarations) of the linear and the circular progress indicator, on the component: Material 3's tokens
+   (docs/m3-tokens/md.comp.progress-indicator*.json), the current values that the one paint rule of ui/progress-indicators.css reads, the kinds
+   (thick, wavy, indeterminate) that switch them, the values derived from the progress, and the contexts. See docs/theme-token-files.md. */
 
+/* Material 3's colours and shapes, the same for both. */
 @layer components {
-  .mo-circular-progress-indicator__track {
-    --mo-comp-circular-progress-indicator-shown-gap: calc(
-      var(--mo-comp-circular-progress-indicator-gap, 0) * min(1, var(--mo-comp-progress-indicator-progress, 0) * 1000)
+  :where(.mo-linear-progress-indicator, .mo-circular-progress-indicator) {
+    --mo-comp-progress-indicator-active-indicator-color: var(--mo-sys-color-primary);
+    --mo-comp-progress-indicator-track-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-progress-indicator-stop-indicator-color: var(--mo-sys-color-primary);
+    --mo-comp-progress-indicator-active-indicator-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-progress-indicator-track-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-progress-indicator-stop-indicator-shape: var(--mo-sys-shape-corner-full);
+    /* How far it has come, 0 to 1; the part sets it on the element (ProgressIndicator.tsx). */
+    --mo-comp-progress-indicator-progress: 0;
+  }
+}
+
+/* The linear one's sizes (docs/m3-tokens/md.comp.progress-indicator.linear.json; the thick ones are M3 Expressive's). The wave's amplitude (3 dp) and
+   wavelength are in px, as the wave is an SVG path drawn in px (ProgressIndicator.tsx draws it with these numbers). */
+@layer components {
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-height: 0.25rem;
+    --mo-comp-progress-indicator-linear-with-wave-height: 0.625rem;
+    --mo-comp-progress-indicator-linear-active-indicator-thickness: 0.25rem;
+    --mo-comp-progress-indicator-linear-track-thickness: 0.25rem;
+    --mo-comp-progress-indicator-linear-stop-indicator-size: 0.25rem;
+    --mo-comp-progress-indicator-linear-track-active-indicator-space: 0.25rem;
+    --mo-comp-progress-indicator-linear-stop-indicator-trailing-space: 0rem;
+    --mo-comp-progress-indicator-linear-active-indicator-wave-wavelength: 40px;
+    --mo-comp-progress-indicator-linear-indeterminate-active-indicator-wave-wavelength: 20px;
+    --mo-comp-progress-indicator-linear-thick-height: 0.5rem;
+    --mo-comp-progress-indicator-linear-thick-active-indicator-thickness: 0.5rem;
+    --mo-comp-progress-indicator-linear-thick-with-wave-height: 0.875rem;
+    --mo-comp-progress-indicator-linear-thick-track-thickness: 0.5rem;
+    --mo-comp-progress-indicator-linear-thick-stop-indicator-size: 0.25rem;
+    --mo-comp-progress-indicator-linear-thick-track-active-indicator-space: 0.25rem;
+    --mo-comp-progress-indicator-linear-thick-stop-indicator-trailing-space: 0.125rem;
+  }
+}
+
+/* The linear one's current values: the flat, determinate one with M3's default sizes. A kind switches them below; the one paint rule reads them. */
+@layer components {
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-box: var(--mo-comp-progress-indicator-linear-height);
+    --mo-comp-progress-indicator-linear-thickness: var(--mo-comp-progress-indicator-linear-active-indicator-thickness);
+    --mo-comp-progress-indicator-linear-track-height: var(--mo-comp-progress-indicator-linear-track-thickness);
+    --mo-comp-progress-indicator-linear-stop-size: var(--mo-comp-progress-indicator-linear-stop-indicator-size);
+    --mo-comp-progress-indicator-linear-gap: var(--mo-comp-progress-indicator-linear-track-active-indicator-space);
+    --mo-comp-progress-indicator-linear-stop-inset: var(--mo-comp-progress-indicator-linear-stop-indicator-trailing-space);
+    --mo-comp-progress-indicator-linear-wavelength: var(--mo-comp-progress-indicator-linear-active-indicator-wave-wavelength);
+    --mo-comp-progress-indicator-linear-root-shape: var(--mo-comp-progress-indicator-track-shape);
+    --mo-comp-progress-indicator-linear-fill: transparent;
+    --mo-comp-progress-indicator-linear-active-transition: width var(--mo-sys-motion-spring-default-spatial);
+    --mo-comp-progress-indicator-linear-track-transition: left var(--mo-sys-motion-spring-default-spatial);
+    --mo-comp-progress-indicator-linear-active-animation: none;
+    /* Where the wave is on the line's SVG: 141.4214% is the width a percentage of it gives the line (the diagonal's ratio). */
+    --mo-comp-progress-indicator-linear-wave-width: 141.4214%;
+    --mo-comp-progress-indicator-linear-wave-rest: 0 50%;
+  }
+}
+
+/* The linear one derived from the progress: the active indicator's width, where the track starts (a gap after it, only once there is something
+   before the gap) and the wave's dash. The wave's dashes are measured along the path, so the part gives how much longer the wave is than the
+   line (--mo-comp-progress-indicator-linear-wave-stretch, set inline by ProgressIndicator.tsx). */
+@layer components {
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-active-width: calc(var(--mo-comp-progress-indicator-progress) * 100%);
+    --mo-comp-progress-indicator-linear-track-start: calc(
+      var(--mo-comp-progress-indicator-progress) * 100% + var(--mo-comp-progress-indicator-linear-gap) *
+        min(1, var(--mo-comp-progress-indicator-progress) * 1000)
     );
-    --mo-comp-circular-progress-indicator-rest: calc(
-      100 - var(--mo-comp-progress-indicator-progress, 0) * 100 - 2 * var(--mo-comp-circular-progress-indicator-shown-gap)
+    --mo-comp-progress-indicator-linear-visible: min(1, calc(var(--mo-comp-progress-indicator-progress) * 1000));
+    --mo-comp-progress-indicator-linear-wave-dasharray: max(
+        0px,
+        calc(
+          var(--mo-comp-progress-indicator-linear-wave-stretch) *
+            (
+              var(--mo-comp-progress-indicator-progress) * var(--mo-comp-progress-indicator-linear-wave-width) -
+                var(--mo-comp-progress-indicator-linear-thickness)
+            )
+        )
+      )
+      100000px;
+    --mo-comp-progress-indicator-linear-wave-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (var(--mo-comp-progress-indicator-linear-wavelength) + var(--mo-comp-progress-indicator-linear-thickness) / 2)
     );
   }
 }
-/* Thick (M3 Expressive): a thicker track, and a ring a little bigger. */
+
+/* The linear one's motion: how long a stretch takes to run along the line, and the second one's delay; the wavy one's wave flows on by one
+   wavelength (its own period); and what reduced motion slows them to (ui/reduced-motion.css). */
 @layer components {
-  .mo-linear-progress-indicator__thick {
-    --mo-comp-progress-indicator-linear-active-indicator-thickness: var(--mo-comp-linear-progress-indicator-thick-height, 0.625rem);
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-indeterminate-duration: 2.1s;
+    --mo-comp-progress-indicator-linear-indeterminate-delay: 1.15s;
+    --mo-comp-progress-indicator-linear-flow-duration: 1.5s;
+    --mo-comp-progress-indicator-reduced-duration: 6s;
+    --mo-comp-progress-indicator-reduced-delay: 3.3s;
+    --mo-comp-progress-indicator-linear-wave-shift: calc(-1 * var(--mo-comp-progress-indicator-linear-wavelength)) 50%;
+    --mo-comp-progress-indicator-linear-wave-flow-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (2 * var(--mo-comp-progress-indicator-linear-wavelength) + var(--mo-comp-progress-indicator-linear-thickness) / 2)
+    );
   }
 }
+
+/* The flat indeterminate line's two stretches, the start and the end of each as the edges of the active indicator (a share of the line). */
 @layer components {
-  .mo-circular-progress-indicator__thick {
-    --mo-comp-progress-indicator-circular-active-indicator-thickness: var(--mo-comp-circular-progress-indicator-thick-thickness, 8);
-    --mo-comp-circular-progress-indicator-size: var(--mo-comp-circular-progress-indicator-thick-size, 2.75rem);
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-first-from-left: -35%;
+    --mo-comp-progress-indicator-linear-first-from-right: 100%;
+    --mo-comp-progress-indicator-linear-first-to-left: 100%;
+    --mo-comp-progress-indicator-linear-first-to-right: -90%;
+    --mo-comp-progress-indicator-linear-second-from-left: -200%;
+    --mo-comp-progress-indicator-linear-second-from-right: 100%;
+    --mo-comp-progress-indicator-linear-second-to-left: 107%;
+    --mo-comp-progress-indicator-linear-second-to-right: -8%;
   }
 }
+
+/* The wavy indeterminate line's two stretches: a dash along the wave, from and to where the flat line's run (a share of the line's SVG width,
+   from one wavelength before the line). */
 @layer components {
-  .mo-circular-progress-indicator__wavy {
-    --mo-comp-circular-progress-indicator-size: var(--mo-comp-circular-progress-indicator-wavy-size, 3rem);
+  :where(.mo-linear-progress-indicator) {
+    --mo-comp-progress-indicator-linear-wave-first-from-dash: calc(
+      var(--mo-comp-progress-indicator-linear-wave-stretch) * 0.35 * var(--mo-comp-progress-indicator-linear-wave-width)
+    );
+    --mo-comp-progress-indicator-linear-wave-first-from-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (var(--mo-comp-progress-indicator-linear-wavelength) - 0.35 * var(--mo-comp-progress-indicator-linear-wave-width))
+    );
+    --mo-comp-progress-indicator-linear-wave-first-to-dash: calc(
+      var(--mo-comp-progress-indicator-linear-wave-stretch) * 0.9 * var(--mo-comp-progress-indicator-linear-wave-width)
+    );
+    --mo-comp-progress-indicator-linear-wave-first-to-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (var(--mo-comp-progress-indicator-linear-wavelength) + var(--mo-comp-progress-indicator-linear-wave-width))
+    );
+    --mo-comp-progress-indicator-linear-wave-second-from-dash: calc(
+      var(--mo-comp-progress-indicator-linear-wave-stretch) * 2 * var(--mo-comp-progress-indicator-linear-wave-width)
+    );
+    --mo-comp-progress-indicator-linear-wave-second-from-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (var(--mo-comp-progress-indicator-linear-wavelength) - 2 * var(--mo-comp-progress-indicator-linear-wave-width))
+    );
+    --mo-comp-progress-indicator-linear-wave-second-to-dash: calc(
+      var(--mo-comp-progress-indicator-linear-wave-stretch) * 0.01 * var(--mo-comp-progress-indicator-linear-wave-width)
+    );
+    --mo-comp-progress-indicator-linear-wave-second-to-offset: calc(
+      -1 * var(--mo-comp-progress-indicator-linear-wave-stretch) *
+        (var(--mo-comp-progress-indicator-linear-wavelength) + 1.07 * var(--mo-comp-progress-indicator-linear-wave-width))
+    );
   }
 }
+
+/* The linear kinds. Thick (M3 Expressive): a thicker line, track and stop indicator with its own spaces; wavy: the active indicator a wave, the
+   line as high as the wave; indeterminate: the active indicators run along the line over the track (the wavy one on a line of its own, as its wave
+   shows no track). The later kind wins (a thick wavy line has M3's thick wave height). */
 @layer components {
-  .mo-circular-progress-indicator__wavy.mo-circular-progress-indicator__thick {
-    --mo-comp-circular-progress-indicator-size: var(--mo-comp-circular-progress-indicator-wavy-thick-size, 3.25rem);
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__thick {
+    --mo-comp-progress-indicator-linear-box: var(--mo-comp-progress-indicator-linear-thick-height);
+    --mo-comp-progress-indicator-linear-thickness: var(--mo-comp-progress-indicator-linear-thick-active-indicator-thickness);
+    --mo-comp-progress-indicator-linear-track-height: var(--mo-comp-progress-indicator-linear-thick-track-thickness);
+    --mo-comp-progress-indicator-linear-stop-size: var(--mo-comp-progress-indicator-linear-thick-stop-indicator-size);
+    --mo-comp-progress-indicator-linear-gap: var(--mo-comp-progress-indicator-linear-thick-track-active-indicator-space);
+    --mo-comp-progress-indicator-linear-stop-inset: var(--mo-comp-progress-indicator-linear-thick-stop-indicator-trailing-space);
+  }
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__wavy {
+    --mo-comp-progress-indicator-linear-box: var(--mo-comp-progress-indicator-linear-with-wave-height);
+    --mo-comp-progress-indicator-linear-root-shape: 0rem;
+    --mo-comp-progress-indicator-linear-active-transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
+    --mo-comp-progress-indicator-linear-active-animation: linear-progress-indicator-flow
+      var(--mo-comp-progress-indicator-linear-flow-duration) linear infinite;
+  }
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__thick {
+    --mo-comp-progress-indicator-linear-box: var(--mo-comp-progress-indicator-linear-thick-with-wave-height);
+  }
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__indeterminate {
+    --mo-comp-progress-indicator-linear-fill: var(--mo-comp-progress-indicator-track-color);
+    --mo-comp-progress-indicator-linear-active-width: auto;
+    --mo-comp-progress-indicator-linear-visible: 1;
+    --mo-comp-progress-indicator-linear-active-transition: none;
+    --mo-comp-progress-indicator-linear-active-animation: linear-progress-indicator-first
+      var(--mo-comp-progress-indicator-linear-indeterminate-duration) var(--mo-sys-ease) infinite;
+    --mo-comp-progress-indicator-linear-wavelength: var(--mo-comp-progress-indicator-linear-indeterminate-active-indicator-wave-wavelength);
+  }
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate {
+    --mo-comp-progress-indicator-linear-fill: transparent;
+    --mo-comp-progress-indicator-linear-active-animation: linear-progress-indicator-wave-first
+      var(--mo-comp-progress-indicator-linear-indeterminate-duration) var(--mo-sys-ease) infinite;
+  }
+  /* The second stretch starts later, and runs along its own way. */
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__indeterminate
+    > .mo-linear-progress-indicator__active
+    + .mo-linear-progress-indicator__active {
+    --mo-comp-progress-indicator-linear-active-animation: linear-progress-indicator-second
+      var(--mo-comp-progress-indicator-linear-indeterminate-duration) var(--mo-sys-ease)
+      var(--mo-comp-progress-indicator-linear-indeterminate-delay) infinite;
+  }
+  :where(.mo-linear-progress-indicator).mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate
+    .mo-linear-progress-indicator__active
+    + .mo-linear-progress-indicator__active {
+    --mo-comp-progress-indicator-linear-active-animation: linear-progress-indicator-wave-second
+      var(--mo-comp-progress-indicator-linear-indeterminate-duration) var(--mo-sys-ease)
+      var(--mo-comp-progress-indicator-linear-indeterminate-delay) infinite;
+  }
+}
+
+/* The circular one's sizes (docs/m3-tokens/md.comp.progress-indicator.circular.json; the thick ones are M3 Expressive's). A thickness is in px, which
+   in the ring's SVG are the user units of its 48 wide box (the ring draws 48 user units in its size). */
+@layer components {
+  :where(.mo-circular-progress-indicator) {
+    --mo-comp-progress-indicator-circular-size: 2.5rem;
+    --mo-comp-progress-indicator-circular-with-wave-size: 3rem;
+    --mo-comp-progress-indicator-circular-active-indicator-thickness: 4px;
+    --mo-comp-progress-indicator-circular-track-thickness: 4px;
+    --mo-comp-progress-indicator-circular-thick-size: 3.25rem;
+    --mo-comp-progress-indicator-circular-thick-active-indicator-thickness: 8px;
+    --mo-comp-progress-indicator-circular-thick-track-thickness: 8px;
+  }
+}
+
+/* The circular one's current values: the flat, determinate ring. The gap between the arc and the track is in hundredths of the ring: M3's 4 dp
+   space (docs/m3-tokens/md.comp.progress-indicator.circular.json, track-active-indicator-space) and the round ends of the arc and of the track,
+   as a share of the ring's length (7 for the flat ring: 4 dp of its 40, and the ends of a 4 unit stroke; 9.8 for the thick: 4 dp of its 52 and a
+   stroke of 8; 6.7 for the wavy one and 10.6 for the thick wavy). */
+@layer components {
+  :where(.mo-circular-progress-indicator) {
+    --mo-comp-progress-indicator-circular-box: var(--mo-comp-progress-indicator-circular-size);
+    --mo-comp-progress-indicator-circular-active-stroke: var(--mo-comp-progress-indicator-circular-active-indicator-thickness);
+    --mo-comp-progress-indicator-circular-track-stroke: var(--mo-comp-progress-indicator-circular-track-thickness);
+    --mo-comp-progress-indicator-circular-gap: 7;
+    --mo-comp-progress-indicator-circular-start: -90deg;
+    --mo-comp-progress-indicator-circular-turn: calc(var(--mo-comp-progress-indicator-circular-start) + 360deg);
+    --mo-comp-progress-indicator-circular-active-transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
+    --mo-comp-progress-indicator-circular-track-transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
+    --mo-comp-progress-indicator-circular-svg-animation: none;
+    --mo-comp-progress-indicator-circular-active-animation: none;
+  }
+}
+
+/* The circular one derived from the progress (in hundredths of the ring): the arc, the gap once there is an arc, the track after the arc and its
+   gaps (nothing of it once the arc reaches round) and the arc's opacity (nothing of it at 0, not even its round end). */
+@layer components {
+  :where(.mo-circular-progress-indicator) {
+    --mo-comp-progress-indicator-circular-shown-gap: calc(
+      var(--mo-comp-progress-indicator-circular-gap) * min(1, var(--mo-comp-progress-indicator-progress) * 1000)
+    );
+    --mo-comp-progress-indicator-circular-rest: calc(
+      100 - var(--mo-comp-progress-indicator-progress) * 100 - 2 * var(--mo-comp-progress-indicator-circular-shown-gap)
+    );
+    --mo-comp-progress-indicator-circular-active-dasharray: calc(var(--mo-comp-progress-indicator-progress) * 100) 100;
+    --mo-comp-progress-indicator-circular-track-dasharray: 0
+      calc(var(--mo-comp-progress-indicator-progress) * 100 + var(--mo-comp-progress-indicator-circular-shown-gap))
+      max(0, var(--mo-comp-progress-indicator-circular-rest)) 100;
+    --mo-comp-progress-indicator-circular-track-opacity: min(1, max(0, var(--mo-comp-progress-indicator-circular-rest) * 10));
+    --mo-comp-progress-indicator-circular-active-opacity: min(1, calc(var(--mo-comp-progress-indicator-progress) * 1000));
+  }
+}
+
+/* The circular one's motion: the indeterminate ring turns once and its arc grows and shrinks; the wavy ring's wave turns on slowly, by a turn
+   and a dash offset that bring the same wave back (eight waves, so 45deg); the arc's dashes and offsets. */
+@layer components {
+  :where(.mo-circular-progress-indicator) {
+    --mo-comp-progress-indicator-circular-turn-duration: 1.4s;
+    --mo-comp-progress-indicator-circular-arc-duration: 1.4s;
+    --mo-comp-progress-indicator-circular-flow-duration: 3s;
+    --mo-comp-progress-indicator-circular-wave-turn: 45deg;
+    --mo-comp-progress-indicator-circular-wave-offset: 12.5;
+    --mo-comp-progress-indicator-circular-arc-from-dasharray: 1 100;
+    --mo-comp-progress-indicator-circular-arc-to-dasharray: 70 100;
+    --mo-comp-progress-indicator-circular-arc-from-offset: 0;
+    --mo-comp-progress-indicator-circular-arc-mid-offset: -15;
+    --mo-comp-progress-indicator-circular-arc-to-offset: -99;
+  }
+}
+
+/* The circular kinds. Wavy: a ring a little bigger, its arc a wave that stands where it is while the wave turns; thick (M3 Expressive): a thicker
+   ring, a ring bigger still; indeterminate: no track, the ring turns and its arc grows. */
+@layer components {
+  :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__wavy {
+    --mo-comp-progress-indicator-circular-box: var(--mo-comp-progress-indicator-circular-with-wave-size);
+    --mo-comp-progress-indicator-circular-gap: 6.7;
+    --mo-comp-progress-indicator-circular-active-dasharray: calc(var(--mo-comp-progress-indicator-progress) * 100)
+      calc(100 - var(--mo-comp-progress-indicator-progress) * 100);
+    --mo-comp-progress-indicator-circular-active-animation: circular-progress-indicator-flow
+      var(--mo-comp-progress-indicator-circular-flow-duration) linear infinite;
+  }
+  :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__thick {
+    --mo-comp-progress-indicator-circular-box: var(--mo-comp-progress-indicator-circular-thick-size);
+    --mo-comp-progress-indicator-circular-active-stroke: var(--mo-comp-progress-indicator-circular-thick-active-indicator-thickness);
+    --mo-comp-progress-indicator-circular-track-stroke: var(--mo-comp-progress-indicator-circular-thick-track-thickness);
+    --mo-comp-progress-indicator-circular-gap: 9.8;
+  }
+  :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__wavy.mo-circular-progress-indicator__thick {
+    --mo-comp-progress-indicator-circular-gap: 10.6;
+  }
+  :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__indeterminate {
+    --mo-comp-progress-indicator-circular-active-opacity: 1;
+    --mo-comp-progress-indicator-circular-active-transition: none;
+    --mo-comp-progress-indicator-circular-svg-animation: circular-progress-indicator-turn
+      var(--mo-comp-progress-indicator-circular-turn-duration) linear infinite;
+    --mo-comp-progress-indicator-circular-active-animation: circular-progress-indicator-arc
+      var(--mo-comp-progress-indicator-circular-arc-duration) var(--mo-sys-ease) infinite;
   }
 }

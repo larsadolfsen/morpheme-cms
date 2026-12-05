@@ -20,7 +20,13 @@ const say = t.parts.tokens;
 
 /** A token: its CSS variable, its name here, and for a part's own the token or the value ui.css gives it when the theme
  * does not set it (its `var(--mo-comp-filter-chip-container-shape, var(--mo-comp-block-control-radius))`). */
-type Token = { token: string; label: string; fallback?: string };
+type Token = {
+  token: string;
+  label: string;
+  fallback?: string;
+  /** The component's class, for a token the component declares on itself (a read on the page's root finds nothing): the token is read on an element of it. */
+  on?: string;
+};
 
 const shape: Token[] = [
   { token: '--mo-sys-shape-corner-medium', label: say.shape.radius },
@@ -82,8 +88,8 @@ const shadows: Token[] = [
     label: say.partShadows.cardElevated,
     fallback: '--mo-sys-elevation-level1-shadow',
   },
-  { token: '--mo-comp-switch-handle-shadow', label: say.partShadows.switchHandle, fallback: '--mo-sys-elevation-level1-shadow' },
-  { token: '--mo-comp-slider-handle-shadow', label: say.partShadows.sliderHandle, fallback: '--mo-sys-elevation-level1-shadow' },
+  { token: '--mo-comp-switch-handle-elevation', label: say.partShadows.switchHandle, on: 'mo-switch' },
+  { token: '--mo-comp-slider-handle-elevation', label: say.partShadows.sliderHandle, on: 'mo-slider' },
   { token: '--mo-comp-menu-container-elevation', label: say.partShadows.menu, fallback: '--mo-sys-elevation-level2-shadow' },
   { token: '--mo-comp-tooltip-rich-shadow', label: say.partShadows.tooltipRich, fallback: '--mo-sys-elevation-level2-shadow' },
   { token: '--mo-comp-dialog-shadow', label: say.partShadows.dialog, fallback: '--mo-sys-elevation-level3-shadow' },
@@ -299,12 +305,23 @@ function shadowRows() {
     probe.style.boxShadow = css;
     return getComputedStyle(probe).boxShadow;
   };
+  // A component's own token, read on an element of the component, with no fallback.
+  const drawnOn = (className: string, token: string) => {
+    const sample = document.createElement('span');
+    sample.className = className;
+    sample.style.display = 'none';
+    sample.style.boxShadow = `var(${token})`;
+    document.body.append(sample);
+    const value = getComputedStyle(sample).boxShadow;
+    sample.remove();
+    return value;
+  };
   const levels = LEVELS.map((n) => drawn(`var(--mo-sys-elevation-level${n}-shadow)`));
   const none = drawn('none');
   const own = new Map<string, Token[]>();
   const onLevel: Token[][] = LEVELS.map(() => []);
   for (const x of shadows) {
-    const value = drawn(cssValue(x));
+    const value = x.on ? drawnOn(x.on, x.token) : drawn(cssValue(x));
     const level = value === none ? 0 : levels.indexOf(value);
     if (level >= 0) onLevel[level].push(x);
     else own.set(value, [...(own.get(value) ?? []), x]);

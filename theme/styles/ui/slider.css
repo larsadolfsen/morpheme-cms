@@ -10,44 +10,30 @@
   (.mo-slider__input, whose thumb is the handle) and the label with each one's value (.mo-slider__value, over its handle while
   it is moved or has the focus; .mo-slider.mo-is-value-always all the time). Where the handles are is --mo-comp-slider-start and
   --mo-comp-slider-end (0–1) on .mo-slider, which the part and its script set.
-    --mo-comp-slider-height   the room the slider takes (a finger's), with the track in the middle
-    --mo-comp-slider-active-track-height, --mo-comp-slider-active-track-shape, --mo-comp-slider-active-track-inner-corner-corner-size, --mo-comp-slider-track-gap   the track, its
-      corners at its ends and beside a handle, and the room between it and a handle's centre (0: they meet under it)
-    --slider-<size>-track-height, --slider-<size>-track-radius   the other sizes' track (small, medium, large, xlarge);
-      their handle is the track's thickness and 0.75rem, and their room the handle's and 0.5rem, at least the xsmall's
-    --slider-<size>-icon-size, --mo-comp-slider-icon-active-color, --mo-comp-slider-icon-inactive-color   the icon in the track
-      (medium, large, xlarge), on the active track and after the handle
-    --mo-comp-slider-length   how tall a vertical slider is
-    --mo-comp-slider-active-track, --mo-comp-slider-inactive-track   their colours
-    --mo-comp-slider-handle-width, --mo-comp-slider-handle-height, --mo-comp-slider-handle-shape, --mo-comp-slider-handle-color,
-    --mo-comp-slider-handle-line, --mo-comp-slider-handle-line-width, --mo-comp-slider-handle-shadow, --mo-comp-slider-pressed-handle-width   the handle
-    --mo-comp-slider-handle-inset   how far in from the track's ends a handle stops (0: its edge at the end)
-    --mo-comp-slider-stop-size, --mo-comp-slider-inactive-stop-indicator-container-color, --mo-comp-slider-active-stop-indicator-container-color   the stops, on the inactive and the active track
-    --mo-comp-slider-value-indicator-container-color, --mo-comp-slider-value-indicator-label-label-text-color, --mo-comp-slider-value-radius   the value's label
-    --mo-comp-slider-value-room   the room over a slider whose values are always shown, for their labels
-    --mo-comp-slider-label-weight, --mo-comp-slider-disabled-active-track-opacity   the name, and a slider that cannot be moved
+  Every value is a token (tokens/ui/comp/slider.css, M3's names from md.comp.slider*.json): a size, a kind or a state switches the
+  current values (--mo-comp-slider-track-thickness, -track-corner, -handle-length, -handle-thickness, -handle-fill, -active-track-fill,
+  -inactive-track-fill, -stop-fill, -icon-active-color, -value-opacity …) and the rules here read them and paint. The slider has no
+  contexts: its tokens are declared on it, so the value's colours follow the section it sits in.
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
   /* Sliders: the track in the middle of the room it takes, the native inputs over it with only their thumbs seen (the
-     handles), and a handle's centre where its input's thumb is: half the handle's width and --mo-comp-slider-handle-inset in
-     from the track's ends, and between them by its value. The size's track, handle and room as the slider's own
-     variables (--mo-comp-slider-track-thickness …), from the theme's for each size. */
+     handles), and a handle's centre where its input's thumb is: half the handle's width and its leading space in
+     from the track's ends, and between them by its value. */
   .mo-slider {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--mo-comp-slider-label-space);
     min-width: 0;
   }
   .mo-slider__label {
-    font-weight: var(--mo-comp-slider-label-weight, 500);
+    font-weight: var(--mo-comp-slider-label-weight);
   }
   .mo-slider__control {
     position: relative;
     height: var(--mo-comp-slider-room);
-  }
-  .mo-slider__control:has(.mo-slider__input:disabled) {
-    opacity: var(--mo-comp-slider-disabled-active-track-opacity, 0.6);
+    margin-block: var(--mo-comp-slider-control-margin-block-start) var(--mo-comp-slider-control-margin-block-end);
+    margin-inline: var(--mo-comp-slider-control-margin-inline-start) var(--mo-comp-slider-control-margin-inline-end);
   }
   .mo-slider__track {
     position: absolute;
@@ -60,76 +46,46 @@
   .mo-slider__inactive-track {
     position: absolute;
     inset-block: 0;
-    background: var(--mo-comp-slider-inactive-track, var(--mo-comp-block-line));
+    background: var(--mo-comp-slider-inactive-track-fill);
   }
   .mo-slider__active-track {
-    left: 0;
-    right: calc(
-      100% - var(--mo-comp-slider-reach) - var(--mo-comp-slider-end) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-track-gap, 0px)
-    );
-    border-radius: var(--mo-comp-slider-track-corner) var(--mo-comp-slider-active-track-inner-corner-corner-size, 0)
-      var(--mo-comp-slider-active-track-inner-corner-corner-size, 0) var(--mo-comp-slider-track-corner);
-    background: var(--mo-comp-slider-active-track, var(--mo-comp-block-accent));
-  }
-  .mo-slider__range .mo-slider__active-track {
-    left: calc(
-      var(--mo-comp-slider-reach) + var(--mo-comp-slider-start) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-track-gap, 0px)
-    );
-    border-radius: var(--mo-comp-slider-active-track-inner-corner-corner-size, 0);
+    left: var(--mo-comp-slider-active-track-left);
+    right: var(--mo-comp-slider-active-track-right);
+    border-radius: var(--mo-comp-slider-active-track-corners);
+    background: var(--mo-comp-slider-active-track-fill);
   }
   .mo-slider__inactive-track-start {
     left: 0;
-    right: calc(
-      100% - var(--mo-comp-slider-reach) - var(--mo-comp-slider-start) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-track-gap, 0px)
-    );
-    border-radius: var(--mo-comp-slider-track-corner) var(--mo-comp-slider-active-track-inner-corner-corner-size, 0)
-      var(--mo-comp-slider-active-track-inner-corner-corner-size, 0) var(--mo-comp-slider-track-corner);
+    right: var(--mo-comp-slider-inactive-track-start-right);
+    border-radius: var(--mo-comp-slider-inactive-track-start-corners);
   }
   .mo-slider__inactive-track-end {
-    left: calc(
-      var(--mo-comp-slider-reach) + var(--mo-comp-slider-end) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-track-gap, 0px)
-    );
+    left: var(--mo-comp-slider-inactive-track-end-left);
     right: 0;
-    border-radius: var(--mo-comp-slider-active-track-inner-corner-corner-size, 0) var(--mo-comp-slider-track-corner)
-      var(--mo-comp-slider-track-corner) var(--mo-comp-slider-active-track-inner-corner-corner-size, 0);
+    border-radius: var(--mo-comp-slider-inactive-track-end-corners);
+    /* M3's stop at the end of the inactive track, its trailing space from the end; a short track clips it. */
+    overflow: clip;
   }
-  :where(.mo-slider).mo-is-centered .mo-slider__active-track {
-    left: calc(
-      var(--mo-comp-slider-reach) + var(--mo-comp-slider-start) * (100% - 2 * var(--mo-comp-slider-reach)) + var(--mo-comp-slider-gap-start)
-    );
-    right: calc(
-      100% - var(--mo-comp-slider-reach) - var(--mo-comp-slider-end) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-gap-end)
-    );
-    border-radius: var(--mo-comp-slider-active-track-inner-corner-corner-size, 0);
-  }
-  :where(.mo-slider).mo-is-centered .mo-slider__inactive-track-start {
-    right: calc(
-      100% - var(--mo-comp-slider-reach) - var(--mo-comp-slider-start) * (100% - 2 * var(--mo-comp-slider-reach)) +
-        var(--mo-comp-slider-gap-start)
-    );
-  }
-  :where(.mo-slider).mo-is-centered .mo-slider__inactive-track-end {
-    left: calc(
-      var(--mo-comp-slider-reach) + var(--mo-comp-slider-end) * (100% - 2 * var(--mo-comp-slider-reach)) + var(--mo-comp-slider-gap-end)
-    );
+  .mo-slider__inactive-track-end::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: var(--mo-comp-slider-stop-indicator-trailing-space);
+    width: var(--mo-comp-slider-stop-indicator-size);
+    height: var(--mo-comp-slider-stop-indicator-size);
+    border-radius: var(--mo-comp-slider-stop-indicator-shape);
+    background: var(--mo-comp-slider-inactive-stop-fill);
+    translate: 0 -50%;
   }
   .mo-slider__stop {
     position: absolute;
     top: 50%;
-    left: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-stop) * (100% - 2 * var(--mo-comp-slider-reach)));
-    width: var(--mo-comp-slider-stop-size, 0.25rem);
-    height: var(--mo-comp-slider-stop-size, 0.25rem);
-    border-radius: var(--mo-sys-shape-corner-full);
-    background: var(--mo-comp-slider-inactive-stop-indicator-container-color, var(--mo-comp-block-muted));
+    left: var(--mo-comp-slider-stop-left);
+    width: var(--mo-comp-slider-stop-indicator-size);
+    height: var(--mo-comp-slider-stop-indicator-size);
+    border-radius: var(--mo-comp-slider-stop-indicator-shape);
+    background: var(--mo-comp-slider-stop-fill);
     translate: -50% -50%;
-  }
-  .mo-slider__stop[data-active] {
-    background: var(--mo-comp-slider-active-stop-indicator-container-color, var(--mo-comp-block-on-accent));
   }
   .mo-slider__stop[data-under] {
     visibility: hidden;
@@ -146,38 +102,29 @@
   .mo-slider__icon {
     position: absolute;
     top: 50%;
-    left: calc((var(--mo-comp-slider-track-thickness) - var(--mo-comp-slider-icon-length)) / 2);
+    left: var(--mo-comp-slider-icon-left);
     width: var(--mo-comp-slider-icon-length);
     height: var(--mo-comp-slider-icon-length);
-    color: var(--mo-comp-slider-icon-active-color, var(--mo-comp-block-on-accent));
+    color: var(--mo-comp-slider-icon-active-color);
     translate: 0 -50%;
   }
   .mo-slider__icon-inactive {
     display: none;
-    left: calc(
-      100% + var(--mo-comp-slider-track-gap, 0px) +
-        max(var(--mo-comp-slider-track-gap, 0px), var(--mo-comp-slider-handle-width, 1.25rem) / 2) +
-        (var(--mo-comp-slider-track-thickness) - var(--mo-comp-slider-icon-length)) / 2
-    );
-    color: var(--mo-comp-slider-icon-inactive-color, var(--mo-comp-block-text));
+    left: var(--mo-comp-slider-icon-inactive-left);
+    color: var(--mo-comp-slider-icon-inactive-color);
   }
-  @container slider-active-track (width < 2.75rem) {
-    :where(.mo-slider).mo-is-medium .mo-slider__icon {
-      display: none;
-    }
-    :where(.mo-slider).mo-is-medium .mo-slider__icon-inactive {
-      display: block;
-    }
-  }
-  @container slider-active-track (width < 3.5rem) {
+  /* The icon moves after the handle when the active track is narrower than the icon and its padding on each side (M3 icon.padding, icon.size). */
+  @container slider-active-track (width < 2.25rem) {
+    :where(.mo-slider).mo-is-medium .mo-slider__icon,
     :where(.mo-slider).mo-is-large .mo-slider__icon {
       display: none;
     }
+    :where(.mo-slider).mo-is-medium .mo-slider__icon-inactive,
     :where(.mo-slider).mo-is-large .mo-slider__icon-inactive {
       display: block;
     }
   }
-  @container slider-active-track (width < 5rem) {
+  @container slider-active-track (width < 3rem) {
     :where(.mo-slider).mo-is-xlarge .mo-slider__icon {
       display: none;
     }
@@ -187,7 +134,7 @@
   }
   .mo-slider__input {
     position: absolute;
-    inset: 0 var(--mo-comp-slider-handle-inset, 0px);
+    inset: 0 var(--mo-comp-slider-active-handle-leading-space);
     margin: 0;
     appearance: none;
     background: transparent;
@@ -216,86 +163,74 @@
   }
   .mo-slider__input::-webkit-slider-thumb {
     box-sizing: border-box;
-    width: var(--mo-comp-slider-handle-width, 1.25rem);
+    width: var(--mo-comp-slider-handle-thickness);
     height: var(--mo-comp-slider-handle-length);
-    margin-top: calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-handle-length)) / 2);
+    margin-top: var(--mo-comp-slider-handle-offset);
     appearance: none;
-    border: var(--mo-comp-slider-handle-line-width, 0.1875rem) solid var(--mo-comp-slider-handle-line, var(--mo-comp-block-surface));
-    border-radius: var(--mo-comp-slider-handle-shape, var(--mo-sys-shape-corner-full));
-    background: var(--mo-comp-slider-handle-color, var(--mo-comp-block-accent));
-    box-shadow: var(--mo-comp-slider-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));
+    border: 0;
+    border-radius: var(--mo-comp-slider-handle-shape);
+    background: var(--mo-comp-slider-handle-fill);
+    box-shadow: var(--mo-comp-slider-handle-shadow);
     pointer-events: auto;
     cursor: grab;
   }
   .mo-slider__input::-moz-range-thumb {
     box-sizing: border-box;
-    width: var(--mo-comp-slider-handle-width, 1.25rem);
+    width: var(--mo-comp-slider-handle-thickness);
     height: var(--mo-comp-slider-handle-length);
-    border: var(--mo-comp-slider-handle-line-width, 0.1875rem) solid var(--mo-comp-slider-handle-line, var(--mo-comp-block-surface));
-    border-radius: var(--mo-comp-slider-handle-shape, var(--mo-sys-shape-corner-full));
-    background: var(--mo-comp-slider-handle-color, var(--mo-comp-block-accent));
-    box-shadow: var(--mo-comp-slider-handle-shadow, var(--mo-sys-elevation-level1-rest-shadow));
+    border: 0;
+    border-radius: var(--mo-comp-slider-handle-shape);
+    background: var(--mo-comp-slider-handle-fill);
+    box-shadow: var(--mo-comp-slider-handle-shadow);
     pointer-events: auto;
     cursor: grab;
   }
-  /* A slider that cannot be moved: its handle has no shadow (M3 Sliders, Specs: disabled handle elevation level 0). */
-  .mo-slider__input:disabled::-webkit-slider-thumb {
-    box-shadow: var(--mo-sys-elevation-level0-shadow);
+  .mo-slider__input:is(:disabled, [aria-disabled='true'])::-webkit-slider-thumb {
     cursor: default;
   }
-  .mo-slider__input:disabled::-moz-range-thumb {
-    box-shadow: var(--mo-sys-elevation-level0-shadow);
+  .mo-slider__input:is(:disabled, [aria-disabled='true'])::-moz-range-thumb {
     cursor: default;
   }
-  .mo-slider__input:enabled:active::-webkit-slider-thumb {
-    width: var(--mo-comp-slider-pressed-handle-width, var(--mo-comp-slider-handle-width, 1.25rem));
+  .mo-slider__input:active:not(:is(:disabled, [aria-disabled='true']))::-webkit-slider-thumb {
     cursor: grabbing;
   }
-  .mo-slider__input:enabled:active::-moz-range-thumb {
-    width: var(--mo-comp-slider-pressed-handle-width, var(--mo-comp-slider-handle-width, 1.25rem));
+  .mo-slider__input:active:not(:is(:disabled, [aria-disabled='true']))::-moz-range-thumb {
     cursor: grabbing;
   }
-  .mo-slider__input:focus-visible::-webkit-slider-thumb {
+  .mo-slider__input:focus-visible:not(:is(:disabled, [aria-disabled='true']))::-webkit-slider-thumb {
     outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
     outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
   }
-  .mo-slider__input:focus-visible::-moz-range-thumb {
+  .mo-slider__input:focus-visible:not(:is(:disabled, [aria-disabled='true']))::-moz-range-thumb {
     outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
     outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
   }
   /* The value over its handle (the end's; a range's first, the start's; a centered one's below the middle, at the
-     start of its active track). */
+     start of its active track): M3's pill, 48 by 44, its text centred. */
   .mo-slider__value {
     position: absolute;
-    bottom: calc(50% + var(--mo-comp-slider-handle-length) / 2 + 0.25rem);
-    left: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-end) * (100% - 2 * var(--mo-comp-slider-reach)));
+    bottom: var(--mo-comp-slider-value-bottom);
+    left: var(--mo-comp-slider-value-left);
     z-index: 2;
-    min-width: 2rem;
-    border-radius: var(--mo-comp-slider-value-radius, var(--mo-comp-block-radius-small));
-    padding: 0.25rem 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: var(--mo-comp-slider-value-indicator-container-width);
+    height: var(--mo-comp-slider-value-indicator-container-height);
+    border-radius: var(--mo-comp-slider-value-indicator-container-shape);
+    padding-inline: var(--mo-comp-slider-value-indicator-container-padding);
     background: var(--mo-comp-slider-value-indicator-container-color);
     color: var(--mo-comp-slider-value-indicator-label-label-text-color);
-    font-size: var(--mo-sys-typescale-label-large-size);
-    line-height: var(--mo-sys-typescale-label-large-line-height);
-    font-weight: var(--mo-sys-typescale-label-large-weight);
-    letter-spacing: var(--mo-sys-typescale-label-large-tracking);
-    text-align: center;
+    font-family: var(--mo-comp-slider-value-indicator-label-label-text-font);
+    font-size: var(--mo-comp-slider-value-indicator-label-label-text-size);
+    line-height: var(--mo-comp-slider-value-indicator-label-label-text-line-height);
+    font-weight: var(--mo-comp-slider-value-indicator-label-label-text-weight);
+    letter-spacing: var(--mo-comp-slider-value-indicator-label-label-text-tracking);
     white-space: nowrap;
     pointer-events: none;
-    opacity: 0;
+    opacity: var(--mo-comp-slider-value-opacity);
     translate: -50% 0;
-  }
-  .mo-slider__range .mo-slider__value:first-of-type,
-  :where(.mo-slider).mo-is-centered[data-below-center] .mo-slider__value {
-    left: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-start) * (100% - 2 * var(--mo-comp-slider-reach)));
-  }
-  .mo-slider__input:is(:active, :focus-visible) + .mo-slider__value,
-  :where(.mo-slider__value).mo-is-value-always {
-    opacity: 1;
-  }
-  /* Room over a slider whose values are always shown, for their labels. */
-  .mo-slider:has(:where(.mo-slider__value).mo-is-value-always) .mo-slider__control {
-    margin-top: var(--mo-comp-slider-value-room, 1.25rem);
   }
   /* Vertical: the same slider turned a quarter round, from the bottom up, in a box as tall as --mo-comp-slider-length and as
      wide as its room; its value labels and its icon upright again, the labels beside the handle. */
@@ -304,19 +239,11 @@
     width: max-content;
   }
   :where(.mo-slider).mo-is-vertical .mo-slider__control {
-    width: var(--mo-comp-slider-along);
-    margin: calc((var(--mo-comp-slider-along) - var(--mo-comp-slider-room)) / 2)
-      calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-along)) / 2);
+    width: var(--mo-comp-slider-length);
     rotate: -90deg;
   }
-  :where(.mo-slider).mo-is-vertical:has(:where(.mo-slider__value).mo-is-value-always) .mo-slider__control {
-    margin-top: calc((var(--mo-comp-slider-along) - var(--mo-comp-slider-room)) / 2);
-    margin-left: calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-along)) / 2 + var(--mo-comp-slider-value-room, 1.25rem) + 1rem);
-  }
   :where(.mo-slider).mo-is-vertical .mo-slider__value {
-    /* Turned upright round its middle, and moved so its side, not its middle, is beside the handle (0.875rem: half its
-       height, its line and its padding). */
-    transform: rotate(90deg) translateX(calc(-50% + 0.875rem));
+    transform: rotate(90deg) translateX(var(--mo-comp-slider-value-shift));
   }
   :where(.mo-slider).mo-is-vertical .mo-slider__icon {
     rotate: 90deg;

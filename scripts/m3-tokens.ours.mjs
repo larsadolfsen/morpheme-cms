@@ -152,7 +152,10 @@ export const ours = [
     reason:
       'How far a leaving item stands beyond the gap at rest (the strip less the gap: 8dp to 16dp); M3 prints the 8dp and 16dp, no token.',
   },
-  { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
+  {
+    token: '--mo-comp-carousel-bleed',
+    reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+  },
   {
     token: '--mo-comp-carousel-dot-colour',
     reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
@@ -177,10 +180,9 @@ export const ours = [
     token: '--mo-comp-carousel-small-item-min-width',
     reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
   },
-  { token: '--mo-comp-center-measure', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
-    token: '--mo-comp-checkbox-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+    token: '--mo-comp-center-measure',
+    reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
   },
   {
     token: '--mo-comp-chip-hover-line',
@@ -212,34 +214,14 @@ export const ours = [
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
-  { token: '--mo-comp-chip-set-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
+  {
+    token: '--mo-comp-chip-set-bleed',
+    reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+  },
   {
     token: '--mo-comp-chip-surface',
     reason:
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-circular-progress-indicator-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-date-picker-day-hover',
-    reason:
-      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-date-picker-menu-button-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-date-picker-range-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-date-picker-supporting-color',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
   },
   {
     token: '--mo-comp-dialog-line',
@@ -267,7 +249,10 @@ export const ours = [
     token: '--mo-comp-fab-shadow',
     reason: 'An elevation shadow; M3 has only the level in dp (the elevation tokens, specs/2026-11-20-elevation-design.md).',
   },
-  { token: '--mo-comp-grid-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
+  {
+    token: '--mo-comp-grid-gap',
+    reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+  },
   {
     token: '--mo-comp-list-item-disabled-opacity',
     reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
@@ -405,8 +390,14 @@ export const ours = [
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
   },
-  { token: '--mo-comp-navigation-drawer-bleed-default', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
-  { token: '--mo-comp-navigation-drawer-inset-default', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
+  {
+    token: '--mo-comp-navigation-drawer-bleed-default',
+    reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+  },
+  {
+    token: '--mo-comp-navigation-drawer-inset-default',
+    reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+  },
   {
     token: '--mo-comp-navigation-drawer-surface',
     reason:
@@ -468,15 +459,9 @@ export const ours = [
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
   {
-    token: '--mo-comp-radio-button-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+    token: '--mo-comp-row-gap',
+    reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
   },
-  {
-    token: '--mo-comp-radio-group-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  { token: '--mo-comp-row-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
     token: '--mo-comp-search-bar-hover',
     reason:
@@ -517,72 +502,27 @@ export const ours = [
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
   },
   {
-    token: '--mo-comp-setting-row-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
-  {
     token: '--mo-comp-sheet-side-scrim',
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
-  },
-  {
-    token: '--mo-comp-slider-active-track',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-  },
-  {
-    token: '--mo-comp-slider-handle-inset',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-handle-line-width',
-    reason:
-      "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
-  },
-  {
-    token: '--mo-comp-slider-height',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-inactive-track',
-    reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
-  },
-  {
-    token: '--mo-comp-slider-large-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-medium-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-track-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-value-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-  },
-  {
-    token: '--mo-comp-slider-value-room',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-slider-xlarge-track-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
   },
   {
     token: '--mo-comp-snackbar-action-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
-  { token: '--mo-comp-snackbar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
+  {
+    token: '--mo-comp-snackbar-backdrop',
+    reason: "The part's backdrop blur or filter; M3 prints none.",
+  },
   {
     token: '--mo-comp-snackbar-padding-block',
     reason:
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
-  { token: '--mo-comp-stack-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
-  { token: '--mo-comp-switch-disabled-opacity', reason: "The part's disabled opacity as one token; M3 prints it per element and state." },
+  {
+    token: '--mo-comp-stack-gap',
+    reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+  },
   {
     token: '--mo-comp-text-field-disabled-opacity',
     reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
@@ -746,30 +686,9 @@ export const ours = [
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
-    token: '--mo-comp-time-picker-box-radius',
-    reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
+    token: '--mo-comp-toolbar-docked-backdrop',
+    reason: "The part's backdrop blur or filter; M3 prints none.",
   },
-  {
-    token: '--mo-comp-time-picker-box-selected-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-box-selected-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-box-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-time-picker-dial-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  { token: '--mo-comp-toolbar-docked-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
   {
     token: '--mo-comp-toolbar-floating-line',
     reason:
@@ -780,7 +699,10 @@ export const ours = [
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
   },
-  { token: '--mo-comp-top-app-bar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
+  {
+    token: '--mo-comp-top-app-bar-backdrop',
+    reason: "The part's backdrop blur or filter; M3 prints none.",
+  },
   {
     token: '--mo-comp-top-app-bar-line-width',
     reason:

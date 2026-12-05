@@ -55,6 +55,15 @@ export default function SelectionParts() {
             <Example label={t.parts.screens.example(6)}>
               <SiteSwitch label={say.switchLabel} checked disabled />
             </Example>
+            <Example label={t.parts.screens.example(7)}>
+              <SiteSwitch label={say.switchLabel} disabled />
+            </Example>
+            <Example label={t.parts.screens.example(8)}>
+              <SiteSwitch label={say.switchLabel} icons="both" disabled />
+            </Example>
+            <Example label={t.parts.screens.example(9)}>
+              <SiteSwitch label={say.switchLabel} icons="both" checked disabled />
+            </Example>
           </div>
         </Preview>
       </Part>
@@ -126,6 +135,23 @@ export default function SelectionParts() {
             ))}
             <Example label={t.parts.screens.example(1)}>
               <SiteSlider label={`${say.brightness}: ${say.sliderSizes.large}`} size="large" value={4} icon="light_mode" />
+            </Example>
+          </div>
+          <div className="mo-editor-selection-sliders">
+            <Example label={say.sliderStates.enabled}>
+              <SiteSlider label={say.volume} value={40} />
+            </Example>
+            <Example label={say.sliderStates.disabled}>
+              <SiteSlider label={say.volume} value={40} disabled />
+            </Example>
+            <Example label={say.sliderStates.disabledStops}>
+              <SiteSlider label={say.count} max={10} value={6} stops disabled />
+            </Example>
+            <Example label={say.sliderStates.disabledIcon}>
+              <SiteSlider label={`${say.brightness}: ${say.sliderSizes.medium}`} size="medium" value={60} icon="light_mode" disabled />
+            </Example>
+            <Example label={say.sliderStates.value}>
+              <SiteSlider label={say.volume} value={40} valueLabel="always" />
             </Example>
           </div>
           <div className="mo-editor-selection-vertical-sliders" role="group" aria-label={say.verticalSliders}>

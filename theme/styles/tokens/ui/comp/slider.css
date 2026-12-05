@@ -1,106 +1,287 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+/* Design tokens (custom-property declarations) of the slider, on the component. See docs/theme-token-files.md. */
 
+/* M3's values (docs/m3-tokens/md.comp.slider.json and one file per size). The track, the handle and the stops are the standard slider's (xsmall). */
 @layer components {
-  .mo-slider {
-    --mo-comp-slider-track-thickness: var(--mo-comp-slider-active-track-height, 0.375rem);
-    --mo-comp-slider-handle-length: var(--mo-comp-slider-handle-height, 1.25rem);
-    --mo-comp-slider-room: var(--mo-comp-slider-height, 2.75rem);
-    --mo-comp-slider-track-corner: var(--mo-comp-slider-active-track-shape, var(--mo-sys-shape-corner-full));
-    --mo-comp-slider-icon-length: 1rem;
+  :where(.mo-slider) {
+    --mo-comp-slider-active-track-height: 1rem;
+    --mo-comp-slider-active-track-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-slider-active-track-inner-corner-corner-size: 0.125rem;
+    --mo-comp-slider-active-track-color: var(--mo-sys-color-primary);
+    --mo-comp-slider-inactive-track-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-slider-disabled-active-track-color: var(--mo-sys-color-on-surface);
+    --mo-comp-slider-disabled-active-track-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-slider-disabled-active-track: color-mix(
+      in srgb,
+      var(--mo-comp-slider-disabled-active-track-color) calc(var(--mo-comp-slider-disabled-active-track-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-slider-disabled-inactive-track-color: var(--mo-sys-color-on-surface);
+    --mo-comp-slider-disabled-inactive-track-opacity: 0.12;
+    --mo-comp-slider-disabled-inactive-track: color-mix(
+      in srgb,
+      var(--mo-comp-slider-disabled-inactive-track-color) calc(var(--mo-comp-slider-disabled-inactive-track-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-slider-active-handle-height: 2.75rem;
+    --mo-comp-slider-active-handle-leading-space: 0.375rem;
+    --mo-comp-slider-handle-width: 0.25rem;
+    --mo-comp-slider-hover-handle-width: 0.25rem;
+    --mo-comp-slider-focus-handle-width: 0.125rem;
+    --mo-comp-slider-pressed-handle-width: 0.125rem;
+    --mo-comp-slider-disabled-handle-width: 0.25rem;
+    --mo-comp-slider-handle-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-slider-handle-color: var(--mo-sys-color-primary);
+    --mo-comp-slider-hover-handle-color: var(--mo-sys-color-primary);
+    --mo-comp-slider-focus-handle-color: var(--mo-sys-color-primary);
+    --mo-comp-slider-pressed-handle-color: var(--mo-sys-color-primary);
+    --mo-comp-slider-disabled-handle-color: var(--mo-sys-color-on-surface);
+    --mo-comp-slider-disabled-handle-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-slider-disabled-handle: color-mix(
+      in srgb,
+      var(--mo-comp-slider-disabled-handle-color) calc(var(--mo-comp-slider-disabled-handle-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-slider-handle-elevation: var(--mo-sys-elevation-level1-shadow);
+    --mo-comp-slider-disabled-handle-elevation: var(--mo-sys-elevation-level0-shadow);
+    --mo-comp-slider-stop-indicator-size: 0.25rem;
+    --mo-comp-slider-stop-indicator-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-slider-stop-indicator-trailing-space: 0.25rem;
+    --mo-comp-slider-inactive-stop-indicator-container-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-slider-active-stop-indicator-container-color: var(--mo-sys-color-on-primary);
+    --mo-comp-slider-disabled-active-stop-indicator-container-color: var(--mo-sys-color-inverse-on-surface);
+    --mo-comp-slider-disabled-inactive-stop-indicator-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-slider-disabled-stop-indicator-container-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-slider-disabled-inactive-stop: color-mix(
+      in srgb,
+      var(--mo-comp-slider-disabled-inactive-stop-indicator-container-color)
+        calc(var(--mo-comp-slider-disabled-stop-indicator-container-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-slider-value-indicator-container-color: var(--mo-sys-color-inverse-surface);
+    --mo-comp-slider-value-indicator-label-label-text-color: var(--mo-sys-color-inverse-on-surface);
+    --mo-comp-slider-value-indicator-label-label-text-font: var(--mo-sys-typescale-label-large-font);
+    --mo-comp-slider-value-indicator-label-label-text-size: var(--mo-sys-typescale-label-large-size);
+    --mo-comp-slider-value-indicator-label-label-text-line-height: var(--mo-sys-typescale-label-large-line-height);
+    --mo-comp-slider-value-indicator-label-label-text-weight: var(--mo-sys-typescale-body-large-weight);
+    --mo-comp-slider-value-indicator-label-label-text-tracking: var(--mo-sys-typescale-body-large-tracking);
+    --mo-comp-slider-value-indicator-active-bottom-space: 0.75rem;
+    --mo-comp-slider-small-active-track-height: 1.5rem;
+    --mo-comp-slider-small-active-track-shape-leading: 0.5rem;
+    --mo-comp-slider-small-active-handle-height: 2.75rem;
+    --mo-comp-slider-medium-active-track-height: 2.5rem;
+    --mo-comp-slider-medium-active-track-shape-leading: 0.75rem;
+    --mo-comp-slider-medium-active-handle-height: 3.25rem;
+    --mo-comp-slider-medium-icon-size: 1.5rem;
+    --mo-comp-slider-medium-icon-padding: 0.375rem;
+    --mo-comp-slider-large-active-track-height: 3.5rem;
+    --mo-comp-slider-large-active-track-shape-leading: 1rem;
+    --mo-comp-slider-large-active-handle-height: 4.25rem;
+    --mo-comp-slider-large-icon-size: 1.5rem;
+    --mo-comp-slider-large-icon-padding: 0.375rem;
+    --mo-comp-slider-xlarge-active-track-height: 6rem;
+    --mo-comp-slider-xlarge-active-track-shape-leading: 1.75rem;
+    --mo-comp-slider-xlarge-active-handle-height: 6.75rem;
+    --mo-comp-slider-xlarge-icon-size: 2rem;
+    --mo-comp-slider-xlarge-icon-padding: 0.5rem;
   }
 }
-/* The sizes (M3 Expressive): a thicker track, and a handle and room that grow with it. */
+/* The theme's own values, which M3 prints on its specs page but not as tokens: the room a slider takes (a finger's), the value's pill (48 by 44),
+   the room over always-shown values, the room under the name and the length of a vertical slider. */
+@layer components {
+  :where(.mo-slider) {
+    --mo-comp-slider-height: 2.75rem;
+    --mo-comp-slider-label-space: 0.25rem;
+    --mo-comp-slider-label-weight: var(--mo-sys-typescale-label-large-weight);
+    --mo-comp-slider-length: 12rem;
+    --mo-comp-slider-value-indicator-container-width: 3rem;
+    --mo-comp-slider-value-indicator-container-height: 2.75rem;
+    --mo-comp-slider-value-indicator-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-slider-value-indicator-container-padding: 1rem;
+  }
+}
+/* The current values, which a size, a kind and a state switch to M3's tokens; the rules in ui/slider.css read these and paint. */
+@layer components {
+  :where(.mo-slider) {
+    --mo-comp-slider-track-thickness: var(--mo-comp-slider-active-track-height);
+    --mo-comp-slider-track-corner: var(--mo-comp-slider-active-track-shape);
+    --mo-comp-slider-handle-length: var(--mo-comp-slider-active-handle-height);
+    --mo-comp-slider-active-track-fill: var(--mo-comp-slider-active-track-color);
+    --mo-comp-slider-inactive-track-fill: var(--mo-comp-slider-inactive-track-color);
+    --mo-comp-slider-active-stop-fill: var(--mo-comp-slider-active-stop-indicator-container-color);
+    --mo-comp-slider-inactive-stop-fill: var(--mo-comp-slider-inactive-stop-indicator-container-color);
+    --mo-comp-slider-icon-active-color: var(--mo-comp-slider-active-stop-indicator-container-color);
+    --mo-comp-slider-icon-inactive-color: var(--mo-comp-slider-inactive-stop-indicator-container-color);
+    --mo-comp-slider-handle-thickness: var(--mo-comp-slider-handle-width);
+    --mo-comp-slider-handle-fill: var(--mo-comp-slider-handle-color);
+    --mo-comp-slider-handle-shadow: var(--mo-comp-slider-handle-elevation);
+  }
+}
+/* Where things sit. The handles' centres are between --mo-comp-slider-start and --mo-comp-slider-end (0 to 1, set by the part and its script),
+   half a handle and its leading space in from the track's ends; the track stops --mo-comp-slider-track-gap (that distance, half a handle and its
+   leading space) short of a handle's centre, which leaves M3's room round the handle. */
+@layer components {
+  :where(.mo-slider) {
+    --mo-comp-slider-room: max(var(--mo-comp-slider-height), var(--mo-comp-slider-handle-length));
+    --mo-comp-slider-reach: calc(var(--mo-comp-slider-handle-width) / 2 + var(--mo-comp-slider-active-handle-leading-space));
+    --mo-comp-slider-track-gap: var(--mo-comp-slider-reach);
+    --mo-comp-slider-travel: calc(100% - 2 * var(--mo-comp-slider-reach));
+    --mo-comp-slider-start-position: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-start) * var(--mo-comp-slider-travel));
+    --mo-comp-slider-end-position: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-end) * var(--mo-comp-slider-travel));
+    --mo-comp-slider-handle-offset: calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-handle-length)) / 2);
+    --mo-comp-slider-active-track-left: 0;
+    --mo-comp-slider-active-track-right: calc(100% - var(--mo-comp-slider-end-position) + var(--mo-comp-slider-track-gap));
+    --mo-comp-slider-inactive-track-start-right: calc(100% - var(--mo-comp-slider-start-position) + var(--mo-comp-slider-track-gap));
+    --mo-comp-slider-inactive-track-end-left: calc(var(--mo-comp-slider-end-position) + var(--mo-comp-slider-track-gap));
+    --mo-comp-slider-active-track-corners: var(--mo-comp-slider-track-corner) var(--mo-comp-slider-active-track-inner-corner-corner-size)
+      var(--mo-comp-slider-active-track-inner-corner-corner-size) var(--mo-comp-slider-track-corner);
+    --mo-comp-slider-inactive-track-start-corners: var(--mo-comp-slider-track-corner)
+      var(--mo-comp-slider-active-track-inner-corner-corner-size) var(--mo-comp-slider-active-track-inner-corner-corner-size)
+      var(--mo-comp-slider-track-corner);
+    --mo-comp-slider-inactive-track-end-corners: var(--mo-comp-slider-active-track-inner-corner-corner-size)
+      var(--mo-comp-slider-track-corner) var(--mo-comp-slider-track-corner) var(--mo-comp-slider-active-track-inner-corner-corner-size);
+    --mo-comp-slider-icon-left: var(--mo-comp-slider-icon-padding);
+    --mo-comp-slider-icon-inactive-left: calc(100% + 2 * var(--mo-comp-slider-track-gap) + var(--mo-comp-slider-icon-padding));
+    --mo-comp-slider-value-bottom: calc(
+      50% + var(--mo-comp-slider-handle-length) / 2 + var(--mo-comp-slider-value-indicator-active-bottom-space)
+    );
+    --mo-comp-slider-value-room: calc(
+      var(--mo-comp-slider-value-indicator-active-bottom-space) + var(--mo-comp-slider-value-indicator-container-height) -
+        (var(--mo-comp-slider-room) - var(--mo-comp-slider-handle-length)) / 2
+    );
+    --mo-comp-slider-control-margin-block-start: 0;
+    --mo-comp-slider-control-margin-block-end: 0;
+    --mo-comp-slider-control-margin-inline-start: 0;
+    --mo-comp-slider-control-margin-inline-end: 0;
+  }
+}
+/* The sizes (M3 Expressive): a thicker track, with the corners and the handle that go with it, and in the larger ones the icon. */
 @layer components {
   :where(.mo-slider).mo-is-small {
-    --mo-comp-slider-track-thickness: var(--mo-comp-slider-small-track-height, 0.75rem);
-    --mo-comp-slider-track-corner: var(
-      --mo-comp-slider-small-track-radius,
-      var(--mo-comp-slider-active-track-shape, var(--mo-sys-shape-corner-full))
-    );
+    --mo-comp-slider-track-thickness: var(--mo-comp-slider-small-active-track-height);
+    --mo-comp-slider-track-corner: var(--mo-comp-slider-small-active-track-shape-leading);
+    --mo-comp-slider-handle-length: var(--mo-comp-slider-small-active-handle-height);
   }
-}
-@layer components {
   :where(.mo-slider).mo-is-medium {
-    --mo-comp-slider-track-thickness: var(--mo-comp-slider-medium-track-height, 1.5rem);
-    --mo-comp-slider-track-corner: var(
-      --mo-comp-slider-medium-track-radius,
-      var(--mo-comp-slider-active-track-shape, var(--mo-sys-shape-corner-full))
-    );
-    --mo-comp-slider-icon-length: var(--mo-comp-slider-medium-icon-size, 1rem);
+    --mo-comp-slider-track-thickness: var(--mo-comp-slider-medium-active-track-height);
+    --mo-comp-slider-track-corner: var(--mo-comp-slider-medium-active-track-shape-leading);
+    --mo-comp-slider-handle-length: var(--mo-comp-slider-medium-active-handle-height);
+    --mo-comp-slider-icon-length: var(--mo-comp-slider-medium-icon-size);
+    --mo-comp-slider-icon-padding: var(--mo-comp-slider-medium-icon-padding);
   }
-}
-@layer components {
   :where(.mo-slider).mo-is-large {
-    --mo-comp-slider-track-thickness: var(--mo-comp-slider-large-track-height, 2.25rem);
-    --mo-comp-slider-track-corner: var(
-      --mo-comp-slider-large-track-radius,
-      var(--mo-comp-slider-active-track-shape, var(--mo-sys-shape-corner-full))
-    );
-    --mo-comp-slider-icon-length: var(--mo-comp-slider-large-icon-size, 1.25rem);
+    --mo-comp-slider-track-thickness: var(--mo-comp-slider-large-active-track-height);
+    --mo-comp-slider-track-corner: var(--mo-comp-slider-large-active-track-shape-leading);
+    --mo-comp-slider-handle-length: var(--mo-comp-slider-large-active-handle-height);
+    --mo-comp-slider-icon-length: var(--mo-comp-slider-large-icon-size);
+    --mo-comp-slider-icon-padding: var(--mo-comp-slider-large-icon-padding);
   }
-}
-@layer components {
   :where(.mo-slider).mo-is-xlarge {
-    --mo-comp-slider-track-thickness: var(--mo-comp-slider-xlarge-track-height, 3.5rem);
-    --mo-comp-slider-track-corner: var(
-      --mo-comp-slider-xlarge-track-radius,
-      var(--mo-comp-slider-active-track-shape, var(--mo-sys-shape-corner-full))
-    );
-    --mo-comp-slider-icon-length: var(--mo-comp-slider-xlarge-icon-size, 1.75rem);
+    --mo-comp-slider-track-thickness: var(--mo-comp-slider-xlarge-active-track-height);
+    --mo-comp-slider-track-corner: var(--mo-comp-slider-xlarge-active-track-shape-leading);
+    --mo-comp-slider-handle-length: var(--mo-comp-slider-xlarge-active-handle-height);
+    --mo-comp-slider-icon-length: var(--mo-comp-slider-xlarge-icon-size);
+    --mo-comp-slider-icon-padding: var(--mo-comp-slider-xlarge-icon-padding);
   }
 }
+/* Range: the active track from the first handle to the second, with the inactive track on each side. */
 @layer components {
-  :where(.mo-slider).mo-is-small,
-  :where(.mo-slider).mo-is-medium,
-  :where(.mo-slider).mo-is-large,
-  :where(.mo-slider).mo-is-xlarge {
-    --mo-comp-slider-handle-length: max(var(--mo-comp-slider-handle-height, 1.25rem), var(--mo-comp-slider-track-thickness) + 0.75rem);
-    --mo-comp-slider-room: max(var(--mo-comp-slider-height, 2.75rem), var(--mo-comp-slider-handle-length) + 0.5rem);
-  }
-}
-@layer components {
-  .mo-slider__control {
-    /* How far from the track's ends a handle's centre goes at most. */
-    --mo-comp-slider-reach: calc(var(--mo-comp-slider-handle-width, 1.25rem) / 2 + var(--mo-comp-slider-handle-inset, 0px));
+  :where(.mo-slider).mo-slider__range {
+    --mo-comp-slider-active-track-left: calc(var(--mo-comp-slider-start-position) + var(--mo-comp-slider-track-gap));
+    --mo-comp-slider-active-track-corners: var(--mo-comp-slider-active-track-inner-corner-corner-size);
   }
 }
 /* Centered: the active track from the middle to the handle, the room round the handle only on its side. */
 @layer components {
   :where(.mo-slider).mo-is-centered {
     --mo-comp-slider-gap-start: 0px;
-    --mo-comp-slider-gap-end: var(--mo-comp-slider-track-gap, 0px);
+    --mo-comp-slider-gap-end: var(--mo-comp-slider-track-gap);
+    --mo-comp-slider-active-track-left: calc(var(--mo-comp-slider-start-position) + var(--mo-comp-slider-gap-start));
+    --mo-comp-slider-active-track-right: calc(100% - var(--mo-comp-slider-end-position) + var(--mo-comp-slider-gap-end));
+    --mo-comp-slider-inactive-track-start-right: calc(100% - var(--mo-comp-slider-start-position) + var(--mo-comp-slider-gap-start));
+    --mo-comp-slider-inactive-track-end-left: calc(var(--mo-comp-slider-end-position) + var(--mo-comp-slider-gap-end));
+    --mo-comp-slider-active-track-corners: var(--mo-comp-slider-active-track-inner-corner-corner-size);
   }
-}
-@layer components {
   :where(.mo-slider).mo-is-centered[data-below-center] {
-    --mo-comp-slider-gap-start: var(--mo-comp-slider-track-gap, 0px);
+    --mo-comp-slider-gap-start: var(--mo-comp-slider-track-gap);
     --mo-comp-slider-gap-end: 0px;
   }
 }
+/* Values shown all the time: room over the slider for their labels. */
 @layer components {
-  :where(.mo-slider).mo-is-vertical {
-    --mo-comp-slider-along: var(--mo-comp-slider-length, 12rem);
+  :where(.mo-slider):has(:where(.mo-slider__value).mo-is-value-always) {
+    --mo-comp-slider-control-margin-block-start: var(--mo-comp-slider-value-room);
   }
 }
-/* The value label's default colours for every theme; Material's declaration (tokens/material/comp/slider.css) comes later and wins. */
+/* Vertical: the same slider turned a quarter round, from the bottom up, in a box as tall as its length and as wide as its room. */
 @layer components {
-  :root,
-  :is(
-      :where(.mo-text-section).mo-is-primary,
-      :where(.mo-text-section).mo-is-secondary,
-      :where(.mo-text-section).mo-is-tertiary,
-      :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-    )
-    > *,
-  .mo-editor-text
-    .ProseMirror
-    > :is(
-      [data-section-color='primary'],
-      [data-section-color='secondary'],
-      [data-section-color='tertiary'],
-      [data-section-picture]:not([data-section-color])
-    ) {
-    --mo-comp-slider-value-indicator-container-color: var(--mo-comp-block-text);
-    --mo-comp-slider-value-indicator-label-label-text-color: var(--mo-comp-block-surface);
+  :where(.mo-slider).mo-is-vertical {
+    --mo-comp-slider-control-margin-block-start: calc((var(--mo-comp-slider-length) - var(--mo-comp-slider-room)) / 2);
+    --mo-comp-slider-control-margin-block-end: calc((var(--mo-comp-slider-length) - var(--mo-comp-slider-room)) / 2);
+    --mo-comp-slider-control-margin-inline-start: calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-length)) / 2);
+    --mo-comp-slider-control-margin-inline-end: calc((var(--mo-comp-slider-room) - var(--mo-comp-slider-length)) / 2);
+    /* The labels stand upright beside the handle: moved so the pill's side, not its middle, is beside it. */
+    --mo-comp-slider-value-shift: calc(-50% + var(--mo-comp-slider-value-indicator-container-height) / 2);
+  }
+  :where(.mo-slider).mo-is-vertical:has(:where(.mo-slider__value).mo-is-value-always) {
+    --mo-comp-slider-control-margin-inline-start: calc(
+      (var(--mo-comp-slider-room) - var(--mo-comp-slider-length)) / 2 + var(--mo-comp-slider-value-room) + 1rem
+    );
+  }
+}
+/* A slider that cannot be moved (M3's disabled tokens). */
+@layer components {
+  :where(.mo-slider):has(.mo-slider__input:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-slider-active-track-fill: var(--mo-comp-slider-disabled-active-track);
+    --mo-comp-slider-inactive-track-fill: var(--mo-comp-slider-disabled-inactive-track);
+    --mo-comp-slider-active-stop-fill: var(--mo-comp-slider-disabled-active-stop-indicator-container-color);
+    --mo-comp-slider-inactive-stop-fill: var(--mo-comp-slider-disabled-inactive-stop);
+    --mo-comp-slider-icon-active-color: var(--mo-comp-slider-disabled-active-stop-indicator-container-color);
+    --mo-comp-slider-icon-inactive-color: var(--mo-comp-slider-disabled-inactive-stop);
+  }
+}
+/* The handle is the input's thumb: the states switch the tokens on the input, which its thumb inherits. */
+@layer components {
+  :where(.mo-slider__input):hover:not(:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-slider-handle-thickness: var(--mo-comp-slider-hover-handle-width);
+    --mo-comp-slider-handle-fill: var(--mo-comp-slider-hover-handle-color);
+  }
+  :where(.mo-slider__input):focus-visible:not(:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-slider-handle-thickness: var(--mo-comp-slider-focus-handle-width);
+    --mo-comp-slider-handle-fill: var(--mo-comp-slider-focus-handle-color);
+  }
+  :where(.mo-slider__input):active:not(:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-slider-handle-thickness: var(--mo-comp-slider-pressed-handle-width);
+    --mo-comp-slider-handle-fill: var(--mo-comp-slider-pressed-handle-color);
+  }
+  :where(.mo-slider__input):is(:disabled, [aria-disabled='true']) {
+    --mo-comp-slider-handle-thickness: var(--mo-comp-slider-disabled-handle-width);
+    --mo-comp-slider-handle-fill: var(--mo-comp-slider-disabled-handle);
+    --mo-comp-slider-handle-shadow: var(--mo-comp-slider-disabled-handle-elevation);
+  }
+}
+/* The value over a handle: hidden, and shown while its handle is moved or has the focus (or all the time). A range's first label and a centered
+   slider's, while its handle is before the middle, sit over the start's handle. */
+@layer components {
+  :where(.mo-slider__value) {
+    --mo-comp-slider-value-opacity: 0;
+    --mo-comp-slider-value-left: var(--mo-comp-slider-end-position);
+  }
+  :where(.mo-slider__range) :where(.mo-slider__value):first-of-type,
+  :where(.mo-slider).mo-is-centered[data-below-center] :where(.mo-slider__value) {
+    --mo-comp-slider-value-left: var(--mo-comp-slider-start-position);
+  }
+  :where(.mo-slider__input):is(:active, :focus-visible):not(:is(:disabled, [aria-disabled='true'])) + :where(.mo-slider__value),
+  :where(.mo-slider__value).mo-is-value-always {
+    --mo-comp-slider-value-opacity: 1;
+  }
+}
+/* Each stop: on the inactive track, and on the active one when it is under the active track. */
+@layer components {
+  :where(.mo-slider__stop) {
+    --mo-comp-slider-stop-left: calc(var(--mo-comp-slider-reach) + var(--mo-comp-slider-stop) * var(--mo-comp-slider-travel));
+    --mo-comp-slider-stop-fill: var(--mo-comp-slider-inactive-stop-fill);
+  }
+  :where(.mo-slider__stop)[data-active] {
+    --mo-comp-slider-stop-fill: var(--mo-comp-slider-active-stop-fill);
   }
 }

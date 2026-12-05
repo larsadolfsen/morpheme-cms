@@ -37,7 +37,7 @@ export const allow = [
     reason: 'the fallback corners for a theme that sets no steps (global.css sets the ten steps and maps these to them)',
   },
   {
-    file: /global\.css$|tokens\/material\/comp\/slider\.css$/,
+    file: /global\.css$|tokens\/ui\/comp\/slider\.css$/,
     line: /^--mo-comp-slider-active-track-inner-corner-corner-size: 0\.125rem/,
     reason: "the slider's inner track corner: M3 draws it 2dp",
   },
@@ -47,11 +47,6 @@ export const allow = [
     reason: 'the focus ring of every part: M3 draws it to the part, here one round-off for any element',
   },
   { file: /base\.css$/, line: /^border-radius: 0\.3em/, reason: 'inline code: its corners follow the text size, not a step' },
-  {
-    file: /global\.css$|ui\.css$|checkbox\.css$|material\/fields\.css$/,
-    line: /^border-radius: (2px|0\.1875rem)/,
-    reason: "the checkbox's own 2px square corner (M3: 2dp), and the error ring's 3px over it",
-  },
   {
     file: /blocks(\/[a-z-]+)?\.css$|ui\.css$|cards\.css$/,
     line: /^border-radius: calc\(/,

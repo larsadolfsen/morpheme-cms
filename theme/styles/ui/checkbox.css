@@ -1,78 +1,120 @@
 /*
-  Checkboxes (Checkbox.tsx, checkboxClass, and checkbox.script.ts for the indeterminate state on the site): .mo-checkbox, a
-  <label> with the box (.mo-checkbox__box: the <input>, .mo-checkbox__input, ticked :checked or neither :indeterminate, and the
-  theme's tick, .mo-checkbox__icon, and dash, .mo-checkbox__indeterminate-icon, shown by a theme that draws the box itself with
-  appearance: none) and its text (.mo-checkbox__text: .mo-checkbox__label and .mo-checkbox__supporting); .mo-is-error when it
-  is wrong (the <input> aria-invalid, and the line under it saying what is wrong).
-    --mo-comp-checkbox-container-size, --mo-comp-checkbox-offset, --mo-comp-checkbox-gap, --mo-comp-checkbox-color   the box, how far down beside the name it
-      stands, the room before the name, and its colour ticked
-    --mo-comp-checkbox-label-weight, --mo-comp-checkbox-supporting-color   the name and the line under it
-    --mo-comp-checkbox-error   a wrong one's box, the ring round it and the line under it (else the text field's error)
-  Moved here from ui.css with its rules unchanged and in their order, in the same layer. Unlike the other parts it is imported by base.css BEFORE ui.css:
-  the list's selection box (theme/ui/List.tsx) is a .mo-checkbox and a .mo-list__item-select-box, and the list's rules, still in ui.css, set display and
-  align-items at the same specificity; they came after .mo-checkbox and must still win (docs/superpowers/plans/2026-11-16-css-split.md).
+  Checkboxes (Checkbox.tsx, checkboxClass, and checkbox.script.ts for the indeterminate state on the site; m3.material.io/components/checkbox):
+  .mo-checkbox, a <label> with the box (.mo-checkbox__box: the state layer, round, and in it the <input>, .mo-checkbox__input, drawn as M3's box
+  with appearance: none, ticked :checked or neither :indeterminate, and the theme's tick, .mo-checkbox__icon, and dash,
+  .mo-checkbox__indeterminate-icon) and its text (.mo-checkbox__text: .mo-checkbox__label and .mo-checkbox__supporting); .mo-is-error when it
+  is wrong (the <input> aria-invalid, and the line under it saying what is wrong). The list's selection box is a .mo-checkbox whose
+  .mo-checkbox__input is a <span data-checked>.
+  Material 3's tokens (--mo-comp-checkbox-*), the current values (--mo-comp-checkbox-paint-*, --mo-comp-checkbox-state-layer*) that the one rule of
+  each part reads, the selection, an error, the states and the contexts are in tokens/ui/comp/checkbox.css; this file only paints.
+  Unlike the other parts it is imported by base.css BEFORE ui.css: the list's selection box (theme/ui/List.tsx) is a .mo-checkbox and a
+  .mo-list__item-select-box, and the list's rules, still in ui.css, set display and align-items at the same specificity; they came after
+  .mo-checkbox and must still win (docs/superpowers/plans/2026-11-16-css-split.md).
 */
 @layer components {
-  /* Checkboxes (m3.material.io/components/checkbox): the box beside its name, the browser's own in the accent. */
   .mo-checkbox {
     display: flex;
     align-items: flex-start;
-    gap: var(--mo-comp-checkbox-gap, 0.75rem);
+    gap: var(--mo-comp-checkbox-gap);
     cursor: pointer;
+  }
+  /* M3 Checkbox, specs: "Target size 48dp" next to "State-layer size 40dp", and accessibility: "Don't apply density to checkboxes by default": only the
+     target is 48dp, the box stays 18dp and the state layer 40dp. The label is the target (a click anywhere in it ticks the box): 48dp high, the box
+     and the name 12dp down in it. In a list row (a choice with its control, the selection box) the row is the target. */
+  .mo-checkbox:not(.mo-list__item-select-box, .mo-list__item-with-control .mo-checkbox) {
+    box-sizing: border-box;
+    min-height: var(--mo-comp-checkbox-target-size);
+    padding-block: var(--mo-comp-checkbox-padding-block);
   }
   /* Without its text (a box in a bar that names it) the box is still a target of 48 x 48 (Material 3, Checkbox: "Minimum target size 48dp"). */
   .mo-checkbox.mo-is-label-hidden {
     align-items: center;
     justify-content: center;
-    min-width: 3rem;
-    min-height: 3rem;
+    min-width: var(--mo-comp-checkbox-target-size);
+    min-height: var(--mo-comp-checkbox-target-size);
   }
   .mo-checkbox.mo-is-label-hidden .mo-checkbox__box {
     margin: 0;
   }
-  .mo-checkbox:has(.mo-checkbox__input:disabled) {
+  .mo-checkbox:has(.mo-checkbox__input:is(:disabled, [aria-disabled='true'])) {
     cursor: default;
   }
+  /* The state layer: a round box round the 18dp box, with margins that leave the box where the name's first line stands. */
   .mo-checkbox__box {
     position: relative;
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    margin-top: var(--mo-comp-checkbox-offset, 0.25rem);
+    width: var(--mo-comp-checkbox-state-layer-size);
+    height: var(--mo-comp-checkbox-state-layer-size);
+    margin: var(--mo-comp-checkbox-box-margin);
+    border-radius: var(--mo-comp-checkbox-state-layer-shape);
+    background: var(--mo-comp-checkbox-state-layer);
   }
   .mo-checkbox__input {
-    width: var(--mo-comp-checkbox-container-size, 1rem);
-    height: var(--mo-comp-checkbox-container-size, 1rem);
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--mo-comp-checkbox-container-size);
+    height: var(--mo-comp-checkbox-container-size);
     margin: 0;
-    accent-color: var(--mo-comp-checkbox-color, var(--mo-comp-block-accent));
+    border: var(--mo-comp-checkbox-paint-outline-width) solid var(--mo-comp-checkbox-paint-outline);
+    border-radius: var(--mo-comp-checkbox-container-shape);
+    background: var(--mo-comp-checkbox-paint-container);
     cursor: inherit;
+  }
+  .mo-checkbox__input:focus-visible:not(:is(:disabled, [aria-disabled='true'])) {
+    outline: var(--mo-comp-checkbox-focus-indicator-thickness) solid var(--mo-comp-checkbox-focus-indicator-color);
+    outline-offset: var(--mo-comp-checkbox-focus-indicator-outline-offset);
   }
   .mo-checkbox__icon,
   .mo-checkbox__indeterminate-icon {
     position: absolute;
     display: none;
+    width: var(--mo-comp-checkbox-icon-size);
+    height: var(--mo-comp-checkbox-icon-size);
+    color: var(--mo-comp-checkbox-paint-icon);
     pointer-events: none;
   }
-  /* Wrong: the box in the error's colour with a ring round it, and the line under it saying why. */
-  :where(.mo-checkbox).mo-is-error .mo-checkbox__input {
-    border-radius: 0.1875rem;
-    outline: 2px solid var(--mo-comp-checkbox-error, var(--mo-comp-text-field-error, var(--mo-comp-block-accent)));
-    outline-offset: 1px;
-    accent-color: var(--mo-comp-checkbox-error, var(--mo-comp-text-field-error, var(--mo-comp-block-accent)));
+  /* The tick when it is ticked, the dash when it is neither. */
+  .mo-checkbox__input:is(:checked, [data-checked]):not(:indeterminate) + .mo-checkbox__icon,
+  .mo-checkbox__input:indeterminate ~ .mo-checkbox__indeterminate-icon {
+    display: block;
   }
+  /* Wrong: the box's edge, or its fill when ticked, in the error's colour, and the line under it saying why. */
   :where(.mo-checkbox).mo-is-error .mo-checkbox__supporting {
-    color: var(--mo-comp-checkbox-error, var(--mo-comp-text-field-error, var(--mo-comp-block-accent)));
+    color: var(--mo-comp-checkbox-error-supporting-color);
   }
   .mo-checkbox__label {
     display: block;
-    font-weight: var(--mo-comp-checkbox-label-weight, 500);
+    font-weight: var(--mo-comp-checkbox-label-weight);
   }
   .mo-checkbox__supporting {
     display: block;
-    color: var(--mo-comp-checkbox-supporting-color, var(--mo-comp-block-muted));
+    color: var(--mo-comp-checkbox-supporting-color);
     font-size: var(--mo-sys-typescale-body-medium-size);
     line-height: var(--mo-sys-typescale-body-medium-line-height);
     font-weight: var(--mo-sys-typescale-body-medium-weight);
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+  }
+  /* In a list row (a choice with its control) the row's height is the row's own, so the control gets its 48dp target as an invisible area out from the
+     middle of its box; the 40dp state layer and the drawn box do not change. */
+  :where(.mo-list__item-with-control .mo-checkbox) > .mo-checkbox__box::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--mo-comp-checkbox-target-size);
+    height: var(--mo-comp-checkbox-target-size);
+    transform: translate(-50%, -50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-checkbox__box {
+      transition: background-color var(--mo-sys-motion-spring-default-effects);
+    }
+    .mo-checkbox__input {
+      transition:
+        background-color var(--mo-sys-motion-spring-default-effects),
+        border-color var(--mo-sys-motion-spring-default-effects);
+    }
   }
 }

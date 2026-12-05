@@ -1,8 +1,177 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
-
+/* Design tokens (custom-property declarations) of the radio button and its group: Material 3's tokens (docs/m3-tokens/md.comp.radio-button.json), the current
+   values that the one paint rule of ui/radio-button.css reads, the states that switch them, and the contexts. See docs/theme-token-files.md. */
+/* M3 (Radio button, Specs and States): a 20dp icon, the state layer 40dp round. */
 @layer components {
-  .mo-list__item-control {
+  :where(.mo-radio-button) {
+    --mo-comp-radio-button-icon-size: 1.25rem;
+    --mo-comp-radio-button-state-layer-size: 2.5rem;
+    --mo-comp-radio-button-selected-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-radio-button-selected-hover-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-selected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-radio-button-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-unselected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-radio-button-selected-hover-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-unselected-hover-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-selected-focus-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-selected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-radio-button-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-unselected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-radio-button-selected-focus-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-unselected-focus-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-selected-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-selected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-radio-button-unselected-pressed-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-unselected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-radio-button-selected-pressed-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-radio-button-unselected-pressed-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-disabled-selected-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-disabled-selected-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-radio-button-disabled-unselected-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-radio-button-disabled-unselected-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  }
+}
+/* A colour and its opacity as one colour, for what M3 prints as a pair (a theme sets the pair's two tokens, never the mix). */
+@layer components {
+  :where(.mo-radio-button) {
+    --mo-comp-radio-button-disabled-selected-icon-mix: color-mix(
+      in srgb,
+      var(--mo-comp-radio-button-disabled-selected-icon-color) calc(var(--mo-comp-radio-button-disabled-selected-icon-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-radio-button-disabled-unselected-icon-mix: color-mix(
+      in srgb,
+      var(--mo-comp-radio-button-disabled-unselected-icon-color) calc(var(--mo-comp-radio-button-disabled-unselected-icon-opacity) * 100%),
+      transparent
+    );
+  }
+}
+/* Ours (M3 prints them on its specs page only): the room before the name, the 48dp target, the label's room above and below, the 40dp state layer's margins, the 2dp ring and the dot's share of the ring's inside (10dp of 16dp), the focus indicator M3 prints for every part, the name and the line under it. */
+@layer components {
+  :where(.mo-radio-button) {
+    --mo-comp-radio-button-gap: 1rem;
+    --mo-comp-radio-button-target-size: 3rem;
+    --mo-comp-radio-button-padding-block: 0.75rem;
+    --mo-comp-radio-button-box-margin: -0.5rem -0.625rem -0.625rem;
+    --mo-comp-radio-button-ring-width: 0.125rem;
+    --mo-comp-radio-button-dot-stop: 62.5%;
+    --mo-comp-radio-button-focus-indicator-color: var(--mo-sys-state-focus-indicator-color);
+    --mo-comp-radio-button-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-radio-button-focus-indicator-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-radio-button-label-weight: 500;
+    --mo-comp-radio-button-supporting-color: var(--mo-sys-color-on-surface-variant);
+  }
+}
+/* The current values: what the paint rule of ui/radio-button.css reads. The selection and the states only switch these to M3's tokens above. */
+@layer components {
+  :where(.mo-radio-button) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-unselected-icon-color);
+    --mo-comp-radio-button-paint-dot: none;
+    --mo-comp-radio-button-state-layer-color: var(--mo-comp-radio-button-unselected-hover-state-layer-color);
+    --mo-comp-radio-button-pressed-state-layer-color: var(--mo-comp-radio-button-unselected-pressed-state-layer-color);
+    --mo-comp-radio-button-state-layer-opacity: 0;
+    --mo-comp-radio-button-state-layer-mix: color-mix(
+      in srgb,
+      var(--mo-comp-radio-button-state-layer-color) calc(var(--mo-comp-radio-button-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-radio-button-state-layer: transparent;
+  }
+}
+/* Chosen: the icon in Primary with a dot. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:checked) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-selected-icon-color);
+    --mo-comp-radio-button-paint-dot: radial-gradient(
+      circle closest-side,
+      var(--mo-comp-radio-button-paint-icon) var(--mo-comp-radio-button-dot-stop),
+      transparent calc(var(--mo-comp-radio-button-dot-stop) + 0.5px)
+    );
+    --mo-comp-radio-button-state-layer-color: var(--mo-comp-radio-button-selected-hover-state-layer-color);
+    --mo-comp-radio-button-pressed-state-layer-color: var(--mo-comp-radio-button-selected-pressed-state-layer-color);
+  }
+}
+/* Pointed at, chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):checked):is(
+      :hover,
+      :has(.mo-radio-button__input:hover)
+    ) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-selected-hover-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-selected-hover-state-layer-opacity);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Pointed at, not chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked)):is(
+      :hover,
+      :has(.mo-radio-button__input:hover)
+    ) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-unselected-hover-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-unselected-hover-state-layer-opacity);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Focused by the keyboard, chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):checked:focus-visible) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-selected-focus-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-selected-focus-state-layer-opacity);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Focused by the keyboard, not chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked):focus-visible) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-unselected-focus-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-unselected-focus-state-layer-opacity);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Pressed, chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):checked:active) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-selected-pressed-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-selected-pressed-state-layer-opacity);
+    --mo-comp-radio-button-state-layer-color: var(--mo-comp-radio-button-pressed-state-layer-color);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Pressed, not chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:not(:is(:disabled, [aria-disabled='true'])):not(:checked):active) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-unselected-pressed-icon-color);
+    --mo-comp-radio-button-state-layer-opacity: var(--mo-comp-radio-button-unselected-pressed-state-layer-opacity);
+    --mo-comp-radio-button-state-layer-color: var(--mo-comp-radio-button-pressed-state-layer-color);
+    --mo-comp-radio-button-state-layer: var(--mo-comp-radio-button-state-layer-mix);
+  }
+}
+/* Disabled, not chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-disabled-unselected-icon-mix);
+    --mo-comp-radio-button-state-layer-opacity: 0;
+    --mo-comp-radio-button-state-layer: transparent;
+  }
+}
+/* Disabled, chosen. */
+@layer components {
+  :where(.mo-radio-button):has(.mo-radio-button__input:is(:disabled, [aria-disabled='true']):checked) {
+    --mo-comp-radio-button-paint-icon: var(--mo-comp-radio-button-disabled-selected-icon-mix);
+  }
+}
+/* The choice's name over the buttons, and the rows' room (they are 48dp targets and touch). */
+@layer components {
+  :where(.mo-radio-group) {
+    --mo-comp-radio-group-gap: 0;
+    --mo-comp-radio-group-label-weight: 500;
+    --mo-comp-radio-group-label-margin: 0.25rem;
+  }
+}
+/* Contexts (docs/theme-token-files.md, Contexts): a list item's control stands in the item's own space. */
+@layer components {
+  .mo-list__item-control .mo-radio-button {
     --mo-comp-radio-button-gap: 0;
-    --mo-comp-radio-button-offset: 0;
   }
 }

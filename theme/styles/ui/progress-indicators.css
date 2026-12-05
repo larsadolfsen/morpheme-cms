@@ -6,13 +6,13 @@
   -active; each with -indeterminate when the value is not known (the line's two stretches run along it, the arc grows
   and turns, without the track), -thick with a thick track, and -wavy with the active indicator a wave (M3
   Expressive): the line's an SVG path (.mo-linear-progress-indicator__active in .mo-linear-progress-indicator__wave over the
-  flat track) flowing along, the ring's nine waves round it, turning slowly.
-    --mo-comp-progress-indicator-linear-active-indicator-thickness, -radius, -active, -track, -gap, -stop-size, -thick-height
-    --mo-comp-circular-progress-indicator-size, -thickness (in 48ths of the size), -active, -track, -gap (in hundredths of the
-    ring, with the round ends: 0 for none), -thick-thickness, -thick-size, -wavy-size, -wavy-thick-size
-  Moved here from ui.css with its rules and keyframes unchanged and in their order; imported by base.css right after ui.css, in the same layer.
+  flat track) flowing along, the ring's eight waves round it, turning slowly.
+  The tokens are Material 3's (md.comp.progress-indicator.*: --mo-comp-progress-indicator-active-indicator-color, -track-color, -stop-indicator-color,
+  the shapes, and the sizes of -linear-* and -circular-*), declared on the component with the current values the kinds switch, the values
+  derived from the progress and the motion in tokens/ui/comp/progress-indicator.css; this file only reads them, with one rule for each part.
+  A context (the score ring's tone, the large ring) sets M3's tokens on `<context> .mo-linear-progress-indicator` or `… .mo-circular-progress-indicator`.
   The reduced-motion rules of the loading indicator and the progress indicators (one @layer fallback block, shared with the tooltip's) are in reduced-motion.css.
-  (docs/superpowers/plans/2026-11-16-css-split.md).
+  (docs/superpowers/plans/2026-12-04-token-pattern.md).
 */
 @layer components {
   /* Linear progress indicator: the active indicator, a gap and the track, with the stop indicator at its end. */
@@ -20,114 +20,48 @@
     position: relative;
     display: block;
     width: 100%;
-    height: var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem);
+    height: var(--mo-comp-progress-indicator-linear-box);
     overflow: hidden;
-    border-radius: var(--mo-comp-progress-indicator-track-shape, var(--mo-sys-shape-corner-full));
+    border-radius: var(--mo-comp-progress-indicator-linear-root-shape);
+    background: var(--mo-comp-progress-indicator-linear-fill);
   }
   .mo-linear-progress-indicator__active,
   .mo-linear-progress-indicator__track {
     position: absolute;
     inset-block: 0;
-    border-radius: inherit;
   }
   .mo-linear-progress-indicator__active {
     left: 0;
-    width: calc(var(--mo-comp-progress-indicator-progress, 0) * 100%);
-    background: var(--mo-comp-linear-progress-indicator-active, var(--mo-comp-block-accent));
-    transition: width var(--mo-sys-motion-spring-default-spatial);
+    width: var(--mo-comp-progress-indicator-linear-active-width);
+    border-radius: var(--mo-comp-progress-indicator-active-indicator-shape);
+    background: var(--mo-comp-progress-indicator-active-indicator-color);
+    transition: var(--mo-comp-progress-indicator-linear-active-transition);
+    animation: var(--mo-comp-progress-indicator-linear-active-animation);
   }
   /* The gap only once there is something before it. */
   .mo-linear-progress-indicator__track {
     right: 0;
-    left: calc(
-      var(--mo-comp-progress-indicator-progress, 0) * 100% + var(--mo-comp-linear-progress-indicator-gap, 0.25rem) *
-        min(1, var(--mo-comp-progress-indicator-progress, 0) * 1000)
-    );
-    background: var(--mo-comp-linear-progress-indicator-track, var(--mo-comp-block-tint));
-    transition: left var(--mo-sys-motion-spring-default-spatial);
+    left: var(--mo-comp-progress-indicator-linear-track-start);
+    border-radius: var(--mo-comp-progress-indicator-track-shape);
+    background: var(--mo-comp-progress-indicator-track-color);
+    transition: var(--mo-comp-progress-indicator-linear-track-transition);
   }
   .mo-linear-progress-indicator__stop {
     position: absolute;
     top: 50%;
-    right: 0;
-    width: var(--mo-comp-progress-indicator-linear-stop-indicator-size, 0px);
-    height: var(--mo-comp-progress-indicator-linear-stop-indicator-size, 0px);
+    right: var(--mo-comp-progress-indicator-linear-stop-inset);
+    width: var(--mo-comp-progress-indicator-linear-stop-size);
+    height: var(--mo-comp-progress-indicator-linear-stop-size);
     translate: 0 -50%;
-    border-radius: var(--mo-sys-shape-corner-full);
-    background: var(--mo-comp-linear-progress-indicator-active, var(--mo-comp-block-accent));
-  }
-  .mo-linear-progress-indicator__indeterminate {
-    background: var(--mo-comp-linear-progress-indicator-track, var(--mo-comp-block-tint));
-  }
-  .mo-linear-progress-indicator__indeterminate > .mo-linear-progress-indicator__active {
-    width: auto;
-    animation: linear-progress-indicator-first 2.1s var(--mo-comp-block-ease) infinite;
-    transition: none;
-  }
-  .mo-linear-progress-indicator__indeterminate > .mo-linear-progress-indicator__active + .mo-linear-progress-indicator__active {
-    animation-name: linear-progress-indicator-second;
-    animation-delay: 1.15s;
+    border-radius: var(--mo-comp-progress-indicator-stop-indicator-shape);
+    background: var(--mo-comp-progress-indicator-stop-indicator-color);
   }
 
-  /* Circular progress indicator: the arc from the top, clockwise, a gap and the track. */
-  .mo-circular-progress-indicator {
-    display: inline-block;
-    flex-shrink: 0;
-    width: var(--mo-comp-circular-progress-indicator-size, 2.5rem);
-    height: var(--mo-comp-circular-progress-indicator-size, 2.5rem);
-  }
-  .mo-circular-progress-indicator > svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    rotate: -90deg;
-  }
-  .mo-circular-progress-indicator circle {
-    stroke-width: var(--mo-comp-progress-indicator-circular-active-indicator-thickness, 4);
-    stroke-linecap: round;
-  }
-  .mo-circular-progress-indicator__active {
-    stroke: var(--mo-comp-circular-progress-indicator-active, var(--mo-comp-block-accent));
-    stroke-dasharray: calc(var(--mo-comp-progress-indicator-progress, 0) * 100) 100;
-    transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
-  }
-  /* Nothing of the arc at 0, not even its round end. */
-  .mo-circular-progress-indicator:not(.mo-circular-progress-indicator__indeterminate) .mo-circular-progress-indicator__active {
-    opacity: min(1, calc(var(--mo-comp-progress-indicator-progress, 0) * 1000));
-  }
-  /* The track after the arc and its gaps (only once there is an arc), and nothing of it once the arc reaches round. */
-  .mo-circular-progress-indicator__track {
-    stroke: var(--mo-comp-circular-progress-indicator-track, var(--mo-comp-block-tint));
-    stroke-dasharray: 0 calc(var(--mo-comp-progress-indicator-progress, 0) * 100 + var(--mo-comp-circular-progress-indicator-shown-gap))
-      max(0, var(--mo-comp-circular-progress-indicator-rest)) 100;
-    opacity: min(1, max(0, var(--mo-comp-circular-progress-indicator-rest) * 10));
-    transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
-  }
-  .mo-circular-progress-indicator__indeterminate > svg {
-    animation: circular-progress-indicator-turn 1.4s linear infinite;
-  }
-  .mo-circular-progress-indicator__indeterminate .mo-circular-progress-indicator__active {
-    animation: circular-progress-indicator-arc 1.4s var(--mo-comp-block-ease) infinite;
-    transition: none;
-  }
-
-  /* Wavy (M3 Expressive): the active indicator a wave (the part's SVG path, its height and length the part's
-     --mo-comp-linear-progress-indicator-amplitude and -wavelength) flowing along the flat track; the line as high as the wave.
-     Its dashes are measured along the path, so the part gives how much longer the wave is than the line
-     (--mo-comp-linear-progress-indicator-stretch), and a percentage of the line's SVG (141.4214% is its width) where it is. */
-  .mo-linear-progress-indicator__wavy {
-    height: calc(
-      var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem) + 2 * var(--mo-comp-linear-progress-indicator-amplitude)
-    );
-    overflow: visible;
-    border-radius: 0;
-    background: none;
-  }
+  /* Wavy (M3 Expressive): the active indicator a wave (the part's SVG path) flowing along the flat track, the line as high as the wave. */
   .mo-linear-progress-indicator__wavy > .mo-linear-progress-indicator__track {
     inset-block: auto;
     top: 50%;
-    height: var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem);
-    border-radius: var(--mo-comp-progress-indicator-track-shape, var(--mo-sys-shape-corner-full));
+    height: var(--mo-comp-progress-indicator-linear-track-height);
     translate: 0 -50%;
   }
   .mo-linear-progress-indicator__wave {
@@ -138,164 +72,134 @@
     height: 100%;
     overflow: hidden;
   }
+  /* From the start of the line (its round end at the start) to the value, the wave flowing in from the start, and nothing at 0; the indeterminate
+     one's dashes are the keyframes'. */
   .mo-linear-progress-indicator__wave > .mo-linear-progress-indicator__active {
     fill: none;
-    stroke: var(--mo-comp-linear-progress-indicator-active, var(--mo-comp-block-accent));
-    stroke-width: var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem);
+    stroke: var(--mo-comp-progress-indicator-active-indicator-color);
+    stroke-width: var(--mo-comp-progress-indicator-linear-thickness);
     stroke-linecap: round;
-    translate: 0 50%;
+    stroke-dasharray: var(--mo-comp-progress-indicator-linear-wave-dasharray);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-offset);
+    translate: var(--mo-comp-progress-indicator-linear-wave-rest);
+    opacity: var(--mo-comp-progress-indicator-linear-visible);
   }
-  /* Determinate: from the start of the line (its round end at the start) to the value, the wave flowing in from the
-     start, and nothing at 0. */
-  .mo-linear-progress-indicator__wavy:not(.mo-linear-progress-indicator__indeterminate) .mo-linear-progress-indicator__active {
-    stroke-dasharray: max(
-        0px,
-        calc(
-          var(--mo-comp-linear-progress-indicator-stretch) *
-            (
-              var(--mo-comp-progress-indicator-progress, 0) * 141.4214% -
-                var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem)
-            )
-        )
-      )
-      100000px;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) *
-        (
-          var(--mo-comp-linear-progress-indicator-wavelength) +
-            var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem) / 2
-        )
-    );
-    opacity: min(1, calc(var(--mo-comp-progress-indicator-progress, 0) * 1000));
-    transition: stroke-dasharray var(--mo-sys-motion-spring-default-spatial);
-    animation: linear-progress-indicator-flow 1.5s linear infinite;
+
+  /* Circular progress indicator: the arc from the top, clockwise, a gap and the track. */
+  .mo-circular-progress-indicator {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--mo-comp-progress-indicator-circular-box);
+    height: var(--mo-comp-progress-indicator-circular-box);
   }
-  /* Indeterminate: the two stretches of the wave running along the line, as the flat one's. */
-  .mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate .mo-linear-progress-indicator__active {
-    animation: linear-progress-indicator-wave-first 2.1s var(--mo-comp-block-ease) infinite;
+  .mo-circular-progress-indicator > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    rotate: var(--mo-comp-progress-indicator-circular-start);
+    animation: var(--mo-comp-progress-indicator-circular-svg-animation);
   }
-  .mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate
-    .mo-linear-progress-indicator__active
-    + .mo-linear-progress-indicator__active {
-    animation-name: linear-progress-indicator-wave-second;
-    animation-delay: 1.15s;
-  }
-  /* The ring's wave: nine waves round it, a little further in, in a ring a little bigger (a thick one bigger still),
-     turning slowly while its arc stands still (a thick one's six waves). */
-  .mo-circular-progress-indicator path {
-    stroke-width: var(--mo-comp-progress-indicator-circular-active-indicator-thickness, 4);
+  .mo-circular-progress-indicator__active,
+  .mo-circular-progress-indicator__track {
     stroke-linecap: round;
   }
-  .mo-circular-progress-indicator__wavy:not(.mo-circular-progress-indicator__indeterminate) .mo-circular-progress-indicator__active {
-    stroke-dasharray: calc(var(--mo-comp-progress-indicator-progress, 0) * 100)
-      calc(100 - var(--mo-comp-progress-indicator-progress, 0) * 100);
+  .mo-circular-progress-indicator__active {
+    stroke: var(--mo-comp-progress-indicator-active-indicator-color);
+    stroke-width: var(--mo-comp-progress-indicator-circular-active-stroke);
+    stroke-dasharray: var(--mo-comp-progress-indicator-circular-active-dasharray);
+    opacity: var(--mo-comp-progress-indicator-circular-active-opacity);
+    transition: var(--mo-comp-progress-indicator-circular-active-transition);
+    animation: var(--mo-comp-progress-indicator-circular-active-animation);
+    /* A wavy ring's wave turns about the middle of its box. */
     transform-box: view-box;
     transform-origin: 50% 50%;
-    animation: circular-progress-indicator-flow 3s linear infinite;
   }
-  .mo-circular-progress-indicator__wavy.mo-circular-progress-indicator__thick:not(.mo-circular-progress-indicator__indeterminate)
-    .mo-circular-progress-indicator__active {
-    animation-name: circular-progress-indicator-flow-thick;
+  .mo-circular-progress-indicator__track {
+    stroke: var(--mo-comp-progress-indicator-track-color);
+    stroke-width: var(--mo-comp-progress-indicator-circular-track-stroke);
+    stroke-dasharray: var(--mo-comp-progress-indicator-circular-track-dasharray);
+    opacity: var(--mo-comp-progress-indicator-circular-track-opacity);
+    transition: var(--mo-comp-progress-indicator-circular-track-transition);
   }
 }
 @keyframes linear-progress-indicator-first {
   0% {
-    left: -35%;
-    right: 100%;
+    left: var(--mo-comp-progress-indicator-linear-first-from-left);
+    right: var(--mo-comp-progress-indicator-linear-first-from-right);
   }
   60%,
   100% {
-    left: 100%;
-    right: -90%;
+    left: var(--mo-comp-progress-indicator-linear-first-to-left);
+    right: var(--mo-comp-progress-indicator-linear-first-to-right);
   }
 }
 @keyframes linear-progress-indicator-second {
   0% {
-    left: -200%;
-    right: 100%;
+    left: var(--mo-comp-progress-indicator-linear-second-from-left);
+    right: var(--mo-comp-progress-indicator-linear-second-from-right);
   }
   60%,
   100% {
-    left: 107%;
-    right: -8%;
+    left: var(--mo-comp-progress-indicator-linear-second-to-left);
+    right: var(--mo-comp-progress-indicator-linear-second-to-right);
   }
 }
 @keyframes circular-progress-indicator-turn {
   from {
-    rotate: -90deg;
+    rotate: var(--mo-comp-progress-indicator-circular-start);
   }
   to {
-    rotate: 270deg;
+    rotate: var(--mo-comp-progress-indicator-circular-turn);
   }
 }
 /* A wavy one's wave flowing on by one wavelength (its arc, or its line's dash, staying where it is). */
 @keyframes linear-progress-indicator-flow {
   to {
-    translate: calc(-1 * var(--mo-comp-linear-progress-indicator-wavelength)) 50%;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) *
-        (
-          2 * var(--mo-comp-linear-progress-indicator-wavelength) +
-            var(--mo-comp-progress-indicator-linear-active-indicator-thickness, 0.375rem) / 2
-        )
-    );
+    translate: var(--mo-comp-progress-indicator-linear-wave-shift);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-flow-offset);
   }
 }
 @keyframes circular-progress-indicator-flow {
   to {
-    rotate: 40deg;
-    stroke-dashoffset: 11.1111;
-  }
-}
-@keyframes circular-progress-indicator-flow-thick {
-  to {
-    rotate: 60deg;
-    stroke-dashoffset: 16.6667;
+    rotate: var(--mo-comp-progress-indicator-circular-wave-turn);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-circular-wave-offset);
   }
 }
 /* A wavy line's stretches, from and to where the flat line's run (a fraction of the line's width at the start and
    the end, as a dash along the wave from one wavelength before the line). */
 @keyframes linear-progress-indicator-wave-first {
   0% {
-    stroke-dasharray: calc(var(--mo-comp-linear-progress-indicator-stretch) * 0.35 * 141.4214%) 100000px;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) * (var(--mo-comp-linear-progress-indicator-wavelength) - 0.35 * 141.4214%)
-    );
+    stroke-dasharray: var(--mo-comp-progress-indicator-linear-wave-first-from-dash) 100000px;
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-first-from-offset);
   }
   60%,
   100% {
-    stroke-dasharray: calc(var(--mo-comp-linear-progress-indicator-stretch) * 0.9 * 141.4214%) 100000px;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) * (var(--mo-comp-linear-progress-indicator-wavelength) + 141.4214%)
-    );
+    stroke-dasharray: var(--mo-comp-progress-indicator-linear-wave-first-to-dash) 100000px;
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-first-to-offset);
   }
 }
 @keyframes linear-progress-indicator-wave-second {
   0% {
-    stroke-dasharray: calc(var(--mo-comp-linear-progress-indicator-stretch) * 2 * 141.4214%) 100000px;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) * (var(--mo-comp-linear-progress-indicator-wavelength) - 2 * 141.4214%)
-    );
+    stroke-dasharray: var(--mo-comp-progress-indicator-linear-wave-second-from-dash) 100000px;
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-second-from-offset);
   }
   60%,
   100% {
-    stroke-dasharray: calc(var(--mo-comp-linear-progress-indicator-stretch) * 0.01 * 141.4214%) 100000px;
-    stroke-dashoffset: calc(
-      -1 * var(--mo-comp-linear-progress-indicator-stretch) * (var(--mo-comp-linear-progress-indicator-wavelength) + 1.07 * 141.4214%)
-    );
+    stroke-dasharray: var(--mo-comp-progress-indicator-linear-wave-second-to-dash) 100000px;
+    stroke-dashoffset: var(--mo-comp-progress-indicator-linear-wave-second-to-offset);
   }
 }
 @keyframes circular-progress-indicator-arc {
   0% {
-    stroke-dasharray: 1 100;
-    stroke-dashoffset: 0;
+    stroke-dasharray: var(--mo-comp-progress-indicator-circular-arc-from-dasharray);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-circular-arc-from-offset);
   }
   50% {
-    stroke-dasharray: 70 100;
-    stroke-dashoffset: -15;
+    stroke-dasharray: var(--mo-comp-progress-indicator-circular-arc-to-dasharray);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-circular-arc-mid-offset);
   }
   100% {
-    stroke-dasharray: 70 100;
-    stroke-dashoffset: -99;
+    stroke-dasharray: var(--mo-comp-progress-indicator-circular-arc-to-dasharray);
+    stroke-dashoffset: var(--mo-comp-progress-indicator-circular-arc-to-offset);
   }
 }

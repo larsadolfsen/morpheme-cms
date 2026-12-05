@@ -1,0 +1,7 @@
+{
+  "id": "step-4-6-pickers",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Dato- og tidsvælgere",
+  "text": "Vælgerne ser ud, som Material 3 tegner dem. En valgt tid vises i sin boks, AM og PM er Material 3’s knapper, og et datointerval og urskiven bruger dens farver. Åbn dem i et dato- eller tidsfelt."
+}
