@@ -1,6 +1,7 @@
 {
   "id": "step-4-6-progress",
-  "kind": "line",
+  "kind": "paragraph",
   "mark": "improvement",
-  "text": "Progress and loading indicators follow Material 3's colours and sizes: a thick line is 8 dp and a thick ring 52 dp"
+  "title": "Progress indicators",
+  "text": "Waiting no longer looks off-brand. Progress lines and rings, and the loading indicator, use Material 3’s colours and sizes: a thick line is 8 dp and a thick ring 52 dp. Wavy and plain ones stay as they were."
 }

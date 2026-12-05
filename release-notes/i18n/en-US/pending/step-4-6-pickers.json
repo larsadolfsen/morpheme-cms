@@ -1,6 +1,7 @@
 {
   "id": "step-4-6-pickers",
-  "kind": "line",
+  "kind": "paragraph",
   "mark": "improvement",
-  "text": "Date and time pickers follow Material 3 more closely: a chosen time box, the AM and PM buttons, a date range and the dial look as Material 3 draws them"
+  "title": "Date and time pickers",
+  "text": "Pickers look as Material 3 draws them. A chosen time shows in its box, AM and PM are Material 3’s buttons, and a date range and the dial use its colours. Open them in a date or time field."
 }
