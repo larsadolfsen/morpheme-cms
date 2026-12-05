@@ -60,6 +60,24 @@ export function originPercent(point, start, size) {
 }
 
 /**
+ * The picture an image draws inside its box with `object-fit: contain` (and the default `object-position`, the middle): the largest size of its own proportions that fits the box,
+ * centred in it. A box of another proportion than the image (a portrait image in a box as wide as the window) has bars at its sides or above and below, so the picture is smaller than
+ * the box on one axis; the zoom's limit, the point it grows from and the edges that leave no gap are the picture's, not the box's. An image that has not loaded has no size: the picture is the box.
+ * @param {number} naturalWidth The image's own width, or any width of its proportions (px).
+ * @param {number} naturalHeight The image's own height, in the same unit as its width.
+ * @param {number} boxWidth The box's width (px).
+ * @param {number} boxHeight The box's height (px).
+ * @returns {{ x: number, y: number, width: number, height: number }} The picture's start from the box's (`x`, `y`) and its size (px).
+ */
+export function containFit(naturalWidth, naturalHeight, boxWidth, boxHeight) {
+  if (!(naturalWidth > 0) || !(naturalHeight > 0)) return { x: 0, y: 0, width: boxWidth, height: boxHeight };
+  const fit = Math.min(boxWidth / naturalWidth, boxHeight / naturalHeight);
+  const width = naturalWidth * fit;
+  const height = naturalHeight * fit;
+  return { x: (boxWidth - width) / 2, y: (boxHeight - height) / 2, width, height };
+}
+
+/**
  * How many times larger than it is shown an image can be drawn without going beyond its own size ("Zoom goes from fit to the image's own size, never
  * beyond it"): its width in pixels over the width it is shown at. Less than 1 never happens: a shown image is not zoomed out.
  * @param {number} naturalWidth

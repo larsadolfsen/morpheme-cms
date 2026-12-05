@@ -959,7 +959,7 @@ const SETTLE_LATERAL = 1500;
  * cannot zoom: its own size is its fit) with another after it, and a few helpers: `read` (the image in view: its zoom, box, the track's box and its scrollable width), `settled` (waits until every view transition has ended),
  * `spot`, a third of the way along the image and a third down, and `tap` and `double` for a real touch (390 px) or a real mouse (1280 px). A press during a view transition is lost by Chromium, so each press waits for the one before to end.
  * Returns null, after a problem is reported, when the Lightbox cannot be opened. */
-async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label }) {
+async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label, ratio, pick, scan = 6 }) {
   const touch = width < 600;
   const mode = reducedMotion ? 'reduced motion' : 'motion';
   const page = await browser.newPage({
@@ -967,7 +967,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
     locale: 'en-US',
     hasTouch: touch,
     // A phone has a pixel ratio of 2 or more and so loads a copy larger than the one shown; at 1 the copy is the shown size and there is nothing to zoom into until the largest copy is loaded (batch 9, step 5).
-    deviceScaleFactor: touch ? 2 : 1,
+    deviceScaleFactor: ratio ?? (touch ? 2 : 1),
     reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
   });
   page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
@@ -1025,6 +1025,13 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
       const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + gap));
       const image = track.children[at]?.querySelector('.mo-lightbox__image');
       const box = image?.getBoundingClientRect();
+      // The picture the image draws in its box (`object-fit: contain`: the largest size of its own proportions that fits, in the middle), worked out here and not by the code that is tested; a box of another proportion has bars.
+      const drawn = (rect) => {
+        const k = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+        const w = image.naturalWidth * k;
+        const h = image.naturalHeight * k;
+        return { left: rect.left + (rect.width - w) / 2, top: rect.top + (rect.height - h) / 2, width: w, height: h };
+      };
       const scale = image ? getComputedStyle(image).scale : 'none';
       const view = track.getBoundingClientRect();
       return {
@@ -1034,8 +1041,11 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
         marked: image ? image.hasAttribute('data-zoomed') : null,
         scale: scale === 'none' ? 1 : parseFloat(scale),
         box: box && { left: box.left, top: box.top, width: box.width, height: box.height },
+        picture: box && image.naturalWidth > 0 && drawn(box),
         fit: image && {
-          width: image.offsetWidth,
+          // The width of the picture at fit (its layout, which a zoom does not change), not of its box.
+          width: drawn({ width: image.offsetWidth, height: image.offsetHeight }).width,
+          boxWidth: image.offsetWidth,
           natural: Math.max(0, ...[...image.srcset.matchAll(/\s(\d+)w/g)].map((m) => Number(m[1]))) || image.naturalWidth,
           ratio: devicePixelRatio,
           source: image.currentSrc,
@@ -1049,9 +1059,10 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
       };
     });
   // The image to try: the first one whose largest copy is larger than it is shown (a small one cannot zoom: its own size is its fit), with another after it to move to.
-  const zoomable = (r) => r.box && r.index + 1 < r.total && r.fit.natural / (r.fit.width * r.fit.ratio) >= 1.05;
+  const zoomable = (r) => r.picture && r.index + 1 < r.total && r.fit.natural / (r.fit.width * r.fit.ratio) >= 1.05;
+  const wanted = (r) => zoomable(r) && (pick ? pick(r) : true);
   let first = null;
-  for (let c = 0; c < Math.min(await tappers.count(), 6); c++) {
+  for (let c = 0; c < Math.min(await tappers.count(), scan); c++) {
     tapper = tappers.nth(c);
     await tapper.click();
     await settled();
@@ -1061,7 +1072,7 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
       return page.close();
     }
     first = await read();
-    if (zoomable(first)) break;
+    if (wanted(first)) break;
     await page.keyboard.press('Escape');
     await settled();
   }
@@ -1072,14 +1083,18 @@ async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, l
   const start = first.index;
   const limit = first.fit.natural / (first.fit.width * first.fit.ratio);
   const expected = Math.min(2, limit);
-  if (!zoomable(first)) {
+  if (!wanted(first)) {
+    if (pick && zoomable(first)) {
+      problems.push(`${label}: ${mode}: none of the first ${scan} images of the ${kind} that can be zoomed is the kind this check needs`);
+      return page.close();
+    }
     problems.push(
       `${label}: ${mode}: the image's own size (${first.fit.natural} px) is not larger than its shown size (${first.fit.width * first.fit.ratio} px), so a zoom cannot be tried (loaded ${first.fit.source}, srcset "${first.fit.srcset}", sizes "${first.fit.sizes}")`,
     );
     return page.close();
   }
-  // The point tapped: a third of the way along the image, a third down (not its middle), so the fixed point is told from the centre.
-  const spot = { x: first.box.left + first.box.width / 3, y: first.box.top + first.box.height / 3 };
+  // The point tapped: a third of the way along the picture, a third down (not its middle), so the fixed point is told from the centre.
+  const spot = { x: first.picture.left + first.picture.width / 3, y: first.picture.top + first.picture.height / 3 };
   const near = (a, b, within) => Math.abs(a - b) <= within;
   const tap = (point) => (touch ? page.touchscreen.tap(point.x, point.y) : page.mouse.click(point.x, point.y));
   const double = async (point) => {
@@ -1306,24 +1321,32 @@ async function checkLightboxPan(kind, width, height, rtl) {
       problems.push(`${label}: ${mode}: the image did not zoom, so it cannot be panned`);
       return page.close();
     }
-    const px = z.box.width > z.view.width + 1;
-    const py = z.box.height > z.view.height + 1;
+    const px = z.picture.width > z.view.width + 1;
+    const py = z.picture.height > z.view.height + 1;
     if (!px && !py) {
       problems.push(
-        `${label}: ${mode}: the zoomed image (${Math.round(z.box.width)}x${Math.round(z.box.height)}) is not larger than the track (${Math.round(z.view.width)}x${Math.round(z.view.height)}) on either axis, so nothing can be panned`,
+        `${label}: ${mode}: the zoomed image (${Math.round(z.picture.width)}x${Math.round(z.picture.height)}) is not larger than the track (${Math.round(z.view.width)}x${Math.round(z.view.height)}) on either axis, so nothing can be panned`,
       );
       return page.close();
     }
     const base = await state();
     // No gap opens inside the track on a side where the zoom left none.
     const noGap = (at, r) => {
-      if (px && z.box.left <= z.view.left + 1 && r.box.left > r.view.left + 1.5)
-        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.box.left - r.view.left)} px opens at the start of the track`);
-      if (px && z.box.left + z.box.width >= z.view.left + z.view.width - 1 && r.box.left + r.box.width < r.view.left + r.view.width - 1.5)
+      if (px && z.picture.left <= z.view.left + 1 && r.picture.left > r.view.left + 1.5)
+        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.picture.left - r.view.left)} px opens at the start of the track`);
+      if (
+        px &&
+        z.picture.left + z.picture.width >= z.view.left + z.view.width - 1 &&
+        r.picture.left + r.picture.width < r.view.left + r.view.width - 1.5
+      )
         problems.push(`${label}: ${mode}: ${at}: a gap opens at the end of the track`);
-      if (py && z.box.top <= z.view.top + 1 && r.box.top > r.view.top + 1.5)
-        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.box.top - r.view.top)} px opens at the top of the track`);
-      if (py && z.box.top + z.box.height >= z.view.top + z.view.height - 1 && r.box.top + r.box.height < r.view.top + r.view.height - 1.5)
+      if (py && z.picture.top <= z.view.top + 1 && r.picture.top > r.view.top + 1.5)
+        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.picture.top - r.view.top)} px opens at the top of the track`);
+      if (
+        py &&
+        z.picture.top + z.picture.height >= z.view.top + z.view.height - 1 &&
+        r.picture.top + r.picture.height < r.view.top + r.view.height - 1.5
+      )
         problems.push(`${label}: ${mode}: a gap opens at the bottom of the track`);
     };
     // Nothing else moves: the image stays zoomed at the same size, the track does not scroll (no swipe to the next image), the page behind does not scroll, no transition starts.
@@ -1345,8 +1368,8 @@ async function checkLightboxPan(kind, width, height, rtl) {
     const room = (side, axis) => {
       const [low, high] =
         axis === 'x'
-          ? [z.box.left - z.view.left, z.box.left + z.box.width - (z.view.left + z.view.width)]
-          : [z.box.top - z.view.top, z.box.top + z.box.height - (z.view.top + z.view.height)];
+          ? [z.picture.left - z.view.left, z.picture.left + z.picture.width - (z.view.left + z.view.width)]
+          : [z.picture.top - z.view.top, z.picture.top + z.picture.height - (z.view.top + z.view.height)];
       return side > 0 ? -low : high;
     };
     const stepX = px ? (room(-1, 'x') >= 30 ? -30 : 30) : 30;
@@ -1382,21 +1405,21 @@ async function checkLightboxPan(kind, width, height, rtl) {
       if (px) {
         const expected =
           sx > 0
-            ? Math.max(edge.view.left, z.box.left)
-            : Math.min(edge.view.left + edge.view.width, z.box.left + z.box.width) - edge.box.width;
-        if (!near(edge.box.left, expected, 2))
+            ? Math.max(edge.view.left, z.picture.left)
+            : Math.min(edge.view.left + edge.view.width, z.picture.left + z.picture.width) - edge.picture.width;
+        if (!near(edge.picture.left, expected, 2))
           problems.push(
-            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.box.left)}, not at ${Math.round(expected)} (the edge of the track)`,
+            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.picture.left)}, not at ${Math.round(expected)} (the edge of the track)`,
           );
       }
       if (py) {
         const expected =
           sy > 0
-            ? Math.max(edge.view.top, z.box.top)
-            : Math.min(edge.view.top + edge.view.height, z.box.top + z.box.height) - edge.box.height;
-        if (!near(edge.box.top, expected, 2))
+            ? Math.max(edge.view.top, z.picture.top)
+            : Math.min(edge.view.top + edge.view.height, z.picture.top + z.picture.height) - edge.picture.height;
+        if (!near(edge.picture.top, expected, 2))
           problems.push(
-            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.box.top)}, not at ${Math.round(expected)} (the edge of the track)`,
+            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.picture.top)}, not at ${Math.round(expected)} (the edge of the track)`,
           );
       }
       await still(`a long drag ${name}`);
@@ -1489,8 +1512,8 @@ async function pinchGesture({ page, cdp, touch, read, spring }, c, span, to) {
   return { during, after: await read() };
 }
 
-// Where the image goes when the zoom is `ratio` times larger about `c`: the point under `c` stays under it, then the image is kept so it leaves no gap in the track (the test's own model).
-function zoomedBox(box, c, ratio, view) {
+// Where the picture (the image as it is drawn in its box: bars are not the image) goes when the zoom is `ratio` times larger about `c`: the point of the picture nearest `c` stays where it is (under `c` when `c` is on the picture; a centre on the bars does not make the picture jump), then the picture is kept so it leaves no gap in the track (the test's own model).
+function zoomedPicture(box, c, ratio, view) {
   const axis = (start, size, at, viewStart, viewSize) => {
     const anchor = Math.min(start + size, Math.max(start, at));
     const next = size * ratio;
@@ -1529,7 +1552,7 @@ async function checkLightboxPinch(kind, width, height, rtl) {
     const fit = await read();
     const touchAction = () => track.evaluate((t) => getComputedStyle(t).touchAction);
     const pinch = (c, span, to) => pinchGesture({ page, cdp, touch, read, spring }, c, span, to);
-    const model = zoomedBox;
+    const model = zoomedPicture;
     const noGap = (at, r) => {
       const side = (start, size, viewStart, viewSize, name) => {
         if (
@@ -1541,8 +1564,8 @@ async function checkLightboxPinch(kind, width, height, rtl) {
             `${label}: ${mode}: ${at}: the image leaves a gap at the ${name} (${Math.round(start)} to ${Math.round(start + size)}, the track ${Math.round(viewStart)} to ${Math.round(viewStart + viewSize)})`,
           );
       };
-      side(r.box.left, r.box.width, r.view.left, r.view.width, 'sides of the track');
-      side(r.box.top, r.box.height, r.view.top, r.view.height, 'top and bottom of the track');
+      side(r.picture.left, r.picture.width, r.view.left, r.view.width, 'sides of the track');
+      side(r.picture.top, r.picture.height, r.view.top, r.view.height, 'top and bottom of the track');
     };
     const still = async (at) => {
       const now = await state();
@@ -1555,10 +1578,10 @@ async function checkLightboxPinch(kind, width, height, rtl) {
     };
     const compare = (at, r, want) => {
       for (const [name, got, expected] of [
-        ['left', r.box.left, want.left],
-        ['top', r.box.top, want.top],
-        ['width', r.box.width, want.width],
-        ['height', r.box.height, want.height],
+        ['left', r.picture.left, want.left],
+        ['top', r.picture.top, want.top],
+        ['width', r.picture.width, want.width],
+        ['height', r.picture.height, want.height],
       ])
         if (!near(got, expected))
           problems.push(
@@ -1578,8 +1601,8 @@ async function checkLightboxPinch(kind, width, height, rtl) {
       problems.push(`${label}: ${mode}: a pinch out did not zoom the image`);
       return page.close();
     }
-    compare('a pinch out, while it goes on', during, model(fit.box, spot, ratio, fit.view));
-    compare('a pinch out, after it', after, model(fit.box, spot, ratio, fit.view));
+    compare('a pinch out, while it goes on', during, model(fit.picture, spot, ratio, fit.view));
+    compare('a pinch out, after it', after, model(fit.picture, spot, ratio, fit.view));
     if (!near(during.scale, ratio, 0.03)) problems.push(`${label}: ${mode}: a pinch out by ${ratio.toFixed(2)} zoomed to ${during.scale}`);
     if ((await touchAction()) !== 'none')
       problems.push(`${label}: ${mode}: zoomed, the track's touch-action is ${await touchAction()}, not none`);
@@ -1591,7 +1614,7 @@ async function checkLightboxPinch(kind, width, height, rtl) {
     const corner = { x: grown.view.left + grown.view.width - 80, y: grown.view.top + grown.view.height - 80 };
     const smaller = 1 + (ratio - 1) / 2;
     ({ during, after } = await pinch(corner, 100, (100 * smaller) / ratio));
-    compare('a pinch in about the far side, while it goes on', during, model(grown.box, corner, smaller / ratio, grown.view));
+    compare('a pinch in about the far side, while it goes on', during, model(grown.picture, corner, smaller / ratio, grown.view));
     noGap('a pinch in about the far side, while it goes on', during);
     noGap('a pinch in about the far side', after);
     if (!near(after.scale, smaller, 0.03))
@@ -1644,6 +1667,115 @@ async function checkLightboxPinch(kind, width, height, rtl) {
   };
   await run(false);
   await run(true);
+}
+
+/** A portrait image zooms as well as a landscape one (batch 9, step 3, the bug of portrait images: a double tap, a double click and a pinch did nothing on them): an image is drawn inside its box with `object-fit: contain`, so
+ * a portrait image in a box as wide as the window has bars at its sides, and the zoom's limit (the image's own size over the size it is shown at) is the picture's, not the box's. Measured on the box the portrait image of the Image
+ * grid (`andromeda-portrait.webp`, 640 px wide copy, shown 507 px wide in a box 640 px wide) had a limit of 1 and did not zoom. Each shape, one portrait and one landscape image of the first Image grid of the Blocks page, is
+ * zoomed by a double click (a double tap at 390 px, where the pixel ratio is 1 so that the image's largest copy is larger than the picture), which grows it to `min(2, limit)` round the point tapped, which stays under the pointer;
+ * by a pinch (a touchpad's, or two touches at 390 px) about a point, to the same place as the pinch's model; and by a pinch far out, which stops at the limit, and leaves no gap. The picture and its limit are worked out by the check
+ * itself, from the image's own proportions, never read from the code it tests. */
+async function checkLightboxPortrait(width, height) {
+  const shapes = [
+    ['portrait', (r) => r.picture.height > r.picture.width],
+    ['landscape', (r) => r.picture.width > r.picture.height],
+  ];
+  for (const [shape, pick] of shapes) {
+    const label = `${width}px lightbox zoom of a ${shape} image`;
+    const setup = await openZoomableLightbox({ kind: 'imagegrid', width, height, label, ratio: 1, pick, scan: 12 });
+    if (!setup) continue;
+    const { page, mode, touch, read, first, limit, expected, spot, double } = setup;
+    const near = (a, b, within = 2.5) => Math.abs(a - b) <= within;
+    const cdp = touch ? await page.context().newCDPSession(page) : null;
+    const spring = 1500;
+    // The image at fit as it is now: the Lightbox has settled since it was first read.
+    const fit = await read();
+    const pinch = (c, span, to) => pinchGesture({ page, cdp, touch, read, spring }, c, span, to);
+    const gap = (at, r) => {
+      const side = (start, size, viewStart, viewSize, name) => {
+        if (
+          size > viewSize
+            ? start > viewStart + 1.5 || start + size < viewStart + viewSize - 1.5
+            : start < viewStart - 1.5 || start + size > viewStart + viewSize + 1.5
+        )
+          problems.push(
+            `${label}: ${at}: the picture leaves a gap at the ${name} (${Math.round(start)} to ${Math.round(start + size)}, the track ${Math.round(viewStart)} to ${Math.round(viewStart + viewSize)})`,
+          );
+      };
+      side(r.picture.left, r.picture.width, r.view.left, r.view.width, 'sides of the track');
+      side(r.picture.top, r.picture.height, r.view.top, r.view.height, 'top and bottom of the track');
+    };
+    const shown = `${shape} picture ${Math.round(first.picture.width)}x${Math.round(first.picture.height)} in a box ${Math.round(first.box.width)}x${Math.round(first.box.height)}, copy ${first.fit.natural} px at ${first.fit.ratio}x, limit ${limit.toFixed(2)}`;
+
+    // 1. A double click or tap zooms to `min(2, limit)` round the point tapped, and the next one puts the image back.
+    await double(spot);
+    await page.waitForTimeout(spring);
+    let now = await read();
+    if (!now.marked) {
+      problems.push(`${label}: ${mode}: a double ${touch ? 'tap' : 'click'} does not zoom the image (${shown})`);
+      await page.close();
+      continue;
+    }
+    if (!near(now.scale, expected, 0.03))
+      problems.push(`${label}: ${mode}: a double ${touch ? 'tap' : 'click'} zooms to ${now.scale}, not ${expected.toFixed(2)} (${shown})`);
+    const fx = (spot.x - fit.picture.left) / fit.picture.width;
+    const fy = (spot.y - fit.picture.top) / fit.picture.height;
+    if (!near(now.picture.left + fx * now.picture.width, spot.x, 2.5) || !near(now.picture.top + fy * now.picture.height, spot.y, 2.5))
+      problems.push(
+        `${label}: ${mode}: the point tapped moved from ${Math.round(spot.x)},${Math.round(spot.y)} to ${Math.round(now.picture.left + fx * now.picture.width)},${Math.round(now.picture.top + fy * now.picture.height)}`,
+      );
+    await double(spot);
+    await page.waitForTimeout(spring);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(
+        `${label}: ${mode}: a second double ${touch ? 'tap' : 'click'} does not put the image back (zoomed ${now.marked}, scale ${now.scale})`,
+      );
+
+    // 2. A pinch about the same point: the picture goes where the pinch's model says, the point under the centre stays under it.
+    const wanted = Math.min(2, limit);
+    const span = 60;
+    let result = await pinch(spot, span, span * wanted);
+    if (!result.during.marked) {
+      problems.push(`${label}: ${mode}: a pinch out does not zoom the image (${shown})`);
+      await page.close();
+      continue;
+    }
+    const model = zoomedPicture(fit.picture, spot, wanted, fit.view);
+    for (const [name, got, want] of [
+      ['left', result.after.picture.left, model.left],
+      ['top', result.after.picture.top, model.top],
+      ['width', result.after.picture.width, model.width],
+      ['height', result.after.picture.height, model.height],
+    ])
+      if (!near(got, want, 2.5))
+        problems.push(
+          `${label}: ${mode}: after a pinch out the picture's ${name} is ${Math.round(got)}, not ${Math.round(want)} (${shown})`,
+        );
+    if (!near(result.during.scale, wanted, 0.03))
+      problems.push(`${label}: ${mode}: a pinch out by ${wanted.toFixed(2)} zoomed to ${result.during.scale} (${shown})`);
+    gap('a pinch out', result.after);
+
+    // 3. A pinch far out stops at the limit, which is the picture's, and leaves no gap; a pinch far in puts the image back at fit.
+    const centre = { x: result.after.view.left + result.after.view.width / 2, y: result.after.view.top + result.after.view.height / 2 };
+    result = await pinch(centre, 40, 40 * limit * 3);
+    if (!near(result.after.scale, limit, 0.03))
+      problems.push(
+        `${label}: ${mode}: a pinch far out zoomed to ${result.after.scale}, not to the image's own size (${limit.toFixed(2)} times, ${shown})`,
+      );
+    gap('a pinch far out', result.after);
+    result = await pinch(centre, 280, 20);
+    if (
+      result.after.marked ||
+      result.after.scale !== 1 ||
+      !near(result.after.box.left, fit.box.left) ||
+      !near(result.after.box.top, fit.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: pinched in below fit the image is not at the middle at fit (zoomed ${result.after.marked}, scale ${result.after.scale}, at ${Math.round(result.after.box.left)},${Math.round(result.after.box.top)}, not ${Math.round(fit.box.left)},${Math.round(fit.box.top)})`,
+      );
+    await page.close();
+  }
 }
 
 /** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
@@ -4363,6 +4495,8 @@ export function register(unit) {
     unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));
     unit(`checkLightboxPinch ${kind} 390 rtl`, () => checkLightboxPinch(kind, 390, 800, true));
   }
+  unit('checkLightboxPortrait 390', () => checkLightboxPortrait(390, 800));
+  unit('checkLightboxPortrait 1280', () => checkLightboxPortrait(1280, 900));
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));

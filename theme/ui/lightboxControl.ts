@@ -18,9 +18,11 @@
 // scroll the page behind.
 // A pinch of two fingers (the pointers) or of a touchpad (`wheel` events with `ctrlKey`, which the browser would zoom the page by) zooms the image round the centre of the pinch (M3, Gestures, Pinch: "People can scale surfaces"), from fit
 // to the image's own size, never beyond it (zoomLimit): M3 prints no limit, and the 2x of the double tap is that gesture's alone. The centre moves the image as the pan does, kept so its edges leave no gap (pinchPan, lightboxMath.mjs);
-// a pinch that ends at fit puts the image back in the middle. The `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
+// a pinch that ends at fit puts the image back in the middle. The zoom, its limit and the edges that leave no gap are those of the picture the image draws (containFit), not of its box: with `object-fit: contain`
+// a portrait image in a wide box is a narrower picture with bars at its sides, and measured by the box it would be "already at its own size". The `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
 import { dialog } from '@theme/ui/dialogControl';
 import {
+  containFit,
   copyWidth,
   countText,
   indexAt,
@@ -53,6 +55,15 @@ const WHEEL_LINE = 16;
 const WHEEL_END = 150;
 
 type Point = { x: number; y: number };
+/** A place and a size on the page's window (a DOMRect has them): the box of an image, or the picture inside it. */
+type Frame = { left: number; top: number; width: number; height: number };
+
+/** The picture an image draws inside `box` (its box on the window, or one scaled by a zoom: the proportions are the same), as `object-fit: contain` puts it (containFit). */
+function pictureOf(image: HTMLImageElement, box: Frame): Frame {
+  const fit = containFit(image.naturalWidth, image.naturalHeight, box.width, box.height);
+  return { left: box.left + fit.x, top: box.top + fit.y, width: fit.width, height: fit.height };
+}
+
 /** An image of the lightbox: its address, the srcset and sizes that make the browser fetch the large copy (never the 160 px one), its own
  * proportions (`width` and `height`), its text and its caption (shown under it). */
 export type LightboxImage = {
@@ -111,9 +122,11 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   // Where the zoomed image is moved to by a drag (px): the tokens `--mo-comp-lightbox-pan-x` and `-y` (lightbox.css moves it by them).
   let panX = 0;
   let panY = 0;
-  // The zoomed image as it is: its box at fit (where its layout puts it, which no zoom or pan moves), the point it grows from (px from the box's start), how many times it is enlarged and its limit.
-  // A zoom starts at fit, so they are taken then; the screen position of the box's start edge is then `layout + pan + origin * (1 - scale)`.
-  let layout = new DOMRect();
+  // The zoomed image as it is: its box at fit (where its layout puts it, which no zoom or pan moves) and the picture it draws in it (`layout`, which the zoom, the limit and the edges are measured on),
+  // the point it grows from (px from the picture's start), how many times it is enlarged and its limit.
+  // A zoom starts at fit, so they are taken then; the screen position of the picture's start edge is then `layout + pan + origin * (1 - scale)`.
+  let fitBox: Frame = { left: 0, top: 0, width: 0, height: 0 };
+  let layout: Frame = fitBox;
   let originX = 0;
   let originY = 0;
   let scale = 1;
@@ -126,7 +139,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     startX: number;
     startY: number;
     image: HTMLImageElement;
-    box: DOMRect;
+    box: Frame;
     view: DOMRect;
     panning: boolean;
   } | null = null;
@@ -155,7 +168,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       startX: panX,
       startY: panY,
       image,
-      box: image.getBoundingClientRect(),
+      box: pictureOf(image, image.getBoundingClientRect()),
       view: track.getBoundingClientRect(),
       panning: false,
     };
@@ -190,18 +203,24 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     }
   }
 
-  // How many times the image can be enlarged: its own size, the width in pixels of its largest copy, over the width it is shown at (its layout box, which a transition's scale does not change); 1 or less is an image that is not worth zooming.
-  const limitOf = (image: HTMLImageElement) => zoomLimit(copyWidth(image.srcset, image.naturalWidth), image.clientWidth * devicePixelRatio);
+  // How many times the image can be enlarged: its own size, the width in pixels of its largest copy, over the width of the picture it is shown as (its layout box, which a transition's scale does not change, and not the box
+  // itself: a portrait image in a wide box is drawn narrower); 1 or less is an image that is not worth zooming.
+  const limitOf = (image: HTMLImageElement) =>
+    zoomLimit(
+      copyWidth(image.srcset, image.naturalWidth),
+      containFit(image.naturalWidth, image.naturalHeight, image.clientWidth, image.clientHeight).width * devicePixelRatio,
+    );
 
-  // The point the zoom grows from, as a place along each side of the image (`transform-origin`).
+  // The point the zoom grows from, as a place along each side of the image's box (`transform-origin`), from where it is on the picture.
   function setOrigin(image: HTMLElement) {
-    image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${(originX / layout.width) * 100}%`);
-    image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${(originY / layout.height) * 100}%`);
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${((layout.left - fitBox.left + originX) / fitBox.width) * 100}%`);
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${((layout.top - fitBox.top + originY) / fitBox.height) * 100}%`);
   }
 
   // The zoom starts: the image at fit grows from the point (x, y), a place on it kept inside it, and sits at the middle.
   function startZoom(image: HTMLImageElement, max: number, x: number, y: number) {
-    layout = image.getBoundingClientRect();
+    fitBox = image.getBoundingClientRect();
+    layout = pictureOf(image, fitBox);
     limit = max;
     scale = 1;
     originX = (originPercent(x, layout.left, layout.width) / 100) * layout.width;
@@ -268,7 +287,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (!(image instanceof HTMLImageElement)) return null;
     if (zoomedImage() === image) {
       image.getAnimations().forEach((animation) => animation.finish());
-      scale = image.getBoundingClientRect().width / layout.width;
+      scale = image.getBoundingClientRect().width / fitBox.width;
       return image;
     }
     const max = limitOf(image);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  containFit,
   copyWidth,
   countText,
   indexAt,
@@ -156,4 +157,34 @@ test('a shrinking pinch pulls a gap closed, which a drag never does', () => {
   // The viewport 0 to 400; an image that was 800 wide and moved 300 towards the end, now 500 wide, round its start: its start edge must be at or before 0.
   assert.equal(pinchPan(300, 0, 0, 500, 0, 400), 0);
   assert.equal(panned(300, 0, 0, 800, 0, 400), 300, 'a drag leaves a gap as it is');
+});
+
+test('an image in a box of another proportion is drawn smaller than the box, centred: the picture is what zooms', () => {
+  // A portrait image (640 by 853) in a box 640 wide and 676 high (the Lightbox on a computer): the height decides, and bars are left at the sides.
+  const portrait = containFit(640, 853, 640, 676);
+  assert.ok(Math.abs(portrait.height - 676) < 1e-9);
+  assert.ok(Math.abs(portrait.width - 507.1) < 0.1);
+  assert.ok(Math.abs(portrait.x - (640 - portrait.width) / 2) < 1e-9);
+  assert.equal(portrait.y, 0);
+  // A landscape image (1280 by 720) in a box 390 wide and 600 high (a phone): the width decides, and the bars are above and below.
+  const landscape = containFit(1280, 720, 390, 600);
+  assert.equal(landscape.width, 390);
+  assert.ok(Math.abs(landscape.height - 219.375) < 1e-9);
+  assert.equal(landscape.x, 0);
+  assert.ok(Math.abs(landscape.y - (600 - 219.375) / 2) < 1e-9);
+  // An image of the box's own proportions fills it; a small one is drawn larger (contain scales up too).
+  assert.deepEqual(containFit(400, 300, 800, 600), { x: 0, y: 0, width: 800, height: 600 });
+  assert.deepEqual(containFit(100, 100, 300, 200), { x: 50, y: 0, width: 200, height: 200 });
+  assert.deepEqual(
+    containFit(0, 0, 300, 200),
+    { x: 0, y: 0, width: 300, height: 200 },
+    'an image that has not loaded has no size: the picture is the box',
+  );
+});
+
+test('the limit is the picture’s: a portrait image in a wide box zooms, the box would have said it cannot', () => {
+  // The largest copy is 640 px wide. In a box 640 wide the portrait picture is 507 wide: it can be drawn 1.26 times larger. Measured by the box it could not (640 over 640).
+  const picture = containFit(640, 853, 640, 676);
+  assert.ok(Math.abs(zoomLimit(640, picture.width) - 1.262) < 0.001);
+  assert.equal(zoomLimit(640, 640), 1);
 });
