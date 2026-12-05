@@ -1,6 +1,7 @@
 {
   "id": "icon-button-tokens",
-  "kind": "line",
+  "kind": "paragraph",
   "mark": "improvement",
-  "text": "Disabled icon buttons use Material 3’s disabled colours"
+  "title": "Icon buttons",
+  "text": "Icon buttons show where you point and where focus is. Hover and focus add Material 3’s layer on every kind, outlined buttons keep their edge colour, and disabled buttons use Material 3’s disabled colours."
 }
