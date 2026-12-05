@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-lateral",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Billederne i Lightbox glider sidelæns, når du bruger Forrige, Næste eller piletasterne, og toner kun med reduceret bevægelse"
+}
