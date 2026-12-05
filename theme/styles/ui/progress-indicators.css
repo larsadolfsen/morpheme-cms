@@ -6,7 +6,7 @@
   -active; each with -indeterminate when the value is not known (the line's two stretches run along it, the arc grows
   and turns, without the track), -thick with a thick track, and -wavy with the active indicator a wave (M3
   Expressive): the line's an SVG path (.mo-linear-progress-indicator__active in .mo-linear-progress-indicator__wave over the
-  flat track) flowing along, the ring's nine waves round it, turning slowly.
+  flat track) flowing along, the ring's eight waves round it, turning slowly.
   The tokens are Material 3's (md.comp.progress-indicator.*: --mo-comp-progress-indicator-active-indicator-color, -track-color, -stop-indicator-color,
   the shapes, and the sizes of -linear-* and -circular-*), declared on the component with the current values the kinds switch, the values
   derived from the progress and the motion in tokens/ui/comp/progress-indicator.css; this file only reads them, with one rule for each part.

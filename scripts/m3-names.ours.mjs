@@ -1642,6 +1642,16 @@ export const ours = {
         'A part of the card the theme names by what it does (padding, supporting text); M3 prints it per kind. Looked at again in the card batch.',
     },
     {
+      token: '--mo-comp-slider-icon-active-color',
+      reason:
+        'The colour of an inset icon on the active track: M3 prints no icon colour for the slider, so it takes the colour of the active stop indicator, which M3 prints on the same track.',
+    },
+    {
+      token: '--mo-comp-slider-icon-inactive-color',
+      reason:
+        'The colour of an inset icon on the inactive track: M3 prints no icon colour for the slider, so it takes the colour of the inactive stop indicator, which M3 prints on the same track.',
+    },
+    {
       token: '--mo-comp-slider-*',
       reason:
         'A part of the slider the theme names by what it does and M3 prints no token for: the current values a size, a kind or a state switches (thickness, corner, fill, opacity), where things sit (reach, room, gap, positions, margins), the colour and opacity mixes of its disabled look, the value pill (48 by 44) and the length of a vertical slider.',

@@ -41,8 +41,7 @@
       var(--mo-comp-slider-disabled-handle-color) calc(var(--mo-comp-slider-disabled-handle-opacity) * 100%),
       transparent
     );
-    /* M3 prints level 1 for the handle at rest; the owner's rest shadow is none (--mo-sys-elevation-level1-rest-shadow). */
-    --mo-comp-slider-handle-elevation: var(--mo-sys-elevation-level1-rest-shadow);
+    --mo-comp-slider-handle-elevation: var(--mo-sys-elevation-level1-shadow);
     --mo-comp-slider-disabled-handle-elevation: var(--mo-sys-elevation-level0-shadow);
     --mo-comp-slider-stop-indicator-size: 0.25rem;
     --mo-comp-slider-stop-indicator-shape: var(--mo-sys-shape-corner-full);

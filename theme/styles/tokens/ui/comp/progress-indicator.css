@@ -261,14 +261,14 @@
 }
 
 /* The circular one's motion: the indeterminate ring turns once and its arc grows and shrinks; the wavy ring's wave turns on slowly, by a turn
-   and a dash offset that bring the same wave back (nine waves, so 40deg; a thick one's six, 60deg); the arc's dashes and offsets. */
+   and a dash offset that bring the same wave back (eight waves, so 45deg); the arc's dashes and offsets. */
 @layer components {
   :where(.mo-circular-progress-indicator) {
     --mo-comp-progress-indicator-circular-turn-duration: 1.4s;
     --mo-comp-progress-indicator-circular-arc-duration: 1.4s;
     --mo-comp-progress-indicator-circular-flow-duration: 3s;
-    --mo-comp-progress-indicator-circular-wave-turn: 40deg;
-    --mo-comp-progress-indicator-circular-wave-offset: 11.1111;
+    --mo-comp-progress-indicator-circular-wave-turn: 45deg;
+    --mo-comp-progress-indicator-circular-wave-offset: 12.5;
     --mo-comp-progress-indicator-circular-arc-from-dasharray: 1 100;
     --mo-comp-progress-indicator-circular-arc-to-dasharray: 70 100;
     --mo-comp-progress-indicator-circular-arc-from-offset: 0;
@@ -296,8 +296,6 @@
   }
   :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__wavy.mo-circular-progress-indicator__thick {
     --mo-comp-progress-indicator-circular-gap: 10.6;
-    --mo-comp-progress-indicator-circular-wave-turn: 60deg;
-    --mo-comp-progress-indicator-circular-wave-offset: 16.6667;
   }
   :where(.mo-circular-progress-indicator).mo-circular-progress-indicator__indeterminate {
     --mo-comp-progress-indicator-circular-active-opacity: 1;

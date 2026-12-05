@@ -7,7 +7,7 @@
 // theme's (--mo-comp-progress-indicator-*, Material 3's tokens). The wave is drawn here as an SVG path (a line, not an
 // icon), Material's: 3px high and 40px long on a line (20px while indeterminate; the theme's
 // --mo-comp-progress-indicator-linear-active-indicator-wave-wavelength and -indeterminate-…, which it reads for the
-// dash it draws along the path), nine waves round a ring (six round a thick one).
+// dash it draws along the path), eight waves round a ring (M3 prints 15 dp wavelength, 1.6 dp amplitude).
 // Screen readers read a progress bar named by `label`, with its value in percent when it is known. With reduced motion
 // the indeterminate ones move slowly, the wave stands still and a value changes at once. The value is the custom
 // property --mo-comp-progress-indicator-progress on the element, so a script can change it (with aria-valuenow).
@@ -72,9 +72,15 @@ const lines = {
   indeterminate: { d: linePath(WAVELENGTH.indeterminate), stretch: stretch(WAVELENGTH.indeterminate) },
 };
 
-// The ring's wave in its 48 wide box: nine waves round it (a thick one six, longer for its thicker line), its radius
-// in from the box's edge for its height and thickness, as a path of points (pathLength 100, as the ring's).
-function ringPath(r: number, amplitude: number, waves: number) {
+// The ring's wave in its 48 wide box, with M3's printed numbers (md.comp.progress-indicator.circular.active-indicator.wave: amplitude 1.6 dp,
+// wavelength 15 dp; the with-wave ring is 48 dp, so a user unit is a dp, and a thick ring's 52 dp box is 52/48 dp a unit). A whole number of
+// waves must fit the ring, so the count is the circumference over 15 dp, rounded: 8 for both (wavelength 14.9 dp and 15.1 dp). Its radius is in
+// from the box's edge for its height and thickness; the path is points (pathLength 100, as the ring's).
+const WAVE_AMPLITUDE_DP = 1.6;
+const WAVE_LENGTH_DP = 15;
+function ringPath(r: number, dpPerUnit: number) {
+  const amplitude = WAVE_AMPLITUDE_DP / dpPerUnit;
+  const waves = Math.round((2 * Math.PI * r * dpPerUnit) / WAVE_LENGTH_DP);
   const points = Array.from({ length: 180 }, (_, i) => {
     const angle = (i / 180) * 2 * Math.PI;
     const at = r + amplitude * Math.sin(waves * angle);
@@ -82,7 +88,7 @@ function ringPath(r: number, amplitude: number, waves: number) {
   });
   return `M${points.join('L')}Z`;
 }
-const rings = { wavy: ringPath(19, 1.25, 9), wavyThick: ringPath(17.5, 1.5, 6) };
+const rings = { wavy: ringPath(19, 1), wavyThick: ringPath(17.5, 52 / 48) };
 
 export function LinearProgressIndicator({
   value,
