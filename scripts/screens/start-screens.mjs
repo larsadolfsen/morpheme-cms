@@ -1641,6 +1641,15 @@ export function register(unit) {
     [390, 844],
   ])
     for (const dir of ['ltr', 'rtl']) unit(`checkFabTrailingEdge ${width} ${dir}`, () => checkFabTrailingEdge(width, height, dir));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkTopLevelTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+          checkTopLevelTransition(width, height, dir, reduced),
+        );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1656,6 +1665,150 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkListInCard ${width}`, () => checkListInCard(width, height));
+}
+
+/** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or
+ * persistent elements"; Applying transitions, Clean fades) and nothing else (src/transitions.ts, theme/styles/transitions.css): Home to Settings is one view transition of the type `top-level` in which the old screen fades
+ * out on the fast effects spring and the new one fades in after it, on the default effects spring (the fast one with reduced motion), each one's duration and delay the scheme's spring variables and nothing but opacity
+ * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no transition; and the next move between destinations is one again. Chromium ignores a
+ * press during a view transition, so the moves are made through the address (what the rail's and drawer's links do) and each waits until the transition has finished. */
+async function checkTopLevelTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  // Every view transition: its types, whether it has finished, and once it is ready the animations of its pseudo-elements.
+  await page.evaluate(() => {
+    window.__moTransitions = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const entry = { types: [...transition.types], animations: [], ready: false, finished: false };
+      window.__moTransitions.push(entry);
+      transition.ready.then(
+        () => {
+          entry.animations = document
+            .getAnimations()
+            .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'))
+            .map((a) => {
+              const timing = a.effect.getComputedTiming();
+              return {
+                at: a.effect.pseudoElement,
+                name: a.animationName ?? '',
+                delay: timing.delay,
+                duration: timing.duration,
+                properties: [...new Set(a.effect.getKeyframes().flatMap((f) => Object.keys(f)))].filter(
+                  (k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k),
+                ),
+              };
+            });
+          entry.ready = true;
+        },
+        () => {},
+      );
+      transition.finished.then(
+        () => (entry.finished = true),
+        () => (entry.finished = true),
+      );
+      return transition;
+    };
+  });
+  // A spring's duration, as the scheme's variable gives it (measured on a probe, in ms).
+  const spring = (name) =>
+    page.evaluate((n) => {
+      const probe = document.createElement('div');
+      probe.style.cssText = `position:fixed;visibility:hidden;transition-duration:var(--mo-sys-motion-spring-${n}-duration)`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).transitionDuration;
+      probe.remove();
+      return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+    }, name);
+  const fast = await spring('fast-effects');
+  const normal = await spring('default-effects');
+  if (!(fast > 0) || !(normal > 0)) problems.push(`${label}: the effects springs have no duration (fast ${fast}, default ${normal})`);
+  const settled = async (count) => {
+    await page
+      .waitForFunction((n) => window.__moTransitions.length >= n && window.__moTransitions.every((t) => t.finished), count, {
+        timeout: 8000,
+      })
+      .catch(() => {});
+    // Chromium ignores presses for a moment after a view transition.
+    await page.waitForTimeout(400);
+    return page.evaluate(() => window.__moTransitions);
+  };
+  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
+  const home = await main();
+  await page.evaluate(() => (location.hash = '#settings'));
+  let moves = await settled(1);
+  if (moves.length !== 1) problems.push(`${label}: Home to Settings made ${moves.length} view transitions, not one`);
+  const [move] = moves;
+  if (move) {
+    if (move.types.join() !== 'top-level')
+      problems.push(`${label}: the move has the type ${JSON.stringify(move.types)}, not ["top-level"]`);
+    if (!move.ready) problems.push(`${label}: the transition never got ready`);
+    const root = (which) => move.animations.find((a) => a.at === `::view-transition-${which}(root)`);
+    const out = root('old');
+    const incoming = root('new');
+    if (!out || !incoming)
+      problems.push(`${label}: the old and new screens have no animation (${move.animations.map((a) => a.at).join(', ') || 'none'})`);
+    else {
+      const near = (a, b) => Math.abs(a - b) < 1;
+      if (out.name !== 'mo-transition-fade-out' || incoming.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: the screens do not fade (${out.name}, ${incoming.name})`);
+      if (!near(out.delay, 0) || !near(out.duration, fast))
+        problems.push(
+          `${label}: the old screen fades out for ${out.duration} ms after ${out.delay}, not on the fast effects spring (${fast} ms)`,
+        );
+      const inDuration = reduced ? fast : normal;
+      if (!near(incoming.delay, fast) || !near(incoming.duration, inDuration))
+        problems.push(
+          `${label}: the new screen fades in for ${incoming.duration} ms after ${incoming.delay}, not for ${inDuration} ms after the fast spring's ${fast} ms`,
+        );
+      if (incoming.delay < out.delay + out.duration - 1)
+        problems.push(
+          `${label}: the new screen starts (${incoming.delay} ms) before the old one has faded out (${out.delay + out.duration} ms)`,
+        );
+    }
+    // The browser's own group of the whole page (the root's size and place do not change) is not ours; the old and the new screen animate opacity and nothing else, and nothing else is named.
+    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+      if (a.properties.some((p) => p !== 'opacity') || !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at))
+        problems.push(`${label}: ${a.at} animates ${a.properties.join(', ')}: a clean fade moves and groups nothing`);
+  }
+  const settings = await main();
+  if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
+  // Inside one destination (Settings to a screen under it) there is no transition.
+  await page.evaluate(() => (location.hash = '#appearance'));
+  await page.waitForTimeout(1200);
+  moves = await page.evaluate(() => window.__moTransitions);
+  if (moves.length !== 1) problems.push(`${label}: Settings to a screen of Settings made a transition (${moves.length} in all)`);
+  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
+  // And back to Home is one again.
+  await page.evaluate(() => (location.hash = ''));
+  moves = await settled(2);
+  if (moves.length !== 2 || moves[1]?.types.join() !== 'top-level')
+    problems.push(
+      `${label}: Settings to Home made ${moves.length - 1} more transitions (${moves
+        .slice(1)
+        .map((m) => m.types.join())
+        .join(' ')}), not one of the type top-level`,
+    );
+  if ((await main()) !== home) problems.push(`${label}: Home did not come back`);
+  await page.waitForTimeout(2100);
+  const left = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-')).length,
+  );
+  if (left) problems.push(`${label}: ${left} transition animations are still running 2.5 s after the move`);
+  await page.close();
 }
 
 /** The create FAB and its menu stand at the window's trailing edge, mirrored in right-to-left text (M3, Floating action button menu, Guidelines: "The FAB menu should be

@@ -209,6 +209,7 @@ import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
 import { arrived, screenOf, up } from './nav';
+import { moveScreen } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildResult, setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
@@ -412,6 +413,8 @@ function Editor() {
   // Where the editor is, to come back to when leaving is asked about.
   const here = useRef(route);
   here.current = route;
+  const filesNow = useRef(files);
+  filesNow.current = files;
   useEffect(() => {
     const onHash = () => {
       // The history's step (nav.ts): null when it undoes the one below.
@@ -427,9 +430,12 @@ function Editor() {
         step.undo();
         return leaveTo(step.redo);
       }
-      setRoute(next);
-      setVisit((v) => v + 1);
-      scrollTo(0, 0);
+      // Between two destinations of the main menu the screen changes as the clean fade of M3's Top level (transitions.ts), else at once.
+      moveScreen(here.current, next, filesNow.current, () => {
+        setRoute(next);
+        setVisit((v) => v + 1);
+        scrollTo(0, 0);
+      });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);

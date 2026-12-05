@@ -26,13 +26,14 @@ export function transitionsReduced(): boolean {
 }
 
 /**
- * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward`, `backward`, `container-transform`, `lateral-next` or `lateral-previous`: the one mechanism
+ * Runs `update`, the change of what the page shows, as a view transition of this document with the type `top-level`, `forward`, `backward`, `container-transform`, `lateral-next` or `lateral-previous`: the one mechanism
  * of the site's page transitions (theme/styles/transitions.css reads the type, the same rules as for a move between two pages), for a change that is no navigation of its own:
- * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4) and the Lightbox's opening and closing (transitionHero, below).
+ * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4), the Lightbox's opening and closing (transitionHero, below) and the editor's move between
+ * the main menu's destinations, the clean fade of `top-level` (src/transitions.ts).
  * The new state is drawn after `update` (which may return a promise: the drawing waits for it) ran; `update` runs at once, with no transition, in a browser that has none, and
  * the result is then null. With reduced motion the CSS fades instead of sliding (rule 3).
  */
-export function transitionDocument(type: Exclude<TransitionType, 'top-level'>, update: () => void | Promise<void>): ViewTransition | null {
+export function transitionDocument(type: TransitionType, update: () => void | Promise<void>): ViewTransition | null {
   if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
     void update();
     return null;
