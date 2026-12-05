@@ -1656,9 +1656,10 @@ export function register(unit) {
   ])
     for (const dir of ['ltr', 'rtl'])
       for (const reduced of [false, true])
-        unit(`checkForwardBackwardTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
-          checkForwardBackwardTransition(width, height, dir, reduced),
-        );
+        for (const scenario of ['pages', 'settings'])
+          unit(`checkForwardBackwardTransition ${scenario} ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+            checkForwardBackwardTransition(width, height, dir, reduced, scenario),
+          );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1919,8 +1920,9 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
  * inline end (the other way for `backward`) and mirrored in right-to-left text; with reduced motion only the fade (the fast effects spring, the new screen after the old). Nothing but opacity and transform is animated, the new
  * screen has no enter motion of its own under it (`[data-move]`, editor.css), one page to another page is no transition and keeps its enter motion, and from 600 dp none of the moves has a transition. Chromium ignores a press
  * during a view transition, so the moves are made through the address (what the links do) and each waits until the transition has finished. */
-async function checkForwardBackwardTransition(width, height, dir, reduced) {
-  const label = `${width}px ${dir} forward and backward transition${reduced ? ' with reduced motion' : ''}`;
+async function checkForwardBackwardTransition(width, height, dir, reduced, scenario = 'pages') {
+  const inSettings = scenario === 'settings';
+  const label = `${width}px ${dir} ${inSettings ? 'settings ' : ''}forward and backward transition${reduced ? ' with reduced motion' : ''}`;
   const phone = width < 600;
   const page = await browser.newPage({
     viewport: { width, height },
@@ -1934,16 +1936,17 @@ async function checkForwardBackwardTransition(width, height, dir, reduced) {
   await page.evaluate((d) => (document.documentElement.dir = d), dir);
   await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(800);
-  // The list is the start: Home to it is a Top level move, which is not what is measured.
-  await page.evaluate(() => (location.hash = '#list/pages'));
+  // The list (or Settings) is the start: Home to it is a Top level move, which is not what is measured.
+  const start = inSettings ? '#settings' : '#list/pages';
+  await page.evaluate((h) => (location.hash = h), start);
   await page.waitForTimeout(2500);
   await recordTransitions(page);
   const fast = await springMs(page, 'fast-effects');
   if (!(fast > 0)) problems.push(`${label}: the fast effects spring has no duration (${fast})`);
   const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
   const hash = (value) => page.evaluate((h) => (location.hash = h), value);
-  const first = '#src/content/pages/about.md';
-  const second = '#src/content/pages/blocks-cards.md';
+  const first = inSettings ? '#appearance' : '#src/content/pages/about.md';
+  const second = inSettings ? '#privacy' : '#src/content/pages/blocks-cards.md';
   const list = await main();
   let count = 0;
   // One move that has a transition (on a phone): the screen changes and the move has the type.
@@ -2025,18 +2028,45 @@ async function checkForwardBackwardTransition(width, height, dir, reduced) {
       )
         problems.push(`${label}: ${what}: ${a.at} animates ${a.properties.join(', ')}`);
   };
-  await expectMove('The list to a page', 'forward', () => hash(first));
-  await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
-  await expectMove('The list to a page again', 'forward', () => hash(first));
-  await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a page once more', 'forward', () => hash(first));
-  // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
-  await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
-  await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
-  await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
-  await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  if (inSettings) {
+    // Settings to one of its screens is forward, the back arrow's way (and the browser's Back) backward; every row is one screen under Settings, whatever opens it.
+    await expectMove('Settings to Appearance', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('Settings to Appearance again', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings by its address', 'backward', () => hash(start));
+    for (const [row, name] of [
+      ['#privacy', 'Privacy'],
+      ['#morpheme', 'Morpheme'],
+      ['#assistants', 'Assistants'],
+      ['#block-settings', 'Block settings'],
+      ['#developer/caching', 'Caching and builds'],
+      ['#developer/parts', 'Components'],
+    ]) {
+      await expectMove(`Settings to ${name}`, 'forward', () => hash(row));
+      await expectMove(`${name} to Settings`, 'backward', () => hash(start));
+    }
+    await expectMove('Settings to Appearance, to end', 'forward', () => hash(first));
+    // One screen of Settings to another by a link has no transition; the step back in the history to the first is a backward one (a step back is backward whatever the levels). (Appearance's Themes is
+    // a destination of its own, under Apps: a move between it and Appearance is a Top level fade.)
+    await hash('#developer/parts/ui');
+    await page.waitForTimeout(1500);
+    if ((await page.evaluate(() => window.__moTransitions.length)) !== (phone ? count : 0))
+      problems.push(`${label}: Components to its UI components made a transition`);
+    await expectMove('UI components to Components with Back', 'backward', () => page.evaluate(() => history.back()));
+  } else {
+    await expectMove('The list to a page', 'forward', () => hash(first));
+    await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a page again', 'forward', () => hash(first));
+    await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page once more', 'forward', () => hash(first));
+    // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
+    await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  }
   // The new screen has no motion of its own under the slide or the fade (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations").
   for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
     problems.push(
