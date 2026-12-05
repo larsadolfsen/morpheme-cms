@@ -5,6 +5,7 @@ import {
   copyWidth,
   countText,
   indexAt,
+  largestCopy,
   isDoubleTap,
   moved,
   originPercent,
@@ -74,6 +75,14 @@ test('copyWidth is the widest copy of a srcset, or the natural width without one
   assert.equal(copyWidth('', 390), 390);
   assert.equal(copyWidth(undefined, 390), 390);
   assert.equal(copyWidth('a.webp 2x', 390), 390);
+});
+
+test('largestCopy is the address and width of the widest candidate of a srcset', () => {
+  assert.deepEqual(largestCopy('a-160.webp 160w, a-800.webp 800w, a.webp 1600w'), { src: 'a.webp', width: 1600 });
+  assert.deepEqual(largestCopy('a-1200.webp 1200w,a-480.webp 480w'), { src: 'a-1200.webp', width: 1200 });
+  assert.equal(largestCopy('a.webp 2x'), null);
+  assert.equal(largestCopy(''), null);
+  assert.equal(largestCopy(undefined), null);
 });
 
 test('a drag moves a zoomed image by the distance of the pointer', () => {
