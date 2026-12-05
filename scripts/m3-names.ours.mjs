@@ -1311,6 +1311,11 @@ export const ours = {
       reason: "The lightbox's text colour; M3 has no lightbox.",
     },
     {
+      token: '--mo-comp-lightbox-zoom-*',
+      reason:
+        'How far a double tap zooms a lightbox image, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" (Gestures), with no factor.',
+    },
+    {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
       reason: 'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size, not a weight.',
     },

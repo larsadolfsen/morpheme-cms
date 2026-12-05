@@ -955,6 +955,269 @@ async function checkLightboxLateral(kind, width, height, rtl) {
 }
 const SETTLE_LATERAL = 1500;
 
+/** A double tap or a double click zooms an image of the Lightbox (M3, Gestures, Double tap: "Two quick taps allows people to zoom in and out of content"; plan `2026-12-02-0-19-9.md`, batch 9 step 1): it grows to
+ * twice its fit size (never beyond its own size) round the point tapped, which stays under the pointer; another double tap or click, or a move to another image (a key, a swipe) puts it back to fit; closing resets it
+ * before the transition's picture is taken, so the shrink into the item starts from the fitted image. A single tap does nothing, a slow second tap is another single tap, and with reduced motion the zoom has no motion.
+ * 390 px uses a real touch (two taps of the touch screen), 1280 px a real mouse (`mouse.dblclick`); the track's width does not grow. A press during a view transition is lost by Chromium, so each press waits for the one before to end. */
+async function checkLightboxZoom(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox zoom${rtl ? ' (right to left)' : ''}`;
+  const touch = width < 600;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      hasTouch: touch,
+      // A phone has a pixel ratio of 2 or more and so loads a copy larger than the one shown; at 1 the copy is the shown size and there is nothing to zoom into until the largest copy is loaded (batch 9, step 5).
+      deviceScaleFactor: touch ? 2 : 1,
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition of the document: whether it has finished and, at the call that starts one, the zoom of the Lightbox's image (the picture is taken after this).
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const image = document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]');
+        const entry = { zoomedAtStart: !!image, scaleAtStart: image ? getComputedStyle(image).scale : null, finished: false };
+        window.__moTransitions.push(entry);
+        const transition = start(options);
+        transition.finished.then(
+          () => (entry.finished = true),
+          () => (entry.finished = true),
+        );
+        return transition;
+      };
+    });
+    const settled = async () => {
+      await page.waitForFunction(() => window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(150);
+    };
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tappers =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]')
+        : block.locator('[data-carousel-image]');
+    let tapper = tappers.first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    // The image in view: its zoom (the scale the browser draws it at), its box and the track's scrollable width.
+    const read = () =>
+      dialog.evaluate((d) => {
+        const track = d.querySelector('[data-lightbox-track]');
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + gap));
+        const image = track.children[at]?.querySelector('.mo-lightbox__image');
+        const box = image?.getBoundingClientRect();
+        const scale = image ? getComputedStyle(image).scale : 'none';
+        return {
+          index: at,
+          marked: image ? image.hasAttribute('data-zoomed') : null,
+          scale: scale === 'none' ? 1 : parseFloat(scale),
+          box: box && { left: box.left, top: box.top, width: box.width, height: box.height },
+          fit: image && {
+            width: image.offsetWidth,
+            natural: Math.max(0, ...[...image.srcset.matchAll(/\s(\d+)w/g)].map((m) => Number(m[1]))) || image.naturalWidth,
+            ratio: devicePixelRatio,
+            source: image.currentSrc,
+            srcset: image.srcset,
+            sizes: image.sizes,
+          },
+          scrollWidth: track.scrollWidth,
+          zoomedImages: track.querySelectorAll('[data-zoomed]').length,
+          count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
+          total: track.children.length,
+        };
+      });
+    // The image to try: the first one whose largest copy is larger than it is shown (a small one cannot zoom: its own size is its fit), with another after it to move to.
+    const zoomable = (r) => r.box && r.index + 1 < r.total && r.fit.natural / (r.fit.width * r.fit.ratio) >= 1.05;
+    let first = null;
+    for (let c = 0; c < Math.min(await tappers.count(), 6); c++) {
+      tapper = tappers.nth(c);
+      await tapper.click();
+      await settled();
+      await page.waitForTimeout(300);
+      if (!(await dialog.evaluate((d) => d.open))) {
+        problems.push(`${label}: ${mode}: the Lightbox did not open`);
+        return page.close();
+      }
+      first = await read();
+      if (zoomable(first)) break;
+      await page.keyboard.press('Escape');
+      await settled();
+    }
+    if (!first?.box) {
+      problems.push(`${label}: ${mode}: the Lightbox shows no image`);
+      return page.close();
+    }
+    const start = first.index;
+    const limit = first.fit.natural / (first.fit.width * first.fit.ratio);
+    const expected = Math.min(2, limit);
+    if (!zoomable(first)) {
+      problems.push(
+        `${label}: ${mode}: the image's own size (${first.fit.natural} px) is not larger than its shown size (${first.fit.width * first.fit.ratio} px), so a zoom cannot be tried (loaded ${first.fit.source}, srcset "${first.fit.srcset}", sizes "${first.fit.sizes}")`,
+      );
+      return page.close();
+    }
+    // The point tapped: a third of the way along the image, a third down (not its middle), so the fixed point is told from the centre.
+    const spot = { x: first.box.left + first.box.width / 3, y: first.box.top + first.box.height / 3 };
+    const near = (a, b, within) => Math.abs(a - b) <= within;
+    const tap = (point) => (touch ? page.touchscreen.tap(point.x, point.y) : page.mouse.click(point.x, point.y));
+    const double = async (point) => {
+      if (touch) {
+        await page.touchscreen.tap(point.x, point.y);
+        await page.waitForTimeout(60);
+        await page.touchscreen.tap(point.x, point.y);
+      } else await page.mouse.dblclick(point.x, point.y);
+    };
+    // One tap and one click do nothing; two taps further apart in time than a double tap are two single taps.
+    await tap(spot);
+    await page.waitForTimeout(700);
+    let now = await read();
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: a single ${touch ? 'tap' : 'click'} zooms the image`);
+    if (touch) {
+      await tap(spot);
+      await page.waitForTimeout(450);
+      await tap(spot);
+      await page.waitForTimeout(700);
+      now = await read();
+      if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: two taps 450 ms apart zoom the image (a double tap is quicker)`);
+    }
+    // A double tap or double click zooms in: twice the fit size, or the image's own size when that is less, round the point tapped, which stays where it is.
+    await double(spot);
+    if (reducedMotion) {
+      const at = await read();
+      if (!near(at.scale, expected, 0.02))
+        problems.push(
+          `${label}: ${mode}: the zoom is not at once (${at.scale} straight after the double ${touch ? 'tap' : 'click'}, not ${expected})`,
+        );
+    } else await page.waitForTimeout(1200);
+    now = await read();
+    if (!now.marked)
+      problems.push(
+        `${label}: ${mode}: a double ${touch ? 'tap' : 'click'} does not zoom the image (limit ${limit.toFixed(2)}: copy ${first.fit.natural} px, shown ${first.fit.width} px at ${first.fit.ratio}x, box ${JSON.stringify(first.box)}, spot ${JSON.stringify(spot)})`,
+      );
+    else {
+      if (!near(now.scale, expected, 0.02))
+        problems.push(
+          `${label}: ${mode}: the zoom is ${now.scale}, not ${expected} (the image's own size is ${limit.toFixed(2)} times the shown one)`,
+        );
+      // The point of the image under the pointer before is under it now.
+      const fx = (spot.x - first.box.left) / first.box.width;
+      const fy = (spot.y - first.box.top) / first.box.height;
+      const x = now.box.left + fx * now.box.width;
+      const y = now.box.top + fy * now.box.height;
+      if (!near(x, spot.x, 3) || !near(y, spot.y, 3))
+        problems.push(
+          `${label}: ${mode}: the point tapped moved from ${Math.round(spot.x)},${Math.round(spot.y)} to ${Math.round(x)},${Math.round(y)} as the image zoomed`,
+        );
+      if (now.scrollWidth !== first.scrollWidth)
+        problems.push(`${label}: ${mode}: the zoom changed the track's scrollable width (${first.scrollWidth} to ${now.scrollWidth})`);
+    }
+    // Another double tap or click, anywhere on the image, zooms out.
+    const middle = { x: now.box.left + now.box.width / 2, y: now.box.top + now.box.height / 2 };
+    const inside = { x: Math.min(Math.max(middle.x, 1), width - 1), y: Math.min(Math.max(middle.y, 1), height - 1) };
+    await double(inside);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: a second double ${touch ? 'tap' : 'click'} does not zoom out (scale ${now.scale})`);
+    // A move to another image puts the zoom back to fit: the key, then back to the first image.
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in again`);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    now = await read();
+    if (now.index !== start + 1) problems.push(`${label}: ${mode}: the key went to image ${now.index + 1}, not ${start + 2}`);
+    if (now.zoomedImages) problems.push(`${label}: ${mode}: an image is still zoomed after moving to the next one`);
+    if (now.scale !== 1) problems.push(`${label}: ${mode}: the next image is drawn at ${now.scale}, not at fit`);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    now = await read();
+    if (now.index !== start || now.zoomedImages || now.scale !== 1)
+      problems.push(
+        `${label}: ${mode}: back at the image it is zoomed (${now.zoomedImages} zoomed, scale ${now.scale}, image ${now.index + 1})`,
+      );
+    // A swipe (the track scrolled to the next image) puts it back to fit too.
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in for the swipe`);
+    await dialog.locator('[data-lightbox-track]').evaluate(
+      (track, at) =>
+        track.scrollTo({
+          left:
+            (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+            at *
+            (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)),
+          behavior: 'auto',
+        }),
+      start + 1,
+    );
+    await page.waitForTimeout(700);
+    now = await read();
+    if (now.zoomedImages) problems.push(`${label}: ${mode}: an image is still zoomed after a swipe to the next one`);
+    await dialog.locator('[data-lightbox-track]').evaluate(
+      (track, at) =>
+        track.scrollTo({
+          left:
+            (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+            at *
+            (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)),
+          behavior: 'auto',
+        }),
+      start,
+    );
+    await page.waitForTimeout(700);
+    // Closing while zoomed: the picture the transition takes shows the image at fit.
+    now = await read();
+    if (now.index !== start)
+      problems.push(`${label}: ${mode}: the track did not return to its image (image ${now.index + 1}, not ${start + 1})`);
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in before closing`);
+    const before = (await page.evaluate(() => window.__moTransitions)).length;
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press('Escape');
+    await settled();
+    const closing = (await page.evaluate(() => window.__moTransitions)).slice(before);
+    if (!closing.length) problems.push(`${label}: ${mode}: closing a zoomed image started no view transition`);
+    else if (closing[0].zoomedAtStart || (closing[0].scaleAtStart ?? 'none') !== 'none')
+      problems.push(`${label}: ${mode}: the transition of closing starts from a zoomed image (scale ${closing[0].scaleAtStart})`);
+    if (await dialog.evaluate((d) => d.open)) problems.push(`${label}: ${mode}: the Lightbox is still open after Escape`);
+    // Opened again, the image is at fit.
+    await tapper.click();
+    await settled();
+    await page.waitForTimeout(300);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: the Lightbox opens again with a zoomed image (scale ${now.scale})`);
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
  * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
  * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
@@ -3660,6 +3923,11 @@ export function register(unit) {
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
+  }
+  for (const kind of ['carousel', 'imagegrid']) {
+    unit(`checkLightboxZoom ${kind} 390`, () => checkLightboxZoom(kind, 390, 800, false));
+    unit(`checkLightboxZoom ${kind} 1280`, () => checkLightboxZoom(kind, 1280, 900, false));
+    unit(`checkLightboxZoom ${kind} 390 rtl`, () => checkLightboxZoom(kind, 390, 800, true));
   }
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));

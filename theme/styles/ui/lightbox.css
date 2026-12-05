@@ -53,6 +53,8 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    /* The double tap is the Lightbox's (lightboxControl.ts), so the browser's own double-tap zoom is off. */
+    touch-action: manipulation;
   }
   .mo-lightbox__track::-webkit-scrollbar {
     display: none;
@@ -65,6 +67,8 @@
     padding: 0 1rem;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    /* A zoomed image is cut at its slide, so it neither covers the header, the count or the next image, nor makes the track scroll. */
+    overflow: clip;
   }
   .mo-lightbox__figure {
     display: flex;
@@ -79,6 +83,11 @@
     min-height: 0;
     max-width: 100%;
     object-fit: contain;
+    /* The point a zoom grows from stays where it is (lightboxControl.ts sets it to the point tapped), also while the image zooms out again. */
+    transform-origin: var(--mo-comp-lightbox-zoom-origin-x) var(--mo-comp-lightbox-zoom-origin-y);
+  }
+  .mo-lightbox__image[data-zoomed] {
+    scale: var(--mo-comp-lightbox-zoom-scale);
   }
   /* A video: whole, in its own proportions, as large as the slide lets it be (never cropped, no bars). */
   .mo-lightbox__item:has(.mo-lightbox__video) {
@@ -179,6 +188,13 @@
     }
     .mo-lightbox__modal[open] .mo-lightbox__image {
       animation: lightbox-image-in var(--mo-sys-motion-spring-default-spatial);
+    }
+    /* The zoom moves on the default spatial spring; with reduced motion it has no motion. Closing resets it at once (data-zoom-instant, lightboxControl.ts). */
+    .mo-lightbox__image {
+      transition: scale var(--mo-sys-motion-spring-default-spatial);
+    }
+    .mo-lightbox__modal[data-zoom-instant] .mo-lightbox__image {
+      transition: none;
     }
   }
   @keyframes lightbox-image-in {
