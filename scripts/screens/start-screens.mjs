@@ -1647,9 +1647,10 @@ export function register(unit) {
   ])
     for (const dir of ['ltr', 'rtl'])
       for (const reduced of [false, true])
-        unit(`checkForwardBackwardTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
-          checkForwardBackwardTransition(width, height, dir, reduced),
-        );
+        for (const scenario of ['pages', 'settings'])
+          unit(`checkForwardBackwardTransition ${scenario} ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+            checkForwardBackwardTransition(width, height, dir, reduced, scenario),
+          );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1805,7 +1806,7 @@ async function settledMoves(page, count) {
 /** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or
  * persistent elements"; Applying transitions, Clean fades) and nothing else (src/transitions.ts, theme/styles/transitions.css): Home to Settings is one view transition of the type `top-level` in which the old screen fades
  * out on the fast effects spring and the new one fades in after it, on the default effects spring (the fast one with reduced motion), each one's duration and delay the scheme's spring variables and nothing but opacity
- * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no transition; and the next move between destinations is one again. Chromium ignores a
+ * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no Top level fade (on a phone a Forward move, from 600 dp none), and one screen of Settings to another none; and the next move between destinations is one again. Chromium ignores a
  * press during a view transition, so the moves are made through the address (what the rail's and drawer's links do) and each waits until the transition has finished. */
 async function checkTopLevelTransition(width, height, dir, reduced) {
   const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
@@ -1874,24 +1875,33 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
     problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
   const settings = await main();
   if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
-  // Inside one destination (Settings to a screen under it) there is no transition, and the screen keeps its own enter motion (with motion allowed).
+  // Inside one destination (Settings to a screen under it) there is no Top level fade: on a phone it is a Forward move (checkForwardBackwardTransition), from 600 dp none.
   await page.evaluate(() => (location.hash = '#appearance'));
+  const inside = phone ? 2 : 1;
+  moves = await settled(inside);
+  if (moves.length !== inside)
+    problems.push(`${label}: Settings to a screen of Settings made ${moves.length} transitions in all, not ${inside}`);
+  if (phone && moves[1]?.types.join() !== 'forward')
+    problems.push(`${label}: Settings to a screen of Settings has the type ${JSON.stringify(moves[1]?.types)}, not ["forward"]`);
+  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
+  // One screen of Settings to another is no transition, and the screen keeps its own enter motion (with motion allowed).
+  await page.evaluate(() => (location.hash = '#privacy'));
   await page.waitForTimeout(1200);
   if (
     !reduced &&
     !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
   )
-    problems.push(`${label}: Settings to a screen of Settings lost the screen's enter motion (editor-enter)`);
+    problems.push(`${label}: one screen of Settings to another lost the screen's enter motion (editor-enter)`);
   moves = await page.evaluate(() => window.__moTransitions);
-  if (moves.length !== 1) problems.push(`${label}: Settings to a screen of Settings made a transition (${moves.length} in all)`);
-  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
-  // And back to Home is one again.
+  if (moves.length !== inside)
+    problems.push(`${label}: one screen of Settings to another made a transition (${moves.length} in all, ${inside} expected)`);
+  // And to Home is a Top level move again.
   await page.evaluate(() => (location.hash = ''));
-  moves = await settled(2);
-  if (moves.length !== 2 || moves[1]?.types.join() !== 'top-level')
+  moves = await settled(inside + 1);
+  if (moves.length !== inside + 1 || moves[inside]?.types.join() !== 'top-level')
     problems.push(
-      `${label}: Settings to Home made ${moves.length - 1} more transitions (${moves
-        .slice(1)
+      `${label}: a screen of Settings to Home made ${moves.length - inside} more transitions (${moves
+        .slice(inside)
         .map((m) => m.types.join())
         .join(' ')}), not one of the type top-level`,
     );
@@ -1910,8 +1920,9 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
  * inline end (the other way for `backward`) and mirrored in right-to-left text; with reduced motion only the fade (the fast effects spring, the new screen after the old). Nothing but opacity and transform is animated, the new
  * screen has no enter motion of its own under it (`[data-move]`, editor.css), one page to another page is no transition and keeps its enter motion, and from 600 dp none of the moves has a transition. Chromium ignores a press
  * during a view transition, so the moves are made through the address (what the links do) and each waits until the transition has finished. */
-async function checkForwardBackwardTransition(width, height, dir, reduced) {
-  const label = `${width}px ${dir} forward and backward transition${reduced ? ' with reduced motion' : ''}`;
+async function checkForwardBackwardTransition(width, height, dir, reduced, scenario = 'pages') {
+  const inSettings = scenario === 'settings';
+  const label = `${width}px ${dir} ${inSettings ? 'settings ' : ''}forward and backward transition${reduced ? ' with reduced motion' : ''}`;
   const phone = width < 600;
   const page = await browser.newPage({
     viewport: { width, height },
@@ -1925,16 +1936,17 @@ async function checkForwardBackwardTransition(width, height, dir, reduced) {
   await page.evaluate((d) => (document.documentElement.dir = d), dir);
   await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(800);
-  // The list is the start: Home to it is a Top level move, which is not what is measured.
-  await page.evaluate(() => (location.hash = '#list/pages'));
+  // The list (or Settings) is the start: Home to it is a Top level move, which is not what is measured.
+  const start = inSettings ? '#settings' : '#list/pages';
+  await page.evaluate((h) => (location.hash = h), start);
   await page.waitForTimeout(2500);
   await recordTransitions(page);
   const fast = await springMs(page, 'fast-effects');
   if (!(fast > 0)) problems.push(`${label}: the fast effects spring has no duration (${fast})`);
   const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
   const hash = (value) => page.evaluate((h) => (location.hash = h), value);
-  const first = '#src/content/pages/about.md';
-  const second = '#src/content/pages/blocks-cards.md';
+  const first = inSettings ? '#appearance' : '#src/content/pages/about.md';
+  const second = inSettings ? '#privacy' : '#src/content/pages/blocks-cards.md';
   const list = await main();
   let count = 0;
   // One move that has a transition (on a phone): the screen changes and the move has the type.
@@ -2016,18 +2028,45 @@ async function checkForwardBackwardTransition(width, height, dir, reduced) {
       )
         problems.push(`${label}: ${what}: ${a.at} animates ${a.properties.join(', ')}`);
   };
-  await expectMove('The list to a page', 'forward', () => hash(first));
-  await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
-  await expectMove('The list to a page again', 'forward', () => hash(first));
-  await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a page once more', 'forward', () => hash(first));
-  // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
-  await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
-  await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
-  await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
-  await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
-  await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  if (inSettings) {
+    // Settings to one of its screens is forward, the back arrow's way (and the browser's Back) backward; every row is one screen under Settings, whatever opens it.
+    await expectMove('Settings to Appearance', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('Settings to Appearance again', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings by its address', 'backward', () => hash(start));
+    for (const [row, name] of [
+      ['#privacy', 'Privacy'],
+      ['#morpheme', 'Morpheme'],
+      ['#assistants', 'Assistants'],
+      ['#block-settings', 'Block settings'],
+      ['#developer/caching', 'Caching and builds'],
+      ['#developer/parts', 'Components'],
+    ]) {
+      await expectMove(`Settings to ${name}`, 'forward', () => hash(row));
+      await expectMove(`${name} to Settings`, 'backward', () => hash(start));
+    }
+    await expectMove('Settings to Appearance, to end', 'forward', () => hash(first));
+    // One screen of Settings to another by a link has no transition; the step back in the history to the first is a backward one (a step back is backward whatever the levels). (Appearance's Themes is
+    // a destination of its own, under Apps: a move between it and Appearance is a Top level fade.)
+    await hash('#developer/parts/ui');
+    await page.waitForTimeout(1500);
+    if ((await page.evaluate(() => window.__moTransitions.length)) !== (phone ? count : 0))
+      problems.push(`${label}: Components to its UI components made a transition`);
+    await expectMove('UI components to Components with Back', 'backward', () => page.evaluate(() => history.back()));
+  } else {
+    await expectMove('The list to a page', 'forward', () => hash(first));
+    await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a page again', 'forward', () => hash(first));
+    await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page once more', 'forward', () => hash(first));
+    // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
+    await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  }
   // The new screen has no motion of its own under the slide or the fade (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations").
   for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
     problems.push(
