@@ -426,6 +426,11 @@
   }
 }
 
+/* A bar that came with a move of the screen (src/transitions.ts; ActionSheet in ui.tsx marks it) has no rise, as the screen has none (`[data-move]`, below): the transition is the whole motion. */
+.mo-editor-moved {
+  animation: none;
+}
+
 /* An element's name as the theme's plain tooltip (useTooltip in ui.tsx): a popover over everything, placed by the
    script under or over the element; its look is the theme's .mo-tooltip.mo-is-plain. */
 .mo-editor-tooltip {
@@ -1450,6 +1455,10 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
     transition: line-height var(--mo-sys-motion-spring-fast-spatial);
+  }
+  /* A new page's text takes the focus as its screen moves in: the free line under the cursor opens at once, the move is the whole motion. */
+  :root:active-view-transition .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
+    transition: none;
   }
 }
 

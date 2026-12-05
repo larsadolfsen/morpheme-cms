@@ -1685,6 +1685,28 @@ async function recordTransitions(page) {
     window.__moTransitions = [];
     window.__moOwn = [];
     window.__moRunning = 0;
+    const where = (el) => `${el.localName}.${String(el.getAttribute?.('class') ?? '').split(' ')[0]}`;
+    // A transition of a property (a colour's change is no motion, so it is told apart by `properties`) and an animation a script starts (Element.animate: the text bar's slide).
+    document.addEventListener(
+      'transitionrun',
+      (e) => {
+        if (e.pseudoElement) return;
+        window.__moOwn.push({
+          name: `transition of ${e.propertyName}`,
+          on: where(e.target),
+          properties: [e.propertyName],
+          during: window.__moRunning > 0,
+        });
+      },
+      true,
+    );
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const frames = Array.isArray(keyframes) ? keyframes : Object.keys(keyframes ?? {}).map((k) => ({ [k]: 1 }));
+      const properties = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((k) => !['offset', 'easing', 'composite'].includes(k));
+      window.__moOwn.push({ name: 'animate()', on: where(this), properties, during: window.__moRunning > 0 });
+      return animate.call(this, keyframes, options);
+    };
     document.addEventListener(
       'animationstart',
       (e) => {
@@ -1748,6 +1770,22 @@ async function recordTransitions(page) {
       return transition;
     };
   });
+}
+
+/** Whether an animation or transition the page starts of its own moves or fades something (a change of colour or shadow is no motion). */
+function movesSomething(a) {
+  const quiet = [
+    'color',
+    'background-color',
+    'border-color',
+    'outline-color',
+    'text-decoration-color',
+    'caret-color',
+    'box-shadow',
+    'fill',
+    'stroke',
+  ];
+  return a.properties.some((p) => !quiet.includes(p));
 }
 
 /** A motion spring's duration, as the scheme's variable gives it (measured on a probe, in ms): `name` is the spring's, `fast-effects`, `slow-spatial`. */
@@ -1841,7 +1879,7 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
   // The new screen has no motion of its own under the fade: no slide (a transform) and no fade of its own (an opacity) while the view transition runs (M3, Applying transitions: "Use subtle
   // fades instead of intense sliding or scaling animations").
   const own = await page.evaluate(() => window.__moOwn);
-  for (const a of own.filter((a) => a.during && a.properties.some((p) => p === 'transform' || p === 'opacity')))
+  for (const a of own.filter((a) => a.during && movesSomething(a)))
     problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
   const settings = await main();
   if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
@@ -1992,10 +2030,15 @@ async function checkForwardBackwardTransition(width, height, dir, reduced) {
   await expectMove('The list to a page again', 'forward', () => hash(first));
   await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
   await expectMove('The list to a page once more', 'forward', () => hash(first));
+  // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
+  await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
+  await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
+  await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+  await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
+  await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
+  await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
   // The new screen has no motion of its own under the slide or the fade (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations").
-  for (const a of (await page.evaluate(() => window.__moOwn)).filter(
-    (a) => a.during && a.properties.some((p) => p === 'transform' || p === 'opacity'),
-  ))
+  for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
     problems.push(
       `${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the transition: the transition is the whole motion`,
     );
