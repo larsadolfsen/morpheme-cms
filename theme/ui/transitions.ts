@@ -10,7 +10,7 @@ export type TransitionType = (typeof TRANSITION_TYPES)[number];
 
 /** The name the one image that moves from a card to its page (and back) has on both pages (theme/styles/transitions.css reads it). */
 export const HERO_NAME = 'mo-hero';
-/** The id of the page's first image (rehypeResponsiveImages, site/images.mjs): the hero a card's image moves into. A card's image (theme/blocks/cards) has the attribute `data-mo-hero` instead, since a list has many. */
+/** The id of the page's first image (rehypeResponsiveImages, site/images.mjs): the hero a card's image moves into. A card's image (theme/blocks/cards, posts and carousel) has the attribute `data-mo-hero` instead, since a list has many. */
 export const HERO_ID = 'mo-hero';
 /** Where the old page tells the new one which card moved (a session's storage: the two pages share no memory). */
 export const HERO_KEY = 'mo-hero';
@@ -39,7 +39,7 @@ export function transitionsReduced(): boolean {
  * the list's path, the page's path and the card's place among the list's cards. The new page names its first image (`#mo-hero`), or the card of the note when it is
  * the list again, only when the note says the move is that one and the addresses are the same. One name is on one element at a time, so no two cards, and no name
  * of a path or an address, can clash. A note that does not fit the move is deleted. Nothing is named, and the move is `forward` or `backward`, when the page does
- * not show the same image first, when the card is hidden (the posts block that shows a few at random hides the rest), with reduced motion (the container's shape moving is a decorative effect, M3, Applying transitions: "Disable decorative effects
+ * not show the same image first, when the card is hidden (the posts block that shows a few at random hides the rest) or cut off or scrolled away in its row (the Carousel's), with reduced motion (the container's shape moving is a decorative effect, M3, Applying transitions: "Disable decorative effects
  * like parallax or shape morphing") and where the session's storage is not there.
  *
  * Written into the <head> by Base.astro: the new page's `pagereveal` comes before its first paint, so a module script, which runs after the page is read,
@@ -85,8 +85,19 @@ export function transitionTypeScript(hrefs: string[]): string {
   var hero = function () {
     return document.getElementById(${JSON.stringify(HERO_ID)});
   };
+  // A card is shown when it is not in a hidden item and, in a row that scrolls sideways (the Carousel's), lies whole inside what the row shows: the name of a card the row has cut off or scrolled away
+  // would move an image from where the visitor cannot see it.
   var shown = function (image) {
-    return !image.closest('[hidden]');
+    if (image.closest('[hidden]')) return false;
+    var link = image.closest('a') || image;
+    var box = link.getBoundingClientRect();
+    for (var row = link.parentElement; row; row = row.parentElement) {
+      var overflow = getComputedStyle(row).overflowX;
+      if ((overflow !== 'auto' && overflow !== 'scroll') || row.scrollWidth <= row.clientWidth) continue;
+      var edge = row.getBoundingClientRect();
+      if (box.left < edge.left - 1 || box.right > edge.right + 1) return false;
+    }
+    return true;
   };
   var cardLink = function (image) {
     var link = image.closest('a');
@@ -114,11 +125,13 @@ export function transitionTypeScript(hrefs: string[]): string {
     var own = all.filter(function (card) {
       return cardLink(card) === to && shown(card);
     });
-    var card =
-      own.find(function (c) {
-        return c.closest('a') === clicked;
-      }) || own[0];
-    if (!card) return;
+    var card = own.find(function (c) {
+      return c.closest('a') === clicked;
+    });
+    // The card clicked is the one that moves; where it is not shown (cut off by its row) none does, whatever other card goes to the same page. A move with no click (a keyboard or script) takes the first shown.
+    if (!card && !all.some(function (c) { return clicked && c.closest('a') === clicked; })) card = own[0];
+    // A move that names nothing deletes the note too: one left by a finished move and Back would still match this move's pages and name the page's image.
+    if (!card) return write(null);
     write({ src: card.getAttribute('src'), list: here, page: to, n: all.indexOf(card) });
     name(card);
   });

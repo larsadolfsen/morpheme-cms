@@ -1012,7 +1012,10 @@ async function checkCarousel(width, height) {
       );
     if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
     // The arrow keys move between the cards.
-    await root.locator('[data-carousel-item]').first().focus();
+    await root
+      .locator('[data-carousel-item]')
+      .first()
+      .evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).focus());
     await page.keyboard.press('ArrowRight');
     const at = await root.evaluate((el) =>
       [...el.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')),
@@ -1982,6 +1985,114 @@ async function checkCarouselMixedRow(width, height) {
 }
 
 /** A tap on a plain image opens it full screen (owner, 1 Dec 2026): the Lightbox opens at the tapped image, an item with a page does not open it, Escape closes it and the focus goes back; on a phone the images fill the screen edge to edge with 16 dp between two. */
+// An item that links to a page is the shared element of the container transform (`ui/transitions.ts`). An element whose contents `content-visibility: auto` skips when the page
+// appears again with Back has no captured new state, so its photo would fade instead of shrinking into the item. Every item with `data-mo-hero` is drawn, the lazy rows keep their rest.
+async function checkCarouselHeroDrawn(width, height) {
+  const label = `${width}px carousel hero drawn`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const m = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.mo-block-carousel [data-carousel-item]')];
+    const skipped = (el) => getComputedStyle(el).contentVisibility === 'auto';
+    const linked = items.filter((el) => el.querySelector('img[data-mo-hero]'));
+    return {
+      linked: linked.length,
+      plain: linked.filter((el) => !el.closest('.mo-has-cards')).length,
+      skippedLinked: linked.filter(skipped).length,
+      lazy: items.filter((el) => !el.querySelector('img[data-mo-hero]')).filter(skipped).length,
+    };
+  });
+  if (!m.linked) problems.push(`${label}: no carousel item with a page on the Blocks page`);
+  if (!m.plain) problems.push(`${label}: no plain row with an item that links to a page`);
+  if (m.skippedLinked)
+    problems.push(
+      `${label}: ${m.skippedLinked} items that link to a page skip their contents (content-visibility: auto), so Back cannot move their photo`,
+    );
+  if (!m.lazy) problems.push(`${label}: no item of a lazy row keeps content-visibility: auto`);
+  await page.close();
+}
+
+// A move to a page and Back leave the note of the container transform in the tab (`ui/transitions.ts`, kept for Back). A later click in the same tab on an item that is cut off by its row
+// names nothing, so the move is forward and Back is backward: a note left over must not name the page's image (QA of 0.19.9, step 4). Real Chromium, the plain row of the test page.
+async function checkCarouselHeroStaleNote(width, height) {
+  const label = `${width}px carousel stale note`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (!vt) return;
+      const log = (types) => {
+        const pseudos = document
+          .getAnimations()
+          .map((a) => a.effect?.pseudoElement ?? '')
+          .filter((p) => p.includes('mo-hero'));
+        const list = JSON.parse(sessionStorage.getItem('reveals') || '[]');
+        list.push({ types, hero: pseudos.length > 0 });
+        sessionStorage.setItem('reveals', JSON.stringify(list));
+      };
+      vt.ready.then(
+        () => log([...vt.types]),
+        () => log([...vt.types]),
+      );
+    });
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  const test = page.url();
+  const reveals = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('reveals') || '[]'));
+  const link = page.locator('.mo-block-carousel:not(.mo-has-cards) a[href$="/saturn/"]').first();
+  if (!(await link.count())) {
+    problems.push(`${label}: no plain row with an item that links to the Saturn page`);
+    return page.close();
+  }
+  // A finished move and Back, until the note is in the tab (the list may still be read when Back is revealed, which deletes it).
+  let noted = false;
+  for (let attempt = 0; attempt < 3 && !noted; attempt++) {
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await link.click();
+    await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.goBack();
+    await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    noted = await page.evaluate(() => sessionStorage.getItem('mo-hero') !== null);
+  }
+  if (!noted) {
+    problems.push(`${label}: no move and Back left the note of the move in the tab`);
+    return page.close();
+  }
+  // The same tab: the Saturn item is cut off by the row's edge, and a click that does not scroll goes to its page.
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  const cut = await link.evaluate((a) => {
+    const row = a.closest('[data-carousel-items]');
+    const item = a.closest('[data-carousel-item]');
+    row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.getBoundingClientRect().width / 2;
+    return new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done(a.getBoundingClientRect().left < row.getBoundingClientRect().left - 1))),
+    );
+  });
+  if (!cut) {
+    problems.push(`${label}: the Saturn item could not be cut off by its row`);
+    return page.close();
+  }
+  await link.evaluate((a) => a.click());
+  await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const forward = (await reveals()).at(-1);
+  if (!forward || forward.types.join() !== 'forward' || forward.hero)
+    problems.push(`${label}: a cut-off item after a finished move and Back got ${JSON.stringify(forward)}, not forward with no mo-hero`);
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  await page.goBack();
+  await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const back = (await reveals()).at(-1);
+  if (!back || back.types.join() !== 'backward' || back.hero)
+    problems.push(`${label}: Back from it got ${JSON.stringify(back)}, not backward with no mo-hero`);
+  await page.close();
+}
+
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -2292,6 +2403,8 @@ async function checkCarouselTouchNav(width, height, touch) {
     const at = `carousel ${k + 1} (${layout})`;
     const item = block.locator('[data-carousel-item]').first();
     if (touch) {
+      // An item with a page goes to it on a tap; this unit measures the buttons, not the navigation, so the tap's link is not followed (as in checkCarouselImageTap).
+      await item.evaluate((el) => el.querySelector('a[href]')?.addEventListener('click', (e) => e.preventDefault(), { once: true }));
       await item.tap({ timeout: 3000 }).catch(() => {});
       // The viewer an image or video opens is closed with a tap on its close button, as on a phone (an Escape key would make the item's focus a keyboard focus).
       const close = block.locator('dialog[open] [data-dialog-close]');
@@ -2968,6 +3081,8 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
+  unit('checkCarouselHeroDrawn 1280', () => checkCarouselHeroDrawn(1280, 900));
+  unit('checkCarouselHeroStaleNote 1280', () => checkCarouselHeroStaleNote(1280, 900));
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));

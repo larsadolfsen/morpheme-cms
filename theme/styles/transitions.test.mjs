@@ -170,11 +170,23 @@ test('an expressive site slides its pages on the standard scheme springs; no oth
   assert.deepEqual(SPRINGS.expressive.effects, SPRINGS.standard.effects, 'the fades move the same on every scheme');
 });
 
-// A page for the script: its cards' images (each `{ src, href, hidden }`, a card whose link goes to `href`, in a hidden list item or not), its first image (`hero`, an address) and the session's
-// storage (`store`, shared by the pages of one visit), the visitor's motion setting (`motion`) and whether storage is there at all.
-function pageOf({ cards = [], hero, store = new Map(), motion = false, storage = true } = {}) {
-  const images = cards.map(({ src, href, hidden = false }) => {
-    const link = { href: new URL(href, 'https://site.test').href };
+// A page for the script: its cards' images (each `{ src, href, hidden, clipped }`, a card whose link goes to `href`, in a hidden list item or not, and, in a row that scrolls sideways (`scroller`, the
+// Carousel's, 400 px wide with 1000 px of content), cut off by the row's edge or not), its first image (`hero`, an address) and the session's storage (`store`, shared by the pages of one visit), the
+// visitor's motion setting (`motion`) and whether storage is there at all.
+function pageOf({ cards = [], hero, store = new Map(), motion = false, storage = true, scroller = false } = {}) {
+  const row = scroller && {
+    overflowX: 'auto',
+    scrollWidth: 1000,
+    clientWidth: 400,
+    getBoundingClientRect: () => ({ left: 0, right: 400 }),
+    parentElement: null,
+  };
+  const images = cards.map(({ src, href, hidden = false, clipped = false }) => {
+    const link = {
+      href: new URL(href, 'https://site.test').href,
+      getBoundingClientRect: () => (clipped ? { left: 300, right: 500 } : { left: 10, right: 200 }),
+      parentElement: row || null,
+    };
     const image = {
       style: { viewTransitionName: '' },
       getAttribute: (name) => (name === 'src' ? src : null),
@@ -205,6 +217,7 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
         },
       },
       matchMedia: (query) => ({ matches: query === REDUCED_MOTION_QUERY && motion }),
+      getComputedStyle: (element) => ({ overflowX: element.overflowX ?? 'visible' }),
       sessionStorage: storage
         ? {
             getItem: (key) => store.get(key) ?? null,
@@ -231,7 +244,16 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
 function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about/', page = pageOf() } = {}) {
   const listeners = {};
   const location = new URL(here);
-  new Function('location', 'navigation', 'addEventListener', 'document', 'matchMedia', 'sessionStorage', transitionTypeScript(hrefs))(
+  new Function(
+    'location',
+    'navigation',
+    'addEventListener',
+    'document',
+    'matchMedia',
+    'getComputedStyle',
+    'sessionStorage',
+    transitionTypeScript(hrefs),
+  )(
     location,
     undefined,
     (name, fn) => {
@@ -239,6 +261,7 @@ function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about
     },
     page.env.document,
     page.env.matchMedia,
+    page.env.getComputedStyle,
     page.env.sessionStorage,
   );
   return listeners;
@@ -261,7 +284,16 @@ function reveal({
     activation: activation && { navigationType: kind, from: from && { url: from, index: fromIndex }, entry: { url: here, index } },
   };
   const listeners = {};
-  new Function('location', 'navigation', 'addEventListener', 'document', 'matchMedia', 'sessionStorage', transitionTypeScript(hrefs))(
+  new Function(
+    'location',
+    'navigation',
+    'addEventListener',
+    'document',
+    'matchMedia',
+    'getComputedStyle',
+    'sessionStorage',
+    transitionTypeScript(hrefs),
+  )(
     location,
     navigation,
     (name, fn) => {
@@ -269,6 +301,7 @@ function reveal({
     },
     page.env.document,
     page.env.matchMedia,
+    page.env.getComputedStyle,
     page.env.sessionStorage,
   );
   assert.deepEqual(Object.keys(listeners).sort(), ['click', 'pagereveal', 'pageswap']);
@@ -616,4 +649,103 @@ test("a post card is a source too: the image of a posts-block card (list or newe
     'or the text shows it first (rehypeResponsiveImages names that one)',
   );
   assert.match(layout, /hero=\{hero\}/, 'and the page waits for it');
+});
+
+test("a slide the row has cut off or scrolled away is none of the move, in either direction: the Carousel's cards", () => {
+  // Leaving: the first card to the page is cut off by the row's edge, so the second, whole in view, is named.
+  const store = new Map();
+  const list = pageOf({
+    store,
+    scroller: true,
+    cards: [
+      { src: '/images/a.webp', href: '/blog/a', clipped: true },
+      { src: '/images/a.webp', href: '/blog/a' },
+    ],
+  });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), [list.images[1]], 'only the card whole in view');
+  // Back: the row is scrolled so the card of the note is cut off again: no container transform, the move is backward.
+  const page = pageOf({ store, hero: '/images/a.webp' });
+  arrive(page, { here: '/blog/a/', from: '/blog/' });
+  const again = pageOf({
+    store,
+    scroller: true,
+    cards: [
+      { src: '/images/a.webp', href: '/blog/a', clipped: true },
+      { src: '/images/a.webp', href: '/blog/a', clipped: true },
+    ],
+  });
+  assert.deepEqual(arrive(again, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
+  assert.deepEqual(
+    again.images.filter((image) => image.style.viewTransitionName),
+    [],
+    'nothing named',
+  );
+  assert.ok(!store.has(HERO_KEY), 'the note is deleted');
+});
+
+test('a card clicked that the row has cut off moves nothing, whatever other card goes to the same page', () => {
+  const store = new Map();
+  const list = pageOf({
+    store,
+    scroller: true,
+    cards: [
+      { src: '/images/a.webp', href: '/blog/a', clipped: true },
+      { src: '/images/a.webp', href: '/blog/a' },
+    ],
+  });
+  const left = load({ here: 'https://site.test/blog/', page: list });
+  left.click({ target: { closest: () => list.images[0].link } });
+  assert.deepEqual(swap(left, list, { to: '/blog/a' }), [], 'nothing named');
+  assert.ok(!store.has(HERO_KEY), 'no note');
+  // A row that does not scroll sideways cuts nothing off, so its cards are as before.
+  const wide = pageOf({ scroller: false, cards: [{ src: '/images/a.webp', href: '/blog/a', clipped: true }] });
+  const still = load({ here: 'https://site.test/blog/', page: wide });
+  assert.deepEqual(swap(still, wide, { to: '/blog/a' }), [wide.images[0]]);
+});
+
+test('a carousel item that links to a page is a source too: the image of a card or a plain item has data-mo-hero', () => {
+  const view = read('../blocks/carousel/View.tsx');
+  assert.match(view, /data-mo-hero=\{item\.href \? '' : undefined\}/, 'only the image of an item that is a link');
+  assert.equal(view.match(/data-mo-hero=/g).length, 1, 'once, in the shared Picture that the card and the plain item both draw');
+});
+
+test('a note left by a finished move and Back does not name the image of a later move that names nothing: a cut-off or hidden card clicked goes forward, and Back backward', () => {
+  const store = new Map();
+  const row = (clipped) =>
+    pageOf({
+      store,
+      scroller: true,
+      cards: [
+        { src: '/images/a.webp', href: '/blog/a', clipped },
+        { src: '/images/a.webp', href: '/blog/a', clipped },
+      ],
+    });
+  // A move to the page and Back are finished: the note is kept.
+  const first = row(false);
+  const left = load({ here: 'https://site.test/blog/', page: first });
+  swap(left, first, { to: '/blog/a' });
+  const page = pageOf({ store, hero: '/images/a.webp' });
+  arrive(page, { here: '/blog/a/', from: '/blog/' });
+  page.heroImage.style.viewTransitionName = '';
+  const back = load({ here: 'https://site.test/blog/a/', page });
+  swap(back, page, { to: '/blog' });
+  assert.deepEqual(arrive(row(false), { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), [
+    'container-transform',
+  ]);
+  assert.ok(store.has(HERO_KEY), 'the note is kept after Back');
+  // The same tab: the card clicked is cut off, so nothing is named and the note must not stay to name the page's image.
+  const again = row(true);
+  const leaving = load({ here: 'https://site.test/blog/', page: again });
+  leaving.click({ target: { closest: () => again.images[0].link } });
+  assert.deepEqual(swap(leaving, again, { to: '/blog/a' }), [], 'nothing named');
+  assert.ok(!store.has(HERO_KEY), 'the old note is deleted');
+  const target = pageOf({ store, hero: '/images/a.webp' });
+  assert.deepEqual(arrive(target, { here: '/blog/a/', from: '/blog/' }), ['forward']);
+  assert.equal(target.heroImage.style.viewTransitionName, '', 'the page image is not named');
+  // Back from it is backward, with no card named.
+  const out = load({ here: 'https://site.test/blog/a/', page: target });
+  assert.deepEqual(swap(out, target, { to: '/blog' }), [], 'nothing named when leaving');
+  const list = row(true);
+  assert.deepEqual(arrive(list, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
 });
