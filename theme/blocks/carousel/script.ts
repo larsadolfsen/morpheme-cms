@@ -16,6 +16,7 @@ export default function carouselBlock() {
         src: '',
         alt: '',
         video: { src: el.dataset.carouselVideo, title: el.dataset.title ?? '', ratio: Number(el.dataset.aspect) || undefined },
+        from: el.querySelector<HTMLElement>('.mo-block-carousel__item-media') ?? el,
       };
     const img = el.querySelector<HTMLImageElement>('img')!;
     return {
@@ -26,6 +27,8 @@ export default function carouselBlock() {
       height: Number(img.getAttribute('height')) || undefined,
       alt: img.alt,
       caption: el.dataset.caption || undefined,
+      // The item's image is the one the Lightbox grows from and closes into (a container transform).
+      from: img,
     };
   };
   const view = (tapped: HTMLElement) => {
