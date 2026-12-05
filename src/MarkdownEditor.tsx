@@ -3504,10 +3504,12 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     const measure = () => {
       const style = getComputedStyle(bar);
       setBarWidth(bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
+      // The icon button's own box (its tokens are declared on it, so a probe of the same class reads the size the tools get).
       const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--mo-comp-icon-button-small-container-height)';
+      probe.className = 'mo-icon-button';
+      Object.assign(probe.style, { position: 'absolute', visibility: 'hidden' });
       bar.appendChild(probe);
-      const size = probe.getBoundingClientRect().width;
+      const size = probe.getBoundingClientRect().height;
       probe.remove();
       if (size > 0) setIconSize(size);
     };

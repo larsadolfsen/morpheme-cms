@@ -1,7 +1,7 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
+/* Design tokens (custom-property declarations) of the icon button, on the component. See docs/theme-token-files.md. */
 
 @layer components {
-  .mo-icon-button {
+  :where(.mo-icon-button) {
     --mo-comp-icon-button-box: var(--mo-comp-icon-button-small-container-height);
     --mo-comp-icon-button-ratio: 1;
     --mo-comp-icon-button-width: calc(var(--mo-comp-icon-button-box) * var(--mo-comp-icon-button-ratio));
@@ -11,6 +11,39 @@
     /* Round: half its height (see .mo-button's --mo-comp-button-round). */
     --mo-comp-icon-button-round: calc(var(--mo-comp-icon-button-box) / 2);
     --mo-comp-icon-button-corners: var(--mo-comp-icon-button-round);
+    --mo-comp-icon-button-outlined-width: var(--mo-comp-icon-button-small-outlined-outline-width);
+  }
+}
+/* M3's sizes: the container, the icon, the spaces beside it and the corners (docs/m3-tokens/md.comp.icon-button.<size>.json), and the outline of an outlined one. */
+@layer components {
+  :where(.mo-icon-button) {
+    --mo-comp-icon-button-square-radius: var(--mo-comp-button-small-container-shape-square);
+    --mo-comp-icon-button-xsmall-container-height: 2rem;
+    --mo-comp-icon-button-xsmall-icon-size: 1.25rem;
+    --mo-comp-icon-button-xsmall-square-radius: var(--mo-comp-button-xsmall-container-shape-square);
+    --mo-comp-icon-button-xsmall-narrow-leading-space: 0.25rem;
+    --mo-comp-icon-button-xsmall-narrow-trailing-space: 0.25rem;
+    --mo-comp-icon-button-xsmall-wide-leading-space: 0.625rem;
+    --mo-comp-icon-button-xsmall-wide-trailing-space: 0.625rem;
+    --mo-comp-icon-button-medium-container-height: 3.5rem;
+    --mo-comp-icon-button-medium-icon-size: 1.5rem;
+    --mo-comp-icon-button-medium-narrow-leading-space: 0.75rem;
+    --mo-comp-icon-button-medium-narrow-trailing-space: 0.75rem;
+    --mo-comp-icon-button-medium-wide-leading-space: 1.5rem;
+    --mo-comp-icon-button-medium-wide-trailing-space: 1.5rem;
+    --mo-comp-icon-button-large-size: 6rem;
+    --mo-comp-icon-button-large-icon-size: 2rem;
+    --mo-comp-icon-button-large-square-radius: var(--mo-comp-button-large-container-shape-square);
+    --mo-comp-icon-button-xlarge-size: 8.5rem;
+    --mo-comp-icon-button-xlarge-icon-size: 2.5rem;
+    --mo-comp-icon-button-xlarge-square-radius: var(--mo-comp-button-xlarge-container-shape-square);
+    --mo-comp-icon-button-narrow-ratio: 0.8;
+    --mo-comp-icon-button-wide-ratio: 1.3;
+    --mo-comp-icon-button-xsmall-outlined-outline-width: 1px;
+    --mo-comp-icon-button-small-outlined-outline-width: 1px;
+    --mo-comp-icon-button-medium-outlined-outline-width: 1px;
+    --mo-comp-icon-button-large-outlined-outline-width: 2px;
+    --mo-comp-icon-button-xlarge-outlined-outline-width: 3px;
   }
 }
 /* The sizes: Material's five, the small one the default; and the widths, narrower or wider than high. */
@@ -20,6 +53,7 @@
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-xsmall-icon-size);
     --mo-comp-icon-button-square: var(--mo-comp-icon-button-xsmall-square-radius);
     --mo-comp-icon-button-pressed: var(--mo-comp-button-xsmall-pressed-container-shape);
+    --mo-comp-icon-button-outlined-width: var(--mo-comp-icon-button-xsmall-outlined-outline-width);
   }
 }
 /* Extra small widths are M3's own: the icon plus the space on both sides (narrow 4, default 6, wide 10 dp; md.comp.icon-button.xsmall.<width>.leading-space). */
@@ -43,6 +77,7 @@
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-medium-icon-size);
     --mo-comp-icon-button-square: var(--mo-comp-icon-button-medium-container-shape-square);
     --mo-comp-icon-button-pressed: var(--mo-comp-button-medium-pressed-container-shape);
+    --mo-comp-icon-button-outlined-width: var(--mo-comp-icon-button-medium-outlined-outline-width);
   }
 }
 /* Medium widths are M3's own: the icon plus the space on both sides (narrow 12, default 16, wide 24 dp; md.comp.icon-button.medium.<width>.leading-space). */
@@ -66,6 +101,7 @@
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-large-icon-size);
     --mo-comp-icon-button-square: var(--mo-comp-icon-button-large-square-radius);
     --mo-comp-icon-button-pressed: var(--mo-comp-button-large-pressed-container-shape);
+    --mo-comp-icon-button-outlined-width: var(--mo-comp-icon-button-large-outlined-outline-width);
   }
 }
 @layer components {
@@ -74,6 +110,7 @@
     --mo-comp-icon-button-glyph: var(--mo-comp-icon-button-xlarge-icon-size);
     --mo-comp-icon-button-square: var(--mo-comp-icon-button-xlarge-square-radius);
     --mo-comp-icon-button-pressed: var(--mo-comp-button-xlarge-pressed-container-shape);
+    --mo-comp-icon-button-outlined-width: var(--mo-comp-icon-button-xlarge-outlined-outline-width);
   }
 }
 @layer components {
@@ -89,7 +126,7 @@
 /* The shapes: round (the default) or square; a toggle that is on takes the other one. */
 @layer components {
   :where(.mo-icon-button).mo-is-square,
-  .mo-icon-button[aria-pressed='true'] {
+  :where(.mo-icon-button)[aria-pressed='true'] {
     --mo-comp-icon-button-corners: var(--mo-comp-icon-button-square);
   }
 }
@@ -98,86 +135,340 @@
     --mo-comp-icon-button-corners: var(--mo-comp-icon-button-round);
   }
 }
+/* M3's colours of every kind: enabled, disabled and state layers, each colour with its opacity (docs/m3-tokens/md.comp.icon-button.<kind>.json). A pair's mix is its third token.
+   The pressed state layer is the ripple's wave (ripple.css), and a state's icon colour is the icon's, so neither is declared. */
 @layer components {
-  .mo-text-field__trailing-action {
-    --mo-comp-icon-button-standard-surface: transparent;
-    --mo-comp-icon-button-standard-line: transparent;
-    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-text-field-icon-color, var(--mo-comp-block-muted));
+  :where(.mo-icon-button) {
+    /* Icon button - Color - Standard (docs/m3-tokens/md.comp.icon-button.standard.json). */
+    --mo-comp-icon-button-standard-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-selected-icon-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-standard-disabled-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-standard-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-icon-button-standard-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-unselected-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-selected-hovered-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-standard-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-icon-button-standard-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-unselected-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-standard-selected-focused-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-standard-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-icon-button-standard-disabled-icon: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-standard-disabled-icon-color) calc(var(--mo-comp-icon-button-standard-disabled-icon-opacity) * 100%),
+      transparent
+    );
+    /* Icon button - Color - Filled (docs/m3-tokens/md.comp.icon-button.filled.json). */
+    --mo-comp-icon-button-filled-container-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-filled-unselected-container-color: var(--mo-sys-color-surface-container);
+    --mo-comp-icon-button-filled-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-icon-button-filled-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-filled-selected-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-disabled-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-filled-disabled-container-opacity: 0.1;
+    --mo-comp-icon-button-filled-disabled-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-filled-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-icon-button-filled-hovered-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-unselected-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-filled-selected-hovered-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-icon-button-filled-focused-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-unselected-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-filled-selected-focused-state-layer-color: var(--mo-sys-color-on-primary);
+    --mo-comp-icon-button-filled-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-icon-button-filled-disabled-container: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-filled-disabled-container-color) calc(var(--mo-comp-icon-button-filled-disabled-container-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-icon-button-filled-disabled-icon: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-filled-disabled-icon-color) calc(var(--mo-comp-icon-button-filled-disabled-icon-opacity) * 100%),
+      transparent
+    );
+    /* Icon button - Color - Tonal (docs/m3-tokens/md.comp.icon-button.tonal.json). */
+    --mo-comp-icon-button-tonal-container-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-icon-button-tonal-unselected-container-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-icon-button-tonal-selected-container-color: var(--mo-sys-color-secondary);
+    --mo-comp-icon-button-tonal-icon-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-unselected-icon-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-selected-icon-color: var(--mo-sys-color-on-secondary);
+    --mo-comp-icon-button-tonal-disabled-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-tonal-disabled-container-opacity: 0.1;
+    --mo-comp-icon-button-tonal-disabled-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-tonal-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-icon-button-tonal-hovered-state-layer-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-unselected-hovered-state-layer-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-selected-hovered-state-layer-color: var(--mo-sys-color-on-secondary);
+    --mo-comp-icon-button-tonal-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-icon-button-tonal-focused-state-layer-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-unselected-focused-state-layer-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-tonal-selected-focused-state-layer-color: var(--mo-sys-color-on-secondary);
+    --mo-comp-icon-button-tonal-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-icon-button-tonal-disabled-container: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-tonal-disabled-container-color) calc(var(--mo-comp-icon-button-tonal-disabled-container-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-icon-button-tonal-disabled-icon: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-tonal-disabled-icon-color) calc(var(--mo-comp-icon-button-tonal-disabled-icon-opacity) * 100%),
+      transparent
+    );
+    /* Icon button - Color - Outlined (docs/m3-tokens/md.comp.icon-button.outlined.json). */
+    --mo-comp-icon-button-outlined-outline-color: var(--mo-sys-color-outline-variant);
+    --mo-comp-icon-button-outlined-unselected-outline-color: var(--mo-sys-color-outline-variant);
+    --mo-comp-icon-button-outlined-selected-container-color: var(--mo-sys-color-inverse-surface);
+    --mo-comp-icon-button-outlined-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-selected-icon-color: var(--mo-sys-color-inverse-on-surface);
+    --mo-comp-icon-button-outlined-disabled-outline-color: var(--mo-sys-color-outline-variant);
+    --mo-comp-icon-button-outlined-unselected-disabled-outline-color: var(--mo-sys-color-outline-variant);
+    --mo-comp-icon-button-outlined-selected-disabled-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-outlined-selected-disabled-container-opacity: 0.1;
+    --mo-comp-icon-button-outlined-disabled-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-outlined-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-icon-button-outlined-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-unselected-hovered-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-selected-hovered-state-layer-color: var(--mo-sys-color-inverse-on-surface);
+    --mo-comp-icon-button-outlined-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-icon-button-outlined-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-unselected-focused-state-layer-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-icon-button-outlined-selected-focused-state-layer-color: var(--mo-sys-color-inverse-on-surface);
+    --mo-comp-icon-button-outlined-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-icon-button-outlined-selected-disabled-container: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-outlined-selected-disabled-container-color)
+        calc(var(--mo-comp-icon-button-outlined-selected-disabled-container-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-icon-button-outlined-disabled-icon: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-outlined-disabled-icon-color) calc(var(--mo-comp-icon-button-outlined-disabled-icon-opacity) * 100%),
+      transparent
+    );
+    /* Not M3's: a toolbar's selected standard button has a container (md.comp.toolbar.*.selected.button.container.color), which a context sets. */
+    --mo-comp-icon-button-standard-selected-container-color: transparent;
+  }
+}
+/* The current values: what the one rule in ui/buttons.css paints. A kind, a selection and a state only switch these to M3's tokens above. */
+@layer components {
+  :where(.mo-icon-button) {
+    --mo-comp-icon-button-container: transparent;
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-icon-color);
+    --mo-comp-icon-button-outline: transparent;
+    --mo-comp-icon-button-outline-width: 0;
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-standard-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-standard-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-standard-focused-state-layer-opacity);
+    --mo-comp-icon-button-state-layer-opacity: 0;
+    /* The state layer over the container: the mix when pointed at or focused; at rest the container itself, so the button is painted with the container's own colour. */
+    --mo-comp-icon-button-state-layer: var(--mo-comp-icon-button-container);
+    --mo-comp-icon-button-state-layer-mix: color-mix(
+      in srgb,
+      var(--mo-comp-icon-button-state-layer-color) calc(var(--mo-comp-icon-button-state-layer-opacity) * 100%),
+      var(--mo-comp-icon-button-container)
+    );
+  }
+}
+/* The kinds, and a toggle off and on. */
+@layer components {
+  :where(.mo-icon-button).mo-is-standard {
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-standard-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-standard-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-standard-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-standard[aria-pressed='false'] {
+    --mo-comp-icon-button-container: transparent;
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-unselected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-standard-unselected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-standard-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-standard-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-standard[aria-pressed='true'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-standard-selected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-selected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-standard-selected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-standard-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-standard-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-filled {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-filled-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-filled-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-filled-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-filled[aria-pressed='false'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-unselected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-unselected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-filled-unselected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-filled-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-filled-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-filled[aria-pressed='true'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-selected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-selected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-filled-selected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-filled-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-filled-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-tonal {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-tonal-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-tonal-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-tonal-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-tonal-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-tonal-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-tonal[aria-pressed='false'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-tonal-unselected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-tonal-unselected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-tonal-unselected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-tonal-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-tonal-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-tonal[aria-pressed='true'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-tonal-selected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-tonal-selected-icon-color);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-tonal-selected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-tonal-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-tonal-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-outlined {
+    --mo-comp-icon-button-container: transparent;
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-outlined-icon-color);
+    --mo-comp-icon-button-outline: var(--mo-comp-icon-button-outlined-outline-color);
+    --mo-comp-icon-button-outline-width: var(--mo-comp-icon-button-outlined-width);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-outlined-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-outlined-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-outlined-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-outlined[aria-pressed='false'] {
+    --mo-comp-icon-button-container: transparent;
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-outlined-unselected-icon-color);
+    --mo-comp-icon-button-outline: var(--mo-comp-icon-button-outlined-unselected-outline-color);
+    --mo-comp-icon-button-outline-width: var(--mo-comp-icon-button-outlined-width);
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-outlined-unselected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-outlined-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-outlined-focused-state-layer-opacity);
+  }
+  :where(.mo-icon-button).mo-is-outlined[aria-pressed='true'] {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-outlined-selected-container-color);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-outlined-selected-icon-color);
+    --mo-comp-icon-button-outline-width: 0;
+    --mo-comp-icon-button-state-layer-color: var(--mo-comp-icon-button-outlined-selected-hovered-state-layer-color);
+    --mo-comp-icon-button-hovered-opacity: var(--mo-comp-icon-button-outlined-hovered-state-layer-opacity);
+    --mo-comp-icon-button-focused-opacity: var(--mo-comp-icon-button-outlined-focused-state-layer-opacity);
+  }
+}
+/* Disabled (M3, States): the icon is On surface at 38 %, a container On surface at 10 %, an outlined one off keeps its outline; no state layer. A busy one keeps its colours. */
+@layer components {
+  :where(.mo-icon-button).mo-is-standard:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-standard-disabled-icon);
+  }
+  :where(.mo-icon-button).mo-is-filled:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-filled-disabled-container);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-filled-disabled-icon);
+  }
+  :where(.mo-icon-button).mo-is-tonal:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-tonal-disabled-container);
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-tonal-disabled-icon);
+  }
+  :where(.mo-icon-button).mo-is-outlined:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-icon: var(--mo-comp-icon-button-outlined-disabled-icon);
+    --mo-comp-icon-button-outline: var(--mo-comp-icon-button-outlined-disabled-outline-color);
+  }
+  :where(.mo-icon-button).mo-is-outlined[aria-pressed='false']:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-outline: var(--mo-comp-icon-button-outlined-unselected-disabled-outline-color);
+  }
+  :where(.mo-icon-button).mo-is-outlined[aria-pressed='true']:is(:disabled, [aria-disabled='true']):not(.mo-icon-button__busy) {
+    --mo-comp-icon-button-container: var(--mo-comp-icon-button-outlined-selected-disabled-container);
+  }
+}
+/* The states: a state layer (M3's hovered and focused; pressed is the ripple's wave and shows the container at rest). */
+@layer components {
+  @media (hover: hover) {
+    :where(.mo-icon-button):not(:is(:disabled, [aria-disabled='true'])):hover {
+      --mo-comp-icon-button-state-layer-opacity: var(--mo-comp-icon-button-hovered-opacity);
+      --mo-comp-icon-button-state-layer: var(--mo-comp-icon-button-state-layer-mix);
+    }
+  }
+  :where(.mo-icon-button):not(:is(:disabled, [aria-disabled='true'])):focus-visible {
+    --mo-comp-icon-button-state-layer-opacity: var(--mo-comp-icon-button-focused-opacity);
+    --mo-comp-icon-button-state-layer: var(--mo-comp-icon-button-state-layer-mix);
+  }
+  :where(.mo-icon-button):not(:is(:disabled, [aria-disabled='true'])):active {
+    --mo-comp-icon-button-state-layer-opacity: 0;
+    --mo-comp-icon-button-state-layer: var(--mo-comp-icon-button-container);
+  }
+}
+/* Contexts (docs/theme-token-files.md, Contexts): the parts that set M3's tokens of the icon button inside them, never on it. A text field's trailing buttons are bare, in its icon colour. */
+@layer components {
+  .mo-text-field__container .mo-icon-button {
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-text-field-icon-color);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-comp-text-field-icon-color);
   }
 }
 @layer components {
   @media (width >= 37.5rem) {
-    :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__header {
+    :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] > .mo-sheet__header .mo-icon-button {
       --mo-comp-icon-button-small-container-height: 3rem;
       --mo-comp-icon-button-small-icon-size: 1.5rem;
     }
   }
 }
+/* A snackbar (the inverse surface): its close button and the state layers in the snackbar's colours. */
 @layer components {
-  .mo-snackbar {
+  .mo-snackbar .mo-icon-button {
     --mo-comp-icon-button-small-container-height: var(--mo-comp-snackbar-close-size);
-    --mo-comp-icon-button-standard-surface: transparent;
-    --mo-comp-icon-button-standard-line: transparent;
     --mo-comp-icon-button-standard-icon-color: var(--mo-comp-snackbar-close-text);
+    --mo-comp-icon-button-standard-hovered-state-layer-color: var(--mo-comp-snackbar-close-text);
+    --mo-comp-icon-button-standard-focused-state-layer-color: var(--mo-comp-snackbar-close-text);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-comp-snackbar-close-text);
+    --mo-comp-icon-button-standard-unselected-hovered-state-layer-color: var(--mo-comp-snackbar-close-text);
+    --mo-comp-icon-button-standard-unselected-focused-state-layer-color: var(--mo-comp-snackbar-close-text);
   }
 }
+/* A vibrant toolbar (md.comp.toolbar.vibrant.*): its buttons rest on the toolbar in its text colour; a toggle that is on is Surface container with On surface. */
 @layer components {
-  :where(.mo-toolbar).mo-is-vibrant {
-    --mo-comp-icon-button-standard-surface: transparent;
-    --mo-comp-icon-button-standard-line: transparent;
-    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
-    --mo-comp-icon-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
-    --mo-comp-icon-button-filled-hover: color-mix(
-      in srgb,
-      var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container))
-        calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
-      var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
-    );
-    --mo-comp-icon-button-filled-icon-color: var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container));
+  :where(.mo-toolbar).mo-is-vibrant .mo-icon-button {
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-hovered-state-layer-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-focused-state-layer-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-unselected-hovered-state-layer-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-unselected-focused-state-layer-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-standard-selected-container-color: var(--mo-sys-color-surface-container);
+    --mo-comp-icon-button-standard-selected-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-standard-selected-hovered-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-standard-selected-focused-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-icon-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text);
+    --mo-comp-icon-button-filled-icon-color: var(--mo-comp-toolbar-vibrant-surface);
+    --mo-comp-icon-button-filled-hovered-state-layer-color: var(--mo-comp-toolbar-vibrant-surface);
+    --mo-comp-icon-button-filled-focused-state-layer-color: var(--mo-comp-toolbar-vibrant-surface);
   }
 }
-
-/* Defaults with a plain value, read with no fallback (docs/theme-token-files.md, Adding a token). Material re-declares where its value differs. */
+/* A standard toolbar (md.comp.toolbar.standard.selected.*): a toggle that is on is Secondary container with On secondary container. */
 @layer components {
-  :root {
-    --mo-comp-icon-button-standard-surface: transparent;
-    --mo-comp-icon-button-standard-line: transparent;
-    --mo-comp-icon-button-filled-line: transparent;
-    --mo-comp-icon-button-tonal-line: transparent;
-    --mo-comp-icon-button-square-radius: var(--mo-comp-button-small-container-shape-square);
-    --mo-comp-icon-button-xsmall-container-height: 2rem;
-    --mo-comp-icon-button-xsmall-icon-size: 1.25rem;
-    --mo-comp-icon-button-xsmall-square-radius: var(--mo-comp-button-xsmall-container-shape-square);
-    --mo-comp-icon-button-xsmall-narrow-leading-space: 0.25rem;
-    --mo-comp-icon-button-xsmall-narrow-trailing-space: 0.25rem;
-    --mo-comp-icon-button-xsmall-wide-leading-space: 0.625rem;
-    --mo-comp-icon-button-xsmall-wide-trailing-space: 0.625rem;
-    --mo-comp-icon-button-medium-container-height: 3.5rem;
-    --mo-comp-icon-button-medium-icon-size: 1.5rem;
-    --mo-comp-icon-button-medium-narrow-leading-space: 0.75rem;
-    --mo-comp-icon-button-medium-narrow-trailing-space: 0.75rem;
-    --mo-comp-icon-button-medium-wide-leading-space: 1.5rem;
-    --mo-comp-icon-button-medium-wide-trailing-space: 1.5rem;
-    --mo-comp-icon-button-large-size: 6rem;
-    --mo-comp-icon-button-large-icon-size: 2rem;
-    --mo-comp-icon-button-large-square-radius: var(--mo-comp-button-large-container-shape-square);
-    --mo-comp-icon-button-xlarge-size: 8.5rem;
-    --mo-comp-icon-button-xlarge-icon-size: 2.5rem;
-    --mo-comp-icon-button-xlarge-square-radius: var(--mo-comp-button-xlarge-container-shape-square);
-    --mo-comp-icon-button-narrow-ratio: 0.8;
-    --mo-comp-icon-button-wide-ratio: 1.3;
+  :where(.mo-toolbar).mo-is-standard .mo-icon-button {
+    --mo-comp-icon-button-standard-selected-container-color: var(--mo-sys-color-secondary-container);
+    --mo-comp-icon-button-standard-selected-icon-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-standard-selected-hovered-state-layer-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-icon-button-standard-selected-focused-state-layer-color: var(--mo-sys-color-on-secondary-container);
   }
 }
-/* Defaults that follow a colour role: declared again on a section that sets a colour. */
+/* A section on a colour: the accent and its on-colour (the section swap of tokens/blocks/sys.css) reach the buttons inside it. */
 @layer components {
-  :root,
   :is(
       :where(.mo-text-section).mo-is-primary,
       :where(.mo-text-section).mo-is-secondary,
       :where(.mo-text-section).mo-is-tertiary,
       :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
     )
-    > *,
+    > *
+    .mo-icon-button,
   .mo-editor-text
     .ProseMirror
     > :is(
@@ -185,19 +476,14 @@
       [data-section-color='secondary'],
       [data-section-color='tertiary'],
       [data-section-picture]:not([data-section-color])
-    ) {
+    )
+    .mo-icon-button {
     --mo-comp-icon-button-filled-container-color: var(--mo-comp-block-accent);
     --mo-comp-icon-button-filled-icon-color: var(--mo-comp-block-on-accent);
-    --mo-comp-icon-button-filled-hover: var(--mo-comp-block-accent-hover);
-    --mo-comp-icon-button-standard-selected-text: var(--mo-comp-block-accent);
-  }
-}
-/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
-@layer components {
-  .mo-block-cards__primary .mo-block-cards__card,
-  .mo-block-cards__secondary .mo-block-cards__card,
-  .mo-block-cards__tertiary .mo-block-cards__card {
-    --mo-comp-icon-button-filled-container-color: var(--mo-comp-block-accent);
-    --mo-comp-icon-button-standard-selected-text: var(--mo-comp-block-accent);
+    --mo-comp-icon-button-filled-hovered-state-layer-color: var(--mo-comp-block-on-accent);
+    --mo-comp-icon-button-filled-focused-state-layer-color: var(--mo-comp-block-on-accent);
+    --mo-comp-icon-button-standard-selected-icon-color: var(--mo-comp-block-accent);
+    --mo-comp-icon-button-standard-selected-hovered-state-layer-color: var(--mo-comp-block-accent);
+    --mo-comp-icon-button-standard-selected-focused-state-layer-color: var(--mo-comp-block-accent);
   }
 }

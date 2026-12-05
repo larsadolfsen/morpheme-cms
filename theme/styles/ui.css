@@ -11,9 +11,8 @@
   blocks.css, lib/motion.ts), which the owner chooses under "Motion": what moves, grows or changes shape the spatial
   ones (fast for what answers a press), a colour, a shadow or a fade the effects ones.
 
-  A theme changes it with the variables below, in :root in its styles/global.css, and with rules on the classes in
-  @layer components where a variable is not enough (a state: pointed at, pressed). Each variable is read with no fallback; a surface that
-  sets a role for what is on it declares the variables that point at that role again (`docs/theme-token-files.md`, *Adding a token*, step 5). Every theme imports this file: base.css does, and a theme that writes all its CSS itself
+  A theme sets a component's tokens on the component and the system tokens on :root (`docs/theme-token-files.md`, *Adding a token*), and adds rules on the classes in
+  @layer components where a token is not enough. Each token is read with no fallback. Every theme imports this file: base.css does, and a theme that writes all its CSS itself
   imports it with blocks.css.
 
 

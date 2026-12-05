@@ -114,7 +114,7 @@
     --mo-comp-text-field-supporting-color: var(--mo-comp-block-muted);
   }
 }
-/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Local selectors). */
+/* Local selectors: a card on a colour redeclares the roles it paints with, so these follow them (docs/theme-token-files.md, Contexts). */
 @layer components {
   .mo-block-cards__primary .mo-block-cards__card,
   .mo-block-cards__secondary .mo-block-cards__card,

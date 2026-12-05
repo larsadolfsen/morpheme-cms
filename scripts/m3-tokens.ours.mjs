@@ -264,11 +264,6 @@ export const ours = [
   },
   { token: '--mo-comp-grid-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
-    token: '--mo-comp-icon-button-outlined-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
     token: '--mo-comp-list-item-disabled-opacity',
     reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
   },
@@ -1198,76 +1193,6 @@ export const ours = [
     token: '--mo-comp-fab-tertiary-text',
     reason:
       'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-icon-button-filled-hover',
-    reason:
-      'A state colour (a state layer over the container) the theme names itself; M3 holds it as the state layer token, which the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-icon-button-filled-line',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-large-size',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-large-square-radius',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-narrow-ratio',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-square-radius',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-standard-line',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-standard-selected-text',
-    reason:
-      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-icon-button-standard-surface',
-    reason:
-      'A colour of the part by our own name, pointing at its role; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-icon-button-tonal-line',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-wide-ratio',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-xlarge-size',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-xlarge-square-radius',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
-  },
-  {
-    token: '--mo-comp-icon-button-xsmall-square-radius',
-    reason:
-      'A size, space or timing of the part by our own name (0.19.10, step 4.1: read with no fallback); M3 prints it on its specs page, not as a token.',
   },
   {
     token: '--mo-comp-split-button-gap',

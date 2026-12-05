@@ -805,6 +805,21 @@ html {
   z-index: 1;
 }
 
+/* A block's drag handle (.mo-site-block-handle): its icon is on-surface-variant, and disabled (while several blocks are selected) on-surface at 38 %
+   (M3 States: disabled content opacity 0.38), as the standard icon button's disabled icon. The tokens are declared on the handle, so the mix is resolved where the
+   handle sits and follows a section's swap of on-surface (Primary, Secondary, Tertiary, an image); declared on :root it would be resolved once, from the page's. */
+:where(.mo-editor-text .mo-site-block-handle) {
+  --mo-comp-editor-block-handle-icon-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-editor-block-handle-disabled-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-editor-block-handle-disabled-icon-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  --mo-comp-editor-block-handle-disabled-icon: color-mix(
+    in srgb,
+    var(--mo-comp-editor-block-handle-disabled-icon-color) calc(var(--mo-comp-editor-block-handle-disabled-icon-opacity) * 100%),
+    transparent
+  );
+  --mo-comp-editor-block-handle-icon: var(--mo-comp-editor-block-handle-icon-color);
+}
+
 .mo-editor-text .mo-site-block-handle {
   position: absolute;
   top: 0.5rem;
@@ -824,7 +839,7 @@ html {
   border: 0;
   border-radius: 50%;
   background: var(--mo-sys-color-surface);
-  color: var(--mo-sys-color-on-surface-variant);
+  color: var(--mo-comp-editor-block-handle-icon);
   cursor: grab;
   touch-action: none;
   transition: opacity var(--mo-sys-motion-spring-default-effects);
@@ -899,16 +914,6 @@ html {
   padding-inline-end: calc(3rem - var(--mo-comp-editor-frame-outset));
 }
 
-/* A button that cannot be used (a block that cannot move further): shown, in its place, with the reason; the theme's disabled look, no state layer. */
-.mo-editor-text .mo-site-block-row [data-row][aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
-  cursor: default;
-}
-
-.mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
-  background: transparent;
-}
-
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
   top: calc(1.5px + var(--mo-comp-card-gap, 0.5rem) + 0.25rem);
@@ -919,9 +924,9 @@ html {
   background: transparent;
 }
 
-/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
+/* Disabled while several blocks are selected: the disabled icon colour (the handle's tokens), no grab cursor. */
 .mo-editor-text .mo-site-block-handle[aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  --mo-comp-editor-block-handle-icon: var(--mo-comp-editor-block-handle-disabled-icon);
   cursor: default;
 }
 
@@ -1275,7 +1280,7 @@ html {
    rests as the other tools do, in the standard icon button's colour (never the accent: only a tool that is on has it). */
 .mo-toolbar__menu-button,
 .mo-toolbar__menu-button:hover {
-  color: var(--mo-comp-icon-button-standard-icon-color);
+  color: var(--mo-sys-color-on-surface-variant);
 }
 
 /* Disabled (Alignment beside a block): on-surface at 38 %, as the standard icon buttons beside it (M3 States: "Disabled state layer opacity 0.38"). */
@@ -1863,8 +1868,8 @@ main[tabindex='-1']:focus {
 /* The editor's own screens keep their icon buttons 48 px (a target they owe, checked in block-bar.mjs, page-rows.mjs and search-and-palette.mjs): the top bar,
    and the command palette's field row; the page editor's action row is Material's small icon button as the theme draws it. Material's small icon button is 40 dp with a 48 dp target, and the theme draws
    no target area beyond the container yet; the theme's own parts, and so the editor's gallery of them, keep the 40 dp. */
-.mo-editor-screen-bar,
-[data-search-controlled] .mo-search-view__header {
+.mo-editor-screen-bar .mo-icon-button,
+[data-search-controlled] .mo-search-view__header .mo-icon-button {
   --mo-comp-icon-button-small-container-height: 3rem;
 }
 

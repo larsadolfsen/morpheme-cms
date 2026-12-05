@@ -1783,7 +1783,12 @@ export function ChoiceTile({
     '--mo-comp-icon-button-outlined-selected-icon-color': role
       ? `var(--mo-sys-color-on-${role})`
       : 'var(--mo-sys-color-inverse-on-surface)',
-    ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
+    ...(iconColor
+      ? {
+          '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)',
+          '--mo-comp-icon-button-outlined-unselected-icon-color': 'var(--mo-comp-icon-color)',
+        }
+      : {}),
   } as CSSProperties;
   return (
     <SiteIconButton
@@ -2639,8 +2644,7 @@ export function ColorTiles({ colors, label }: { colors: ColorTile[]; label: stri
           const vars = {
             background: color,
             color: text,
-            '--mo-comp-icon-button-standard-icon-color': text,
-            '--mo-comp-icon-button-standard-selected-text': text,
+            '--mo-comp-editor-color-tile-text': text,
           } as CSSProperties;
           return (
             <li key={name} className="mo-stack mo-editor-color-tile" style={vars}>

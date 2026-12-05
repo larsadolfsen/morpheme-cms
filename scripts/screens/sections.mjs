@@ -29,6 +29,43 @@ async function checkPreviewSection() {
   await page.close();
 }
 
+/** A block's drag handle that is disabled (several blocks are selected) draws its icon in the section's own on-colour at M3's disabled opacity, in a section on Primary, Secondary or Tertiary and on an image: the handle's tokens are declared on the handle, so the mix is resolved in the section (declared on :root it was resolved from the page's on-surface). */
+async function checkDisabledHandleInSections() {
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US', colorScheme: scheme });
+    page.on('pageerror', (e) => problems.push(`Disabled handle in sections ${scheme}: ${e.message}`));
+    await openEditor(page, site);
+    await page.goto(`${site}/editor/#${BUILT_PAGE}`);
+    await page.waitForSelector('.ProseMirror');
+    const got = await page.evaluate(() => {
+      const root = document.querySelector('.ProseMirror');
+      const out = {};
+      for (const kind of ['surface', 'primary', 'secondary', 'tertiary', 'picture']) {
+        const section = document.createElement('div');
+        if (kind === 'picture') section.setAttribute('data-section-picture', '');
+        else if (kind !== 'surface') section.setAttribute('data-section-color', kind);
+        const handle = document.createElement('button');
+        handle.className = 'mo-site-block-handle';
+        handle.setAttribute('aria-disabled', 'true');
+        const probe = document.createElement('span');
+        probe.style.color =
+          'color-mix(in srgb, var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%), transparent)';
+        section.append(handle, probe);
+        root.append(section);
+        out[kind] = { handle: getComputedStyle(handle).color, want: getComputedStyle(probe).color };
+        section.remove();
+      }
+      return out;
+    });
+    for (const [kind, { handle, want }] of Object.entries(got))
+      if (handle !== want)
+        problems.push(
+          `Disabled handle in sections ${scheme}: on ${kind} the icon is ${handle}, not the section's on-surface at the disabled opacity (${want})`,
+        );
+    await page.close();
+  }
+}
+
 /** A filled card with a video, a headline and a text, in a section on Primary, Secondary or Tertiary (card colour: the same container colour, or none), reads 4.5:1 on its own surface in light and dark mode, on a phone and a computer: its text, the video's title and the play button (3:1) take the container's on-colour, not the section's. */
 async function checkSectionCardContrast() {
   const lum = ([r, g, b]) => {
@@ -682,6 +719,7 @@ export function register(unit) {
   unit('checkTapBelowSection 375', () => checkTapBelowSection(375, true));
   unit('checkTapBelowSection 1280', () => checkTapBelowSection(1280, false));
   unit('checkPreviewSection', () => checkPreviewSection());
+  unit('checkDisabledHandleInSections', () => checkDisabledHandleInSections());
   unit('checkFullSection', () => checkFullSection());
   unit('checkH1SectionGap', () => checkH1SectionGap());
   unit('checkFocusFrame', () => checkFocusFrame());

@@ -1,0 +1,7 @@
+{
+  "id": "icon-button-tokens",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Ikonknapper",
+  "text": "Ikonknapper viser, hvor du peger, og hvor fokus er. Hover og fokus lægger Material 3’s lag på alle slags, knapper med ramme beholder kantens farve, og deaktiverede knapper bruger Material 3’s farver for deaktiveret."
+}

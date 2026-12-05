@@ -17,7 +17,10 @@
     box-shadow: none;
   }
   .mo-lightbox .mo-icon-button {
-    color: var(--mo-comp-lightbox-ink);
+    --mo-comp-icon-button-standard-icon-color: var(--mo-comp-lightbox-ink);
+    --mo-comp-icon-button-standard-unselected-icon-color: var(--mo-comp-lightbox-ink);
+    --mo-comp-icon-button-standard-hovered-state-layer-color: var(--mo-comp-lightbox-ink);
+    --mo-comp-icon-button-standard-focused-state-layer-color: var(--mo-comp-lightbox-ink);
   }
   .mo-lightbox__header {
     display: flex;
