@@ -1,13 +1,222 @@
-/* Design tokens (custom-property declarations) moved out of the stylesheet that uses them; selectors, layers and order are unchanged. See docs/theme-token-files.md. */
-
+/* Design tokens (custom-property declarations) of the checkbox: Material 3's tokens (docs/m3-tokens/md.comp.checkbox.json), the current values that the one paint
+   rule of ui/checkbox.css reads, the states that switch them, and the contexts. See docs/theme-token-files.md. */
+/* M3 (Checkbox, Specs and States): an 18dp box with a 2dp outline and 2dp corners, filled when on, the state layer 40dp round. */
 @layer components {
-  .mo-list__item-control {
-    --mo-comp-checkbox-gap: 0;
-    --mo-comp-checkbox-offset: 0;
+  :where(.mo-checkbox) {
+    --mo-comp-checkbox-container-width: 1.125rem;
+    --mo-comp-checkbox-container-height: 1.125rem;
+    --mo-comp-checkbox-container-size: 1.125rem;
+    --mo-comp-checkbox-container-shape: 0.125rem;
+    --mo-comp-checkbox-unselected-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-outline-width: 0;
+    --mo-comp-checkbox-icon-size: 1.125rem;
+    --mo-comp-checkbox-state-layer-size: 2.5rem;
+    --mo-comp-checkbox-state-layer-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-checkbox-focus-indicator-color: var(--mo-sys-state-focus-indicator-color);
+    --mo-comp-checkbox-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+    --mo-comp-checkbox-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    --mo-comp-checkbox-unselected-outline-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-checkbox-selected-container-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-unselected-error-outline-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-selected-error-container-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-selected-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-checkbox-selected-error-icon-color: var(--mo-sys-color-on-error);
+    --mo-comp-checkbox-unselected-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-hover-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-hover-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-hover-container-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-selected-hover-outline-width: 0;
+    --mo-comp-checkbox-unselected-error-hover-outline-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-unselected-error-hover-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-error-hover-container-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-selected-error-hover-outline-width: 0;
+    --mo-comp-checkbox-selected-hover-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-checkbox-selected-error-hover-icon-color: var(--mo-sys-color-on-error);
+    --mo-comp-checkbox-unselected-hover-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-selected-hover-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-selected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-checkbox-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-checkbox-error-hover-state-layer-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-error-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+    --mo-comp-checkbox-unselected-focus-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-focus-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-focus-container-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-selected-focus-outline-width: 0;
+    --mo-comp-checkbox-unselected-error-focus-outline-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-unselected-error-focus-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-error-focus-container-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-selected-error-focus-outline-width: 0;
+    --mo-comp-checkbox-selected-focus-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-checkbox-selected-error-focus-icon-color: var(--mo-sys-color-on-error);
+    --mo-comp-checkbox-unselected-focus-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-selected-focus-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-selected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-checkbox-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-checkbox-error-focus-state-layer-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-error-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+    --mo-comp-checkbox-unselected-pressed-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-pressed-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-pressed-container-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-selected-pressed-outline-width: 0;
+    --mo-comp-checkbox-unselected-error-pressed-outline-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-unselected-error-pressed-outline-width: 0.125rem;
+    --mo-comp-checkbox-selected-error-pressed-container-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-selected-error-pressed-outline-width: 0;
+    --mo-comp-checkbox-selected-pressed-icon-color: var(--mo-sys-color-on-primary);
+    --mo-comp-checkbox-selected-error-pressed-icon-color: var(--mo-sys-color-on-error);
+    --mo-comp-checkbox-unselected-pressed-icon-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-selected-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-selected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-checkbox-unselected-pressed-state-layer-color: var(--mo-sys-color-primary);
+    --mo-comp-checkbox-unselected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-checkbox-error-pressed-state-layer-color: var(--mo-sys-color-error);
+    --mo-comp-checkbox-error-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+    --mo-comp-checkbox-unselected-disabled-outline-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-unselected-disabled-outline-width: 0.125rem;
+    --mo-comp-checkbox-unselected-disabled-container-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-checkbox-selected-disabled-container-color: var(--mo-sys-color-on-surface);
+    --mo-comp-checkbox-selected-disabled-container-opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+    --mo-comp-checkbox-selected-disabled-container-outline-width: 0;
+    --mo-comp-checkbox-selected-disabled-icon-color: var(--mo-sys-color-surface);
   }
 }
+/* A colour and its opacity as one colour, for what M3 prints as a pair (a theme sets the pair's two tokens, never the mix). */
 @layer components {
-  .mo-list__item-select-box {
+  :where(.mo-checkbox) {
+    --mo-comp-checkbox-unselected-disabled-outline-mix: color-mix(
+      in srgb,
+      var(--mo-comp-checkbox-unselected-disabled-outline-color) calc(var(--mo-comp-checkbox-unselected-disabled-container-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-checkbox-selected-disabled-container-mix: color-mix(
+      in srgb,
+      var(--mo-comp-checkbox-selected-disabled-container-color) calc(var(--mo-comp-checkbox-selected-disabled-container-opacity) * 100%),
+      transparent
+    );
+  }
+}
+/* Ours (M3 prints them on its specs page only): the room before the name, the 48dp target, the label's room above and below, the 40dp state layer's margins that leave the 18dp box where the name's first line stands, the name and the line under it. */
+@layer components {
+  :where(.mo-checkbox) {
+    --mo-comp-checkbox-gap: 1rem;
+    --mo-comp-checkbox-target-size: 3rem;
+    --mo-comp-checkbox-padding-block: 0.75rem;
+    --mo-comp-checkbox-box-margin: -0.5rem -0.6875rem -0.6875rem;
+    --mo-comp-checkbox-label-weight: 500;
+    --mo-comp-checkbox-supporting-color: var(--mo-sys-color-on-surface-variant);
+    --mo-comp-checkbox-error-supporting-color: var(--mo-sys-color-error);
+  }
+}
+/* The current values: what the paint rule of ui/checkbox.css reads. The selection, an error and the states only switch these to M3's tokens above. */
+@layer components {
+  :where(.mo-checkbox) {
+    --mo-comp-checkbox-paint-container: transparent;
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-unselected-outline-color);
+    --mo-comp-checkbox-paint-outline-width: var(--mo-comp-checkbox-unselected-outline-width);
+    --mo-comp-checkbox-paint-icon: var(--mo-comp-checkbox-unselected-icon-color);
+    --mo-comp-checkbox-paint-hovered-outline: var(--mo-comp-checkbox-unselected-hover-outline-color);
+    --mo-comp-checkbox-paint-focused-outline: var(--mo-comp-checkbox-unselected-focus-outline-color);
+    --mo-comp-checkbox-paint-pressed-outline: var(--mo-comp-checkbox-unselected-pressed-outline-color);
+    --mo-comp-checkbox-state-layer-color: var(--mo-comp-checkbox-unselected-hover-state-layer-color);
+    --mo-comp-checkbox-pressed-state-layer-color: var(--mo-comp-checkbox-unselected-pressed-state-layer-color);
+    --mo-comp-checkbox-state-layer-opacity: 0;
+    --mo-comp-checkbox-state-layer-mix: color-mix(
+      in srgb,
+      var(--mo-comp-checkbox-state-layer-color) calc(var(--mo-comp-checkbox-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-checkbox-state-layer: transparent;
+  }
+}
+/* On or in between. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:is(:checked, :indeterminate, [data-checked])) {
+    --mo-comp-checkbox-paint-container: var(--mo-comp-checkbox-selected-container-color);
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-selected-container-color);
+    --mo-comp-checkbox-paint-outline-width: var(--mo-comp-checkbox-selected-outline-width);
+    --mo-comp-checkbox-paint-icon: var(--mo-comp-checkbox-selected-icon-color);
+    --mo-comp-checkbox-paint-hovered-outline: var(--mo-comp-checkbox-selected-container-color);
+    --mo-comp-checkbox-paint-focused-outline: var(--mo-comp-checkbox-selected-container-color);
+    --mo-comp-checkbox-paint-pressed-outline: var(--mo-comp-checkbox-selected-container-color);
+    --mo-comp-checkbox-state-layer-color: var(--mo-comp-checkbox-selected-hover-state-layer-color);
+    --mo-comp-checkbox-pressed-state-layer-color: var(--mo-comp-checkbox-selected-pressed-state-layer-color);
+  }
+}
+/* Wrong, off: the outline in the error colour. */
+@layer components {
+  :where(.mo-checkbox).mo-is-error {
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-unselected-error-outline-color);
+    --mo-comp-checkbox-paint-hovered-outline: var(--mo-comp-checkbox-unselected-error-hover-outline-color);
+    --mo-comp-checkbox-paint-focused-outline: var(--mo-comp-checkbox-unselected-error-focus-outline-color);
+    --mo-comp-checkbox-paint-pressed-outline: var(--mo-comp-checkbox-unselected-error-pressed-outline-color);
+    --mo-comp-checkbox-state-layer-color: var(--mo-comp-checkbox-error-hover-state-layer-color);
+    --mo-comp-checkbox-pressed-state-layer-color: var(--mo-comp-checkbox-error-pressed-state-layer-color);
+  }
+}
+/* Wrong, on: the error colour as the container, On error as the icon. */
+@layer components {
+  :where(.mo-checkbox).mo-is-error:has(.mo-checkbox__input:is(:checked, :indeterminate, [data-checked])) {
+    --mo-comp-checkbox-paint-container: var(--mo-comp-checkbox-selected-error-container-color);
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-selected-error-container-color);
+    --mo-comp-checkbox-paint-hovered-outline: var(--mo-comp-checkbox-selected-error-hover-container-color);
+    --mo-comp-checkbox-paint-focused-outline: var(--mo-comp-checkbox-selected-error-focus-container-color);
+    --mo-comp-checkbox-paint-pressed-outline: var(--mo-comp-checkbox-selected-error-pressed-container-color);
+    --mo-comp-checkbox-paint-icon: var(--mo-comp-checkbox-selected-error-icon-color);
+    --mo-comp-checkbox-state-layer-color: var(--mo-comp-checkbox-error-hover-state-layer-color);
+    --mo-comp-checkbox-pressed-state-layer-color: var(--mo-comp-checkbox-error-pressed-state-layer-color);
+  }
+}
+/* Pointed at. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:not(:is(:disabled, [aria-disabled='true']))):is(:hover, :has(.mo-checkbox__input:hover)) {
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-paint-hovered-outline);
+    --mo-comp-checkbox-state-layer-opacity: var(--mo-comp-checkbox-unselected-hover-state-layer-opacity);
+    --mo-comp-checkbox-state-layer: var(--mo-comp-checkbox-state-layer-mix);
+  }
+}
+/* Focused by the keyboard. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:not(:is(:disabled, [aria-disabled='true'])):focus-visible) {
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-paint-focused-outline);
+    --mo-comp-checkbox-state-layer-opacity: var(--mo-comp-checkbox-unselected-focus-state-layer-opacity);
+    --mo-comp-checkbox-state-layer: var(--mo-comp-checkbox-state-layer-mix);
+  }
+}
+/* Pressed: the pressed layer replaces the pointed-at one. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:not(:is(:disabled, [aria-disabled='true'])):active) {
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-paint-pressed-outline);
+    --mo-comp-checkbox-state-layer-opacity: var(--mo-comp-checkbox-unselected-pressed-state-layer-opacity);
+    --mo-comp-checkbox-state-layer-color: var(--mo-comp-checkbox-pressed-state-layer-color);
+    --mo-comp-checkbox-state-layer: var(--mo-comp-checkbox-state-layer-mix);
+  }
+}
+/* Disabled, off: the outline in M3's disabled colour and opacity. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:is(:disabled, [aria-disabled='true'])) {
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-unselected-disabled-outline-mix);
+    --mo-comp-checkbox-paint-outline-width: var(--mo-comp-checkbox-unselected-disabled-outline-width);
+    --mo-comp-checkbox-state-layer-opacity: 0;
+    --mo-comp-checkbox-state-layer: transparent;
+  }
+}
+/* Disabled, on. */
+@layer components {
+  :where(.mo-checkbox):has(.mo-checkbox__input:is(:disabled, [aria-disabled='true'])):has(
+      .mo-checkbox__input:is(:checked, :indeterminate, [data-checked])
+    ) {
+    --mo-comp-checkbox-paint-container: var(--mo-comp-checkbox-selected-disabled-container-mix);
+    --mo-comp-checkbox-paint-outline: var(--mo-comp-checkbox-selected-disabled-container-mix);
+    --mo-comp-checkbox-paint-outline-width: var(--mo-comp-checkbox-selected-disabled-container-outline-width);
+    --mo-comp-checkbox-paint-icon: var(--mo-comp-checkbox-selected-disabled-icon-color);
+  }
+}
+/* Contexts (docs/theme-token-files.md, Contexts): a list item's control and its selection box stand in the item's own space. */
+@layer components {
+  .mo-list__item-control .mo-checkbox,
+  .mo-list__item-select-box.mo-checkbox {
     --mo-comp-checkbox-gap: 0;
   }
 }

@@ -96,6 +96,9 @@ moved names the selector that sets its tokens today.
 | `--mo-comp-card-icon-color`, `--mo-comp-card-subhead-color`, `--mo-comp-card-supporting-color`, `--mo-comp-outlined-card-focus-outline-color` | the same three card selectors | `theme/styles/tokens/ui/comp/card.css` |
 | `--mo-comp-list-item-overline-text`, `--mo-comp-list-item-supporting-text`, `--mo-comp-list-item-trailing-text`, `--mo-comp-list-list-item-leading-icon-color`, `--mo-comp-list-segmented-focus-surface`, `--mo-comp-list-segmented-hover-surface`, `--mo-comp-list-segmented-pressed-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/list.css` |
 | `--mo-comp-badge-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/badge.css` |
+| `--mo-comp-switch-gap` | `.mo-list__item-control .mo-switch` | `theme/styles/tokens/ui/comp/switch.css` |
+| `--mo-comp-checkbox-gap` | `.mo-list__item-control .mo-checkbox`, `.mo-list__item-select-box.mo-checkbox` | `theme/styles/tokens/ui/comp/checkbox.css` |
+| `--mo-comp-radio-button-gap` | `.mo-list__item-control .mo-radio-button` | `theme/styles/tokens/ui/comp/radio.css` |
 
 ## Fonts
 

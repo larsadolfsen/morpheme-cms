@@ -1,0 +1,7 @@
+{
+  "id": "step-4-6-selection",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Kontakter, afkrydsningsfelter og radioknapper",
+  "text": "Valgknapper følger Material 3 i alle tilstande. Kontakters håndtag har en skygge og skifter farve ved hover, afkrydsningsfelter har et større flueben og en streg, og deaktiverede knapper bruger Material 3’s farver for deaktiveret."
+}

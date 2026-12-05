@@ -1026,7 +1026,6 @@ export const ours = {
         'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
     },
     { token: '--mo-comp-stack-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
-    { token: '--mo-comp-switch-disabled-opacity', reason: "The part's disabled opacity as one token; M3 prints it per element and state." },
     {
       token: '--mo-comp-text-field-disabled-opacity',
       reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
@@ -1267,7 +1266,6 @@ export const ours = {
     { token: '--mo-ref-space-*', reason: 'The spacing scale of the theme; M3 prints 4 dp steps, not md.ref tokens.' },
     { token: '--mo-ref-breakpoint-*', reason: "The window size classes' widths; M3 prints them as a table." },
     { token: '--mo-comp-badge-anchor-inset', reason: 'Where the badge sits on its anchor; M3 prints the offsets on its specs page.' },
-    { token: '--mo-comp-checkbox-offset', reason: "The checkbox's offset in its target; M3 prints it on the specs page." },
     { token: '--mo-comp-fab-primary-container-hover', reason: 'A hover colour; M3 uses a state layer.' },
     { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
     { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
@@ -1282,7 +1280,6 @@ export const ours = {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
       reason: 'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size, not a weight.',
     },
-    { token: '--mo-comp-radio-button-offset', reason: "The radio button's offset in its target; M3 prints it on the specs page." },
     { token: '--mo-comp-ripple-opacity', reason: "The ripple's opacity; the ripple is a script effect, not an M3 component." },
     { token: '--mo-comp-side-panel-width', reason: "The editor's side panel width; M3's side sheet has its own tokens." },
     {
@@ -1316,6 +1313,228 @@ export const ours = {
       reason: "The space after the arrow: the size's md.comp.split-button.<size>.trailing-button.trailing-space, set on the part.",
     },
     { token: '--mo-comp-switch-gap', reason: 'The gap of the switch row.' },
+    { token: '--mo-comp-checkbox-box-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-checkbox-error-supporting-color',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    {
+      token: '--mo-comp-checkbox-label-weight',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    { token: '--mo-comp-checkbox-padding-block', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-checkbox-paint-container',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-focused-outline',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-hovered-outline',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-icon',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-outline',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-outline-width',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-paint-pressed-outline',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-pressed-state-layer-color',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-selected-disabled-container-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-checkbox-state-layer',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-state-layer-color',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-state-layer-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-checkbox-state-layer-opacity',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-checkbox-supporting-color',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    { token: '--mo-comp-checkbox-target-size', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-checkbox-unselected-disabled-outline-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    { token: '--mo-comp-radio-button-box-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-disabled-selected-icon-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-radio-button-disabled-unselected-icon-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    { token: '--mo-comp-radio-button-dot-stop', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-focus-indicator-color',
+      reason: "The focus indicator M3 prints for this part's siblings; the same three tokens, so the part draws it like them.",
+    },
+    {
+      token: '--mo-comp-radio-button-focus-indicator-offset',
+      reason: "The focus indicator M3 prints for this part's siblings; the same three tokens, so the part draws it like them.",
+    },
+    {
+      token: '--mo-comp-radio-button-focus-indicator-thickness',
+      reason: "The focus indicator M3 prints for this part's siblings; the same three tokens, so the part draws it like them.",
+    },
+    {
+      token: '--mo-comp-radio-button-label-weight',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    { token: '--mo-comp-radio-button-padding-block', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-paint-dot',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-radio-button-paint-icon',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-radio-button-pressed-state-layer-color',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    { token: '--mo-comp-radio-button-ring-width', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-state-layer',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-radio-button-state-layer-color',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-radio-button-state-layer-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-radio-button-state-layer-opacity',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-radio-button-supporting-color',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    { token: '--mo-comp-radio-button-target-size', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    { token: '--mo-comp-radio-group-gap', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    { token: '--mo-comp-radio-group-label-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    { token: '--mo-comp-setting-list-action-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    { token: '--mo-comp-setting-row-gap', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    { token: '--mo-comp-setting-row-min-height', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-setting-row-supporting-color',
+      reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
+    },
+    { token: '--mo-comp-setting-row-two-line-min-height', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-switch-disabled-selected-handle-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-selected-icon-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-selected-track-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-unselected-handle-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-unselected-icon-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-unselected-track-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-disabled-unselected-track-outline-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-paint-handle',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-handle-height',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-handle-start',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-handle-width',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-icon',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-outline-width',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-shadow',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-track',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-paint-track-outline',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-state-layer',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-state-layer-color',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
+    {
+      token: '--mo-comp-switch-state-layer-mix',
+      reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
+    },
+    {
+      token: '--mo-comp-switch-state-layer-opacity',
+      reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
+    },
     { token: '--mo-comp-time-picker-ring', reason: "The time picker's ring; M3 prints it on the specs page." },
     {
       token: '--mo-comp-button-*',

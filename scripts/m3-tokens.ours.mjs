@@ -179,10 +179,6 @@ export const ours = [
   },
   { token: '--mo-comp-center-measure', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
-    token: '--mo-comp-checkbox-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
     token: '--mo-comp-chip-hover-line',
     reason:
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
@@ -467,15 +463,6 @@ export const ours = [
     reason:
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
-  {
-    token: '--mo-comp-radio-button-gap',
-    reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
-  },
-  {
-    token: '--mo-comp-radio-group-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
-  },
   { token: '--mo-comp-row-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
   {
     token: '--mo-comp-search-bar-hover',
@@ -515,11 +502,6 @@ export const ours = [
   {
     token: '--mo-comp-search-view-scrim',
     reason: 'The scrim of this part; M3 holds one scrim role (md.sys.color.scrim) and prints no token per part.',
-  },
-  {
-    token: '--mo-comp-setting-row-label-weight',
-    reason:
-      "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
   },
   {
     token: '--mo-comp-sheet-side-scrim',
@@ -582,7 +564,6 @@ export const ours = [
       'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
   },
   { token: '--mo-comp-stack-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
-  { token: '--mo-comp-switch-disabled-opacity', reason: "The part's disabled opacity as one token; M3 prints it per element and state." },
   {
     token: '--mo-comp-text-field-disabled-opacity',
     reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
