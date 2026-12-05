@@ -21,7 +21,10 @@
 // a pinch that ends at fit puts the image back in the middle. The zoom, its limit and the edges that leave no gap are those of the picture the image draws (containFit), not of its box: with `object-fit: contain`
 // a portrait image in a wide box is a narrower picture with bars at its sides, and measured by the box it would be "already at its own size". The `+` and `-` keys and the two buttons in the header (M3, Desktop interaction, Zooming & panning:
 // "Include dedicated + and - icon buttons"; the keys are the shortcuts it asks for, "Support keyboard shortcuts") take the same step as the double tap, round the middle of the picture at fit and of what is seen when zoomed (steppedZoom),
-// with no pan of their own: the zoom keeps the edges that leave no gap. A button is disabled where it has nothing to do (zoomAvailable). The largest copy is a later step of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
+// with no pan of their own: the zoom keeps the edges that leave no gap. A button is disabled where it has nothing to do (zoomAvailable).
+// A zoomed image shows the largest copy of its `srcset` (the copy whose width is the zoom limit, the image's own size), so it is sharp and not the softer copy that fit loaded (M3, Desktop interaction, Zooming & panning,
+// prints none; Modern Web Guidance for images: no layout shift and no flash): the copy is fetched and decoded off screen (`decode()`) when the zoom starts, the image keeps the copy it has until then and takes it in
+// one step when it is ready, with the same proportions, and back at fit it takes the copy it showed before again, which is already loaded (sharpen and soften).
 import { dialog } from '@theme/ui/dialogControl';
 import {
   containFit,
@@ -29,6 +32,7 @@ import {
   countText,
   indexAt,
   isDoubleTap,
+  largestCopy,
   moved,
   originPercent,
   panned,
@@ -138,6 +142,9 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let originY = 0;
   let scale = 1;
   let limit = 1;
+  // An image that has been given its largest copy: the srcset it was made with (`own`, which its zoom limit is read from), the copy it showed at fit (`normal`, a srcset of that one) and whether it shows the largest now.
+  const copies = new WeakMap<HTMLImageElement, { own: string; normal: string; sharp: boolean }>();
+  const srcsetOf = (image: HTMLImageElement) => copies.get(image)?.own ?? image.srcset;
   // The double tap's zoom of the image that is zoomed (its token), which + and - take as their step.
   let step = 1;
   // The drag that is panning, or a press that may become one.
@@ -203,6 +210,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     endPinch();
     clearTimeout(wheelEnd);
     delete image.dataset.zoomed;
+    soften(image);
     image.style.removeProperty('--mo-comp-lightbox-zoom-factor');
     setPan(image, 0, 0);
     scale = 1;
@@ -211,6 +219,39 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       delete el.dataset.zoomInstant;
     }
     syncZoom();
+  }
+
+  // A zoomed image takes the largest copy of its srcset, once it is decoded: until then the image keeps the copy it shows (no blank, no jump), and it is left as it is when the copy is the one it shows, when the load fails
+  // or when the zoom has ended meanwhile. The srcset it is given is that copy alone, so the browser has no other to choose; its proportions are the image's, so nothing moves. Back at fit it is given the copy it showed
+  // before, alone as well: given its whole srcset again the browser, which has the large copy by then, would keep that one.
+  async function sharpen(image: HTMLImageElement) {
+    const copy = largestCopy(srcsetOf(image));
+    if (!copy || copies.get(image)?.sharp) return;
+    const address = new URL(copy.src, document.baseURI).href;
+    if (image.currentSrc === address) return;
+    const probe = new Image();
+    probe.src = address;
+    try {
+      await probe.decode();
+    } catch {
+      return;
+    }
+    if (!image.isConnected || !image.hasAttribute('data-zoomed') || copies.get(image)?.sharp) return;
+    const own = srcsetOf(image);
+    const shown = own
+      .split(',')
+      .map((candidate) => candidate.trim())
+      .find((candidate) => new URL(candidate.split(/\s+/)[0], document.baseURI).href === image.currentSrc);
+    copies.set(image, { own, normal: shown ?? own, sharp: true });
+    image.srcset = `${copy.src} ${copy.width}w`;
+  }
+
+  // Back at fit the image shows the copy it showed before the zoom.
+  function soften(image: HTMLImageElement) {
+    const kept = copies.get(image);
+    if (!kept?.sharp) return;
+    copies.set(image, { ...kept, sharp: false });
+    image.srcset = kept.normal;
   }
 
   // The double tap's zoom: what the image's token says (the same step the + and - buttons take).
@@ -238,7 +279,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   // itself: a portrait image in a wide box is drawn narrower); 1 or less is an image that is not worth zooming.
   const limitOf = (image: HTMLImageElement) =>
     zoomLimit(
-      copyWidth(image.srcset, image.naturalWidth),
+      copyWidth(srcsetOf(image), image.naturalWidth),
       containFit(image.naturalWidth, image.naturalHeight, image.clientWidth, image.clientHeight).width * devicePixelRatio,
     );
 
@@ -261,6 +302,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     setOrigin(image);
     setPan(image, 0, 0);
     image.dataset.zoomed = '';
+    void sharpen(image);
   }
 
   // A double tap or double click: zoomed in, it goes back to fit; at fit, the image grows round the point tapped, never beyond its own size.

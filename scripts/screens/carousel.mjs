@@ -1395,6 +1395,149 @@ async function checkLightboxZoomKeys(kind, width, height, rtl) {
   await run(true);
 }
 
+/** A zoomed image of the Lightbox shows the largest copy of its `srcset` (plan `2026-12-02-0-19-9.md`, batch 9 step 5): the copy whose width is the zoom limit, the image's own size, so it is sharp and not the softer copy that fit
+ * loaded; back at fit the normal copy is used again, with no new request for it. The image keeps the copy it shows until the large one is decoded (the large copy is held back 1.5 s here: until then `currentSrc` is the normal one, the
+ * image is drawn and nothing blank or moved), and the swap changes neither the image's box nor its proportions. A move to another image and back leaves it at the normal copy. 390 px uses a real touch (a double tap), 1280 px a real
+ * mouse at 1024 px: from 1200 px on, at a pixel ratio of 1, the browser already shows the 1600 px copy at fit, so there is nothing to sharpen there. An image with no larger copy than the one it shows (the demo's portraits, 640 px) is not tried: nothing changes on it. Chromium ignores a press during a view transition, so each press waits for the one before to end. */
+async function checkLightboxZoomSharp(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox sharp zoom${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    // The image to try is one that shows a copy other than its largest at fit.
+    const largestOf = (srcset) => {
+      let largest = null;
+      for (const candidate of srcset.split(',')) {
+        const m = /^(\S+)\s+(\d+)w$/.exec(candidate.trim());
+        if (m && (!largest || Number(m[2]) > largest.width)) largest = { url: m[1], width: Number(m[2]) };
+      }
+      return largest;
+    };
+    const named = (source, url) => source.endsWith(url.split('/').pop());
+    const setup = await openZoomableLightbox({
+      kind,
+      width,
+      height,
+      rtl,
+      reducedMotion,
+      label,
+      pick: (r) => {
+        const largest = largestOf(r.fit.srcset);
+        return !!largest && !named(r.fit.source, largest.url);
+      },
+    });
+    if (!setup) return;
+    const { page, mode, dialog, settled, read, first, start, spot, double } = setup;
+    const largest = largestOf(first.fit.srcset);
+    const file = largest.url.split('/').pop();
+    const requests = [];
+    page.on('request', (request) => requests.push(request.url()));
+    // The image in view: the copy it shows, whether it is drawn, its layout box and its proportions.
+    const look = () =>
+      dialog.evaluate((d) => {
+        const track = d.querySelector('[data-lightbox-track]');
+        const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)));
+        const image = track.children[at].querySelector('.mo-lightbox__image');
+        return {
+          source: image.currentSrc,
+          srcset: image.getAttribute('srcset'),
+          drawn: image.complete && image.naturalWidth > 0,
+          box: [image.offsetWidth, image.offsetHeight],
+          ratio: image.naturalWidth / image.naturalHeight,
+        };
+      });
+    const until = (test, arg, ms = 6000) =>
+      page.waitForFunction(test, arg, { timeout: ms }).then(
+        () => true,
+        () => false,
+      );
+    // The zoomed image shows the file / the Lightbox has no zoomed image (a function, not a string: the page's policy forbids evaluating one).
+    const zoomedShows = () => (n) =>
+      document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]')?.currentSrc.endsWith(n) ?? false;
+    const noneZoomed = () => !document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]');
+    const wait = () => page.waitForTimeout(reducedMotion ? 60 : 1200);
+    const fitSource = first.fit.source;
+    const fit = await look();
+    if (!fit.drawn || named(fit.source, largest.url))
+      problems.push(
+        `${label}: ${mode}: at fit the image shows ${fit.source}, which is its largest copy or not drawn (${file} is the largest)`,
+      );
+    // The large copy is held back, so the image must keep the normal one until it is there.
+    await page.route(`**/${file}*`, async (route) => {
+      const response = await route.fetch();
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.fulfill({ response });
+    });
+    await double(spot);
+    await page.waitForTimeout(500);
+    let now = await look();
+    if (named(now.source, largest.url))
+      problems.push(`${label}: ${mode}: the largest copy was shown before it was decoded (it is held back 1.5 s)`);
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is blank while the largest copy loads`);
+    if (!(await until(zoomedShows(), file)))
+      problems.push(`${label}: ${mode}: the zoomed image never took the largest copy (${file}; it shows ${(await look()).source})`);
+    await wait();
+    now = await look();
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is not drawn with the largest copy`);
+    if (now.box[0] !== fit.box[0] || now.box[1] !== fit.box[1])
+      problems.push(`${label}: ${mode}: taking the largest copy moved the image's layout box from ${fit.box} to ${now.box}`);
+    if (Math.abs(now.ratio - fit.ratio) > 0.01)
+      problems.push(`${label}: ${mode}: the largest copy has other proportions (${now.ratio.toFixed(3)}, not ${fit.ratio.toFixed(3)})`);
+    // The zoom limit is the same with the large copy: the image's own size.
+    const zoomed = await read();
+    if (!zoomed.marked) problems.push(`${label}: ${mode}: the image is not zoomed`);
+    // Back at fit: the copy it showed before.
+    await double(spot);
+    await wait();
+    if (!(await until(noneZoomed))) problems.push(`${label}: ${mode}: the image did not go back to fit`);
+    now = await look();
+    if (!now.source.endsWith(fitSource.split('/').pop()))
+      problems.push(`${label}: ${mode}: at fit again the image shows ${now.source}, not ${fitSource}`);
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is blank at fit again`);
+    // With the browser's cache back on (a route switches it off), going back to fit again asks for no new copy of the normal one.
+    await page.unroute(`**/${file}*`);
+    // One round to fill the cache, which the route kept off, and then the round that is measured.
+    let asks = 0;
+    for (const round of ['fill', 'measure']) {
+      if (round === 'measure') await page.waitForTimeout(300);
+      if (round === 'measure') asks = requests.length;
+      await double(spot);
+      await until(zoomedShows(), file);
+      await page.waitForTimeout(300);
+      if (round === 'fill') {
+        await double(spot);
+        await wait();
+        await until(noneZoomed);
+      }
+    }
+    await double(spot);
+    await wait();
+    await until(noneZoomed);
+    now = await look();
+    if (!now.source.endsWith(fitSource.split('/').pop()) || !now.drawn)
+      problems.push(
+        `${label}: ${mode}: at fit the second time the image shows ${now.source}${now.drawn ? '' : ' (not drawn)'}, not ${fitSource}`,
+      );
+    // The test server sends no cache headers, so the browser may fetch the large copy again; the normal copy, which fit shows, is never asked for again.
+    const again = requests.slice(asks).filter((url) => url.endsWith(fitSource.split('/').pop()));
+    if (again.length) problems.push(`${label}: ${mode}: going back to fit asked for the normal copy again: ${again.join(', ')}`);
+    // Zoomed again the large copy is there at once (it is loaded), and a move to another image and back leaves the first at the normal copy.
+    await double(spot);
+    await until(zoomedShows(), file);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    const back = await read();
+    now = await look();
+    if (back.index !== start) problems.push(`${label}: ${mode}: the key went to image ${back.index + 1}, not ${start + 1}`);
+    if (back.marked || !now.source.endsWith(fitSource.split('/').pop()))
+      problems.push(`${label}: ${mode}: after moving away and back the image shows ${now.source}, not its normal copy`);
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** A drag pans a zoomed image of the Lightbox (M3, Desktop interaction, Zooming & panning: "People should be able to swipe, scroll, or click and drag to pan zoomed-in content"; plan `2026-12-02-0-19-9.md`, batch 9 step 2): the
  * image follows the pointer at once (no spring behind it), on the axes where it is larger than the track (on the other there is nothing to pan), and stops where its edge meets the track's, so no gap opens in the track. A drag does
  * not swipe to the next image (the track's count and scroll stay), does not scroll the page behind, starts no view transition and does not zoom out. Zooming out, and moving to another image, put the pan back to the middle; zooming in
@@ -4636,6 +4779,9 @@ export function register(unit) {
     unit(`checkLightboxZoom ${kind} 390`, () => checkLightboxZoom(kind, 390, 800, false));
     unit(`checkLightboxZoom ${kind} 1280`, () => checkLightboxZoom(kind, 1280, 900, false));
     unit(`checkLightboxZoom ${kind} 390 rtl`, () => checkLightboxZoom(kind, 390, 800, true));
+    unit(`checkLightboxZoomSharp ${kind} 390`, () => checkLightboxZoomSharp(kind, 390, 800, false));
+    unit(`checkLightboxZoomSharp ${kind} 1024`, () => checkLightboxZoomSharp(kind, 1024, 800, false));
+    unit(`checkLightboxZoomSharp ${kind} 390 rtl`, () => checkLightboxZoomSharp(kind, 390, 800, true));
     unit(`checkLightboxPan ${kind} 390`, () => checkLightboxPan(kind, 390, 800, false));
     unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 900, false));
     unit(`checkLightboxPan ${kind} 390 rtl`, () => checkLightboxPan(kind, 390, 800, true));
