@@ -51,6 +51,30 @@ token*, step 5, and step 6.1 below replaces it there). 0.19.9 gets no step of th
    the system tokens on `:root`. A theme writes these declarations unlayered, so they win over the CMS's declarations in
    `@layer components`, contexts included; a theme that wants a context to differ sets the token on that context's selector too
    (`docs/theme-token-files.md` lists them per component). A theme sets M3's tokens (the pairs), never a current-value token.
+9. **A shared part takes its values from the component it sits in** (owner, 5 Dec 2026). A part M3 names in several components
+   (`plans/2026-12-05-shared-parts.md`, rule 1) declares its current-value tokens, `--mo-comp-part-<part>-<property>` (for example
+   `--mo-comp-part-supporting-text-color`, `-font-size`, `-line-height`, `-font-weight`, `-tracking`; the `part-` keeps them apart from a
+   component's own `--mo-comp-<component>-*`, such as the author's icon colour `--mo-comp-icon-color`), on `:where(.mo-<part>)` in
+   `@layer components`, and one rule paints it from them, with longhands, never the `font` shorthand. Each component that holds the part
+   sets those tokens from its own M3 tokens with a selector aimed at its own part only, from the element that holds it with a child
+   combinator, never a bare descendant (`:where(.mo-list__item-content) > .mo-supporting-text { --mo-comp-part-supporting-text-color:
+   var(--mo-comp-list-list-item-supporting-text-color); … }`), so a part inside a nested component takes that component's values. A state
+   (selected, disabled, error) switches the component's own current-value token (rule 5), and the mapping reads that token, so a state
+   needs no mapping selector of its own. Icons have one paint rule, on `.mo-icon`, which reads `--mo-comp-part-icon-*`;
+   `.mo-leading-icon` and `.mo-trailing-icon` paint nothing and are only where a component maps its values onto those same tokens
+   (`:where(.mo-list__item-leading) > .mo-leading-icon { --mo-comp-part-icon-size: …; }`), so no two rules paint one icon. A leading
+   or trailing icon's class sits on the icon itself (the `svg`, with `.mo-icon`), never on a wrapper, whose values `:where(.mo-icon)`
+   would shadow (today the list puts it on the wrapper span, `theme/ui/List.tsx:143`; step 1 moves it). An author's setting beats a component's mapping: the author's icon colour stays
+   `[data-icon-color]` on the icon and is read at higher specificity (`.mo-icon[data-icon-color]`, (0,2,0)). This is the one exception to
+   rule 6: a component sets current-value tokens, only on its own shared parts.
+
+   The part's own declaration on `:where(.mo-<part>)` gives each token a neutral value, never another component's token (which is undefined
+   outside that component): `auto` for an icon's width and height, so an icon outside the table keeps its `size` attribute;
+   `currentColor` for a colour; `unset` for a type property (a CSS-wide keyword: the token inherits its parent's value, and where no
+   ancestor sets it the `var()` is invalid at computed time and the property falls back to `unset`; either way the property inherits,
+   because every type property is inherited). So every token is declared (`docs/theme-token-files.md`, *Adding a token*)
+   and read with no fallback, and a part where no component maps it looks as it does today. The token names that are not M3's go in
+   `scripts/m3-names.ours.mjs` one by one, with the reason, never as a prefix (`--mo-comp-icon-*` would also take in `--mo-comp-icon-button-*`).
 
 **The example** (the icon button; tonal, outlined, standard, hover, focus and pressed are built the same way):
 
@@ -195,7 +219,7 @@ One pull request per component, in step 4's order (buttons, the icon button done
 prose, layout, the editor's CSS), each doing for its component what 6.3 does for the icon button: its tokens, Material's values and
 every context by rule 4 and 6 (what 4.1 to 4.5 declared on `:root` moves here); its colours and states with current-value tokens and
 one paint rule; every `calc()` with a token, and every literal colour, length, opacity and time, moved into a token's declaration.
-Nothing visible changes (the 0.19.10 plan's Tests 1 to 3 and 7 at the component; `compare-styles` green).
+Nothing visible changes (the 0.19.10 plan's Tests 1 to 3 and 7 at the component; `compare-styles` green). A component with a part in the shared-parts plan's table maps that part by rule 9 onto the part as it is today, and each shared part has one paint rule over today's selectors (`plans/2026-12-05-shared-parts.md`, *Order*).
 
 The first pull request adds three rules to the check, each with an allowlist at that day's counts that only shrinks: `paint-calc` (a
 `calc()` in a property that is not a custom property), `paint-literal` (such a literal there) and `comp-on-root` (a `--mo-comp-*`

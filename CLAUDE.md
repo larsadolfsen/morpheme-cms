@@ -269,6 +269,7 @@ calculated value sits in the token declaration rather than the css"; "I want to 
 - A component's tokens are declared on the component (`:where(.mo-icon-button)`, in `@layer components`), so they follow the section,
   the surface and the mode it sits in.
 - A kind, a size or a state only switches the component's current-value tokens to M3's tokens; one rule reads them and paints.
+- A part M3 names in several components (supporting text, label text, the icons …) has one class and one paint rule; each component sets its values from its own M3 tokens, on its own part only (owner, 5 Dec 2026; `plans/2026-12-05-shared-parts.md`).
 
 The pattern, its example and what a theme does: skill `theme`, *Tokens and class names*. 0.19.10 moves every component to it
 (`docs/superpowers/plans/2026-12-04-token-pattern.md`).

@@ -100,6 +100,12 @@ theme's design: only Material is held to Material 3's exact values, and no theme
      unlayered, so it wins over the CMS's declarations in `@layer components`, and the system tokens on `:root`. A theme that wants a
      context to differ sets the token on that context's selector too. A theme sets M3's tokens (the pairs), never a current-value
      token.
+  9. **A shared part takes its values from the component it sits in** (owner, 5 Dec 2026). A part M3 names in several components
+     (supporting text, label text, headline, the icons, active indicator, scrim; `docs/superpowers/plans/2026-12-05-shared-parts.md`)
+     declares its current-value tokens `--mo-comp-part-<part>-<property>` on `:where(.mo-<part>)` with neutral values (`auto`,
+     `currentColor`, `unset`), and one rule paints it. Each component sets them from its own M3 tokens on its own part only, with a child
+     combinator (`:where(.mo-list__item-leading) > .mo-leading-icon { --mo-comp-part-icon-size: … }`); icons have one paint rule, on
+     `.mo-icon`. The one exception to rule 6.
 
   The example, the icon button (tonal, outlined, standard, hover, focus and pressed are built the same way):
 
