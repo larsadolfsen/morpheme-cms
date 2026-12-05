@@ -142,8 +142,9 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let originY = 0;
   let scale = 1;
   let limit = 1;
-  // An image that has been given its largest copy: the srcset it was made with (`own`, which its zoom limit is read from), the copy it showed at fit (`normal`, a srcset of that one) and whether it shows the largest now.
-  const copies = new WeakMap<HTMLImageElement, { own: string; normal: string; sharp: boolean }>();
+  // An image that has been given its largest copy: the srcset it was made with (`own`, which its zoom limit is read from), the copy it showed at fit (`normal`, a srcset of that one), an image that holds that copy (`keep`: while the large copy is shown nothing else uses the normal one, and the browser may then
+  // drop it, which would load it again at fit) and whether it shows the largest now.
+  const copies = new WeakMap<HTMLImageElement, { own: string; normal: string; keep: HTMLImageElement; sharp: boolean }>();
   const srcsetOf = (image: HTMLImageElement) => copies.get(image)?.own ?? image.srcset;
   // The double tap's zoom of the image that is zoomed (its token), which + and - take as their step.
   let step = 1;
@@ -242,7 +243,9 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       .split(',')
       .map((candidate) => candidate.trim())
       .find((candidate) => new URL(candidate.split(/\s+/)[0], document.baseURI).href === image.currentSrc);
-    copies.set(image, { own, normal: shown ?? own, sharp: true });
+    const keep = new Image();
+    keep.src = image.currentSrc;
+    copies.set(image, { own, normal: shown ?? own, keep, sharp: true });
     image.srcset = `${copy.src} ${copy.width}w`;
   }
 
