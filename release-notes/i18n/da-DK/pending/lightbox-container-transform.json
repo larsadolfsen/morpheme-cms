@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-container-transform",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Et billede eller en video vokser til fuld skærm fra det element, du trykker på, og skrumper tilbage, når du lukker, og toner kun med reduceret bevægelse"
+}

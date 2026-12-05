@@ -34,12 +34,30 @@
    the group (they have different shapes). The rest of the page is the clean fade above (it neither slides nor scales: "Only important elements like hero images remain persistent throughout the
    transition"). An image that has no partner on the other page (the page does not show it first) is not part of the move: it leaves with its page, as the page
    does. With reduced motion nothing is named (theme/ui/transitions.ts), so the container's size does not move (M3: "Disable decorative effects like parallax or
-   shape morphing") and only the fade applies. */
+   shape morphing") and only the fade applies.
+
+   The same move inside one page (theme/ui/transitions.ts, transitionHero): the Lightbox (theme/ui/lightboxControl.ts) opens from the image of the item tapped, which
+   grows to its place in the dialog, and closes into the item of the image in view, which it shrinks back to. It is the same rules: the image is named `mo-hero` on
+   one side and then the other, the group moves on the slow spatial spring (a full screen is the slowest, plan rule 7), the two snapshots cross-fade, and the rest is the
+   clean fade. Where the item is off screen, cut off by its row or gone, nothing is named and it is the plain fade. The dialog is drawn in its end state when the
+   browser takes the new snapshot, so its own enter and exit (ui/dialog.css) and the enter of its parts (ui/lightbox.css) are off while the transition runs. */
 @view-transition {
   navigation: auto;
 }
 
 @layer fallback {
+  :root:active-view-transition-type(container-transform) .mo-lightbox__modal,
+  :root:active-view-transition-type(container-transform) .mo-lightbox__modal::backdrop {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(container-transform) .mo-lightbox__modal[open]::backdrop,
+    :root:active-view-transition-type(container-transform)
+      .mo-lightbox__modal[open]
+      :is(.mo-lightbox__header, .mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count, .mo-lightbox__image) {
+      animation: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root) {
       animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;

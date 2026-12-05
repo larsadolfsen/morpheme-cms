@@ -523,6 +523,178 @@ async function checkCarouselEdgeToEdge(width, height) {
   await page.close();
 }
 
+/** The Lightbox opens and closes as a container transform (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; Applying transitions: "Use a container transform
+ * transition for hero moments rather than a forward and backward transition"; plan `2026-12-02-0-19-9.md`, batch 8 step 2): from the Carousel, the Image grid and the Show all page, opening an image or video is a view
+ * transition of the type `container-transform` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
+ * Escape, the browser's or the phone's Back) names the item the Lightbox shows and shrinks back into it, leaves no history entry and gives the focus back to the tapped item. An item that is off screen is not named
+ * and the move is the plain fade, never a broken state; with reduced motion nothing is named and only opacity changes. Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
+async function checkLightboxTransition(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox transition${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    // Records every view transition of the document: its types, and once it is ready the animations of its pseudo-elements and the elements that carry the name `mo-hero`.
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], pseudos: [], moves: [], named: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              const animations = document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'));
+              entry.pseudos = [...new Set(animations.map((a) => a.effect.pseudoElement))];
+              entry.moves = animations
+                .filter((a) => !a.effect.pseudoElement.includes('group') && a.effect.getKeyframes().some((f) => 'transform' in f))
+                .map((a) => a.effect.pseudoElement);
+              entry.named = [...document.querySelectorAll('*')]
+                .filter((el) => getComputedStyle(el).viewTransitionName === 'mo-hero')
+                .map((el) => `${el.tagName}.${typeof el.className === 'string' ? el.className : ''}`);
+              entry.ready = true;
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    // Where the tapped item is: its block, the image to tap and the dialog.
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page
+            .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+            .first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tapper =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
+        : block.locator('[data-carousel-image]').first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    const thumb = tapper.locator('img').first();
+    const isOpen = () => dialog.evaluate((d) => d.open);
+    const stateOpen = () => page.evaluate(() => !!history.state?.moLightbox);
+    // The names a move carries: the image in the dialog on the way in, the item's own image on the way out.
+    const judge = (at, entry, to) => {
+      if (!entry) return problems.push(`${label}: ${mode}: ${at} started no view transition`);
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      if (entry.types.join() !== 'container-transform')
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform`);
+      const hero = entry.pseudos.some((p) => p.includes('(mo-hero)'));
+      if (reducedMotion) {
+        if (hero || entry.named.length)
+          problems.push(`${label}: ${mode}: ${at} names the image with reduced motion (${JSON.stringify(entry.named)})`);
+        if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} moves with reduced motion (${entry.moves.join(', ')})`);
+        return;
+      }
+      if (to === 'none') {
+        if (hero || entry.named.length)
+          problems.push(
+            `${label}: ${mode}: ${at}: an item that is off screen is named (${JSON.stringify(entry.named)}), not the plain fade`,
+          );
+        return;
+      }
+      if (!hero) return problems.push(`${label}: ${mode}: ${at} does not move one image (${JSON.stringify(entry.pseudos)})`);
+      if (entry.named.length !== 1)
+        problems.push(
+          `${label}: ${mode}: ${at}: ${entry.named.length} elements are named mo-hero at once (${JSON.stringify(entry.named)}), not one`,
+        );
+      const named = entry.named[0] ?? '';
+      if (to === 'dialog' ? !/mo-lightbox__(image|video)/.test(named) : /mo-lightbox/.test(named) || !/^(IMG|SPAN|DIV)\./.test(named))
+        problems.push(`${label}: ${mode}: ${at} ends on ${named}, not ${to === 'dialog' ? "the Lightbox's item" : 'the tapped item'}`);
+      if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} slides the page (${entry.moves.join(', ')}); only the image moves`);
+    };
+    // Show all: the page of every item opens first (a transition of its own), then the tap is inside it.
+    if (kind === 'showall') {
+      await block.locator('[data-carousel-show-all]').first().click();
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view')))) {
+        problems.push(`${label}: ${mode}: the Show all page did not open`);
+        return page.close();
+      }
+    }
+    const closers = reducedMotion ? ['the close button'] : ['the close button', 'Escape', 'Back'];
+    for (const closeBy of closers) {
+      const before = (await transitions()).length;
+      await tapper.click();
+      judge(`opening (${closeBy})`, await readyTransition(before), 'dialog');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) {
+        problems.push(`${label}: ${mode}: the Lightbox is not open after its transition (${closeBy})`);
+        break;
+      }
+      if (!(await stateOpen())) problems.push(`${label}: ${mode}: opening leaves no history entry (${closeBy})`);
+      if (closeBy === 'the close button') await dialog.locator('[data-dialog-close]').click();
+      else if (closeBy === 'Escape') await page.keyboard.press('Escape');
+      else await page.goBack();
+      judge(`closing by ${closeBy}`, await readyTransition(before + 1), 'item');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after ${closeBy}`);
+      if (await stateOpen()) problems.push(`${label}: ${mode}: a history entry of the Lightbox is left after ${closeBy}`);
+      if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
+      if (closeBy !== 'Back') {
+        const focus = await page.evaluate(
+          (sel) => {
+            const item = document.querySelector(sel);
+            const at = document.activeElement;
+            return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+          },
+          kind === 'imagegrid'
+            ? '[data-imagegrid][data-open] .mo-block-imagegrid__grid li:not([hidden]) a[data-image]'
+            : '[data-carousel-image]',
+        );
+        if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
+      }
+    }
+    // An item that is off screen opens and closes as the plain fade: nothing is named.
+    if (!reducedMotion) {
+      await thumb.evaluate((img) => (img.style.translate = '0 -5000px'));
+      const before = (await transitions()).length;
+      await thumb.evaluate((img) => img.click());
+      judge('opening from an item off screen', await readyTransition(before), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) problems.push(`${label}: ${mode}: the Lightbox did not open from an item off screen`);
+      await page.keyboard.press('Escape');
+      judge('closing into an item off screen', await readyTransition(before + 1), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after Escape (the item off screen)`);
+      await thumb.evaluate((img) => (img.style.translate = ''));
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
  * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
  * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
@@ -3219,6 +3391,11 @@ export function register(unit) {
   unit('checkCarouselShowAllSlide 390', () => checkCarouselShowAllSlide(390, 800, false));
   unit('checkCarouselShowAllSlide 1280', () => checkCarouselShowAllSlide(1280, 900, false));
   unit('checkCarouselShowAllSlide 390 rtl', () => checkCarouselShowAllSlide(390, 800, true));
+  for (const kind of ['carousel', 'imagegrid', 'showall']) {
+    unit(`checkLightboxTransition ${kind} 390`, () => checkLightboxTransition(kind, 390, 800, false));
+    unit(`checkLightboxTransition ${kind} 1280`, () => checkLightboxTransition(kind, 1280, 900, false));
+    unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
+  }
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));

@@ -25,14 +25,75 @@ export function transitionsReduced(): boolean {
 }
 
 /**
- * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward` or `backward`: the one mechanism of the site's
- * page transitions (theme/styles/transitions.css reads the type, the same rules as for a move between two pages), for a change that is no navigation of its own,
- * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4). The new state is drawn after `update` ran;
- * `update` runs at once, with no transition, in a browser that has none. With reduced motion the CSS fades instead of sliding (rule 3).
+ * Runs `update`, the change of what the page shows, as a view transition of this document with the type `forward`, `backward` or `container-transform`: the one mechanism
+ * of the site's page transitions (theme/styles/transitions.css reads the type, the same rules as for a move between two pages), for a change that is no navigation of its own:
+ * the Carousel's Show all page (theme/ui/pageView.ts; docs/superpowers/plans/2026-12-01-carousel-show-all-page.md, 4) and the Lightbox's opening and closing (transitionHero, below).
+ * The new state is drawn after `update` (which may return a promise: the drawing waits for it) ran; `update` runs at once, with no transition, in a browser that has none, and
+ * the result is then null. With reduced motion the CSS fades instead of sliding (rule 3).
  */
-export function transitionDocument(type: 'forward' | 'backward', update: () => void): void {
-  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return update();
-  document.startViewTransition({ update, types: [type] });
+export function transitionDocument(
+  type: 'forward' | 'backward' | 'container-transform',
+  update: () => void | Promise<void>,
+): ViewTransition | null {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
+    void update();
+    return null;
+  }
+  return document.startViewTransition({ update, types: [type] });
+}
+
+/**
+ * Whether the page part given is somewhere a visitor can see it, so that moving an image to or from it makes sense: it is drawn (it is not in a `hidden` item and has a size), lies
+ * in the window, and in a row that scrolls sideways (the Carousel's) lies whole inside what the row shows. The same rule the cross-document move uses for a card
+ * (`shown` in transitionTypeScript, below); the name of an element the row has cut off or scrolled away would move an image from where nobody sees it.
+ */
+export function heroShown(element: HTMLElement | null | undefined): element is HTMLElement {
+  if (!element || !element.isConnected || element.closest('[hidden]')) return false;
+  const box = element.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return false;
+  if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) return false;
+  for (let row = element.parentElement; row; row = row.parentElement) {
+    const overflow = getComputedStyle(row).overflowX;
+    if ((overflow !== 'auto' && overflow !== 'scroll') || row.scrollWidth <= row.clientWidth) continue;
+    const edge = row.getBoundingClientRect();
+    if (box.left < edge.left - 1 || box.right > edge.right + 1) return false;
+  }
+  return true;
+}
+
+/**
+ * A container transform inside one page (M3, Transition patterns: "seamlessly transform an element to show more detail", "an important element, like a hero image"):
+ * the Lightbox opens from the item the visitor tapped and closes into the item it shows. `from` is the element that is there now (the tapped item's image), `to` gives
+ * the one that is there once `update` has run (the Lightbox's image), and `update` makes the change. They share the name `mo-hero` one at a time (one name is on one element at
+ * a time), so the browser grows the one into the other as one group on the slow spatial spring (theme/styles/transitions.css: the same rules as a card's move between two pages).
+ * Where `from` is not shown (heroShown: off screen, cut off by its row, gone) or `to` is not after the change, or with reduced motion, nothing is named and the move is
+ * the plain fade, never a broken state. The names are taken off when the transition has ended, however it ended. `update` runs at once in a browser without view transitions.
+ */
+export function transitionHero(
+  from: HTMLElement | null | undefined,
+  to: () => HTMLElement | null | undefined,
+  update: () => void | Promise<void>,
+): void {
+  let named: HTMLElement | null = null;
+  const name = (element: HTMLElement | null) => {
+    if (named) named.style.viewTransitionName = '';
+    named = element;
+    if (element) element.style.viewTransitionName = HERO_NAME;
+  };
+  const moves = !transitionsReduced() && heroShown(from);
+  if (moves) name(from!);
+  const transition = transitionDocument('container-transform', async () => {
+    name(null);
+    await update();
+    const target = to();
+    if (moves && heroShown(target)) name(target);
+  });
+  if (transition)
+    void transition.finished.then(
+      () => name(null),
+      () => name(null),
+    );
+  else name(null);
 }
 
 /**
