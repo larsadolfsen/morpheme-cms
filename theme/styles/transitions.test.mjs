@@ -749,3 +749,136 @@ test('a note left by a finished move and Back does not name the image of a later
   const list = row(true);
   assert.deepEqual(arrive(list, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
 });
+
+// The Carousel's Show all page (theme/ui/pageView.ts) slides as Forward and backward through the one mechanism of the site's transitions, a view transition of the document.
+test('transitionDocument runs the change as a view transition of the type, and at once where the browser has none', async () => {
+  const { transitionDocument } = await import('../ui/transitions.ts');
+  const had = globalThis.document;
+  try {
+    const calls = [];
+    globalThis.document = { startViewTransition: (options) => calls.push(options) };
+    let ran = 0;
+    transitionDocument('forward', () => ran++);
+    transitionDocument('backward', () => ran++);
+    assert.deepEqual(
+      calls.map((c) => c.types),
+      [['forward'], ['backward']],
+    );
+    assert.equal(ran, 0, 'the change is the browser’s to call, after it took the old state');
+    calls[0].update();
+    assert.equal(ran, 1);
+    globalThis.document = {};
+    transitionDocument('forward', () => ran++);
+    assert.equal(ran, 2, 'no view transitions: the page changes at once');
+    delete globalThis.document;
+    transitionDocument('backward', () => ran++);
+    assert.equal(ran, 3, 'no document: the change still runs');
+  } finally {
+    if (had) globalThis.document = had;
+    else delete globalThis.document;
+  }
+});
+
+test('the Show all page opens as forward and closes as backward, the history entry made at once and the page changed inside the transition', async () => {
+  class Element {
+    constructor(name, parent = null) {
+      this.name = name;
+      this.parentElement = parent;
+      this.children = [];
+      this.attrs = new Map();
+      this.inert = false;
+      this.scrollTop = 5;
+      this.tabIndex = 0;
+      parent?.children.push(this);
+    }
+    setAttribute(key, value) {
+      this.attrs.set(key, value);
+    }
+    removeAttribute(key) {
+      this.attrs.delete(key);
+    }
+    hasAttribute(key) {
+      return this.attrs.has(key);
+    }
+    focus() {
+      globalThis.document.activeElement = this;
+    }
+  }
+  const saved = {
+    document: globalThis.document,
+    history: globalThis.history,
+    window: globalThis.window,
+    HTMLElement: globalThis.HTMLElement,
+  };
+  try {
+    const body = new Element('body');
+    const header = new Element('header', body);
+    const root = new Element('block', body);
+    const footer = new Element('footer', body);
+    const opener = new Element('button', root);
+    const title = new Element('headline', root);
+    const queued = [];
+    const listeners = {};
+    const pushed = [];
+    globalThis.HTMLElement = Element;
+    globalThis.window = { addEventListener: (type, fn) => (listeners[type] = fn) };
+    globalThis.history = {
+      state: null,
+      pushState: (state) => pushed.push(state),
+      replaceState() {},
+      back: () => ((globalThis.history.state = null), listeners.popstate()),
+    };
+    globalThis.document = { body, activeElement: null, startViewTransition: (options) => queued.push(options) };
+    const { openPageView, closePageView, openView } = await import(`../ui/pageView.ts?show-all-slide`);
+
+    openPageView(root, opener, title);
+    assert.deepEqual(pushed, [{ moView: 'all' }], 'one entry at once, the address unchanged');
+    assert.equal(openView(), root);
+    assert.deepEqual(
+      queued.map((q) => q.types),
+      [['forward']],
+      'it opens as forward',
+    );
+    assert.ok(!root.hasAttribute('data-view') && !header.inert, 'the page is changed inside the transition, not before');
+    queued[0].update();
+    assert.ok(
+      root.hasAttribute('data-view') && header.inert && footer.inert && !root.inert,
+      'the rest of the page is inert under the view',
+    );
+    assert.equal(globalThis.document.activeElement, title, 'the focus goes to the title');
+    assert.equal(root.scrollTop, 0);
+
+    globalThis.history.state = { moView: 'all' };
+    closePageView();
+    assert.equal(openView(), null, 'closed at once, for the next open');
+    assert.deepEqual(
+      queued.map((q) => q.types),
+      [['forward'], ['backward']],
+      'it closes as backward',
+    );
+    assert.ok(root.hasAttribute('data-view'), 'the view stays until the transition has taken the old state');
+    queued[1].update();
+    assert.ok(!root.hasAttribute('data-view') && !header.inert && !footer.inert, 'put back');
+    assert.equal(globalThis.document.activeElement, opener, 'the focus returns to what opened it');
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  }
+});
+
+test('the Show all page has no transition of its own: its slide and fade are the forward and backward rules, and reduced motion fades', () => {
+  const view = read('../ui/pageView.ts');
+  assert.match(view, /import \{ transitionDocument \} from '\.\/transitions\.ts';/);
+  assert.ok(!/startViewTransition/.test(view.replace(/\/\/.*$/gm, '')), 'pageView.ts calls the one helper, never the browser’s API');
+  assert.ok(
+    !/animate\(|animation|transition/.test(read('./blocks/carousel.css').match(/\.mo-block-carousel\[data-view\] \{[^}]*\}/)?.[0] ?? ''),
+    'the view’s CSS animates nothing',
+  );
+  assert.ok(!/\[data-view\]|show-all/.test(css), 'transitions.css has no rule of its own for it');
+  assert.ok(
+    !/(?:^|[^-])startViewTransition/.test(read('../blocks/carousel/script.ts')),
+    'the carousel script opens it through pageView.ts',
+  );
+});
