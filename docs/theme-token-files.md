@@ -103,6 +103,7 @@ moved names the selector that sets its tokens today.
 | `--mo-comp-loading-indicator-container-height`, `-container-width`, `-active-indicator-size`, `-active-indicator-color` | `.mo-editor-fab__busy` | `src/editor.css` |
 | `--mo-comp-progress-indicator-active-indicator-color` | `.mo-editor-score-<tone> .mo-circular-progress-indicator` | `src/editor-ui.css` |
 | `--mo-comp-progress-indicator-circular-size` | `.mo-editor-score-ring-large .mo-circular-progress-indicator` | `src/editor-ui.css` |
+| `--mo-comp-text-field-label-surface` | `.mo-date-picker__input` (the dialog's surface behind an outlined field's name) | `theme/styles/tokens/ui/comp/text-field.css` |
 
 ## Fonts
 

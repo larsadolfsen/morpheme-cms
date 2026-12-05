@@ -38,6 +38,5 @@ export const allow = [
   { file: 'theme/styles/ui/buttons.css', rule: 'paint-mix', max: 3, why: PAINT },
   { file: 'theme/styles/ui/chips.css', rule: 'paint-mix', max: 1, why: PAINT },
   { file: 'theme/styles/ui/navigation-drawer.css', rule: 'paint-mix', max: 2, why: PAINT },
-  { file: 'theme/styles/ui/pickers.css', rule: 'paint-mix', max: 3, why: PAINT },
   { file: 'theme/styles/ui/scroll-field.css', rule: 'paint-mix', max: 2, why: PAINT },
 ];

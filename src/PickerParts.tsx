@@ -172,6 +172,20 @@ export default function PickerParts() {
                 texts={dates}
               />
             </Drawn>
+            <Drawn className={box} label={`${say.docked}: ${say.disabled}`}>
+              <SiteDatePickerContainer
+                kind="docked"
+                view="days"
+                month={month}
+                start={picked}
+                end=""
+                focus={picked}
+                today={today}
+                min={`${month}-10`}
+                max={`${month}-20`}
+                texts={dates}
+              />
+            </Drawn>
           </div>
         </Preview>
       </Part>

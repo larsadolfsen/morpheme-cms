@@ -657,7 +657,10 @@ export const ours = {
       reason:
         "How far the page's text is from the screen's edge on a wide screen, so a carousel reaches the edge; M3 prints no token for it.",
     },
-    { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
+    {
+      token: '--mo-comp-carousel-bleed',
+      reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+    },
     {
       token: '--mo-comp-carousel-dot-colour',
       reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
@@ -682,7 +685,10 @@ export const ours = {
       token: '--mo-comp-carousel-small-item-min-width',
       reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
     },
-    { token: '--mo-comp-center-measure', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
+    {
+      token: '--mo-comp-center-measure',
+      reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+    },
     {
       token: '--mo-comp-checkbox-gap',
       reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
@@ -717,30 +723,14 @@ export const ours = {
       reason:
         'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
     },
-    { token: '--mo-comp-chip-set-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
+    {
+      token: '--mo-comp-chip-set-bleed',
+      reason: 'How far a part reaches past the page margin; M3 prints no token for it.',
+    },
     {
       token: '--mo-comp-chip-surface',
       reason:
         'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
-      token: '--mo-comp-date-picker-day-hover',
-      reason:
-        'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-    },
-    {
-      token: '--mo-comp-date-picker-menu-button-text',
-      reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
-      token: '--mo-comp-date-picker-range-surface',
-      reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
-      token: '--mo-comp-date-picker-supporting-color',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-dialog-line',
@@ -768,7 +758,10 @@ export const ours = {
       token: '--mo-comp-fab-shadow',
       reason: 'An elevation shadow; M3 has only the level in dp (the elevation tokens, specs/2026-11-20-elevation-design.md).',
     },
-    { token: '--mo-comp-grid-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
+    {
+      token: '--mo-comp-grid-gap',
+      reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+    },
     {
       token: '--mo-comp-icon-button-outlined-surface',
       reason:
@@ -930,7 +923,10 @@ export const ours = {
       reason:
         "A text value read from the type scale; M3 holds it as the part's composite label-text token, which the check does not compare.",
     },
-    { token: '--mo-comp-row-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
+    {
+      token: '--mo-comp-row-gap',
+      reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+    },
     {
       token: '--mo-comp-search-bar-hover',
       reason:
@@ -1015,13 +1011,19 @@ export const ours = {
       reason:
         'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
     },
-    { token: '--mo-comp-snackbar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
+    {
+      token: '--mo-comp-snackbar-backdrop',
+      reason: "The part's backdrop blur or filter; M3 prints none.",
+    },
     {
       token: '--mo-comp-snackbar-padding-block',
       reason:
         'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
     },
-    { token: '--mo-comp-stack-gap', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
+    {
+      token: '--mo-comp-stack-gap',
+      reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.',
+    },
     {
       token: '--mo-comp-text-field-disabled-opacity',
       reason: "The part's disabled opacity as one token; M3 prints it per element and state.",
@@ -1185,30 +1187,14 @@ export const ours = {
       reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
     },
     {
-      token: '--mo-comp-time-picker-box-radius',
-      reason: "A corner of a part state or size; M3 holds it as the part's shape token for that state, which the check does not map yet.",
-    },
-    {
-      token: '--mo-comp-time-picker-box-selected-surface',
-      reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
-      token: '--mo-comp-time-picker-box-selected-text',
-      reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
-      token: '--mo-comp-time-picker-box-surface',
-      reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-    },
-    {
       token: '--mo-comp-time-picker-dial-surface',
       reason:
-        'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
     },
-    { token: '--mo-comp-toolbar-docked-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
+    {
+      token: '--mo-comp-toolbar-docked-backdrop',
+      reason: "The part's backdrop blur or filter; M3 prints none.",
+    },
     {
       token: '--mo-comp-toolbar-floating-line',
       reason:
@@ -1219,7 +1205,10 @@ export const ours = {
       reason:
         "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
     },
-    { token: '--mo-comp-top-app-bar-backdrop', reason: "The part's backdrop blur or filter; M3 prints none." },
+    {
+      token: '--mo-comp-top-app-bar-backdrop',
+      reason: "The part's backdrop blur or filter; M3 prints none.",
+    },
     {
       token: '--mo-comp-top-app-bar-line-width',
       reason:
@@ -1230,53 +1219,146 @@ export const ours = {
       reason:
         'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
     },
-    { token: '--mo-comp-editor-*', reason: 'The page and post editor is outside Material 3 (CLAUDE.md); its parts keep editor tokens.' },
-    { token: '--mo-comp-google-*', reason: 'The Google search preview of the SEO panel; not an M3 component.' },
-    { token: '--mo-comp-prose-*', reason: "The prose of the site's text (headings, lists, quotes, code); M3 has no prose component." },
-    { token: '--mo-comp-block-*', reason: "A block's own token: blocks are not M3 components (spec, rule 4)." },
-    { token: '--mo-sys-section-*', reason: "The section colours and panes of the site's text sections; M3 has no sections." },
+    {
+      token: '--mo-comp-editor-*',
+      reason: 'The page and post editor is outside Material 3 (CLAUDE.md); its parts keep editor tokens.',
+    },
+    {
+      token: '--mo-comp-google-*',
+      reason: 'The Google search preview of the SEO panel; not an M3 component.',
+    },
+    {
+      token: '--mo-comp-prose-*',
+      reason: "The prose of the site's text (headings, lists, quotes, code); M3 has no prose component.",
+    },
+    {
+      token: '--mo-comp-block-*',
+      reason: "A block's own token: blocks are not M3 components (spec, rule 4).",
+    },
+    {
+      token: '--mo-sys-section-*',
+      reason: "The section colours and panes of the site's text sections; M3 has no sections.",
+    },
     {
       token: '--mo-sys-elevation-level*',
       reason: "Elevation shadows: M3's data has only shadow-color (specs/2026-11-20-elevation-design.md).",
     },
-    { token: '--mo-sys-density*', reason: 'The density setting; M3 has density as a rule, not as a token.' },
-    { token: '--mo-sys-motion-spring-*', reason: 'Spring easing and duration pairs; M3 prints the physics, not tokens named this way.' },
-    { token: '--mo-sys-motion-ease*', reason: "Easing curves of the theme; M3's tokens are md.sys.motion.easing.*." },
-    { token: '--mo-sys-ease*', reason: 'An easing curve of the theme.' },
-    { token: '--mo-sys-default-transition-*', reason: "The theme's default transition." },
-    { token: '--mo-sys-grid-*', reason: "The layout grid's margin, gutter and columns: M3 prints them as a table, not tokens." },
-    { token: '--mo-sys-column-*', reason: "A column's place in the layout grid." },
-    { token: '--mo-sys-target-*', reason: 'The touch target size and gap: M3 prints 48 dp in its accessibility text, not as a token.' },
-    { token: '--mo-sys-tile-*', reason: "The image tile's fill and text colours." },
+    {
+      token: '--mo-sys-density*',
+      reason: 'The density setting; M3 has density as a rule, not as a token.',
+    },
+    {
+      token: '--mo-sys-motion-spring-*',
+      reason: 'Spring easing and duration pairs; M3 prints the physics, not tokens named this way.',
+    },
+    {
+      token: '--mo-sys-motion-ease*',
+      reason: "Easing curves of the theme; M3's tokens are md.sys.motion.easing.*.",
+    },
+    {
+      token: '--mo-sys-ease*',
+      reason: 'An easing curve of the theme.',
+    },
+    {
+      token: '--mo-sys-default-transition-*',
+      reason: "The theme's default transition.",
+    },
+    {
+      token: '--mo-sys-grid-*',
+      reason: "The layout grid's margin, gutter and columns: M3 prints them as a table, not tokens.",
+    },
+    {
+      token: '--mo-sys-column-*',
+      reason: "A column's place in the layout grid.",
+    },
+    {
+      token: '--mo-sys-target-*',
+      reason: 'The touch target size and gap: M3 prints 48 dp in its accessibility text, not as a token.',
+    },
+    {
+      token: '--mo-sys-tile-*',
+      reason: "The image tile's fill and text colours.",
+    },
     {
       token: '--mo-sys-state-focus-indicator-color',
       reason: 'The focus indicator colour; M3 prints the width and offset, not a colour token.',
     },
-    { token: '--mo-sys-shape-corner-extra-extra-large', reason: 'A shape step beyond the steps of M3 shape tokens (extra-extra-large).' },
-    { token: '--mo-sys-shape-corner-extra-large-increased', reason: 'An Expressive shape step M3 prints, not as a token in the copy.' },
-    { token: '--mo-sys-color-primary-hover', reason: 'A hover colour of the primary role; M3 uses a state layer.' },
-    { token: '--mo-sys-color-scrim-overlay', reason: 'The scrim colour with its opacity applied.' },
-    { token: '--mo-sys-panel-shadow', reason: "The shadow of the editor's panels." },
-    { token: '--mo-sys-prose-space', reason: "The prose's vertical space." },
-    { token: '--mo-sys-mark-in', reason: "The editor's mark inset." },
-    { token: '--mo-ref-space-*', reason: 'The spacing scale of the theme; M3 prints 4 dp steps, not md.ref tokens.' },
-    { token: '--mo-ref-breakpoint-*', reason: "The window size classes' widths; M3 prints them as a table." },
-    { token: '--mo-comp-badge-anchor-inset', reason: 'Where the badge sits on its anchor; M3 prints the offsets on its specs page.' },
-    { token: '--mo-comp-fab-primary-container-hover', reason: 'A hover colour; M3 uses a state layer.' },
-    { token: '--mo-comp-fab-room', reason: 'The room a FAB keeps at the screen edge.' },
-    { token: '--mo-comp-grid-columns', reason: 'The columns of the staggered grid (docs/theme-grid.md).' },
-    { token: '--mo-comp-icon-color', reason: "The colour of an icon in its part's context." },
+    {
+      token: '--mo-sys-shape-corner-extra-extra-large',
+      reason: 'A shape step beyond the steps of M3 shape tokens (extra-extra-large).',
+    },
+    {
+      token: '--mo-sys-shape-corner-extra-large-increased',
+      reason: 'An Expressive shape step M3 prints, not as a token in the copy.',
+    },
+    {
+      token: '--mo-sys-color-primary-hover',
+      reason: 'A hover colour of the primary role; M3 uses a state layer.',
+    },
+    {
+      token: '--mo-sys-color-scrim-overlay',
+      reason: 'The scrim colour with its opacity applied.',
+    },
+    {
+      token: '--mo-sys-panel-shadow',
+      reason: "The shadow of the editor's panels.",
+    },
+    {
+      token: '--mo-sys-prose-space',
+      reason: "The prose's vertical space.",
+    },
+    {
+      token: '--mo-sys-mark-in',
+      reason: "The editor's mark inset.",
+    },
+    {
+      token: '--mo-ref-space-*',
+      reason: 'The spacing scale of the theme; M3 prints 4 dp steps, not md.ref tokens.',
+    },
+    {
+      token: '--mo-ref-breakpoint-*',
+      reason: "The window size classes' widths; M3 prints them as a table.",
+    },
+    {
+      token: '--mo-comp-badge-anchor-inset',
+      reason: 'Where the badge sits on its anchor; M3 prints the offsets on its specs page.',
+    },
+    {
+      token: '--mo-comp-fab-primary-container-hover',
+      reason: 'A hover colour; M3 uses a state layer.',
+    },
+    {
+      token: '--mo-comp-fab-room',
+      reason: 'The room a FAB keeps at the screen edge.',
+    },
+    {
+      token: '--mo-comp-grid-columns',
+      reason: 'The columns of the staggered grid (docs/theme-grid.md).',
+    },
+    {
+      token: '--mo-comp-icon-color',
+      reason: "The colour of an icon in its part's context.",
+    },
     {
       token: '--mo-comp-lightbox-ratio',
       reason: "A video's width / height in the lightbox, set on its box so the video is shown whole; M3 has no lightbox.",
     },
-    { token: '--mo-comp-lightbox-ink', reason: "The lightbox's text colour; M3 has no lightbox." },
+    {
+      token: '--mo-comp-lightbox-ink',
+      reason: "The lightbox's text colour; M3 has no lightbox.",
+    },
     {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
       reason: 'The weight of the selected value in a scroll field; M3 prints the selected value in a larger size, not a weight.',
     },
-    { token: '--mo-comp-ripple-opacity', reason: "The ripple's opacity; the ripple is a script effect, not an M3 component." },
-    { token: '--mo-comp-side-panel-width', reason: "The editor's side panel width; M3's side sheet has its own tokens." },
+    {
+      token: '--mo-comp-ripple-opacity',
+      reason: "The ripple's opacity; the ripple is a script effect, not an M3 component.",
+    },
+    {
+      token: '--mo-comp-side-panel-width',
+      reason: "The editor's side panel width; M3's side sheet has its own tokens.",
+    },
     {
       token: '--mo-comp-split-button-inner',
       reason:
@@ -1307,8 +1389,14 @@ export const ours = {
       token: '--mo-comp-split-button-arrow-end',
       reason: "The space after the arrow: the size's md.comp.split-button.<size>.trailing-button.trailing-space, set on the part.",
     },
-    { token: '--mo-comp-switch-gap', reason: 'The gap of the switch row.' },
-    { token: '--mo-comp-checkbox-box-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-switch-gap',
+      reason: 'The gap of the switch row.',
+    },
+    {
+      token: '--mo-comp-checkbox-box-margin',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-checkbox-error-supporting-color',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
@@ -1317,7 +1405,10 @@ export const ours = {
       token: '--mo-comp-checkbox-label-weight',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
     },
-    { token: '--mo-comp-checkbox-padding-block', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-checkbox-padding-block',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-checkbox-paint-container',
       reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
@@ -1374,12 +1465,18 @@ export const ours = {
       token: '--mo-comp-checkbox-supporting-color',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
     },
-    { token: '--mo-comp-checkbox-target-size', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-checkbox-target-size',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-checkbox-unselected-disabled-outline-mix',
       reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
     },
-    { token: '--mo-comp-radio-button-box-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-box-margin',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-radio-button-disabled-selected-icon-mix',
       reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
@@ -1388,7 +1485,10 @@ export const ours = {
       token: '--mo-comp-radio-button-disabled-unselected-icon-mix',
       reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
     },
-    { token: '--mo-comp-radio-button-dot-stop', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-dot-stop',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-radio-button-focus-indicator-color',
       reason: "The focus indicator M3 prints for this part's siblings; the same three tokens, so the part draws it like them.",
@@ -1405,7 +1505,10 @@ export const ours = {
       token: '--mo-comp-radio-button-label-weight',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
     },
-    { token: '--mo-comp-radio-button-padding-block', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-padding-block',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-radio-button-paint-dot',
       reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
@@ -1418,7 +1521,10 @@ export const ours = {
       token: '--mo-comp-radio-button-pressed-state-layer-color',
       reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
     },
-    { token: '--mo-comp-radio-button-ring-width', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-ring-width',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-radio-button-state-layer',
       reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
@@ -1439,17 +1545,38 @@ export const ours = {
       token: '--mo-comp-radio-button-supporting-color',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
     },
-    { token: '--mo-comp-radio-button-target-size', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
-    { token: '--mo-comp-radio-group-gap', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
-    { token: '--mo-comp-radio-group-label-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
-    { token: '--mo-comp-setting-list-action-margin', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
-    { token: '--mo-comp-setting-row-gap', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
-    { token: '--mo-comp-setting-row-min-height', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-radio-button-target-size',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
+    {
+      token: '--mo-comp-radio-group-gap',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
+    {
+      token: '--mo-comp-radio-group-label-margin',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
+    {
+      token: '--mo-comp-setting-list-action-margin',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
+    {
+      token: '--mo-comp-setting-row-gap',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
+    {
+      token: '--mo-comp-setting-row-min-height',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-setting-row-supporting-color',
       reason: 'The name and the line under it: a text value of the type scale and a colour; M3 prints no token for them on this part.',
     },
-    { token: '--mo-comp-setting-row-two-line-min-height', reason: 'A size or spacing M3 prints only on its specs page, not as a token.' },
+    {
+      token: '--mo-comp-setting-row-two-line-min-height',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token.',
+    },
     {
       token: '--mo-comp-switch-disabled-selected-handle-mix',
       reason: "A colour and its opacity as one colour, for what M3 prints as a pair; the pair's two tokens are the theme's to set.",
@@ -1530,7 +1657,11 @@ export const ours = {
       token: '--mo-comp-switch-state-layer-opacity',
       reason: "The part's current value: what its one paint rule reads; the selection and the states switch it to M3's tokens.",
     },
-    { token: '--mo-comp-time-picker-ring', reason: "The time picker's ring; M3 prints it on the specs page." },
+    {
+      token: '--mo-comp-time-picker-ring',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
     {
       token: '--mo-comp-button-*',
       reason:
@@ -1546,7 +1677,10 @@ export const ours = {
       reason:
         "A part of the list item the theme names by what it does (box, density, lines); M3's list-item tokens name it differently. Looked at again in the list batch.",
     },
-    { token: '--mo-comp-list-expand-*', reason: 'The expanding list (an accordion); M3 has no such list.' },
+    {
+      token: '--mo-comp-list-expand-*',
+      reason: 'The expanding list (an accordion); M3 has no such list.',
+    },
     {
       token: '--mo-comp-card-*',
       reason:
@@ -1560,9 +1694,18 @@ export const ours = {
       token: '--mo-comp-text-field-*',
       reason: 'A part of the text field the theme names by what it does (box, icon gap); M3 has no token for it.',
     },
-    { token: '--mo-comp-menu-*', reason: 'A part of the menu the theme names by what it does; M3 has no token for it.' },
-    { token: '--mo-comp-search-view-*', reason: 'A part of the search view the theme names by what it does; M3 has no token for it.' },
-    { token: '--mo-comp-navigation-drawer-*', reason: 'A part of the navigation drawer (inset, width); M3 prints them on the specs page.' },
+    {
+      token: '--mo-comp-menu-*',
+      reason: 'A part of the menu the theme names by what it does; M3 has no token for it.',
+    },
+    {
+      token: '--mo-comp-search-view-*',
+      reason: 'A part of the search view the theme names by what it does; M3 has no token for it.',
+    },
+    {
+      token: '--mo-comp-navigation-drawer-*',
+      reason: 'A part of the navigation drawer (inset, width); M3 prints them on the specs page.',
+    },
     {
       token: '--mo-comp-progress-indicator-*',
       reason:
@@ -2149,74 +2292,1005 @@ export const ours = {
       reason:
         'A colour of the part by our own name, pointing at its role (0.19.10, step 4.5: read with no fallback); M3 holds it as a container.color, label-text.color or outline token of a state the check does not map yet.',
     },
+    {
+      token: '--mo-comp-date-picker-actions-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-actions-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-cell-band',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-cell-band-end',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-cell-band-image',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-cell-band-start',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-cell-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-container-elevation',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-container-shadow',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-container-shape',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-content-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-controls-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-controls-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-container',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-disabled-opacity',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-fit',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-focused-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-focused-opacity',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-hovered-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-hovered-opacity',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-layer',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-layer-opacity',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-outline',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-outline-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-outline-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-day-shape',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-size',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-day-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-field-box',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-date-picker-field-button-inset',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-date-picker-field-button-size',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-date-picker-field-button-top',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-date-picker-field-input-end',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-date-picker-header-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-headline-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-headline-size',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-headline-top',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-input-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-input-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-max-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-container',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-layer',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-layer-opacity',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-button-turn',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-container',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-layer',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-layer-opacity',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-menu-item-shape',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-menu-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-popover-enter',
+      reason:
+        'Where the docked picker opens (under the field, over the page, how it enters); M3 prints none for the placement of a docked picker.',
+    },
+    {
+      token: '--mo-comp-date-picker-popover-top',
+      reason:
+        'Where the docked picker opens (under the field, over the page, how it enters); M3 prints none for the placement of a docked picker.',
+    },
+    {
+      token: '--mo-comp-date-picker-popover-width',
+      reason:
+        'Where the docked picker opens (under the field, over the page, how it enters); M3 prints none for the placement of a docked picker.',
+    },
+    {
+      token: '--mo-comp-date-picker-popover-z-index',
+      reason:
+        'Where the docked picker opens (under the field, over the page, how it enters); M3 prints none for the placement of a docked picker.',
+    },
+    {
+      token: '--mo-comp-date-picker-range-headline-scale',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-row-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-text',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-weekday-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-date-picker-years-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-years-max-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-date-picker-years-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-inline-justify',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-inline-margin',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-inline-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-justify',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-margin',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-actions-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-between-inset',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-box-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-box-container',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-box-focused-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-font-size',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-box-hovered-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-layer',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-layer-opacity',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-pressed-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-box-weight',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-column-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-dial-between-size',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-dial-center-size',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-dial-gap',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-dial-knob',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-dial-size',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-dial-text',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-error-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-error-margin',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-field-box',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-time-picker-field-button-inset',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-time-picker-field-button-size',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-time-picker-field-button-top',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-time-picker-field-input-end',
+      reason:
+        'The calendar or clock button in the field: its size, its place and the room it takes in the input; M3 prints none, the field is the text field with a button in it.',
+    },
+    {
+      token: '--mo-comp-time-picker-gap-fields-periods',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-hand',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-dot-offset',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-dot-start',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-length',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-margin',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-text',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-transform',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-hand-width',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-headline-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-horizontal-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-inline-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-knob-start',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-knob-top',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-color',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-covered',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-fill',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-line-height',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-margin',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-paint',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-reach',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-size',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-tracking',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-transform',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-number-weight',
+      reason:
+        "The dial's geometry or the colour a number or the hand paints now (0.19.10, step 4.6); M3 draws the dial on its specs page and prints only the sizes and colours of its parts, switched here per ring and state.",
+    },
+    {
+      token: '--mo-comp-time-picker-padding',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-color',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-container',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-layer',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-layer-color',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-layer-opacity',
+      reason:
+        'A state layer of the part (0.19.10, step 4.6): the layer colour and opacity switched per state, and the colour they make over the container; M3 prints the layers as per-state tokens, which the part reads from its own M3 tokens.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-shape',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-period-button-title-size',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-period-direction',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-period-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-start',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-period-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-row-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-scroll-period-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-scroll-period-height',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-scroll-separator-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-selector-horizontal-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-selector-row-gap',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-separator-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
+    {
+      token: '--mo-comp-time-picker-text',
+      reason:
+        "A current-value token (0.19.10, step 4.6): what the part paints now, switched per kind or state to M3's token (the token pattern, skill theme); M3 prints the values per kind and state, not this one.",
+    },
+    {
+      token: '--mo-comp-time-picker-width',
+      reason:
+        'A size, space or position of the part (0.19.10, step 4.6); M3 prints it on its specs page only, not as a token, or prints it per kind and this is the one the part reads now.',
+    },
   ],
   classes: [
-    { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },
-    { class: 'mo-arrow-link', reason: 'A site link with an arrow; a site part, not an M3 component.' },
+    {
+      class: 'mo-action-bar',
+      reason: 'The action bar of the editor; M3 has no component of this name.',
+    },
+    {
+      class: 'mo-arrow-link',
+      reason: 'A site link with an arrow; a site part, not an M3 component.',
+    },
     {
       class: 'mo-avatar-placeholder',
       reason:
         "The placeholder thumbnail of the page list (task 24): the Avatar part at the list image's size and corner, in one light tone of the primary palette.",
     },
-    { class: 'mo-avatar', reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.' },
-    { class: 'mo-back-link', reason: 'A site link; a site part.' },
-    { class: 'mo-blog*', reason: "The blog's pages and lists; a site part, not an M3 component." },
-    { class: 'mo-body', reason: 'The body of a page; a layout class.' },
-    { class: 'mo-center', reason: 'A layout utility.' },
-    { class: 'mo-clamp-2', reason: 'A text utility.' },
-    { class: 'mo-container', reason: 'A layout utility.' },
-    { class: 'mo-contents', reason: 'A layout utility.' },
-    { class: 'mo-cover', reason: 'A layout utility.' },
-    { class: 'mo-choice-group', reason: 'The choice group (buttons that fall back to a radio list); M3 has no such component.' },
-    { class: 'mo-cookie', reason: 'The cookie notice of the site.' },
+    {
+      class: 'mo-avatar',
+      reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.',
+    },
+    {
+      class: 'mo-back-link',
+      reason: 'A site link; a site part.',
+    },
+    {
+      class: 'mo-blog*',
+      reason: "The blog's pages and lists; a site part, not an M3 component.",
+    },
+    {
+      class: 'mo-body',
+      reason: 'The body of a page; a layout class.',
+    },
+    {
+      class: 'mo-center',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-clamp-2',
+      reason: 'A text utility.',
+    },
+    {
+      class: 'mo-container',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-contents',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-cover',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-choice-group',
+      reason: 'The choice group (buttons that fall back to a radio list); M3 has no such component.',
+    },
+    {
+      class: 'mo-cookie',
+      reason: 'The cookie notice of the site.',
+    },
     {
       class: 'mo-search',
       reason:
         'The root of the Search component, round its bar and its view (Search `kind` sets the contained or divided style); M3 has the two parts, search-bar and search-view, not their wrapper.',
     },
-    { class: 'mo-drawer', reason: 'The site header drawer; its M3 name is navigation-drawer, kept until the layout batch.' },
-    { class: 'mo-dropdown-menu', reason: 'The script-driven dropdown of the site; M3 name menu, kept until the menu batch.' },
-    { class: 'mo-elevated-*', reason: 'Elevation utility classes.' },
-    { class: 'mo-elevation-*', reason: 'Elevation utility classes.' },
-    { class: 'mo-end-block', reason: 'A layout utility.' },
-    { class: 'mo-fill', reason: 'A layout utility.' },
-    { class: 'mo-flush-top', reason: 'A layout utility.' },
-    { class: 'mo-footer', reason: 'The site footer; a site part.' },
-    { class: 'mo-grid*', reason: 'The layout grid utilities.' },
-    { class: 'mo-header', reason: 'The site header; a site part.' },
-    { class: 'mo-hidden', reason: 'A utility.' },
-    { class: 'mo-home', reason: 'The home page; a site part.' },
-    { class: 'mo-js', reason: 'A script flag.' },
-    { class: 'mo-keep', reason: 'A utility.' },
-    { class: 'mo-lightbox', reason: 'The image lightbox; M3 has no such component.' },
-    { class: 'mo-link', reason: 'A link class.' },
-    { class: 'mo-logo*', reason: 'The site logo; a site part.' },
-    { class: 'mo-main', reason: 'The main landmark; a layout class.' },
-    { class: 'mo-markdown', reason: 'The rendered text; a content class.' },
-    { class: 'mo-mobile-nav', reason: 'The phone menu of the site header; a site part.' },
-    { class: 'mo-new', reason: 'The what-is-new list of the editor.' },
-    { class: 'mo-not-found', reason: 'The not-found page.' },
-    { class: 'mo-page*', reason: 'The page and its headings; a site part.' },
-    { class: 'mo-placed-block', reason: 'The block placement utility.' },
-    { class: 'mo-popup*', reason: 'The site popup (an announcement); not an M3 dialog.' },
-    { class: 'mo-post*', reason: "The blog post's header, author, list and meta; a site part." },
-    { class: 'mo-prose', reason: 'The rendered text; a content class.' },
-    { class: 'mo-radio-group', reason: 'The radio group; M3 prints it with the radio button.' },
-    { class: 'mo-related', reason: 'The related posts list.' },
-    { class: 'mo-ripple', reason: 'The ripple of M3 state layers; a script effect, not a component.' },
-    { class: 'mo-row*', reason: 'A layout utility.' },
-    { class: 'mo-section*', reason: "A section of the site's text; M3 has no sections." },
-    { class: 'mo-setting-list', reason: 'The settings list of the editor.' },
-    { class: 'mo-setting-row', reason: 'The settings row of the editor (a list item with a switch).' },
-    { class: 'mo-share', reason: 'The share links of a post.' },
-    { class: 'mo-site-*', reason: "The editor's drawing of a block and its parts." },
-    { class: 'mo-skip-link', reason: 'The skip link of the site.' },
-    { class: 'mo-space-*', reason: 'Spacing utilities.' },
-    { class: 'mo-stack', reason: 'A layout utility.' },
-    { class: 'mo-staggered-grid', reason: 'The staggered grid of cards (docs/theme-grid.md).' },
-    { class: 'mo-text-*', reason: "The site's text section and its parts." },
-    { class: 'mo-truncate', reason: 'A text utility.' },
-    { class: 'mo-ui-components', reason: 'The components gallery of the editor.' },
-    { class: 'mo-visually-hidden', reason: 'The accessibility utility.' },
+    {
+      class: 'mo-drawer',
+      reason: 'The site header drawer; its M3 name is navigation-drawer, kept until the layout batch.',
+    },
+    {
+      class: 'mo-dropdown-menu',
+      reason: 'The script-driven dropdown of the site; M3 name menu, kept until the menu batch.',
+    },
+    {
+      class: 'mo-elevated-*',
+      reason: 'Elevation utility classes.',
+    },
+    {
+      class: 'mo-elevation-*',
+      reason: 'Elevation utility classes.',
+    },
+    {
+      class: 'mo-end-block',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-fill',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-flush-top',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-footer',
+      reason: 'The site footer; a site part.',
+    },
+    {
+      class: 'mo-grid*',
+      reason: 'The layout grid utilities.',
+    },
+    {
+      class: 'mo-header',
+      reason: 'The site header; a site part.',
+    },
+    {
+      class: 'mo-hidden',
+      reason: 'A utility.',
+    },
+    {
+      class: 'mo-home',
+      reason: 'The home page; a site part.',
+    },
+    {
+      class: 'mo-js',
+      reason: 'A script flag.',
+    },
+    {
+      class: 'mo-keep',
+      reason: 'A utility.',
+    },
+    {
+      class: 'mo-lightbox',
+      reason: 'The image lightbox; M3 has no such component.',
+    },
+    {
+      class: 'mo-link',
+      reason: 'A link class.',
+    },
+    {
+      class: 'mo-logo*',
+      reason: 'The site logo; a site part.',
+    },
+    {
+      class: 'mo-main',
+      reason: 'The main landmark; a layout class.',
+    },
+    {
+      class: 'mo-markdown',
+      reason: 'The rendered text; a content class.',
+    },
+    {
+      class: 'mo-mobile-nav',
+      reason: 'The phone menu of the site header; a site part.',
+    },
+    {
+      class: 'mo-new',
+      reason: 'The what-is-new list of the editor.',
+    },
+    {
+      class: 'mo-not-found',
+      reason: 'The not-found page.',
+    },
+    {
+      class: 'mo-page*',
+      reason: 'The page and its headings; a site part.',
+    },
+    {
+      class: 'mo-placed-block',
+      reason: 'The block placement utility.',
+    },
+    {
+      class: 'mo-popup*',
+      reason: 'The site popup (an announcement); not an M3 dialog.',
+    },
+    {
+      class: 'mo-post*',
+      reason: "The blog post's header, author, list and meta; a site part.",
+    },
+    {
+      class: 'mo-prose',
+      reason: 'The rendered text; a content class.',
+    },
+    {
+      class: 'mo-radio-group',
+      reason: 'The radio group; M3 prints it with the radio button.',
+    },
+    {
+      class: 'mo-related',
+      reason: 'The related posts list.',
+    },
+    {
+      class: 'mo-ripple',
+      reason: 'The ripple of M3 state layers; a script effect, not a component.',
+    },
+    {
+      class: 'mo-row*',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-section*',
+      reason: "A section of the site's text; M3 has no sections.",
+    },
+    {
+      class: 'mo-setting-list',
+      reason: 'The settings list of the editor.',
+    },
+    {
+      class: 'mo-setting-row',
+      reason: 'The settings row of the editor (a list item with a switch).',
+    },
+    {
+      class: 'mo-share',
+      reason: 'The share links of a post.',
+    },
+    {
+      class: 'mo-site-*',
+      reason: "The editor's drawing of a block and its parts.",
+    },
+    {
+      class: 'mo-skip-link',
+      reason: 'The skip link of the site.',
+    },
+    {
+      class: 'mo-space-*',
+      reason: 'Spacing utilities.',
+    },
+    {
+      class: 'mo-stack',
+      reason: 'A layout utility.',
+    },
+    {
+      class: 'mo-staggered-grid',
+      reason: 'The staggered grid of cards (docs/theme-grid.md).',
+    },
+    {
+      class: 'mo-text-*',
+      reason: "The site's text section and its parts.",
+    },
+    {
+      class: 'mo-truncate',
+      reason: 'A text utility.',
+    },
+    {
+      class: 'mo-ui-components',
+      reason: 'The components gallery of the editor.',
+    },
+    {
+      class: 'mo-visually-hidden',
+      reason: 'The accessibility utility.',
+    },
   ],
 };

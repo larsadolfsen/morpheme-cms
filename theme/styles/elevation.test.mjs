@@ -105,7 +105,7 @@ const restShadows = [
   ['bottom sheet', 'box-shadow: var(--mo-comp-bottom-sheet-shadow);', 1],
   ['bottom sheet as a dialog', 'box-shadow: var(--mo-comp-bottom-sheet-shadow-large);', 1],
   ['dialog (also date and time picker)', 'var(--mo-comp-dialog-shadow);', 1],
-  ['docked date picker', 'var(--mo-comp-date-picker-docked-shadow, var(--mo-sys-elevation-level3-rest-shadow));', 1],
+  ['docked date picker', '--mo-comp-date-picker-docked-container-elevation: var(--mo-sys-elevation-level3-rest-shadow);', 1],
   ['scrolled top app bar', 'box-shadow: var(--mo-comp-top-app-bar-stuck-shadow);', 1],
   ['modal navigation rail', 'box-shadow: var(--mo-comp-navigation-rail-modal-shadow);', 1],
   ['modal navigation drawer (the expanded rail, modal: M3 level 2, 3dp)', 'box-shadow: var(--mo-comp-navigation-drawer-shadow);', 1],
@@ -280,7 +280,7 @@ test('the classes use the theme’s effects spring and sit in the utilities laye
 
 // Batch 3 (the current parts): the surfaces that M3 draws flat, and the FAB menu's actions.
 test('the modal date picker is a surface (rest shadow), the dialog around a time picker is elevated', () => {
-  assert.equal(count(uiCss, 'var(--mo-comp-date-picker-modal-shadow, var(--mo-sys-elevation-level3-rest-shadow));'), 1);
+  assert.equal(count(uiCss, '--mo-comp-date-picker-modal-container-elevation: var(--mo-sys-elevation-level3-rest-shadow);'), 1);
 });
 
 test('the FAB menu actions are level 0 at rest, level 4 pointed at, level 3 with focus or pressed', () => {

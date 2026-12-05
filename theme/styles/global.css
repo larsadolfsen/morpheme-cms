@@ -6,7 +6,6 @@
 @import './tokens/material/comp/card.css';
 @import './tokens/material/comp/carousel.css';
 @import './tokens/material/comp/chip.css';
-@import './tokens/material/comp/date-picker.css';
 @import './tokens/material/comp/dialog.css';
 @import './tokens/material/comp/divider.css';
 @import './tokens/material/comp/fab.css';
@@ -23,7 +22,6 @@
 @import './tokens/material/comp/snackbar.css';
 @import './tokens/material/comp/split-button.css';
 @import './tokens/material/comp/text-field.css';
-@import './tokens/material/comp/time-picker.css';
 @import './tokens/material/comp/toolbar.css';
 @import './tokens/material/comp/tooltip.css';
 @import './tokens/material/comp/top-app-bar.css';
