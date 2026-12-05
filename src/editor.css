@@ -487,10 +487,10 @@
     }
   }
 
-  /* A move between the main menu's destinations is M3's Top level transition, a plain fade out and in (src/transitions.ts; "Use subtle fades instead of intense sliding or scaling
-     animations", Applying transitions), so the screen it brings leaves out its own rise. The mark is set with the screen (App.tsx) and stays while it stays, so the animation
-     is not started later when it goes. */
-  [data-move='top-level'] .mo-editor-screen {
+  /* A move with a transition of its own is the whole motion (src/transitions.ts: Top level, a plain fade out and in; Forward and backward, M3's slide), so the screen it brings
+     leaves out its own rise: "Use subtle fades instead of intense sliding or scaling animations" (Applying transitions), and no second slide under the first. The mark is set
+     with the screen (App.tsx) and stays while it stays, so the animation is not started later when it goes. */
+  [data-move] .mo-editor-screen {
     animation: none;
   }
 
