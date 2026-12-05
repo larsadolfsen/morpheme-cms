@@ -709,3 +709,43 @@ test('a carousel item that links to a page is a source too: the image of a card 
   assert.match(view, /data-mo-hero=\{item\.href \? '' : undefined\}/, 'only the image of an item that is a link');
   assert.equal(view.match(/data-mo-hero=/g).length, 1, 'once, in the shared Picture that the card and the plain item both draw');
 });
+
+test('a note left by a finished move and Back does not name the image of a later move that names nothing: a cut-off or hidden card clicked goes forward, and Back backward', () => {
+  const store = new Map();
+  const row = (clipped) =>
+    pageOf({
+      store,
+      scroller: true,
+      cards: [
+        { src: '/images/a.webp', href: '/blog/a', clipped },
+        { src: '/images/a.webp', href: '/blog/a', clipped },
+      ],
+    });
+  // A move to the page and Back are finished: the note is kept.
+  const first = row(false);
+  const left = load({ here: 'https://site.test/blog/', page: first });
+  swap(left, first, { to: '/blog/a' });
+  const page = pageOf({ store, hero: '/images/a.webp' });
+  arrive(page, { here: '/blog/a/', from: '/blog/' });
+  page.heroImage.style.viewTransitionName = '';
+  const back = load({ here: 'https://site.test/blog/a/', page });
+  swap(back, page, { to: '/blog' });
+  assert.deepEqual(arrive(row(false), { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), [
+    'container-transform',
+  ]);
+  assert.ok(store.has(HERO_KEY), 'the note is kept after Back');
+  // The same tab: the card clicked is cut off, so nothing is named and the note must not stay to name the page's image.
+  const again = row(true);
+  const leaving = load({ here: 'https://site.test/blog/', page: again });
+  leaving.click({ target: { closest: () => again.images[0].link } });
+  assert.deepEqual(swap(leaving, again, { to: '/blog/a' }), [], 'nothing named');
+  assert.ok(!store.has(HERO_KEY), 'the old note is deleted');
+  const target = pageOf({ store, hero: '/images/a.webp' });
+  assert.deepEqual(arrive(target, { here: '/blog/a/', from: '/blog/' }), ['forward']);
+  assert.equal(target.heroImage.style.viewTransitionName, '', 'the page image is not named');
+  // Back from it is backward, with no card named.
+  const out = load({ here: 'https://site.test/blog/a/', page: target });
+  assert.deepEqual(swap(out, target, { to: '/blog' }), [], 'nothing named when leaving');
+  const list = row(true);
+  assert.deepEqual(arrive(list, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
+});

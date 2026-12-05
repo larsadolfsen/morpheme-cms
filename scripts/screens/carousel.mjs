@@ -2013,6 +2013,86 @@ async function checkCarouselHeroDrawn(width, height) {
   await page.close();
 }
 
+// A move to a page and Back leave the note of the container transform in the tab (`ui/transitions.ts`, kept for Back). A later click in the same tab on an item that is cut off by its row
+// names nothing, so the move is forward and Back is backward: a note left over must not name the page's image (QA of 0.19.9, step 4). Real Chromium, the plain row of the test page.
+async function checkCarouselHeroStaleNote(width, height) {
+  const label = `${width}px carousel stale note`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (!vt) return;
+      const log = (types) => {
+        const pseudos = document
+          .getAnimations()
+          .map((a) => a.effect?.pseudoElement ?? '')
+          .filter((p) => p.includes('mo-hero'));
+        const list = JSON.parse(sessionStorage.getItem('reveals') || '[]');
+        list.push({ types, hero: pseudos.length > 0 });
+        sessionStorage.setItem('reveals', JSON.stringify(list));
+      };
+      vt.ready.then(
+        () => log([...vt.types]),
+        () => log([...vt.types]),
+      );
+    });
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  const test = page.url();
+  const reveals = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('reveals') || '[]'));
+  const link = page.locator('.mo-block-carousel:not(.mo-has-cards) a[href$="/saturn/"]').first();
+  if (!(await link.count())) {
+    problems.push(`${label}: no plain row with an item that links to the Saturn page`);
+    return page.close();
+  }
+  // A finished move and Back, until the note is in the tab (the list may still be read when Back is revealed, which deletes it).
+  let noted = false;
+  for (let attempt = 0; attempt < 3 && !noted; attempt++) {
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await link.click();
+    await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.goBack();
+    await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    noted = await page.evaluate(() => sessionStorage.getItem('mo-hero') !== null);
+  }
+  if (!noted) {
+    problems.push(`${label}: no move and Back left the note of the move in the tab`);
+    return page.close();
+  }
+  // The same tab: the Saturn item is cut off by the row's edge, and a click that does not scroll goes to its page.
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  const cut = await link.evaluate((a) => {
+    const row = a.closest('[data-carousel-items]');
+    const item = a.closest('[data-carousel-item]');
+    row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.getBoundingClientRect().width / 2;
+    return new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done(a.getBoundingClientRect().left < row.getBoundingClientRect().left - 1))),
+    );
+  });
+  if (!cut) {
+    problems.push(`${label}: the Saturn item could not be cut off by its row`);
+    return page.close();
+  }
+  await link.evaluate((a) => a.click());
+  await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const forward = (await reveals()).at(-1);
+  if (!forward || forward.types.join() !== 'forward' || forward.hero)
+    problems.push(`${label}: a cut-off item after a finished move and Back got ${JSON.stringify(forward)}, not forward with no mo-hero`);
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  await page.goBack();
+  await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const back = (await reveals()).at(-1);
+  if (!back || back.types.join() !== 'backward' || back.hero)
+    problems.push(`${label}: Back from it got ${JSON.stringify(back)}, not backward with no mo-hero`);
+  await page.close();
+}
+
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -3002,6 +3082,7 @@ export function register(unit) {
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
   unit('checkCarouselHeroDrawn 1280', () => checkCarouselHeroDrawn(1280, 900));
+  unit('checkCarouselHeroStaleNote 1280', () => checkCarouselHeroStaleNote(1280, 900));
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));

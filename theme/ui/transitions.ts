@@ -130,7 +130,8 @@ export function transitionTypeScript(hrefs: string[]): string {
     });
     // The card clicked is the one that moves; where it is not shown (cut off by its row) none does, whatever other card goes to the same page. A move with no click (a keyboard or script) takes the first shown.
     if (!card && !all.some(function (c) { return clicked && c.closest('a') === clicked; })) card = own[0];
-    if (!card) return;
+    // A move that names nothing deletes the note too: one left by a finished move and Back would still match this move's pages and name the page's image.
+    if (!card) return write(null);
     write({ src: card.getAttribute('src'), list: here, page: to, n: all.indexOf(card) });
     name(card);
   });
