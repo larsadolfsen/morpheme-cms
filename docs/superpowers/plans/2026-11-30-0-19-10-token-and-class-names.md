@@ -92,7 +92,7 @@ Component anatomy in MD3 contains clear sub-elements. In Morpheme, card subparts
    - Card Media: `.mo-card__media`
    - Card Headline: `.mo-card__headline`
    - Card Subhead: `.mo-card__subhead`
-   - Card Supporting Text: `.mo-card__supporting`
+   - Card Supporting Text: `.mo-card__supporting-text`
    - Card Content: `.mo-card__content`
    - Card Full-Width Divider: `.mo-card__divider` (M3 Divider: separates interactive actions from content)
 2. **Adherence to M3 Specs**:
@@ -238,7 +238,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-slider-*` (the label's colour pair is set in 0.19.9)
 - **Switch**:
   - [Overview](https://m3.material.io/components/switch/overview) | [Specs](https://m3.material.io/components/switch/specs) | [Guidelines](https://m3.material.io/components/switch/guidelines) | [Accessibility](https://m3.material.io/components/switch/accessibility)
-  - Class: `.mo-switch`, `.mo-switch__track`, `.mo-switch__thumb`, `.mo-icon` (shared parts)
+  - Class: `.mo-switch`, `.mo-switch__track`, `.mo-switch__handle`, `.mo-icon` (shared parts)
   - Tokens: `--mo-comp-switch-*`. Both unselected and selected icon sizes are 16dp (`md.comp.switch.unselected.icon.size` = 16dp, `md.comp.switch.selected.icon.size` = 16dp; 24dp is the unselected handle width, not an icon).
 - **Text Fields** (Filled & Outlined):
   - [Overview](https://m3.material.io/components/text-fields/overview) | [Specs](https://m3.material.io/components/text-fields/specs) | [Guidelines](https://m3.material.io/components/text-fields/guidelines) | [Accessibility](https://m3.material.io/components/text-fields/accessibility)

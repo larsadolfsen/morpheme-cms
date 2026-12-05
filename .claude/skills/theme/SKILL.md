@@ -140,6 +140,19 @@ theme's design: only Material is held to Material 3's exact values, and no theme
 - **Fonts.** A theme sets its fonts only through `--mo-ref-typeface-brand` (display, headline and title large, baseline and emphasized) and
   `--mo-ref-typeface-plain` (the other eight styles), the two typefaces of Material 3. It never sets a `--mo-sys-typescale-*-font` token or a
   `font-family` of its own for text (`docs/theme-token-files.md`, *Fonts*).
+- **The browser first** (owner, 5 Dec 2026; `docs/superpowers/plans/2026-12-05-shared-parts.md`, Part 2, rule 7). Where the browser has a
+  behaviour natively, the code uses it. A feature that is Baseline Widely available replaces the script that does it by hand. A feature
+  that is only Newly available may be used with a script for the browsers without it; that script is removed once the feature is Widely
+  available. This is browser support (Modern web, `CLAUDE.md`, *The order of priority*, 2), not an older form of our own code, so *No
+  backwards compatibility, no fallback* does not cover it. A pull request that starts or stops using a Baseline feature names its status
+  on that day (web-features on npm, the data web.dev and MDN show) and updates the table below. The Architect reads the table when it
+  plans each line; a feature that has become Widely available gets a step in that line that removes its script.
+
+  | Newly available feature | Used in | Script for the browsers without it | Widely available (expected) |
+  | :--- | :--- | :--- | :--- |
+  | Popover API | `theme/ui/Menu.tsx`, the editor's tooltip (`src/ui.tsx`) | `theme/ui/dropdownMenu.script.ts` | 2027-07-27 |
+  | `<details name>` | `theme/ui/List.tsx` | `theme/blocks/expand/script.ts` | 2027-03-03 |
+  | `field-sizing` | `theme/styles/ui/text-field.css`, `src/editor.css` | `theme/ui/textField.script.ts` (a growing field's height) | 2028-12-16 |
 - Material's tokens are in `theme/styles/tokens/` (`docs/theme-token-files.md`); its exact Material 3 values are Material's only.
 
 ## 4. Material is different

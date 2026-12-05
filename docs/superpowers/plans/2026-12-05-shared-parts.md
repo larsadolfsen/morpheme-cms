@@ -227,3 +227,248 @@ Each step's pull request lists only the tests for the parts it changes, plus tes
    - the navigation rail's trailing supporting text (`mo-nav-rail__trailing-supporting`).
 
    The step that touches each reads M3's images. If M3 doesn't show the part, it goes, or is recorded in `docs/material-deviations.md`.
+
+## Shared parts, Part 2: state read from the HTML, one API per part, blocks draw the anatomy, the browser first
+
+**Status**: approved by the owner, 5 Dec 2026 ("Approved"), after three review rounds (`reviews/2026-12-05-shared-parts-part-2.md`). Written
+5 Dec 2026 by the session *List items structure* as draft 2 of the shared-parts plan, on the owner's word ("Isn't this bad architecture how
+we made it", "Write the whole/all plan before sending it"); taken by the Architect (18) as **Part 2** of `plans/2026-12-05-shared-parts.md`.
+Part 1 (rules 1 to 3, the pattern's rule 9) was approved by the owner at 13:55 UTC on 5 Dec 2026 after four review rounds, and stays as
+approved: draft 2's own text for rules 1 to 3 is the unreviewed draft 1 and is not used. Revisions 2 to 4 (Architect (19)) take in the three
+review rounds.
+
+**Why** (owner, 5 Dec 2026): "Isn't this bad architecture how we made it". Part 1 says each part's look once. The theme also says other
+things twice: a part's state both in the HTML and in a class, a part's API once in the theme and again in the editor, a card's anatomy
+once in the Card and again in the editor's inline blocks, and a behaviour in a script that the browser already has. This Part makes each
+said once.
+
+**Where** (Architect (19), 5 Dec 2026):
+- Rule 4 goes into **0.19.11** (owner, 5 Dec 2026, "Yes" to widening 0.19.11 for it): it changes selectors and adds two attributes,
+  which is more than a rename. It runs with Part 1's batch and 0.19.11's batches 02 to 06, each group in the batch that renames it.
+- Rule 5 goes into **0.19.11**: after this revision it only renames props and removes wrappers that only rename, which is conversion.
+- Rule 6 goes into **0.19.12**, *One item for lists, cards, carousels, tables and image grids*
+  (`specs/2026-12-03-shared-item-design.md`), after that spec's own revision (its Status says the migration comes out, and its section
+  7 still keeps today's view fields).
+- Rule 7 is a **standing rule**, written into the skill `theme` by this Part's docs pull request. It has no step in 0.19.11: of the
+  candidates only `<dialog>` is Baseline Widely available today, and Search already uses it.
+
+### M3 and Modern web, as read
+
+- M3 states (`https://m3.material.io/foundations/interaction/states/overview` and `/applying-states`, read with Playwright on 5 Dec
+  2026): M3 names Enabled, Disabled, Hover, Focused, Pressed and Dragged, and says "Apply states consistently across components".
+  Selected and activated combine with them ("Hover states can be combined with focused, activated, selected, or pressed states").
+  "Dragged states are inherited by some containment and selection components: Cards, Chips, List items, Sliders".
+- M3 Switch, Specs (read with Playwright on 5 Dec 2026 by the review): the anatomy is "Track, Handle (formerly "thumb"), Icon", with
+  selected and unselected states. M3's tokens name the checkbox's and the radio button's state `selected` too
+  (`md.comp.checkbox.selected.*`, `md.comp.radio-button.selected.*`).
+- The token pattern already reads states from the HTML (`plans/2026-12-04-token-pattern.md`, rule 5: `:hover`, `:focus-visible`,
+  `:active`, `[aria-pressed='true']`, `:is(:disabled, [aria-disabled='true'])`). Rule 4 below extends that to every state.
+- WAI-ARIA 1.2: `aria-selected` is allowed only on `option`, `row`, `tab` and `gridcell`. A list item that is a button takes
+  `aria-pressed`, one that is a link `aria-current`, one with a checkbox the checkbox's own `checked`.
+- Baseline, from web-features 3.49.0 on npm (the data web.dev and MDN show), read 5 Dec 2026 by the review:
+
+  | Feature | Status | Since |
+  | :--- | :--- | :--- |
+  | `<dialog>` | Widely available | 2024-09-14 |
+  | `:user-invalid` | Widely available | 2026-05-02 |
+  | `:has()` | Widely available | 2026-06-19 |
+  | `:focus-within` | Widely available | |
+  | Popover API | Newly available (Widely about 2027-07) | 2025-01-27 |
+  | `<details name>` | Newly available (Widely about 2027-03) | 2024-09-03 |
+  | `::details-content` | Newly available | 2025-09-16 |
+  | Invoker commands | Newly available | 2025-12-12 |
+  | `field-sizing` | Newly available | 2026-06-16 |
+  | `popover="hint"`, scroll-state queries | Not Baseline (Chrome only) | |
+
+### Today, as found (feature/0.19.10 at 9efaa91; each step recounts on the newest line and gives its `git grep`)
+
+1. **State classes next to the HTML's own state.**
+
+   | State | The HTML already says it | Class added as well |
+   | :--- | :--- | :--- |
+   | Hover, focus, pressed | `:hover`, `:focus-visible`, `:active` | none today; the CSS reads the browser |
+   | Disabled | `<button disabled>` (list item), `aria-disabled` (scroll field) | `mo-list__item-disabled`, `mo-is-disabled` |
+   | Busy | `disabled` and `aria-busy` (`theme/ui/Button.tsx:102`, `IconButton.tsx:84`) | `mo-button__busy`, `mo-icon-button__busy` |
+   | Error | `aria-invalid` (text field; checkbox, `theme/ui/Checkbox.tsx:51`) | `mo-is-error` |
+   | Open | `aria-expanded` on the button (`src/ui.tsx:1408` fold rows, `src/fields.tsx:1156` item toggles) | `mo-editor-fold-arrow-open`, `mo-editor-field-item-toggle-open` |
+   | Selected list item | `aria-pressed` (a button, `theme/ui/List.tsx:394`), `aria-current` (a link, `:467`) or a checkbox | `mo-list__item-selected` |
+   | Selected card | nothing: the Card is a `div` with a check mark (`theme/ui/Card.tsx:27`); used only as the parts gallery's sample (`src/ComponentGallery.tsx:488`) | `mo-is-selected` |
+   | Dragged | nothing: HTML has no such state | `mo-list__item-dragged`, `mo-is-dragged` |
+   | The editor's row being typed in | `aria-current="true"` (`src/InlineList.tsx:246`, `src/InlineCards.tsx:179`); missing in `src/InlineNotice.tsx:48` and `src/InlineVideo.tsx:21` | `mo-editor-inline-list-row-active` and its table forms |
+
+   `mo-is-error` is also the Button's tone (`theme/ui/Button.tsx:33`), which is not a state and stays.
+
+2. **Two APIs for one part.** The editor wraps the theme's parts in `src/ui.tsx` (46 distinct theme parts drawn) and renames their props:
+
+   | Part | Theme (`theme/ui/`) | Editor (`src/ui.tsx`) | What the wrapper adds |
+   | :--- | :--- | :--- | :--- |
+   | `ListItem` | `headline`, `leadingIcon`, `leadingIconSelected`, `supporting`, `trailingSupporting`, `trailingIcon` | `icon`, `iconSelected`, `count`, `arrow` | converts `LeadingIcon`, `LeadingImage`, `LeadingToken`; drops falsy values; a default arrow icon (`src/ui.tsx:1931-1990`) |
+   | `TextField` | `supporting`, `error` | `hint`, `problem` | `aria-invalid` to `error`, `invalid` to `invalidText`, `invalidFallback` (`src/ui.tsx:460-482`) |
+   | `TextArea` | — (`TextField` with `multiline`) | its own component | |
+   | `Switch` | `checked`, `hideLabel`, `icons` | `selected`, always hidden label and both icons | `onChange(boolean)` (`src/ui.tsx:1627-1650`) |
+   | `Button`, `IconButton` | `icon` as a name or an element | `icon` as a component | the editor's `IconButton`, `IconLink` and `ToolbarButton` add a tooltip with the shortcut text (`useTooltip`, `src/ui.tsx:188-215, 377`) |
+   | `Dialog` | | | moves the focus to the first control (`MutationObserver`, `src/ui.tsx:4046`) |
+   | `TopAppBar` | | | a scroll listener sets `data-stuck` (`src/ui.tsx:4003-4013`) |
+
+   (The `lines` prop of both goes in 0.19.10 step 7.L.) The site's tooltip is a separate part (`theme/ui/Tooltip.tsx` with
+   `tooltip.script.ts`).
+3. **The editor's inline blocks don't use the Card's anatomy.** The Card has the anatomy as props (`media`, `icon`, `headline`,
+   `subhead`, `supporting`, `actions`, `divider`; `theme/ui/Card.tsx`) and classes (`mo-card__headline`, `__subhead`, `__supporting`,
+   `__icon`, `__actions`, `__divider`, `__media`). The site's Cards block already passes them (`theme/blocks/cards/LinkCards.tsx:103-124`),
+   and so does the Carousel (`theme/blocks/carousel/View.tsx:19-21, 124-131`). The editor's `src/InlineCards.tsx` writes its own
+   `mo-block-cards__card-title`, `__card-subhead` and `__card-text`, styled in `theme/styles/cards.css`. `mo-block-panel__title` and
+   `mo-block-pricecards__card-title` exist only in CSS and are dead.
+4. **Scripts next to a native feature.** 25 scripts run on the site (`theme/ui/*.script.ts`, `theme/blocks/*/script.ts`). The code
+   already uses Newly available features with a script for the rest: the Popover API (`theme/ui/Menu.tsx:191`, the editor's tooltip at
+   `src/ui.tsx:383`), `<details name>` (`theme/ui/List.tsx:449`, with the expand script for browsers without it) and `field-sizing`
+   (`theme/styles/ui/text-field.css:341`, `src/editor.css:1090`). What each candidate script does beyond its native feature, and so keeps:
+
+   | Script | Native candidate | Kept by the script |
+   | :--- | :--- | :--- |
+   | `textField.script.ts` | `field-sizing: content` | the counter, the clear button, the password button |
+   | `tooltip.script.ts` | the Popover API (`hint` is not Baseline) | the delay, staying while hovered, touch, the placement fallback |
+   | `fabMenu.script.ts`, `splitButton.script.ts` | the Popover API | keys, focus on the first item, the label swap |
+   | `search.script.ts` | `<dialog>` (used) | filtering, `aria-activedescendant`, the docked layout, the scroll lock |
+   | `expand/script.ts` | `<details name>`, `::details-content` | the fade-in, reduced motion |
+   | `TopAppBar` in `src/ui.tsx` | a `scroll-state` container query (not Baseline) | all of it |
+
+   `sideSheet.script.ts` is no candidate: a standard side sheet is not a `<dialog>`, so `command="show-modal"` cannot open it. Keyboard
+   movement in menus, toolbars, tabs and grids (WAI-ARIA's patterns), the date and time pickers, the carousel's layout and the ripple
+   have no native form and stay.
+
+### The rules
+
+4. **A state the HTML holds is read from the HTML.**
+   - **The browser's own state:** CSS reads `:hover`, `:focus-visible`, `:active`, `:disabled`, `:checked`, `:indeterminate`,
+     `:user-invalid` and `[open]`.
+   - **ARIA's state, on the roles that allow it:** CSS reads `[aria-disabled]`, `[aria-pressed]`, `[aria-current]`, `[aria-checked]`,
+     `[aria-expanded]`, `[aria-invalid]` and `[aria-busy]`, and `[aria-selected]` only on `option`, `row`, `tab` and `gridcell`. A
+     selected list item is read from what its element already carries: `aria-pressed` (a button), `aria-current` (a link) or its
+     checkbox's `:checked`.
+   - **The editor's row being typed in** is read from `[aria-current='true']`, which `InlineList` and `InlineCards` already set and
+     `InlineNotice` and `InlineVideo` get. Not `:focus-within`: the row stays the one typed in while the focus is in the icon slot's
+     sheet or the bar (`src/InlineItems.tsx:260`), and the same state decides what is drawn (`:118`).
+   - **A state with no HTML form keeps a class:** dragged (M3's state; HTML has none), and a selected card, which is a `div` with no
+     role that has a selected state and is used today only as the gallery's sample. A selectable card, when one is built, gets its role
+     then.
+   - **Specificity stays:** a state read through `:has()` keeps the (0,1,0) of the class it replaces, with `:where()` around the rest,
+     for example `:where(.mo-checkbox):has(:where(.mo-checkbox__input)[aria-invalid='true'])`.
+   - In the token pattern, a state's selector switches the component's current-value tokens (rule 5 there); only the selector changes.
+
+   This replaces 0.19.11's `mo-is-<state>` classes (its section 1.1, rule 5), except `mo-is-dragged` and the card's `mo-is-selected`.
+   The Button's tone `mo-is-error` is no state and stays.
+5. **One API per part.** The editor uses the theme's part with the theme's props, and each prop is named by **M3's anatomy name** of
+   that part, in camelCase, because M3 decides how things are named (`CLAUDE.md`, *The order of priority*, 1). The shared item's keys
+   (`specs/2026-12-03-shared-item-design.md`) are content, not props: 0.19.12 maps each key onto the part it draws. The names:
+
+   | Part | Prop today (theme / editor) | Prop | M3 source |
+   | :--- | :--- | :--- | :--- |
+   | `ListItem` | `headline` / — | `labelText` | Lists anatomy, *Label text* (Part 1: `.mo-label-text`) |
+   | `ListItem` | `subhead` / — | `overline` | Lists anatomy, *Overline* (drawn as `.mo-list__item-overline`, `theme/ui/List.tsx:236`) |
+   | `ListItem` | `leadingAvatar` | `leadingAvatar` (stays) | Lists anatomy, *Leading avatar* (`List.tsx:228`) |
+   | `ListItem` | `leadingImage`, `leadingVideo` (data, `ListItemImage`), `leadingMedia` (a node) | stay as they are | Lists anatomy, *Leading media - image or video* (`List.tsx:229-232`); merging them would change a type, so 0.19.12 maps the item's `media` onto them |
+   | `ListItem`, `TextField` | `supporting` / `hint` | `supportingText` | Lists and Text fields anatomy, *Supporting text* |
+   | `Checkbox`, `Switch` | `supporting` / — | `supportingText` | by analogy with Text fields: M3's Checkbox (container, icon) and Switch (track, handle, icon) anatomies name no supporting text, and Part 1 keeps it a component part |
+   | `TextField`, `Chip` | `label` | `labelText` | Text fields and Chips anatomy, *Label text* (`TextField.tsx:67`, `Chip.tsx:46`) |
+   | `ListItem` | `trailingSupporting` / `count` | `trailingText` | Lists anatomy, *Trailing text* (Part 1: `.mo-trailing-text`) |
+   | `ListItem` | `leadingIcon` / `icon`, `trailingIcon` / `arrow` | `leadingIcon`, `trailingIcon` | *Leading icon*, *Trailing icon* |
+   | `TextField` | `error` / `problem` | `error` | Text fields, the error state |
+   | `Switch`, `Checkbox`, `RadioButton` | `checked` / `selected` | `selected`; the element under it carries HTML's `checked` | Switch anatomy and states; tokens `md.comp.checkbox.selected.*`, `md.comp.radio-button.selected.*` |
+   | `Card` | `headline`, `subhead`, `supporting` | `headline`, `subhead`, `supportingText`; its class `.mo-card__supporting` becomes `.mo-card__supporting-text` | Cards Guidelines: "Cards can contain a headline, subhead, supporting text, media, and actions" (the Specs anatomy prints only *Container*) |
+
+   Not every `label` is M3's label text: on `IconButton` and `Fab` it is the accessible name (`Fab.tsx:56`) and keeps its name. Each
+   step reads the M3 page of the part it renames and adds a row for every other prop it meets. A wrapper that only renames goes,
+   and its callers use the theme's part. A wrapper that adds behaviour (*Today* 2, last column) keeps the behaviour in the editor, as a
+   hook or a thin wrapper that renames nothing: the site does not change. The editor's and the site's tooltips stay two parts.
+6. **The editor's inline blocks draw the Card's anatomy** (0.19.12, after the shared item spec's revision). `src/InlineCards.tsx`, and every
+   other `src/Inline*.tsx` that draws a card, list item, chip or button, draws that part's anatomy with the part's own classes
+   (`mo-card__headline`, `__subhead`, `__supporting-text`, `__icon`, `__actions`, as Part 1 keeps them for cards), so
+   `mo-block-cards__card-title`, `__card-subhead` and `__card-text` go. The dead `mo-block-panel__title` and
+   `mo-block-pricecards__card-title` go with them. The site's blocks already draw the Card's anatomy. A block's own `mo-block-*__*` classes
+   stay only for what is the block's own (its grid, its filter, a quote mark).
+7. **The browser first** (a standing rule). Where the browser has a behaviour natively, the code uses it. A feature that is Baseline
+   Widely available replaces the script that does it by hand. A feature that is only Newly available may be used, as the code does
+   today, with a script for the browsers without it; that script is removed once the feature is Widely available. This is browser
+   support (Modern web, `CLAUDE.md`, *The order of priority*, 2), not an older form of our own code, so *No backwards compatibility,
+   no fallback* does not cover it. The script stays for what the browser does not do (*Today* 4, last column).
+   - The skill `theme` keeps the dated table: each Newly available feature the code uses, its script, and the day it becomes Widely
+     available. A pull request that starts or stops using a Baseline feature names its status on that day and updates the table.
+   - The Architect reads the table when it plans each line; a feature that has become Widely available gets a step in that line that
+     removes its script.
+
+Nothing looks or works differently after any step.
+
+### Steps
+
+Each step is one pull request and follows Part 1's list of what every step does (M3 pages, the tooling, Venus and the apps,
+`compare-html`, `compare:styles`, `check:screens`, `check:themes`, `check:m3-render`, **How to test**).
+
+6. **States** (rule 4; 0.19.11), one pull request per group:
+   - (a) `aria-current="true"` on the typed-in row in `InlineNotice` and `InlineVideo`;
+   - (b) the theme's parts read their states from the HTML, and the state classes in *Today* 1 go, except dragged and the selected card;
+   - (c) the editor's open and typing-row classes.
+
+   Part 1's check (`check:mo-names`, step 4) also fails on a state class that has an HTML form; it matches state classes only, so the
+   Button's tone `mo-is-error` passes.
+7. **One API per part** (rule 5; 0.19.11), one pull request per part, in the batch that renames the part: `ListItem`, `TextField` and
+   `TextArea`, `Switch`, `Checkbox` and `RadioButton`, `Button` and `IconButton`, `Card`, then the rest of `src/ui.tsx`.
+   - A wrapper that only renames goes, and its callers use the theme's part.
+   - A wrapper that adds behaviour keeps it in the editor and renames nothing.
+   - The theme props it renames are listed under Part 1's step 5 (the contract in 0.19.13) and in Part 1's list of what changes in
+     Venus and the apps.
+8. **The inline blocks draw the parts' anatomy** (rule 6; 0.19.12, in the batches of the shared item spec that redraw each block).
+9. **The browser first** (rule 7): no step. This Part's docs pull request adds rule 7 to the skill `theme`.
+
+The same docs pull request makes two edits to the 0.19.11 plan: in section 3.4, `.mo-switch__thumb` becomes `.mo-switch__handle` (M3:
+"Handle (formerly "thumb")"; the code has `mo-switch__handle`, `theme/ui/Switch.tsx:45`); in section 2.1, `.mo-card__supporting`
+becomes `.mo-card__supporting-text` (rule 5).
+
+### Tests
+
+QA reads computed values on the Preview, never by eye (skill `qa`). Each step's pull request lists only the tests for the parts it
+changes, plus Part 1's test 4.
+
+```
+5. States are read from the HTML
+   Where: /editor/#developer/parts/ui, computer 1280, light
+   Do: in the live List sample, select an item; disable one; in the live Text field and Checkbox samples, make each wrong
+   Expect: the selected item has aria-pressed="true" (a button) or aria-current (a link) and no mo-list__item-selected, with the same colours as on the base branch's Preview; the disabled item has disabled or aria-disabled and no state class; the wrong field and checkbox have aria-invalid="true" and no mo-is-error, with the same error colour as before
+   Source: this Part, rule 4; https://m3.material.io/foundations/interaction/states/applying-states
+
+6. The editor uses the theme's part
+   Where: /editor/#settings, computer 1280, light
+   Do: open the settings list and a form with a text field that has a help line
+   Expect: rows and fields look as on the base branch's Preview (same heights, icon sizes, text sizes, colours); the help line has the class mo-supporting-text
+   Source: this Part, rule 5
+
+7. An inline card draws the Card's anatomy (0.19.12)
+   Where: /editor/, a page with a Cards block, computer 1280 and phone 390, light
+   Do: read the classes and getComputedStyle() of an inline card's title, subhead and text
+   Expect: the title has mo-card__headline, the subhead mo-card__subhead, the text mo-card__supporting-text; no mo-block-cards__card-title, __card-subhead or __card-text; sizes and colours the same as on the base branch's Preview
+   Source: this Part, rule 6; https://m3.material.io/components/cards/specs
+
+8. The typed-in row keeps its state when the focus leaves it
+   Where: /editor/, a page with a Notice block and a Video block, computer 1280, light
+   Do: type in the notice's text, then open the block bar's settings (Show until); type in the video's title, then use the bar's Change link, which opens its sheet
+   Expect: .mo-block-notice and .mo-editor-inline-video each have aria-current="true" while typing and while its sheet is open, with the same colours as on the base branch's Preview; no mo-editor-inline-list-row-active
+   Source: this Part, rule 4
+```
+
+### Open questions
+
+1. **Scope.** Answered by the owner, 5 Dec 2026: "Yes": 0.19.11 also does rule 4, reading states from the HTML instead of classes,
+   beyond its renames. Rules 5 and 6 need no widening, and rule 7 has no step.
+
+Answered by the Architect (18) and (19), 5 Dec 2026, from M3, Modern web and the code:
+- **States:** rule 4 replaces 0.19.11's `mo-is-<state>` classes except dragged and the card's selected; the gallery gets no
+  `data-state` (no static state samples exist today).
+- **Prop names:** each part's M3 anatomy name in camelCase (`labelText`, `supportingText`, `trailingText`, `selected`); the shared item
+  maps its keys onto them in 0.19.12.
+- **Browsers:** rule 7 as written: Widely available replaces a script; Newly available is used with a script for the browsers without
+  it until it is Widely available, as the code does today. This is browser support, not the old forms *No backwards compatibility*
+  bans.
+- **Typing row:** `[aria-current='true']`, not `:focus-within`.
+- **A selected card:** keeps its class; no role until a selectable card is built.
+- **Tooltips:** the editor's stays in the editor; the site's icon buttons do not change.
+- **Parts not found in M3's anatomy text** (the button's trailing icon, the rail's trailing supporting text): as in Part 1, open
+  question 5.
