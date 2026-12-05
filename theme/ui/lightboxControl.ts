@@ -13,9 +13,11 @@
 // without a `from` that is shown, or with reduced motion, it is the plain fade.
 // A double tap or double click on an image toggles its zoom (M3, Gestures: "Two quick taps allows people to zoom in and out of content"): at fit it grows to twice its size, never beyond its own size,
 // round the point tapped, and zoomed in it goes back to fit (lightbox.css scales an image marked `data-zoomed`). A move to another image (the buttons, the keys, a swipe) and closing put the zoom back to fit, closing
-// at once so the shrink into the item starts from the fitted image. Pan, pinch, the `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
+// at once so the shrink into the item starts from the fitted image. A drag of a finger, a pen or a mouse pans the zoomed image (M3, Desktop interaction, Zooming & panning: "People should be able to swipe, scroll, or click and drag
+// to pan zoomed-in content"), kept so its edges leave no gap inside the track (panned, lightboxMath.mjs); the track's own scroll is off while an image is zoomed (lightbox.css), so a drag pans and does not swipe to the next image or
+// scroll the page behind. Pinch, the `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
 import { dialog } from '@theme/ui/dialogControl';
-import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, zoomLimit } from '@theme/ui/lightboxMath.mjs';
+import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, panned, zoomLimit } from '@theme/ui/lightboxMath.mjs';
 import { heroShown, transitionDocument, transitionHero } from '@theme/ui/transitions';
 
 // The longest the first drawing of the Lightbox waits for its image to be decoded: the transition grows the image from its item, so an image that is not there yet would be a blank (ms).
@@ -24,6 +26,9 @@ const IMAGE_WAIT = 200;
 // A double tap: the second tap within this time (ms) and this distance (px) of the first. Material 3 prints only "Two quick taps" (Gestures, Double tap), so these are the web's usual double click.
 const DOUBLE_TAP_WITHIN = 300;
 const DOUBLE_TAP_NEAR = 24;
+
+// A press becomes a pan once the pointer has moved this far (px), so a click on a zoomed image is not a drag (the web's usual few pixels; M3 prints none).
+const PAN_FROM = 4;
 
 /** An image of the lightbox: its address, the srcset and sizes that make the browser fetch the large copy (never the 160 px one), its own
  * proportions (`width` and `height`), its text and its caption (shown under it). */
@@ -80,12 +85,42 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   // The zoom (M3, Gestures, Double tap: "Two quick taps allows people to zoom in and out of content"): the one image zoomed in, if any, by `data-zoomed` (lightbox.css scales it).
   const zoomedImage = () => track.querySelector<HTMLElement>('.mo-lightbox__image[data-zoomed]');
 
+  // Where the zoomed image is moved to by a drag (px): the tokens `--mo-comp-lightbox-pan-x` and `-y` (lightbox.css moves it by them).
+  let panX = 0;
+  let panY = 0;
+  // The drag that is panning, or a press that may become one.
+  let drag: {
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    image: HTMLElement;
+    box: DOMRect;
+    view: DOMRect;
+    panning: boolean;
+  } | null = null;
+
+  function setPan(image: HTMLElement, x: number, y: number) {
+    panX = x;
+    panY = y;
+    image.style.setProperty('--mo-comp-lightbox-pan-x', `${x}px`);
+    image.style.setProperty('--mo-comp-lightbox-pan-y', `${y}px`);
+  }
+
+  function endDrag() {
+    drag = null;
+    delete el.dataset.panning;
+  }
+
   // Back to fit. At once (`instant`) when the picture is about to be taken, as when the Lightbox closes: the shrink into the item then starts from the fitted image.
   function resetZoom(instant = false) {
     const image = zoomedImage();
     if (!image) return;
     if (instant) el.dataset.zoomInstant = '';
+    endDrag();
     delete image.dataset.zoomed;
+    setPan(image, 0, 0);
     if (instant) {
       void getComputedStyle(image).scale;
       delete el.dataset.zoomInstant;
@@ -102,6 +137,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     image.style.setProperty('--mo-comp-lightbox-zoom-limit', String(limit));
     image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${originPercent(x, box.left, box.width)}%`);
     image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${originPercent(y, box.top, box.height)}%`);
+    setPan(image, 0, 0);
     image.dataset.zoomed = '';
   }
 
@@ -273,13 +309,63 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('pointerdown', (e) => {
     pointer = e.pointerType;
     pressed = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
-    if (!e.isPrimary) lastTap = null;
+    if (!e.isPrimary) {
+      lastTap = null;
+      endDrag();
+      return;
+    }
+    // A press on a zoomed image may become a pan (the primary button of a mouse; a finger or a pen). The image is let finish zooming first, so its box is the one it will keep.
+    const image = zoomedImage();
+    if (!image || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    image.getAnimations().forEach((animation) => animation.finish());
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startX: panX,
+      startY: panY,
+      image,
+      box: image.getBoundingClientRect(),
+      view: track.getBoundingClientRect(),
+      panning: false,
+    };
+  });
+  track.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.panning) {
+      if (Math.hypot(dx, dy) < PAN_FROM) return;
+      // From now on the press is a pan: not a tap, no transition on the move, and the pointer stays with the track however far it goes.
+      drag.panning = true;
+      pressed = null;
+      lastTap = null;
+      el.dataset.panning = '';
+      track.setPointerCapture(e.pointerId);
+    }
+    const { box, view } = drag;
+    // `box` is the image with the pan it had when the press started: take that off to get where it is with none.
+    setPan(
+      drag.image,
+      panned(drag.startX, dx, box.left - drag.startX, box.width, view.left, view.width),
+      panned(drag.startY, dy, box.top - drag.startY, box.height, view.top, view.height),
+    );
+  });
+  // A touch is first captured by the image it landed on; taking it for the track ends that one (the event bubbles up to here), which is no end of the pan.
+  track.addEventListener('lostpointercapture', (e) => {
+    if (e.target === track && drag?.id === e.pointerId) endDrag();
+  });
+  // The browser's own drag of an image (a mouse press and move on it) would cancel the pointer: not while it is zoomed.
+  track.addEventListener('dragstart', (e) => {
+    if (zoomedImage()) e.preventDefault();
   });
   track.addEventListener('pointercancel', () => {
     pressed = null;
     lastTap = null;
+    endDrag();
   });
   track.addEventListener('pointerup', (e) => {
+    if (drag?.id === e.pointerId) endDrag();
     if (e.pointerType === 'mouse' || !pressed) return;
     const start = pressed;
     pressed = null;

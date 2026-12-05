@@ -2,5 +2,5 @@
   "id": "lightbox-zoom-double-tap",
   "kind": "line",
   "mark": "feature",
-  "text": "A double tap or double click zooms an image in the Lightbox in and out"
+  "text": "Zoom an image in the Lightbox with a double tap or double click, and drag it to move it"
 }
