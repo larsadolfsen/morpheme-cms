@@ -50,7 +50,8 @@ const widen = (img: HTMLImageElement) => {
     );
 };
 
-/** An item's image: told how wide its layout draws it (sizes.mjs), the ones in the first screen of the page loaded at once, every other when it comes near. */
+/** An item's image: told how wide its layout draws it (sizes.mjs), the ones in the first screen of the page loaded at once, every other when it comes near. The image of an item with a page
+ * is the one that moves into the page when the page shows it first (`data-mo-hero`, theme/ui/transitions.ts: the container transform, M3's hero moment), which the script names only while that slide is whole in view. */
 function Picture({
   item,
   cut,
@@ -77,6 +78,7 @@ function Picture({
       alt={image.alt ?? ''}
       {...loadingOf(rank)}
       decoding="async"
+      data-mo-hero={item.href ? '' : undefined}
       onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
     />
   );
