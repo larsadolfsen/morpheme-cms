@@ -1456,6 +1456,196 @@ async function checkLightboxPan(kind, width, height, rtl) {
   await run(true);
 }
 
+// One pinch about `c`, from the fingers `span` apart to `to` apart (a touch screen), or the same change of zoom by the wheel (a touchpad), read while it is still going on and after it ends.
+async function pinchGesture({ page, cdp, touch, read, spring }, c, span, to) {
+  const steps = 10;
+  const spanAt = (i) => span + ((to - span) * i) / steps;
+  if (touch) {
+    const points = (i) => [
+      { x: c.x - spanAt(i) / 2, y: c.y, id: 1 },
+      { x: c.x + spanAt(i) / 2, y: c.y, id: 2 },
+    ];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(0) });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(i) });
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(40);
+    const during = await read();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(spring);
+    return { during, after: await read() };
+  }
+  await page.mouse.move(c.x, c.y);
+  await page.keyboard.down('Control');
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.wheel(0, -100 * Math.log(spanAt(i) / spanAt(i - 1)));
+    await page.waitForTimeout(16);
+  }
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(40);
+  const during = await read();
+  await page.waitForTimeout(spring);
+  return { during, after: await read() };
+}
+
+// Where the image goes when the zoom is `ratio` times larger about `c`: the point under `c` stays under it, then the image is kept so it leaves no gap in the track (the test's own model).
+function zoomedBox(box, c, ratio, view) {
+  const axis = (start, size, at, viewStart, viewSize) => {
+    const anchor = Math.min(start + size, Math.max(start, at));
+    const next = size * ratio;
+    const raw = anchor - ((anchor - start) / size) * next;
+    const low = next >= viewSize ? viewStart + viewSize - next : viewStart;
+    const high = next >= viewSize ? viewStart : viewStart + viewSize - next;
+    return { start: Math.min(high, Math.max(low, raw)), size: next };
+  };
+  const x = axis(box.left, box.width, c.x, view.left, view.width);
+  const y = axis(box.top, box.height, c.y, view.top, view.height);
+  return { left: x.start, top: y.start, width: x.size, height: y.size };
+}
+
+/** A pinch zooms an image of the Lightbox round the centre of the pinch (M3, Gestures, Pinch: "People can scale surfaces"; plan `2026-12-02-0-19-9.md`, batch 9 step 3): two fingers on a touch screen (390 px: CDP touch events with two
+ * touch points) and a touchpad (1280 px: `wheel` events with `ctrlKey`, which is how Chromium reports a touchpad's pinch, with the real mouse's Control held). The image follows the pinch at once (no spring behind it), the point under the
+ * centre of the pinch stays under it, the zoom stops at the image's own size (the limit of the double tap, without its 2x cap) and the image never leaves a gap in the track: pinching in about the far side of an image that was grown
+ * about the near side must not open one (the clamp, `pinchPan`: without it this unit fails). A pinch does not swipe to the next image, does not scroll the page behind and starts no view transition; the browser takes no touch for itself
+ * while the image is zoomed (`touch-action: none`) and none of the pinch at fit (`pan-x`). A pinch in below fit puts the image back at the middle; moving to another image puts the zoom back to fit. */
+async function checkLightboxPinch(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox pinch${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, settled, read, first, start, limit, spot } = setup;
+    const track = dialog.locator('[data-lightbox-track]');
+    const cdp = touch ? await page.context().newCDPSession(page) : null;
+    const state = async () => ({
+      scroll: await track.evaluate((t) => t.scrollLeft),
+      page: await page.evaluate(() => Math.round(window.scrollY + document.scrollingElement.scrollTop)),
+      transitions: await page.evaluate(() => window.__moTransitions.length),
+    });
+    const near = (a, b, within = 2.5) => Math.abs(a - b) <= within;
+    const spring = reducedMotion ? 100 : 1500;
+    const base = await state();
+    // The image at fit as it is now (the Lightbox has settled since it was first read).
+    const fit = await read();
+    const touchAction = () => track.evaluate((t) => getComputedStyle(t).touchAction);
+    const pinch = (c, span, to) => pinchGesture({ page, cdp, touch, read, spring }, c, span, to);
+    const model = zoomedBox;
+    const noGap = (at, r) => {
+      const side = (start, size, viewStart, viewSize, name) => {
+        if (
+          size > viewSize
+            ? start > viewStart + 1.5 || start + size < viewStart + viewSize - 1.5
+            : start < viewStart - 1.5 || start + size > viewStart + viewSize + 1.5
+        )
+          problems.push(
+            `${label}: ${mode}: ${at}: the image leaves a gap at the ${name} (${Math.round(start)} to ${Math.round(start + size)}, the track ${Math.round(viewStart)} to ${Math.round(viewStart + viewSize)})`,
+          );
+      };
+      side(r.box.left, r.box.width, r.view.left, r.view.width, 'sides of the track');
+      side(r.box.top, r.box.height, r.view.top, r.view.height, 'top and bottom of the track');
+    };
+    const still = async (at) => {
+      const now = await state();
+      const r = await read();
+      if (r.index !== start)
+        problems.push(`${label}: ${mode}: ${at}: the image in view is ${r.index + 1}, not ${start + 1} (a pinch must not swipe)`);
+      if (now.scroll !== base.scroll) problems.push(`${label}: ${mode}: ${at}: the track scrolled from ${base.scroll} to ${now.scroll}`);
+      if (now.page !== base.page) problems.push(`${label}: ${mode}: ${at}: the page behind scrolled from ${base.page} to ${now.page}`);
+      if (now.transitions !== base.transitions) problems.push(`${label}: ${mode}: ${at}: a view transition started`);
+    };
+    const compare = (at, r, want) => {
+      for (const [name, got, expected] of [
+        ['left', r.box.left, want.left],
+        ['top', r.box.top, want.top],
+        ['width', r.box.width, want.width],
+        ['height', r.box.height, want.height],
+      ])
+        if (!near(got, expected))
+          problems.push(
+            `${label}: ${mode}: ${at}: the image's ${name} is ${Math.round(got)}, not ${Math.round(expected)} (the point under the centre of the pinch must stay under it; track ${Math.round(r.view.top)} to ${Math.round(r.view.top + r.view.height)}, image ${Math.round(r.box.top)} to ${Math.round(r.box.top + r.box.height)}, was ${Math.round(fit.box.top)} to ${Math.round(fit.box.top + fit.box.height)}, ratio ${ratio.toFixed(2)})`,
+          );
+    };
+
+    // At fit the browser takes only a swipe along the track.
+    if ((await touchAction()) !== 'pan-x')
+      problems.push(`${label}: ${mode}: at fit the track's touch-action is ${await touchAction()}, not pan-x`);
+
+    // 1. Pinch out about a point that is not the middle: the zoom is the ratio of the fingers' distance, the point under the centre stays under it.
+    const ratio = Math.min(2, limit);
+    const span = 60;
+    let { during, after } = await pinch(spot, span, span * ratio);
+    if (!during.marked) {
+      problems.push(`${label}: ${mode}: a pinch out did not zoom the image`);
+      return page.close();
+    }
+    compare('a pinch out, while it goes on', during, model(fit.box, spot, ratio, fit.view));
+    compare('a pinch out, after it', after, model(fit.box, spot, ratio, fit.view));
+    if (!near(during.scale, ratio, 0.03)) problems.push(`${label}: ${mode}: a pinch out by ${ratio.toFixed(2)} zoomed to ${during.scale}`);
+    if ((await touchAction()) !== 'none')
+      problems.push(`${label}: ${mode}: zoomed, the track's touch-action is ${await touchAction()}, not none`);
+    noGap('a pinch out', after);
+    await still('a pinch out');
+    const grown = after;
+
+    // 2. Pinch in about the far corner of the track: the image grown about the near side must not leave a gap there.
+    const corner = { x: grown.view.left + grown.view.width - 80, y: grown.view.top + grown.view.height - 80 };
+    const smaller = 1 + (ratio - 1) / 2;
+    ({ during, after } = await pinch(corner, 100, (100 * smaller) / ratio));
+    compare('a pinch in about the far side, while it goes on', during, model(grown.box, corner, smaller / ratio, grown.view));
+    noGap('a pinch in about the far side, while it goes on', during);
+    noGap('a pinch in about the far side', after);
+    if (!near(after.scale, smaller, 0.03))
+      problems.push(`${label}: ${mode}: a pinch in to ${smaller.toFixed(2)} left the zoom at ${after.scale}`);
+    await still('a pinch in');
+
+    // 3. Pinch out far beyond the image's own size: the zoom stops at the limit, and no gap opens.
+    const centre = { x: after.view.left + after.view.width / 2, y: after.view.top + after.view.height / 2 };
+    ({ after } = await pinch(centre, 40, 40 * limit * 3));
+    if (!near(after.scale, limit, 0.03))
+      problems.push(`${label}: ${mode}: a pinch far out zoomed to ${after.scale}, not to the image's own size (${limit.toFixed(2)} times)`);
+    noGap('a pinch far out', after);
+    await still('a pinch far out');
+
+    // 4. Pinch in below fit: the image goes back to the middle, at fit.
+    ({ after } = await pinch(centre, 280, 20));
+    if (
+      after.marked ||
+      after.scale !== 1 ||
+      after.translate !== 'none' ||
+      !near(after.box.left, fit.box.left) ||
+      !near(after.box.top, fit.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: pinched in below fit the image is not at the middle at fit (zoomed ${after.marked}, scale ${after.scale}, translate ${after.translate}, at ${Math.round(after.box.left)},${Math.round(after.box.top)}, not ${Math.round(fit.box.left)},${Math.round(fit.box.top)})`,
+      );
+    await still('a pinch below fit');
+
+    // 5. A zoom by a pinch goes back to fit when the image changes.
+    await pinch(spot, span, span * ratio);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    await page.waitForTimeout(1500);
+    let now = await read();
+    if (now.index !== start + 1 || now.zoomedImages || now.scale !== 1 || now.translate !== 'none')
+      problems.push(
+        `${label}: ${mode}: the next image after a pinch is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    await page.waitForTimeout(1500);
+    now = await read();
+    if (now.index !== start || now.zoomedImages || now.scale !== 1 || now.translate !== 'none')
+      problems.push(
+        `${label}: ${mode}: back at the pinched image it is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
 /** The Show all page slides (M3, Transition patterns, *Forward and backward*: "A horizontal sliding motion indicates moving forward or backward between screens"; plan `2026-12-01-carousel-show-all-page.md`, 4, and
  * `2026-12-01-page-transitions.md`, table row 4): it opens as a `forward` view transition and Back (the phone's, the browser's, and its back arrow) closes it as `backward`, the new page coming in from the
  * inline end (the inline start in right to left text) and the old one going out the other way, both on the same slow spatial spring and with the same length, so they move as one group (M3, Applying transitions,
@@ -4169,6 +4359,9 @@ export function register(unit) {
     unit(`checkLightboxPan ${kind} 390`, () => checkLightboxPan(kind, 390, 800, false));
     unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 900, false));
     unit(`checkLightboxPan ${kind} 390 rtl`, () => checkLightboxPan(kind, 390, 800, true));
+    unit(`checkLightboxPinch ${kind} 390`, () => checkLightboxPinch(kind, 390, 800, false));
+    unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));
+    unit(`checkLightboxPinch ${kind} 390 rtl`, () => checkLightboxPinch(kind, 390, 800, true));
   }
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));

@@ -15,9 +15,25 @@
 // round the point tapped, and zoomed in it goes back to fit (lightbox.css scales an image marked `data-zoomed`). A move to another image (the buttons, the keys, a swipe) and closing put the zoom back to fit, closing
 // at once so the shrink into the item starts from the fitted image. A drag of a finger, a pen or a mouse pans the zoomed image (M3, Desktop interaction, Zooming & panning: "People should be able to swipe, scroll, or click and drag
 // to pan zoomed-in content"), kept so its edges leave no gap inside the track (panned, lightboxMath.mjs); the track's own scroll is off while an image is zoomed (lightbox.css), so a drag pans and does not swipe to the next image or
-// scroll the page behind. Pinch, the `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
+// scroll the page behind.
+// A pinch of two fingers (the pointers) or of a touchpad (`wheel` events with `ctrlKey`, which the browser would zoom the page by) zooms the image round the centre of the pinch (M3, Gestures, Pinch: "People can scale surfaces"), from fit
+// to the image's own size, never beyond it (zoomLimit): M3 prints no limit, and the 2x of the double tap is that gesture's alone. The centre moves the image as the pan does, kept so its edges leave no gap (pinchPan, lightboxMath.mjs);
+// a pinch that ends at fit puts the image back in the middle. The `+` and `-` keys and buttons and the largest copy are later steps of docs/superpowers/plans/2026-12-02-0-19-9.md, batch 9.
 import { dialog } from '@theme/ui/dialogControl';
-import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, panned, zoomLimit } from '@theme/ui/lightboxMath.mjs';
+import {
+  copyWidth,
+  countText,
+  indexAt,
+  isDoubleTap,
+  moved,
+  originPercent,
+  panned,
+  pinchPan,
+  pinchScale,
+  reanchored,
+  wheelScale,
+  zoomLimit,
+} from '@theme/ui/lightboxMath.mjs';
 import { heroShown, transitionDocument, transitionHero } from '@theme/ui/transitions';
 
 // The longest the first drawing of the Lightbox waits for its image to be decoded: the transition grows the image from its item, so an image that is not there yet would be a blank (ms).
@@ -30,6 +46,13 @@ const DOUBLE_TAP_NEAR = 24;
 // A press becomes a pan once the pointer has moved this far (px), so a click on a zoomed image is not a drag (the web's usual few pixels; M3 prints none).
 const PAN_FROM = 4;
 
+// A touchpad's pinch (a `wheel` event with `ctrlKey`): the distance in `deltaY` that changes the zoom by the factor e, which is what the web's maps and viewers use (Chromium reports a pinch in pixels, the
+// zoom is the exponential of it); a wheel that counts lines (`deltaMode` 1) is this many pixels a line; and the quiet after the last event that ends the pinch (ms). M3 prints none of them.
+const WHEEL_PER_FACTOR = 100;
+const WHEEL_LINE = 16;
+const WHEEL_END = 150;
+
+type Point = { x: number; y: number };
 /** An image of the lightbox: its address, the srcset and sizes that make the browser fetch the large copy (never the 160 px one), its own
  * proportions (`width` and `height`), its text and its caption (shown under it). */
 export type LightboxImage = {
@@ -83,11 +106,18 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   }
 
   // The zoom (M3, Gestures, Double tap: "Two quick taps allows people to zoom in and out of content"): the one image zoomed in, if any, by `data-zoomed` (lightbox.css scales it).
-  const zoomedImage = () => track.querySelector<HTMLElement>('.mo-lightbox__image[data-zoomed]');
+  const zoomedImage = () => track.querySelector<HTMLImageElement>('.mo-lightbox__image[data-zoomed]');
 
   // Where the zoomed image is moved to by a drag (px): the tokens `--mo-comp-lightbox-pan-x` and `-y` (lightbox.css moves it by them).
   let panX = 0;
   let panY = 0;
+  // The zoomed image as it is: its box at fit (where its layout puts it, which no zoom or pan moves), the point it grows from (px from the box's start), how many times it is enlarged and its limit.
+  // A zoom starts at fit, so they are taken then; the screen position of the box's start edge is then `layout + pan + origin * (1 - scale)`.
+  let layout = new DOMRect();
+  let originX = 0;
+  let originY = 0;
+  let scale = 1;
+  let limit = 1;
   // The drag that is panning, or a press that may become one.
   let drag: {
     id: number;
@@ -95,11 +125,18 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     y: number;
     startX: number;
     startY: number;
-    image: HTMLElement;
+    image: HTMLImageElement;
     box: DOMRect;
     view: DOMRect;
     panning: boolean;
   } | null = null;
+  // The touches that are down (a pinch is two of them) and the pinch that is going: how far apart its fingers were, how large the image was and where its centre was last.
+  const touches = new Map<number, Point>();
+  type Grip = ReturnType<typeof grip>;
+  let pinch: { ids: [number, number]; held: Grip; span: number; scale: number } | null = null;
+  // A touchpad's pinch that is going: held by one point until the wheel has been quiet for `WHEEL_END`.
+  let wheel: Grip | null = null;
+  let wheelEnd = 0;
 
   function setPan(image: HTMLElement, x: number, y: number) {
     panX = x;
@@ -108,9 +145,31 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     image.style.setProperty('--mo-comp-lightbox-pan-y', `${y}px`);
   }
 
+  // A press that may become a pan. The image is let finish zooming first, so its box is the one it will keep.
+  function startDrag(id: number, x: number, y: number, image: HTMLImageElement) {
+    image.getAnimations().forEach((animation) => animation.finish());
+    drag = {
+      id,
+      x,
+      y,
+      startX: panX,
+      startY: panY,
+      image,
+      box: image.getBoundingClientRect(),
+      view: track.getBoundingClientRect(),
+      panning: false,
+    };
+  }
+
   function endDrag() {
     drag = null;
     delete el.dataset.panning;
+  }
+
+  function endPinch() {
+    pinch = null;
+    wheel = null;
+    delete el.dataset.pinching;
   }
 
   // Back to fit. At once (`instant`) when the picture is about to be taken, as when the Lightbox closes: the shrink into the item then starts from the fitted image.
@@ -119,26 +178,158 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (!image) return;
     if (instant) el.dataset.zoomInstant = '';
     endDrag();
+    endPinch();
+    clearTimeout(wheelEnd);
     delete image.dataset.zoomed;
+    image.style.removeProperty('--mo-comp-lightbox-zoom-factor');
     setPan(image, 0, 0);
+    scale = 1;
     if (instant) {
       void getComputedStyle(image).scale;
       delete el.dataset.zoomInstant;
     }
   }
 
+  // How many times the image can be enlarged: its own size, the width in pixels of its largest copy, over the width it is shown at (its layout box, which a transition's scale does not change); 1 or less is an image that is not worth zooming.
+  const limitOf = (image: HTMLImageElement) => zoomLimit(copyWidth(image.srcset, image.naturalWidth), image.clientWidth * devicePixelRatio);
+
+  // The point the zoom grows from, as a place along each side of the image (`transform-origin`).
+  function setOrigin(image: HTMLElement) {
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${(originX / layout.width) * 100}%`);
+    image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${(originY / layout.height) * 100}%`);
+  }
+
+  // The zoom starts: the image at fit grows from the point (x, y), a place on it kept inside it, and sits at the middle.
+  function startZoom(image: HTMLImageElement, max: number, x: number, y: number) {
+    layout = image.getBoundingClientRect();
+    limit = max;
+    scale = 1;
+    originX = (originPercent(x, layout.left, layout.width) / 100) * layout.width;
+    originY = (originPercent(y, layout.top, layout.height) / 100) * layout.height;
+    image.style.setProperty('--mo-comp-lightbox-zoom-limit', String(max));
+    setOrigin(image);
+    setPan(image, 0, 0);
+    image.dataset.zoomed = '';
+  }
+
   // A double tap or double click: zoomed in, it goes back to fit; at fit, the image grows round the point tapped, never beyond its own size.
   function toggleZoom(image: HTMLElement, x: number, y: number) {
     if (zoomedImage()) return resetZoom();
     if (!(image instanceof HTMLImageElement)) return;
-    const limit = zoomLimit(copyWidth(image.srcset, image.naturalWidth), image.clientWidth * devicePixelRatio);
-    if (limit <= 1) return;
-    const box = image.getBoundingClientRect();
-    image.style.setProperty('--mo-comp-lightbox-zoom-limit', String(limit));
-    image.style.setProperty('--mo-comp-lightbox-zoom-origin-x', `${originPercent(x, box.left, box.width)}%`);
-    image.style.setProperty('--mo-comp-lightbox-zoom-origin-y', `${originPercent(y, box.top, box.height)}%`);
-    setPan(image, 0, 0);
-    image.dataset.zoomed = '';
+    const max = limitOf(image);
+    if (max <= 1) return;
+    // The zoom is the double tap's own (`zoom-factor`, lightbox.css); a pinch measures it when it begins.
+    startZoom(image, max, x, y);
+  }
+
+  // A pinch (of fingers or a touchpad) holds the image by one point for as long as it lasts: the image point under the centre of the pinch when it began. The zoom grows from that point and the image follows the centre,
+  // so where the image is depends on the zoom and the centre now and not on the way they came. The origin moves to the point first, with the pan that leaves the image where it is, so the pinch does not make it jump.
+  function grip(image: HTMLImageElement, centre: Point) {
+    const along = (v: number, start: number, size: number) => Math.min(size, Math.max(0, (v - start) / scale));
+    const pointX = along(centre.x, layout.left + panX + originX * (1 - scale), layout.width);
+    const pointY = along(centre.y, layout.top + panY + originY * (1 - scale), layout.height);
+    const pan = { x: reanchored(panX, scale, originX, pointX), y: reanchored(panY, scale, originY, pointY) };
+    originX = pointX;
+    originY = pointY;
+    setPan(image, pan.x, pan.y);
+    setOrigin(image);
+    return { image, centre, pan, view: track.getBoundingClientRect() };
+  }
+
+  // The pinch takes the zoom to `to` (at least fit, at most the limit) with its centre at `centre`; the image is kept so its edges leave no gap in the track.
+  function zoomTo(held: Grip, to: number, centre: Point) {
+    const { image, view } = held;
+    scale = to;
+    setPan(
+      image,
+      pinchPan(
+        held.pan.x + centre.x - held.centre.x,
+        layout.left + originX,
+        originX / layout.width,
+        layout.width * scale,
+        view.left,
+        view.width,
+      ),
+      pinchPan(
+        held.pan.y + centre.y - held.centre.y,
+        layout.top + originY,
+        originY / layout.height,
+        layout.height * scale,
+        view.top,
+        view.height,
+      ),
+    );
+    image.style.setProperty('--mo-comp-lightbox-zoom-factor', String(scale));
+  }
+
+  // The image in view that a pinch zooms, ready for it: a zoom that is going is let finish, one that has not begun begins at the centre of the pinch.
+  function pinchable(centre: Point) {
+    const image = heroOf(current);
+    if (!(image instanceof HTMLImageElement)) return null;
+    if (zoomedImage() === image) {
+      image.getAnimations().forEach((animation) => animation.finish());
+      scale = image.getBoundingClientRect().width / layout.width;
+      return image;
+    }
+    const max = limitOf(image);
+    if (max <= 1) return null;
+    startZoom(image, max, centre.x, centre.y);
+    return image;
+  }
+
+  // The second finger goes down: the pinch begins.
+  function beginPinch() {
+    const [a, b] = [...touches.keys()];
+    const first = touches.get(a)!;
+    const second = touches.get(b)!;
+    const centre = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+    const image = pinchable(centre);
+    if (!image) return;
+    el.dataset.pinching = '';
+    pinch = { ids: [a, b], held: grip(image, centre), span: Math.hypot(first.x - second.x, first.y - second.y), scale };
+  }
+
+  function movePinch() {
+    if (!pinch) return;
+    const first = touches.get(pinch.ids[0]);
+    const second = touches.get(pinch.ids[1]);
+    if (!first || !second) return;
+    const centre = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+    zoomTo(pinch.held, pinchScale(pinch.scale, pinch.span, Math.hypot(first.x - second.x, first.y - second.y), limit), centre);
+  }
+
+  // A finger leaves: the pinch ends. At fit the image goes back to the middle; zoomed, the finger that stays carries on as a pan.
+  function releasePinch(id: number) {
+    if (!pinch || !pinch.ids.includes(id)) return;
+    const image = pinch.held.image;
+    endPinch();
+    if (scale <= 1) return resetZoom();
+    const [rest] = [...touches.entries()].filter(([other]) => other !== id);
+    if (rest) startDrag(rest[0], rest[1].x, rest[1].y, image);
+  }
+
+  // A touchpad's pinch: `wheel` with `ctrlKey`, whose distance is in `deltaY` (outward is negative), round the pointer. The browser would zoom the page by it.
+  function wheelPinch(e: WheelEvent) {
+    e.preventDefault();
+    if (leaving || opening) return;
+    const centre = { x: e.clientX, y: e.clientY };
+    if (!wheel) {
+      const image = heroOf(current);
+      const zoomed = image !== null && zoomedImage() === image;
+      const ready = pinchable(centre);
+      if (!ready) return;
+      // A pinch in at fit has nothing to zoom out of: the zoom that `pinchable` began is taken back.
+      if (!zoomed && e.deltaY >= 0) return resetZoom();
+      wheel = grip(ready, centre);
+      el.dataset.pinching = '';
+    }
+    zoomTo(wheel, wheelScale(scale, e.deltaMode === 1 ? e.deltaY * WHEEL_LINE : e.deltaY, WHEEL_PER_FACTOR, limit), centre);
+    clearTimeout(wheelEnd);
+    wheelEnd = window.setTimeout(() => {
+      wheel = null;
+      delete el.dataset.pinching;
+      if (zoomedImage() && scale <= 1) resetZoom();
+    }, WHEEL_END);
   }
 
   // The image `index` in view at once: by scrolling the track to it.
@@ -309,28 +500,32 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('pointerdown', (e) => {
     pointer = e.pointerType;
     pressed = e.isPrimary ? { x: e.clientX, y: e.clientY } : null;
+    // The first finger of a gesture starts the count again, so a finger whose end was never seen is not counted.
+    if (e.pointerType === 'touch' && e.isPrimary) touches.clear();
+    if (e.pointerType === 'touch') touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // The second finger is a pinch, not a tap or a pan.
+    if (e.pointerType === 'touch' && touches.size === 2) {
+      pressed = null;
+      lastTap = null;
+      endDrag();
+      beginPinch();
+      return;
+    }
     if (!e.isPrimary) {
       lastTap = null;
       endDrag();
       return;
     }
-    // A press on a zoomed image may become a pan (the primary button of a mouse; a finger or a pen). The image is let finish zooming first, so its box is the one it will keep.
+    // A press on a zoomed image may become a pan (the primary button of a mouse; a finger or a pen).
     const image = zoomedImage();
     if (!image || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    image.getAnimations().forEach((animation) => animation.finish());
-    drag = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      startX: panX,
-      startY: panY,
-      image,
-      box: image.getBoundingClientRect(),
-      view: track.getBoundingClientRect(),
-      panning: false,
-    };
+    startDrag(e.pointerId, e.clientX, e.clientY, image);
   });
   track.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      movePinch();
+    }
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
@@ -359,12 +554,16 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   track.addEventListener('dragstart', (e) => {
     if (zoomedImage()) e.preventDefault();
   });
-  track.addEventListener('pointercancel', () => {
+  track.addEventListener('pointercancel', (e) => {
     pressed = null;
     lastTap = null;
-    endDrag();
+    touches.delete(e.pointerId);
+    if (pinch?.ids.includes(e.pointerId)) releasePinch(e.pointerId);
+    else endDrag();
   });
   track.addEventListener('pointerup', (e) => {
+    touches.delete(e.pointerId);
+    releasePinch(e.pointerId);
     if (drag?.id === e.pointerId) endDrag();
     if (e.pointerType === 'mouse' || !pressed) return;
     const start = pressed;
@@ -377,6 +576,14 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       toggleZoom(image, tap.x, tap.y);
     } else lastTap = image ? tap : null;
   });
+  // A touchpad's pinch is a `wheel` with `ctrlKey`: not passive, so the browser's zoom of the page can be stopped.
+  track.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey) wheelPinch(e);
+    },
+    { passive: false },
+  );
   track.addEventListener('dblclick', (e) => {
     const image = imageAt(e.target);
     if (pointer === 'mouse' && image) toggleZoom(image, e.clientX, e.clientY);

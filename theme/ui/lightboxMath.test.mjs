@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, panned, zoomLimit } from './lightboxMath.mjs';
+import {
+  copyWidth,
+  countText,
+  indexAt,
+  isDoubleTap,
+  moved,
+  originPercent,
+  panned,
+  pinchPan,
+  pinchScale,
+  reanchored,
+  wheelScale,
+  zoomLimit,
+} from './lightboxMath.mjs';
 
 test('the track shows the image its scroll position is nearest, kept among the images', () => {
   assert.equal(indexAt(0, 400, 5), 0);
@@ -96,4 +109,51 @@ test('a gap the zoom left is never made wider, and the drag does not jump to clo
   assert.equal(panned(0, 30, 40, 800, 0, 400), 0, 'it cannot move away from the start edge');
   assert.equal(panned(0, -30, 40, 800, 0, 400), -30, 'it can move towards closing the gap');
   assert.equal(panned(0, -9999, 40, 800, 0, 400), -440, 'and then stops at the end edge');
+});
+
+test('a pinch zooms by how far the fingers have moved apart, from fit to the limit', () => {
+  assert.equal(pinchScale(1, 100, 200, 4), 2);
+  assert.equal(pinchScale(1, 100, 100, 4), 1);
+  assert.equal(pinchScale(2, 100, 150, 4), 3, 'it starts from the zoom it began at');
+  assert.equal(pinchScale(1, 100, 900, 4), 4, 'never beyond the limit');
+  assert.equal(pinchScale(2, 100, 10, 4), 1, 'never below fit');
+  assert.equal(pinchScale(1, 100, 300, 0.5), 1, 'a limit below fit leaves the image at fit');
+  assert.equal(pinchScale(2, 0, 50, 4), 2, 'no start distance leaves the zoom as it is');
+});
+
+test('a touchpad pinch changes the zoom by the same ratio in both directions, from fit to the limit', () => {
+  const out = wheelScale(1, -50, 100, 8);
+  assert.ok(Math.abs(out - Math.exp(0.5)) < 1e-9);
+  assert.ok(Math.abs(wheelScale(out, 50, 100, 8) - 1) < 1e-9, 'the same distance back is where it began');
+  assert.equal(wheelScale(1, -9999, 100, 4), 4, 'never beyond the limit');
+  assert.equal(wheelScale(2, 9999, 100, 4), 1, 'never below fit');
+});
+
+test('moving the point a zoom grows from does not move the image', () => {
+  // An image 400 wide from 0, zoomed 3 times round 100: its start edge is 0 + 0 + 100 * (1 - 3) = -200.
+  const edge = (pan, origin, scale) => pan + origin * (1 - scale);
+  const to = 300;
+  const pan = reanchored(0, 3, 100, to);
+  assert.equal(edge(pan, to, 3), edge(0, 100, 3));
+  assert.equal(reanchored(40, 1, 100, to), 40, 'at fit the origin does not matter');
+});
+
+test('a pinch leaves no gap: an image larger than the viewport covers it, a smaller one stays inside it', () => {
+  // The viewport 0 to 400; an image 800 wide grown round its start (fraction 0, pivot 0): it can move 0 to -400.
+  assert.equal(pinchPan(50, 0, 0, 800, 0, 400), 0);
+  assert.equal(pinchPan(-900, 0, 0, 800, 0, 400), -400);
+  assert.equal(pinchPan(-120, 0, 0, 800, 0, 400), -120);
+  // Round its end (fraction 1, pivot 800 with no pan, at the viewport's far edge when the image is 800 wide from 0): the start edge is pivot + pan - size.
+  assert.equal(pinchPan(900, 800, 1, 800, 0, 400), 0, 'the start edge stops at the viewport start');
+  assert.equal(pinchPan(-900, 800, 1, 800, 0, 400), -400, 'and the end edge at the viewport end');
+  // An image 200 wide in the viewport 0 to 400, grown round its middle (fraction .5, pivot 100): it stays between the edges.
+  assert.equal(pinchPan(-500, 100, 0.5, 200, 0, 400), 0);
+  assert.equal(pinchPan(500, 100, 0.5, 200, 0, 400), 200);
+  assert.equal(pinchPan(30, 100, 0.5, 200, 0, 400), 30);
+});
+
+test('a shrinking pinch pulls a gap closed, which a drag never does', () => {
+  // The viewport 0 to 400; an image that was 800 wide and moved 300 towards the end, now 500 wide, round its start: its start edge must be at or before 0.
+  assert.equal(pinchPan(300, 0, 0, 500, 0, 400), 0);
+  assert.equal(panned(300, 0, 0, 800, 0, 400), 300, 'a drag leaves a gap as it is');
 });

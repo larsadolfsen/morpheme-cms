@@ -53,8 +53,8 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    /* The double tap is the Lightbox's (lightboxControl.ts), so the browser's own double-tap zoom is off. */
-    touch-action: manipulation;
+    /* The double tap and the pinch are the Lightbox's (lightboxControl.ts), so the browser's own double-tap zoom and pinch zoom are off; a swipe along the track still scrolls it. */
+    touch-action: pan-x;
   }
   .mo-lightbox__track::-webkit-scrollbar {
     display: none;
@@ -92,7 +92,7 @@
     translate: var(--mo-comp-lightbox-pan-x) var(--mo-comp-lightbox-pan-y);
   }
   /* While an image is zoomed a drag pans it (lightboxControl.ts), so the track neither scrolls (a swipe to the next image) nor hands the drag to the page behind it:
-     the browser takes no touch for itself (`touch-action: none`), and a mouse drags with the grabbing hand (the guide `drag`: `cursor: grab`, no text selected). */
+     the browser takes no touch for itself (`touch-action: none`: a pinch is the Lightbox's too), and a mouse drags with the grabbing hand (the guide `drag`: `cursor: grab`, no text selected). */
   .mo-lightbox__track:has(.mo-lightbox__image[data-zoomed]) {
     touch-action: none;
     cursor: grab;
@@ -208,8 +208,8 @@
         scale var(--mo-sys-motion-spring-default-spatial),
         translate var(--mo-sys-motion-spring-default-spatial);
     }
-    /* A drag moves the image with the pointer, at once. */
-    .mo-lightbox__modal:is([data-zoom-instant], [data-panning]) .mo-lightbox__image {
+    /* A drag or a pinch moves and scales the image with the fingers, at once. */
+    .mo-lightbox__modal:is([data-zoom-instant], [data-panning], [data-pinching]) .mo-lightbox__image {
       transition: none;
     }
   }
