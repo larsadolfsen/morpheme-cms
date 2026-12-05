@@ -242,6 +242,8 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
           closeLabel={say.close}
           previousLabel={say.previous}
           nextLabel={say.next}
+          zoomInLabel={say.zoomIn}
+          zoomOutLabel={say.zoomOut}
           data-position={say.position}
         />
       )}

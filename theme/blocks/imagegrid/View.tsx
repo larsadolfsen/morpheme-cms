@@ -107,6 +107,8 @@ export default function ImageGrid({ view }: { view: ImageGridView }) {
             closeLabel={view.texts.close}
             previousLabel={view.texts.previous}
             nextLabel={view.texts.next}
+            zoomInLabel={view.texts.zoomIn}
+            zoomOutLabel={view.texts.zoomOut}
             data-position={view.texts.position}
           />
         )}

@@ -5,7 +5,7 @@
 */
 @layer components {
   /* A lightbox (Lightbox.tsx, lightboxControl.ts): a modal <dialog> and the dialog's container with images in a snapping track under its header
-     (only the close button). The container is see-through over the scrim, so the image floats on a dark layer (the scrim colour, which is
+     (the close button, and the + and - buttons at its other end). The container is see-through over the scrim, so the image floats on a dark layer (the scrim colour, which is
      the page's in dark mode, so the layer is dark in both): docs/material-deviations.md. On a compact window it fills the screen; from medium it is as
      large as the window less 56 dp on each side (M3: a dialog placed by hand keeps a 56 dp margin) with the dialog's 28 dp corner. */
   .mo-lightbox {
@@ -28,6 +28,12 @@
     align-items: center;
     min-height: 3.5rem;
     padding: 0.25rem;
+  }
+  /* The + and - icon buttons (M3, Desktop interaction, Zooming & panning: "Include dedicated + and - icon buttons") at the header's other end from the close button. */
+  .mo-lightbox__zoom {
+    display: flex;
+    align-items: center;
+    margin-inline-start: auto;
   }
   .mo-lightbox__content {
     display: flex;

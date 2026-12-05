@@ -12,7 +12,9 @@ import {
   pinchPan,
   pinchScale,
   reanchored,
+  steppedZoom,
   wheelScale,
+  zoomAvailable,
   zoomLimit,
 } from './lightboxMath.mjs';
 
@@ -187,4 +189,27 @@ test('the limit is the picture’s: a portrait image in a wide box zooms, the bo
   const picture = containFit(640, 853, 640, 676);
   assert.ok(Math.abs(zoomLimit(640, picture.width) - 1.262) < 0.001);
   assert.equal(zoomLimit(640, 640), 1);
+});
+
+test('+ goes from fit to the double tap’s zoom, never beyond the image’s own size, and - goes back to fit', () => {
+  assert.equal(steppedZoom(1, 1, 2, 5), 2);
+  assert.equal(steppedZoom(1, 1, 2, 1.5), 1.5, 'an image that is not twice its fit size stops at its own size');
+  assert.equal(steppedZoom(1, 1, 2, 1), 1, 'an image shown at its own size has nothing to zoom');
+  assert.equal(steppedZoom(2, -1, 2, 5), 1);
+  assert.equal(steppedZoom(1, -1, 2, 5), 1);
+});
+
+test('+ takes a pinch that stopped short up to the step and never down from beyond it', () => {
+  assert.equal(steppedZoom(1.4, 1, 2, 5), 2);
+  assert.equal(steppedZoom(3.2, 1, 2, 5), 3.2);
+  assert.equal(steppedZoom(3.2, -1, 2, 5), 1);
+});
+
+test('the buttons are disabled where they have nothing to do', () => {
+  assert.deepEqual(zoomAvailable(1, 2, 5), { zoomIn: true, zoomOut: false });
+  assert.deepEqual(zoomAvailable(1.4, 2, 5), { zoomIn: true, zoomOut: true });
+  assert.deepEqual(zoomAvailable(2, 2, 5), { zoomIn: false, zoomOut: true });
+  assert.deepEqual(zoomAvailable(3.2, 2, 5), { zoomIn: false, zoomOut: true });
+  assert.deepEqual(zoomAvailable(1.5, 2, 1.5), { zoomIn: false, zoomOut: true }, 'at the image’s own size, which is below the step');
+  assert.deepEqual(zoomAvailable(1, 2, 1), { zoomIn: false, zoomOut: false }, 'an image with nothing to zoom');
 });
