@@ -5,7 +5,7 @@ deletes the rename maps, `scripts/m3-names.json`, `check:token-names` and the co
 this plan means 0.19.11; the plan is brought up to date for its PM before 0.19.11 starts.
 
 **Status**: Written 30 Nov 2026 as 0.19.20 (owner: *"plan this in 0.19.20"*, *"we do not have to have backwards compatibility. Not yet."*); renumbered 0.19.10 (owner, 1 Dec 2026: *"this is a version about fixing mo token and class names"*, *"It should be 0.19.10"*). Not ready for a PM until the open questions below are answered and the M3 facts are read from the real pages.
-**Target Branch**: `feature/0.19.10-m3-standardization`, cut from `main` after 0.19.9 is released (0.19.9 comes first: owner, 1 Dec 2026, the new gaps moved to it); PM `/pm 0.19.10`.
+**Target Branch**: `feature/0.19.11`, cut by its PM when 0.19.11 starts (the earlier `feature/0.19.10-m3-standardization` is stale); PM `/pm 0.19.11`.
 **Version**: `0.19.10` set in `package.json`, `package-lock.json`, and `starter/package.json`.
 **Goal**: Follow Google Material Design 3 (MD3) 100%, prefixing all classes and tokens with `mo-`, establishing a zero-guesswork standardized system that vibe coders and AI agents can rely on.
 
@@ -17,7 +17,7 @@ this plan means 0.19.11; the plan is brought up to date for its PM before 0.19.1
    *Sara* in her site's repository) gets a new version with the new names, and `THEME_API`/`APP_API` are raised so an old theme or app
    is named, not silently broken. Each batch lists what it renames in Venus and the apps. **Venus, the store apps and *Sara* are fixed
    in 0.19.11** (owner, 1 Dec 2026: "Let's fix Venus in 0.19.11", then "Together with Venus in 0.19.11"), the version after this one;
-   until then a site with any of them (Sara's) does not take 0.19.10, because the raised `THEME_API`/`APP_API` holds its update back.
+   until then a site with any of them (Sara's) does not take 0.19.10, because the raised `THEME_API`/`APP_API` holds its update back. The raise itself happens once, in 0.19.13 (1.0 settlement spec, 1.4; shared-parts plan, step 5).
 2. **The M3 facts, read from the real pages with Playwright on 1 Dec 2026** (Architect), and from `docs/m3-tokens`:
    - Confirmed: every component page linked here exists, *Scroll fields* included. Segmented buttons: "no longer recommended in the
      Material 3 expressive update … use the connected button group instead". FAB: "Small FAB size is no longer recommended", "Surface
@@ -47,9 +47,10 @@ this plan means 0.19.11; the plan is brought up to date for its PM before 0.19.1
      moved to 0.19.9 (owner, 2 Dec 2026: "wouldn't it make sense to do this in 0.19.9", "Go"), so 0.19.10 starts with no `fix` entry
      left to carry.
    - **The vibe-coding reference** (section 5, a generator and its check): 0.27.1, the developer guide generated for people and LLMs.
+   Except the shared-parts plan (`plans/2026-12-05-shared-parts.md`), which 0.19.11 also builds, with its tokens, markup and check (owner, 5 Dec 2026: "Yes").
 5. **New names already follow this scheme** (owner, 2 Dec 2026: "6 yes", "Go"). Every token or class added in 0.19.8 and 0.19.9 is
    named as this plan names it: `--mo-` plus M3's token name, `.mo-<component>`, `__<part>` and `mo-is-<variant|state|size>`. So 0.19.10
-   has nothing new to convert.
+   has nothing new to convert. A part M3 names in several components, for the same kind of part, is `.mo-<part>` (shared-parts plan, rule 1; owner, 5 Dec 2026: "Yes").
 
 ---
 
@@ -63,7 +64,7 @@ When vibe coders or AI assistants look at [m3.material.io](https://m3.material.i
 Every component, variant, subpart, state, and token must map **1-to-1**:
 1. **Tokens**: MD3 token dots become dashes, prefixed with `--mo-` (`md.comp.list.list-item.container.color` → `--mo-comp-list-list-item-container-color`).
 2. **Component Roots**: `.mo-<component>` (e.g. `.mo-list`, `.mo-card`, `.mo-button`, `.mo-dialog`).
-3. **Subparts**: BEM syntax `.mo-<component>__<part>` (e.g. `.mo-card__actions`, `.mo-card__divider`, `.mo-list-item__headline`).
+3. **Subparts**: BEM syntax `.mo-<component>__<part>` (e.g. `.mo-card__actions`, `.mo-card__divider`); a part M3 names in several components is `.mo-<part>` (e.g. `.mo-label-text`; `plans/2026-12-05-shared-parts.md`, rule 1).
 4. **Subpart Modifiers / Subclasses**: Controlled via canonical modifier classes `.mo-is-<variant>` on that subpart or root (e.g. `.mo-is-segmented`, `.mo-is-modal`). Do not invent non-M3 layout props unless required by a concrete screen.
 5. **States**: `.mo-is-<state>` (`mo-is-selected`, `mo-is-hovered`, `mo-is-focused`, `mo-is-pressed`, `mo-is-disabled`, `mo-is-dragged`, `mo-is-indeterminate`).
 6. **Sizes**: `.mo-is-<size>` (`mo-is-xsmall`, `mo-is-small`, `mo-is-medium`, `mo-is-large`, `mo-is-xlarge`) matching M3 height scales.
@@ -136,7 +137,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-fab-*`
 - **Extended FAB**:
   - [Overview](https://m3.material.io/components/extended-fab/overview) | [Specs](https://m3.material.io/components/extended-fab/specs) | [Guidelines](https://m3.material.io/components/extended-fab/guidelines) | [Accessibility](https://m3.material.io/components/extended-fab/accessibility)
-  - Class: `.mo-extended-fab`, `.mo-extended-fab__icon`, `.mo-extended-fab__label`
+  - Class: `.mo-extended-fab`, `.mo-icon`, `.mo-label-text` (shared parts)
   - Tokens: `--mo-comp-extended-fab-*`
 - **FAB Menu**:
   - [Overview](https://m3.material.io/components/fab-menu/overview) | [Specs](https://m3.material.io/components/fab-menu/specs) | [Guidelines](https://m3.material.io/components/fab-menu/guidelines) | [Accessibility](https://m3.material.io/components/fab-menu/accessibility)
@@ -152,12 +153,12 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*`
 - **Lists** (Standard & Segmented):
   - [Overview](https://m3.material.io/components/lists/overview) | [Specs](https://m3.material.io/components/lists/specs) | [Guidelines](https://m3.material.io/components/lists/guidelines) | [Accessibility](https://m3.material.io/components/lists/accessibility)
-  - Class: `.mo-list`, `.mo-is-segmented`, `.mo-list-item`, `.mo-list-item__headline`, `.mo-list-item__supporting-text`, `.mo-list-item__leading-avatar`
+  - Class: `.mo-list`, `.mo-is-segmented`, `.mo-list-item`, `.mo-label-text`, `.mo-supporting-text`, `.mo-avatar` (shared parts)
   - Modifiers: `.mo-is-selected`, `.mo-is-disabled`, `.mo-is-dragged`, `.mo-is-divided`, `.mo-is-expanded`
   - Tokens: `--mo-comp-list-*`, `--mo-comp-list-list-item-*`
 - **Menus**:
   - [Overview](https://m3.material.io/components/menus/overview) | [Specs](https://m3.material.io/components/menus/specs) | [Guidelines](https://m3.material.io/components/menus/guidelines) | [Accessibility](https://m3.material.io/components/menus/accessibility)
-  - Class: `.mo-menu`, `.mo-menu-item`, `.mo-menu-divider` (replace legacy `.mo-dropdown-menu` with `.mo-menu`)
+  - Class: `.mo-menu`, `.mo-menu-item`, the theme's Divider (`.mo-divider`, shared parts) (replace legacy `.mo-dropdown-menu` with `.mo-menu`)
   - Tokens: `--mo-comp-menu-*`, `--mo-comp-menus-*`
 - **Carousel**:
   - [Overview](https://m3.material.io/components/carousel/overview) | [Specs](https://m3.material.io/components/carousel/specs) | [Guidelines](https://m3.material.io/components/carousel/guidelines) | [Accessibility](https://m3.material.io/components/carousel/accessibility)
@@ -189,7 +190,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-app-bar-*` (M3 Expressive `md.comp.app-bar.*`; `md.comp.top-app-bar.*` is the baseline set)
 - **Navigation Bar**:
   - [Overview](https://m3.material.io/components/navigation-bar/overview) | [Specs](https://m3.material.io/components/navigation-bar/specs) | [Guidelines](https://m3.material.io/components/navigation-bar/guidelines) | [Accessibility](https://m3.material.io/components/navigation-bar/accessibility)
-  - Class: `.mo-navigation-bar`, `.mo-navigation-bar__item`, `.mo-navigation-bar__active-indicator`
+  - Class: `.mo-navigation-bar`, `.mo-navigation-bar__item`, `.mo-active-indicator` (shared parts)
   - Tokens: `--mo-comp-navigation-bar-*`, `--mo-comp-nav-bar-*`
 - **Navigation Drawer**:
   - [Overview](https://m3.material.io/components/navigation-drawer/overview) | [Specs](https://m3.material.io/components/navigation-drawer/specs) | [Guidelines](https://m3.material.io/components/navigation-drawer/guidelines) | [Accessibility](https://m3.material.io/components/navigation-drawer/accessibility)
@@ -237,7 +238,7 @@ Every component implemented in Morpheme CMS links directly to all 4 tabs of the 
   - Tokens: `--mo-comp-slider-*` (the label's colour pair is set in 0.19.9)
 - **Switch**:
   - [Overview](https://m3.material.io/components/switch/overview) | [Specs](https://m3.material.io/components/switch/specs) | [Guidelines](https://m3.material.io/components/switch/guidelines) | [Accessibility](https://m3.material.io/components/switch/accessibility)
-  - Class: `.mo-switch`, `.mo-switch__track`, `.mo-switch__thumb`, `.mo-switch__icon`
+  - Class: `.mo-switch`, `.mo-switch__track`, `.mo-switch__thumb`, `.mo-icon` (shared parts)
   - Tokens: `--mo-comp-switch-*`. Both unselected and selected icon sizes are 16dp (`md.comp.switch.unselected.icon.size` = 16dp, `md.comp.switch.selected.icon.size` = 16dp; 24dp is the unselected handle width, not an icon).
 - **Text Fields** (Filled & Outlined):
   - [Overview](https://m3.material.io/components/text-fields/overview) | [Specs](https://m3.material.io/components/text-fields/specs) | [Guidelines](https://m3.material.io/components/text-fields/guidelines) | [Accessibility](https://m3.material.io/components/text-fields/accessibility)
@@ -300,6 +301,8 @@ Every visual style in Morpheme CMS maps directly to MD3's 7 foundation categorie
 ---
 
 ## 4. Execution Batches (Detailed Scope & Gates)
+
+The shared-parts batch (`plans/2026-12-05-shared-parts.md`, steps 1 to 3) runs right after batch 01 and before batches 02 to 06; its step 4 runs with 02 to 06, each group in the batch that renames it (owner, 5 Dec 2026).
 
 Each batch is delivered as a verified pull request into `feature/0.19.10-m3-standardization`. Zero backward-compatibility shims are added; all usages are migrated directly in-place.
 
