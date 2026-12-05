@@ -88,6 +88,19 @@
   }
   .mo-lightbox__image[data-zoomed] {
     scale: var(--mo-comp-lightbox-zoom-scale);
+    /* The pan is in the window's pixels, not the zoomed image's, so it is not scaled with it. */
+    translate: var(--mo-comp-lightbox-pan-x) var(--mo-comp-lightbox-pan-y);
+  }
+  /* While an image is zoomed a drag pans it (lightboxControl.ts), so the track neither scrolls (a swipe to the next image) nor hands the drag to the page behind it:
+     the browser takes no touch for itself (`touch-action: none`), and a mouse drags with the grabbing hand (the guide `drag`: `cursor: grab`, no text selected). */
+  .mo-lightbox__track:has(.mo-lightbox__image[data-zoomed]) {
+    touch-action: none;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .mo-lightbox__modal[data-panning] .mo-lightbox__track {
+    cursor: grabbing;
   }
   /* A video: whole, in its own proportions, as large as the slide lets it be (never cropped, no bars). */
   .mo-lightbox__item:has(.mo-lightbox__video) {
@@ -189,11 +202,14 @@
     .mo-lightbox__modal[open] .mo-lightbox__image {
       animation: lightbox-image-in var(--mo-sys-motion-spring-default-spatial);
     }
-    /* The zoom moves on the default spatial spring; with reduced motion it has no motion. Closing resets it at once (data-zoom-instant, lightboxControl.ts). */
+    /* The zoom and its pan back to the middle move on the default spatial spring; with reduced motion they have no motion. Closing resets it at once (data-zoom-instant, lightboxControl.ts). */
     .mo-lightbox__image {
-      transition: scale var(--mo-sys-motion-spring-default-spatial);
+      transition:
+        scale var(--mo-sys-motion-spring-default-spatial),
+        translate var(--mo-sys-motion-spring-default-spatial);
     }
-    .mo-lightbox__modal[data-zoom-instant] .mo-lightbox__image {
+    /* A drag moves the image with the pointer, at once. */
+    .mo-lightbox__modal:is([data-zoom-instant], [data-panning]) .mo-lightbox__image {
       transition: none;
     }
   }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, zoomLimit } from './lightboxMath.mjs';
+import { copyWidth, countText, indexAt, isDoubleTap, moved, originPercent, panned, zoomLimit } from './lightboxMath.mjs';
 
 test('the track shows the image its scroll position is nearest, kept among the images', () => {
   assert.equal(indexAt(0, 400, 5), 0);
@@ -58,4 +58,42 @@ test('copyWidth is the widest copy of a srcset, or the natural width without one
   assert.equal(copyWidth('', 390), 390);
   assert.equal(copyWidth(undefined, 390), 390);
   assert.equal(copyWidth('a.webp 2x', 390), 390);
+});
+
+test('a drag moves a zoomed image by the distance of the pointer', () => {
+  // An image 800 wide at 100 to 900 in a viewport 0 to 400 wide.
+  assert.equal(panned(0, -30, -100, 800, 0, 400), -30);
+  assert.equal(panned(-30, 50, -100, 800, 0, 400), 20);
+});
+
+test('a drag stops where an edge of the image meets the edge of the viewport', () => {
+  // The image starts at -100 and ends at 700: it can move 100 towards the end of the viewport and 300 towards its start.
+  assert.equal(panned(0, 9999, -100, 800, 0, 400), 100);
+  assert.equal(panned(0, -9999, -100, 800, 0, 400), -300);
+  assert.equal(panned(100, 50, -100, 800, 0, 400), 100, 'at the edge it stays');
+  assert.equal(panned(-300, -50, -100, 800, 0, 400), -300);
+});
+
+test('an image that is not larger than the viewport on an axis does not pan on it', () => {
+  assert.equal(panned(0, 40, 50, 300, 0, 400), 0);
+  assert.equal(panned(0, -40, 50, 400, 0, 400), 0, 'as large as the viewport is not larger');
+  assert.equal(panned(0, 40, 0, 0, 0, 0), 0);
+});
+
+test('a drag leaves no gap, wherever the viewport is in the window', () => {
+  // The viewport 200 to 600; the image 300 to 1100 (zoomed round its start).
+  const base = 300;
+  const size = 800;
+  const edge = (pan) => [base + pan, base + pan + size];
+  const [startsAt] = edge(panned(0, -9999, base, size, 200, 400));
+  assert.equal(startsAt + size, 600, 'its end edge stops at the viewport end');
+  const left = panned(-100, 9999, base, size, 200, 400);
+  assert.equal(base + left, 200, 'its start edge stops at the viewport start');
+});
+
+test('a gap the zoom left is never made wider, and the drag does not jump to close it', () => {
+  // The viewport 0 to 400; the image 40 to 840 (a gap of 40 at the start): the pan stays within what leaves the gap no wider.
+  assert.equal(panned(0, 30, 40, 800, 0, 400), 0, 'it cannot move away from the start edge');
+  assert.equal(panned(0, -30, 40, 800, 0, 400), -30, 'it can move towards closing the gap');
+  assert.equal(panned(0, -9999, 40, 800, 0, 400), -440, 'and then stops at the end edge');
 });
