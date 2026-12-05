@@ -875,6 +875,11 @@ export const ours = {
       reason:
         'How far a double tap zooms a lightbox image, the limit and the point it grows from; M3 has no lightbox and prints only "Two quick taps allows people to zoom in and out of content" (Gestures), with no factor.',
     },
+    {
+      token: '--mo-comp-lightbox-pan-*',
+      reason:
+        'How far a drag has moved a zoomed lightbox image; M3 has no lightbox and prints only "click and drag to pan zoomed-in content" (Desktop interaction, Zooming & panning), with no distance.',
+    },
     { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
