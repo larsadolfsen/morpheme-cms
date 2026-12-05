@@ -36,13 +36,16 @@
   /* Zoom (Lightbox: Gestures, "Double tap: Two quick taps allows people to zoom in and out of content"): a double tap or double click toggles an image between fit and
      this many times its fit size, never beyond its own size. The script sets the limit (the image's width in pixels over the width it is shown at) and the point
      tapped, as a place along each side of the image, on the image that is zoomed in. A drag moves the zoomed image: the script sets how far (`pan-x`, `pan-y`),
-     kept inside what leaves no gap in the viewport (Gestures and Desktop interaction, Zooming & panning: "click and drag to pan zoomed-in content"). */
+     kept inside what leaves no gap in the viewport (Gestures and Desktop interaction, Zooming & panning: "click and drag to pan zoomed-in content"). A pinch of two fingers
+     or of a touchpad (Gestures, Pinch: "People can scale surfaces") sets the zoom itself (`zoom-factor`), between fit and the same limit: only the double tap is held to
+     `zoom-double-tap` times, which is what the factor is until a pinch sets it. */
   .mo-lightbox__image {
     --mo-comp-lightbox-zoom-double-tap: 2;
     --mo-comp-lightbox-zoom-limit: 1;
     --mo-comp-lightbox-zoom-origin-x: 50%;
     --mo-comp-lightbox-zoom-origin-y: 50%;
-    --mo-comp-lightbox-zoom-scale: min(var(--mo-comp-lightbox-zoom-double-tap), var(--mo-comp-lightbox-zoom-limit));
+    --mo-comp-lightbox-zoom-factor: var(--mo-comp-lightbox-zoom-double-tap);
+    --mo-comp-lightbox-zoom-scale: min(var(--mo-comp-lightbox-zoom-factor), var(--mo-comp-lightbox-zoom-limit));
     --mo-comp-lightbox-pan-x: 0px;
     --mo-comp-lightbox-pan-y: 0px;
   }
