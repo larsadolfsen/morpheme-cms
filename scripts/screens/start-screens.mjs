@@ -1815,7 +1815,7 @@ async function settledMoves(page, count) {
 /** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or
  * persistent elements"; Applying transitions, Clean fades) and nothing else (src/transitions.ts, theme/styles/transitions.css): Home to Settings is one view transition of the type `top-level` in which the old screen fades
  * out on the fast effects spring and the new one fades in after it, on the default effects spring (the fast one with reduced motion), each one's duration and delay the scheme's spring variables and nothing but opacity
- * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no transition; and the next move between destinations is one again. Chromium ignores a
+ * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no Top level fade (on a phone a Forward move, from 600 dp none), and one screen of Settings to another none; and the next move between destinations is one again. Chromium ignores a
  * press during a view transition, so the moves are made through the address (what the rail's and drawer's links do) and each waits until the transition has finished. */
 async function checkTopLevelTransition(width, height, dir, reduced) {
   const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
@@ -1884,24 +1884,33 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
     problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
   const settings = await main();
   if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
-  // Inside one destination (Settings to a screen under it) there is no transition, and the screen keeps its own enter motion (with motion allowed).
+  // Inside one destination (Settings to a screen under it) there is no Top level fade: on a phone it is a Forward move (checkForwardBackwardTransition), from 600 dp none.
   await page.evaluate(() => (location.hash = '#appearance'));
+  const inside = phone ? 2 : 1;
+  moves = await settled(inside);
+  if (moves.length !== inside)
+    problems.push(`${label}: Settings to a screen of Settings made ${moves.length} transitions in all, not ${inside}`);
+  if (phone && moves[1]?.types.join() !== 'forward')
+    problems.push(`${label}: Settings to a screen of Settings has the type ${JSON.stringify(moves[1]?.types)}, not ["forward"]`);
+  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
+  // One screen of Settings to another is no transition, and the screen keeps its own enter motion (with motion allowed).
+  await page.evaluate(() => (location.hash = '#privacy'));
   await page.waitForTimeout(1200);
   if (
     !reduced &&
     !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
   )
-    problems.push(`${label}: Settings to a screen of Settings lost the screen's enter motion (editor-enter)`);
+    problems.push(`${label}: one screen of Settings to another lost the screen's enter motion (editor-enter)`);
   moves = await page.evaluate(() => window.__moTransitions);
-  if (moves.length !== 1) problems.push(`${label}: Settings to a screen of Settings made a transition (${moves.length} in all)`);
-  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
-  // And back to Home is one again.
+  if (moves.length !== inside)
+    problems.push(`${label}: one screen of Settings to another made a transition (${moves.length} in all, ${inside} expected)`);
+  // And to Home is a Top level move again.
   await page.evaluate(() => (location.hash = ''));
-  moves = await settled(2);
-  if (moves.length !== 2 || moves[1]?.types.join() !== 'top-level')
+  moves = await settled(inside + 1);
+  if (moves.length !== inside + 1 || moves[inside]?.types.join() !== 'top-level')
     problems.push(
-      `${label}: Settings to Home made ${moves.length - 1} more transitions (${moves
-        .slice(1)
+      `${label}: a screen of Settings to Home made ${moves.length - inside} more transitions (${moves
+        .slice(inside)
         .map((m) => m.types.join())
         .join(' ')}), not one of the type top-level`,
     );
