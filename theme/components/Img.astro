@@ -11,18 +11,21 @@ interface Props {
   /** Marked decorative here: alt="" whatever the Library says. */
   decorative?: boolean;
   sizes: string;
+  /** The image's id: `mo-hero` on a page's first image, the one a card's image moves into (HERO_ID, theme/ui/transitions.ts). */
+  id?: string;
   class?: string;
   style?: string;
   loading?: 'lazy' | 'eager';
   fetchpriority?: 'high' | 'low' | 'auto';
 }
-const { src, alt: own, decorative, sizes, class: className, style: own_style, loading = 'lazy', fetchpriority } = Astro.props;
+const { src, alt: own, decorative, sizes, id, class: className, style: own_style, loading = 'lazy', fetchpriority } = Astro.props;
 const { srcset, width, height } = responsive(src);
 const marked = decorativeOf(src);
 const { alt } = altFor(marked.address, { alt: own, decorative: decorative || marked.decorative });
 ---
 
 <img
+  id={id}
   src={src}
   srcset={srcset}
   sizes={srcset ? sizes : undefined}
