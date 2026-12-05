@@ -81,3 +81,24 @@ export function zoomLimit(naturalWidth, shownWidth) {
   if (!(naturalWidth > 0) || !(shownWidth > 0)) return 1;
   return Math.max(1, naturalWidth / shownWidth);
 }
+
+/**
+ * Where a zoomed image sits along one axis after a drag: where it was (`start`, the pan in px) moved by the drag (`delta`), kept so the image's edges leave no gap
+ * inside the viewport (M3, Zooming & panning: "People should be able to swipe, scroll, or click and drag to pan zoomed-in content"; it prints no limit, so the image
+ * stops at its edge as every viewer does). An image that is not larger than the viewport on this axis has nothing to pan: it stays at 0. An image that left a gap
+ * before the drag (the zoom round a point near the edge of a small image) is never pushed further from the viewport's edges, so it does not jump when the drag starts.
+ * @param {number} start The pan (px) when the drag started.
+ * @param {number} delta The distance the pointer moved (px).
+ * @param {number} base Where the zoomed image's side starts with no pan (px, in the page's window).
+ * @param {number} size The zoomed image's side (px).
+ * @param {number} viewStart Where the viewport's side starts (px, in the page's window).
+ * @param {number} viewSize The viewport's side (px).
+ * @returns {number} The pan (px).
+ */
+export function panned(start, delta, base, size, viewStart, viewSize) {
+  if (!(size > viewSize)) return 0;
+  // The pans that leave the image's start edge at or before the viewport's start (the greatest) and its end edge at or after the viewport's end (the least).
+  const most = viewStart - base;
+  const least = viewStart + viewSize - (base + size);
+  return Math.min(Math.max(start + delta, Math.min(least, start)), Math.max(most, start));
+}
