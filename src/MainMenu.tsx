@@ -5,16 +5,12 @@
 // to the account. The cog (Settings, #settings) is pinned at the bottom of the first level and of the rail; it is marked on
 // Settings and every screen under it. The levels are not steps in the history: in the modal drawer the phone's back gesture goes to the screen
 // before, as everywhere else, and closes the drawer. Exposes MainMenu. The tree and the open place are lib/menu.mjs
-// (menuTree, currentPlace); it only wires them to the drawer.
+// (menuTree, currentPlace, through menuPlace.ts); it only wires them to the drawer.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { config, header } from '@site/editor';
-import { currentPlace, menuTree } from '../lib/menu.mjs';
-import { STORE_ROUTE } from './store';
-import { collectionOf } from './schema';
-import { collectionsFor, companyParts, groups, icons, lists, partScreens, settings } from './site';
-import { partOf } from './Library';
+import { config } from '@site/editor';
+import { menuPlaceOf, menuTreeOf } from './menuPlace';
+import { companyParts, groups, icons } from './site';
 import { AccountRow } from './AccountRow';
-import { childrenOf } from './menuChildren';
 import { t } from './i18n';
 import { useMenuOpen } from './menuOpen';
 import {
@@ -38,26 +34,8 @@ const iconOf = (section: string, id: string) => (section === 'company' && compan
 
 export function MainMenu({ route, files, user }: { route: string; files: RepoFile[] | null; user: Viewer | null }) {
   const { open, setOpen } = useMenuOpen();
-  const tree = useMemo(
-    () =>
-      menuTree(
-        groups,
-        (id: string) => partOf(id, files ?? []),
-        (id: string) => childrenOf(id, files ?? []),
-      ),
-    [files],
-  );
-  // A file being edited (a page, a post) is open under its list; the same call as wave 3's in App.tsx.
-  const collection = collectionOf(collectionsFor(files ?? []), route)?.collection;
-  const place = currentPlace(route, tree, {
-    open: collection?.id,
-    lists,
-    header,
-    partScreens: partScreens.map((s) => s.id),
-    cookies: config.lists.cookies,
-    store: STORE_ROUTE,
-    settings,
-  });
+  const tree = useMemo(() => menuTreeOf(files), [files]);
+  const place = menuPlaceOf(route, tree, files);
   // The section whose list is shown (null: the first level). It follows the route's section, and the drawer opening.
   // A flat section (Apps) has no list of its own: its rows stand under its label on the first level.
   const flat = groups.filter((g) => g.flat).map((g) => g.id);

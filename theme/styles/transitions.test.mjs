@@ -776,9 +776,10 @@ test('transitionDocument runs the change as a view transition of the type, and a
     let ran = 0;
     transitionDocument('forward', () => ran++);
     transitionDocument('backward', () => ran++);
+    transitionDocument('top-level', () => ran++);
     assert.deepEqual(
       calls.map((c) => c.types),
-      [['forward'], ['backward']],
+      [['forward'], ['backward'], ['top-level']],
     );
     assert.equal(ran, 0, 'the change is the browser’s to call, after it took the old state');
     calls[0].update();

@@ -1,0 +1,6 @@
+{
+  "id": "editor-top-level-fade",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Når du går mellem skærmbillederne i hovedmenuen i editoren, toner det gamle skærmbillede ud, og det nye toner ind"
+}

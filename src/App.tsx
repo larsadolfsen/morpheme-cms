@@ -209,6 +209,7 @@ import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
 import { arrived, screenOf, up } from './nav';
+import { moveScreen } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildResult, setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
@@ -370,6 +371,9 @@ function Editor() {
   // Counts the visits to an address: a form starts fresh on each, but not when a new entry that was
   // just saved gets its own address.
   const [visit, setVisit] = useState(0);
+  // Whether the screen shown came by a Top level move (transitions.ts): it is a pure fade, so the screen leaves out its own enter motion (editor.css). Set with `visit`, so it
+  // changes with the screen it belongs to and never while that screen stays.
+  const [topLevelMove, setTopLevelMove] = useState(false);
   // The messages at the bottom and the save bar stand next to the standard drawer while it is open (editor.css).
   const { open: menuOpen } = useMenuOpen();
   useEffect(() => {
@@ -411,6 +415,8 @@ function Editor() {
   // Where the editor is, to come back to when leaving is asked about.
   const here = useRef(route);
   here.current = route;
+  const filesNow = useRef(files);
+  filesNow.current = files;
   useEffect(() => {
     const onHash = () => {
       // The history's step (nav.ts): null when it undoes the one below.
@@ -426,9 +432,13 @@ function Editor() {
         step.undo();
         return leaveTo(step.redo);
       }
-      setRoute(next);
-      setVisit((v) => v + 1);
-      scrollTo(0, 0);
+      // Between two destinations of the main menu the screen changes as the clean fade of M3's Top level (transitions.ts), else at once.
+      moveScreen(here.current, next, filesNow.current, (topLevel) => {
+        setRoute(next);
+        setVisit((v) => v + 1);
+        setTopLevelMove(topLevel);
+        scrollTo(0, 0);
+      });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -809,7 +819,7 @@ function Editor() {
         }
       >
         <>
-          <div className="mo-editor-content mo-fill mo-editor-content-frame">
+          <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={topLevelMove ? 'top-level' : undefined}>
             {files ? (
               <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
             ) : (
