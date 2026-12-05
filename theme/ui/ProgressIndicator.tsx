@@ -4,9 +4,10 @@
 // line), the active indicator on its track; without `value` (indeterminate), that it is on its way, as stretches that
 // run along the line or round the ring. M3 Expressive's shape (`shape`: flat, the default, or wavy, the active
 // indicator a wave that flows along it) and its thick track (`thick`) are Material's names; how they look is the
-// theme's (--linear-progress-indicator-*, --circular-progress-indicator-*). The wave is drawn here as an SVG path (a
-// line, not an icon), Material's: 3px high and 40px long on a line (24px while indeterminate), nine waves round a ring
-// (six round a thick one).
+// theme's (--mo-comp-progress-indicator-*, Material 3's tokens). The wave is drawn here as an SVG path (a line, not an
+// icon), Material's: 3px high and 40px long on a line (20px while indeterminate; the theme's
+// --mo-comp-progress-indicator-linear-active-indicator-wave-wavelength and -indeterminate-…, which it reads for the
+// dash it draws along the path), nine waves round a ring (six round a thick one).
 // Screen readers read a progress bar named by `label`, with its value in percent when it is known. With reduced motion
 // the indeterminate ones move slowly, the wave stands still and a value changes at once. The value is the custom
 // property --mo-comp-progress-indicator-progress on the element, so a script can change it (with aria-valuenow).
@@ -46,7 +47,7 @@ export const circularProgressIndicatorClass = (indeterminate?: boolean, shape?: 
 // The line's wave, in px: its height (amplitude) and length (wavelength), and a path of it long enough for any line,
 // from one wavelength before its start (where it flows in from), in quadratic curves, a peak and a trough each.
 const AMPLITUDE = 3;
-const WAVELENGTH = { determinate: 40, indeterminate: 24 };
+const WAVELENGTH = { determinate: 40, indeterminate: 20 };
 const LENGTH = 4096;
 function linePath(wavelength: number) {
   const half = wavelength / 2;
@@ -96,9 +97,7 @@ export function LinearProgressIndicator({
   const line = lines[indeterminate ? 'indeterminate' : 'determinate'];
   const wave = wavy
     ? {
-        '--mo-comp-linear-progress-indicator-amplitude': `${AMPLITUDE}px`,
-        '--mo-comp-linear-progress-indicator-wavelength': `${WAVELENGTH[indeterminate ? 'indeterminate' : 'determinate']}px`,
-        '--mo-comp-linear-progress-indicator-stretch': line.stretch.toFixed(4),
+        '--mo-comp-progress-indicator-linear-wave-stretch': line.stretch.toFixed(4),
       }
     : undefined;
   return (

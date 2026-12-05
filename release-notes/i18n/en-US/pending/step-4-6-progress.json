@@ -1,0 +1,6 @@
+{
+  "id": "step-4-6-progress",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Progress and loading indicators follow Material 3's colours and sizes: a thick line is 8 dp and a thick ring 52 dp"
+}

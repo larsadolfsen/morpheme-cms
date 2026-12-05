@@ -1,0 +1,6 @@
+{
+  "id": "step-4-6-progress",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Fremdrifts- og indlæsningsindikatorer følger Material 3's farver og størrelser: en tyk linje er 8 dp og en tyk ring 52 dp"
+}

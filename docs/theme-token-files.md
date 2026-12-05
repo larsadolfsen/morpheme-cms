@@ -96,6 +96,10 @@ moved names the selector that sets its tokens today.
 | `--mo-comp-card-icon-color`, `--mo-comp-card-subhead-color`, `--mo-comp-card-supporting-color`, `--mo-comp-outlined-card-focus-outline-color` | the same three card selectors | `theme/styles/tokens/ui/comp/card.css` |
 | `--mo-comp-list-item-overline-text`, `--mo-comp-list-item-supporting-text`, `--mo-comp-list-item-trailing-text`, `--mo-comp-list-list-item-leading-icon-color`, `--mo-comp-list-segmented-focus-surface`, `--mo-comp-list-segmented-hover-surface`, `--mo-comp-list-segmented-pressed-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/list.css` |
 | `--mo-comp-badge-surface` | the same three card selectors | `theme/styles/tokens/ui/comp/badge.css` |
+| `--mo-comp-loading-indicator-container-height`, `-container-width`, `-active-indicator-size`, `-active-indicator-color` | `:is(.mo-button__busy, .mo-icon-button__busy) > .mo-loading-indicator` | `theme/styles/tokens/ui/comp/loading-indicator.css` |
+| `--mo-comp-loading-indicator-container-height`, `-container-width`, `-active-indicator-size`, `-active-indicator-color` | `.mo-editor-fab__busy` | `src/editor.css` |
+| `--mo-comp-progress-indicator-active-indicator-color` | `.mo-editor-score-<tone> .mo-circular-progress-indicator` | `src/editor-ui.css` |
+| `--mo-comp-progress-indicator-circular-size` | `.mo-editor-score-ring-large .mo-circular-progress-indicator` | `src/editor-ui.css` |
 
 ## Fonts
 

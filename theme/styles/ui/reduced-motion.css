@@ -18,7 +18,7 @@
   /* Reduced motion: slowly, and a value at once. */
   @media (prefers-reduced-motion: reduce) {
     .mo-loading-indicator__shape {
-      animation: loading-indicator-turn 6s linear infinite;
+      animation: loading-indicator-turn var(--mo-comp-loading-indicator-reduced-duration) linear infinite;
     }
     .mo-linear-progress-indicator__active,
     .mo-linear-progress-indicator__track,
@@ -31,13 +31,13 @@
     .mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate .mo-linear-progress-indicator__active,
     .mo-circular-progress-indicator__indeterminate > svg,
     .mo-circular-progress-indicator__indeterminate .mo-circular-progress-indicator__active {
-      animation-duration: 6s;
+      animation-duration: var(--mo-comp-progress-indicator-reduced-duration);
     }
     .mo-linear-progress-indicator__indeterminate > .mo-linear-progress-indicator__active + .mo-linear-progress-indicator__active,
     .mo-linear-progress-indicator__wavy.mo-linear-progress-indicator__indeterminate
       .mo-linear-progress-indicator__active
       + .mo-linear-progress-indicator__active {
-      animation-delay: 3.3s;
+      animation-delay: var(--mo-comp-progress-indicator-reduced-delay);
     }
     /* A wavy one's wave stands still. */
     .mo-linear-progress-indicator__wavy:not(.mo-linear-progress-indicator__indeterminate) .mo-linear-progress-indicator__active,

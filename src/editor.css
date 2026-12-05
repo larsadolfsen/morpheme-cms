@@ -549,8 +549,9 @@
    placed within other components, such as buttons, to indicate that the action is ongoing"; sizes 24 to 240 dp; the shape is 38/48 of it),
    in the icon's colour. A FAB is never disabled (FAB, Accessibility). */
 .mo-editor-fab__busy {
-  --mo-comp-loading-indicator-active-indicator-size: 1.5rem;
-  --mo-comp-loading-indicator-shape-size: 1.1875rem;
+  --mo-comp-loading-indicator-container-height: 1.5rem;
+  --mo-comp-loading-indicator-container-width: 1.5rem;
+  --mo-comp-loading-indicator-active-indicator-size: 1.1875rem;
   --mo-comp-loading-indicator-active-indicator-color: currentColor;
 }
 
