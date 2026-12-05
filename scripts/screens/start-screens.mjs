@@ -1650,6 +1650,15 @@ export function register(unit) {
         unit(`checkTopLevelTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
           checkTopLevelTransition(width, height, dir, reduced),
         );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkForwardBackwardTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+          checkForwardBackwardTransition(width, height, dir, reduced),
+        );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1667,32 +1676,37 @@ export function register(unit) {
     unit(`checkListInCard ${width}`, () => checkListInCard(width, height));
 }
 
-/** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or
- * persistent elements"; Applying transitions, Clean fades) and nothing else (src/transitions.ts, theme/styles/transitions.css): Home to Settings is one view transition of the type `top-level` in which the old screen fades
- * out on the fast effects spring and the new one fades in after it, on the default effects spring (the fast one with reduced motion), each one's duration and delay the scheme's spring variables and nothing but opacity
- * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no transition; and the next move between destinations is one again. Chromium ignores a
- * press during a view transition, so the moves are made through the address (what the rail's and drawer's links do) and each waits until the transition has finished. */
-async function checkTopLevelTransition(width, height, dir, reduced) {
-  const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
-  const phone = width < 600;
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: phone,
-    isMobile: phone,
-    locale: 'en-US',
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  await openEditor(page, site);
-  await page.evaluate((d) => (document.documentElement.dir = d), dir);
-  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
-  await page.waitForTimeout(800);
+/** Records every view transition of the page (window.__moTransitions: its types, whether it has finished, and once it is ready the animations of its pseudo-elements, with their delay, duration, properties and the transforms
+ * of their keyframes) and every animation an element of the page starts of its own, not the transition's (window.__moOwn, with whether a view transition was running then). The screens units of the editor's page transitions share it. */
+async function recordTransitions(page) {
   // Every view transition: its types, whether it has finished, and once it is ready the animations of its pseudo-elements. Also every animation an element of the page starts of its own
   // (not the transition's), and whether a view transition was running then: the new screen's own enter motion would be one.
   await page.evaluate(() => {
     window.__moTransitions = [];
     window.__moOwn = [];
     window.__moRunning = 0;
+    const where = (el) => `${el.localName}.${String(el.getAttribute?.('class') ?? '').split(' ')[0]}`;
+    // A transition of a property (a colour's change is no motion, so it is told apart by `properties`) and an animation a script starts (Element.animate: the text bar's slide).
+    document.addEventListener(
+      'transitionrun',
+      (e) => {
+        if (e.pseudoElement) return;
+        window.__moOwn.push({
+          name: `transition of ${e.propertyName}`,
+          on: where(e.target),
+          properties: [e.propertyName],
+          during: window.__moRunning > 0,
+        });
+      },
+      true,
+    );
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const frames = Array.isArray(keyframes) ? keyframes : Object.keys(keyframes ?? {}).map((k) => ({ [k]: 1 }));
+      const properties = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((k) => !['offset', 'easing', 'composite'].includes(k));
+      window.__moOwn.push({ name: 'animate()', on: where(this), properties, during: window.__moRunning > 0 });
+      return animate.call(this, keyframes, options);
+    };
     document.addEventListener(
       'animationstart',
       (e) => {
@@ -1730,11 +1744,21 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
                 name: a.animationName ?? '',
                 delay: timing.delay,
                 duration: timing.duration,
+                easings: a.effect.getKeyframes().map((f) => f.easing),
+                transforms: a.effect
+                  .getKeyframes()
+                  .map((f) => f.transform)
+                  .filter((t) => t && t !== 'none'),
                 properties: [...new Set(a.effect.getKeyframes().flatMap((f) => Object.keys(f)))].filter(
                   (k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k),
                 ),
               };
             });
+          // The slow spatial spring as the old screen's pseudo-element has it: the pages' slide takes the standard scheme's whatever the site's (lib/motion.ts, commonTransitionCss).
+          const slow = getComputedStyle(document.documentElement, '::view-transition-old(root)')
+            .getPropertyValue('--mo-sys-motion-spring-slow-spatial-duration')
+            .trim();
+          entry.slowSpatial = parseFloat(slow) * (slow.endsWith('ms') ? 1 : 1000);
           entry.ready = true;
         },
         () => {},
@@ -1746,29 +1770,74 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
       return transition;
     };
   });
+}
+
+/** Whether an animation or transition the page starts of its own moves or fades something (a change of colour or shadow is no motion). */
+function movesSomething(a) {
+  const quiet = [
+    'color',
+    'background-color',
+    'border-color',
+    'outline-color',
+    'text-decoration-color',
+    'caret-color',
+    'box-shadow',
+    'fill',
+    'stroke',
+  ];
+  return a.properties.some((p) => !quiet.includes(p));
+}
+
+/** A motion spring's duration, as the scheme's variable gives it (measured on a probe, in ms): `name` is the spring's, `fast-effects`, `slow-spatial`. */
+function springMs(page, name) {
+  return page.evaluate((n) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:fixed;visibility:hidden;transition-duration:var(--mo-sys-motion-spring-${n}-duration)`;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).transitionDuration;
+    probe.remove();
+    return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+  }, name);
+}
+
+/** Waits until `count` view transitions have finished (and no other is running), then a moment more (Chromium ignores a press for a while after one), and gives the recorded transitions. */
+async function settledMoves(page, count) {
+  await page
+    .waitForFunction((n) => window.__moTransitions.length >= n && window.__moTransitions.every((t) => t.finished), count, {
+      timeout: 8000,
+    })
+    .catch(() => {});
+  await page.waitForTimeout(400);
+  return page.evaluate(() => window.__moTransitions);
+}
+
+/** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or
+ * persistent elements"; Applying transitions, Clean fades) and nothing else (src/transitions.ts, theme/styles/transitions.css): Home to Settings is one view transition of the type `top-level` in which the old screen fades
+ * out on the fast effects spring and the new one fades in after it, on the default effects spring (the fast one with reduced motion), each one's duration and delay the scheme's spring variables and nothing but opacity
+ * animated (no slide, no scale, no group), in both text directions; a move inside one destination (Settings to one of its screens) is no transition; and the next move between destinations is one again. Chromium ignores a
+ * press during a view transition, so the moves are made through the address (what the rail's and drawer's links do) and each waits until the transition has finished. */
+async function checkTopLevelTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  await recordTransitions(page);
   // A spring's duration, as the scheme's variable gives it (measured on a probe, in ms).
-  const spring = (name) =>
-    page.evaluate((n) => {
-      const probe = document.createElement('div');
-      probe.style.cssText = `position:fixed;visibility:hidden;transition-duration:var(--mo-sys-motion-spring-${n}-duration)`;
-      document.body.append(probe);
-      const value = getComputedStyle(probe).transitionDuration;
-      probe.remove();
-      return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
-    }, name);
+  const spring = (name) => springMs(page, name);
   const fast = await spring('fast-effects');
   const normal = await spring('default-effects');
   if (!(fast > 0) || !(normal > 0)) problems.push(`${label}: the effects springs have no duration (fast ${fast}, default ${normal})`);
-  const settled = async (count) => {
-    await page
-      .waitForFunction((n) => window.__moTransitions.length >= n && window.__moTransitions.every((t) => t.finished), count, {
-        timeout: 8000,
-      })
-      .catch(() => {});
-    // Chromium ignores presses for a moment after a view transition.
-    await page.waitForTimeout(400);
-    return page.evaluate(() => window.__moTransitions);
-  };
+  const settled = (count) => settledMoves(page, count);
   const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
   const home = await main();
   await page.evaluate(() => (location.hash = '#settings'));
@@ -1810,7 +1879,7 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
   // The new screen has no motion of its own under the fade: no slide (a transform) and no fade of its own (an opacity) while the view transition runs (M3, Applying transitions: "Use subtle
   // fades instead of intense sliding or scaling animations").
   const own = await page.evaluate(() => window.__moOwn);
-  for (const a of own.filter((a) => a.during && a.properties.some((p) => p === 'transform' || p === 'opacity')))
+  for (const a of own.filter((a) => a.during && movesSomething(a)))
     problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
   const settings = await main();
   if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
@@ -1836,6 +1905,156 @@ async function checkTopLevelTransition(width, height, dir, reduced) {
         .join(' ')}), not one of the type top-level`,
     );
   if ((await main()) !== home) problems.push(`${label}: Home did not come back`);
+  await page.waitForTimeout(2100);
+  const left = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-')).length,
+  );
+  if (left) problems.push(`${label}: ${left} transition animations are still running 2.5 s after the move`);
+  await page.close();
+}
+
+/** On a phone, a list of Pages to one of its pages and back is M3's Forward and backward transition (Transition patterns: "A horizontal sliding motion indicates moving forward or backward between screens", the old and the new
+ * screen grouped; Applying transitions, Unified direction; src/transitions.ts, lib/moves.mjs, theme/styles/transitions.css): the list to a page is one view transition of the type `forward` and the page to its list (the back arrow's
+ * way, and a step back in the history) one of the type `backward`, in which the old screen slides out and the new one in, both on the slow spatial spring and together, with a quick fade on the fast effects spring, towards the
+ * inline end (the other way for `backward`) and mirrored in right-to-left text; with reduced motion only the fade (the fast effects spring, the new screen after the old). Nothing but opacity and transform is animated, the new
+ * screen has no enter motion of its own under it (`[data-move]`, editor.css), one page to another page is no transition and keeps its enter motion, and from 600 dp none of the moves has a transition. Chromium ignores a press
+ * during a view transition, so the moves are made through the address (what the links do) and each waits until the transition has finished. */
+async function checkForwardBackwardTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} forward and backward transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  // The list is the start: Home to it is a Top level move, which is not what is measured.
+  await page.evaluate(() => (location.hash = '#list/pages'));
+  await page.waitForTimeout(2500);
+  await recordTransitions(page);
+  const fast = await springMs(page, 'fast-effects');
+  if (!(fast > 0)) problems.push(`${label}: the fast effects spring has no duration (${fast})`);
+  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
+  const hash = (value) => page.evaluate((h) => (location.hash = h), value);
+  const first = '#src/content/pages/about.md';
+  const second = '#src/content/pages/blocks-cards.md';
+  const list = await main();
+  let count = 0;
+  // One move that has a transition (on a phone): the screen changes and the move has the type.
+  const expectMove = async (what, type, act) => {
+    const before = await main();
+    await act();
+    if (!phone) {
+      await page.waitForTimeout(1500);
+      return;
+    }
+    const moves = await settledMoves(page, ++count);
+    if (moves.length !== count) {
+      problems.push(`${label}: ${what} made ${moves.length - count + 1} view transitions, not one`);
+      count = moves.length;
+    }
+    const move = moves[count - 1];
+    if ((await main()) === before) problems.push(`${label}: ${what} did not change the screen`);
+    if (!move) return;
+    if (move.types.join() !== type)
+      problems.push(`${label}: ${what} has the type ${JSON.stringify(move.types)}, not [${JSON.stringify(type)}]`);
+    if (!move.ready) problems.push(`${label}: ${what}: the transition never got ready`);
+    const named = (at) => move.animations.filter((a) => a.at === `::view-transition-${at}(root)`);
+    const [out, incoming] = [named('old'), named('new')];
+    const slide = (list) => list.find((a) => a.name.startsWith('mo-transition-slide'));
+    const fade = (list) => list.find((a) => a.name.startsWith('mo-transition-fade'));
+    const near = (a, b) => Math.abs(a - b) < 1;
+    if (reduced) {
+      if (out.length !== 1 || incoming.length !== 1 || slide(out) || slide(incoming))
+        problems.push(`${label}: ${what}: reduced motion has more than a fade (${[...out, ...incoming].map((a) => a.name).join(', ')})`);
+      const [o, n] = [fade(out), fade(incoming)];
+      if (!o || !n || o.name !== 'mo-transition-fade-out' || n.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: the screens do not fade (${o?.name}, ${n?.name})`);
+      else if (!near(o.delay, 0) || !near(o.duration, fast) || !near(n.delay, fast) || !near(n.duration, fast))
+        problems.push(
+          `${label}: ${what}: the fade is not the fast effects spring (${fast} ms), out then in (${o.delay}+${o.duration}, ${n.delay}+${n.duration})`,
+        );
+    } else {
+      const [os, ns, of, nf] = [slide(out), slide(incoming), fade(out), fade(incoming)];
+      const names =
+        type === 'forward'
+          ? ['mo-transition-slide-out-to-start', 'mo-transition-slide-in-from-end']
+          : ['mo-transition-slide-out-to-end', 'mo-transition-slide-in-from-start'];
+      if (!os || !ns || os.name !== names[0] || ns.name !== names[1])
+        problems.push(
+          `${label}: ${what}: the old and new screen do not slide as ${type} (${os?.name}, ${ns?.name}, not ${names.join(', ')})`,
+        );
+      else {
+        // Grouped: both slide at once, on the slow spatial spring (the standard scheme's: no bounce, whatever the site's scheme).
+        const slow = move.slowSpatial;
+        if (!(slow > 0)) problems.push(`${label}: ${what}: the slow spatial spring has no duration (${slow})`);
+        for (const a of [os, ns]) {
+          if (!near(a.delay, 0) || !near(a.duration, slow))
+            problems.push(
+              `${label}: ${what}: ${a.name} runs ${a.duration} ms after ${a.delay}, not on the slow spatial spring (${slow} ms) at once`,
+            );
+          // An overshoot is a value past 1 in the easing's curve, a bounce (the standard scheme's slow spring goes 0.2% past, the expressive one 1.5%) (M3, Applying transitions, Simple style: "should not use overt style effects like bouncy springs").
+          const past = Math.max(...a.easings.flatMap((e) => (e.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number)));
+          if (past > 1.005) problems.push(`${label}: ${what}: ${a.name} overshoots (${past}): the slide has no bounce`);
+        }
+        // Towards the inline end for forward (the other way for backward), mirrored in right-to-left text: the sign of the distance.
+        for (const a of [os, ns]) {
+          const px = parseFloat(String(a.transforms[0] ?? '').replace(/^.*translateX\((-?[\d.]+)px\).*$/, '$1'));
+          const toEnd = a.name.includes('to-end') || a.name.includes('from-end');
+          const expected = (toEnd ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+          if (!(Math.abs(px) > 0) || Math.sign(px) !== expected)
+            problems.push(`${label}: ${what}: ${a.name} moves ${px} px, not towards the ${expected > 0 ? 'right' : 'left'}`);
+        }
+      }
+      if (!of || !nf || !near(of.delay, 0) || !near(nf.delay, 0) || !near(of.duration, fast) || !near(nf.duration, fast))
+        problems.push(
+          `${label}: ${what}: the quick fade is not on the fast effects spring (${fast} ms) at the start (${of?.delay}+${of?.duration}, ${nf?.delay}+${nf?.duration})`,
+        );
+    }
+    // Nothing but the old and the new screen, and nothing but opacity and transform on them (the browser's own group of the root is not ours).
+    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+      if (
+        !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at) ||
+        a.properties.some((p) => !['opacity', 'transform'].includes(p))
+      )
+        problems.push(`${label}: ${what}: ${a.at} animates ${a.properties.join(', ')}`);
+  };
+  await expectMove('The list to a page', 'forward', () => hash(first));
+  await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+  await expectMove('The list to a page again', 'forward', () => hash(first));
+  await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
+  await expectMove('The list to a page once more', 'forward', () => hash(first));
+  // A new page is an item too (the list's create button opens it): the move is the same, and its screen has no motion of its own under it either (the Publish bar's rise, the text bar's slide, the free line's growth).
+  await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
+  await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
+  await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+  await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
+  await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
+  await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  // The new screen has no motion of its own under the slide or the fade (M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations").
+  for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
+    problems.push(
+      `${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the transition: the transition is the whole motion`,
+    );
+  // One page to another is one level: no transition, and the screen keeps its enter motion (with motion allowed).
+  await hash(second);
+  await page.waitForTimeout(1500);
+  const moves = await page.evaluate(() => window.__moTransitions);
+  if (moves.length !== (phone ? count : 0))
+    problems.push(`${label}: one page to another made a transition (${moves.length} in all, ${phone ? count : 0} expected)`);
+  if (
+    phone &&
+    !reduced &&
+    !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
+  )
+    problems.push(`${label}: one page to another lost the screen's enter motion (editor-enter)`);
+  if (!phone && (await main()) === list) problems.push(`${label}: the page did not open`);
   await page.waitForTimeout(2100);
   const left = await page.evaluate(
     () => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-')).length,

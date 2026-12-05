@@ -219,7 +219,10 @@ async function checkBlockRow(width, options = {}) {
   await page.mouse.move(0, 0);
   // Dragged, the block is lifted as one box: the outline with the row and the handle inside it.
   {
-    const handleBox = await page.locator('.mo-site-block-has-row > .mo-site-block-handle').boundingBox();
+    // The page's scroll after typing depends on the timing of the caret's follow (with the keyboard open the handle can end under the top bar), so the handle is brought to the middle first.
+    const handle = page.locator('.mo-site-block-has-row > .mo-site-block-handle');
+    await handle.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const handleBox = await handle.boundingBox();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
     await page.mouse.down();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2 + 30, { steps: 5 });

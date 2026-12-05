@@ -142,6 +142,12 @@ export function pageScheme(): MotionScheme {
   return isMotionScheme(scheme) ? scheme : DEFAULT_SCHEME;
 }
 
+/** Whether a view transition is running (the editor's moves between screens, src/transitions.ts): the screen it brings starts no motion of its own meanwhile, the transition is the whole
+ * motion (M3, Applying transitions). A script asks it before it starts one; the CSS says it with `:root:active-view-transition`. */
+export function inTransition(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.matches(':active-view-transition');
+}
+
 /** Whether the page's things should only appear, not move in: the calm scheme, or a visitor who has asked for reduced
  * motion. */
 export function motionReduced(): boolean {
