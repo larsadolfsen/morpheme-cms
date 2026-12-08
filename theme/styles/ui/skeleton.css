@@ -5,8 +5,8 @@
     --mo-comp-skeleton-container-color, -pulse-color, -pulse-direction, -pulse-width, -text-height, -text-shape, -rectangle-height,
     -rectangle-shape, -circle-size, -circle-shape (tokens/ui/comp/skeleton.css)
   The pulse is one for the whole page: a band of the pulse colour that moves along the page's diagonal (the gradient is fixed to the window),
-  so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). It alternates on
-  the slow effects spring and repeats while loading. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
+  so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). One sweep, always the
+  same way, on the slow effects spring, repeated while loading: it starts and ends off the page. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
   The content fades in on the fast effects spring on top of the skeleton, which fades out.
 */
 @layer components {
@@ -72,15 +72,15 @@
       background-repeat: no-repeat;
     }
     .mo-skeleton-region.mo-is-loading {
-      animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite alternate;
+      animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
     }
   }
 }
 @keyframes mo-skeleton-pulse {
   from {
-    --mo-comp-skeleton-pulse-position: 0%;
+    --mo-comp-skeleton-pulse-position: calc(0% - var(--mo-comp-skeleton-pulse-width));
   }
   to {
-    --mo-comp-skeleton-pulse-position: 100%;
+    --mo-comp-skeleton-pulse-position: calc(100% + var(--mo-comp-skeleton-pulse-width));
   }
 }

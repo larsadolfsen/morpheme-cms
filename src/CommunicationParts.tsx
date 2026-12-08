@@ -52,7 +52,7 @@ function SkeletonExample() {
           <SiteSkeletonRegion
             loading={loading}
             skeleton={
-              <div className="mo-editor-comm-skeleton-row">
+              <div className="mo-editor-comm-skeleton-row mo-list__item-container mo-list__item-two-line">
                 <SiteSkeletonLoader shape="circle" />
                 <div className="mo-editor-comm-skeleton-lines">
                   <SiteSkeletonLoader shape="text" width="60%" />
