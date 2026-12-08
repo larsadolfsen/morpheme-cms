@@ -195,7 +195,10 @@ task in its first prompt, and archive the old one once nothing is waiting on it.
 - "When a change to the editor is done and `check` is green, add after screenshots of every changed screen to a comment on your own
   pull request, as the `developer` skill's *Screenshots in the pull request* says, and tell the PM with the link and head sha. A change
   to the site only, or one nobody sees, needs none."
-- The branch to open the pull request into.
+- The branch to open the pull request into, and the name of the session's own branch, which the PM picks: short, lowercase, never
+  under `feature/` (owner, 8 Dec 2026: "This is a general problem"). A `feature/…` name is the feature branches' own, and the
+  ruleset *Code* refuses a push to it until CodeQL has scanned the commit, which a commit never pushed cannot have; a later push of
+  the same commit to another name is then refused by the permission check as a way around the ruleset, and needs the owner.
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
 - For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill
