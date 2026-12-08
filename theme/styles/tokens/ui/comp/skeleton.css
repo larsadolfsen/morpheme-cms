@@ -18,6 +18,9 @@
     --mo-comp-skeleton-rectangle-shape: var(--mo-sys-shape-corner-medium);
     --mo-comp-skeleton-circle-size: var(--mo-comp-avatar-size);
     --mo-comp-skeleton-circle-shape: var(--mo-sys-shape-corner-full);
+    /* How long a load runs before its skeleton shows: M3's lower bound for a loading state ("Short (between 200ms and 5s)", Loading indicator and
+       Progress indicators guidelines); a shorter load shows no skeleton. */
+    --mo-comp-skeleton-delay: 200ms;
   }
   /* Right to left: the pulse starts at the top right and moves down to the bottom left. */
   :dir(rtl) {

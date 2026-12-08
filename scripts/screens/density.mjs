@@ -568,6 +568,134 @@ async function checkSkeletonLoader(width, height) {
   await page.close();
 }
 
+/** The editor's lists show a skeleton while the site's files load (Pages, Posts, Media; M3: Skeleton loaders), only when the load runs past --mo-comp-skeleton-delay (M3's 200ms, the shortest loading state), and nothing moves when the rows arrive: with the files held back, the screen has its title and no skeleton at first, then the skeleton with `aria-busy`; with the files let through, its first row (or tile) is where the real one is, as wide, as high (a tile as wide), `aria-busy` is gone and so is the skeleton; with the files let through at once, the skeleton never shows. */
+async function checkListLoading(width, height) {
+  const touch = width < 600;
+  const gate = (hold) => {
+    let open;
+    const opened = new Promise((r) => (open = r));
+    return { open, hold, opened };
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+  const texts = Object.fromEntries(
+    Array.from({ length: 30 }, (_, i) => [
+      [`src/content/pages/page-${pad(i)}.md`, `---\ntitle: "Page ${pad(i)}"\n---\n\nText.\n`],
+      [`src/content/blog/post-${pad(i)}.md`, `---\ntitle: "Post ${pad(i)}"\ndate: 2026-10-${pad((i % 28) + 1)}\n---\n\nText.\n`],
+      [`public/images/uploads/2026/10/image-${pad(i)}.webp`, ''],
+    ]).flat(),
+  );
+  const visit = async (hash, label, holdMs) => {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: touch,
+      isMobile: touch,
+      locale: 'en-US',
+      reducedMotion: 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const g = gate(holdMs);
+    // The site's files come through /api/github/files: hold them back until the gate opens (or `holdMs` has passed). The site has a few dozen
+    // pages, posts and images, so the lists are longer than the window.
+    const held = new Proxy(page, {
+      get: (t, k) =>
+        k === 'route'
+          ? (url, handler) =>
+              t.route(
+                url,
+                String(url).includes('/api/github/**')
+                  ? async (r) => {
+                      if (r.request().url().endsWith('/api/github/files'))
+                        await Promise.race([g.opened, new Promise((x) => setTimeout(x, g.hold))]);
+                      return handler(r);
+                    }
+                  : handler,
+              )
+          : typeof t[k] === 'function'
+            ? t[k].bind(t)
+            : t[k],
+    });
+    await page.addInitScript((h) => {
+      if (location.pathname.startsWith('/editor')) location.hash = '#' + h;
+      window.__skeletonSeen = false;
+      window.__skeletonDelay = null;
+      let created = 0;
+      setInterval(() => {
+        const l = document.querySelector('.mo-editor-list-loading');
+        if (l && !created) created = performance.now();
+        if (l && getComputedStyle(l).visibility === 'visible') {
+          window.__skeletonSeen = true;
+          window.__skeletonDelay ??= performance.now() - created;
+        }
+      }, 10);
+    }, hash);
+    const opening = openEditor(held, site, texts).catch(() => {});
+    return { page, g, opening };
+  };
+  for (const [hash, name, tiles] of [
+    ['list/pages', 'Pages', false],
+    ['list/blog', 'Posts', false],
+    ['files', 'Media', true],
+  ]) {
+    const label = `${width}px list loading (${name})`;
+    // Held back: the skeleton shows after the delay, with aria-busy, and takes the real first row's place.
+    const { page, g, opening } = await visit(hash, label, 60_000);
+    const first = (inSkeleton) =>
+      page.evaluate(
+        ([tiles, inSkeleton]) => {
+          const root = inSkeleton ? '.mo-editor-list-loading' : 'main#main-content';
+          const el = [...document.querySelectorAll(tiles ? `${root} .mo-staggered-grid li` : `${root} .mo-list__item-container`)].find(
+            (e) => e.getBoundingClientRect().height > 0,
+          );
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) };
+        },
+        [tiles, inSkeleton],
+      );
+    await page.waitForSelector('.mo-editor-list-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page.waitForTimeout(600);
+    const shown = await page.evaluate(() => ({
+      visible: getComputedStyle(document.querySelector('.mo-editor-list-loading') ?? document.body).visibility,
+      busy: document.querySelector('.mo-editor-list-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+    }));
+    if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
+    const delay = await page.evaluate(() => window.__skeletonDelay);
+    if (delay !== null && delay < 180)
+      problems.push(`${label}: the skeleton shows ${Math.round(delay)}ms after the screen is drawn, before the 200ms delay`);
+    if (shown.busy !== 'true') problems.push(`${label}: aria-busy is ${shown.busy} while loading`);
+    const skeleton = await first(true);
+    g.open();
+    await opening;
+    await page.waitForSelector(tiles ? 'main#main-content .mo-editor-media-tile' : 'main#main-content a.mo-list__item-container', {
+      timeout: 30_000,
+    });
+    await page.waitForTimeout(700);
+    const real = await first(false);
+    if (!skeleton || !real)
+      problems.push(`${label}: no first ${tiles ? 'tile' : 'row'} (${JSON.stringify(skeleton)} / ${JSON.stringify(real)})`);
+    else
+      for (const key of tiles ? ['top', 'left', 'width'] : ['top', 'left', 'width', 'height'])
+        if (Math.abs(skeleton[key] - real[key]) > 0.5)
+          problems.push(
+            `${label}: the first ${tiles ? 'tile' : 'row'} moves, its ${key} is ${skeleton[key]} loading and ${real[key]} loaded`,
+          );
+    const left = await page.evaluate(() => ({
+      busy: document.querySelectorAll('[aria-busy="true"]').length,
+      skeletons: document.querySelectorAll('.mo-editor-list-loading, .mo-editor-list-leaving').length,
+    }));
+    if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
+    if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
+    await page.close();
+    // Not held: the files come before the delay, so the skeleton never shows.
+    const quick = await visit(hash, label, 0);
+    await quick.opening;
+    await quick.page.waitForTimeout(800);
+    if (await quick.page.evaluate(() => window.__skeletonSeen))
+      problems.push(`${label}: the skeleton showed for a load shorter than its delay`);
+    await quick.page.close();
+  }
+}
+
 /** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
 async function checkTextButtons(width, height, scheme, where) {
   const touch = width < 600;
@@ -781,6 +909,8 @@ export function register(unit) {
     for (const scheme of ['light', 'dark']) unit(`checkChipRowFocus ${width} ${scheme}`, () => checkChipRowFocus(width, height, scheme));
   unit('checkSkeletonLoader 390', () => checkSkeletonLoader(390, 844));
   unit('checkSkeletonLoader 1280', () => checkSkeletonLoader(1280, 900));
+  unit('checkListLoading 390', () => checkListLoading(390, 844));
+  unit('checkListLoading 1280', () => checkListLoading(1280, 900));
   unit('checkDensitySetting 375', () => checkDensitySetting(375, 740));
   unit('checkDensitySetting 1280', () => checkDensitySetting(1280, 900));
   for (const [width, height] of [
