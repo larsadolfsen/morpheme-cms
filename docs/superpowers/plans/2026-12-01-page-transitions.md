@@ -140,7 +140,7 @@ Owner, 1 Dec 2026: "Make sure to use correct mo tokens and components." No fixed
 
 ## Order (batches)
 
-The owner split 0.19.9 into thirteen batches of one area each, run one after another, each with its own PM (owner, 2 Dec 2026). This
+The owner split 0.19.9 into thirteen batches of one area each, run one after another by one PM (owner, 3 and 8 Dec 2026). This
 plan's parts are batches 4 to 8 and 10 to 12 of `plans/2026-12-02-0-19-9.md`: components' enter and exit (4, 5), the site's Top level
 and Forward and backward (6), its container transform (7), Show all and the Lightbox (8), the editor's Top level and Forward and
 backward (10), its tabs (11) and the skeleton loader (12).

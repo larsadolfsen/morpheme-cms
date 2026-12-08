@@ -230,8 +230,8 @@ or one blocked on a question. Its follow-ups go on the list first.
 **The PM's status and handover** (owner, 2 Dec 2026). After every merge the PM updates a short *Status* section at the top of its
 version's plan file (`docs/superpowers/plans/`): what merged (pull request and sha), what is open (pull requests, their sessions and
 what each waits for), and the next step. It lives in the same pull request as the step it follows, or in the forward-merge or docs
-pull request when the step has none. A version gets a new PM at the end of each batch, or as soon as its PM is compressed, whichever
-comes first; never one per sprint. The PM then makes sure the *Status* is current, tells the Architect `handover: <version>`, and
+pull request when the step has none. One PM runs every batch of its version, one after the other, without waiting for the owner
+between batches (owner, 3 and 8 Dec 2026); a version gets a new PM only when its PM is compressed. The PM then makes sure the *Status* is current, tells the Architect `handover: <version>`, and
 stops: it merges nothing more. The new PM starts from the plan file, never from the old PM's memory.
 
 ## 6. CI
