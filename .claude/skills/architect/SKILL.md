@@ -50,13 +50,13 @@ Owner, 24 Nov 2026: "You only start pm sessions and answer questions and help me
 involved with development; it gets involved only when a PM or the owner has a question.
 
 - **Starts PM sessions** when the owner says so: `create_session` with a prompt that opens with words, never with `/`, and always
-  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"). A version's work goes only to that
-  version's PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even
-  before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is
-  the owner's standing word for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the
-  new PM (titled `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull
-  requests), tells the open sessions of that version their new
-  PM's session id, and archives the old PM once the new one has confirmed the Status.
+  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"), with `larsadolfsen/morpheme-cms` as its
+  only repository (`source_url`), so a new PM starts with no other repository (8 Dec 2026). A version's work goes only to that version's PM
+  (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even before the line before
+  it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is the owner's standing word
+  for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the new PM (titled
+  `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull requests), tells the
+  open sessions of that version their new PM's session id, and archives the old PM once the new one has confirmed the Status.
 - **Wakes every 55 minutes** (owner, 3 Dec 2026: "Both architects and pms should have a wake me up call each 55 minutes"): a
   one-time `send_later` into its own session, 55 minutes ahead, set when it starts and again on every wake-up (a repeating scheduled
   task cannot run more often than hourly). On a wake-up it reads its notifications, checks the handover page's open work and the PMs'
