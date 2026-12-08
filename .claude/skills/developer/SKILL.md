@@ -63,9 +63,10 @@ Every pull request, whatever the change:
   fix), and you report to that PM only. A PM merges only within its own feature (owner, 20 Nov 2026: "Pms tend to merge future
   feature branches. They are only allowed to merge branches within their feature."), so never send your pull request to another
   version's PM; if no PM runs for your version, tell the owner.
-- A change to the editor gets after screenshots of every changed screen in a comment on your own pull request: *Screenshots in
-  the pull request* below says how. A change to the site only needs none: the owner opens its Preview, and the PM tests it there
-  (owner, 21 Nov 2026). A change nobody sees needs none.
+- A pull request into `main` (a feature's or a single fix's) that changes the editor gets after screenshots of every editor screen it
+  changed in a comment on it: *Screenshots in the pull request* below says how. A step into a feature branch takes none: its QA tests it on
+  the Preview, and the owner approves the feature once, on its pull request into `main` (8 Dec 2026). A change to the site only needs none:
+  the owner opens its Preview, and the PM tests it there (owner, 21 Nov 2026). A change nobody sees needs none.
 - A change to one component is checked on that component's demo page (`/blocks/<component>/`), not on all of them (`checks`).
 - When `origin/<base>` moves, merge it into your branch (never a rebase, amend or force-push on a branch that is
   shared).
@@ -79,9 +80,10 @@ Every pull request, whatever the change:
 ## 3b. Screenshots in the pull request
 
 Moved here from the `pm` skill on 18 Nov 2026 (the sessions take them; the PM opens and reports them, `pm` skill section 4).
-For a change to the editor only (owner, 21 Nov 2026: the owner cannot sign in to the editor on a Preview, so the images are how the
-owner sees it; a site change is seen on its Preview instead, and the PM's own test on the Preview replaces the *before*). One comment
-on the pull request, headed with what changed, for every screen the change touched: an *after* on a phone and a computer, in English,
+Only for a pull request into `main`, a feature's or a single fix's (a step into a feature branch takes none, 8 Dec 2026), and only for a
+change to the editor (owner, 21 Nov 2026: the owner cannot sign in to the editor on a Preview, so the images are how the owner sees it; a
+site change is seen on its Preview instead, and the PM's own test on the Preview replaces the *before*). One comment on the pull request,
+headed with what changed, for every screen the feature or fix touched: an *after* on a phone and a computer, in English,
 light theme, at `deviceScaleFactor: 2`, in every state the change touched (open menu, error, empty, selected). Take them from the
 built branch (`npm run build`; `openEditor` and `serveBuilt` in `scripts/built-site.mjs` open the editor without a login); no *before*
 and no build of `main` for it. Put a short caption under each image. The images never go into the shipped
