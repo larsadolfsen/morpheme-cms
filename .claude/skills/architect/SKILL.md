@@ -50,13 +50,13 @@ Owner, 24 Nov 2026: "You only start pm sessions and answer questions and help me
 involved with development; it gets involved only when a PM or the owner has a question.
 
 - **Starts PM sessions** when the owner says so: `create_session` with a prompt that opens with words, never with `/`, and always
-  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"). A version's work goes only to that
-  version's PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even
-  before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is
-  the owner's standing word for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the
-  new PM (titled `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull
-  requests), tells the open sessions of that version their new
-  PM's session id, and archives the old PM once the new one has confirmed the Status.
+  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"), with `larsadolfsen/morpheme-cms` as its
+  only repository (`source_url`), so a new PM starts with no other repository (8 Dec 2026). A version's work goes only to that version's PM
+  (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even before the line before
+  it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is the owner's standing word
+  for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the new PM (titled
+  `PM <version> (N)`, one number up from the PM before; its prompt names the version, the plan file and the open pull requests), tells the
+  open sessions of that version their new PM's session id, and archives the old PM once the new one has confirmed the Status.
 - **Wakes every 55 minutes** (owner, 3 Dec 2026: "Both architects and pms should have a wake me up call each 55 minutes"): a
   one-time `send_later` into its own session, 55 minutes ahead, set when it starts and again on every wake-up (a repeating scheduled
   task cannot run more often than hourly). On a wake-up it reads its notifications, checks the handover page's open work and the PMs'
@@ -105,6 +105,10 @@ well"). A plan that needs a measurement, a proof or a screenshot asks the PM for
   the date read, where the design differs, and what M3 would do, with one recommendation. Read from the real pages, every tab, with
   Playwright (skill `material-3`), never from memory. A deviation the owner wants anyway is named as one and recorded in
   `docs/material-deviations.md`.
+- **The CMS, not one site** (8 Dec 2026). Every spec, plan and answer is for every site, theme and app built with the CMS, now and
+  later, because the product is the CMS and the demo is only one made-up site. A rule lives in the CMS or its contracts (theme, app), a
+  check runs on every installed theme, and a measurement on the demo says only how the demo behaves. Before a plan, the Architect asks
+  what a site with another theme, other content, a slower connection or an app gets from it.
 - **The direction.** The roadmap (`docs/superpowers/plans/2026-11-14-roadmap-0-18-to-0-24.md`), the specs and plans in
   `docs/superpowers/`, and which line gets what.
 - **The design of the system.** Components and their contracts, tokens, CSS and file structure, the editor's and the site's
