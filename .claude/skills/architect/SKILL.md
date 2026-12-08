@@ -105,6 +105,10 @@ well"). A plan that needs a measurement, a proof or a screenshot asks the PM for
   the date read, where the design differs, and what M3 would do, with one recommendation. Read from the real pages, every tab, with
   Playwright (skill `material-3`), never from memory. A deviation the owner wants anyway is named as one and recorded in
   `docs/material-deviations.md`.
+- **The CMS, not one site** (8 Dec 2026). Every spec, plan and answer is for every site, theme and app built with the CMS, now and
+  later, because the product is the CMS and the demo is only one made-up site. A rule lives in the CMS or its contracts (theme, app), a
+  check runs on every installed theme, and a measurement on the demo says only how the demo behaves. Before a plan, the Architect asks
+  what a site with another theme, other content, a slower connection or an app gets from it.
 - **The direction.** The roadmap (`docs/superpowers/plans/2026-11-14-roadmap-0-18-to-0-24.md`), the specs and plans in
   `docs/superpowers/`, and which line gets what.
 - **The design of the system.** Components and their contracts, tokens, CSS and file structure, the editor's and the site's
