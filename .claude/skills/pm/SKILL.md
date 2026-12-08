@@ -231,7 +231,8 @@ or one blocked on a question. Its follow-ups go on the list first.
 version's plan file (`docs/superpowers/plans/`): what merged (pull request and sha), what is open (pull requests, their sessions and
 what each waits for), and the next step. It lives in the same pull request as the step it follows, or in the forward-merge or docs
 pull request when the step has none. One PM runs every batch of its version, one after the other, without waiting for the owner
-between batches (owner, 3 and 8 Dec 2026); a version gets a new PM only when its PM is compressed. The PM then makes sure the *Status* is current, tells the Architect `handover: <version>`, and
+between batches (owner, 3 and 8 Dec 2026); a version gets a new PM only when its PM is compressed. A new PM session has `larsadolfsen/morpheme-cms` as its only repository
+(owner, 8 Dec 2026). The PM then makes sure the *Status* is current, tells the Architect `handover: <version>`, and
 stops: it merges nothing more. The new PM starts from the plan file, never from the old PM's memory.
 
 ## 6. CI
