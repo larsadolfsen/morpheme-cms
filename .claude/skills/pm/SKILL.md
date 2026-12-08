@@ -45,7 +45,9 @@ like any other piece, and is merged once the Architect says its texts match.
 
 - **Releases** (`CLAUDE.md`, *Only the owner releases a new version*): the Release PR, npm approvals and version tags. No step towards a
   release before the owner's yes (section 7).
-- **What the owner sees.** A change to the editor or the site is merged only after the owner has seen it and said yes (section 4).
+- **What the owner sees.** A change to the editor or the site goes into `main` only after the owner has seen it and said yes: a feature
+  once, on its pull request into `main`, and a single fix on its own pull request into `main`. A step into a feature branch needs no yes
+  (section 4).
 - **New components.** No session builds a new component, or fixes one in the theme, without the owner's yes (section 5).
 - **Self-made solutions** (priority 4): the PM brings it with the evidence and a recommendation, and tells the session the answer. A
   clash between Modern Web Guidance and Material 3 is not brought: Material 3 wins until the base theme (`CLAUDE.md`).
@@ -160,20 +162,23 @@ branch.
 
 ## 4. What the owner sees
 
-Owner decision, 14 Nov 2026. A change the owner can see (the editor or the site) is merged only after the owner has seen it and said
-yes. The approval comes before the merge, so a release never waits on reviews.
+Owner decision, 14 Nov 2026, narrowed on 8 Dec 2026. A change the owner can see (the editor or the site) goes into `main` only after the
+owner has seen it and said yes: a feature once, as a whole, on its pull request into `main`, and a single fix on its own pull request into
+`main`. The approval comes before that merge, so a release never waits on reviews. A step into a feature branch needs no approval, no
+screenshots and no assignment to the owner: the PM merges it under section 3 once `check` is green and its QA has no fail (skill `qa`), and
+the owner reviews the whole feature on the demo (section 2).
 
-- **An editor change** is seen in screenshots, since the owner cannot sign in on a Preview. The session adds *after* screenshots to a
-  comment on its pull request when `check` is green (skill `developer`, *Screenshots in the pull request*) and sends the PM the link and
+- **An editor change** going into `main` is seen in screenshots, since the owner cannot sign in on a Preview. The session that opens the
+  pull request into `main` adds *after* screenshots of every editor screen the feature or fix changed to a comment on it when `check` is
+  green (skill `developer`, *Screenshots in the pull request*) and sends the PM the link and
   head sha. The PM opens every PNG itself (`git fetch origin screenshots`, `git archive FETCH_HEAD <number>/` into its scratchpad, then
   the Read tool), never relying on a description. It reads the diff, assigns the pull request to `larsadolfsen`, and sends the owner one
   report (section 8) saying in a line or two what the images show; for a screen the owner has to judge, it also sends them with
   `SendUserFile` (`display: render`). The pull request waits until the owner answers.
-- **A site change** has no screenshots (owner, 21 Nov 2026): the PM tests it on the Preview and the report gives its link, with a
-  screenshot only of a fail.
+- **A site change** going into `main` has no screenshots (owner, 21 Nov 2026): the PM tests it on the Preview and the report gives its link,
+  with a screenshot only of a fail.
 - *Approved*: the PM merges under section 3. *What to change*: the change goes to the pull request's session, or to a new session with
   the whole task and the link; the new head gets new screenshots and a new report.
-- **A feature branch** is approved once, as a whole, on its pull request into `main`; its pieces need none.
 - **A change nobody sees** (docs, tests, CI, Worker internals, tooling) needs no screenshots and no approval.
 - **The PM tests a change itself** (owner, 21 Nov 2026: "PMs have access to preview sites, so they do not have to send me a prompt,
   instead they test themselves"; frontend only). Once a Preview, the demo or `morpheme-staging` is built green, the PM opens it with
@@ -215,9 +220,10 @@ task in its first prompt, and archive the old one once nothing is waiting on it.
 
 - "Do not run the full `check:screens` locally; see the `checks` skill." The pull request's CI is kept to one push, so everything is
   fixed before it.
-- "When a change to the editor is done and `check` is green, add after screenshots of every changed screen to a comment on your own
-  pull request, as the `developer` skill's *Screenshots in the pull request* says, and tell the PM with the link and head sha. A change
-  to the site only, or one nobody sees, needs none."
+- For the pull request into `main` of a feature or a single fix only (a step into a feature branch takes no screenshots, section 4): "When a
+  change to the editor is done and `check` is green, add after screenshots of every changed screen to a comment on your own pull request, as
+  the `developer` skill's *Screenshots in the pull request* says, and tell the PM with the link and head sha. A change to the site only, or
+  one nobody sees, needs none."
 - The branch to open the pull request into, and the name of the session's own branch, which the PM picks: short, lowercase, never
   under `feature/` (owner, 8 Dec 2026: "This is a general problem"). A `feature/…` name is the feature branches' own, and the
   ruleset *Code* refuses a push to it until CodeQL has scanned the commit, which a commit never pushed cannot have; a later push of
