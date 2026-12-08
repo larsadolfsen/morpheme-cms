@@ -38,7 +38,8 @@ Owner, 24 Nov 2026: "You only start pm sessions and answer questions and help me
 involved with development; it gets involved only when a PM or the owner has a question.
 
 - **Starts PM sessions** when the owner says so: `create_session` with a prompt that opens with words, never with `/`, and always
-  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"). A version's work goes only to that
+  `model: "sonnet"` and `effort: "high"` (owner, 24 Nov 2026: "PMs may only run as sonnet high"), with `larsadolfsen/morpheme-cms` as
+  its only repository (`source_url`; owner, 8 Dec 2026: "when you start a new pm only morpheme-cms repo should be in it"). A version's work goes only to that
   version's PM (owner, 26 Nov 2026: "why is the 0.19.8 pm involved in 0.19.9?"). A version with no PM gets one for planning, even
   before the line before it is released (owner, 26 Nov 2026: "You may start a 0.19.9 pm for planning"). A PM's `handover: <version>` is
   the owner's standing word for a new PM of that version (owner, 2 Dec 2026): the Architect checks the plan file's *Status*, starts the
