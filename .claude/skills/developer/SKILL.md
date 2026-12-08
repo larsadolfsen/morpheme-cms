@@ -216,6 +216,7 @@ are `…/specs`, `…/guidelines` and `…/accessibility` under the same address
 | `Search` (`SearchBar`, `SearchBarButton`, `SearchGroupLabel`, `SearchView`; `ui.tsx` `SearchBar`, `SearchBarButton`, `SearchRow`) | searching, with suggestions | [search](https://m3.material.io/components/search/overview) |
 | `DatePicker`, `TimePicker` (`ui.tsx` `DatePicker`, `TimePicker`, `DateTimeField`) | a date or a time | [date-pickers](https://m3.material.io/components/date-pickers/overview), [time-pickers](https://m3.material.io/components/time-pickers/overview) |
 | `LoadingIndicator`, `ProgressIndicator` | waiting, and progress | [loading-indicator](https://m3.material.io/components/loading-indicator/overview), [progress-indicators](https://m3.material.io/components/progress-indicators/overview) |
+| `SkeletonLoader`, `SkeletonRegion` | placeholders where a list or block will appear while it loads; the content fades in over them (M3 prints no component page: its Transition patterns) | [transition patterns](https://m3.material.io/styles/motion/transitions/transition-patterns), [applying transitions](https://m3.material.io/styles/motion/transitions/applying-transitions) |
 | `Snackbar` | a short message about a process | [snackbar](https://m3.material.io/components/snackbar/overview) |
 | `Tooltip` | a short label for an icon on hover or focus | [tooltips](https://m3.material.io/components/tooltips/overview) |
 | `ImageTile`, `Lightbox` | an image in a grid, and its full view; M3 has no page for them (`docs/material-deviations.md`, Lightbox) | none |

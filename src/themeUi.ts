@@ -91,6 +91,7 @@ export {
   LinearProgressIndicator as SiteLinearProgressIndicator,
   CircularProgressIndicator as SiteCircularProgressIndicator,
 } from '@theme/ui/ProgressIndicator';
+export { default as SiteSkeletonLoader, SkeletonRegion as SiteSkeletonRegion } from '@theme/ui/SkeletonLoader';
 export { default as SiteSnackbar } from '@theme/ui/Snackbar';
 export { default as SiteTooltip } from '@theme/ui/Tooltip';
 /** The ripple on the theme's parts when pressed (Material 3's pressed state), on the editor's screens too. */

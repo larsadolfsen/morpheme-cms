@@ -532,6 +532,42 @@ async function checkDensity(width, height) {
   await page.close();
 }
 
+/** The skeleton loader takes the space of the content it stands for (M3: Skeleton loaders), so what is below it does not move when the content has loaded: on the editor's parts gallery (#developer/parts/ui), on a phone and a computer, each region of the SkeletonLoader part is as high loading as it is loaded, and its pulse sweeps one way (it does not alternate). */
+async function checkSkeletonLoader(width, height) {
+  const touch = width < 600;
+  const label = `${width}px skeleton loader`;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    locale: 'en-US',
+    reducedMotion: 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  const part = page.locator('[data-part="SkeletonLoader"]');
+  await part.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: the SkeletonLoader part is not in the gallery`));
+  if (!(await part.count())) return void (await page.close());
+  await part.scrollIntoViewIfNeeded();
+  const heights = () =>
+    part.evaluate((el) =>
+      [...el.querySelectorAll('.mo-skeleton-region')].map((r) => Math.round(r.getBoundingClientRect().height * 10) / 10),
+    );
+  const loading = await heights();
+  const direction = await part.evaluate((el) => getComputedStyle(el.querySelector('.mo-skeleton-region.mo-is-loading')).animationDirection);
+  if (direction !== 'normal') problems.push(`${label}: the pulse runs ${direction}, not one way`);
+  await part.getByRole('button').first().click();
+  await page.waitForTimeout(700);
+  const loaded = await heights();
+  if (!loading.length || loading.length !== loaded.length)
+    problems.push(`${label}: expected the same regions loading and loaded (${loading} / ${loaded})`);
+  loading.forEach((h, i) => {
+    if (Math.abs(h - loaded[i]) > 0.5) problems.push(`${label}: region ${i} is ${h}px loading and ${loaded[i]}px loaded`);
+  });
+  await page.close();
+}
+
 /** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
 async function checkTextButtons(width, height, scheme, where) {
   const touch = width < 600;
@@ -743,6 +779,8 @@ export function register(unit) {
     [1280, 900],
   ])
     for (const scheme of ['light', 'dark']) unit(`checkChipRowFocus ${width} ${scheme}`, () => checkChipRowFocus(width, height, scheme));
+  unit('checkSkeletonLoader 390', () => checkSkeletonLoader(390, 844));
+  unit('checkSkeletonLoader 1280', () => checkSkeletonLoader(1280, 900));
   unit('checkDensitySetting 375', () => checkDensitySetting(375, 740));
   unit('checkDensitySetting 1280', () => checkDensitySetting(1280, 900));
   for (const [width, height] of [

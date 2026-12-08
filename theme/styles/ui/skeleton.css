@@ -1,0 +1,86 @@
+/*
+  Skeleton loader (SkeletonLoader, SkeletonRegion in ../../ui/SkeletonLoader.tsx; M3's *Skeleton loaders* transition pattern):
+  .mo-skeleton with .mo-is-text, .mo-is-rectangle or .mo-is-circle is one placeholder; .mo-skeleton-region (.mo-is-loading or
+  .mo-is-loaded) holds .mo-skeleton-region__skeleton (the placeholders) and, once loaded, .mo-skeleton-region__content.
+    --mo-comp-skeleton-container-color, -pulse-color, -pulse-direction, -pulse-width, -text-height, -text-shape, -rectangle-height,
+    -rectangle-shape, -circle-size, -circle-shape (tokens/ui/comp/skeleton.css)
+  The pulse is one for the whole page: a band of the pulse colour that moves along the page's diagonal (the gradient is fixed to the window),
+  so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). One sweep, always the
+  same way, on the slow effects spring, repeated while loading: it starts and ends off the page. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
+  The content fades in on the fast effects spring on top of the skeleton, which fades out.
+*/
+@layer components {
+  .mo-skeleton {
+    display: block;
+    flex: none;
+    background-color: var(--mo-comp-skeleton-container-color);
+  }
+  .mo-skeleton.mo-is-text {
+    inline-size: 100%;
+    block-size: var(--mo-comp-skeleton-text-height);
+    border-radius: var(--mo-comp-skeleton-text-shape);
+  }
+  .mo-skeleton.mo-is-rectangle {
+    inline-size: 100%;
+    block-size: var(--mo-comp-skeleton-rectangle-height);
+    border-radius: var(--mo-comp-skeleton-rectangle-shape);
+  }
+  .mo-skeleton.mo-is-circle {
+    inline-size: var(--mo-comp-skeleton-circle-size);
+    block-size: var(--mo-comp-skeleton-circle-size);
+    border-radius: var(--mo-comp-skeleton-circle-shape);
+  }
+
+  .mo-skeleton-region {
+    position: relative;
+    display: grid;
+  }
+  .mo-skeleton-region__skeleton,
+  .mo-skeleton-region__content {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+  /* Loaded: the skeleton stays under the content, out of the layout, and fades out as the content fades in. */
+  .mo-skeleton-region.mo-is-loaded > .mo-skeleton-region__skeleton {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      visibility var(--mo-sys-motion-spring-fast-effects-duration);
+  }
+  .mo-skeleton-region__content {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-skeleton-region.mo-is-loading .mo-skeleton {
+      background-image: linear-gradient(
+        var(--mo-comp-skeleton-pulse-direction),
+        transparent calc(var(--mo-comp-skeleton-pulse-position) - var(--mo-comp-skeleton-pulse-width)),
+        var(--mo-comp-skeleton-pulse-color) var(--mo-comp-skeleton-pulse-position),
+        transparent calc(var(--mo-comp-skeleton-pulse-position) + var(--mo-comp-skeleton-pulse-width))
+      );
+      background-attachment: fixed;
+      background-size: 100vw 100vh;
+      background-repeat: no-repeat;
+    }
+    .mo-skeleton-region.mo-is-loading {
+      animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
+    }
+  }
+}
+@keyframes mo-skeleton-pulse {
+  from {
+    --mo-comp-skeleton-pulse-position: calc(0% - var(--mo-comp-skeleton-pulse-width));
+  }
+  to {
+    --mo-comp-skeleton-pulse-position: calc(100% + var(--mo-comp-skeleton-pulse-width));
+  }
+}

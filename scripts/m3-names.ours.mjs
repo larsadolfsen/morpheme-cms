@@ -880,6 +880,11 @@ export const ours = {
       reason:
         'How far a drag has moved a zoomed lightbox image; M3 has no lightbox and prints only "click and drag to pan zoomed-in content" (Desktop interaction, Zooming & panning), with no distance.',
     },
+    {
+      token: '--mo-comp-skeleton-*',
+      reason:
+        'M3 has no skeleton loader component, only the Skeleton loaders pattern (Motion > Transitions > Transition patterns), which prints no tokens, shapes or sizes; the shapes come from its shape scale, typescale and list item (PM decision, 8 Dec 2026).',
+    },
     { token: '--mo-comp-loading-indicator-shape-size', reason: "The loading indicator's shape size; M3 prints it on the specs page." },
     {
       token: '--mo-comp-scroll-field-item-selected-label-text-weight',
@@ -958,6 +963,11 @@ export const ours = {
     },
   ],
   classes: [
+    {
+      class: 'mo-skeleton*',
+      reason:
+        "The skeleton loader (M3 Skeleton loaders transition pattern, which has no component page, classes or tokens); new in the theme with the owner's approval, 1 Dec 2026.",
+    },
     { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },
     { class: 'mo-arrow-link', reason: 'A site link with an arrow; a site part, not an M3 component.' },
     {

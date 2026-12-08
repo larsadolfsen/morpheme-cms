@@ -35,6 +35,7 @@
 @import './tokens/ui/comp/progress-indicator.css';
 @import './tokens/ui/comp/radio.css';
 @import './tokens/ui/comp/side-sheet.css';
+@import './tokens/ui/comp/skeleton.css';
 @import './tokens/ui/comp/slider.css';
 @import './tokens/ui/comp/split-button.css';
 @import './tokens/ui/comp/switch.css';
@@ -70,6 +71,7 @@
 @import './ui/badge.css';
 @import './ui/loading-indicator.css';
 @import './ui/progress-indicators.css';
+@import './ui/skeleton.css';
 @import './ui/snackbar.css';
 @import './ui/tooltip.css';
 @import './ui/navigation-bar.css';

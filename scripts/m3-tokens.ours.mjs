@@ -4,6 +4,11 @@
 // the generic reasons ("review in the component batch") are looked at again when the component's batch fixes its tokens. 0.20.0's scripts/m3-names.ours.mjs takes this list over.
 export const ours = [
   {
+    token: '--mo-comp-skeleton-*',
+    reason:
+      'M3 has no skeleton loader component, only the Skeleton loaders transition pattern, which prints no tokens, shapes or sizes; the shapes come from its shape scale, typescale and list item (PM decision, 8 Dec 2026).',
+  },
+  {
     token: '--mo-comp-list-item-image-size',
     reason:
       'The leading image of a list item: 56 dp (M3 Lists > Specs prints the image size on its specs page only, not as a token); a post list sets a larger one.',
