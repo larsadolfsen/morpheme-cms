@@ -1656,6 +1656,13 @@ export function register(unit) {
   ])
     for (const dir of ['ltr', 'rtl'])
       for (const reduced of [false, true])
+        unit(`checkTabTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () => checkTabTransition(width, height, dir, reduced));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
         for (const scenario of ['pages', 'settings'])
           unit(`checkForwardBackwardTransition ${scenario} ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
             checkForwardBackwardTransition(width, height, dir, reduced, scenario),
@@ -1760,6 +1767,11 @@ async function recordTransitions(page) {
             .getPropertyValue('--mo-sys-motion-spring-slow-spatial-duration')
             .trim();
           entry.slowSpatial = parseFloat(slow) * (slow.endsWith('ms') ? 1 : 1000);
+          // The same for the tabs' slide, which takes the default spatial spring.
+          const normal = getComputedStyle(document.documentElement, '::view-transition-old(mo-lateral-tabs)')
+            .getPropertyValue('--mo-sys-motion-spring-default-spatial-duration')
+            .trim();
+          entry.defaultSpatial = parseFloat(normal) * (normal.endsWith('ms') ? 1 : 1000);
           entry.ready = true;
         },
         () => {},
@@ -1810,6 +1822,102 @@ async function settledMoves(page, count) {
     .catch(() => {});
   await page.waitForTimeout(400);
   return page.evaluate(() => window.__moTransitions);
+}
+
+/** The tabs of a screen move laterally (M3, Transition patterns, *Lateral*: "tabs, carousels and image galleries", "a sliding motion … it does not use a fade or parallax effect"; src/transitions.ts moveTab, theme/styles/transitions.css):
+ * on the Colors screen (#style/color: Generator, Light, Dark), a tab after the open one is one view transition of the type `tab-next` and a tab before it `tab-previous`, in which the tabs' content is one named group
+ * (`mo-lateral-tabs`) whose old and new content slide together on the default spatial spring (no bounce), the new one in from the inline end for next and from the inline start for previous (mirrored in right-to-left
+ * text), and nothing fades; with reduced motion only the fade runs. A key (the arrow keys) moves it the same way. Chromium ignores a press during a view transition, so each move waits for the one before. */
+async function checkTabTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} tabs lateral transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.evaluate(() => (location.hash = '#style/color'));
+  await page.waitForSelector('[role="tab"]', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  await recordTransitions(page);
+  const near = (a, b) => Math.abs(a - b) < 1;
+  const fast = await springMs(page, 'fast-effects');
+  const selected = () => page.evaluate(() => document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab'));
+  const steps = [
+    { by: () => page.click('[role="tab"][data-tab="dark"]'), to: 'dark', type: 'tab-next', what: 'Generator to Dark by a press' },
+    { by: () => page.click('[role="tab"][data-tab="light"]'), to: 'light', type: 'tab-previous', what: 'Dark to Light by a press' },
+    {
+      by: async () => {
+        await page.focus('[role="tab"][data-tab="light"]');
+        await page.keyboard.press('ArrowRight');
+      },
+      to: 'dark',
+      type: 'tab-next',
+      what: 'Light to Dark by the arrow key',
+    },
+  ];
+  let count = 0;
+  for (const { by, to, type, what } of steps) {
+    await by();
+    count++;
+    const moves = await settledMoves(page, count);
+    const move = moves[count - 1];
+    if (moves.length !== count || !move) {
+      problems.push(`${label}: ${what} made ${moves.length} view transitions, not ${count}`);
+      break;
+    }
+    if (move.types.join() !== type) problems.push(`${label}: ${what} has the type ${JSON.stringify(move.types)}, not ["${type}"]`);
+    if ((await selected()) !== to) problems.push(`${label}: ${what} did not open ${to}`);
+    if (!move.ready) {
+      problems.push(`${label}: ${what}: the transition never got ready`);
+      continue;
+    }
+    const at = (which) => move.animations.find((a) => a.at === `::view-transition-${which}(mo-lateral-tabs)`);
+    const [out, incoming] = [at('old'), at('new')];
+    if (!out || !incoming) {
+      problems.push(
+        `${label}: ${what}: the old and new content have no animation (${move.animations.map((a) => a.at).join(', ') || 'none'})`,
+      );
+      continue;
+    }
+    if (reduced) {
+      if (out.name !== 'mo-transition-fade-out' || incoming.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: with reduced motion the tabs do not fade (${out.name}, ${incoming.name})`);
+      if (out.transforms.length || incoming.transforms.length) problems.push(`${label}: ${what}: with reduced motion the tabs slide`);
+      continue;
+    }
+    // Grouped: both slide at once on the default spatial spring, with no fade, no parallax and no bounce.
+    const normal = move.defaultSpatial;
+    if (!(normal > 0)) problems.push(`${label}: ${what}: the default spatial spring has no duration (${normal})`);
+    for (const a of [out, incoming]) {
+      if (!near(a.delay, 0) || !near(a.duration, normal))
+        problems.push(
+          `${label}: ${what}: ${a.name} runs ${a.duration} ms after ${a.delay}, not on the default spatial spring (${normal} ms)`,
+        );
+      if (a.properties.some((p) => p !== 'transform'))
+        problems.push(`${label}: ${what}: ${a.name} animates ${a.properties.join(', ')}, not the slide only`);
+      const past = Math.max(...a.easings.flatMap((e) => (e.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number)));
+      if (past > 1.005) problems.push(`${label}: ${what}: ${a.name} overshoots (${past}): the slide has no bounce`);
+      // next: the new content comes in from the inline end and the old one leaves towards the inline start; previous the other way; mirrored for right-to-left text.
+      const px = parseFloat(String(a.transforms[0] ?? '').replace(/^.*translateX\((-?[\d.]+)(?:px|%)\).*$/, '$1'));
+      const toEnd = a.name.includes('to-end') || a.name.includes('from-end');
+      const expected = (toEnd ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+      if (!(Math.abs(px) > 0) || Math.sign(px) !== expected)
+        problems.push(`${label}: ${what}: ${a.name} moves ${px} px, not towards the ${expected > 0 ? 'right' : 'left'}`);
+    }
+    const slidesIn = type === 'tab-next' ? 'from-end' : 'from-start';
+    if (!incoming.name.includes(slidesIn)) problems.push(`${label}: ${what}: the new content is ${incoming.name}, not ${slidesIn}`);
+    // Nothing else is named or animated by the move: no fade of the screen, no group of its own.
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('mo-lateral-tabs')))
+      if (a.name === 'mo-transition-fade-out' || a.name === 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: ${a.at} fades; the tabs' slide has no fade (the fast spring is ${fast} ms)`);
+  }
+  await page.close();
 }
 
 /** The move between two destinations of the main menu is M3's Top level transition (Transition patterns, Top level: "The exiting screen quickly fades out and then the entering screen fades in", with "no grouping or

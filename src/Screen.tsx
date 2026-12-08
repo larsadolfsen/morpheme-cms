@@ -15,7 +15,7 @@
 // is short (the screen fills the column under the bar, TopBarLayout). While the screen has a floating action button
 // (fabPresence.tsx), the screen leaves room for it under the footer (data-clearance, --mo-comp-fab-room); the FAB stands at the
 // window's margin (editor.css).
-import { useContext, useEffect, useId, type MouseEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
 import {
@@ -31,6 +31,7 @@ import {
   type TabChoice,
 } from './ui';
 import { up } from './nav';
+import { moveTab, tabArrived } from './transitions';
 import EditorFooter from './EditorFooter';
 import { FabPresenceContext, useCountFabs } from './fabPresence';
 import { useMenuOpen } from './menuOpen';
@@ -184,6 +185,8 @@ export default function Screen<T extends string>({
   children,
 }: Props<T>) {
   const id = useId();
+  // The tab chosen slides in (M3's Lateral, moveTab); the slide takes the new state once this screen has drawn the tab.
+  useLayoutEffect(tabArrived, [tabs?.value]);
   const menu = useMenuOpen();
   const { menuButtonInTopBar } = useMenuLayout();
   // The column's widest width (--mo-sys-column-width, editor.css) is the site's text column (theme `max-w-3xl`, as PostLayout.astro), on a
@@ -296,7 +299,18 @@ export default function Screen<T extends string>({
       {tabs && (
         <div className="mo-editor-bar-tabs">
           <div className={`mo-editor-screen-tabs ${width}`}>
-            <TabRow id={id} {...tabs} />
+            <TabRow
+              id={id}
+              {...tabs}
+              onChange={(to) =>
+                moveTab(
+                  tabs.options.map((o) => o.value),
+                  tabs.value,
+                  to,
+                  tabs.onChange,
+                )
+              }
+            />
           </div>
         </div>
       )}

@@ -115,9 +115,11 @@ function commonTransitionCss(scheme: MotionScheme): string {
   });
   const pages = ':root:active-view-transition-type(forward,backward)';
   const peers = ':root:active-view-transition-type(lateral-next,lateral-previous)';
+  const tabs = ':root:active-view-transition-type(tab-next,tab-previous)';
   return (
     `${pages}::view-transition-old(root),${pages}::view-transition-new(root){${declarations.join('')}}` +
-    `${peers}::view-transition-old(mo-lateral),${peers}::view-transition-new(mo-lateral){${declarations.join('')}}`
+    `${peers}::view-transition-old(mo-lateral),${peers}::view-transition-new(mo-lateral){${declarations.join('')}}` +
+    `${tabs}::view-transition-old(mo-lateral-tabs),${tabs}::view-transition-new(mo-lateral-tabs){${declarations.join('')}}`
   );
 }
 

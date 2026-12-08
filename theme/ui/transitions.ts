@@ -5,8 +5,17 @@
 
 // `top-level` is a move between two destinations of the header (M3, Top level: "navigate between top-level destinations"), `forward` and `backward` one between
 // consecutive levels of the site, `container-transform` the move of a card's image into the page it opens (and back), M3's hero moment, and `lateral-next` and
-// `lateral-previous` the slide between peers (M3, Lateral: "tabs, carousels and image galleries") towards the next one and towards the previous one.
-export const TRANSITION_TYPES = ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous'] as const;
+// `lateral-previous` the slide between peers (M3, Lateral: "tabs, carousels and image galleries") towards the next one and towards the previous one; `tab-next` and `tab-previous` are the same slide for the content of a screen's or a component's tabs (M3, Tabs), on the default spatial spring.
+export const TRANSITION_TYPES = [
+  'top-level',
+  'forward',
+  'backward',
+  'container-transform',
+  'lateral-next',
+  'lateral-previous',
+  'tab-next',
+  'tab-previous',
+] as const;
 export type TransitionType = (typeof TRANSITION_TYPES)[number];
 
 /** The name the one image that moves from a card to its page (and back) has on both pages (theme/styles/transitions.css reads it). */

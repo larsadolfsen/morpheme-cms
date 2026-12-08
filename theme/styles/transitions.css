@@ -236,4 +236,48 @@
       transform: translateX(var(--mo-comp-theme-lateral-slide-start));
     }
   }
+
+  /* Lateral for the content of tabs (M3, Transition patterns, Lateral: "tabs, carousels and image galleries"; the editor's tabs on a screen, src/transitions.ts moveTab; the
+     types tab-next and tab-previous, so a Lightbox over a page with tabs never slides the tabs): the panel is the one named group and slides as the Lightbox's track does (the
+     keyframes above, no fade, no bounce), on the default spatial spring, the standard scheme's whatever the site's (lib/motion.ts); with reduced motion only the fade, on the fast effects spring. */
+  :root:active-view-transition-type(tab-next, tab-previous) [role='tabpanel'] {
+    view-transition-name: mo-lateral-tabs;
+  }
+  :root:active-view-transition-type(tab-next, tab-previous)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(tab-next, tab-previous)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(mo-lateral-tabs) {
+    animation: none;
+    overflow: clip;
+  }
+  ::view-transition-old(mo-lateral-tabs),
+  ::view-transition-new(mo-lateral-tabs) {
+    mix-blend-mode: normal;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(tab-next)::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-lateral-to-start var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-next)::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-lateral-from-end var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-previous)::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-lateral-to-end var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-previous)::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-lateral-from-start var(--mo-sys-motion-spring-default-spatial) both;
+    }
+  }
 }
