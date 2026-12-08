@@ -10,8 +10,10 @@ import {
   SiteBadge,
   SiteButton,
   SiteCircularProgressIndicator,
+  SiteCard,
   SiteIconButton,
   SiteLinearProgressIndicator,
+  SiteListItem,
   SiteLoadingIndicator,
   SiteNavigationDrawer,
   SiteNavigationDrawerItem,
@@ -59,18 +61,12 @@ function SkeletonExample() {
               </div>
             }
           >
-            <div className="mo-editor-comm-skeleton-row">
-              <span className="mo-editor-comm-skeleton-avatar">{say.rowTitle.slice(0, 1)}</span>
-              <div className="mo-editor-comm-skeleton-lines">
-                <span>{say.rowTitle}</span>
-                <span>{say.rowText}</span>
-              </div>
-            </div>
+            <SiteListItem leadingAvatar={say.rowTitle.slice(0, 1)} headline={say.rowTitle} supporting={say.rowText} />
           </SiteSkeletonRegion>
         </Example>
         <Example name={say.block}>
           <SiteSkeletonRegion loading={loading} skeleton={<SiteSkeletonLoader shape="rectangle" />}>
-            <div className="mo-editor-comm-skeleton-block">{say.loadedContent}</div>
+            <SiteCard kind="filled" headline={say.loadedContent} />
           </SiteSkeletonRegion>
         </Example>
       </div>
