@@ -667,6 +667,8 @@ export const parts: Messages['parts'] = {
       title: 'Beskeder og fremdrift',
       badge: 'Et lille mærke på et ikon, en ikonknap eller et menupunkt: en prik for noget nyt eller et antal.',
       loadingIndicator: 'En form, der drejer og skifter, mens noget kort er på vej, alene eller i sin runde beholder.',
+      skeletonLoader:
+        'Pladsholdere, der viser, hvor indholdet kommer, mens det indlæses, med en blød puls fra øverst til venstre til nederst til højre. Når det er indlæst, toner indholdet ind over dem.',
       linearProgressIndicator:
         'En linje, der fyldes op, så langt noget er nået. Uden værdi løber to stykker hen ad den. Også bølget og tyk.',
       circularProgressIndicator: 'Det samme som en ring, hvor der ikke er plads til en linje. Også bølget og tyk.',
@@ -685,6 +687,13 @@ export const parts: Messages['parts'] = {
       count: (n) => `${n} nye`,
       messages: 'Beskeder',
       home: 'Forside',
+      listRow: 'En listerække',
+      block: 'En blok',
+      loadedContent: 'Indlæst',
+      showLoaded: 'Vis indlæst indhold',
+      showLoading: 'Vis indlæsning',
+      rowTitle: 'Sommermenu',
+      rowText: 'Udgivet i går',
       alone: 'Alene',
       contained: 'I beholder',
       loading: 'Henter…',

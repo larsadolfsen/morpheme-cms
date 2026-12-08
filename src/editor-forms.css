@@ -240,6 +240,46 @@
     gap: var(--mo-ref-space-400);
     padding: var(--mo-ref-space-200);
   }
+  .mo-editor-comm-skeleton {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mo-ref-space-200);
+  }
+  .mo-editor-comm-skeleton .mo-editor-comm-example,
+  .mo-editor-comm-skeleton .mo-skeleton-region {
+    inline-size: min(100%, 20rem);
+  }
+  .mo-editor-comm-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-ref-space-200);
+  }
+  .mo-editor-comm-skeleton-lines {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--mo-ref-space-100);
+    color: var(--mo-sys-color-on-surface);
+  }
+  .mo-editor-comm-skeleton-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--mo-comp-avatar-size);
+    block-size: var(--mo-comp-avatar-size);
+    border-radius: var(--mo-sys-shape-corner-full);
+    background-color: var(--mo-sys-color-primary-container);
+    color: var(--mo-sys-color-on-primary-container);
+  }
+  .mo-editor-comm-skeleton-block {
+    display: grid;
+    place-items: center;
+    block-size: calc(var(--mo-ref-space-800) * 2);
+    border-radius: var(--mo-sys-shape-corner-medium);
+    background-color: var(--mo-sys-color-primary-container);
+    color: var(--mo-sys-color-on-primary-container);
+  }
   .mo-editor-comm-badges {
     display: flex;
     gap: var(--mo-ref-space-100);

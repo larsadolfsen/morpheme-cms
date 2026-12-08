@@ -1,0 +1,26 @@
+/* The skeleton loader's tokens (theme/ui/SkeletonLoader.tsx, ../../../ui/skeleton.css). Material 3 prints no tokens for it (only the Skeleton loaders
+   transition pattern): the colours are surface roles, the shapes come from M3's shape scale and typescale, the circle from the list item's leading
+   avatar, the pulse from the motion springs (docs/superpowers/plans/2026-12-01-page-transitions.md, *New in the theme, approved*). */
+@property --mo-comp-skeleton-pulse-position {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+@layer components {
+  :root {
+    --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-high);
+    --mo-comp-skeleton-pulse-color: var(--mo-sys-color-surface-container-highest);
+    --mo-comp-skeleton-pulse-direction: to bottom right;
+    --mo-comp-skeleton-pulse-width: 40%;
+    --mo-comp-skeleton-text-height: var(--mo-sys-typescale-body-large-line-height);
+    --mo-comp-skeleton-text-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-skeleton-rectangle-height: 8rem;
+    --mo-comp-skeleton-rectangle-shape: var(--mo-sys-shape-corner-medium);
+    --mo-comp-skeleton-circle-size: var(--mo-comp-avatar-size);
+    --mo-comp-skeleton-circle-shape: var(--mo-sys-shape-corner-full);
+  }
+  /* Right to left: the pulse starts at the top right and moves down to the bottom left. */
+  :dir(rtl) {
+    --mo-comp-skeleton-pulse-direction: to bottom left;
+  }
+}

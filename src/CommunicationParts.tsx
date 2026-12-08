@@ -5,7 +5,7 @@
 // an action, with a longer action, with a close button and with links) and tooltips (plain and rich, shown open). Only
 // drawn: what the site does with them in a browser (a tooltip shown on hover, a snackbar at the bottom) is its
 // scripts'.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   SiteBadge,
   SiteButton,
@@ -16,6 +16,8 @@ import {
   SiteNavigationDrawer,
   SiteNavigationDrawerItem,
   SiteNavigationDrawerRow,
+  SiteSkeletonLoader,
+  SiteSkeletonRegion,
   SiteSnackbar,
   SiteTooltip,
 } from './themeUi';
@@ -34,6 +36,47 @@ const Example = ({ name, children }: { name: string; children: ReactNode }) => (
     <span className="mo-editor-comm-example-name">{name}</span>
   </div>
 );
+
+// The skeleton loader's example: a list row and a block, with a button that switches between loading and loaded.
+function SkeletonExample() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="mo-editor-comm-skeleton">
+      <SiteButton kind="outlined" onClick={() => setLoading(!loading)}>
+        {loading ? say.showLoaded : say.showLoading}
+      </SiteButton>
+      <div className="mo-editor-comm-examples">
+        <Example name={say.listRow}>
+          <SiteSkeletonRegion
+            loading={loading}
+            skeleton={
+              <div className="mo-editor-comm-skeleton-row">
+                <SiteSkeletonLoader shape="circle" />
+                <div className="mo-editor-comm-skeleton-lines">
+                  <SiteSkeletonLoader shape="text" width="60%" />
+                  <SiteSkeletonLoader shape="text" width="40%" />
+                </div>
+              </div>
+            }
+          >
+            <div className="mo-editor-comm-skeleton-row">
+              <span className="mo-editor-comm-skeleton-avatar">{say.rowTitle.slice(0, 1)}</span>
+              <div className="mo-editor-comm-skeleton-lines">
+                <span>{say.rowTitle}</span>
+                <span>{say.rowText}</span>
+              </div>
+            </div>
+          </SiteSkeletonRegion>
+        </Example>
+        <Example name={say.block}>
+          <SiteSkeletonRegion loading={loading} skeleton={<SiteSkeletonLoader shape="rectangle" />}>
+            <div className="mo-editor-comm-skeleton-block">{say.loadedContent}</div>
+          </SiteSkeletonRegion>
+        </Example>
+      </div>
+    </div>
+  );
+}
 
 export default function CommunicationParts() {
   return (
@@ -106,6 +149,11 @@ export default function CommunicationParts() {
               <SiteLoadingIndicator label={say.loading} contained />
             </Example>
           </div>
+        </Preview>
+      </Part>
+      <Part name="SkeletonLoader" m3="none" use={say.skeletonLoader}>
+        <Preview>
+          <SkeletonExample />
         </Preview>
       </Part>
       <Part name="LinearProgressIndicator" m3="md.comp.progress-indicator.linear" use={say.linearProgressIndicator}>

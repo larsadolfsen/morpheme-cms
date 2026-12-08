@@ -64,6 +64,8 @@ import {
   SiteFabMenu,
   SiteIconButton,
   SiteLoadingIndicator,
+  SiteSkeletonLoader,
+  SiteSkeletonRegion,
   SiteCircularProgressIndicator,
   SiteSearchBar,
   SiteSearchBarButton,
@@ -2903,6 +2905,11 @@ export function LoadingIndicator({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+/** A skeleton loader, the theme's (Material 3's *Skeleton loaders* pattern): one placeholder of a `shape` (`text`, `rectangle` or `circle`), hidden from screen readers. */
+export const SkeletonLoader = SiteSkeletonLoader;
+/** The place where content loads: it shows `skeleton` while `loading`, and the children fade in over it when it ends. */
+export const SkeletonRegion = SiteSkeletonRegion;
 
 // The plain text of a node, for what a screen reader is told (a loading line is text).
 const nodeText = (node: ReactNode): string =>

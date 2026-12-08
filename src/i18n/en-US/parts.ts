@@ -696,6 +696,8 @@ export const parts = {
       title: 'Messages and progress',
       badge: 'A small mark on an icon, an icon button or a menu item: a dot for something new, or a number.',
       loadingIndicator: 'A shape that turns and changes while something short is on its way, alone or in its round container.',
+      skeletonLoader:
+        'Placeholders that show where content will appear while it loads, with a soft pulse from the top left to the bottom right. When it has loaded, the content fades in over them.',
       linearProgressIndicator:
         'A line that fills up as far as something has come. Without a value, 2 stretches run along it. Also wavy and thick.',
       circularProgressIndicator: 'The same as a ring, where there is no room for a line. Also wavy and thick.',
@@ -715,6 +717,13 @@ export const parts = {
       count: (n: number) => `${n} new`,
       messages: 'Messages',
       home: 'Home',
+      listRow: 'A list row',
+      block: 'A block',
+      loadedContent: 'Loaded',
+      showLoaded: 'Show loaded content',
+      showLoading: 'Show loading',
+      rowTitle: 'Summer menu',
+      rowText: 'Published yesterday',
       alone: 'Alone',
       contained: 'In a container',
       loading: 'Loading…',
