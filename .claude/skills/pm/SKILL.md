@@ -55,6 +55,10 @@ like any other piece, and is merged once the Architect says its texts match.
 **The order of priority** is in `CLAUDE.md`, *The order of priority*. The PM, and every session it briefs, decides with it and
 does not ask a question it answers.
 
+**The CMS, not one site** (8 Dec 2026). Every step is built and briefed for every site, theme and app built with the CMS, because the
+product is the CMS and the demo is only one made-up site. The demo and Material are where a change is measured and seen, never its
+scope: a brief says what other themes and apps get, and a measurement on the demo is not taken as a real site's.
+
 **The Architect** (skill `architect`) plans with the owner, starts PM sessions and answers questions; it is not involved with
 development (owner, 24 Nov and 2 Dec 2026). The PM starts the sessions that build a plan and reviews their work itself. The Architect
 never pushes or merges: it sends the PM an approved spec or plan with its review report, or the exact text of a doc or skill change.
