@@ -118,6 +118,11 @@ the head sha once `check` is green. The PM then has a QA session run your **How 
 (skill `qa`); a `fail` comes back to you to fix, and QA runs again on the new Preview. While you wait you may merge the base locally and run `npm run check`; never the full `check:screens` (skill `checks`). The first push
 of a new session follows the same rule: check in first. The PM keeps the order (`pm` skill, section 5, *Ready queue*, and section 6, *CI slots*).
 
+**A push is a command of its own** (8 Dec 2026). Run the commit as one command, then the push as the next: `git push -u origin
+<branch>` for a new branch, `git push origin <branch>` after that, with nothing before or after it (no `cd`, `&&`, `;`, pipe or
+`2>&1`). `.claude/settings.json` lets a push through only when it is the whole command; a chained push goes to the auto-mode check,
+which refuses it, as the `pm` skill says for merges (section 3).
+
 ## 3c. While you work: `npm run check:fast`
 
 Run `npm run check:fast` while you build (after each step): it runs only the checks your changed files can break and prints what it skipped
