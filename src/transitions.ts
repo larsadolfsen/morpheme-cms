@@ -58,3 +58,37 @@ export function moveScreen(from: string, to: string, files: RepoFile[] | null, b
   // A transition another one skipped ends in a rejection nobody waits for.
   transitionDocument(move, () => flushSync(() => update(move)))?.finished.catch(() => {});
 }
+
+/** How long a tab's change may take to be drawn (a route that changes through the address, `tabArrived`) before the slide gives up and the tab changes at once. */
+const TAB_WAIT = 300;
+let arrive: (() => void) | null = null;
+
+/**
+ * M3's Lateral transition for the tabs of a screen (Transition patterns, Lateral: "tabs, carousels and image galleries"; Tabs): the content of the tab left and the content of the one chosen slide
+ * together as one group, in the direction of the tab chosen: a tab after the open one (`values` is the tabs' order) brings its content in from the inline end, one before it from the inline start,
+ * mirrored for right-to-left text, with no fade and no bounce (theme/styles/transitions.css: the types `tab-next` and `tab-previous`, the default spatial spring; with reduced motion a plain fade).
+ * `change` opens the tab. A tab that opens through the address (the hash) is drawn later: the transition waits for the Screen that shows it (`tabArrived`), at most TAB_WAIT ms. The same tab, or a
+ * browser without view transitions, changes at once.
+ */
+export function moveTab<T extends string>(values: T[], from: T, to: T, change: (to: T) => void): void {
+  const a = values.indexOf(from);
+  const b = values.indexOf(to);
+  if (a < 0 || b < 0 || a === b) return change(to);
+  const update = () =>
+    new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        if (arrive === done) arrive = null;
+        resolve();
+      };
+      const timer = setTimeout(done, TAB_WAIT);
+      arrive = done;
+      change(to);
+    });
+  transitionDocument(b > a ? 'tab-next' : 'tab-previous', update)?.finished.catch(() => {});
+}
+
+/** A Screen calls this once it has drawn the tab it is given (also on its first draw): the slide of moveTab then takes the new state. */
+export function tabArrived(): void {
+  arrive?.();
+}

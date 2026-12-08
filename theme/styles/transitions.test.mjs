@@ -72,7 +72,10 @@ test('every value is a spring variable, with no fallback, no duration and no cur
 });
 
 test('the types are named, and reduced motion is the visitor setting', () => {
-  assert.deepEqual([...TRANSITION_TYPES], ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous']);
+  assert.deepEqual(
+    [...TRANSITION_TYPES],
+    ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous', 'tab-next', 'tab-previous'],
+  );
   assert.equal(REDUCED_MOTION_QUERY, '(prefers-reduced-motion: reduce)');
   assert.equal(transitionsReduced(), true, 'without a browser it is reduced');
   const had = globalThis.matchMedia;
@@ -1271,5 +1274,37 @@ test('the Lightbox’s Previous, Next, arrow keys, Home and End are one lateral 
   assert.ok(
     !/transitionDocument[^;]*scroll/.test(control.slice(control.indexOf("track.addEventListener('scroll'"))),
     'a swipe starts no transition',
+  );
+});
+
+test('the content of tabs slides as one named group on the default spatial spring with no fade, and only fades with reduced motion', () => {
+  const start = css.indexOf("[role='tabpanel']");
+  assert.ok(start > 0, 'the panel is named');
+  const rules = css.slice(start);
+  assert.match(rules, /view-transition-name: mo-lateral-tabs;/);
+  for (const [type, side, name] of [
+    ['tab-next', 'old', 'mo-transition-lateral-to-start'],
+    ['tab-next', 'new', 'mo-transition-lateral-from-end'],
+    ['tab-previous', 'old', 'mo-transition-lateral-to-end'],
+    ['tab-previous', 'new', 'mo-transition-lateral-from-start'],
+  ])
+    assert.match(
+      rules,
+      new RegExp(
+        `:root:active-view-transition-type\\(${type}\\)::view-transition-${side}\\(mo-lateral-tabs\\) \\{\\s*animation: ${name} var\\(--mo-sys-motion-spring-default-spatial\\) both;\\s*\\}`,
+      ),
+      `${type} ${side}`,
+    );
+  const slides = rules.slice(rules.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  assert.ok(!/opacity|fade|bounce|overshoot/.test(slides), 'no fade and no bounce in the slide');
+  const reducedRules = rules.slice(
+    rules.indexOf('@media (prefers-reduced-motion: reduce)'),
+    rules.indexOf('@media (prefers-reduced-motion: no-preference)'),
+  );
+  assert.ok(!/slide|lateral-(to|from)/.test(reducedRules), 'no slide with reduced motion');
+  const expressive = motionCss('expressive');
+  assert.ok(
+    expressive.includes(':root:active-view-transition-type(tab-next,tab-previous)::view-transition-old(mo-lateral-tabs)'),
+    'the standard scheme on an expressive site',
   );
 });
