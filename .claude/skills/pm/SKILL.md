@@ -225,6 +225,9 @@ inherited default, and never a higher model later.
 files), as a second pull request after the first merges or as a follow-up on its branch. A new session only when none has that part.
 Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
 task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
+Before every slot or new task the PM reads the developer's transcript for "This session is being continued from a previous
+conversation". A compressed developer gets no further task: it pushes its branch as a handover push (no pull request, so no CI runs),
+and a fresh session continues on that branch (9 Dec 2026: five developers carried on after their compression and no one noticed).
 
 **No more than can be finished** (owner, 9 Dec 2026: "It it important that it doesn't start more than it can finish within the five
 hour token window"). At most 3 developer steps are open at once, each counted from its session's start until its pull request is
@@ -288,6 +291,8 @@ for), and the next step. It lives in the same pull request as the step it follow
 step has none. One PM runs every batch of its version, one after the other, without waiting for the owner between batches (3 and 8 Dec
 2026); a version gets a new PM only when its PM is compressed. The PM then makes sure the *Status* is current, tells the Architect
 `handover: <version>`, and stops: it merges nothing more. The new PM starts from the plan file, never from the old PM's memory.
+The Architect reads the PM's transcript for a compression on every wake-up and starts the new PM itself when the PM has not handed
+over (skill `architect`, section 0).
 
 ## 6. CI
 
