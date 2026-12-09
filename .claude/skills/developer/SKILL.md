@@ -120,8 +120,7 @@ of a new session follows the same rule: check in first. The PM keeps the order (
 
 **A push is a command of its own** (8 Dec 2026). Run the commit as one command, then the push as the next: `git push -u origin
 <branch>` for a new branch, `git push origin <branch>` after that, with nothing before or after it (no `cd`, `&&`, `;`, pipe or
-`2>&1`). `.claude/settings.json` lets a push through only when it is the whole command; a chained push goes to the auto-mode check,
-which refuses it, as the `pm` skill says for merges (section 3).
+`2>&1`). If the push is refused, do not retry: tell the PM.
 
 ## 3c. While you work: `npm run check:fast`
 
