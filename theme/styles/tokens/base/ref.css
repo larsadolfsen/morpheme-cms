@@ -37,4 +37,9 @@
      title large, plain for the rest. A theme sets its fonts only through these two (tokens/material/ref.css). */
   --mo-ref-typeface-brand: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mo-ref-typeface-plain: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* The fallback of a theme's own font: the system font the page is drawn in until the font arrives. A theme writes its font, then one of these two, in
+     its typefaces (`'Roboto Variable', var(--mo-ref-typeface-fallback-sans-serif)`). The build reads the font's x-height and sets `font-size-adjust`
+     so the fallback's small letters are as tall as the font's (lib/fontFallback.mjs), and stops when a self-hosted font has no fallback token after it. */
+  --mo-ref-typeface-fallback-sans-serif: Arial, sans-serif;
+  --mo-ref-typeface-fallback-serif: 'Times New Roman', serif;
 }

@@ -857,6 +857,11 @@ export const ours = {
     { token: '--mo-sys-panel-shadow', reason: "The shadow of the editor's panels." },
     { token: '--mo-sys-prose-space', reason: "The prose's vertical space." },
     { token: '--mo-sys-mark-in', reason: "The editor's mark inset." },
+    {
+      token: '--mo-ref-typeface-fallback-*',
+      reason:
+        'The system font a page is drawn in until its font arrives (sans-serif and serif); M3 prints only md.ref.typeface.brand and .plain, no fallback (docs/material-deviations.md).',
+    },
     { token: '--mo-ref-space-*', reason: 'The spacing scale of the theme; M3 prints 4 dp steps, not md.ref tokens.' },
     { token: '--mo-ref-breakpoint-*', reason: "The window size classes' widths; M3 prints them as a table." },
     { token: '--mo-comp-badge-anchor-inset', reason: 'Where the badge sits on its anchor; M3 prints the offsets on its specs page.' },

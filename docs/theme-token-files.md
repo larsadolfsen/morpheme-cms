@@ -71,10 +71,13 @@ Material 3 has two typefaces, `md.ref.typeface.brand` and `md.ref.typeface.plain
 type styles, baseline and emphasized (display large, medium and small, headline large, medium and small, and title large), reads
 `--mo-ref-typeface-brand`; the other eight read `--mo-ref-typeface-plain` (`tokens/ui/ref.css`, `theme/styles/typescale.test.mjs`). A theme sets
 its fonts only through these two tokens, and no rule reads a font family any other way. A font family is not registered (*Registered tokens*).
-A theme writes no fallback font and no font metrics: the build reads each self-hosted `@font-face` of the site's stylesheet, makes a fallback face
-for it (`<family> Fallback`, a system font with `size-adjust` and the three vertical overrides taken from the font file, `lib/fontFallback.mjs`)
-and names it in these two tokens right after the real family, so the page does not move when the font arrives. A font file the build cannot
-read keeps the stack as written.
+A theme writes its own font and then one of the two fallback tokens, `--mo-ref-typeface-fallback-sans-serif` (`Arial, sans-serif`) or
+`--mo-ref-typeface-fallback-serif` (`'Times New Roman', serif`), declared once in `tokens/base/ref.css` (Material: `'Roboto Variable', var(--mo-ref-typeface-fallback-sans-serif)`).
+It writes no font metrics: the build reads the x-height and the units per em of each self-hosted font from its file and writes
+`font-size-adjust: <x-height / em>` for the page's text, so the fallback's small letters are as tall as the font's and the page does not move
+when the font arrives (`lib/fontFallback.mjs`; `from-font` does nothing during the swap, because the first available font is then the fallback itself).
+A self-hosted font the build cannot read, or one with no fallback token after it, stops the build with a message that names the font and its file.
+Fonts are always self-hosted: `check:demo` fails when a page asks for a font from another origin.
 
 ## Registered tokens
 

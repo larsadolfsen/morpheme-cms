@@ -56,18 +56,18 @@ test('the fixture lockfiles are there, with the case that stopped the sites', ()
   assert.equal(lockOf('starter-0.17.0-parser-7.1.6.json').packages['node_modules/postcss-selector-parser'].version, '7.1.6');
 });
 
-// A lockfile that lacks a required peer cannot build after a lockfile-only update: fontkit and @fontsource/arimo are required peers of this
-// version (font fallback faces), so a site from an older starter takes this one update through npm (NeedsNpm, naming the missing peer).
-// The lockfile of the current starter (starter/package.json, both peers) is the one that takes it without npm.
+// A lockfile that lacks a required peer cannot build after a lockfile-only update: fontkit is a required peer of this
+// version (it reads the fonts' x-height), so a site from an older starter takes this one update through npm (NeedsNpm, naming the missing peer).
+// The lockfile of the current starter (starter/package.json, with the peer) is the one that takes it without npm.
 const CURRENT = 'starter-0.19.9.json';
 const needsNpm = locks.filter((f) => f !== CURRENT);
 
 for (const name of needsNpm) {
-  test(`addToLock needs npm for ${name}: it lacks the required peer @fontsource/arimo`, () => {
+  test(`addToLock needs npm for ${name}: it lacks the required peer fontkit`, () => {
     const lock = lockOf(name);
     assert.throws(
       () => addToLock(siteOf(lock), lock, current()),
-      (e) => e instanceof NeedsNpm && /@fontsource\/arimo/.test(e.message),
+      (e) => e instanceof NeedsNpm && /fontkit/.test(e.message),
     );
   });
 }
