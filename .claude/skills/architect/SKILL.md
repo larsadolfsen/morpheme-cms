@@ -128,6 +128,12 @@ well"). A plan that needs a measurement, a proof or a screenshot asks the PM for
   decides, the Architect writes it down.
 - **Keeping the plans true.** Before a plan is written, the Architect finds what exists for it (specs, plans, code on the newest line).
   When a decision changes earlier plans, it rewrites the unbuilt ones and removes what is taken over: one plan per thing.
+- **One complete check, kept in a register** (9 Dec 2026: three checks asked for in one evening each found new faults). The Architect
+  keeps `docs/superpowers/specs/2026-12-09-guidance-and-system-register.md`: every plan and spec, built or not, with its result
+  against Modern Web Guidance (the guides read, by id), the whole system (what another site, theme, menu, layout, app and content get;
+  no number measured on the demo decides a method) and the owner's standing rules in `CLAUDE.md`. A check the owner asks for on one
+  topic covers all three for every part it touches, never one topic at a time. No plan or spec goes to a PM without a *Checked* line
+  (the guide ids read and what every site gets from it), and its register row is written in the same docs pull request.
 
 **The owner decides** what the product does and how it looks, releases, new components, self-made solutions, and every plan as a
 whole. **The PM decides** merges, slots, sessions and order (skill `pm`). **The Architect decides** the technical approach within the
