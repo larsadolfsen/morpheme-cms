@@ -2,5 +2,5 @@
   "id": "block-pages-stay-still",
   "kind": "line",
   "mark": "improvement",
-  "text": "Billedgitter, Udtalelser og Karrusel bliver stående, hvor de er, mens siden indlæses"
+  "text": "Billedgitter og Udtalelser, menuen i toppen, bookingknappen og handlingslinjen bliver stående, hvor de er, mens siden indlæses"
 }

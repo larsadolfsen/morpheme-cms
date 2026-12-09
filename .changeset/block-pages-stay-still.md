@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-Image grid, Testimonials and Carousel blocks no longer jump while the page loads
+Image grid and Testimonials blocks, the header menu, the booking button and the action bar no longer jump while the page loads

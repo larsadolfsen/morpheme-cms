@@ -2,5 +2,5 @@
   "id": "block-pages-stay-still",
   "kind": "line",
   "mark": "improvement",
-  "text": "Image grid, Testimonials and Carousel blocks stay in place while the page loads"
+  "text": "Image grid and Testimonials blocks, the header menu, the booking button and the action bar stay in place while the page loads"
 }
