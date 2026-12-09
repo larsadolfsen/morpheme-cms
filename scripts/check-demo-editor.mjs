@@ -14,7 +14,6 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
   await page.addInitScript(() => (window.demoEditorProof = true));
   page.on('pageerror', (e) => {
-    if (e.message.includes('Transition was aborted')) return;
     problems.push(`page error: ${e.message}`);
   });
   const commits = [];
