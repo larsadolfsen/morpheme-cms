@@ -13,6 +13,7 @@ import { siteT } from '@morphemecms/cms/src/i18n';
 import type { TestimonialTexts, TestimonialView } from '@morphemecms/cms/src/standard/testimonials/view';
 import { Link, useOnSite } from '@morphemecms/cms/src/standard/view';
 import Chip from '@theme/ui/Chip';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 export default function Testimonial({
   testimonial: t,
@@ -105,17 +106,18 @@ export default function Testimonial({
       )}
       <figcaption className="mo-block-testimonials__testimonial-name">
         {t.image ? (
-          <img
-            className="mo-block-testimonials__testimonial-picture"
-            src={t.image.src}
-            srcSet={t.image.srcset}
-            sizes={t.image.srcset ? '48px' : undefined}
-            width={t.image.width}
-            height={t.image.height}
-            alt={t.image.alt ?? ''}
-            loading="lazy"
-            decoding="async"
-          />
+          <ImageFrame className="mo-block-testimonials__testimonial-picture" sized={false}>
+            <img
+              src={t.image.src}
+              srcSet={t.image.srcset}
+              sizes={t.image.srcset ? '48px' : undefined}
+              width={t.image.width}
+              height={t.image.height}
+              alt={t.image.alt ?? ''}
+              loading="lazy"
+              decoding="async"
+            />
+          </ImageFrame>
         ) : (
           <span
             className="mo-block-testimonials__testimonial-mark"

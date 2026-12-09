@@ -1,0 +1,7 @@
+{
+  "id": "image-frame-skeleton",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Image loading",
+  "text": "A slow image no longer leaves a blank gap in the page. If a picture has not arrived after a moment, a pulsing placeholder shows where it will be, and the picture fades in on top. Pictures that fail show their alt text."
+}

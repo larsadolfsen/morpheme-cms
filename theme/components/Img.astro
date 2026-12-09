@@ -3,6 +3,7 @@
 // downloads a size that matches the screen. `sizes` describes the displayed width.
 import { altFor, previewCss, responsive } from '@morphemecms/cms/site/images.mjs';
 import { decorativeOf } from '@morphemecms/cms/lib/crop.mjs';
+import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 
 interface Props {
   src: string;
@@ -21,20 +22,26 @@ interface Props {
 const { src, alt: own, decorative, sizes, id, class: className, style: own_style, loading = 'lazy', fetchpriority } = Astro.props;
 const { srcset, width, height } = responsive(src);
 const marked = decorativeOf(src);
+// The frame (lib/imageLoading.mjs) takes the image's class and its size; a part with a class of its own is sized by its rules, an image of no known size has none.
+const frame = frameOf({ className, width, height, sized: !className });
+const Wrapper = frame ? 'span' : Fragment;
+const wrap = frame ? { class: frame.className, style: `aspect-ratio: ${frame.aspectRatio}` } : {};
 const { alt } = altFor(marked.address, { alt: own, decorative: decorative || marked.decorative });
 ---
 
-<img
-  id={id}
-  src={src}
-  srcset={srcset}
-  sizes={srcset ? sizes : undefined}
-  width={width}
-  height={height}
-  alt={alt}
-  loading={fetchpriority === 'high' ? 'eager' : loading}
-  decoding="async"
-  fetchpriority={fetchpriority}
-  class={className}
-  style={[own_style, previewCss(src)].filter(Boolean).join(';') || undefined}
-/>
+<Wrapper {...wrap}>
+  <img
+    id={id}
+    src={src}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    width={width}
+    height={height}
+    alt={alt}
+    loading={fetchpriority === 'high' ? 'eager' : loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+    class={frame ? undefined : className}
+    style={[own_style, previewCss(src)].filter(Boolean).join(';') || undefined}
+  />
+</Wrapper>

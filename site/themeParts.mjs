@@ -33,7 +33,7 @@ export const THEME_PARTS = [
   { id: 'LoadingIndicator', group: 'ui', prefixes: ['mo-loading-indicator'] },
   { id: 'LinearProgressIndicator', group: 'ui', prefixes: ['mo-linear-progress-indicator'] },
   { id: 'CircularProgressIndicator', group: 'ui', prefixes: ['mo-circular-progress-indicator'] },
-  { id: 'SkeletonLoader', group: 'ui', prefixes: ['mo-skeleton'] },
+  { id: 'SkeletonLoader', group: 'ui', prefixes: ['mo-skeleton', 'mo-image-frame'] },
   { id: 'Snackbar', group: 'ui', prefixes: ['mo-snackbar'] },
   { id: 'Tooltip', group: 'ui', prefixes: ['mo-tooltip'] },
   { id: 'NavigationBar', group: 'ui', prefixes: ['mo-nav-bar'] },

@@ -24,6 +24,7 @@ import { remarkListHeads } from './lib/remark-list-head.mjs';
 import { remarkBlockLabels } from './lib/remark-block-label.mjs';
 import { csp, joined } from './lib/csp.mjs';
 import { criticalCss } from './lib/criticalCss.mjs';
+import { imageLoading } from './lib/imageLoadingBuild.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
@@ -163,6 +164,8 @@ export async function siteConfig() {
       // Each page's critical CSS inline and the whole stylesheet loaded without blocking the first render, before the policy below
       // so the loader's hash is in it (lib/criticalCss.mjs). Without an extractor the pages keep the plain stylesheet link.
       criticalCss(),
+      // The image-loading script in every page that has an image frame, before csp() so its hash is in the page's policy (lib/imageLoading.mjs).
+      imageLoading(),
       // Each page's Content-Security-Policy, after it is built: only its own scripts run (packages/editor/lib/csp.mjs),
       // with what the site's measuring and its apps load from elsewhere (packages/editor/site/siteCsp.mjs).
       csp({ site: joined(...siteSources()) }),

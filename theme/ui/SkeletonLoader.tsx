@@ -9,6 +9,7 @@
 //     and tells screen readers it is busy (aria-busy); when `loading` ends, `children` fade in on top of the skeleton, which fades out.
 //     With reduced motion the placeholders do not pulse and the content still fades in.
 import type { CSSProperties, ReactNode } from 'react';
+import { inPhase } from '@morphemecms/cms/lib/imageLoading.mjs';
 
 /** A skeleton's shapes: a line of text, a block, or a round one (a list item's leading avatar). */
 export type SkeletonShape = 'text' | 'rectangle' | 'circle';
@@ -45,7 +46,15 @@ export function SkeletonRegion({
   ...rest
 }: { loading: boolean; skeleton: ReactNode; children?: ReactNode; className?: string } & Record<string, unknown>) {
   return (
-    <div className={[skeletonRegionClass(loading), className].filter(Boolean).join(' ')} aria-busy={loading} {...rest}>
+    // While loading, its pulse is put in phase with every other frame's and region's (lib/imageLoading.mjs, `inPhase`).
+    <div
+      className={[skeletonRegionClass(loading), className].filter(Boolean).join(' ')}
+      aria-busy={loading}
+      ref={(element) => {
+        if (element && loading) inPhase(element);
+      }}
+      {...rest}
+    >
       <div className="mo-skeleton-region__skeleton" aria-hidden="true">
         {skeleton}
       </div>

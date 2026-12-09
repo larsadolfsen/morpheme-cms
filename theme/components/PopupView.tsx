@@ -11,6 +11,7 @@ import IconButton from '@theme/ui/IconButton';
 import PopupButton, { type PopupButtonView } from '@theme/components/PopupButton';
 import { siteT } from '@morphemecms/cms/src/i18n';
 import { scopedPart } from '@morphemecms/cms/src/standard/appScope';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 export type PopupBoxView = { slug: string; image?: Image; heading: string; text: string[]; button?: PopupButtonView };
 
@@ -25,16 +26,17 @@ export default function PopupView({ popup, Part, part, appId }: { popup: PopupBo
     <Dialog className="mo-popup">
       <IconButton icon="close" label={siteT.theme.close} kind="tonal" className="mo-popup__close" data-popup-close="true" />
       {popup.image && (
-        <img
-          src={popup.image.src}
-          srcSet={popup.image.srcset}
-          width={popup.image.width}
-          height={popup.image.height}
-          sizes="min(28rem, calc(100vw - 2rem))"
-          alt=""
-          style={previewStyle(popup.image.placeholder)}
-          className="mo-popup__image"
-        />
+        <ImageFrame className="mo-popup__image" sized={false}>
+          <img
+            src={popup.image.src}
+            srcSet={popup.image.srcset}
+            width={popup.image.width}
+            height={popup.image.height}
+            sizes="min(28rem, calc(100vw - 2rem))"
+            alt=""
+            style={previewStyle(popup.image.placeholder)}
+          />
+        </ImageFrame>
       )}
       <div className="mo-popup__body">
         <h2
