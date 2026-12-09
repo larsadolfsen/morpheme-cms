@@ -236,6 +236,15 @@ session that replaces a compressed developer on the same branch is the same step
 record (`get_session` with no id): if `rate_limit_info.status` is not `allowed`, or `isUsingOverage` is true, it starts nothing and
 tells the owner. No tool shows how much of the window is used, so the limit is a fixed number, not a measurement.
 
+**Keep the context small** (owner, 9 Dec 2026: "Yes to the PM memory rules"). Two PMs compacted within an hour of their start that day,
+filled by a few large reads, so the PM:
+- reads only the plan's Status and Open lines (`grep -n '^\*\*Open' <plan> | cut -c1-600`) and the item it acts on, never the
+  whole plan;
+- calls `list_sessions` with a `limit` of 10 at most;
+- saves a CI log to a scratchpad file and greps the failing unit's lines; it never prints a log;
+- reads another session's transcript only with `kinds: ["assistant"]` and a small `limit`, for its last messages;
+- waits for CI in a background command, and reads a diff with `--stat` first, then only the files it needs.
+
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced
 "Using developer", and merges nothing from one that never did. The first prompt also carries:
