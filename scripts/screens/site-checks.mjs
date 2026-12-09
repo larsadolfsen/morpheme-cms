@@ -356,7 +356,9 @@ async function checkImageSkeletonCorners() {
  * On /blocks/image-grid/ and /blocks/testimonials/ the layout shifts add up to 0, and on all three pages (/blocks/carousel/ too) the parts a script shows later (the Image grid's filter row, the Testimonials' filter row, a carousel's page indicator)
  * and the header's nav stand where they end up from the first frame (1 px): the ones in the first screen, as what is under it is drawn when the rest of the styles come. A part that waits for its
  * script (the filter, the indicator) keeps its box while it waits, so it is read from the first frame it has one; the others from the first frame they are drawn.
- * The carousel's own shift (its Multi-browse and Hero rows are shaped by a script that comes late) is not asked here: it is batch 13 step 14's. */
+ * No layout shift has the header's nav or call to action, the extended FAB or the action bar as its source, on all three pages (Architect, 9 Dec 2026): they are held back in CSS until their markup is read.
+ * The fonts are not served here: the swap to a font that arrives late moves their text (batch 13 item 13's), and the test asks only what the holds are for. The carousel's own shift (its Multi-browse
+ * and Hero rows are shaped by a script that comes late) is not asked either: it is batch 13 item 14's; both are printed. */
 async function checkBlockPagesStayStill(width) {
   const label = `${width}px block pages stay still`;
   const parts = [
@@ -378,8 +380,16 @@ async function checkBlockPagesStayStill(width) {
       page.on('pageerror', (e) => problems.push(`${label}: ${path} ${e.message}`));
       await page.addInitScript((parts) => {
         const seen = (window.__still = { shifts: 0, first: new Map() });
+        seen.held = [];
+        const held = '.mo-header__nav, .mo-header__cta, [data-fab], .mo-action-bar';
         new PerformanceObserver((list) => {
-          for (const entry of list.getEntries()) if (!entry.hadRecentInput) seen.shifts += entry.value;
+          for (const entry of list.getEntries()) {
+            if (entry.hadRecentInput) continue;
+            seen.shifts += entry.value;
+            for (const source of entry.sources)
+              if (source.node?.nodeType === 1 && source.node.closest(held))
+                seen.held.push(`${source.node.className || source.node.nodeName} at ${Math.round(entry.startTime)} ms`);
+          }
         }).observe({ type: 'layout-shift', buffered: true });
         const read = () => {
           for (const { selector, reserved, grows } of parts)
@@ -394,6 +404,7 @@ async function checkBlockPagesStayStill(width) {
         };
         requestAnimationFrame(read);
       }, parts);
+      await page.route('**/*.woff2', (route) => route.abort());
       const cdp = await context.newCDPSession(page);
       await cdp.send('Network.enable');
       await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -413,7 +424,7 @@ async function checkBlockPagesStayStill(width) {
       await animationsSettled(page);
       await page.waitForTimeout(500);
       const found = await page.evaluate(() => {
-        const { shifts, first } = window.__still;
+        const { shifts, first, held } = window.__still;
         const moved = [];
         for (const [key, { rect, grows, inFirstScreen }] of first) {
           if (!inFirstScreen) continue;
@@ -425,11 +436,15 @@ async function checkBlockPagesStayStill(width) {
               `${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`,
             );
         }
-        return { shifts, moved, parts: first.size };
+        return { shifts, moved, held, parts: first.size };
       });
       console.log(`${label}: ${path} CLS ${found.shifts.toFixed(4)}, ${found.parts} parts read`);
       if (!found.parts && !path.includes('carousel')) problems.push(`${label}: ${path} no part was read, so nothing was checked`);
-      // The carousel's own shift (its rows are shaped by a script that comes late: batch 13 step 14) is named in the pull request, not asked here.
+      // The carousel's own shift (its rows are shaped by a script that comes late: batch 13 item 14) is printed, not asked here.
+      for (const part of [...new Set(found.held)].slice(0, 8))
+        problems.push(
+          `${label}: ${path} ${part} is the source of a layout shift: the header's nav and call to action, the FAB and the action bar must not move while the page loads`,
+        );
       if (found.shifts.toFixed(4) !== '0.0000' && !path.includes('carousel'))
         problems.push(`${label}: ${path} the layout shifted by ${found.shifts.toFixed(4)} while it loaded, it must not shift`);
       for (const part of found.moved.slice(0, 8))
