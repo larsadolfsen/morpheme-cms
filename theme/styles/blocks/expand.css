@@ -22,7 +22,7 @@
   .mo-block-list__button {
     margin-top: 0.5rem;
     /* A text button has no container at rest, so its label stands in from its edge by the button's side padding: the button moves out by that much and its label lines up with the list's edge. */
-    margin-inline-start: calc(-1 * var(--mo-comp-button-inline));
+    margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
   }
   /* A button with a page is a link (ArrowLink): it has no side padding to pull out, so it stands at the list's edge. */
   .mo-block-list__button.mo-is-link {
