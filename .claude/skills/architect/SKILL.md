@@ -131,7 +131,7 @@ owner's decisions, and every question the order of priority answers.
 - **Pushes and the permission check** (9 Dec 2026). A push that no permission rule lets through is judged by the auto-mode check,
   which can refuse a push it let through before; a refused push waits for the owner's approval in that session. Whether the owner's
   sessions read the repository's `.claude/settings.json` is not known: the session records name no Project. A developer's first prompt
-  carries the owner's permission to push on the PM's "your slot" (skill `pm`, *The brief*), because that is the owner's own decision.
+  carries the owner's permission to push on the PM's "your slot", because that is the owner's own decision.
   Beyond that, the Architect never writes a brief or a prompt meant to get an action past the check.
 - **One point at a time, with a recommendation.** Each question gives the facts found, the options and the one recommended. The owner
   answers; the Architect records the decision and goes to the next. Questions are numbered (`CLAUDE.md`).
