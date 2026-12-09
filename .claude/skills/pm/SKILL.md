@@ -296,13 +296,16 @@ After every merge the PM counts again, from the open pull requests' files (`get_
 or one blocked on a question. Its follow-ups go on the list first.
 
 **The PM's status and handover** (owner, 2 Dec 2026). After every merge the PM updates a short *Status* section at the top of its version's
-plan file (`docs/superpowers/plans/`): what merged (pull request and sha), what is open (pull requests, their sessions and what each waits
+plan file (`docs/superpowers/plans/`): the last three merges (pull request and sha; the rest is in `git log`), what is open (pull requests, their sessions and what each waits
 for), and the next step. It lives in the same pull request as the step it follows, or in the forward-merge or docs pull request when the
 step has none. One PM runs every batch of its version, one after the other, without waiting for the owner between batches (3 and 8 Dec
-2026); a version gets a new PM only when its PM is compressed. The PM then makes sure the *Status* is current, tells the Architect
-`handover: <version>`, and stops: it merges nothing more. The new PM starts from the plan file, never from the old PM's memory.
-The Architect reads the PM's transcript for a compression on every wake-up and starts the new PM itself when the PM has not handed
-over (skill `architect`, section 0).
+2026). **After a compression the PM carries on** (owner, 9 Dec 2026: "Yes"; a new PM rereads the same sources and lasts no longer,
+and each replacement left the version without a PM for a while). Before its first action after the compression it rereads this
+skill and each skill it had loaded, its plan's *Status*, and the live state on GitHub of every open pull request of its version (head
+sha, `check`, QA, mergeable) and of its sessions (`list_sessions`), and it acts only on what these say, never on the summary's memory
+of a fact, a slot or a decision. The Architect checks it on every wake-up (skill `architect`, section 0) and replaces it only when it
+acted on the summary or acted wrongly: then, or on the owner's `handover: <version>`, the PM makes sure the *Status* is current,
+stops and merges nothing more, and the new PM starts from the plan file, never from the old PM's memory.
 
 ## 6. CI
 
