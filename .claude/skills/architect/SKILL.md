@@ -128,11 +128,11 @@ owner's decisions, and every question the order of priority answers.
   1, *The Architect decides*, and what M3, the order of priority and the owner's decisions answer, where a gap or a bug in a part
   being built goes), and tells the owner afterwards. Only what is the owner's alone (section 1, *The owner decides*) waits for the
   owner; nothing else is held for an answer, because the owner is often away.
-- **Pushes and the permission check** (9 Dec 2026). Claude Code's docs say cloud sessions inside a Project do not read a
-  repository's `.claude/settings.json` permission rules, and the owner's sessions run in a Project, so a push is judged by the
-  auto-mode check, not by the rules committed here. Claude Code's docs name no place where a Project's sessions read allow rules, so a
-  refused push waits for the owner's approval in that session. The Architect never writes a brief or a prompt meant to get an action
-  past the check.
+- **Pushes and the permission check** (9 Dec 2026). A push that no permission rule lets through is judged by the auto-mode check,
+  which can refuse a push it let through before; a refused push waits for the owner's approval in that session. Whether the owner's
+  sessions read the repository's `.claude/settings.json` is not known: the session records name no Project. A developer's first prompt
+  carries the owner's permission to push on the PM's "your slot" (skill `pm`, *The brief*), because that is the owner's own decision.
+  Beyond that, the Architect never writes a brief or a prompt meant to get an action past the check.
 - **One point at a time, with a recommendation.** Each question gives the facts found, the options and the one recommended. The owner
   answers; the Architect records the decision and goes to the next. Questions are numbered (`CLAUDE.md`).
 - **Context first** (owner, 4 Dec 2026: "You were asking me things without showing me the context or telling me the context of the
