@@ -71,6 +71,10 @@ Material 3 has two typefaces, `md.ref.typeface.brand` and `md.ref.typeface.plain
 type styles, baseline and emphasized (display large, medium and small, headline large, medium and small, and title large), reads
 `--mo-ref-typeface-brand`; the other eight read `--mo-ref-typeface-plain` (`tokens/ui/ref.css`, `theme/styles/typescale.test.mjs`). A theme sets
 its fonts only through these two tokens, and no rule reads a font family any other way. A font family is not registered (*Registered tokens*).
+A theme writes no fallback font and no font metrics: the build reads each self-hosted `@font-face` of the site's stylesheet, makes a fallback face
+for it (`<family> Fallback`, a system font with `size-adjust` and the three vertical overrides taken from the font file, `lib/fontFallback.mjs`)
+and names it in these two tokens right after the real family, so the page does not move when the font arrives. A font file the build cannot
+read keeps the stack as written.
 
 ## Registered tokens
 

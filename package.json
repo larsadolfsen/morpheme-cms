@@ -109,6 +109,7 @@
     "astro": "^7.4.8",
     "beasties": "0.5.7",
     "esbuild": "^0.28.2",
+    "fontkit": "^3.0.0",
     "github-slugger": "^2.0.0",
     "jsdom": "^29.1.1 || ^31.0.0",
     "motion": "^14.12.0",
@@ -135,6 +136,9 @@
       "optional": true
     },
     "esbuild": {
+      "optional": true
+    },
+    "fontkit": {
       "optional": true
     },
     "jsdom": {
@@ -168,6 +172,7 @@
     "axe-core": "4.14.1",
     "beasties": "0.5.7",
     "esbuild": "^0.28.2",
+    "fontkit": "^3.0.0",
     "github-slugger": "^2.0.0",
     "jsdom": "^29.1.1 || ^31.0.0",
     "modern-web-guidance": "1.0.0",
