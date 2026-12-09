@@ -21,6 +21,11 @@
     display: none;
     flex-shrink: 0;
   }
+  /* The menu and the call to action are drawn once <main> is started, as the HTML arrives: before it the browser draws them half made (a menu with its first
+     items, a button without its label) and each widens, which moves what stands beside it. With scripts on or off; their boxes stay, only visibility waits. */
+  :where(.mo-header:not(:has(~ #main-content))) :is(.mo-header__nav, .mo-header__cta) {
+    visibility: hidden;
+  }
   .mo-header__list {
     --mo-comp-row-gap: 0.25rem;
   }

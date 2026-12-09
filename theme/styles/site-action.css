@@ -9,15 +9,16 @@
      Base.astro). Not from the medium width (a tablet in portrait, a computer): the display rules name both classes, so
      they win over the sheet's own display and its data-wide="side-sheet" whatever the order of the files. */
   .mo-action-bar {
+    /* Its height is the docked toolbar's (md.comp.toolbar.docked container.height, 64 dp: ui/toolbar.css), kept from the first drawing. */
+    min-block-size: 4rem;
     transition: transform var(--mo-sys-motion-spring-slow-spatial);
   }
   /* The FAB and the bar are fixed to the screen but stand in the source after the page's content, so the browser can draw them half made while the HTML arrives (a FAB
-     without its label, a bar with one button across it) and each then widens. With scripts on they are drawn once the page is read and its scripts have run (Base.astro adds mo-ready to <html>);
-     visibility keeps them out of the accessibility tree meanwhile. Without scripts nothing waits. */
-  @media (scripting: enabled) {
-    :where(html:not(.mo-ready)) :is([data-fab], .mo-action-bar) {
-      visibility: hidden;
-    }
+     without its label, a bar with one button across it) and each then widens. Each is drawn once the marker Base.astro prints right after it exists (its whole markup is read),
+     with scripts on or off; visibility keeps it out of the accessibility tree meanwhile and its box stays. */
+  [data-fab]:where(:not(:has(~ #mo-fab-end))),
+  .mo-action-bar:where(:not(:has(~ #mo-action-bar-end))) {
+    visibility: hidden;
   }
   .mo-action-bar[data-hidden] {
     transform: translateY(100%);

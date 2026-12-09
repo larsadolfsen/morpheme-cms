@@ -154,12 +154,10 @@ const jsonLd = {
     <script is:inline set:html={transitionTypeScript(navShown ? nav.map((item) => item.href) : [])}></script>
     {/* The page's first image is the one a card's image moves into: the first drawing waits until it is read (Modern Web Guidance, consistent-cross-document-transitions). */}
     {hero && <link rel="expect" href={`#${HERO_ID}`} blocking="render" />}
-    {/* The first drawing waits until the header is read, as far as #mo-header-end, so its menu and call to action are not drawn half made and then widen. Never a target inside <main>: the rest of the page is drawn as it arrives. */}
-    <link rel="expect" href="#mo-header-end" blocking="render" />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       document.documentElement.classList.add('mo-js');
-      // The page's scripts are modules, which run before DOMContentLoaded (not after the images, as load does): what waits for a script (a carousel row hidden until it is shaped, carousel.css) is drawn then, as it is, if the script never came.
+      // The page's scripts are modules, which run before DOMContentLoaded (not after the images, as load does): a carousel row hidden until it is shaped (carousel.css) is drawn then, as it is, if the script never came.
       addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('mo-ready'));
       // The colour scheme (Modern Web Guidance, dark-mode-toggle): none stored = follow the system. A pinned choice sets
       // data-theme (the tokens), <meta name="color-scheme"> and both theme-color metas in step; this runs before the first paint.
@@ -197,14 +195,16 @@ const jsonLd = {
       {siteT.theme.skipToContent}
     </a>
 
+    {/* The header's menu and call to action are drawn once <main> is started (site-header.css), so they are not drawn half made while the HTML arrives. */}
     <Header />
-    <div id="mo-header-end" hidden></div>
 
     <main id="main-content" tabindex="-1" class="mo-main">
       <slot />
     </main>
 
     <BookingFab />
+    {/* Printed right after the button: it is drawn once this exists, whole (site-action.css). */}
+    <div id="mo-fab-end" hidden></div>
 
     {banner && <CookieConsent />}
     {/* The pop-ups for this page ("Promotion" in the editor). */}
@@ -320,5 +320,7 @@ const jsonLd = {
     {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown). */}
     <ActionBar />
     <AppSlot name="body-end" />
+    {/* Printed right after the bars: they are drawn once this exists, whole (site-action.css). */}
+    <div id="mo-action-bar-end" hidden></div>
   </body>
 </html>
