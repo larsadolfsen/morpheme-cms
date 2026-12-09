@@ -16,6 +16,50 @@ import {
   saveOrClose,
 } from './support/shared.mjs';
 
+/** An inset list divider is M3's (Lists, Specs: "Divider inset left padding 16dp", "Divider inset right padding 24dp"): on the component gallery's inset list sample (#developer/parts/ui, the card
+ * "Leading", `.mo-list__dividers-inset`) the line between two items starts 16 px from the list's start edge and ends 24 px from its end edge (+-1 px), left to right and right to left,
+ * on a phone and a computer, light and dark; the middle-inset sample has the same insets and a full-width list has none. */
+async function checkListDividerInset(width) {
+  const touch = width < 600;
+  for (const dir of ['ltr', 'rtl']) {
+    for (const scheme of ['light', 'dark']) {
+      const label = `${width}px ${dir} ${scheme} list divider inset`;
+      const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, colorScheme: scheme });
+      page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+      await openEditor(page, site);
+      await page.evaluate((d) => {
+        document.documentElement.dir = d;
+        location.hash = '#developer/parts/ui';
+      }, dir);
+      await page
+        .waitForSelector('ul.mo-list__dividers-inset', { timeout: 30_000 })
+        .catch(() => problems.push(`${label}: no inset list on the parts page`));
+      await page.waitForTimeout(300);
+      const lists = await page.evaluate(() =>
+        ['inset', 'middle-inset'].map((kind) => {
+          const ul = document.querySelector(`ul.mo-list__dividers-${kind}`);
+          const li = ul?.querySelectorAll(':scope > li')[1];
+          if (!li) return { kind, missing: true };
+          const line = getComputedStyle(li, '::before');
+          const rtl = getComputedStyle(ul).direction === 'rtl';
+          const box = li.getBoundingClientRect();
+          // The line's painted start and end: the item's edges less the margins, read in the list's own direction.
+          const left = parseFloat(rtl ? line.marginRight : line.marginLeft);
+          const right = parseFloat(rtl ? line.marginLeft : line.marginRight);
+          return { kind, rtl, start: left, end: right, width: box.width };
+        }),
+      );
+      for (const l of lists) {
+        if (l.missing) problems.push(`${label}: no ${l.kind} list item to measure`);
+        else if (l.rtl !== (dir === 'rtl')) problems.push(`${label}: the ${l.kind} list does not read ${dir}`);
+        else if (Math.abs(l.start - 16) > 1 || Math.abs(l.end - 24) > 1)
+          problems.push(`${label}: the ${l.kind} divider is ${l.start} px from the start and ${l.end} px from the end, not 16 and 24`);
+      }
+      await page.close();
+    }
+  }
+}
+
 /** The rows of a List and Expandable list are Material's: no list marker (list-style, ::marker), in the editor and in the Preview (where the page's text style, prose, must not reach them) and on the site. */
 async function checkListMarkers(width) {
   const path = BUILT_PAGE;
@@ -1959,6 +2003,68 @@ async function checkPageRowsList(width, height) {
   await da.close();
 }
 
+/** The store gallery's accessibility ring (#appearance/theme-store; M3 Progress indicators, Specs: "Thickness: Default (4dp)" and "Track thickness: Fixed (4dp)"):
+ * the fixture store (STORE_CATALOG in scripts/built-site.mjs, which a Preview gets with `/editor/?store=scores`) has one theme with a score and one without. The scored
+ * one shows a ring with that value and a stroke of 4 px at 1x (track and indicator); the unscored one shows none. */
+async function checkStoreGalleryRing(width, height, scheme) {
+  const label = `${width}px ${scheme} store gallery ring`;
+  const phone = width < 600;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    colorScheme: scheme,
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#appearance/theme-store'));
+  const row = (name) => page.locator('main .mo-list__item-container', { hasText: name }).first();
+  try {
+    await row('Scored theme').waitFor({ timeout: 30_000 });
+  } catch {
+    problems.push(`${label}: the fixture's scored theme is not in the gallery`);
+    return void (await context.close());
+  }
+  const ringOf = (name) =>
+    row(name).evaluate((el) => {
+      const ring = el.querySelector('.mo-editor-score-ring');
+      if (!ring) return null;
+      const bar = ring.querySelector('[role=progressbar]');
+      const svg = ring.querySelector('svg');
+      const box = svg.getBoundingClientRect();
+      const view = svg.viewBox.baseVal;
+      const scale = view && view.width ? box.width / view.width : 1;
+      const stroke = (part) => {
+        const circle = svg.querySelector(`.mo-circular-progress-indicator__${part}`);
+        return circle ? parseFloat(getComputedStyle(circle).strokeWidth) * scale : null;
+      };
+      return {
+        now: bar?.getAttribute('aria-valuenow'),
+        shown: ring.querySelector('.mo-editor-score-ring-value')?.textContent?.trim(),
+        size: box.width,
+        active: stroke('active'),
+        track: stroke('track'),
+      };
+    });
+  const scored = await ringOf('Scored theme');
+  if (!scored) problems.push(`${label}: the theme with a score shows no ring`);
+  else {
+    if (scored.now !== '87' || scored.shown !== '87')
+      problems.push(`${label}: the ring shows ${scored.shown} (value ${scored.now}), not its score 87`);
+    for (const part of ['active', 'track'])
+      if (scored[part] == null || Math.abs(scored[part] - 4) > 0.5)
+        problems.push(
+          `${label}: the ring's ${part} stroke is ${scored[part]?.toFixed(2)} px at a size of ${scored.size} px, not 4 px (M3: 4dp)`,
+        );
+  }
+  if (await ringOf('Unscored theme').catch(() => 'missing'))
+    problems.push(`${label}: the theme without a score shows a ring (or is missing)`);
+  await context.close();
+}
+
 export function register(unit) {
   for (const [w, h] of [
     [390, 844],
@@ -1978,6 +2084,11 @@ export function register(unit) {
   for (const w of [375, 768, 1280]) unit(`checkOpenPlainExpand ${w}`, () => checkOpenPlainExpand(w));
   for (const w of [375, 768, 1280]) unit(`checkChevronRows ${w}`, () => checkChevronRows(w));
   for (const w of [768, 1280]) unit(`checkChevronUnderHoverRow ${w}`, () => checkChevronUnderHoverRow(w));
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 900],
+  ])
+    for (const scheme of ['light', 'dark']) unit(`checkStoreGalleryRing ${w} ${scheme}`, () => checkStoreGalleryRing(w, h, scheme));
   unit('checkListRowColors', () => checkListRowColors());
   unit('checkDynamicList 375', () => checkDynamicList(375, 740));
   unit('checkDynamicList 1280', () => checkDynamicList(1280, 900));
@@ -2000,6 +2111,7 @@ export function register(unit) {
     unit(`checkSectionsOnLoad ${width}`, () => checkSectionsOnLoad(width, height));
   }
   for (const w of [375, 1280]) unit(`checkListMarkers ${w}`, () => checkListMarkers(w));
+  for (const w of [390, 1280]) unit(`checkListDividerInset ${w}`, () => checkListDividerInset(w));
   for (const w of [375, 768, 1280]) unit(`checkListColumns ${w}`, () => checkListColumns(w));
   for (const w of [375, 1280]) unit(`checkListsAndBlocks ${w}`, () => checkListsAndBlocks(w));
 }

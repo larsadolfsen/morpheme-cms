@@ -161,6 +161,12 @@ merges when all of this holds:
 - a QA report (skill `qa`) with no `fail` on the current head. The PM starts the QA session once that head's Preview is built (skill
   `qa`, section 3); a pull request without a **How to test** section goes back to its session first.
 
+**A bug goes back to the pull request that caused it** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced
+it"). A fault QA reports as `FAIL (not on the list)` is a fail like any other: the developer of that pull request fixes it before the
+merge. The PM never parks a fault as a lead in the plan. A fault the base has too (QA's `NOTE ... on the base`) goes to the Architect,
+who places it. The PM merges no pull request whose description, developer report or QA report names a fault the pull request causes,
+whatever it is called (a note, a known behaviour, a lead).
+
 A pull request that conflicts, has no `check` job or has the wrong changeset goes back to its session: merge the base branch in (never
 a rebase, amend or force-push on someone else's branch) or fix the changeset. When a branch is red after a merge, the PM fixes forward,
 and that fix goes first. After a merge the PM archives the session (`archive_session`) once it has no open question and no unmerged
@@ -219,6 +225,12 @@ inherited default, and never a higher model later.
 files), as a second pull request after the first merges or as a follow-up on its branch. A new session only when none has that part.
 Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
 task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
+
+**No more than can be finished** (owner, 9 Dec 2026: "It it important that it doesn't start more than it can finish within the five
+hour token window"). At most 3 developer steps are open at once, each counted from its session's start until its pull request is
+merged, plus one QA session per step; a new step starts only when one is merged. Before every `create_session` the PM reads its own
+record (`get_session` with no id): if `rate_limit_info.status` is not `allowed`, or `isUsingOverage` is true, it starts nothing and
+tells the owner. No tool shows how much of the window is used, so the limit is a fixed number, not a measurement.
 
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced

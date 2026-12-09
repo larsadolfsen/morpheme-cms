@@ -16,7 +16,12 @@ export const ours = [
   {
     token: '--mo-comp-list-item-inset-end',
     reason:
-      'The divider inset on the right of a list item (M3 Lists > Specs: 24 dp; 16 dp on the left is --mo-comp-divider-inset); M3 prints it on its specs page only, not as a token.',
+      'The divider inset on the right of a list item (M3 Lists > Specs: "Divider inset right padding 24dp"); M3 prints it on its specs page only, not as a token.',
+  },
+  {
+    token: '--mo-comp-list-item-inset-start',
+    reason:
+      'The divider inset on the left of a list item (M3 Lists > Specs: "Divider inset left padding 16dp"); M3 prints it on its specs page only, not as a token.',
   },
   {
     token: '--mo-comp-divider-inset',

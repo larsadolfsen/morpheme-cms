@@ -4,6 +4,7 @@
 // When the rows arrive the skeleton fades out as they fade in on top of it (editor-screens.css, .mo-editor-list-leaving, [data-list-arrived]).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { GroupTitle, SkeletonLoader, SkeletonRegion } from './ui';
+import { useSkeletonLeave } from './useSkeletonLeave';
 
 // The first draw has a few items; the layout effect measures them (their own height, gap and column count) and draws as many as fill the screen.
 const PROBE_ROWS = 2;
@@ -24,26 +25,8 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
     const columns = tiles ? Number.parseInt(getComputedStyle(list).columnCount, 10) || 1 : 1;
     setCount(columns * Math.ceil((innerHeight - a.top) / (below.top - a.top)));
   }, [tiles]);
-  // When the rows arrive and the skeleton was showing, a copy of it stays over them and fades out, and the screen's content fades in.
-  useLayoutEffect(() => {
-    const node = root.current;
-    return () => {
-      if (!node || getComputedStyle(node).visibility !== 'visible') return;
-      const frame = node.closest('.mo-editor-content');
-      const rect = node.getBoundingClientRect();
-      const copy = node.cloneNode(true) as HTMLElement;
-      copy.classList.add('mo-editor-list-leaving');
-      copy.setAttribute('aria-hidden', 'true');
-      copy.style.cssText = `top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px`;
-      const done = () => {
-        copy.remove();
-        frame?.removeAttribute('data-list-arrived');
-      };
-      copy.addEventListener('animationend', done);
-      document.body.append(copy);
-      frame?.setAttribute('data-list-arrived', '');
-    };
-  }, []);
+  // When the rows arrive and the skeleton was showing, it fades out as they fade in on top of it.
+  useSkeletonLeave(root);
   return (
     <div ref={root} className={`mo-editor-list-loading${tiles ? ' mo-editor-list-loading-tiles' : ''}`}>
       <SkeletonRegion

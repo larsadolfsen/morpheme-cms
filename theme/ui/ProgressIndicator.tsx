@@ -142,16 +142,16 @@ export function CircularProgressIndicator({
 }: { value?: number; label: string; shape?: ProgressIndicatorShape; thick?: boolean; className?: string } & Record<string, unknown>) {
   const indeterminate = value === undefined;
   const wavy = shape === 'wavy';
-  // A ring 48 wide, its stroke inside it (a thick or wavy one further in); the lengths along it in percent
-  // (pathLength).
-  const ring = { cx: 24, cy: 24, r: wavy ? (thick ? 17.5 : 19) : thick ? 19 : 20, pathLength: 100, fill: 'none' };
+  // A flat ring is drawn by the CSS in pixels (its centre, radius and stroke, so the stroke is its thickness in dp at every size); a
+  // wavy one in a box 48 wide, its stroke inside it (a thick one further in). The lengths along it in percent (pathLength).
+  const ring = wavy ? { cx: 24, cy: 24, r: thick ? 17.5 : 19, pathLength: 100, fill: 'none' } : { pathLength: 100, fill: 'none' };
   return (
     <span
       className={[circularProgressIndicatorClass(indeterminate, shape, thick), className].filter(Boolean).join(' ')}
       {...progressbar(value, label)}
       {...rest}
     >
-      <svg viewBox="0 0 48 48" aria-hidden="true">
+      <svg viewBox={wavy ? '0 0 48 48' : undefined} aria-hidden="true">
         {!indeterminate && <circle className="mo-circular-progress-indicator__track" {...ring} />}
         {wavy ? (
           <path className="mo-circular-progress-indicator__active" d={thick ? rings.wavyThick : rings.wavy} pathLength={100} fill="none" />
