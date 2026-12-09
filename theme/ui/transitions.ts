@@ -111,26 +111,35 @@ export function transitionHero(
     }
   });
   // The group's corners morph from the item's to the Lightbox's (M3, Container transform: the container's shape changes with its size); the browser moves only its size and place.
+  // The morph belongs to this transition: it is cancelled when the transition has ended or was skipped (`fill: 'both'` would keep it on the document, and a later transition would
+  // see a `(mo-hero)` group it does not have), and the lookup takes only the browser's own group animation (a CSS animation), never a morph.
+  let morph: Animation | null = null;
+  let ended = false;
   if (transition)
     void transition.ready.then(
       () => {
+        if (ended) return;
         const group = document
           .getAnimations()
-          .find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === '::view-transition-group(mo-hero)');
+          .find(
+            (a) => a instanceof CSSAnimation && (a.effect as KeyframeEffect | null)?.pseudoElement === '::view-transition-group(mo-hero)',
+          );
         const timing = group?.effect?.getTiming();
         if (!timing) return;
-        document.documentElement.animate(
+        morph = document.documentElement.animate(
           { borderRadius: [radiusFrom, radiusTo] },
           { duration: timing.duration, easing: timing.easing, fill: 'both', pseudoElement: '::view-transition-group(mo-hero)' },
         );
       },
       () => {},
     );
-  if (transition)
-    void transition.finished.then(
-      () => name(null),
-      () => name(null),
-    );
+  const end = () => {
+    ended = true;
+    morph?.cancel();
+    morph = null;
+    name(null);
+  };
+  if (transition) void transition.finished.then(end, end);
   else name(null);
 }
 

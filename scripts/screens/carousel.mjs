@@ -776,6 +776,14 @@ async function checkLightboxRadius(kind, width, height) {
   await dialog.locator('[data-dialog-close]').click();
   await page.waitForTimeout(2500);
   judge('closing', (await page.evaluate(() => window.__moRadii))[1] ?? []);
+  // The corner morph belongs to its transition: once the move has ended no animation of the `mo-hero` group is left on the document, or a later transition would see a group it does not have.
+  const left = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((a) => a.effect?.pseudoElement)
+      .filter((p) => p?.includes('mo-hero')),
+  );
+  if (left.length) problems.push(`${label}: after the move ended ${JSON.stringify(left)} is still on the document`);
   await page.close();
 }
 
