@@ -24,7 +24,7 @@
 }
 @layer components {
   .mo-circular-progress-indicator__thick {
-    --mo-comp-progress-indicator-circular-active-indicator-thickness: var(--mo-comp-circular-progress-indicator-thick-thickness, 8);
+    --mo-comp-progress-indicator-circular-active-indicator-thickness: 8;
     --mo-comp-circular-progress-indicator-size: var(--mo-comp-circular-progress-indicator-thick-size, 2.75rem);
   }
 }
