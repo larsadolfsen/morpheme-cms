@@ -1,9 +1,8 @@
-// What the start screen shows while it waits (App.tsx: the site's files; DashboardGrid.tsx: the person's dashboard from the Worker): the cards of
-// the dashboard as skeletons (M3's *Skeleton loaders* pattern: placeholders that "hint at where content will appear once it's loaded"), in the
-// dashboard's own grid, each with the span of its widget and as high as the widget draws on the demo's default dashboard, so the cards stand where
-// the widgets come. Only as many as fill the window. Shown after --mo-comp-skeleton-delay (M3: a loading state is shown from 200ms), in CSS, counted
-// from the first of the two waits, so the two make one skeleton; a quick load shows the title and nothing else. The widgets fade in on top
-// (useSkeletonLeave).
+// What the start screen shows while the person's dashboard loads (DashboardGrid.tsx), once the site's files are there: the cards of the dashboard as skeletons
+// (M3's *Skeleton loaders* pattern: placeholders that "hint at where content will appear once it's loaded"), in the dashboard's own grid, each with the
+// span of its widget and as high as the widget draws, so the cards stand where the widgets come, below the notices the files brought. While the files load, the
+// notices above the dashboard are not known: the start screen shows its title and nothing else (App.tsx). Only as many cards as fill the window. Shown after
+// --mo-comp-skeleton-delay (M3: a loading state is shown from 200ms), in CSS; a quick load shows nothing. The widgets fade in on top (useSkeletonLeave).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { defaultDashboard } from './dashboard.mjs';
 import type { StoredDashboard } from './dashboard.mjs';
@@ -46,23 +45,9 @@ function heightOf(widget: string, medium: boolean, column: number): string | nul
   return OTHER[1]!;
 }
 
-// When the wait began, kept from the first skeleton to the second one that takes its place in the same commit (the new one renders while the old one is
-// still mounted), so the 200 ms are counted once. A skeleton that starts with none mounted starts the count.
-let since = 0;
-let mounted = 0;
-
 export default function StartLoading({ dashboard }: { dashboard?: StoredDashboard | null }) {
   const root = useRef<HTMLDivElement>(null);
   const medium = useAtLeast('medium');
-  const [waited] = useState(() => {
-    const now = performance.now();
-    if (!mounted) since = now;
-    return now - since;
-  });
-  useLayoutEffect(() => {
-    mounted++;
-    return () => void mounted--;
-  }, []);
   const widgets = (dashboard ?? defaultDashboard(() => '')).widgets
     .map(({ widget }) => widget)
     .filter((w) => heightOf(w, medium, 0) !== null);
@@ -81,11 +66,7 @@ export default function StartLoading({ dashboard }: { dashboard?: StoredDashboar
   }, [heights]);
   useSkeletonLeave(root);
   return (
-    <div
-      ref={root}
-      className="mo-editor-start-loading"
-      style={{ animationDelay: `calc(var(--mo-comp-skeleton-delay) - ${Math.round(waited)}ms)` }}
-    >
+    <div ref={root} className="mo-editor-start-loading">
       <SkeletonRegion
         loading
         skeleton={

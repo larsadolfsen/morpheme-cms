@@ -840,6 +840,18 @@ async function checkStartLoading(width, height) {
         return { cards, columns: columns.length, firsts: columns.map((left) => cards.find((c) => c.left === left)) };
       }, skeleton);
     const { page, open, opening } = await visit(60_000);
+    if (held === 'files') {
+      // While the files load, the notices above the dashboard are not known: the title and no skeleton, however long it takes.
+      await page.waitForTimeout(900);
+      const early = await page.evaluate(() => ({
+        skeleton: document.querySelectorAll('.mo-editor-start-loading').length,
+      }));
+      if (early.skeleton) problems.push(`${label}: a skeleton shows while the files load`);
+      open();
+      await opening;
+      await page.close();
+      continue;
+    }
     await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
     await page.waitForTimeout(600);
     const shown = await page.evaluate(() => ({
@@ -905,10 +917,10 @@ async function checkStartLoading(width, height) {
 async function checkStartLoadingBoth(width, height) {
   const pkg = JSON.parse(readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'package.json'), 'utf8'));
   const touch = width < 600;
-  for (const [files, dashboard] of [
-    [700, 700],
-    [300, 700],
-    [700, 100],
+  for (const [files, dashboard, shows] of [
+    [700, 700, true],
+    [300, 700, true],
+    [700, 100, false],
   ]) {
     const label = `${width}px start loading (files ${files} ms, then dashboard ${dashboard} ms)`;
     const page = await browser.newPage({
@@ -963,8 +975,15 @@ async function checkStartLoadingBoth(width, height) {
     const frames = await page.evaluate(() => window.__frames);
     const first = frames.findIndex((f) => f.shown);
     const arrived = frames.findIndex((f) => f.widgets);
-    if (first < 0) problems.push(`${label}: the skeleton never showed`);
+    if (!shows) {
+      if (first >= 0) problems.push(`${label}: the skeleton showed for a dashboard wait shorter than its delay`);
+    } else if (first < 0) problems.push(`${label}: the skeleton never showed`);
     else {
+      // Never while the files load (the page's clock starts before the request, so the files' wait is part of it) and not before the delay after them.
+      if (frames[first].t < files + 200)
+        problems.push(
+          `${label}: the skeleton showed at ${Math.round(frames[first].t)} ms, before the files' ${files} ms and the delay were over`,
+        );
       // A frame without a skeleton, after it first showed and before the widgets came.
       const gap = frames.slice(first, arrived < 0 ? undefined : arrived).filter((f) => !f.shown).length;
       if (gap) problems.push(`${label}: ${gap} frames without a skeleton between its first showing and the widgets`);
@@ -975,6 +994,68 @@ async function checkStartLoadingBoth(width, height) {
     }
     await page.close();
   }
+}
+
+/** With notices above the dashboard (an update to tell of, the first-run card: nothing is stubbed) and the dashboard slow, the first card of the skeleton stands where the widgets' first card comes (within 1 px): the skeleton starts once the files, and so the notices, are there. */
+async function checkStartLoadingNotice(width, height) {
+  const touch = width < 600;
+  const label = `${width}px start loading (with the notices above the dashboard)`;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    locale: 'en-US',
+    reducedMotion: 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  let open;
+  const opened = new Promise((r) => (open = r));
+  const proxy = new Proxy(page, {
+    get: (t, k) =>
+      k === 'route'
+        ? (url, handler) =>
+            t.route(url, async (r) => {
+              if (r.request().url().endsWith('/api/dashboard')) await opened;
+              return handler(r);
+            })
+        : typeof t[k] === 'function'
+          ? t[k].bind(t)
+          : t[k],
+  });
+  const opening = openEditor(proxy, site).catch(() => {});
+  await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no skeleton`));
+  await page.waitForTimeout(600);
+  const tops = (skeleton) =>
+    page.evaluate((skeleton) => {
+      const grid = document.querySelector(
+        skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+      );
+      const lefts = new Map();
+      for (const e of grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? []) {
+        const r = e.getBoundingClientRect();
+        if (r.height && !lefts.has(Math.round(r.left))) lefts.set(Math.round(r.left), r.top);
+      }
+      return {
+        tops: [...lefts],
+        notice: grid?.closest('main')?.querySelectorAll('.mo-notice, [role="status"], [role="alert"]').length ?? 0,
+      };
+    }, skeleton);
+  const before = await tops(true);
+  open();
+  await opening;
+  await page
+    .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+    .catch(() => problems.push(`${label}: no dashboard once loaded`));
+  await page.waitForTimeout(700);
+  const after = await tops(false);
+  for (const [left, top] of before.tops) {
+    const real = after.tops.find(([l]) => l === left);
+    if (!real) problems.push(`${label}: a column at ${left} has no loaded counterpart`);
+    else if (Math.abs(real[1] - top) > 1)
+      problems.push(`${label}: the first card of the column at ${left} moves from ${Math.round(top)} to ${Math.round(real[1])}`);
+  }
+  if (!before.tops.length) problems.push(`${label}: the skeleton has no cards`);
+  await page.close();
 }
 
 /** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
@@ -1198,6 +1279,9 @@ export function register(unit) {
   unit('checkStartLoading 600', () => checkStartLoading(600, 900));
   unit('checkStartLoading 720', () => checkStartLoading(720, 900));
   unit('checkStartLoading 1100', () => checkStartLoading(1100, 900));
+  unit('checkStartLoadingNotice 390', () => checkStartLoadingNotice(390, 844));
+  unit('checkStartLoadingNotice 840', () => checkStartLoadingNotice(840, 900));
+  unit('checkStartLoadingNotice 1280', () => checkStartLoadingNotice(1280, 900));
   unit('checkStartLoadingBoth 390', () => checkStartLoadingBoth(390, 844));
   unit('checkStartLoadingBoth 840', () => checkStartLoadingBoth(840, 900));
   unit('checkStartLoadingBoth 1280', () => checkStartLoadingBoth(1280, 900));

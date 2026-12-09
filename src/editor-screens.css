@@ -600,14 +600,12 @@
   }
 }
 
-/* The list screens' loading skeleton (ListLoading.tsx): hidden until --mo-comp-skeleton-delay has passed, then shown; the rows are the real rows' own
+/* The list screens' and the start screen's loading skeleton (ListLoading.tsx, StartLoading.tsx): hidden until --mo-comp-skeleton-delay has passed, then shown; the rows are the real rows' own
    classes, so their height and place are the loaded rows'. */
 @layer utilities {
-  .mo-editor-list-loading {
-    animation: mo-editor-list-loading-show 0s linear var(--mo-comp-skeleton-delay) backwards;
-  }
+  .mo-editor-list-loading,
   .mo-editor-start-loading {
-    animation: mo-editor-list-loading-show 0s linear backwards;
+    animation: mo-editor-list-loading-show 0s linear var(--mo-comp-skeleton-delay) backwards;
   }
   .mo-editor-list-loading-search {
     flex: 1;
