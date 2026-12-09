@@ -97,10 +97,10 @@
     opacity: 1;
     visibility: visible;
   }
-  .mo-image-frame.mo-is-loading > img {
+  .mo-image-frame.mo-is-loading img {
     opacity: 0;
   }
-  .mo-image-frame.mo-is-loaded > img {
+  .mo-image-frame.mo-is-loaded img {
     opacity: 1;
     transition: opacity var(--mo-sys-motion-spring-fast-effects);
     @starting-style {
