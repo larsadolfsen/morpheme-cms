@@ -4,7 +4,7 @@
 // the widgets come. Only as many as fill the window. Shown after --mo-comp-skeleton-delay (M3: a loading state is shown from 200ms), in CSS, counted
 // from the first of the two waits, so the two make one skeleton; a quick load shows the title and nothing else. The widgets fade in on top
 // (useSkeletonLeave).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { defaultDashboard } from './dashboard.mjs';
 import type { StoredDashboard } from './dashboard.mjs';
 import { cmsWidgets } from './cmsWidgets';
@@ -22,19 +22,23 @@ const HEIGHTS: Record<string, [string, string] | null> = {
 };
 const OTHER: [string, string] = ['7.75rem', '9rem'];
 
-// When the wait began, kept from the first skeleton to the second one that takes its place in the same render, so the 200 ms are counted once.
-let since: number | null = null;
-let endedAt = 0;
+// When the wait began, kept from the first skeleton to the second one that takes its place in the same commit (the new one renders while the old one is
+// still mounted), so the 200 ms are counted once. A skeleton that starts with none mounted starts the count.
+let since = 0;
+let mounted = 0;
 
 export default function StartLoading({ dashboard }: { dashboard?: StoredDashboard | null }) {
   const root = useRef<HTMLDivElement>(null);
   const medium = useAtLeast('medium');
   const [waited] = useState(() => {
     const now = performance.now();
-    if (since === null || now - endedAt > 100) since = now;
+    if (!mounted) since = now;
     return now - since;
   });
-  useEffect(() => () => void (endedAt = performance.now()), []);
+  useLayoutEffect(() => {
+    mounted++;
+    return () => void mounted--;
+  }, []);
   const cards = (dashboard ?? defaultDashboard(() => '')).widgets.flatMap(({ widget }) => {
     const heights = widget in HEIGHTS ? HEIGHTS[widget] : OTHER;
     return heights
