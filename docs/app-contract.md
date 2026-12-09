@@ -247,6 +247,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/lib/hooks`
 - `@morphemecms/cms/lib/versions.mjs`
 - `@morphemecms/cms/lib/appDefinition.mjs`
+- `@morphemecms/cms/lib/firstSection.mjs`
 
 ### Limits
 

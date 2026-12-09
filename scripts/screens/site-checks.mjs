@@ -379,7 +379,9 @@ async function checkPagesStayStill(width) {
             if (entry.hadRecentInput) continue;
             seen.all += entry.value;
             const inView = entry.sources.some((source) =>
-              [source.previousRect, source.currentRect].some((box) => box.width * box.height > 0 && box.top < innerHeight && box.bottom > 0),
+              [source.previousRect, source.currentRect].some(
+                (box) => box.width * box.height > 0 && box.top < innerHeight && box.bottom > 0,
+              ),
             );
             if (inView) seen.first += entry.value;
           }
@@ -390,7 +392,8 @@ async function checkPagesStayStill(width) {
               const key = `${selector}#${i}`;
               if (seen.boxes.has(key)) return;
               const rect = el.getBoundingClientRect();
-              if (rect.width && rect.height) seen.boxes.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], inFirstScreen: rect.top < innerHeight });
+              if (rect.width && rect.height)
+                seen.boxes.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], inFirstScreen: rect.top < innerHeight });
             });
           requestAnimationFrame(read);
         };
@@ -424,7 +427,9 @@ async function checkPagesStayStill(width) {
           const box = document.querySelectorAll(selector)[Number(index)].getBoundingClientRect();
           const now = [box.x, box.y, box.width, box.height];
           if (rect.some((value, k) => Math.abs(value - now[k]) > 1))
-            moved.push(`${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`);
+            moved.push(
+              `${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`,
+            );
         }
         return { first, all, moved };
       });

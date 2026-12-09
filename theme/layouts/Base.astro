@@ -201,11 +201,15 @@ const jsonLd = {
 
     <Header />
 
+    {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown), and the booking button. They are fixed,
+         so their place in the source is free: it is before the end of the first section (the `rel="expect"` target), so each is drawn whole
+         with the first screen and nothing in it moves while the rest of the page loads. */}
+    <ActionBar />
+    <BookingFab />
+
     <main id="main-content" tabindex="-1" class="mo-main">
       <Fragment set:html={content} />
     </main>
-
-    <BookingFab />
 
     {banner && <CookieConsent />}
     {/* The pop-ups for this page ("Promotion" in the editor). */}
@@ -318,8 +322,6 @@ const jsonLd = {
         }).observe(heroCta);
       }
     </script>
-    {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown). */}
-    <ActionBar />
     <AppSlot name="body-end" />
   </body>
 </html>
