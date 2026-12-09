@@ -387,7 +387,7 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
     try {
       if (!el.matches(':popover-open')) el.showPopover();
       // Only one tooltip is open at a time, so one anchor name does: the CSS (editor.css, .mo-editor-tooltip) places it at the element.
-      if (anchoredByCss) (anchor as HTMLElement).style.setProperty('anchor-name', '--editor-tooltip');
+      if (anchoredByCss) setAnchorNames(anchor as HTMLElement, [...anchorNames(anchor as HTMLElement), '--editor-tooltip']);
       else placeTip(el, anchor);
       shownAt.current = anchor as HTMLElement;
     } catch {}
@@ -395,7 +395,12 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   const hide = () => {
     clearTimeout(timer.current);
     const el = tip.current;
-    shownAt.current?.style.removeProperty('anchor-name');
+    // Only its own name goes: a menu open at the same button keeps the name it is placed by.
+    if (shownAt.current)
+      setAnchorNames(
+        shownAt.current,
+        anchorNames(shownAt.current).filter((n) => n !== '--editor-tooltip'),
+      );
     shownAt.current = null;
     try {
       if (el?.matches(':popover-open')) el.hidePopover();
@@ -427,7 +432,8 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
     },
     onKeyDown: (e) => {
       own.onKeyDown?.(e);
-      if (e.key === 'Escape') hide();
+      // Escape, and the keys that open or press the button: the tip is gone before the menu it opens is drawn under the button.
+      if (['Escape', 'Enter', ' '].includes(e.key)) hide();
     },
   };
   return {
@@ -2200,7 +2206,8 @@ export function Menu({
       }
     };
     place();
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
+    // A disabled row cannot take the focus (Bold with no text under the cursor is the first row of the bar's menu), so the first is the first enabled one.
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
     const first = items.find((i) => i.getAttribute('aria-checked') === 'true') ?? items[0];
     // With a key the first choice has the focus; with the mouse the menu itself (arrow keys work, no ring on a choice), except a bar's menu,
     // whose text keeps the cursor.
@@ -2321,6 +2328,10 @@ export function Menu({
 }
 
 // The anchor names on a button (a menu hands over to the next at the same button while the first is still leaving: each keeps its own name until it has left).
+const setAnchorNames = (anchor: HTMLElement, names: string[]) => {
+  if (names.length) anchor.style.setProperty('anchor-name', [...new Set(names)].join(', '));
+  else anchor.style.removeProperty('anchor-name');
+};
 const anchorNames = (anchor: HTMLElement) =>
   anchor.style
     .getPropertyValue('anchor-name')
