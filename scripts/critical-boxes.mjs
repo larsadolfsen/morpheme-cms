@@ -1,72 +1,129 @@
-// The first paint keeps its boxes: on a page, every element in the first viewport has the same box (within 1 px) with only the
-// critical CSS (the full sheet's link blocked) as after the full sheet has applied. A rule the critical CSS lacks changes the size of
-// a part of the first screen when the sheet lands, and the page shifts (lib/criticalExtract.mjs). The fonts are loaded in both, so a
-// font swap is not counted. An element that is below the fold in part keeps its place and width, not its height.
+// The first paint keeps its boxes and its looks: on a page, every element in the first viewport has the same box (within 1 px) and the
+// same computed style (the properties below) with only the critical CSS (the full sheet's link blocked) as after the full sheet has
+// applied. A rule the critical CSS lacks changes the size or the look of a part of the first screen when the sheet lands, and the page
+// shifts or flashes (lib/criticalExtract.mjs). The page's scripts run in both, so a state a script sets (the current dot, `mo-js`) is
+// there before the full sheet arrives, as it is for a visitor. The fonts are loaded in both, so a font swap is not counted. An element
+// that is below the fold in part keeps its place and width, not its height.
 import { chromium } from 'playwright';
 import { serveBuilt } from './built-site.mjs';
 
-/** The pages and widths measured: the home page, two block pages with scripts and images, and three of the heaviest pages. */
-export const BOX_PAGES = ['/', '/blocks/carousel/', '/blocks/image-grid/', '/contact/', '/blocks/tables/', '/blocks/section-colours/'];
-export const BOX_WIDTHS = [390, 1280];
-const HEIGHT = 800;
+/** The pages measured: the home page, a page with a header menu, two block pages with scripts and images, the testimonials with their
+ * dots and clamped text, and three of the heaviest pages. */
+export const BOX_PAGES = [
+  '/',
+  '/contact/',
+  '/blocks/carousel/',
+  '/blocks/image-grid/',
+  '/blocks/testimonials/',
+  '/blocks/tables/',
+  '/blocks/section-colours/',
+];
+/** The widths measured and the height of the screen at each (a phone and a computer). */
+export const BOX_SCREENS = [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+];
+/** The computed properties that make a difference on the first paint besides the size (the box, compared on its own): display, position,
+ * overflow, how an image fills its box, opacity, visibility, transform, the mask and the colours. */
+export const STYLE_PROPERTIES = [
+  'display',
+  'position',
+  'overflow-x',
+  'overflow-y',
+  'object-fit',
+  'opacity',
+  'visibility',
+  'transform',
+  'color',
+  'background-color',
+  'border-top-color',
+  'border-top-width',
+  'mask-image',
+];
+/** Properties of an element that a script changes after the first paint by design, so the two states differ: `[selector, property]`
+ * with the reason. None today: a difference is a rule the critical CSS lacks. */
+export const SCRIPTED = /** @type {{ selector: string, property: string, reason: string }[]} */ ([]);
 
-/** The boxes of the first viewport, in document order. @param {import('playwright').Page} page */
-const boxesOf = (page) =>
-  page.evaluate(() => {
+/** The elements of the page in document order with their box and computed style. `where` is the element's place in the document, the
+ * same in both runs: the page's markup does not change. @param {import('playwright').Page} page @param {string[]} properties */
+const elementsOf = (page, properties) =>
+  page.evaluate((properties) => {
     const skip = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TITLE', 'HEAD', 'NOSCRIPT', 'TEMPLATE']);
-    const seen = new Map();
     const out = [];
+    let at = 0;
     for (const el of document.body.querySelectorAll('*')) {
-      if (skip.has(el.tagName) || el.closest('template, svg, [hidden], dialog:not([open])')) continue;
+      const where = at++;
+      if (skip.has(el.tagName) || el.closest('template, svg, dialog:not([open])')) continue;
       const style = getComputedStyle(el);
-      if (style.position === 'fixed' || style.visibility === 'hidden') continue;
       const box = el.getBoundingClientRect();
-      if ((!box.width && !box.height) || box.top >= innerHeight) continue;
-      const name = `${el.tagName.toLowerCase()}.${(el.getAttribute('class') || '').trim().replace(/\s+/g, '.').slice(0, 50)}`;
-      const nth = (seen.get(name) ?? 0) + 1;
-      seen.set(name, nth);
-      out.push({ id: `${name}#${nth}`, x: box.x, y: box.y, w: box.width, h: box.height, cut: box.bottom > innerHeight });
+      const shown = style.display !== 'none' && (box.width || box.height) && box.top < innerHeight;
+      const name = `${el.tagName.toLowerCase()}.${(el.getAttribute('class') || '').trim().replace(/\s+/g, '.').slice(0, 60)}`;
+      out.push({
+        where,
+        name,
+        shown,
+        x: box.x,
+        y: box.y,
+        w: box.width,
+        h: box.height,
+        cut: box.bottom > innerHeight,
+        style: Object.fromEntries(properties.map((p) => [p, style.getPropertyValue(p)])),
+      });
     }
     return out;
-  });
+  }, properties);
 
-/** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {number} width @param {boolean} full */
-async function snapshot(browser, site, path, width, full) {
-  const context = await browser.newContext({ viewport: { width, height: HEIGHT } });
+/** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {{ width: number, height: number }} screen @param {boolean} full */
+async function snapshot(browser, site, path, screen, full) {
+  const context = await browser.newContext({ viewport: screen });
   try {
     const page = await context.newPage();
     if (!full) await page.route(/\.css(\?|$)/, (route) => route.abort());
     await page.goto(site + path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(600);
-    return await boxesOf(page);
+    return await elementsOf(page, STYLE_PROPERTIES);
   } finally {
     await context.close();
   }
 }
 
-/** The elements of the first viewport whose box moves by more than 1 px when the full sheet applies.
- * @param {string} dist a built site @returns {Promise<string[]>} one line per page and width with the first elements that moved */
+/** What differs for the elements of the first viewport between the first paint (the critical CSS) and the full sheet.
+ * @param {Awaited<ReturnType<typeof elementsOf>>} first @param {Awaited<ReturnType<typeof elementsOf>>} full @returns {string[]} one line per element */
+export function compareSnapshots(first, full) {
+  const later = new Map(full.map((el) => [el.where, el]));
+  const r = (box) => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.w)}x${Math.round(box.h)}`;
+  return first.flatMap((a) => {
+    const b = later.get(a.where);
+    if (!b || !(a.shown || b.shown)) return [];
+    const lines = [];
+    const cut = a.cut || b.cut;
+    if (a.shown && b.shown && ['x', 'y', 'w', ...(cut ? [] : ['h'])].some((f) => Math.abs(a[f] - b[f]) > 1))
+      lines.push(`${a.name} box ${r(a)} -> ${r(b)}`);
+    for (const property of STYLE_PROPERTIES) {
+      if (a.style[property] === b.style[property]) continue;
+      if (SCRIPTED.some((s) => s.property === property && a.name.includes(s.selector))) continue;
+      lines.push(`${a.name} ${property} ${a.style[property]} -> ${b.style[property]}`);
+    }
+    return lines;
+  });
+}
+
+/** The elements of the first viewport whose box or look changes when the full sheet applies.
+ * @param {string} dist a built site @returns {Promise<string[]>} one line per page and width with the first elements that changed */
 export async function criticalBoxProblems(dist) {
   const { server, site } = await serveBuilt(dist);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const problems = [];
   try {
     for (const path of BOX_PAGES)
-      for (const width of BOX_WIDTHS) {
-        const first = await snapshot(browser, site, path, width, false);
-        const full = new Map((await snapshot(browser, site, path, width, true)).map((box) => [box.id, box]));
-        const moved = first.flatMap((a) => {
-          const b = full.get(a.id);
-          if (!b) return [`${a.id} is gone`];
-          const fields = a.cut || b.cut ? ['x', 'y', 'w'] : ['x', 'y', 'w', 'h'];
-          if (!fields.some((f) => Math.abs(a[f] - b[f]) > 1)) return [];
-          const r = (box) => `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.w)}x${Math.round(box.h)}`;
-          return [`${a.id} ${r(a)} -> ${r(b)}`];
-        });
+      for (const screen of BOX_SCREENS) {
+        const first = await snapshot(browser, site, path, screen, false);
+        const full = await snapshot(browser, site, path, screen, true);
+        const moved = compareSnapshots(first, full);
         if (moved.length)
           problems.push(
-            `${path} at ${width}: ${moved.length} of ${first.length} elements change their box when the full sheet applies, e.g. ${moved.slice(0, 3).join('; ')}`,
+            `${path} at ${screen.width}: ${moved.length} differences between the critical CSS alone and the full sheet, e.g. ${moved.slice(0, 4).join('; ')}`,
           );
       }
   } finally {
