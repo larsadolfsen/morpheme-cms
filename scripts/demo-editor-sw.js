@@ -94,9 +94,10 @@ async function text(path, f) {
   return null;
 }
 
-// Two things a Preview's QA can set in the address of the editor (the page's address is the fetch's referrer, the part after # is not in it):
+// Three things a Preview's QA can set in the address of the editor (the page's address is the fetch's referrer, the part after # is not in it):
 // `/editor/?demo-build=failed`: the website's build of a save fails (src/deploy.ts waitForSite: the save ends as "Not live" with the build's link);
-// `/editor/?cms=held|failed|stuck|trying#morpheme`: the Morpheme page in that state (cmsFixture). Without them a save goes live at once.
+// `/editor/?cms=held|failed|stuck|trying#morpheme`: the Morpheme page in that state (cmsFixture). `/editor/?store=scores#appearance/theme-store`: the store has two themes, one with an accessibility score and one without (storeFixture).
+// Without them a save goes live at once.
 const askedFor = (request, name) => {
   try {
     return new URL(request.referrer).searchParams.get(name);
@@ -213,6 +214,35 @@ const cmsFixture = (state, running) => {
   return { ...base, checked: { at, latest: null } };
 };
 
+// The store's catalog for `?store=scores`: two themes, one with the score the store keeps from `morpheme accessibility` and one never measured, which has
+// none (the same two as STORE_CATALOG in scripts/built-site.mjs, which the screens check uses). 8 is the theme contract (THEME_API in lib/contracts.mjs).
+const storeFixture = {
+  apps: [],
+  themes: [
+    {
+      id: 'theme_0123456789abcdef',
+      handle: 'example-studio/scored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Scored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      score: 87,
+      files: [{ path: 'theme.json', oid: '1'.repeat(40) }],
+    },
+    {
+      id: 'theme_fedcba9876543210',
+      handle: 'example-studio/unscored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Unscored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      files: [{ path: 'theme.json', oid: '2'.repeat(40) }],
+    },
+  ],
+};
+
 // What the editor's other screens ask of the Worker, made up as scripts/built-site.mjs does for the screens checks.
 const fakes = {
   '/api/cms': async (request) => {
@@ -237,7 +267,7 @@ const fakes = {
   '/api/autosave/flush': () => json({ error: 'off' }, 409),
   '/api/r2': () => json({ bound: false, bucket: 'ready' }),
   '/api/store/connection': () => json({ connected: false, mayChange: false }),
-  '/api/store/catalog': () => json({ connected: false }),
+  '/api/store/catalog': (request) => json(askedFor(request, 'store') === 'scores' ? storeFixture : { connected: false }),
 };
 
 // "Reset": the page asks, and every save is gone; the demo's own content is back.

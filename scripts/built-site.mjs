@@ -102,7 +102,7 @@ function workerAnswer(route, body, texts) {
   return null;
 }
 
-// The app store, as the site's Worker passes it on (packages/editor/worker/store.js), made up: one app and one theme in
+// The app store, as the site's Worker passes it on (packages/editor/worker/store.js), made up: one app and two themes in
 // the catalog's shape, and no file by any id.
 const STORE_CATALOG = {
   apps: [
@@ -118,15 +118,29 @@ const STORE_CATALOG = {
       files: [{ path: 'index.ts', oid: '0'.repeat(40) }],
     },
   ],
+  // Two themes in the shape the store keeps (an id `theme_<16 hex>` and a handle): one with the accessibility score the store
+  // keeps from `morpheme accessibility` and one never measured, which has none (src/themeAccessibility.mjs ringScoreOf).
   themes: [
     {
-      id: 'sample-theme',
+      id: 'theme_0123456789abcdef',
+      handle: 'example-studio/scored-theme',
       version: '1.0.0',
       api: THEME_API,
-      name: 'Sample theme',
+      name: 'Scored theme',
       author: 'Example Studio',
       icon: 'palette',
+      score: 87,
       files: [{ path: 'theme.json', oid: '1'.repeat(40) }],
+    },
+    {
+      id: 'theme_fedcba9876543210',
+      handle: 'example-studio/unscored-theme',
+      version: '1.0.0',
+      api: THEME_API,
+      name: 'Unscored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      files: [{ path: 'theme.json', oid: '2'.repeat(40) }],
     },
   ],
 };
