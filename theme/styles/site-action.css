@@ -11,6 +11,14 @@
   .mo-action-bar {
     transition: transform var(--mo-sys-motion-spring-slow-spatial);
   }
+  /* The FAB and the bar are fixed to the screen but stand in the source after the page's content, so the browser can draw them half made while the HTML arrives (a FAB
+     without its label, a bar with one button across it) and each then widens. With scripts on they are drawn once the page is read and its scripts have run (Base.astro adds mo-ready to <html>);
+     visibility keeps them out of the accessibility tree meanwhile. Without scripts nothing waits. */
+  @media (scripting: enabled) {
+    :where(html:not(.mo-ready)) :is([data-fab], .mo-action-bar) {
+      visibility: hidden;
+    }
+  }
   .mo-action-bar[data-hidden] {
     transform: translateY(100%);
   }

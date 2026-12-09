@@ -359,12 +359,13 @@ async function checkImageSkeletonCorners() {
 async function checkBlockPagesStayStill(width) {
   const label = `${width}px block pages stay still`;
   const parts = [
-    { selector: 'nav.mo-header__nav', reserved: false },
-    { selector: '.mo-block-imagegrid__filter', reserved: true },
-    { selector: '.mo-block-testimonials__filters', reserved: true },
-    { selector: '.mo-carousel__indicator', reserved: true },
-    { selector: '.mo-carousel', reserved: false },
-    { selector: '.mo-carousel__item-mask', reserved: false },
+    { selector: 'nav.mo-header__nav', reserved: false, grows: false },
+    { selector: '.mo-block-imagegrid__filter', reserved: true, grows: false },
+    { selector: '.mo-block-testimonials__filters', reserved: true, grows: false },
+    { selector: '.mo-carousel__indicator', reserved: true, grows: false },
+    // The items of a carousel arrive with the HTML, so its height grows until they are all there; nothing painted moves (CLS), its place and width are final.
+    { selector: '.mo-carousel', reserved: false, grows: true },
+    { selector: '.mo-carousel__item-mask', reserved: false, grows: true },
   ];
   const paths = ['/blocks/image-grid/', '/blocks/testimonials/', '/blocks/carousel/'];
   await Promise.all(
@@ -383,13 +384,13 @@ async function checkBlockPagesStayStill(width) {
           for (const entry of list.getEntries()) if (!entry.hadRecentInput) seen.shifts += entry.value;
         }).observe({ type: 'layout-shift', buffered: true });
         const read = () => {
-          for (const { selector, reserved } of parts)
+          for (const { selector, reserved, grows } of parts)
             document.querySelectorAll(selector).forEach((el, i) => {
               const key = `${selector}#${i}`;
               if (seen.first.has(key)) return;
               const rect = el.getBoundingClientRect();
               if (!rect.width || !rect.height || (!reserved && getComputedStyle(el).visibility !== 'visible')) return;
-              seen.first.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], inFirstScreen: rect.top < innerHeight });
+              seen.first.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], grows, inFirstScreen: rect.top < innerHeight });
             });
           requestAnimationFrame(read);
         };
@@ -410,19 +411,19 @@ async function checkBlockPagesStayStill(width) {
         await context.close();
         return;
       }
-      // Every script has run when the page has loaded (Base.astro sets mo-loaded then); the fonts and the frames after it are given a moment.
-      await page.waitForFunction(() => document.documentElement.classList.contains('mo-loaded'), null, { timeout: 60000 }).catch(() => {});
+      // Every script has run when the page is read (Base.astro sets mo-ready then); the fonts and the frames after it are given a moment.
+      await page.waitForFunction(() => document.documentElement.classList.contains('mo-ready'), null, { timeout: 60000 }).catch(() => {});
       await animationsSettled(page);
       await page.waitForTimeout(500);
       const found = await page.evaluate(() => {
         const { shifts, first } = window.__still;
         const moved = [];
-        for (const [key, { rect, inFirstScreen }] of first) {
+        for (const [key, { rect, grows, inFirstScreen }] of first) {
           if (!inFirstScreen) continue;
           const [selector, index] = key.split('#');
           const box = document.querySelectorAll(selector)[Number(index)].getBoundingClientRect();
           const now = [box.x, box.y, box.width, box.height];
-          if (rect.some((value, k) => Math.abs(value - now[k]) > 1))
+          if (rect.some((value, k) => !(grows && k === 3) && Math.abs(value - now[k]) > 1))
             moved.push(
               `${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`,
             );
