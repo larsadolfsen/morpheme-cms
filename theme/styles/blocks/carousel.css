@@ -312,7 +312,7 @@
     padding: 0.25rem 0;
   }
   .mo-js .mo-block-carousel__show-all > .mo-button {
-    margin-inline-end: calc(-1 * var(--mo-comp-button-text-padding, 1rem));
+    margin-inline-end: calc(-1 * var(--mo-comp-button-inline));
   }
   /* M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead [of Show all]. Place the arrow icon directly next to the header or in the
      same row. Make sure the header is also displayed on the page of all carousel items." and "Headers should align with the leading edge, and the arrow icon should have a size of 48dp."
