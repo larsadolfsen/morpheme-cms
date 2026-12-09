@@ -7,6 +7,8 @@ import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
+import { criticalBoxProblems } from './critical-boxes.mjs';
+import { criticalSizeProblems } from './critical-size.mjs';
 import { demoSite } from './demo-site.mjs';
 import {
   demoBlockPages,
@@ -42,6 +44,12 @@ try {
   const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(home)?.[1];
   if (!critical) throw new Error('The built home page has no critical CSS (<style data-critical>).');
   if (!critical.includes('@font-face')) throw new Error("The home page's critical CSS has no @font-face.");
+  // Every built page's critical CSS is only the first screen's, never the whole sheet (scripts/critical-size.mjs).
+  const tooBig = criticalSizeProblems(join(dir, 'dist'));
+  if (tooBig.length) throw new Error(tooBig.join('\n'));
+  // Nothing in the first viewport changes its box when the full sheet applies (scripts/critical-boxes.mjs).
+  const moved = await criticalBoxProblems(join(dir, 'dist'));
+  if (moved.length) throw new Error(moved.join('\n'));
   console.log('\nThe demo works with the CMS.');
 } catch (error) {
   if (error?.message) console.error(error.message);

@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { criticalSizeProblems } from './critical-size.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const pkgDir = fileURLToPath(new URL('../', import.meta.url));
@@ -65,6 +66,10 @@ run(site, 'git', ['add', '-A']);
 run(site, 'git', ['-c', 'user.name=starter', '-c', 'user.email=starter@example.com', 'commit', '-q', '-m', 'Starter']);
 npmRun(site, 'run', 'check');
 npmRun(site, 'run', 'build');
+{
+  const tooBig = criticalSizeProblems(join(site, 'dist'));
+  if (tooBig.length) throw new Error(tooBig.join('\n'));
+}
 // A site updated from before 0.17 has pages with blocks that have become others: its check:editor must still pass (it only says
 // so), `morpheme migrate` writes them in the new form, and then nothing is left to migrate (see lib/migrate-content.mjs).
 {
