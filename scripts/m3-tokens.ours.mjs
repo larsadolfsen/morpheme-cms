@@ -108,11 +108,6 @@ export const ours = [
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-text-padding',
-    reason:
-      'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
-  },
-  {
     token: '--mo-comp-button-toggle-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',

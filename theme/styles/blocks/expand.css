@@ -22,7 +22,7 @@
   .mo-block-list__button {
     margin-top: 0.5rem;
     /* A text button has no container at rest, so its label stands in from its edge by the button's side padding: the button moves out by that much and its label lines up with the list's edge. */
-    margin-inline-start: calc(-1 * var(--mo-comp-button-text-padding, 1rem));
+    margin-inline-start: calc(-1 * var(--mo-comp-button-inline));
   }
   /* A button with a page is a link (ArrowLink): it has no side padding to pull out, so it stands at the list's edge. */
   .mo-block-list__button.mo-is-link {
@@ -37,7 +37,7 @@
      pull out by a text button's side padding, so the buttons themselves have none. */
   .mo-block-more > .mo-block-buttons__row {
     margin-top: 0.5rem;
-    margin-inline-start: calc(-1 * var(--mo-comp-button-text-padding, 1rem));
+    margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
     gap: 0;
   }
   .mo-block-more > .mo-block-buttons__row > .mo-block-list__button {
@@ -45,7 +45,7 @@
   }
   /* The row is pulled out by a text button's padding; a link in it gets the same padding back so it lines up with the list. */
   .mo-block-more > .mo-block-buttons__row > .mo-block-list__button.mo-is-link {
-    padding-inline-start: var(--mo-comp-button-text-padding, 1rem);
+    padding-inline-start: var(--mo-comp-button-small-leading-space);
   }
   .mo-block-more[data-cut] [data-extra],
   .mo-block-more[data-cut] li:has(> [data-extra]) {
@@ -104,7 +104,7 @@
   }
   /* Text buttons under a row's text (accordion/Accordion.tsx, accordion/PageRow.tsx): the same shift, so their labels line up with the text above. */
   .mo-block-accordion__row-links:has(> :where(.mo-button).mo-is-text) {
-    margin-inline-start: calc(-1 * var(--mo-comp-button-text-padding, 1rem));
+    margin-inline-start: calc(-1 * var(--mo-comp-button-small-leading-space));
     column-gap: 0.5rem;
     margin-block-end: calc((1.25rem - var(--mo-comp-button-small-container-height, 3rem)) / 2);
   }
