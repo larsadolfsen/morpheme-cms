@@ -3,5 +3,5 @@
   "kind": "paragraph",
   "mark": "improvement",
   "title": "Image loading",
-  "text": "A slow image no longer leaves a blank gap in the page. If a picture has not arrived after a moment, a pulsing placeholder shows where it will be, and the picture fades in on top. Pictures that fail show their alt text."
+  "text": "A slow image no longer leaves a blank gap in the page. If an image has not arrived after a moment, a pulsing placeholder shows where it will be, and the image fades in on top. Images that fail show their alt text."
 }
