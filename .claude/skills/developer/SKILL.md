@@ -122,6 +122,12 @@ of a new session follows the same rule: check in first. The PM keeps the order (
 <branch>` for a new branch, `git push origin <branch>` after that, with nothing before or after it (no `cd`, `&&`, `;`, pipe or
 `2>&1`). If the push is refused, do not retry: tell the PM.
 
+**A bug you cause is yours** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced it"). Before you send
+`ready`, look at every page and screen your change touches, at 390 and 1280 px, for anything that goes wrong that the base does not
+do, and fix it in the same pull request. Never leave a fault your change causes as a note, a "known behaviour" or a lead for later. A
+`FAIL (not on the list)` from QA is yours to fix like any other fail. A fault the base has too: tell the PM, who sends it to the
+Architect.
+
 ## 3c. While you work: `npm run check:fast`
 
 Run `npm run check:fast` while you build (after each step): it runs only the checks your changed files can break and prints what it skipped

@@ -164,7 +164,8 @@ merges when all of this holds:
 **A bug goes back to the pull request that caused it** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced
 it"). A fault QA reports as `FAIL (not on the list)` is a fail like any other: the developer of that pull request fixes it before the
 merge. The PM never parks a fault as a lead in the plan. A fault the base has too (QA's `NOTE ... on the base`) goes to the Architect,
-who places it.
+who places it. The PM merges no pull request whose description, developer report or QA report names a fault the pull request causes,
+whatever it is called (a note, a known behaviour, a lead).
 
 A pull request that conflicts, has no `check` job or has the wrong changeset goes back to its session: merge the base branch in (never
 a rebase, amend or force-push on someone else's branch) or fix the changeset. When a branch is red after a merge, the PM fixes forward,
