@@ -220,6 +220,12 @@ files), as a second pull request after the first merges or as a follow-up on its
 Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
 task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
 
+**No more than can be finished** (owner, 9 Dec 2026: "It it important that it doesn't start more than it can finish within the five
+hour token window"). At most 3 developer steps are open at once, each counted from its session's start until its pull request is
+merged, plus one QA session per step; a new step starts only when one is merged. Before every `create_session` the PM reads its own
+record (`get_session` with no id): if `rate_limit_info.status` is not `allowed`, or `isUsingOverage` is true, it starts nothing and
+tells the owner. No tool shows how much of the window is used, so the limit is a fixed number, not a measurement.
+
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced
 "Using developer", and merges nothing from one that never did. The first prompt also carries:
