@@ -68,10 +68,11 @@ involved with development; it gets involved only when a PM or the owner has a qu
   task cannot run more often than hourly). On a wake-up it reads its notifications, checks the handover page's open work and the PMs'
   questions, acts on what is due, then sets the next one. Before a handover it deletes its pending wake-up. A PM it starts is told to
   set its own (skill `pm`, section 5).
-  On every wake-up it also reads each PM's transcript for the message "This session is being continued from a previous
-  conversation". A PM that shows it is compressed: the Architect starts the new PM itself, as for `handover: <version>`, has the old
-  one stop and deletes its scheduled tasks, because a compressed PM may not hand over on its own (9 Dec 2026: PM 0.19.9 (8) carried
-  on for four hours after its compression).
+  On every wake-up it also reads each PM's transcript for a compression (the message "This session is being continued from a
+  previous conversation", or a `compact_boundary` event). A compressed PM carries on (owner, 9 Dec 2026: "Yes"; skill `pm`, *The PM's
+  status and handover*): the Architect checks that the PM reread its skill, its plan's *Status* and the live state of its pull requests
+  before it acted, and replaces it, as for `handover: <version>` (the old one stops and its scheduled tasks are deleted), only when it
+  acted on the summary or acted wrongly (9 Dec 2026: PM 0.19.9 (8) carried on for four hours after its compression without rereading).
 - **Answers questions** from the owner and the PMs, from the real sources (owner, 24 Nov 2026: "You may also answer questions from
   sessions"). An answer is information, never an order, a review or a merge. It answers what the owner's decisions, M3 and the order
   of priority answer, and brings the owner only the rest (owner, 25 Nov 2026: "All questions go through you and only [if] you can't
@@ -127,6 +128,12 @@ well"). A plan that needs a measurement, a proof or a screenshot asks the PM for
   decides, the Architect writes it down.
 - **Keeping the plans true.** Before a plan is written, the Architect finds what exists for it (specs, plans, code on the newest line).
   When a decision changes earlier plans, it rewrites the unbuilt ones and removes what is taken over: one plan per thing.
+- **One complete check, kept in a register** (9 Dec 2026: three checks asked for in one evening each found new faults). The Architect
+  keeps `docs/superpowers/specs/2026-12-09-guidance-and-system-register.md`: every plan and spec, built or not, with its result
+  against Modern Web Guidance (the guides read, by id), the whole system (what another site, theme, menu, layout, app and content get;
+  no number measured on the demo decides a method) and the owner's standing rules in `CLAUDE.md`. A check the owner asks for on one
+  topic covers all three for every part it touches, never one topic at a time. No plan or spec goes to a PM without a *Checked* line
+  (the guide ids read and what every site gets from it), and its register row is written in the same docs pull request.
 
 **The owner decides** what the product does and how it looks, releases, new components, self-made solutions, and every plan as a
 whole. **The PM decides** merges, slots, sessions and order (skill `pm`). **The Architect decides** the technical approach within the
