@@ -787,6 +787,67 @@ async function checkLightboxRadius(kind, width, height) {
   await page.close();
 }
 
+/** A2 (plan `2026-12-02-0-19-9.md`, batch 15): the Lightbox opens and closes over a page that stays (M3, Transition patterns, *Container transform*: only the container and what it holds move; the rest of the page is not part of it). Every frame of the transition
+ * reads the opacity of the root's two snapshots (`::view-transition-old(root)` and `::view-transition-new(root)`): both are 1 all the way, so the page never dips behind the Lightbox. */
+async function checkLightboxPageStays(kind, width, height) {
+  const label = `${width}px ${kind} lightbox page stays`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moRoot = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const frames = [];
+      let done = false;
+      window.__moRoot.push(frames);
+      transition.finished.then(
+        () => (done = true),
+        () => (done = true),
+      );
+      transition.ready
+        .then(() => {
+          const read = () => {
+            if (done) return;
+            const opacity = (pseudo) => parseFloat(getComputedStyle(document.documentElement, pseudo).opacity);
+            frames.push([opacity('::view-transition-old(root)'), opacity('::view-transition-new(root)')]);
+            if (frames.length < 600) requestAnimationFrame(read);
+          };
+          requestAnimationFrame(read);
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  const judge = (at, frames) => {
+    if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
+    const dips = frames.filter(([o, n]) => o !== 1 || n !== 1);
+    if (dips.length) problems.push(`${label}: ${at}: the page's snapshots are not drawn at full opacity in ${dips.length} of ${frames.length} frames (first: ${JSON.stringify(dips[0])})`);
+  };
+  await tapper.click();
+  await page.waitForTimeout(2500);
+  judge('opening', (await page.evaluate(() => window.__moRoot))[0] ?? []);
+  await dialog.locator('[data-dialog-close]').click();
+  await page.waitForTimeout(2500);
+  judge('closing', (await page.evaluate(() => window.__moRoot))[1] ?? []);
+  await page.close();
+}
+
 /** The Lightbox's images move laterally (M3, Transition patterns, *Lateral*: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
  * Instead elements are grouped and slide in unison, creating a strong peer relationship"; plan `2026-12-02-0-19-9.md`, batch 8 step 3): Previous, Next, the arrow keys, Home and End are a view transition of the
  * type `lateral-next` or `lateral-previous` in which the track is one named group (`mo-lateral`) that slides, with no fade, towards the inline start (next) or the inline end (previous), mirrored in right to left
@@ -4873,6 +4934,8 @@ export function register(unit) {
   for (const kind of ['carousel', 'imagegrid']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
+    unit(`checkLightboxPageStays ${kind} 390`, () => checkLightboxPageStays(kind, 390, 800));
+    unit(`checkLightboxPageStays ${kind} 1280`, () => checkLightboxPageStays(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
