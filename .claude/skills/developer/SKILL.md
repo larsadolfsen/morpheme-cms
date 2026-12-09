@@ -128,6 +128,11 @@ do, and fix it in the same pull request. Never leave a fault your change causes 
 `FAIL (not on the list)` from QA is yours to fix like any other fail. A fault the base has too: tell the PM, who sends it to the
 Architect.
 
+**After a compression, hand over** (owner, 2 Dec 2026; 9 Dec 2026). When your conversation starts with a summary ("This session is
+being continued from a previous conversation"), do no more work on the task. Commit what you have, tell your PM the branch, its head
+sha, what is done and what is left, and push the branch as a handover push (a plain `git push -u origin <branch>` as a command of its
+own, no pull request, so no CI runs) when your PM says so. Then stop: the PM starts a fresh session on your branch.
+
 ## 3c. While you work: `npm run check:fast`
 
 Run `npm run check:fast` while you build (after each step): it runs only the checks your changed files can break and prints what it skipped
