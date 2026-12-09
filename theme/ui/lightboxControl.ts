@@ -584,6 +584,13 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     );
   }
 
+  // The focus goes to the item the Lightbox closes into: the one of the image in view, which is not the one that opened it after a swipe (its image is the named one, the item is
+  // the control around it); where that item has no control of its own, back to what opened it.
+  function restoreFocus() {
+    const item = sources[current]?.closest<HTMLElement>('a[href], button, [tabindex]') ?? null;
+    (item ?? from)?.focus();
+  }
+
   // Closing (the close button, Escape, Back, close()): the image in view shrinks into its item, and the dialog goes when the page changes.
   function leave(close: () => void) {
     if (leaving || opening) return;
@@ -597,7 +604,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
       () => {
         try {
           close();
-          from?.focus();
+          restoreFocus();
         } finally {
           leaving = false;
         }
@@ -614,7 +621,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
         forget();
       }
     });
-    from?.focus();
+    restoreFocus();
     from = null;
     // Closed by its own button or Escape: its history entry goes too, so none is left behind.
     if (history.state?.moLightbox) history.back();

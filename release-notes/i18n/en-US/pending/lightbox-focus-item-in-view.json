@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-focus-item-in-view",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "After you move on in the Lightbox and close it, the focus lands on the image you were viewing"
+}

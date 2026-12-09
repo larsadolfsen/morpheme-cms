@@ -787,6 +787,56 @@ async function checkLightboxRadius(kind, width, height) {
   await page.close();
 }
 
+/** A3 (plan `2026-12-02-0-19-9.md`, batch 15): after Next (or a swipe) the Lightbox closes into the item of the image in view, and the focus goes to that item, not to the one that opened it. Opens the first item, moves on to the third, closes (button, Escape
+ * and Back): the active element is the third item, and that item is in view (the row is not scrolled back to the first item). */
+async function checkLightboxCloseFocus(kind, width, height) {
+  const label = `${width}px ${kind} lightbox focus after a swipe`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const items = kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]') : block.locator('[data-carousel-image]');
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  await items.evaluateAll((els) => els.forEach((el, i) => el.setAttribute('data-test-index', String(i))));
+  for (const closeBy of ['the close button', 'Escape', 'Back']) {
+    await items.nth(0).scrollIntoViewIfNeeded();
+    await items.nth(0).click();
+    await page.waitForTimeout(1200);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(900);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(900);
+    if (closeBy === 'the close button') await dialog.locator('[data-dialog-close]').click();
+    else if (closeBy === 'Escape') await page.keyboard.press('Escape');
+    else await page.goBack();
+    await page.waitForTimeout(1800);
+    const at = await page.evaluate(() => {
+      const mark = (el) => el?.getAttribute('data-test-index');
+      const now = document.activeElement;
+      return mark(now?.closest('[data-test-index]')) ?? mark(now?.querySelector('[data-test-index]')) ?? `none (${now?.tagName})`;
+    });
+    if (at !== '2')
+      problems.push(`${label}: after ${closeBy} the focus is on item ${at}, not on item 3 that the image in view closed into`);
+    // The focus reveals the item it goes to, so the row is not scrolled back to the first item: the third item is in view.
+    const seen = await items.nth(2).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+    });
+    if (!seen) problems.push(`${label}: after ${closeBy} item 3 is not in view`);
+  }
+  await page.close();
+}
+
 /** The Lightbox's images move laterally (M3, Transition patterns, *Lateral*: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
  * Instead elements are grouped and slide in unison, creating a strong peer relationship"; plan `2026-12-02-0-19-9.md`, batch 8 step 3): Previous, Next, the arrow keys, Home and End are a view transition of the
  * type `lateral-next` or `lateral-previous` in which the track is one named group (`mo-lateral`) that slides, with no fade, towards the inline start (next) or the inline end (previous), mirrored in right to left
@@ -4873,6 +4923,8 @@ export function register(unit) {
   for (const kind of ['carousel', 'imagegrid']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
+    unit(`checkLightboxCloseFocus ${kind} 390`, () => checkLightboxCloseFocus(kind, 390, 800));
+    unit(`checkLightboxCloseFocus ${kind} 1280`, () => checkLightboxCloseFocus(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
