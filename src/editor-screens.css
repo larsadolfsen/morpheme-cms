@@ -606,6 +606,9 @@
   .mo-editor-list-loading {
     animation: mo-editor-list-loading-show 0s linear var(--mo-comp-skeleton-delay) backwards;
   }
+  .mo-editor-start-loading {
+    animation: mo-editor-list-loading-show 0s linear backwards;
+  }
   .mo-editor-list-loading-search {
     flex: 1;
     block-size: var(--mo-comp-search-bar-container-height);

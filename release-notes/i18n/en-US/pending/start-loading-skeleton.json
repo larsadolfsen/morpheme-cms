@@ -1,0 +1,6 @@
+{
+  "id": "start-loading-skeleton",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The start screen shows placeholder cards while the site loads, then fades the real widgets in"
+}
