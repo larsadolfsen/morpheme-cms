@@ -402,7 +402,7 @@ test("the hero moves as one group on the site's slow spatial spring, its two sna
   const rules = motionRules();
   assert.match(
     rules,
-    /::view-transition-group\(mo-hero\)\s*\{\s*animation: -ua-view-transition-group-anim-mo-hero var\(--mo-sys-motion-spring-slow-spatial\) both;/,
+    /::view-transition-group\(mo-hero\)\s*\{\s*overflow: clip;\s*animation: -ua-view-transition-group-anim-mo-hero var\(--mo-sys-motion-spring-slow-spatial\) both;/,
   );
   assert.match(
     rules,
@@ -939,7 +939,10 @@ function stage({ reduce = false, rows = [] } = {}) {
   const queued = [];
   const finish = { resolve: () => {}, reject: () => {} };
   const finished = new Promise((resolve, reject) => ((finish.resolve = resolve), (finish.reject = reject)));
-  globalThis.document = { startViewTransition: (options) => (queued.push(options), { finished }) };
+  globalThis.document = {
+    getAnimations: () => [],
+    startViewTransition: (options) => (queued.push(options), { finished, ready: Promise.resolve() }),
+  };
   globalThis.matchMedia = () => ({ matches: reduce });
   globalThis.innerWidth = 400;
   globalThis.innerHeight = 800;

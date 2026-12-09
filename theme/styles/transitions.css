@@ -107,6 +107,7 @@
         mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
     ::view-transition-group(mo-hero) {
+      overflow: clip;
       animation: -ua-view-transition-group-anim-mo-hero var(--mo-sys-motion-spring-slow-spatial) both;
     }
     ::view-transition-old(mo-hero),

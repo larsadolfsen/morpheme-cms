@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-corner-morph",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An image's rounded corners change smoothly as the Lightbox opens from it and closes into it"
+}

@@ -695,6 +695,98 @@ async function checkLightboxTransition(kind, width, height, rtl) {
   await run(true);
 }
 
+/** A1 (plan `2026-12-02-0-19-9.md`, batch 15): the Lightbox opens from and closes into an item whose corners are rounded (28 dp), so the moving group's corners morph from the item's to the image's (M3, Transition patterns,
+ * *Container transform*: the container's shape changes as it grows). The item's radius is 28 px on a carousel. Every frame of the moving group (`::view-transition-group(mo-hero)`) is read: the first frame is the item's radius (28 px), the last the target's, and no frame
+ * between is 0 while the two differ. */
+async function checkLightboxRadius(kind, width, height) {
+  const label = `${width}px ${kind} lightbox corner radius`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moRadii = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const frames = [];
+      let done = false;
+      window.__moRadii.push(frames);
+      transition.finished.then(
+        () => (done = true),
+        () => (done = true),
+      );
+      transition.ready
+        .then(() => {
+          const read = () => {
+            if (done) return;
+            frames.push(
+              parseFloat(getComputedStyle(document.documentElement, '::view-transition-group(mo-hero)').borderTopLeftRadius) || 0,
+            );
+            if (frames.length < 600) requestAnimationFrame(read);
+          };
+          requestAnimationFrame(read);
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  // The item's corners as it shows them: its own radius, or the nearest ancestor's that cuts it (28 px on a carousel's item, the grid's own on an image grid's).
+  const itemRadius = await tapper.evaluate((el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const r = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+      if (r > 0) return r;
+    }
+    return 0;
+  });
+  const judge = (at, frames) => {
+    if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the moving group were read`);
+    const first = frames[0];
+    const last = frames[frames.length - 1];
+    if (at === 'opening' && Math.abs(first - itemRadius) > 0.5)
+      problems.push(`${label}: ${at}: the group starts at ${first}px, not the item's ${itemRadius}px`);
+    if (at === 'closing' && Math.abs(last - itemRadius) > 0.5)
+      problems.push(`${label}: ${at}: the group ends at ${last}px, not the item's ${itemRadius}px`);
+    const from = at === 'opening' ? first : last;
+    const other = at === 'opening' ? last : first;
+    if (from !== other) {
+      const inside = frames.slice(1, -1);
+      if (inside.some((r) => r === 0 && Math.min(first, last) > 0))
+        problems.push(`${label}: ${at}: the group's corners are square (0px) part of the way`);
+      if (inside.some((r) => r < Math.min(first, last) - 0.5 || r > Math.max(first, last) + 0.5))
+        problems.push(`${label}: ${at}: the group's corners leave the range ${first}px to ${last}px`);
+    }
+  };
+  await tapper.click();
+  await page.waitForTimeout(2500);
+  judge('opening', (await page.evaluate(() => window.__moRadii))[0] ?? []);
+  await dialog.locator('[data-dialog-close]').click();
+  await page.waitForTimeout(2500);
+  judge('closing', (await page.evaluate(() => window.__moRadii))[1] ?? []);
+  // The corner morph belongs to its transition: once the move has ended no animation of the `mo-hero` group is left on the document, or a later transition would see a group it does not have.
+  const left = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((a) => a.effect?.pseudoElement)
+      .filter((p) => p?.includes('mo-hero')),
+  );
+  if (left.length) problems.push(`${label}: after the move ended ${JSON.stringify(left)} is still on the document`);
+  await page.close();
+}
+
 /** The Lightbox's images move laterally (M3, Transition patterns, *Lateral*: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
  * Instead elements are grouped and slide in unison, creating a strong peer relationship"; plan `2026-12-02-0-19-9.md`, batch 8 step 3): Previous, Next, the arrow keys, Home and End are a view transition of the
  * type `lateral-next` or `lateral-previous` in which the track is one named group (`mo-lateral`) that slides, with no fade, towards the inline start (next) or the inline end (previous), mirrored in right to left
@@ -4779,6 +4871,8 @@ export function register(unit) {
     unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
   }
   for (const kind of ['carousel', 'imagegrid']) {
+    unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
+    unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
