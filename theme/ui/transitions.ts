@@ -69,6 +69,15 @@ export function heroShown(element: HTMLElement | null | undefined): element is H
   return true;
 }
 
+/** The corner radius an element shows: its own, or the nearest ancestor's that cuts it (overflow not visible); `0px` where nothing rounds it. */
+function shownRadius(element: HTMLElement | null | undefined): string {
+  for (let el = element; el; el = el.parentElement) {
+    const style = getComputedStyle(el);
+    if (style.borderRadius !== '0px' && (el === element || style.overflowX !== 'visible')) return style.borderRadius;
+  }
+  return '0px';
+}
+
 /**
  * A container transform inside one page (M3, Transition patterns: "seamlessly transform an element to show more detail", "an important element, like a hero image"):
  * the Lightbox opens from the item the visitor tapped and closes into the item it shows. `from` is the element that is there now (the tapped item's image), `to` gives
@@ -89,13 +98,34 @@ export function transitionHero(
     if (element) element.style.viewTransitionName = HERO_NAME;
   };
   const moves = !transitionsReduced() && heroShown(from);
+  const radiusFrom = moves ? shownRadius(from) : '0px';
+  let radiusTo = '0px';
   if (moves) name(from!);
   const transition = transitionDocument('container-transform', async () => {
     name(null);
     await update();
     const target = to();
-    if (moves && heroShown(target)) name(target);
+    if (moves && heroShown(target)) {
+      name(target);
+      radiusTo = shownRadius(target);
+    }
   });
+  // The group's corners morph from the item's to the Lightbox's (M3, Container transform: the container's shape changes with its size); the browser moves only its size and place.
+  if (transition)
+    void transition.ready.then(
+      () => {
+        const group = document
+          .getAnimations()
+          .find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === '::view-transition-group(mo-hero)');
+        const timing = group?.effect?.getTiming();
+        if (!timing) return;
+        document.documentElement.animate(
+          { borderRadius: [radiusFrom, radiusTo] },
+          { duration: timing.duration, easing: timing.easing, fill: 'both', pseudoElement: '::view-transition-group(mo-hero)' },
+        );
+      },
+      () => {},
+    );
   if (transition)
     void transition.finished.then(
       () => name(null),
