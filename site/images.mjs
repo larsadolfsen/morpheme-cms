@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
+import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
 import { config } from './siteConfig.mjs';
@@ -136,11 +137,16 @@ export function rehypeResponsiveImages({ sizes, eagerFirst = true }) {
         } else node.properties.loading ??= 'lazy';
         node.properties.decoding ??= 'async';
         node.properties.style = [cut?.img, previewCss(src)].filter(Boolean).join(';') || node.properties.style;
-        if (cut?.box && parent)
+        // Every image is in a frame (lib/imageLoading.mjs): the box of a cut one, else a span of its own with the image's size.
+        const frame = cut?.box ? frameOf({ className: 'mo-site-picture__crop', sized: false }) : frameOf({ width, height });
+        if (frame && parent)
           parent.children[index] = {
             type: ELEMENT,
             tagName: 'span',
-            properties: { className: ['mo-site-picture__crop'], style: cut.box },
+            properties: {
+              className: frame.className.split(' '),
+              style: cut?.box ?? (frame.aspectRatio ? `aspect-ratio: ${frame.aspectRatio}` : undefined),
+            },
             children: [node],
           };
       }

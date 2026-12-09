@@ -11,6 +11,7 @@ import { ConnectedButtons } from './ui';
 import { SiteToolbar } from './themeUi';
 import { t } from './i18n';
 import { announce } from '../lib/announce';
+import { SKELETON_DELAY, startImageLoading } from '../lib/imageLoading.mjs';
 
 // The handle's width, px, on each edge of the page.
 const HANDLE = 20;
@@ -22,6 +23,30 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
   const [at, setAt] = useState(() => siteBreakpoints(null));
   const [width, setWidth] = useState(() => widthOf(sizeAt(innerWidth, at), at));
   const drag = useRef<{ x: number; width: number } | null>(null);
+  // Stops the image loading of the frame's page (the frame has no script of its own: the editor works its images, lib/imageLoading.mjs).
+  const stopImages = useRef<(() => void) | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const worked = useRef<Document | null>(null);
+  useEffect(() => () => stopImages.current?.(), []);
+  // The images are worked as soon as the frame's page is parsed, not at its `load` (which waits for every image, when it is too late
+  // to show a skeleton for the ones still on their way).
+  const shown = Boolean(html) && room.width > 0;
+  useEffect(() => {
+    if (!shown) return;
+    let raf = 0;
+    const look = () => {
+      const doc = frame.current?.contentDocument;
+      if (doc && doc !== worked.current && doc.URL === 'about:srcdoc' && doc.readyState !== 'loading' && doc.body) {
+        worked.current = doc;
+        stopImages.current?.();
+        stopImages.current = startImageLoading({ document: doc, delay: SKELETON_DELAY, host: window });
+        return;
+      }
+      raf = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(raf);
+  }, [html, shown]);
 
   useEffect(() => {
     const el = stage.current;
@@ -116,6 +141,7 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
             <>
               {handle(-1)}
               <iframe
+                ref={frame}
                 title={title}
                 srcDoc={html}
                 sandbox="allow-same-origin"

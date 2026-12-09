@@ -8,6 +8,12 @@
   so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). One sweep, always the
   same way, on the slow effects spring, repeated while loading: it starts and ends off the page. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
   The content fades in on the fast effects spring on top of the skeleton, which fades out.
+
+  Image frame (lib/imageLoading.mjs; spec 2026-12-08-loading-states-design.md, section 3): every image the CMS draws sits in
+  span.mo-image-frame, which takes the image's class and its size as an aspect ratio. The script marks it .mo-is-loading when the image has not
+  arrived 200 ms after it came into view (the skeleton shows in the frame, the image is clear), .mo-is-loaded when it has (the image fades in on top)
+  and .mo-is-failed when it fails (the image stays, with the browser's broken-image mark and the alt text). Without the script nothing is marked,
+  so nothing is hidden. The frame's pulse is the placeholders' pulse: the same animation, put in phase by the script.
 */
 @layer components {
   .mo-skeleton {
@@ -59,8 +65,52 @@
     }
   }
 
+  .mo-image-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .mo-image-frame > img,
+  .mo-image-frame > picture,
+  .mo-image-frame > picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+    border-radius: inherit;
+  }
+  .mo-image-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--mo-comp-skeleton-container-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      visibility var(--mo-sys-motion-spring-fast-effects-duration);
+  }
+  .mo-image-frame.mo-is-loading::before {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mo-image-frame.mo-is-loading img {
+    opacity: 0;
+  }
+  .mo-image-frame.mo-is-loaded img {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .mo-skeleton-region.mo-is-loading .mo-skeleton {
+    .mo-skeleton-region.mo-is-loading .mo-skeleton,
+    .mo-image-frame.mo-is-loading::before {
       background-image: linear-gradient(
         var(--mo-comp-skeleton-pulse-direction),
         transparent calc(var(--mo-comp-skeleton-pulse-position) - var(--mo-comp-skeleton-pulse-width)),
@@ -71,7 +121,8 @@
       background-size: 100vw 100vh;
       background-repeat: no-repeat;
     }
-    .mo-skeleton-region.mo-is-loading {
+    .mo-skeleton-region.mo-is-loading,
+    .mo-image-frame.mo-is-loading {
       animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
     }
   }

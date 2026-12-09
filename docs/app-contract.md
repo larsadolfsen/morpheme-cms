@@ -226,6 +226,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 
 - `@morphemecms/cms/lib/motion`
 - `@morphemecms/cms/lib/breakpoints.mjs`
+- `@morphemecms/cms/lib/imageLoading.mjs`
 - `@morphemecms/cms/lib/snackbar`
 - `@morphemecms/cms/lib/sheet-stops.mjs`
 - `@morphemecms/cms/lib/menuTypeAhead.mjs`

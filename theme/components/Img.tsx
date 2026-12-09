@@ -3,6 +3,7 @@
 // (`fetchPriority` 'high') is not lazy. `hero` marks the image of a card whose link opens a page: when that page shows the same image first, the image moves into
 // the page and back (`data-mo-hero`, theme/ui/transitions.ts).
 import { previewStyle, type Image } from '@morphemecms/cms/src/standard/view';
+import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 
 export default function Img({
   image,
@@ -19,7 +20,8 @@ export default function Img({
   fetchPriority?: 'high' | 'low' | 'auto';
   hero?: boolean;
 }) {
-  return (
+  const frame = frameOf({ className, width: image.width, height: image.height, sized: !className });
+  const img = (
     <img
       src={image.src}
       srcSet={image.srcset}
@@ -30,9 +32,17 @@ export default function Img({
       loading={fetchPriority === 'high' ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={fetchPriority}
-      className={className}
+      className={frame ? undefined : className}
       data-mo-hero={hero ? '' : undefined}
       style={previewStyle(image.placeholder)}
     />
+  );
+  // The frame takes the image's class and its size (lib/imageLoading.mjs); a part with a class of its own is sized by its rules, an image of no known size has none.
+  return frame ? (
+    <span className={frame.className} style={{ aspectRatio: frame.aspectRatio }}>
+      {img}
+    </span>
+  ) : (
+    img
   );
 }

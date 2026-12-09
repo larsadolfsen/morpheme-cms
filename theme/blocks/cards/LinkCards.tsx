@@ -11,6 +11,7 @@ import { previewStyle } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import Video from '@theme/blocks/video/View';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 /** The image of a card cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
 const cutStyle = ([x, y, w]: number[]) => ({
@@ -29,7 +30,7 @@ export function CardMedia({ card }: { card: LinkCard }) {
     <>
       {card.media === 'image' && card.image && (
         <span
-          className="mo-block-cards__card-picture"
+          className="mo-image-frame mo-block-cards__card-picture"
           style={card.ratio && card.ratio !== '3:2' ? { aspectRatio: card.ratio.replace(':', ' / ') } : undefined}
         >
           <img
@@ -65,18 +66,25 @@ function mediaOf(card: LinkCard) {
     const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
     return (
       <MediaBox ratio={w && h ? w / h : 3 / 2}>
-        <img
-          data-mo-hero={card.href ? '' : undefined}
-          style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
-          src={card.image.src}
-          srcSet={card.image.srcset}
-          sizes={card.image.srcset ? sizes : undefined}
+        <ImageFrame
           width={card.image.width}
           height={card.image.height}
-          alt={card.image.alt ?? ''}
-          loading="lazy"
-          decoding="async"
-        />
+          sized={card.image.crop ? false : undefined}
+          style={card.image.crop ? { blockSize: '100%' } : undefined}
+        >
+          <img
+            data-mo-hero={card.href ? '' : undefined}
+            style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
+            src={card.image.src}
+            srcSet={card.image.srcset}
+            sizes={card.image.srcset ? sizes : undefined}
+            width={card.image.width}
+            height={card.image.height}
+            alt={card.image.alt ?? ''}
+            loading="lazy"
+            decoding="async"
+          />
+        </ImageFrame>
       </MediaBox>
     );
   }

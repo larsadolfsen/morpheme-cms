@@ -45,6 +45,7 @@ import { useFormPages } from './FormFrame';
 import { useKeepScroll } from './useKeepScroll';
 import { replace } from './nav';
 import { t } from './i18n';
+import { frameOf } from '../lib/imageLoading.mjs';
 
 /** What a form puts in the page: undefined leaves it as it is on the site. */
 export type PageDraft = {
@@ -159,6 +160,18 @@ export async function siteShell(addresses: string | string[], has: string): Prom
 
 /** A page made ready (siteShell) as HTML for a frame, with the images made ready in this visit in it. */
 export async function documentHtml(doc: Document): Promise<string> {
+  // Every image is in a frame, as on the site (lib/imageLoading.mjs): one with a size gets its aspect ratio, one without is a frame of its own size.
+  doc.querySelectorAll('img').forEach((img) => {
+    if (img.closest('.mo-image-frame')) return;
+    const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
+    const box = doc.createElement('span');
+    box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
+    const w = Number(img.getAttribute('width'));
+    const h = Number(img.getAttribute('height'));
+    if (w > 0 && h > 0) box.style.aspectRatio = `${w} / ${h}`;
+    outer.replaceWith(box);
+    box.append(outer);
+  });
   await Promise.all(
     [...doc.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
   );
