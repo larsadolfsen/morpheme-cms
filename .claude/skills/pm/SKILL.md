@@ -161,6 +161,11 @@ merges when all of this holds:
 - a QA report (skill `qa`) with no `fail` on the current head. The PM starts the QA session once that head's Preview is built (skill
   `qa`, section 3); a pull request without a **How to test** section goes back to its session first.
 
+**A bug goes back to the pull request that caused it** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced
+it"). A fault QA reports as `FAIL (not on the list)` is a fail like any other: the developer of that pull request fixes it before the
+merge. The PM never parks a fault as a lead in the plan. A fault the base has too (QA's `NOTE ... on the base`) goes to the Architect,
+who places it.
+
 A pull request that conflicts, has no `check` job or has the wrong changeset goes back to its session: merge the base branch in (never
 a rebase, amend or force-push on someone else's branch) or fix the changeset. When a branch is red after a merge, the PM fixes forward,
 and that fix goes first. After a merge the PM archives the session (`archive_session`) once it has no open question and no unmerged

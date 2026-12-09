@@ -73,6 +73,10 @@ reach a session that is not a standing one. For a version: `… test version <x.
 5. **No page errors.** A page error in the console during a test makes that test `fail`, with the error.
 6. **Live samples only.** The theme parts gallery (`/editor/#developer/parts/ui`) shows static "drawn" samples beside the live ones.
    Test the live ones. A static sample that takes the focus but ignores keys is a `NOTE`, not a `fail`.
+7. **A fault the pull request caused is a fail** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced it").
+   Something you see go wrong that no test claims, you check on the base branch's demo (`morpheme-demo`, only to compare). If the base
+   does not have it, the pull request caused it: report it as `FAIL (not on the list)` with where, what happens and what should happen.
+   Only a fault the base has too is a `NOTE`, marked `on the base`.
 
 ## 5. Opening the Preview
 
@@ -139,9 +143,10 @@ One message to the PM (`send_message` with the session id the PM gave in the bri
 ```
 QA #<n> (head <sha>) on <Preview> (cms <version.json's cms>): <n> pass, <n> fail, <n> blocked, <n> not on the list.
 FAIL 3. <test name>: got <what you saw> instead of <Expect> (<width>, <theme>). Screenshot: <path>
+FAIL (not on the list): <where>: <what happens> instead of <what should happen>; not on the base (<width>, <theme>). Screenshot: <path>
 BLOCKED 5. <test name>: <why>
 NOT ON THE LIST: <claim from the pull request>
-NOTE: <something seen that no test claims, or a place in the map that moved>
+NOTE: <something seen that no test claims and the base has too (on the base), or a place in the map that moved>
 PASS: 1, 2, 4
 Smoke test: pass (or what failed)
 ```
