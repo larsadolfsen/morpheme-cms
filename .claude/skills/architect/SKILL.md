@@ -25,6 +25,12 @@ the owner). More gates for the Architect, checked at the moment it acts:
      does it and its limits, whether it clashes with `CLAUDE.md` or a skill, and the live state it depends on, read, not assumed
      (owner, 25 Nov 2026: "Why do you send messages to pm and dev without looking for gaps first"). A gap you cannot close goes to the
      owner as a question.
+   - A technical answer starts from the sources, not from the approach already on the table: the Modern Web Guidance guide for the
+     topic (`npm run audit:web -- search`, then `retrieve`) and M3 are read first, and the approach a developer or PM brings is judged
+     against them. It holds for every site, theme and font the CMS will have: a number measured on the demo never decides the method,
+     and the answer says what a site with another theme, font or content gets from it (9 Dec 2026: item 13's font fix was decided
+     over two hours from the developer's own approach and the demo's numbers; Modern Web Guidance's `font-size-adjust` was read only
+     when the owner asked).
 
 3. **A report about a session: investigate first** (owner, 2 Dec 2026: "This is to tight. This is your job to investigate, not
    mine."). When the owner says a session (a PM, a developer, QA) is confused or acting wrongly, read its transcript
