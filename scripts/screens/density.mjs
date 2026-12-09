@@ -870,6 +870,12 @@ async function checkStartLoading(width, height) {
           if (Math.abs(s[key] - r[key]) > 0.5)
             problems.push(`${label}: the first card of a column moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`);
     }
+    // Each card is as high as its widget draws, in a column of this width.
+    skeleton.cards.forEach((c, i) => {
+      const r = real.cards[i];
+      if (r && Math.abs(c.height - r.height) > 2)
+        problems.push(`${label}: card ${i + 1} is ${c.height} px high as a skeleton and ${r.height} px loaded`);
+    });
     // The skeleton is the dashboard's own grid: as many columns as the loaded dashboard has.
     if (skeleton.columns !== real.columns)
       problems.push(`${label}: the skeleton has ${skeleton.columns} columns and the loaded dashboard ${real.columns}`);
@@ -1190,6 +1196,8 @@ export function register(unit) {
   unit('checkStartLoading 840', () => checkStartLoading(840, 900));
   unit('checkStartLoading 1280', () => checkStartLoading(1280, 900));
   unit('checkStartLoading 600', () => checkStartLoading(600, 900));
+  unit('checkStartLoading 720', () => checkStartLoading(720, 900));
+  unit('checkStartLoading 1100', () => checkStartLoading(1100, 900));
   unit('checkStartLoadingBoth 390', () => checkStartLoadingBoth(390, 844));
   unit('checkStartLoadingBoth 840', () => checkStartLoadingBoth(840, 900));
   unit('checkStartLoadingBoth 1280', () => checkStartLoadingBoth(1280, 900));
