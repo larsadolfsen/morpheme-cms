@@ -56,18 +56,33 @@ test('the fixture lockfiles are there, with the case that stopped the sites', ()
   assert.equal(lockOf('starter-0.17.0-parser-7.1.6.json').packages['node_modules/postcss-selector-parser'].version, '7.1.6');
 });
 
-for (const name of locks) {
-  test(`addToLock takes this package into ${name} without npm`, () => {
+// A lockfile that lacks a required peer cannot build after a lockfile-only update: fontkit and @fontsource/arimo are required peers of this
+// version (font fallback faces), so a site from an older starter takes this one update through npm (NeedsNpm, naming the missing peer).
+// The lockfile of the current starter (starter/package.json, both peers) is the one that takes it without npm.
+const CURRENT = 'starter-0.19.9.json';
+const needsNpm = locks.filter((f) => f !== CURRENT);
+
+for (const name of needsNpm) {
+  test(`addToLock needs npm for ${name}: it lacks the required peer @fontsource/arimo`, () => {
     const lock = lockOf(name);
-    try {
-      const out = addToLock(siteOf(lock), lock, current());
-      assert.equal(out.packageJson.dependencies['@morphemecms/cms'], pkg.version);
-    } catch (e) {
-      if (e instanceof NeedsNpm) assert.fail(`${name}: ${e.message}`);
-      throw e;
-    }
+    assert.throws(
+      () => addToLock(siteOf(lock), lock, current()),
+      (e) => e instanceof NeedsNpm && /@fontsource\/arimo/.test(e.message),
+    );
   });
 }
+
+test(`addToLock takes this package into a site from the current starter (${CURRENT}) without npm`, () => {
+  assert.ok(locks.includes(CURRENT), `${CURRENT} is not in scripts/fixtures/locks/`);
+  const starter = read('../starter/package.json');
+  for (const peer of Object.keys(pkg.peerDependencies)) {
+    if (pkg.peerDependenciesMeta?.[peer]?.optional) continue;
+    assert.ok(starter.dependencies[peer], `the starter does not depend on the peer ${peer}`);
+  }
+  const lock = lockOf(CURRENT);
+  const out = addToLock(siteOf(lock), lock, current());
+  assert.equal(out.packageJson.dependencies['@morphemecms/cms'], pkg.version);
+});
 
 test('the test can fail: 0.16.0 to 0.18.0 as released need npm on a site with postcss-selector-parser 7.1.6 (the cause)', () => {
   const lock = lockOf('starter-0.17.0-parser-7.1.6.json');
