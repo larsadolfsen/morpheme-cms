@@ -15,7 +15,10 @@ cd .morpheme/demo/site && node ../../../scripts/measure-speed.mjs --runs 3
 - Chromium (Playwright), served from the built demo `.morpheme/demo/site/dist`. The editor is answered from the files in
   this repository (no sign-in; nothing is saved), as in `check:screens`.
 - **mobile**: 375 px wide, touch, CPU slowed 4x (`Emulation.setCPUThrottlingRate`), a mid-range phone. **desktop**: 1280 px,
-  no slowing. The network is not throttled (local), so LCP shows the CPU's share, not the network's.
+  no slowing. The tool runs the site's pages on **mobile** twice: **mobile, network not throttled** (the local network, so LCP
+  shows the CPU's share only) and **mobile, network slow** (a visitor's first load on a phone connection: Lighthouse's mobile
+  default, 150 ms round trip, 1.6 Mbit/s down, 750 kbit/s up, through CDP's `Network.emulateNetworkConditions`, with the same
+  CPU 4x). The editor is measured on the fast network only. `--network fast|slow` runs one of the two.
 - Each scenario runs 3 times in a fresh browser context; the table shows the median.
 - For the editor, the load numbers include the editor's first load and then opening the screen (`/editor/`, then the hash).
 - **LCP**, **CLS**, **TBT** (sum of each long task's time over 50 ms from first contentful paint), **long tasks** (over
@@ -85,3 +88,30 @@ run until the script was fixed.)
 
 `node ../../../scripts/measure-speed.mjs --runs 3 --json result.json` in `.morpheme/demo/site`; `--profile mobile`,
 `--only "many blocks"`. Write the new numbers under a new date in this file when a fix changes them.
+
+## Slow network (8 Dec 2026)
+
+`measure-speed.mjs` gained the slow-network run (0.19.9, batch 13). Taken on the demo build of `speed-slow-network-0-19-9`
+(`cd .morpheme/demo/site && node ../../../scripts/measure-speed.mjs --runs 3 --profile mobile --only "site:"`), median of 3, CPU 4x,
+one machine. **Not comparable to the 15 Nov numbers** (a different build and a different page set).
+
+**Mobile, network not throttled**
+
+| Scenario | LCP ms | CLS | TBT ms | Long tasks | Longest ms | LoAF ms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| site: home | 256 | 0 | 0 | 0 | 0 | 117.6 |
+| site: lists page | 324 | 0 | 15 | 1 | 65 | 134.1 |
+| site: blog | 480 | 0 | 0 | 0 | 0 | 124.9 |
+| site: about | 268 | 0 | 0 | 0 | 0 | 194 |
+
+**Mobile, network slow (150 ms, 1.6 Mbit/s down, 750 kbit/s up)**
+
+| Scenario | LCP ms | CLS | TBT ms | Long tasks | Longest ms | LoAF ms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| site: home | 1868 | 0 | 22 | 1 | 72 | 1239.6 |
+| site: lists page | 1416 | 0 | 116 | 1 | 166 | 1163.4 |
+| site: blog | 1516 | 0 | 0 | 0 | 0 | 1032.7 |
+| site: about | 2604 | 0.01 | 11 | 1 | 61 | 1169.6 |
+
+On the phone connection the home page's LCP is 1868 ms against 256 ms on the local network: the network, not the CPU, is most of a
+visitor's first load. The interactions (INP) are the same on both runs, so they are not repeated here.
