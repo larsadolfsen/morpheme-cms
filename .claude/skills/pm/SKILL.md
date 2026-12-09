@@ -230,8 +230,9 @@ conversation". A compressed developer gets no further task: it pushes its branch
 and a fresh session continues on that branch (9 Dec 2026: five developers carried on after their compression and no one noticed).
 
 **No more than can be finished** (owner, 9 Dec 2026: "It it important that it doesn't start more than it can finish within the five
-hour token window"). At most 3 developer steps are open at once, each counted from its session's start until its pull request is
-merged, plus one QA session per step; a new step starts only when one is merged. Before every `create_session` the PM reads its own
+hour token window"; later that day: "Set the limit to two active dev"). At most 2 developer steps are open at once, each counted from
+its session's start until its pull request is merged, plus one QA session per step; a new step starts only when one is merged. A fresh
+session that replaces a compressed developer on the same branch is the same step. Before every `create_session` the PM reads its own
 record (`get_session` with no id): if `rate_limit_info.status` is not `allowed`, or `isUsingOverage` is true, it starts nothing and
 tells the owner. No tool shows how much of the window is used, so the limit is a fixed number, not a measurement.
 
