@@ -13,13 +13,6 @@
     min-block-size: 4rem;
     transition: transform var(--mo-sys-motion-spring-slow-spatial);
   }
-  /* The FAB and the bar are fixed to the screen but stand in the source after the page's content, so the browser can draw them half made while the HTML arrives (a FAB
-     without its label, a bar with one button across it) and each then widens. Each is drawn once the marker Base.astro prints right after it exists (its whole markup is read),
-     with scripts on or off; visibility keeps it out of the accessibility tree meanwhile and its box stays. */
-  [data-fab]:where(:not(:has(~ #mo-fab-end))),
-  .mo-action-bar:where(:not(:has(~ #mo-action-bar-end))) {
-    visibility: hidden;
-  }
   .mo-action-bar[data-hidden] {
     transform: translateY(100%);
   }

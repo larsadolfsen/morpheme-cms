@@ -2,5 +2,5 @@
   "id": "block-pages-stay-still",
   "kind": "line",
   "mark": "improvement",
-  "text": "Image grid and Testimonials blocks, the header menu, the booking button and the action bar stay in place while the page loads"
+  "text": "Pages no longer jump while they load: the first screen is drawn once, and the filter of the Image grid and Testimonials blocks keeps its place"
 }

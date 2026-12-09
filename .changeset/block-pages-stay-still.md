@@ -2,4 +2,4 @@
 '@morphemecms/cms': patch
 ---
 
-Image grid and Testimonials blocks, the header menu, the booking button and the action bar no longer jump while the page loads
+Pages are drawn once their first section is loaded, and the filter row of the Image grid and Testimonials blocks and a carousel's page indicator keep their space, so a page no longer jumps while it loads

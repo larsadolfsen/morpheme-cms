@@ -2,5 +2,5 @@
   "id": "block-pages-stay-still",
   "kind": "line",
   "mark": "improvement",
-  "text": "Billedgitter og Udtalelser, menuen i toppen, bookingknappen og handlingslinjen bliver stående, hvor de er, mens siden indlæses"
+  "text": "Siderne hopper ikke, mens de indlæses: første skærmbillede tegnes én gang, og filteret i blokkene Billedgitter og Udtalelser bliver stående, hvor det er"
 }

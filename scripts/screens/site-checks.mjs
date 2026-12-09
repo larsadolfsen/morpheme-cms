@@ -352,22 +352,16 @@ async function checkImageSkeletonCorners() {
   }
 }
 
-/** Block pages do not move while they load (docs/superpowers/plans/2026-12-02-0-19-9.md, batch 13 item 11; docs/superpowers/specs/2026-12-08-loading-states-design.md, spec test 1's slow load: the CDP's 400 kbit/s and 400 ms, no cache).
- * On /blocks/image-grid/ and /blocks/testimonials/ the layout shifts add up to 0, and on all three pages (/blocks/carousel/ too) the parts a script shows later (the Image grid's filter row, the Testimonials' filter row, a carousel's page indicator)
- * and the header's nav stand where they end up from the first frame (1 px): the ones in the first screen, as what is under it is drawn when the rest of the styles come. A part that waits for its
- * script (the filter, the indicator) keeps its box while it waits, so it is read from the first frame it has one; the others from the first frame they are drawn.
- * No layout shift has the header's nav or call to action, the extended FAB or the action bar as its source, on all three pages (Architect, 9 Dec 2026): they are held back in CSS until their markup is read.
- * The fonts are not served here: the swap to a font that arrives late moves their text (batch 13 item 13's), and the test asks only what the holds are for. The carousel's own shift (its Multi-browse
- * and Hero rows are shaped by a script that comes late) is not asked either: it is batch 13 item 14's; both are printed. */
-async function checkBlockPagesStayStill(width) {
-  const label = `${width}px block pages stay still`;
-  const parts = [
-    { selector: 'nav.mo-header__nav', reserved: false, grows: false },
-    { selector: '.mo-block-imagegrid__filter', reserved: true, grows: false },
-    { selector: '.mo-block-testimonials__filters', reserved: true, grows: false },
-    { selector: '.mo-carousel__indicator', reserved: true, grows: false },
-  ];
-  const paths = ['/blocks/image-grid/', '/blocks/testimonials/', '/blocks/carousel/'];
+/** Pages do not move while they load (docs/superpowers/plans/2026-12-02-0-19-9.md, batch 13 item 11; docs/superpowers/specs/2026-12-08-loading-states-design.md, spec test 1's slow load: the CDP's 400 kbit/s and 400 ms, no cache).
+ * The layout waits to draw until the first section (the header and the page's first block or paragraph) is parsed (`<link rel="expect" blocking="render">`, the target is the id `mo-first-section-end`
+ * the layout puts on the element that ends it; Modern Web Guidance, consistent-cross-document-transitions), and the parts a script shows later (the Image grid's and the Testimonials' filter row, a carousel's page indicator)
+ * keep their space in CSS. On pages whose first section differs (a short title, a long text, an image grid, a filter row, a carousel) no layout shift touches the first viewport, and those parts are where they end up from the first
+ * frame they have a box (1 px). The fonts are not served here: the swap to a font that arrives late moves text (batch 13 item 13's), and the test asks only what the waiting and the reserved space are for. The carousel's
+ * own shift (its rows are shaped by a script that comes late) is not asked either: it is batch 13 item 14's; it is printed. */
+async function checkPagesStayStill(width) {
+  const label = `${width}px pages stay still`;
+  const parts = ['.mo-block-imagegrid__filter', '.mo-block-testimonials__filters', '.mo-carousel__indicator'];
+  const paths = ['/contact/', '/prose-fixture/', '/blocks/image-grid/', '/blocks/testimonials/', '/blocks/carousel/'];
   await Promise.all(
     paths.map(async (path) => {
       const context = await browser.newContext({
@@ -379,26 +373,24 @@ async function checkBlockPagesStayStill(width) {
       const page = await context.newPage();
       page.on('pageerror', (e) => problems.push(`${label}: ${path} ${e.message}`));
       await page.addInitScript((parts) => {
-        const seen = (window.__still = { shifts: 0, first: new Map() });
-        seen.held = [];
-        const held = '.mo-header__nav, .mo-header__cta, [data-fab], .mo-action-bar';
+        const seen = (window.__still = { first: 0, all: 0, boxes: new Map() });
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
             if (entry.hadRecentInput) continue;
-            seen.shifts += entry.value;
-            for (const source of entry.sources)
-              if (source.node?.nodeType === 1 && source.node.closest(held))
-                seen.held.push(`${source.node.className || source.node.nodeName} at ${Math.round(entry.startTime)} ms`);
+            seen.all += entry.value;
+            const inView = entry.sources.some((source) =>
+              [source.previousRect, source.currentRect].some((box) => box.width * box.height > 0 && box.top < innerHeight && box.bottom > 0),
+            );
+            if (inView) seen.first += entry.value;
           }
         }).observe({ type: 'layout-shift', buffered: true });
         const read = () => {
-          for (const { selector, reserved, grows } of parts)
+          for (const selector of parts)
             document.querySelectorAll(selector).forEach((el, i) => {
               const key = `${selector}#${i}`;
-              if (seen.first.has(key)) return;
+              if (seen.boxes.has(key)) return;
               const rect = el.getBoundingClientRect();
-              if (!rect.width || !rect.height || (!reserved && getComputedStyle(el).visibility !== 'visible')) return;
-              seen.first.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], grows, inFirstScreen: rect.top < innerHeight });
+              if (rect.width && rect.height) seen.boxes.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], inFirstScreen: rect.top < innerHeight });
             });
           requestAnimationFrame(read);
         };
@@ -420,35 +412,27 @@ async function checkBlockPagesStayStill(width) {
         await context.close();
         return;
       }
-      // The page is loaded; the fonts and the frames after it are given a moment.
+      // The page is loaded; the frames after it are given a moment.
       await animationsSettled(page);
       await page.waitForTimeout(500);
       const found = await page.evaluate(() => {
-        const { shifts, first, held } = window.__still;
+        const { first, all, boxes } = window.__still;
         const moved = [];
-        for (const [key, { rect, grows, inFirstScreen }] of first) {
+        for (const [key, { rect, inFirstScreen }] of boxes) {
           if (!inFirstScreen) continue;
           const [selector, index] = key.split('#');
           const box = document.querySelectorAll(selector)[Number(index)].getBoundingClientRect();
           const now = [box.x, box.y, box.width, box.height];
-          if (rect.some((value, k) => !(grows && k === 3) && Math.abs(value - now[k]) > 1))
-            moved.push(
-              `${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`,
-            );
+          if (rect.some((value, k) => Math.abs(value - now[k]) > 1))
+            moved.push(`${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`);
         }
-        return { shifts, moved, held, parts: first.size };
+        return { first, all, moved };
       });
-      console.log(`${label}: ${path} CLS ${found.shifts.toFixed(4)}, ${found.parts} parts read`);
-      if (!found.parts && !path.includes('carousel')) problems.push(`${label}: ${path} no part was read, so nothing was checked`);
-      // The carousel's own shift (its rows are shaped by a script that comes late: batch 13 item 14) is printed, not asked here.
-      for (const part of [...new Set(found.held)].slice(0, 8))
-        problems.push(
-          `${label}: ${path} ${part} is the source of a layout shift: the header's nav and call to action, the FAB and the action bar must not move while the page loads`,
-        );
-      if (found.shifts.toFixed(4) !== '0.0000' && !path.includes('carousel'))
-        problems.push(`${label}: ${path} the layout shifted by ${found.shifts.toFixed(4)} while it loaded, it must not shift`);
+      console.log(`${label}: ${path} layout shift in the first viewport ${found.first.toFixed(4)}, in all ${found.all.toFixed(4)}`);
+      if (found.first.toFixed(4) !== '0.0000' && !path.includes('carousel'))
+        problems.push(`${label}: ${path} the first viewport shifted by ${found.first.toFixed(4)} while the page loaded, it must not shift`);
       for (const part of found.moved.slice(0, 8))
-        problems.push(`${label}: ${path} ${part}: a part in the first screen is not in its final place from the first frame`);
+        problems.push(`${label}: ${path} ${part}: a part a script shows is not in its final place from the first frame it has a box`);
       await context.close();
     }),
   );
@@ -465,6 +449,6 @@ export function register(unit) {
   unit('checkFooterTargets 320', () => checkFooterTargets(320, true));
   unit('checkFooterTargets 375', () => checkFooterTargets(375, true));
   unit('checkFooterTargets 1280', () => checkFooterTargets(1280, false));
-  unit('checkBlockPagesStayStill 390', () => checkBlockPagesStayStill(390));
-  unit('checkBlockPagesStayStill 1280', () => checkBlockPagesStayStill(1280));
+  unit('checkPagesStayStill 390', () => checkPagesStayStill(390));
+  unit('checkPagesStayStill 1280', () => checkPagesStayStill(1280));
 }
