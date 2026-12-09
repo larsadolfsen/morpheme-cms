@@ -1,6 +1,6 @@
 // A divider (m3.material.io/components/divider, .mo-divider in ../styles/ui/divider.css): a thin line between groups of
 // content, an <hr> (a separator to screen readers). Its kind (`kind`): 'full-width' (from edge to edge, the
-// default), 'inset' (in from the start, as far as the text of a list's items with something before them) or
+// default), 'inset' (in from the start) or
 // 'middle-inset' (in from both sides); `vertical`: a line from top to bottom between things side by side
 // (aria-orientation). Other attributes go on it, and `className` after its own classes. An Astro component gives an
 // <hr> the same classes with dividerClass.

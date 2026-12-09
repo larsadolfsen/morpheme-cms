@@ -16,6 +16,50 @@ import {
   saveOrClose,
 } from './support/shared.mjs';
 
+/** An inset list divider is M3's (Lists, Specs: "Divider inset left padding 16dp", "Divider inset right padding 24dp"): on the component gallery's inset list sample (#developer/parts/ui, the card
+ * "Leading", `.mo-list__dividers-inset`) the line between two items starts 16 px from the list's start edge and ends 24 px from its end edge (+-1 px), left to right and right to left,
+ * on a phone and a computer, light and dark; the middle-inset sample has the same insets and a full-width list has none. */
+async function checkListDividerInset(width) {
+  const touch = width < 600;
+  for (const dir of ['ltr', 'rtl']) {
+    for (const scheme of ['light', 'dark']) {
+      const label = `${width}px ${dir} ${scheme} list divider inset`;
+      const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, colorScheme: scheme });
+      page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+      await openEditor(page, site);
+      await page.evaluate((d) => {
+        document.documentElement.dir = d;
+        location.hash = '#developer/parts/ui';
+      }, dir);
+      await page
+        .waitForSelector('ul.mo-list__dividers-inset', { timeout: 30_000 })
+        .catch(() => problems.push(`${label}: no inset list on the parts page`));
+      await page.waitForTimeout(300);
+      const lists = await page.evaluate(() =>
+        ['inset', 'middle-inset'].map((kind) => {
+          const ul = document.querySelector(`ul.mo-list__dividers-${kind}`);
+          const li = ul?.querySelectorAll(':scope > li')[1];
+          if (!li) return { kind, missing: true };
+          const line = getComputedStyle(li, '::before');
+          const rtl = getComputedStyle(ul).direction === 'rtl';
+          const box = li.getBoundingClientRect();
+          // The line's painted start and end: the item's edges less the margins, read in the list's own direction.
+          const left = parseFloat(rtl ? line.marginRight : line.marginLeft);
+          const right = parseFloat(rtl ? line.marginLeft : line.marginRight);
+          return { kind, rtl, start: left, end: right, width: box.width };
+        }),
+      );
+      for (const l of lists) {
+        if (l.missing) problems.push(`${label}: no ${l.kind} list item to measure`);
+        else if (l.rtl !== (dir === 'rtl')) problems.push(`${label}: the ${l.kind} list does not read ${dir}`);
+        else if (Math.abs(l.start - 16) > 1 || Math.abs(l.end - 24) > 1)
+          problems.push(`${label}: the ${l.kind} divider is ${l.start} px from the start and ${l.end} px from the end, not 16 and 24`);
+      }
+      await page.close();
+    }
+  }
+}
+
 /** The rows of a List and Expandable list are Material's: no list marker (list-style, ::marker), in the editor and in the Preview (where the page's text style, prose, must not reach them) and on the site. */
 async function checkListMarkers(width) {
   const path = BUILT_PAGE;
@@ -2000,6 +2044,7 @@ export function register(unit) {
     unit(`checkSectionsOnLoad ${width}`, () => checkSectionsOnLoad(width, height));
   }
   for (const w of [375, 1280]) unit(`checkListMarkers ${w}`, () => checkListMarkers(w));
+  for (const w of [390, 1280]) unit(`checkListDividerInset ${w}`, () => checkListDividerInset(w));
   for (const w of [375, 768, 1280]) unit(`checkListColumns ${w}`, () => checkListColumns(w));
   for (const w of [375, 1280]) unit(`checkListsAndBlocks ${w}`, () => checkListsAndBlocks(w));
 }

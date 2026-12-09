@@ -1,0 +1,6 @@
+{
+  "id": "list-divider-inset",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "En listes indrykkede skillelinje starter 16 dp fra starten og slutter 24 dp fra enden, som Material 3 viser det"
+}

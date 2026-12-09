@@ -2,7 +2,7 @@
 // (ListItem, an <li>) with what leads it, its headline, evt. its subhead over it (`subhead`, M3's overline, label small) and a supporting text
 // under it (`supporting`), and what trails it. Its kind (`kind`: standard, the default, the items on what the list
 // stands on, or segmented, M3 Expressive's, each item on its own surface with a small gap between them) and its dividers
-// (`dividers`: full-width, the default for a standard list, inset, from where the items' text starts, middle-inset or
+// (`dividers`: full-width, the default for a standard list, inset (16 dp from the start, 24 dp from the end), middle-inset or
 // none) are Material's. An item has one, two or three lines (`lines`): a headline alone is one (56 dp), with a supporting text two (72 dp;
 // an empty text is no text, so an item never reserves a line it does not fill), with a subhead too three (88 dp); a supporting text of two lines needs
 // `lines={3}`. What leads it: `leading` (anything: an icon, an image, a block's own), or Material's leading
