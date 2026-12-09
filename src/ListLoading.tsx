@@ -2,16 +2,28 @@
 // "hint at where content will appear once it's loaded"), as many as fill the window, each as high as a real row so nothing moves when the rows arrive.
 // It shows only after --mo-comp-skeleton-delay (M3: a loading state is shown from 200ms), in CSS, so a quick load shows the title and nothing else.
 // When the rows arrive the skeleton fades out as they fade in on top of it (editor-screens.css, .mo-editor-list-leaving, [data-list-arrived]).
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { GroupTitle, SkeletonLoader, SkeletonRegion } from './ui';
 
-// A row of the list is 72 dp (two lines with a 56 dp leading image), the next 2 dp under it.
-const ROW = 74;
-// A tile of the grid is about 131 dp high, four in a row at most.
-const TILE = 131;
+// The first draw has a few items; the layout effect measures them (their own height, gap and column count) and draws as many as fill the screen.
+const PROBE_ROWS = 2;
+// The grid has four columns at most, so this many tiles give every column two.
+const PROBE_TILES = 8;
 
 export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState(tiles ? PROBE_TILES : PROBE_ROWS);
+  // Before the first paint: the step from one row (tile) to the next in its column, and the columns, give the number that fills the screen.
+  useLayoutEffect(() => {
+    const list = root.current?.querySelector('ul');
+    const first = list?.firstElementChild;
+    if (!list || !first) return;
+    const a = first.getBoundingClientRect();
+    const below = [...list.children].map((e) => e.getBoundingClientRect()).find((r) => r.left === a.left && r.top > a.top);
+    if (!below) return;
+    const columns = tiles ? Number.parseInt(getComputedStyle(list).columnCount, 10) || 1 : 1;
+    setCount(columns * Math.ceil((innerHeight - a.top) / (below.top - a.top)));
+  }, [tiles]);
   // When the rows arrive and the skeleton was showing, a copy of it stays over them and fades out, and the screen's content fades in.
   useLayoutEffect(() => {
     const node = root.current;
@@ -32,7 +44,6 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
       frame?.setAttribute('data-list-arrived', '');
     };
   }, []);
-  const count = tiles ? Math.ceil(innerHeight / TILE) * 4 : Math.ceil(innerHeight / ROW);
   return (
     <div ref={root} className={`mo-editor-list-loading${tiles ? ' mo-editor-list-loading-tiles' : ''}`}>
       <SkeletonRegion

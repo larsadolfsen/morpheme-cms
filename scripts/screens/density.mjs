@@ -639,16 +639,38 @@ async function checkListLoading(width, height) {
     const label = `${width}px list loading (${name})`;
     // Held back: the skeleton shows after the delay, with aria-busy, and takes the real first row's place.
     const { page, g, opening } = await visit(hash, label, 60_000);
-    const first = (inSkeleton) =>
+    // The rows (tiles) of the skeleton or, loaded, of the first group (Media: every tile): where each stands.
+    const items = (inSkeleton) =>
       page.evaluate(
         ([tiles, inSkeleton]) => {
           const root = inSkeleton ? '.mo-editor-list-loading' : 'main#main-content';
-          const el = [...document.querySelectorAll(tiles ? `${root} .mo-staggered-grid li` : `${root} .mo-list__item-container`)].find(
-            (e) => e.getBoundingClientRect().height > 0,
-          );
-          if (!el) return null;
-          const r = el.getBoundingClientRect();
-          return { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) };
+          const all = [...document.querySelectorAll(tiles ? `${root} .mo-staggered-grid li` : `${root} .mo-list__item-container`)]
+            .filter((e) => e.getBoundingClientRect().height > 0)
+            .map((e) => {
+              const r = e.getBoundingClientRect();
+              return {
+                top: Math.round(r.top * 2) / 2,
+                left: Math.round(r.left * 2) / 2,
+                width: Math.round(r.width * 2) / 2,
+                height: Math.round(r.height * 2) / 2,
+              };
+            });
+          if (inSkeleton) return all;
+          if (!tiles) {
+            // the rows up to the first group heading
+            const visible = [...document.querySelectorAll('main#main-content .mo-list__item-container')].filter(
+              (e) => e.getBoundingClientRect().height > 0,
+            );
+            const group = visible[0]?.closest('ul');
+            const rows = visible.filter((e) => e.closest('ul') === group).map((e) => e.getBoundingClientRect());
+            return rows.map((r) => ({
+              top: Math.round(r.top * 2) / 2,
+              left: Math.round(r.left * 2) / 2,
+              width: Math.round(r.width * 2) / 2,
+              height: Math.round(r.height * 2) / 2,
+            }));
+          }
+          return all;
         },
         [tiles, inSkeleton],
       );
@@ -663,22 +685,57 @@ async function checkListLoading(width, height) {
     if (delay !== null && delay < 180)
       problems.push(`${label}: the skeleton shows ${Math.round(delay)}ms after the screen is drawn, before the 200ms delay`);
     if (shown.busy !== 'true') problems.push(`${label}: aria-busy is ${shown.busy} while loading`);
-    const skeleton = await first(true);
+    const skeleton = await items(true);
+    // 1. While the skeleton shows, nothing moves.
+    await page.waitForTimeout(400);
+    if (JSON.stringify(await items(true)) !== JSON.stringify(skeleton)) problems.push(`${label}: something moves while the skeleton shows`);
+    // 2. It draws only what fills the screen (every item starts inside the window, the last one is the last that does), under one group heading.
+    const drawn = await page.evaluate(() => ({
+      headings: document.querySelectorAll('.mo-editor-list-loading .mo-editor-list-loading-group').length,
+      height: innerHeight,
+    }));
+    if (!skeleton.length) problems.push(`${label}: no skeleton ${tiles ? 'tiles' : 'rows'}`);
+    else {
+      const outside = skeleton.filter((r) => r.top >= drawn.height).length;
+      if (outside) problems.push(`${label}: ${outside} skeleton ${tiles ? 'tiles' : 'rows'} start below the window`);
+      const step = tiles
+        ? Math.min(...skeleton.filter((r) => r.left === skeleton[0].left && r.top > skeleton[0].top).map((r) => r.top - skeleton[0].top))
+        : skeleton[1]
+          ? skeleton[1].top - skeleton[0].top
+          : 0;
+      const lastOfColumn = Math.max(...skeleton.filter((r) => r.left === skeleton[0].left).map((r) => r.top));
+      if (step && lastOfColumn + step < drawn.height)
+        problems.push(
+          `${label}: the skeleton does not fill the window (the last ${tiles ? 'tile' : 'row'} of a column starts at ${lastOfColumn})`,
+        );
+    }
+    if (drawn.headings !== 1) problems.push(`${label}: the skeleton has ${drawn.headings} group headings, not 1`);
     g.open();
     await opening;
     await page.waitForSelector(tiles ? 'main#main-content .mo-editor-media-tile' : 'main#main-content a.mo-list__item-container', {
       timeout: 30_000,
     });
     await page.waitForTimeout(700);
-    const real = await first(false);
-    if (!skeleton || !real)
-      problems.push(`${label}: no first ${tiles ? 'tile' : 'row'} (${JSON.stringify(skeleton)} / ${JSON.stringify(real)})`);
-    else
-      for (const key of tiles ? ['top', 'left', 'width'] : ['top', 'left', 'width', 'height'])
-        if (Math.abs(skeleton[key] - real[key]) > 0.5)
-          problems.push(
-            `${label}: the first ${tiles ? 'tile' : 'row'} moves, its ${key} is ${skeleton[key]} loading and ${real[key]} loaded`,
-          );
+    const real = await items(false);
+    // 3. The rows up to the first group heading (Media: the first tile of each column) stand where the skeleton drew them.
+    if (!real.length) problems.push(`${label}: no loaded ${tiles ? 'tiles' : 'rows'}`);
+    else {
+      const pairs = tiles
+        ? [...new Set(skeleton.map((r) => r.left))].map((left) => [
+            skeleton.find((r) => r.left === left),
+            real.find((r) => r.left === left),
+          ])
+        : skeleton.slice(0, real.length).map((r, i) => [r, real[i]]);
+      for (const [s, r] of pairs) {
+        if (!s || !r) problems.push(`${label}: a ${tiles ? 'column' : 'row'} of the skeleton has no loaded counterpart`);
+        else
+          for (const key of tiles ? ['top', 'left', 'width'] : ['top', 'left', 'width', 'height'])
+            if (Math.abs(s[key] - r[key]) > 0.5)
+              problems.push(
+                `${label}: a ${tiles ? 'first tile of a column' : 'row of the first group'} moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`,
+              );
+      }
+    }
     const left = await page.evaluate(() => ({
       busy: document.querySelectorAll('[aria-busy="true"]').length,
       skeletons: document.querySelectorAll('.mo-editor-list-loading, .mo-editor-list-leaving').length,
