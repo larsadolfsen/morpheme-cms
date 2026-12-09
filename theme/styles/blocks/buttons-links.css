@@ -109,6 +109,13 @@
   .mo-block-testimonials__filters[hidden] {
     display: none;
   }
+  /* Shown by script.ts: with scripts on, the row keeps its box while it waits, so the list under it does not jump down on a slow load. */
+  @media (scripting: enabled) {
+    .mo-block-testimonials__filters[hidden] {
+      display: flex;
+      visibility: hidden;
+    }
+  }
   @media (width >= 37.5rem) {
     .mo-block-buttons {
       flex-direction: row;

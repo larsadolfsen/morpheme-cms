@@ -352,6 +352,94 @@ async function checkImageSkeletonCorners() {
   }
 }
 
+/** Block pages do not move while they load (docs/superpowers/plans/2026-12-02-0-19-9.md, batch 13 item 11; docs/superpowers/specs/2026-12-08-loading-states-design.md, spec test 1's slow load: the CDP's 400 kbit/s and 400 ms, no cache).
+ * On /blocks/image-grid/, /blocks/testimonials/ and /blocks/carousel/ the layout shifts add up to 0, and the parts a script shows later (the Image grid's filter row, the Testimonials' filter row, a carousel's page indicator),
+ * the header's nav and the carousels' rows and item masks stand where they end up from the first frame (1 px): the ones in the first screen, as what is under it is drawn when the rest of the styles come. A part that waits for its
+ * script (the filter, the indicator) keeps its box while it waits, so it is read from the first frame it has one; the others from the first frame they are drawn. */
+async function checkBlockPagesStayStill(width) {
+  const label = `${width}px block pages stay still`;
+  const parts = [
+    { selector: 'nav.mo-header__nav', reserved: false },
+    { selector: '.mo-block-imagegrid__filter', reserved: true },
+    { selector: '.mo-block-testimonials__filters', reserved: true },
+    { selector: '.mo-carousel__indicator', reserved: true },
+    { selector: '.mo-carousel', reserved: false },
+    { selector: '.mo-carousel__item-mask', reserved: false },
+  ];
+  const paths = ['/blocks/image-grid/', '/blocks/testimonials/', '/blocks/carousel/'];
+  await Promise.all(
+    paths.map(async (path) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 844 },
+        hasTouch: width < 600,
+        colorScheme: 'light',
+        locale: 'en-US',
+      });
+      const page = await context.newPage();
+      page.on('pageerror', (e) => problems.push(`${label}: ${path} ${e.message}`));
+      await page.addInitScript((parts) => {
+        const seen = (window.__still = { shifts: 0, first: new Map() });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) if (!entry.hadRecentInput) seen.shifts += entry.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        const read = () => {
+          for (const { selector, reserved } of parts)
+            document.querySelectorAll(selector).forEach((el, i) => {
+              const key = `${selector}#${i}`;
+              if (seen.first.has(key)) return;
+              const rect = el.getBoundingClientRect();
+              if (!rect.width || !rect.height || (!reserved && getComputedStyle(el).visibility !== 'visible')) return;
+              seen.first.set(key, { rect: [rect.x, rect.y, rect.width, rect.height], inFirstScreen: rect.top < innerHeight });
+            });
+          requestAnimationFrame(read);
+        };
+        requestAnimationFrame(read);
+      }, parts);
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 400,
+        downloadThroughput: 50000,
+        uploadThroughput: 50000,
+      });
+      const response = await page.goto(new URL(path, site).href, { waitUntil: 'load', timeout: 240000 }).catch(() => null);
+      if (!response || response.status() >= 400) {
+        console.log(`${label}: ${path} skipped, the site has no such page.`);
+        await context.close();
+        return;
+      }
+      // Every script has run when the page has loaded (Base.astro sets mo-loaded then); the fonts and the frames after it are given a moment.
+      await page.waitForFunction(() => document.documentElement.classList.contains('mo-loaded'), null, { timeout: 60000 }).catch(() => {});
+      await animationsSettled(page);
+      await page.waitForTimeout(500);
+      const found = await page.evaluate(() => {
+        const { shifts, first } = window.__still;
+        const moved = [];
+        for (const [key, { rect, inFirstScreen }] of first) {
+          if (!inFirstScreen) continue;
+          const [selector, index] = key.split('#');
+          const box = document.querySelectorAll(selector)[Number(index)].getBoundingClientRect();
+          const now = [box.x, box.y, box.width, box.height];
+          if (rect.some((value, k) => Math.abs(value - now[k]) > 1))
+            moved.push(
+              `${key} from ${rect.map((v) => Math.round(v * 10) / 10).join(', ')} to ${now.map((v) => Math.round(v * 10) / 10).join(', ')}`,
+            );
+        }
+        return { shifts, moved, parts: first.size };
+      });
+      console.log(`${label}: ${path} CLS ${found.shifts.toFixed(4)}, ${found.parts} parts read`);
+      if (!found.parts) problems.push(`${label}: ${path} no part was read, so nothing was checked`);
+      if (found.shifts.toFixed(4) !== '0.0000')
+        problems.push(`${label}: ${path} the layout shifted by ${found.shifts.toFixed(4)} while it loaded, it must not shift`);
+      for (const part of found.moved.slice(0, 8))
+        problems.push(`${label}: ${path} ${part}: a part in the first screen is not in its final place from the first frame`);
+      await context.close();
+    }),
+  );
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
@@ -363,4 +451,6 @@ export function register(unit) {
   unit('checkFooterTargets 320', () => checkFooterTargets(320, true));
   unit('checkFooterTargets 375', () => checkFooterTargets(375, true));
   unit('checkFooterTargets 1280', () => checkFooterTargets(1280, false));
+  unit('checkBlockPagesStayStill 390', () => checkBlockPagesStayStill(390));
+  unit('checkBlockPagesStayStill 1280', () => checkBlockPagesStayStill(1280));
 }

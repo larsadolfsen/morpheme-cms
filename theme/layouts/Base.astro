@@ -154,9 +154,12 @@ const jsonLd = {
     <script is:inline set:html={transitionTypeScript(navShown ? nav.map((item) => item.href) : [])}></script>
     {/* The page's first image is the one a card's image moves into: the first drawing waits until it is read (Modern Web Guidance, consistent-cross-document-transitions). */}
     {hero && <link rel="expect" href={`#${HERO_ID}`} blocking="render" />}
+    <link rel="expect" href="#mo-page-end" blocking="render" />
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       document.documentElement.classList.add('mo-js');
+      // Every script of the page has run when it has loaded: what waits for a script (a carousel row hidden until it is shaped, carousel.css) is drawn then, as it is, if the script never came.
+      addEventListener('load', () => document.documentElement.classList.add('mo-loaded'));
       // The colour scheme (Modern Web Guidance, dark-mode-toggle): none stored = follow the system. A pinned choice sets
       // data-theme (the tokens), <meta name="color-scheme"> and both theme-color metas in step; this runs before the first paint.
       window.setColorScheme = (t) => {
@@ -314,6 +317,7 @@ const jsonLd = {
     </script>
     {/* The bars at the bottom of a phone's screen, before the apps' (only the first one is shown). */}
     <ActionBar />
+    <div id="mo-page-end" hidden></div>
     <AppSlot name="body-end" />
   </body>
 </html>

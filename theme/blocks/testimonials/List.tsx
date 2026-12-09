@@ -28,7 +28,14 @@ export default function List({
   return (
     <div className={className ? `mo-block-testimonials ${className}` : 'mo-block-testimonials'} data-testimonial-filter="">
       {filters.length > 1 && (
-        <div className="mo-block-testimonials__filters" role="group" aria-label={say.filterLabel} hidden={onSite} data-filters="">
+        <div
+          className="mo-block-testimonials__filters"
+          role="group"
+          aria-label={say.filterLabel}
+          hidden={onSite}
+          data-reserve=""
+          data-filters=""
+        >
           <Chip kind="filter" label={say.filterAll} selected data-tag="" />
           {filters.map((tag) => (
             <Chip key={tag.slug} kind="filter" label={tag.name} data-tag={tag.slug} />

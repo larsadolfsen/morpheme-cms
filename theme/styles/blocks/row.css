@@ -46,4 +46,12 @@
   .mo-block-imagegrid__grid > li[hidden] {
     display: none;
   }
+  /* The filter is shown by script.ts. With scripts on, its row keeps its box while it waits (visibility, so nothing moves when it is shown): the grid under it does not jump
+     down on a slow load (docs/superpowers/specs/2026-12-08-loading-states-design.md, section 6). Without scripts it stays out, as it does not work. */
+  @media (scripting: enabled) {
+    .mo-block-imagegrid__filter[hidden] {
+      display: flex;
+      visibility: hidden;
+    }
+  }
 }

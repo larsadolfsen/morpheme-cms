@@ -370,10 +370,11 @@
   }
 
   /*
-    Make elements with the HTML hidden attribute stay hidden by default.
+    Make elements with the HTML hidden attribute stay hidden by default. An element with data-reserve keeps its box while it waits for its script to show it
+    (the Image grid's filter, a carousel's page indicator, the Testimonials' filter): its own rule draws it invisible, so nothing under it moves when it is shown.
   */
 
-  [hidden]:where(:not([hidden='until-found'])) {
+  [hidden]:where(:not([hidden='until-found'], [data-reserve])) {
     display: none !important;
   }
 }

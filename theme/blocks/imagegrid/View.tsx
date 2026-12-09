@@ -69,7 +69,7 @@ export default function ImageGrid({ view }: { view: ImageGridView }) {
         data-open={view.open ? '' : undefined}
       >
         {view.filter && (
-          <div className="mo-block-imagegrid__filter" data-imagegrid-filter="" hidden>
+          <div className="mo-block-imagegrid__filter" data-imagegrid-filter="" data-reserve="" hidden>
             <ChipSet label={view.texts.filter}>
               {view.tags.map((tag) => (
                 <Chip key={tag.slug} kind="filter" label={tag.name} data-tag={tag.slug} selected={view.start.includes(tag.slug)} />

@@ -173,7 +173,7 @@ export default function Carousel({
 
       {/* No page indicator for 'multi-aspect-ratio': its items differ in width, so a dot per step does not fit, and M3 prints none. */}
       {indicatorLabels && !multiAspect && (
-        <div className="mo-carousel__indicator" data-carousel-indicator="" hidden={onSite}>
+        <div className="mo-carousel__indicator" data-carousel-indicator="" data-reserve="" hidden={onSite}>
           {items.map((item, i) => (
             <button
               key={item.key}

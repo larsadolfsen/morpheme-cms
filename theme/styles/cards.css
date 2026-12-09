@@ -94,6 +94,13 @@
   .mo-carousel__indicator[hidden] {
     display: none;
   }
+  /* Shown by the carousel's script: with scripts on, the row of dots keeps its box while it waits, so what is under the carousel does not jump down on a slow load. */
+  @media (scripting: enabled) {
+    .mo-carousel__indicator[hidden] {
+      display: flex;
+      visibility: hidden;
+    }
+  }
   .mo-carousel__indicator-dot {
     display: grid;
     width: 1.5rem;

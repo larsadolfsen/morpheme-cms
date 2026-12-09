@@ -1009,6 +1009,7 @@ export const ours = {
     { class: 'mo-hidden', reason: 'A utility.' },
     { class: 'mo-home', reason: 'The home page; a site part.' },
     { class: 'mo-js', reason: 'A script flag.' },
+    { class: 'mo-loaded', reason: 'A script flag: the page has finished loading and its scripts have run.' },
     { class: 'mo-keep', reason: 'A utility.' },
     { class: 'mo-lightbox', reason: 'The image lightbox; M3 has no such component.' },
     { class: 'mo-link', reason: 'A link class.' },

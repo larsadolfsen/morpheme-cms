@@ -1,0 +1,6 @@
+{
+  "id": "block-pages-stay-still",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Image grid, Testimonials and Carousel blocks stay in place while the page loads"
+}

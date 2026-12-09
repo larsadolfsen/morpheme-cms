@@ -404,7 +404,6 @@
   /* The row is not shaped here (carousel.script.ts stops it): drawn as it is, at once. */
   .mo-block-carousel[data-view] .mo-carousel .mo-carousel__items {
     visibility: visible;
-    animation: none;
   }
   .mo-block-carousel[data-view] .mo-carousel__item {
     width: auto;
@@ -492,17 +491,14 @@
   }
   /* A Multi-browse or Hero row is shaped by carouselLayout.ts (a large, a medium and a small item from the width it has): before that its items are all as wide as a large one, and the first paint
      would jump into shape, the small item hidden beyond the screen until then (owner, 28 Nov 2026: "The multi browse carousel flickered on load. Small card started hidden."). The row keeps its
-     box (visibility, so nothing moves) and is drawn once the script has shaped it (data-carousel-ready); without scripts it is drawn as it is, and if the script never answers it is drawn after four seconds. */
+     box (visibility, so nothing moves) and is drawn once the script has shaped it (data-carousel-ready); without scripts it is drawn as it is. The page's scripts have all run when the page has loaded
+     (Base.astro sets mo-loaded on <html> then), so a row not shaped by then is drawn as it is: a script that failed never leaves it hidden, and a slow one is waited for, however long it takes
+     (a timer would draw the row before the script came, and the row would jump into shape). */
   @media (scripting: enabled) {
-    .mo-carousel:where([data-carousel-layout='multi-browse'], [data-carousel-layout='hero']):not([data-carousel-ready])
+    :where(html:not(.mo-loaded))
+      .mo-carousel:where([data-carousel-layout='multi-browse'], [data-carousel-layout='hero']):not([data-carousel-ready])
       .mo-carousel__items {
       visibility: hidden;
-      animation: mo-carousel-reveal 0s 4s forwards;
-    }
-  }
-  @keyframes mo-carousel-reveal {
-    to {
-      visibility: visible;
     }
   }
 }
