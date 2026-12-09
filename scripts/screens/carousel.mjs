@@ -111,7 +111,7 @@ async function checkCarouselImages(width, height, scale) {
           ? `${c.dataset.carouselLayout}-center`
           : c.dataset.carouselLayout
         : 'uncontained',
-      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image)')].map((img) => ({
+      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image img)')].map((img) => ({
         loading: img.getAttribute('loading'),
         priority: img.getAttribute('fetchpriority'),
         sizes: img.getAttribute('sizes'),
@@ -3397,7 +3397,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   if (await use.count()) await use.first().click();
   await page.waitForTimeout(900);
   if (!/Alt text/.test(await text())) problems.push(`${label}: the video item has no Alt text once it has a thumbnail (${await text()})`);
-  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image').first().getAttribute('src');
+  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image img').first().getAttribute('src');
   const src = await still();
   const host = (() => {
     try {
@@ -3434,7 +3434,7 @@ async function checkCarouselVideoThumbnailSite(width, height) {
       asked.push(r.url());
   });
   if (!(await onTestPage(page, label))) return page.close();
-  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image[src*="braies"]').first();
+  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image img[src*="braies"]').first();
   if (!(await item.count())) problems.push(`${label}: no video item draws its own thumbnail on the carousel's Blocks page`);
   else {
     const frame = item.locator('xpath=ancestor::*[contains(@class,"mo-block-video")][1]');

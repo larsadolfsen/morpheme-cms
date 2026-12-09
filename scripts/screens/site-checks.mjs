@@ -269,7 +269,7 @@ async function checkImagePreviews() {
         .filter((img) => !img.closest('header, footer, nav'))
         .filter(
           (img) =>
-            !img.matches(
+            !img.closest(
               '.mo-avatar, .mo-chip__image, .mo-block-testimonials__testimonial-picture, .mo-block-video__facade-image, [class*="mo-list__item"]',
             ),
         )
