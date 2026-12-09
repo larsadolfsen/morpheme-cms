@@ -15,8 +15,6 @@
     --mo-comp-button-<size>-container-height, -leading-space, -icon-size, -icon-label-space, -container-shape-square, -pressed-container-shape
       (size: xsmall, small, medium, large, xlarge: Material 3's md.comp.button.<size>), and --mo-comp-button-<size>-label-text-size, -weight, -tracking
       (medium, large, xlarge), -outlined-outline-width (large, xlarge)   the sizes; the square corners are also an icon button's of the size, where it has none of its own
-    --mo-comp-button-text-padding   the space a text button's label stands in from its edge, as wide as the other buttons' side padding (the shift that
-                            lines a label up with the text above it; the button's own padding is the size's)
     --mo-comp-button-filled-container-color, -hover, -text, -shadow, -hover-shadow
     --mo-comp-button-tonal-container-color, -hover, -text, -shadow, -hover-shadow
     --mo-comp-button-elevated-surface, -text, -shadow, -hover-shadow   (the shadows: at rest, and pointed at; a theme that
