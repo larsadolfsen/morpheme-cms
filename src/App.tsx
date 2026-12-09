@@ -195,6 +195,7 @@ import { themes } from './themes';
 import Screen from './Screen';
 import ListLoading from './ListLoading';
 import { StartStatus } from './StartStatus';
+import { LoadAnnounce } from './useAnnounce';
 import { Button, EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './ui';
 import { useMenuOpen } from './menuOpen';
 import { MainMenu } from './MainMenu';
@@ -844,7 +845,9 @@ function Editor() {
                   <EmptyNote>{error}</EmptyNote>
                 ) : loadingTitle ? (
                   <ListLoading tiles={route === 'files'} />
-                ) : route === '' ? null : (
+                ) : route === '' ? (
+                  <LoadAnnounce text={t.app.loading} />
+                ) : (
                   <EmptyNote busy>{t.app.loading}</EmptyNote>
                 )}
               </Screen>
