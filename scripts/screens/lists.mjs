@@ -1959,6 +1959,68 @@ async function checkPageRowsList(width, height) {
   await da.close();
 }
 
+/** The store gallery's accessibility ring (#appearance/theme-store; M3 Progress indicators, Specs: "Thickness: Default (4dp)" and "Track thickness: Fixed (4dp)"):
+ * the fixture store (STORE_CATALOG in scripts/built-site.mjs, which a Preview gets with `/editor/?store=scores`) has one theme with a score and one without. The scored
+ * one shows a ring with that value and a stroke of 4 px at 1x (track and indicator); the unscored one shows none. */
+async function checkStoreGalleryRing(width, height, scheme) {
+  const label = `${width}px ${scheme} store gallery ring`;
+  const phone = width < 600;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    colorScheme: scheme,
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#appearance/theme-store'));
+  const row = (name) => page.locator('main .mo-list__item-container', { hasText: name }).first();
+  try {
+    await row('Scored theme').waitFor({ timeout: 30_000 });
+  } catch {
+    problems.push(`${label}: the fixture's scored theme is not in the gallery`);
+    return void (await context.close());
+  }
+  const ringOf = (name) =>
+    row(name).evaluate((el) => {
+      const ring = el.querySelector('.mo-editor-score-ring');
+      if (!ring) return null;
+      const bar = ring.querySelector('[role=progressbar]');
+      const svg = ring.querySelector('svg');
+      const box = svg.getBoundingClientRect();
+      const view = svg.viewBox.baseVal;
+      const scale = view && view.width ? box.width / view.width : 1;
+      const stroke = (part) => {
+        const circle = svg.querySelector(`.mo-circular-progress-indicator__${part}`);
+        return circle ? parseFloat(getComputedStyle(circle).strokeWidth) * scale : null;
+      };
+      return {
+        now: bar?.getAttribute('aria-valuenow'),
+        shown: ring.querySelector('.mo-editor-score-ring-value')?.textContent?.trim(),
+        size: box.width,
+        active: stroke('active'),
+        track: stroke('track'),
+      };
+    });
+  const scored = await ringOf('Scored theme');
+  if (!scored) problems.push(`${label}: the theme with a score shows no ring`);
+  else {
+    if (scored.now !== '87' || scored.shown !== '87')
+      problems.push(`${label}: the ring shows ${scored.shown} (value ${scored.now}), not its score 87`);
+    for (const part of ['active', 'track'])
+      if (scored[part] == null || Math.abs(scored[part] - 4) > 0.5)
+        problems.push(
+          `${label}: the ring's ${part} stroke is ${scored[part]?.toFixed(2)} px at a size of ${scored.size} px, not 4 px (M3: 4dp)`,
+        );
+  }
+  if (await ringOf('Unscored theme').catch(() => 'missing'))
+    problems.push(`${label}: the theme without a score shows a ring (or is missing)`);
+  await context.close();
+}
+
 export function register(unit) {
   for (const [w, h] of [
     [390, 844],
@@ -1978,6 +2040,11 @@ export function register(unit) {
   for (const w of [375, 768, 1280]) unit(`checkOpenPlainExpand ${w}`, () => checkOpenPlainExpand(w));
   for (const w of [375, 768, 1280]) unit(`checkChevronRows ${w}`, () => checkChevronRows(w));
   for (const w of [768, 1280]) unit(`checkChevronUnderHoverRow ${w}`, () => checkChevronUnderHoverRow(w));
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 900],
+  ])
+    for (const scheme of ['light', 'dark']) unit(`checkStoreGalleryRing ${w} ${scheme}`, () => checkStoreGalleryRing(w, h, scheme));
   unit('checkListRowColors', () => checkListRowColors());
   unit('checkDynamicList 375', () => checkDynamicList(375, 740));
   unit('checkDynamicList 1280', () => checkDynamicList(1280, 900));

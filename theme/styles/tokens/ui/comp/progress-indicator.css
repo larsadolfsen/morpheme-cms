@@ -16,6 +16,12 @@
     --mo-comp-progress-indicator-linear-active-indicator-thickness: var(--mo-comp-linear-progress-indicator-thick-height, 0.625rem);
   }
 }
+/* The ring's thickness in dp (a number): 4 at every size, as M3 prints (Progress indicators, Specs: "Thickness: Default (4dp)"). */
+@layer components {
+  .mo-circular-progress-indicator {
+    --mo-comp-progress-indicator-circular-active-indicator-thickness: 4;
+  }
+}
 @layer components {
   .mo-circular-progress-indicator__thick {
     --mo-comp-progress-indicator-circular-active-indicator-thickness: var(--mo-comp-circular-progress-indicator-thick-thickness, 8);

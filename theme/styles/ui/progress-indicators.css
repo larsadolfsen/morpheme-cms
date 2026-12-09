@@ -8,7 +8,7 @@
   Expressive): the line's an SVG path (.mo-linear-progress-indicator__active in .mo-linear-progress-indicator__wave over the
   flat track) flowing along, the ring's nine waves round it, turning slowly.
     --mo-comp-progress-indicator-linear-active-indicator-thickness, -radius, -active, -track, -gap, -stop-size, -thick-height
-    --mo-comp-circular-progress-indicator-size, -thickness (in 48ths of the size), -active, -track, -gap (in hundredths of the
+    --mo-comp-circular-progress-indicator-size, -thickness (in dp, a number), -active, -track, -gap (in hundredths of the
     ring, with the round ends: 0 for none), -thick-thickness, -thick-size, -wavy-size, -wavy-thick-size
   Moved here from ui.css with its rules and keyframes unchanged and in their order; imported by base.css right after ui.css, in the same layer.
   The reduced-motion rules of the loading indicator and the progress indicators (one @layer fallback block, shared with the tooltip's) are in reduced-motion.css.
@@ -82,8 +82,15 @@
     height: 100%;
     rotate: -90deg;
   }
+  /* The ring is drawn in CSS pixels, not in a 48-wide box that scales with it: its stroke is the thickness in dp at every size (M3
+     Progress indicators, Specs: "Thickness: Default (4dp)"), and its radius runs in from the edge by half of it. */
+  .mo-circular-progress-indicator:not(.mo-circular-progress-indicator__wavy) circle {
+    cx: 50%;
+    cy: 50%;
+    r: calc(50% - var(--mo-comp-progress-indicator-circular-active-indicator-thickness) * 0.5 * 0.0625rem);
+    stroke-width: calc(var(--mo-comp-progress-indicator-circular-active-indicator-thickness) * 0.0625rem);
+  }
   .mo-circular-progress-indicator circle {
-    stroke-width: var(--mo-comp-progress-indicator-circular-active-indicator-thickness, 4);
     stroke-linecap: round;
   }
   .mo-circular-progress-indicator__active {
@@ -182,8 +189,9 @@
   }
   /* The ring's wave: nine waves round it, a little further in, in a ring a little bigger (a thick one bigger still),
      turning slowly while its arc stands still (a thick one's six waves). */
-  .mo-circular-progress-indicator path {
-    stroke-width: var(--mo-comp-progress-indicator-circular-active-indicator-thickness, 4);
+  .mo-circular-progress-indicator path,
+  .mo-circular-progress-indicator__wavy circle {
+    stroke-width: var(--mo-comp-progress-indicator-circular-active-indicator-thickness);
     stroke-linecap: round;
   }
   .mo-circular-progress-indicator__wavy:not(.mo-circular-progress-indicator__indeterminate) .mo-circular-progress-indicator__active {
