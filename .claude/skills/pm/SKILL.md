@@ -79,8 +79,8 @@ not update you on the status of the tasks, only ask you questions"): no merges, 
 stays in the PM's own session (owner, 26 Nov 2026: "I'll read them there"), short, and goes to no other session. When a session's permission
 check refuses an action, the PM tells the Architect the session, the exact action and the refusal, and the Architect finds a way that needs
 no check loosened (skill `architect`, section 2). When an action needs the owner's own words in a session, the PM gives the owner that
-line in a code block with a direct link to the session where it goes (`https://claude.ai/code/<session_id>`) next to it (owner, 9 Dec
-2026).
+line in a code block, names the session by its exact title with its link (`https://claude.ai/code/<session_id>`), and says so plainly
+when the line goes in the session the owner is reading (owner, 9 Dec 2026).
 
 **When no PM is running, the orchestrator merges.** The orchestrator is the owner's "To do list" session, which started the other
 sessions. While no PM is active, it may merge the pull requests of the sessions it started, under section 3, after reading the diff. A
