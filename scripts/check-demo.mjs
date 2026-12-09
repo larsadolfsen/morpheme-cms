@@ -55,7 +55,9 @@ async function themeFontProblems() {
       ...(css.includes('@font-face{font-family:"Other Sans Fallback";src:local(Arial)') && /size-adjust:[\d.]+%;ascent-override/.test(css)
         ? []
         : ["A theme's own font gets no fallback face in the build output."]),
-      ...(css.includes('"Other Sans", "Other Sans Fallback",sans-serif') ? [] : ["The theme's family stack does not name the fallback face."]),
+      ...(css.includes('"Other Sans", "Other Sans Fallback",sans-serif')
+        ? []
+        : ["The theme's family stack does not name the fallback face."]),
     ];
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -75,8 +77,10 @@ try {
   if (!critical) throw new Error('The built home page has no critical CSS (<style data-critical>).');
   if (!critical.includes('@font-face')) throw new Error("The home page's critical CSS has no @font-face.");
   // The theme's font has its fallback face and the stack names it, so the swap does not move the page (lib/fontFallback.mjs).
-  if (!/@font-face\{font-family:"Roboto Variable Fallback"[^}]*size-adjust/.test(critical)) throw new Error("The home page's critical CSS has no fallback face.");
-  if (!critical.includes('"Roboto Variable", "Roboto Variable Fallback"')) throw new Error("The theme's family stack does not name its fallback face.");
+  if (!/@font-face\{font-family:"Roboto Variable Fallback"[^}]*size-adjust/.test(critical))
+    throw new Error("The home page's critical CSS has no fallback face.");
+  if (!critical.includes('"Roboto Variable", "Roboto Variable Fallback"'))
+    throw new Error("The theme's family stack does not name its fallback face.");
   const themeFont = await themeFontProblems();
   if (themeFont.length) throw new Error(themeFont.join('\n'));
   // Every built page's critical CSS is only the first screen's, never the whole sheet (scripts/critical-size.mjs).

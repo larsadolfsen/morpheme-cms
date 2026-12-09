@@ -98,6 +98,9 @@ export async function fontSwapProblems(dist) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { problems, rows } = await fontSwapProblems(process.argv[2]);
-  for (const r of rows) console.log(`${r.path} ${r.width}: ${r.lines} lines, shift ${r.shift.toFixed(4)}, moved ${r.moved.length}${r.moved.length ? ' e.g. ' + r.moved.slice(0, 2).join('; ') : ''}`);
+  for (const r of rows)
+    console.log(
+      `${r.path} ${r.width}: ${r.lines} lines, shift ${r.shift.toFixed(4)}, moved ${r.moved.length}${r.moved.length ? ' e.g. ' + r.moved.slice(0, 2).join('; ') : ''}`,
+    );
   if (problems.length) process.exitCode = 1;
 }
