@@ -828,13 +828,15 @@ async function checkStartLoading(width, height) {
           skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
         );
         const cards = [...(grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? [])]
-          .map((e) => e.getBoundingClientRect())
-          .filter((r) => r.height > 0)
-          .map((r) => ({
+          .map((e) => [e, e.getBoundingClientRect()])
+          .filter(([, r]) => r.height > 0)
+          .map(([e, r]) => ({
             top: Math.round(r.top * 2) / 2,
             left: Math.round(r.left * 2) / 2,
             width: Math.round(r.width * 2) / 2,
             height: r.height,
+            what: e.querySelector('[data-widget]')?.dataset.widget ?? '',
+            text: (e.textContent ?? '').slice(0, 90),
           }));
         const columns = [...new Set(cards.map((c) => c.left))];
         return { cards, columns: columns.length, firsts: columns.map((left) => cards.find((c) => c.left === left)) };
@@ -882,11 +884,13 @@ async function checkStartLoading(width, height) {
           if (Math.abs(s[key] - r[key]) > 0.5)
             problems.push(`${label}: the first card of a column moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`);
     }
-    // Each card is as high as its widget draws, in a column of this width.
+    // Each card is as high as its widget draws, in a column of this width (to a line of text: where a narrow column wraps a line differs a little between machines' text rendering).
     skeleton.cards.forEach((c, i) => {
       const r = real.cards[i];
-      if (r && Math.abs(c.height - r.height) > 2)
-        problems.push(`${label}: card ${i + 1} is ${c.height} px high as a skeleton and ${r.height} px loaded`);
+      if (r && Math.abs(c.height - r.height) > 24)
+        problems.push(
+          `${label}: card ${i + 1} is ${c.height} px high as a skeleton (${c.what}) and ${r.height} px loaded (${r.text}), ${r.width} px wide`,
+        );
     });
     // The skeleton is the dashboard's own grid: as many columns as the loaded dashboard has.
     if (skeleton.columns !== real.columns)

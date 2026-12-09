@@ -11,7 +11,7 @@ import { spanClass } from './widgets';
 import { SkeletonLoader, SkeletonRegion, useAtLeast } from './ui';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
-// The height a widget's card draws on the demo's default dashboard (measured 9 Dec 2026), which is set by the width of its column: its text wraps. On a compact
+// The height a widget's card draws on the demo's default dashboard, with its posts (measured 9 Dec 2026), which is set by the width of its column: its text wraps. On a compact
 // screen the one column is as wide as the window, and a card is as high as its widget draws it there; from medium, the heights are those of the column's width,
 // as [widest column this height is for (px), height (rem)], the last one for any wider. An app's widget (not in the list) gets OTHER. `null`: the widget
 // draws nothing on the demo's default dashboard, so it has no skeleton.
@@ -19,15 +19,15 @@ type Steps = [number, string][];
 const COMPACT: Record<string, string> = { 'cms:continue': '5.75rem', 'cms:blog-rhythm': '7.75rem', 'cms:status': '6.5rem' };
 const BY_WIDTH: Record<string, Steps | null> = {
   'cms:continue': [
-    [160, '13.75rem'],
-    [177, '11.25rem'],
-    [205, '9.75rem'],
+    [150, '13.75rem'],
+    [162, '12.5rem'],
+    [176, '11.25rem'],
+    [215, '9.75rem'],
     [Infinity, '8.5rem'],
   ],
   'cms:unfinished': null,
   'cms:blog-rhythm': [
-    [143, '11.75rem'],
-    [160, '10.25rem'],
+    [143, '10.25rem'],
     [Infinity, '9rem'],
   ],
   'cms:status': [
