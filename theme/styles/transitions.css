@@ -56,13 +56,13 @@
 }
 
 @layer fallback {
-  :root:active-view-transition-type(container-transform) .mo-lightbox__modal,
-  :root:active-view-transition-type(container-transform) .mo-lightbox__modal::backdrop {
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal,
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal::backdrop {
     transition: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :root:active-view-transition-type(container-transform) .mo-lightbox__modal[open]::backdrop,
-    :root:active-view-transition-type(container-transform)
+    :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal[open]::backdrop,
+    :root:active-view-transition-type(container-transform-in-page)
       .mo-lightbox__modal[open]
       :is(.mo-lightbox__header, .mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count, .mo-lightbox__image) {
       animation: none;
@@ -122,6 +122,25 @@
     ::view-transition-new(mo-hero) {
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
+  }
+  /* The Lightbox opens and closes over a page that stays (M3, Container transform: only the container and what it holds move). The type is `container-transform-in-page`, which only
+     transitionHero sets, so the card-to-page move between two documents (`container-transform`) keeps its cross-fade of the pages. The dialog, its scrim included, is its own named
+     picture: it alone fades in (opening) or out (closing), while the page is drawn once, undimmed by any fade of its own (the old picture of the page is not drawn: both pictures at full
+     opacity would add up to a brighter page). The tapped image is the named `mo-hero` and moves as one group. */
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal {
+    view-transition-name: mo-lightbox;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-new(root) {
+    animation: none;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-old(mo-lightbox) {
+    animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-new(mo-lightbox) {
+    animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
   }
   :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__track {
     view-transition-name: mo-lateral;

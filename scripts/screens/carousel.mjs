@@ -525,7 +525,7 @@ async function checkCarouselEdgeToEdge(width, height) {
 
 /** The Lightbox opens and closes as a container transform (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; Applying transitions: "Use a container transform
  * transition for hero moments rather than a forward and backward transition"; plan `2026-12-02-0-19-9.md`, batch 8 step 2): from the Carousel, the Image grid and the Show all page, opening an image or video is a view
- * transition of the type `container-transform` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
+ * transition of the type `container-transform-in-page` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
  * Escape, the browser's or the phone's Back) names the item the Lightbox shows and shrinks back into it, leaves no history entry and gives the focus back to the tapped item. An item that is off screen is not named
  * and the move is the plain fade, never a broken state; with reduced motion nothing is named and only opacity changes. Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
 async function checkLightboxTransition(kind, width, height, rtl) {
@@ -606,8 +606,10 @@ async function checkLightboxTransition(kind, width, height, rtl) {
     const judge = (at, entry, to) => {
       if (!entry) return problems.push(`${label}: ${mode}: ${at} started no view transition`);
       if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
-      if (entry.types.join() !== 'container-transform')
-        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform`);
+      if (entry.types.join() !== 'container-transform-in-page')
+        problems.push(
+          `${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform-in-page`,
+        );
       const hero = entry.pseudos.some((p) => p.includes('(mo-hero)'));
       if (reducedMotion) {
         if (hero || entry.named.length)
@@ -812,7 +814,12 @@ async function checkLightboxPageStays(kind, width, height) {
           const read = () => {
             if (done) return;
             const opacity = (pseudo) => parseFloat(getComputedStyle(document.documentElement, pseudo).opacity);
-            frames.push([opacity('::view-transition-old(root)'), opacity('::view-transition-new(root)')]);
+            frames.push([
+              opacity('::view-transition-old(root)'),
+              opacity('::view-transition-new(root)'),
+              opacity('::view-transition-old(mo-lightbox)'),
+              opacity('::view-transition-new(mo-lightbox)'),
+            ]);
             if (frames.length < 600) requestAnimationFrame(read);
           };
           requestAnimationFrame(read);
@@ -837,7 +844,13 @@ async function checkLightboxPageStays(kind, width, height) {
   const judge = (at, frames) => {
     if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
     const dips = frames.filter(([o, n]) => o !== 1 || n !== 1);
-    if (dips.length) problems.push(`${label}: ${at}: the page's snapshots are not drawn at full opacity in ${dips.length} of ${frames.length} frames (first: ${JSON.stringify(dips[0])})`);
+    // The dialog with its scrim is the one picture that fades: in on opening, out on closing.
+    const fading = frames.map((f) => (at === 'opening' ? f[3] : f[2])).filter((o) => o < 1);
+    if (!fading.length) problems.push(`${label}: ${at}: the dialog and its scrim do not fade`);
+    if (dips.length)
+      problems.push(
+        `${label}: ${at}: the page's snapshots are not drawn at full opacity in ${dips.length} of ${frames.length} frames (first: ${JSON.stringify(dips[0])})`,
+      );
   };
   await tapper.click();
   await page.waitForTimeout(2500);
