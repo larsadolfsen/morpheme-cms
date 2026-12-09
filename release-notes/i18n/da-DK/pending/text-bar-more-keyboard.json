@@ -1,0 +1,6 @@
+{
+  "id": "text-bar-more-keyboard",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Menuen Mere i tekstlinjen åbner under sin knap og får fokus, når du åbner den med tastaturet"
+}

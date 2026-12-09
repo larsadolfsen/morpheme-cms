@@ -968,6 +968,75 @@ async function checkDiscardInBar(width) {
   await page.close();
 }
 
+/** The ⋮ by keyboard (Modern Web Guidance's menu button; M3 prints no keys for it): Alt+F10 puts the focus on the bar, Enter on the ⋮ opens its menu under it (its top within 8 px under the button, inside the screen)
+ * and the focus goes to the menu's first row that can take it (Bold is disabled while nothing is marked), the arrow keys, Home and End move between the rows, Escape closes it and the ⋮ has the focus again. */
+async function checkMoreByKeyboard(width) {
+  const label = `${width}px the ⋮ by keyboard`;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#src/content/pages/about.md'));
+  await page.waitForSelector('[role=textbox][aria-label="Text"]', { timeout: 30_000 });
+  await page.focus('[role=textbox][aria-label="Text"]');
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Alt+F10');
+  await page.waitForTimeout(600);
+  const on = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
+  const ring = await page.evaluate(() => {
+    const a = document.activeElement;
+    return a?.matches(':focus-visible') && getComputedStyle(a).outlineStyle !== 'none' && parseFloat(getComputedStyle(a).outlineWidth) > 0;
+  });
+  if (!ring) problems.push(`${label}: the first tool has no focus ring after Alt+F10`);
+  if (!(await page.locator('.mo-editor-tools [aria-label="More"]').count())) {
+    // No ⋮ on a bar that fits everything (a computer): nothing to open.
+    await page.close();
+    return;
+  }
+  for (let i = 0; i < 30 && (await on()) !== 'More'; i++) await page.keyboard.press('ArrowRight');
+  if ((await on()) !== 'More') problems.push(`${label}: the arrow keys do not reach the ⋮`);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[role=menu][aria-label="More"]', { timeout: 3000 });
+  await menusSettled(page);
+  const open = await page.evaluate(() => {
+    const m = document.querySelector('[role=menu][aria-label="More"]');
+    const r = m.getBoundingClientRect();
+    const b = document.querySelector('.mo-editor-tools [aria-label="More"]').getBoundingClientRect();
+    const rows = [...m.querySelectorAll('[role^=menuitem]:not(:disabled)')];
+    return {
+      gap: r.top - b.bottom,
+      inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= visualViewport.height + 1,
+      first: rows[0] === document.activeElement,
+    };
+  });
+  if (open.gap < -1 || open.gap > 8 || !open.inside)
+    problems.push(`${label}: the ⋮ menu is not under its button and inside the screen (${JSON.stringify(open)})`);
+  if (!open.first) problems.push(`${label}: Enter on the ⋮ did not put the focus on the menu's first row`);
+  const row = () =>
+    page.evaluate(() => {
+      const rows = [...document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]:not(:disabled)')];
+      return rows.indexOf(document.activeElement);
+    });
+  const count = await page.evaluate(
+    () => document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]:not(:disabled)').length,
+  );
+  for (const [key, want] of [
+    ['ArrowDown', 1],
+    ['End', count - 1],
+    ['Home', 0],
+    ['ArrowUp', count - 1],
+  ]) {
+    await page.keyboard.press(key);
+    const at = await row();
+    if (at !== want) problems.push(`${label}: ${key} put the focus on row ${at}, not ${want}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  if (await page.locator('[role=menu][aria-label="More"]:not([aria-hidden])').count())
+    problems.push(`${label}: Escape did not close the ⋮ menu`);
+  if ((await on()) !== 'More') problems.push(`${label}: after Escape the focus is on "${await on()}", not the ⋮`);
+  await page.close();
+}
+
 /** Ctrl+S where the draft cannot save itself (R2 caching off: the Worker answers 409 off) runs what Save does: the page is committed. */
 async function checkSaveKeyNoAutosave() {
   const label = '1280px Ctrl+S without autosave';
@@ -1366,6 +1435,7 @@ export function register(unit) {
   unit('checkAnchoredParts 1280', () => checkAnchoredParts(1280, 900, false));
   for (const width of [375, 1280]) unit(`checkPreviewInBar ${width}`, () => checkPreviewInBar(width));
   unit('checkSaveKeyNoAutosave', () => checkSaveKeyNoAutosave());
+  for (const width of [414, 1280]) unit(`checkMoreByKeyboard ${width}`, () => checkMoreByKeyboard(width));
   for (const width of [375, 768, 1280]) unit(`checkDiscardInBar ${width}`, () => checkDiscardInBar(width));
   for (const width of [320, 360, 375, 390, 414, 600, 840, 1280]) unit(`checkTextBarFit ${width}`, () => checkTextBarFit(width));
   for (const [width, reduced] of [

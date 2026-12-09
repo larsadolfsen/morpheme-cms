@@ -3375,7 +3375,9 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       bar.removeEventListener('focusout', focusout);
     };
   }, []);
-  const textContext = !block_ && (inText || holding || inBar);
+  // A menu of the bar is open (opened by keyboard, its row has the focus, so the text and the bar have not): the bar keeps its text tools, as it does under a sheet.
+  const barMenuOpen = !!(moreAt || kindsAt || alignAt || colorAt);
+  const textContext = !block_ && (inText || holding || inBar || barMenuOpen);
   const inContext = textContext || !!block_;
   const headingLevels = h1 ? choices : [2, 3];
   const alignOn = active.includes('alignable');
