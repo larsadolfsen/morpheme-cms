@@ -525,7 +525,7 @@ async function checkCarouselEdgeToEdge(width, height) {
 
 /** The Lightbox opens and closes as a container transform (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; Applying transitions: "Use a container transform
  * transition for hero moments rather than a forward and backward transition"; plan `2026-12-02-0-19-9.md`, batch 8 step 2): from the Carousel, the Image grid and the Show all page, opening an image or video is a view
- * transition of the type `container-transform` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
+ * transition of the type `container-transform-in-page` in which the tapped item and the Lightbox's item share the name `mo-hero` (one element at a time), so the item grows to full screen; closing it (the close button,
  * Escape, the browser's or the phone's Back) names the item the Lightbox shows and shrinks back into it, leaves no history entry and gives the focus back to the tapped item. An item that is off screen is not named
  * and the move is the plain fade, never a broken state; with reduced motion nothing is named and only opacity changes. Chromium blocks clicks for the whole view transition, so each click waits for the one before to end. */
 async function checkLightboxTransition(kind, width, height, rtl) {
@@ -606,8 +606,10 @@ async function checkLightboxTransition(kind, width, height, rtl) {
     const judge = (at, entry, to) => {
       if (!entry) return problems.push(`${label}: ${mode}: ${at} started no view transition`);
       if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
-      if (entry.types.join() !== 'container-transform')
-        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform`);
+      if (entry.types.join() !== 'container-transform-in-page')
+        problems.push(
+          `${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform-in-page`,
+        );
       const hero = entry.pseudos.some((p) => p.includes('(mo-hero)'));
       if (reducedMotion) {
         if (hero || entry.named.length)
@@ -784,6 +786,78 @@ async function checkLightboxRadius(kind, width, height) {
       .filter((p) => p?.includes('mo-hero')),
   );
   if (left.length) problems.push(`${label}: after the move ended ${JSON.stringify(left)} is still on the document`);
+  await page.close();
+}
+
+/** A2 (plan `2026-12-02-0-19-9.md`, batch 15): the Lightbox opens and closes over a page that stays (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; the page is not the element that moves). Every frame of the transition
+ * reads the opacity of the root's two snapshots (`::view-transition-old(root)` and `::view-transition-new(root)`): both are 1 all the way, so the page never dips behind the Lightbox. */
+async function checkLightboxPageStays(kind, width, height) {
+  const label = `${width}px ${kind} lightbox page stays`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moRoot = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const frames = [];
+      let done = false;
+      window.__moRoot.push(frames);
+      transition.finished.then(
+        () => (done = true),
+        () => (done = true),
+      );
+      transition.ready
+        .then(() => {
+          const read = () => {
+            if (done) return;
+            const opacity = (pseudo) => parseFloat(getComputedStyle(document.documentElement, pseudo).opacity);
+            frames.push([
+              opacity('::view-transition-old(root)'),
+              opacity('::view-transition-new(root)'),
+              opacity('::view-transition-old(mo-lightbox)'),
+              opacity('::view-transition-new(mo-lightbox)'),
+            ]);
+            if (frames.length < 600) requestAnimationFrame(read);
+          };
+          requestAnimationFrame(read);
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  const judge = (at, frames) => {
+    if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
+    const dips = frames.filter(([o, n]) => o !== 1 || n !== 1);
+    // The dialog with its scrim is the one picture that fades: in on opening, out on closing.
+    const fading = frames.map((f) => (at === 'opening' ? f[3] : f[2])).filter((o) => o < 1);
+    if (!fading.length) problems.push(`${label}: ${at}: the dialog and its scrim do not fade`);
+    if (dips.length)
+      problems.push(
+        `${label}: ${at}: the page's snapshots are not drawn at full opacity in ${dips.length} of ${frames.length} frames (first: ${JSON.stringify(dips[0])})`,
+      );
+  };
+  await tapper.click();
+  await page.waitForTimeout(2500);
+  judge('opening', (await page.evaluate(() => window.__moRoot))[0] ?? []);
+  await dialog.locator('[data-dialog-close]').click();
+  await page.waitForTimeout(2500);
+  judge('closing', (await page.evaluate(() => window.__moRoot))[1] ?? []);
   await page.close();
 }
 
@@ -4873,6 +4947,8 @@ export function register(unit) {
   for (const kind of ['carousel', 'imagegrid']) {
     unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
     unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
+    unit(`checkLightboxPageStays ${kind} 390`, () => checkLightboxPageStays(kind, 390, 800));
+    unit(`checkLightboxPageStays ${kind} 1280`, () => checkLightboxPageStays(kind, 1280, 900));
     unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
     unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
     unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
