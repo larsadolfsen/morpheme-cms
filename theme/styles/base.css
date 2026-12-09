@@ -232,6 +232,10 @@
     width: 100%;
     height: auto;
   }
+  /* The frame of an image in the text (skeleton.css) has the image's corners, so the skeleton is rounded as the image is. */
+  .mo-prose .mo-image-frame:not(:where(.mo-is-not-prose, .mo-is-not-prose *, .mo-site-picture__crop)) {
+    border-radius: var(--mo-sys-shape-corner-medium);
+  }
   /* An image in the text cut to a format in the editor (packages/editor/lib/crop.mjs): the box is the format, the
    image in it as large and as far moved as the part chosen. */
   .mo-site-picture__crop {

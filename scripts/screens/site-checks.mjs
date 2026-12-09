@@ -283,10 +283,59 @@ async function checkImagePreviews() {
   await context.close();
 }
 
+/** The skeleton of an image in the text has the image's corners (the medium shape, as `.mo-prose img`), not square ones (loading-states spec, FAIL 4 of QA round 3). */
+async function checkImageSkeletonCorners() {
+  const label = 'image skeleton corners';
+  const image = 'earth-from-space';
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(`**/${image}*`, async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  const response = await page.goto(new URL('/about/', site).href, { waitUntil: 'domcontentloaded' }).catch(() => null);
+  if (!response || response.status() >= 400) {
+    console.log(`${label}: skipped, the site has no /about/ page.`);
+    release();
+    return page.close();
+  }
+  const frame = page.locator('.mo-prose .mo-image-frame').first();
+  if (!(await frame.count())) {
+    release();
+    return page.close();
+  }
+  await frame.scrollIntoViewIfNeeded();
+  const shown = await page
+    .waitForSelector('.mo-prose .mo-image-frame.mo-is-loading', { state: 'attached', timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!shown) problems.push(`${label}: the image in /about/ has no skeleton while it is on its way`);
+  else {
+    const got = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.borderRadius = 'var(--mo-sys-shape-corner-medium)';
+      document.body.append(probe);
+      const medium = getComputedStyle(probe).borderTopLeftRadius;
+      probe.remove();
+      const box = document.querySelector('.mo-prose .mo-image-frame.mo-is-loading');
+      return { medium, frame: getComputedStyle(box).borderTopLeftRadius, skeleton: getComputedStyle(box, '::before').borderTopLeftRadius };
+    });
+    if (got.frame !== got.medium || got.skeleton !== got.medium)
+      problems.push(
+        `${label}: /about/ skeleton corners are ${got.frame} (frame) and ${got.skeleton} (skeleton), the image's are ${got.medium}`,
+      );
+  }
+  release();
+  await page.close();
+}
+
 export function register(unit) {
   unit('checkSpacingGrid 375', () => checkSpacingGrid(375, 740));
   unit('checkSpacingGrid 1280', () => checkSpacingGrid(1280, 800));
   unit('checkImagePreviews', () => checkImagePreviews());
+  unit('checkImageSkeletonCorners', () => checkImageSkeletonCorners());
   unit('checkHints', () => checkHints());
   unit('checkMenuDrawerWidth 390', () => checkMenuDrawerWidth(390));
   unit('checkMenuDrawerWidth 1280', () => checkMenuDrawerWidth(1280));
