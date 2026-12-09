@@ -9,6 +9,12 @@ Blog posts change looks (section 13, batch (f)), the block's definition takes Wo
 `styles`, plus our own `parts` (section 12, batch (n)), and the roadmap and `CLAUDE.md` text (section 14). Sections 5.1, 6.4, 7.6, 9, 10 (tests 22 to 29) and
 15 changed with them.
 
+**Correction before planning** (Architect, 9 Dec 2026, the 0.19.x audit; guide `lazy-load-video-and-audio`, guide `performance`):
+section 4, item 7's video tile (`preload="metadata"`, no poster, no size) is replaced. The tile's `<video>` has `loading="lazy"` with
+`preload="none"`, integer `width` and `height` from Files ("MANDATORY: Always set explicit `width` and `height` attributes on `<video>`
+elements") and a `poster` ("DO provide a `poster` image fallback"); Files makes the poster, an image of the video's first frame, at
+upload, so every video in Files has one. Part of the re-review this spec already needs before planning.
+
 **Goal** (owner, 3 Dec 2026: "1 yes"): Lists, cards, carousels, tables and image grids save their items one way, so a writer can change
 one into another without losing anything.
 
@@ -141,7 +147,7 @@ like a bookmark or menu, in the trailing position" of a row, so a List row keeps
    search) builds on these items.
 7. **Image grid.** Picked entries are items: `media` an image or a video from Files (decision 4); a video's tile is the
    video itself, loaded only far enough to show its first frame (`preload="metadata"`), with a play button, since Files stores no poster
-   image for a video (`src/Media.tsx:189`); an avatar fills the tile (a letter
+   image for a video (`src/Media.tsx:189`) (replaced: see *Correction before planning* at the top); an avatar fills the tile (a letter
    large on its colour); the icon is drawn on its colour in the tile; an item with none of these is a tile of the avatar's colour with
    its headline's letter, as a letter avatar at full size. A typed `headline` is the caption; without one the caption from
    Files shows, as today. Filled by tag, the grid shows the images and videos in Files with the tags; those are not stored items and

@@ -42,7 +42,10 @@ slide. Each batch's own PM hands its part out (*Order*).
   Never a duration or a curve of our own. The spring stands in for M3's easing and duration, as M3 itself says it will. The *calm* scheme
   moves without overshoot.
 - **Modern Web Guidance** (priority 1). The site uses `cross-document-transitions`, `directional-navigation-transitions` and
-  `consistent-cross-document-transitions`. The editor uses `same-document-transitions`, `scoped-component-transitions` and `motion`.
+  `consistent-cross-document-transitions`. The editor uses `same-document-transitions` and `motion`. A move inside a
+  component (the Lightbox's and the tabs' Lateral) is a `transform` of its track or panels, never a document view transition
+  (`scoped-component-transitions`: a document one "blocks pointer events on the rest of the page"; its scoped form is in Chrome and
+  Edge only, and M3's Lateral shows in every browser; Architect, 9 Dec 2026, 0.19.9 plan batch 15 A7 and C9).
   - Transitions are View Transitions. They animate `transform` and `opacity` only.
   - `prefers-reduced-motion: reduce` gets no slide and no scale, only a short fade (the `motion` guide: "dampen or disable spatial
     movement"; `directional-navigation-transitions`: "disabling or simplifying animations"), as M3 asks.
@@ -57,7 +60,7 @@ slide. Each batch's own PM hands its part out (*Order*).
 | Site | A card or image to the page it opens, when that page shows the same image first | Container transform | The same `view-transition-name` on the card's image and the page's first image. Later step (needs the two to match); Forward or Backward as before. |
 | Site | The carousel's Show all page (a page, not a dialog, with no address: owner, 1 Dec 2026; Back closes it through a history entry with no address change, as for the Lightbox) | Forward and backward | Same-document `startViewTransition` with types (owner, 1 Dec 2026: "Can you make it a sliding page transition?"). Show all plan: `plans/2026-12-01-carousel-show-all-page.md`. |
 | Site | The Lightbox's open and close (an image to full screen, M3's hero moment) | Container transform | Same-document `startViewTransition`: the tapped image and the Lightbox's image share a `view-transition-name`, so the image grows to full screen and shrinks back to its place. Not Forward and backward (M3: "Don't use forward and backward transitions on hero moments like opening a photo memory"). Its type is `container-transform-in-page`, set only by `transitionHero`; the root's fade and slide rules exclude it, so the page behind the Lightbox stays still. The cross-document card-to-page move keeps `container-transform` (Architect, 9 Dec 2026; guides `same-document-transitions` and `directional-navigation-transitions`; `scoped-component-transitions` is for isolated component updates and is Chrome-only). |
-| Site | Next or previous inside the Lightbox, a carousel's items, tabs | Lateral | Slide, no fade. The carousel already scrolls; the Lightbox and tabs slide. |
+| Site | Next or previous inside the Lightbox, a carousel's items, tabs | Lateral | Slide, no fade. The carousel already scrolls; the Lightbox's track and the tabs' panels slide by a `transform` (0.19.9 plan, batch 15 A7 and C9). |
 | Site | Menu drawer, sheets, dialogs, menus, snackbars, cookie banner | Enter and exit | The theme's own components (`theme/ui`), each as M3 prints its motion. No View Transition. |
 | Site | Images below the fold | (none) | The blurred preview of 0.19.8 (#1322) already. |
 | Editor | Main menu destinations (rail and drawer: Pages, Posts, Style, Settings …) | Top level | Same-document View Transition, the clean fade of the site's Top level (out, then in). |

@@ -68,10 +68,11 @@ involved with development; it gets involved only when a PM or the owner has a qu
   task cannot run more often than hourly). On a wake-up it reads its notifications, checks the handover page's open work and the PMs'
   questions, acts on what is due, then sets the next one. Before a handover it deletes its pending wake-up. A PM it starts is told to
   set its own (skill `pm`, section 5).
-  On every wake-up it also reads each PM's transcript for the message "This session is being continued from a previous
-  conversation". A PM that shows it is compressed: the Architect starts the new PM itself, as for `handover: <version>`, has the old
-  one stop and deletes its scheduled tasks, because a compressed PM may not hand over on its own (9 Dec 2026: PM 0.19.9 (8) carried
-  on for four hours after its compression).
+  On every wake-up it also reads each PM's transcript for a compression (the message "This session is being continued from a
+  previous conversation", or a `compact_boundary` event). A compressed PM carries on (owner, 9 Dec 2026: "Yes"; skill `pm`, *The PM's
+  status and handover*): the Architect checks that the PM reread its skill, its plan's *Status* and the live state of its pull requests
+  before it acted, and replaces it, as for `handover: <version>` (the old one stops and its scheduled tasks are deleted), only when it
+  acted on the summary or acted wrongly (9 Dec 2026: PM 0.19.9 (8) carried on for four hours after its compression without rereading).
 - **Answers questions** from the owner and the PMs, from the real sources (owner, 24 Nov 2026: "You may also answer questions from
   sessions"). An answer is information, never an order, a review or a merge. It answers what the owner's decisions, M3 and the order
   of priority answer, and brings the owner only the rest (owner, 25 Nov 2026: "All questions go through you and only [if] you can't

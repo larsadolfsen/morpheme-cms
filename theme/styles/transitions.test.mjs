@@ -74,7 +74,17 @@ test('every value is a spring variable, with no fallback, no duration and no cur
 test('the types are named, and reduced motion is the visitor setting', () => {
   assert.deepEqual(
     [...TRANSITION_TYPES],
-    ['top-level', 'forward', 'backward', 'container-transform', 'lateral-next', 'lateral-previous', 'tab-next', 'tab-previous'],
+    [
+      'top-level',
+      'forward',
+      'backward',
+      'container-transform',
+      'container-transform-in-page',
+      'lateral-next',
+      'lateral-previous',
+      'tab-next',
+      'tab-previous',
+    ],
   );
   assert.equal(REDUCED_MOTION_QUERY, '(prefers-reduced-motion: reduce)');
   assert.equal(transitionsReduced(), true, 'without a browser it is reduced');
@@ -436,12 +446,16 @@ test('a hero with no partner leaves with its page, as the page does, on every ty
 
 test('the hero moves on no calculation of its own and the container transform is not forward or backward', () => {
   assert.ok(!/calc\(/.test(css));
-  // The only rules that name the type are the Lightbox's, which switch the dialog's own motion off (below); the root fades as it does for a move with no direction.
-  const named = css.match(/[^{}]*active-view-transition-type\(container-transform\)[^{}]*\{/g) ?? [];
-  assert.ok(
-    named.every((selector) => /\.mo-lightbox__modal/.test(selector)),
-    'the type needs no rule of its own for the page: the root fades as it does for a move with no direction',
-  );
+  // The card-to-page move between two documents (`container-transform`) needs no rule of its own: the root fades as it does for a move with no direction. Only the in-page type has rules.
+  assert.ok(!/active-view-transition-type\(container-transform\)/.test(css), 'the cross-document type has no rule of its own');
+  const inPage = css.match(/[^{}]*active-view-transition-type\(container-transform-in-page\)[^{}]*\{/g) ?? [];
+  assert.ok(inPage.every((selector) => /\.mo-lightbox__modal|view-transition-(old|new)\((root|mo-lightbox)\)/.test(selector)));
+  // The page stays: its old picture is not drawn and its new one has no animation, so the root's opacity is 1 all the way; the dialog and its scrim fade as their own picture.
+  assert.match(css, /container-transform-in-page\)::view-transition-old\(root\) \{\s*display: none;/);
+  assert.match(css, /container-transform-in-page\)::view-transition-new\(root\) \{\s*animation: none;/);
+  assert.match(css, /container-transform-in-page\) \.mo-lightbox__modal \{\s*view-transition-name: mo-lightbox;/);
+  assert.match(css, /container-transform-in-page\)::view-transition-new\(mo-lightbox\) \{\s*animation: mo-transition-fade-in/);
+  assert.match(css, /container-transform-in-page\)::view-transition-old\(mo-lightbox\) \{\s*animation: mo-transition-fade-out/);
   assert.ok(TRANSITION_TYPES.includes('container-transform'));
 });
 
@@ -986,7 +1000,7 @@ test('the Lightbox opens from the item: its image is named before the browser ta
       () => changed++,
     );
     assert.equal(item.style.viewTransitionName, 'mo-hero', 'the old state has the item’s image named');
-    assert.deepEqual(s.queued[0].types, ['container-transform']);
+    assert.deepEqual(s.queued[0].types, ['container-transform-in-page']);
     assert.equal(changed, 0);
     await s.queued[0].update();
     assert.equal(changed, 1);
@@ -1051,7 +1065,7 @@ test('an item that is off screen, cut off by its row, hidden, gone or not drawn 
       await s.queued[0].update();
       assert.equal(item.style.viewTransitionName, '', `${name}: the item is not named`);
       assert.equal(image.style.viewTransitionName, '', `${name}: the dialog’s image is not named either`);
-      assert.deepEqual(s.queued[0].types, ['container-transform'], `${name}: it is still a view transition`);
+      assert.deepEqual(s.queued[0].types, ['container-transform-in-page'], `${name}: it is still a view transition`);
     } finally {
       s.restore();
     }
@@ -1128,11 +1142,11 @@ test('the Lightbox is the one helper’s: it names nothing and starts no transit
   const carousel = read('../blocks/carousel/script.ts');
   assert.match(carousel, /from: img,/, 'the Carousel’s image is its source');
   assert.match(carousel, /from: el\.querySelector<HTMLElement>\('\.mo-block-carousel__item-media'\) \?\? el,/, 'and its video’s media');
-  const rules = css.match(/:root:active-view-transition-type\(container-transform\) \.mo-lightbox__modal,[^}]*\}/)?.[0] ?? '';
+  const rules = css.match(/:root:active-view-transition-type\(container-transform-in-page\) \.mo-lightbox__modal,[^}]*\}/)?.[0] ?? '';
   assert.match(rules, /::backdrop[^{]*\{\s*transition: none;/, 'the dialog and its scrim do not fade by themselves while it runs');
   assert.match(
     css,
-    /:root:active-view-transition-type\(container-transform\)\s+\.mo-lightbox__modal\[open\]\s+:is\([^)]*\.mo-lightbox__image\) \{\s*animation: none;/,
+    /:root:active-view-transition-type\(container-transform-in-page\)\s+\.mo-lightbox__modal\[open\]\s+:is\([^)]*\.mo-lightbox__image\) \{\s*animation: none;/,
     'nor does the image scale in',
   );
 });

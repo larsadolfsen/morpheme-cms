@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-page-stays",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Siden bliver stående bag Lightbox, når den åbner og lukker, og kun den mørke skygge toner ind og ud"
+}

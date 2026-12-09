@@ -2,6 +2,14 @@
 
 Status: **30 November 2026, design for the 0.20 line.** Replaces the full static rebuild cycle on content saves with on-demand edge rendering and instant edge cache purging, cutting save-to-live latency from ~3 minutes to under 100 milliseconds.
 
+**Corrections before planning** (Architect, 9 Dec 2026, the 0.19.x audit; the CMS, not one site): section 5's tiers are set from the
+demo's and Sara's numbers (block and image counts, "~5–8 ms", "exceeds 9 ms") and must not be. Before 0.20.1 is planned: (1) which
+pages render on demand on the Free plan is decided per site and per page from each built page's CPU time, measured in workerd at
+build, against the plan's limit with a margin, with no block or image counts; (2) the "exceeds 9 ms" fallback goes, since a render
+already running cannot be stopped at 9 ms; (3) `caches.default.delete` purges only the data centre that ran the save (Cloudflare's
+Cache API is per data centre), so the invalidation is not global: the spec names how every data centre gets the new page and what that
+costs on each plan. The revised spec gets the full review and the owner's approval again.
+
 ## 1. Goal and Problem Statement
 
 Today a content save on a Morpheme site (e.g. Sara's site, 152 pages, 100 images) takes **3 minutes 41 seconds** from clicking Save to the change going live. As measured in `docs/superpowers/plans/2026-11-18-build-and-check-speed.md`, full static site generation (SSG) requires a complete CI runner spin-up, `npm clean-install`, and checks on every commit. Even with incremental builds, the physical floor of cold CI containers is 30–60 seconds.
