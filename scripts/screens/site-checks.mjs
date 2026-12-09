@@ -1,6 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { openEditor } from '../built-site.mjs';
 import { allow, nestedUnits } from '../spacing-grid.allow.mjs';
-import { browser, problems, site } from './support/context.mjs';
+import { DIST, browser, problems, site } from './support/context.mjs';
 import { animationsSettled, hintContrasts, onTestPage } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
 
@@ -283,52 +286,70 @@ async function checkImagePreviews() {
   await context.close();
 }
 
-/** The skeleton of an image in the text has the image's corners (the medium shape, as `.mo-prose img`), not square ones (loading-states spec, FAIL 4 of QA round 3). */
+/** The skeleton of an image in the text, and of the still of a video, has the corners of the image itself (read from the image, never a value of the check), while it is on its way and after it has loaded (loading-states spec, FAIL 4 of QA rounds 3 and 4). */
 async function checkImageSkeletonCorners() {
   const label = 'image skeleton corners';
-  const image = 'earth-from-space';
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', locale: 'en-US' });
-  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  let release;
-  const held = new Promise((resolve) => (release = resolve));
-  await page.route(`**/${image}*`, async (route) => {
-    await held;
-    await route.continue().catch(() => {});
-  });
-  const response = await page.goto(new URL('/about/', site).href, { waitUntil: 'domcontentloaded' }).catch(() => null);
-  if (!response || response.status() >= 400) {
-    console.log(`${label}: skipped, the site has no /about/ page.`);
-    release();
-    return page.close();
-  }
-  const frame = page.locator('.mo-prose .mo-image-frame').first();
-  if (!(await frame.count())) {
-    release();
-    return page.close();
-  }
-  await frame.scrollIntoViewIfNeeded();
-  const shown = await page
-    .waitForSelector('.mo-prose .mo-image-frame.mo-is-loading', { state: 'attached', timeout: 3000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!shown) problems.push(`${label}: the image in /about/ has no skeleton while it is on its way`);
-  else {
-    const got = await page.evaluate(() => {
-      const probe = document.createElement('div');
-      probe.style.borderRadius = 'var(--mo-sys-shape-corner-medium)';
-      document.body.append(probe);
-      const medium = getComputedStyle(probe).borderTopLeftRadius;
-      probe.remove();
-      const box = document.querySelector('.mo-prose .mo-image-frame.mo-is-loading');
-      return { medium, frame: getComputedStyle(box).borderTopLeftRadius, skeleton: getComputedStyle(box, '::before').borderTopLeftRadius };
+  const cases = [
+    { path: '/about/', within: '.mo-prose .mo-image-frame' },
+    { path: '/blocks/video/', within: '.mo-block-video__facade-still .mo-image-frame' },
+  ];
+  // The still of a video comes from a thumbnail made at the build (a site's own host, not this one): where the page has none, the markup of View.tsx is added.
+  const photo = '/images/uploads/2026/10/earth-from-space.webp';
+  const still = `<a class="mo-block-video__facade mo-block-video__facade-still" href="#"><span class="mo-image-frame mo-block-video__facade-image"><img src="${photo}" alt=""></span><span class="mo-block-video__facade-title">Video</span></a>`;
+  for (const { path, within } of cases) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'light', locale: 'en-US' });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    // Every image is held back until it is let go: the skeleton shows for each one in view.
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'image') return route.fallback();
+      await held;
+      const own = join(DIST, photo);
+      if (!route.request().url().includes(photo) || existsSync(own)) return route.continue().catch(() => {});
+      const file = fileURLToPath(new URL(`../../demo/public${photo}`, import.meta.url));
+      await route.fulfill({ body: readFileSync(file), contentType: 'image/webp' }).catch(() => {});
     });
-    if (got.frame !== got.medium || got.skeleton !== got.medium)
-      problems.push(
-        `${label}: /about/ skeleton corners are ${got.frame} (frame) and ${got.skeleton} (skeleton), the image's are ${got.medium}`,
-      );
+    const response = await page.goto(new URL(path, site).href, { waitUntil: 'domcontentloaded' }).catch(() => null);
+    if (response && response.status() < 400 && within.includes('facade-still') && !(await page.locator(within).count()))
+      await page.evaluate((html) => document.querySelector('.mo-prose')?.insertAdjacentHTML('afterbegin', html), still);
+    if (!response || response.status() >= 400 || !(await page.locator(within).count())) {
+      console.log(`${label}: ${path} skipped, the site has no such page or no image in it.`);
+      release();
+      await page.close();
+      continue;
+    }
+    await page.locator(within).first().scrollIntoViewIfNeeded();
+    const radii = () =>
+      page.evaluate((selector) => {
+        const read = (frame) => {
+          const img = frame.querySelector('img');
+          return {
+            state: [...frame.classList].filter((c) => c.startsWith('mo-is-')).join(' '),
+            frame: getComputedStyle(frame).borderTopLeftRadius,
+            skeleton: getComputedStyle(frame, '::before').borderTopLeftRadius,
+            img: getComputedStyle(img).borderTopLeftRadius,
+          };
+        };
+        return [...document.querySelectorAll(selector)].map(read);
+      }, within);
+    const shown = await page
+      .waitForSelector(`${within}.mo-is-loading`, { state: 'attached', timeout: 3000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!shown) problems.push(`${label}: ${path} has no skeleton while its image is on its way`);
+    for (const got of (await radii()).filter((r) => r.state.includes('mo-is-loading')))
+      if (got.frame !== got.img || got.skeleton !== got.img)
+        problems.push(
+          `${label}: ${path} skeleton corners are ${got.frame} (frame) and ${got.skeleton} (skeleton), the image's are ${got.img}`,
+        );
+    release();
+    await page.waitForSelector(`${within}.mo-is-loaded`, { state: 'attached', timeout: 5000 }).catch(() => {});
+    for (const got of (await radii()).filter((r) => r.state.includes('mo-is-loaded')))
+      if (got.frame !== got.img)
+        problems.push(`${label}: ${path} the frame clips the loaded image to ${got.frame}, the image's corners are ${got.img}`);
+    await page.close();
   }
-  release();
-  await page.close();
 }
 
 export function register(unit) {
