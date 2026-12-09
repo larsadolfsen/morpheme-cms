@@ -139,12 +139,6 @@
     "esbuild": {
       "optional": true
     },
-    "@fontsource/arimo": {
-      "optional": true
-    },
-    "fontkit": {
-      "optional": true
-    },
     "jsdom": {
       "optional": true
     },
