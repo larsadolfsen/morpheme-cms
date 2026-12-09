@@ -599,3 +599,57 @@
     color: var(--mo-sys-color-on-surface-variant);
   }
 }
+
+/* The list screens' loading skeleton (ListLoading.tsx): hidden until --mo-comp-skeleton-delay has passed, then shown; the rows are the real rows' own
+   classes, so their height and place are the loaded rows'. */
+@layer utilities {
+  .mo-editor-list-loading {
+    animation: mo-editor-list-loading-show 0s linear var(--mo-comp-skeleton-delay) backwards;
+  }
+  .mo-editor-list-loading-search {
+    flex: 1;
+    block-size: var(--mo-comp-search-bar-container-height);
+  }
+  .mo-editor-list-loading-group {
+    block-size: var(--mo-sys-typescale-title-small-line-height);
+  }
+  .mo-editor-list-loading-image {
+    inline-size: var(--mo-comp-list-item-image-size);
+    block-size: var(--mo-comp-list-item-image-size);
+  }
+  .mo-editor-list-loading-headline {
+    block-size: var(--mo-sys-typescale-body-large-line-height);
+  }
+  .mo-editor-list-loading-supporting {
+    block-size: var(--mo-sys-typescale-body-medium-line-height);
+  }
+  .mo-editor-list-loading-tile {
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+  }
+  /* A copy of the skeleton over the arrived rows: it fades out as they fade in. */
+  .mo-editor-list-leaving {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    animation: mo-editor-list-leave var(--mo-sys-motion-spring-fast-effects) forwards;
+  }
+  .mo-editor-content[data-list-arrived] main#main-content {
+    animation: mo-editor-list-arrive var(--mo-sys-motion-spring-fast-effects) backwards;
+  }
+}
+@keyframes mo-editor-list-loading-show {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes mo-editor-list-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mo-editor-list-arrive {
+  from {
+    opacity: 0;
+  }
+}

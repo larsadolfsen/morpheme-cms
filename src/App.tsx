@@ -193,6 +193,7 @@ import {
 import { config, relationsOf, type SiteData, siteName, siteOf, testimonialsOf, usedBy, whatIsAt } from '@site/editor';
 import { themes } from './themes';
 import Screen from './Screen';
+import ListLoading from './ListLoading';
 import { Button, EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './ui';
 import { useMenuOpen } from './menuOpen';
 import { MainMenu } from './MainMenu';
@@ -369,6 +370,13 @@ function Editor() {
   }, [files]);
   const [error, setError] = useState('');
   const [route, setRoute] = useState(() => routeOf(location.hash));
+  // The lists that show a skeleton while the files load (Pages, Posts, Media): the title of their screen, null on any other route.
+  const loadingTitle =
+    route === 'files'
+      ? t.common.parts.media
+      : route === 'list/pages' || route === 'list/blog'
+        ? (collectionsFor([]).find((c) => c.id === route.slice(5))?.label ?? null)
+        : null;
   // Counts the visits to an address: a form starts fresh on each, but not when a new entry that was
   // just saved gets its own address.
   const [visit, setVisit] = useState(0);
@@ -825,8 +833,12 @@ function Editor() {
             {files ? (
               <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
             ) : (
-              <Screen title={siteName}>
-                <EmptyNote busy={!error}>{error || t.app.loading}</EmptyNote>
+              <Screen title={loadingTitle ?? siteName}>
+                {loadingTitle && !error ? (
+                  <ListLoading tiles={route === 'files'} />
+                ) : (
+                  <EmptyNote busy={!error}>{error || t.app.loading}</EmptyNote>
+                )}
               </Screen>
             )}
           </div>

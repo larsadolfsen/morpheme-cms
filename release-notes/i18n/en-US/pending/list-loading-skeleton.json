@@ -1,0 +1,6 @@
+{
+  "id": "list-loading-skeleton",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Pages, Posts and Files show placeholder rows while the site loads, then fade the real rows in"
+}
