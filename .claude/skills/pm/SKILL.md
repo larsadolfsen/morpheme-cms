@@ -234,6 +234,11 @@ task in its first prompt, and archive the old one once nothing is waiting on it.
   under `feature/` (owner, 8 Dec 2026: "This is a general problem"). A `feature/…` name is the feature branches' own, and the
   ruleset *Code* refuses a push to it until CodeQL has scanned the commit, which a commit never pushed cannot have; a later push of
   the same commit to another name is then refused by the permission check as a way around the ruleset, and needs the owner.
+- The owner's permission to push, word for word, with the session's own branch name filled in (owner, 9 Dec 2026: "Fix the PM's brief so
+  the first prompt quotes my permission"): "The owner allows you to push your own branch and open your pull request (owner, 20 Nov 2026:
+  "The pm has my permission to tell Dev sessions to push"; 9 Dec 2026: "Fix the PM's brief so the first prompt quotes my permission").
+  Push when the PM says "your slot", with `git push -u origin <branch>` as a command of its own. Never push `main`, `0.18` or `0.19`, and
+  never force."
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
 - For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill
