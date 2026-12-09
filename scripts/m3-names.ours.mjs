@@ -968,6 +968,11 @@ export const ours = {
       reason:
         "The skeleton loader (M3 Skeleton loaders transition pattern, which has no component page, classes or tokens); new in the theme with the owner's approval, 1 Dec 2026.",
     },
+    {
+      class: 'mo-image-frame',
+      reason:
+        'The frame every image is drawn in, with its skeleton while the file loads (M3 Skeleton loaders transition pattern, which has no component page or classes); spec 2026-12-08-loading-states-design.md.',
+    },
     { class: 'mo-action-bar', reason: 'The action bar of the editor; M3 has no component of this name.' },
     { class: 'mo-arrow-link', reason: 'A site link with an arrow; a site part, not an M3 component.' },
     {

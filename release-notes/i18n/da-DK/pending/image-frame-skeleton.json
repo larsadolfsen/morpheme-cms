@@ -1,0 +1,7 @@
+{
+  "id": "image-frame-skeleton",
+  "kind": "paragraph",
+  "mark": "improvement",
+  "title": "Indlæsning af billeder",
+  "text": "Et langsomt billede efterlader ikke længere et tomt hul på siden. Er billedet ikke nået frem efter et øjeblik, viser en pulserende pladsholder, hvor det kommer, og billedet toner ind ovenpå. Et billede, der fejler, viser sin alternative tekst."
+}

@@ -107,6 +107,10 @@
     display: block;
     overflow: hidden;
   }
+  .mo-block-carousel__item-media > .mo-image-frame {
+    inline-size: 100%;
+    block-size: 100%;
+  }
   .mo-block-carousel__item-media :is(img, video) {
     display: block;
     width: 100%;

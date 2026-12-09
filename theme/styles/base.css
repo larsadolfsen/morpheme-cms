@@ -226,9 +226,12 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
-  /* Images in the text; not those in a block of the site in it (mo-is-not-prose, RichText.astro). */
-  .mo-prose :where(img):not(:where(.mo-is-not-prose img)) {
+  /* Images in the text; not those in a block of the site in it (mo-is-not-prose, RichText.astro). Their frame (skeleton.css) has the same corners, so the skeleton and the clip are rounded as the image is. */
+  .mo-prose :where(img):not(:where(.mo-is-not-prose img)),
+  .mo-prose :where(.mo-image-frame):not(:where(.mo-is-not-prose .mo-image-frame)) {
     border-radius: var(--mo-sys-shape-corner-medium);
+  }
+  .mo-prose :where(img):not(:where(.mo-is-not-prose img)) {
     width: 100%;
     height: auto;
   }

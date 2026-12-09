@@ -19,6 +19,7 @@ import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
 import TopAppBar from '@theme/ui/TopAppBar';
 import Lightbox from '@theme/ui/Lightbox';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 /** The image of an item cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
 const cutStyle = ([x, y, w]: number[]) => ({
@@ -68,19 +69,21 @@ function Picture({
   const image = item.image!;
   const crop = image.crop && cut ? image.crop : undefined;
   return (
-    <img
-      style={{ ...(crop ? cutStyle(crop) : null), ...previewStyle(image.placeholder) }}
-      src={image.src}
-      srcSet={image.srcset}
-      sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
-      width={image.width}
-      height={image.height}
-      alt={image.alt ?? ''}
-      {...loadingOf(rank)}
-      decoding="async"
-      data-mo-hero={item.href ? '' : undefined}
-      onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
-    />
+    <ImageFrame width={image.width} height={image.height} sized={crop ? false : undefined} style={crop ? { blockSize: '100%' } : undefined}>
+      <img
+        style={{ ...(crop ? cutStyle(crop) : null), ...previewStyle(image.placeholder) }}
+        src={image.src}
+        srcSet={image.srcset}
+        sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
+        width={image.width}
+        height={image.height}
+        alt={image.alt ?? ''}
+        {...loadingOf(rank)}
+        decoding="async"
+        data-mo-hero={item.href ? '' : undefined}
+        onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
+      />
+    </ImageFrame>
   );
 }
 

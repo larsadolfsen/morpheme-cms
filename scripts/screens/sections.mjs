@@ -29,6 +29,41 @@ async function checkPreviewSection() {
   await page.close();
 }
 
+/** The Preview shows a skeleton for an image that is still on its way: the frame's page is worked as soon as it is parsed, not at its `load`, which waits for every image (loading-states spec, FAIL 10 of QA round 3). */
+async function checkPreviewImageSkeleton() {
+  const image = '/images/uploads/2026/10/earth-from-space.webp';
+  const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\n![A photo](${image})\n\nText.\n`;
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`Preview image skeleton: ${e.message}`));
+  await openEditor(page, site, { [BUILT_PAGE]: text });
+  await page.goto(`${site}/editor/#${BUILT_PAGE}`);
+  await page.waitForSelector('.ProseMirror', { timeout: 30_000 });
+  // From here the image is held back until it is let go (the Preview's page asks for it only when it is opened).
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(`**${image}*`, async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  await clickPreview(page);
+  await page.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
+  const frame = page.frames().find((f) => f !== page.mainFrame());
+  await frame.waitForSelector('.mo-image-frame', { state: 'attached', timeout: 30_000 });
+  const shown = await frame
+    .waitForSelector('.mo-image-frame.mo-is-loading', { state: 'attached', timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!shown)
+    problems.push('Preview image skeleton: an image still on its way has no skeleton in the Preview (the frame never gets mo-is-loading)');
+  release();
+  const done = await frame
+    .waitForSelector('.mo-image-frame.mo-is-loaded', { state: 'attached', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!done) problems.push("Preview image skeleton: the Preview's image frame is never marked loaded");
+  await page.close();
+}
+
 /** A filled card with a video, a headline and a text, in a section on Primary, Secondary or Tertiary (card colour: the same container colour, or none), reads 4.5:1 on its own surface in light and dark mode, on a phone and a computer: its text, the video's title and the play button (3:1) take the container's on-colour, not the section's. */
 async function checkSectionCardContrast() {
   const lum = ([r, g, b]) => {
@@ -682,6 +717,7 @@ export function register(unit) {
   unit('checkTapBelowSection 375', () => checkTapBelowSection(375, true));
   unit('checkTapBelowSection 1280', () => checkTapBelowSection(1280, false));
   unit('checkPreviewSection', () => checkPreviewSection());
+  unit('checkPreviewImageSkeleton', () => checkPreviewImageSkeleton());
   unit('checkFullSection', () => checkFullSection());
   unit('checkH1SectionGap', () => checkH1SectionGap());
   unit('checkFocusFrame', () => checkFocusFrame());

@@ -3,6 +3,7 @@
 // `--mo-comp-avatar-size`, and it is the leading avatar of a ListItem and the thumbnail of a card.
 // The look is css, `theme/styles/ui/avatar.css` (tokens: `theme/styles/tokens/ui/comp/avatar.css`).
 import type { ReactNode } from 'react';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 export type AvatarImage = { src: string; alt?: string };
 
@@ -19,7 +20,9 @@ export const avatarClass = 'mo-avatar';
 export default function Avatar({ children, image, className }: AvatarProps) {
   const classes = className ? `${avatarClass} ${className}` : avatarClass;
   return image ? (
-    <img src={image.src} alt={image.alt ?? ''} className={classes} loading="lazy" />
+    <ImageFrame className={classes} sized={false}>
+      <img src={image.src} alt={image.alt ?? ''} loading="lazy" />
+    </ImageFrame>
   ) : (
     <span className={classes}>{children}</span>
   );

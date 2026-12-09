@@ -9,6 +9,7 @@ import ChipSet from '@theme/ui/ChipSet';
 import Lightbox from '@theme/ui/Lightbox';
 import type { GridImage, ImageGridView } from '@morphemecms/cms/src/standard/imagegrid/view';
 import { previewStyle, useInText } from '@morphemecms/cms/src/standard/view';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 const FIRST_ROW = 4;
 
@@ -25,20 +26,22 @@ function Picture({ image, index, sizes }: { image: GridImage; index: number; siz
       {/* In a <picture>: React 19 puts a <link rel="preload"> into the text before an eager image it renders on the server, which breaks the
           prose's spacing after a heading (h3 + h2) and shows only on the site, never in the Preview. It makes no preload for an image in a
           <picture>, and the browser's own priority (loading, fetchpriority) does the work. */}
-      <picture>
-        <img
-          src={image.src}
-          srcSet={image.srcset}
-          sizes={image.srcset ? sizes : undefined}
-          width={image.width}
-          height={image.height}
-          alt={image.alt}
-          style={previewStyle(image.placeholder)}
-          loading={first ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchPriority={index === 0 ? 'high' : undefined}
-        />
-      </picture>
+      <ImageFrame width={image.width} height={image.height}>
+        <picture>
+          <img
+            src={image.src}
+            srcSet={image.srcset}
+            sizes={image.srcset ? sizes : undefined}
+            width={image.width}
+            height={image.height}
+            alt={image.alt}
+            style={previewStyle(image.placeholder)}
+            loading={first ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={index === 0 ? 'high' : undefined}
+          />
+        </picture>
+      </ImageFrame>
     </CardMedia>
   );
 }
