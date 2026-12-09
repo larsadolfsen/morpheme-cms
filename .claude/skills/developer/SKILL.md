@@ -120,8 +120,13 @@ of a new session follows the same rule: check in first. The PM keeps the order (
 
 **A push is a command of its own** (8 Dec 2026). Run the commit as one command, then the push as the next: `git push -u origin
 <branch>` for a new branch, `git push origin <branch>` after that, with nothing before or after it (no `cd`, `&&`, `;`, pipe or
-`2>&1`). `.claude/settings.json` lets a push through only when it is the whole command; a chained push goes to the auto-mode check,
-which refuses it, as the `pm` skill says for merges (section 3).
+`2>&1`). If the push is refused, do not retry: tell the PM.
+
+**A bug you cause is yours** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced it"). Before you send
+`ready`, look at every page and screen your change touches, at 390 and 1280 px, for anything that goes wrong that the base does not
+do, and fix it in the same pull request. Never leave a fault your change causes as a note, a "known behaviour" or a lead for later. A
+`FAIL (not on the list)` from QA is yours to fix like any other fail. A fault the base has too: tell the PM, who sends it to the
+Architect.
 
 ## 3c. While you work: `npm run check:fast`
 

@@ -3,6 +3,9 @@
 Owner request, 16 Nov 2026: "convert all tokens to their own css". Every custom-property declaration of the theme lives in
 `theme/styles/tokens/`, apart from the rules that use it, so a session that works on one component opens one small file.
 
+**Moving into the CMS** (owner, 8 Dec 2026: "Tokens place in the cms"). In 0.19.12's first step every token declaration moves from the
+theme into the CMS, and a theme only sets token values (roadmap, 0.19.12). Until then this page describes where they are.
+
 This was a move: no token changed name or value, and none was removed. Renames and pruning are separate work.
 
 ## Layout

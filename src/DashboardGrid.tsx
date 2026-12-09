@@ -20,7 +20,8 @@ import { AddWidget } from './AddWidget';
 import { WidgetSettings } from './WidgetSettings';
 import { spanClass, widgetGroups, type WidgetDefinition } from './widgets';
 import { Icon, materialIcon, type IconComponent as PhosphorIcon } from './icon';
-import { Button, LoadingIndicator, Notice } from './ui';
+import { Button, Notice } from './ui';
+import StartLoading from './StartLoading';
 
 /** A group's name in the list: the CMS's, or the app's label (the site's text). */
 const groupLabel = (source: string) =>
@@ -55,10 +56,10 @@ export function Dashboard({ dash, env, files }: { dash: DashboardEditing; env: E
 
   if (dash.load.status === 'loading') {
     return (
-      <div aria-busy="true" className="mo-editor-muted">
+      <>
         <LoadAnnounce text={t.dashboard.loading} />
-        <LoadingIndicator>{t.dashboard.loading}</LoadingIndicator>
-      </div>
+        <StartLoading />
+      </>
     );
   }
   if (dash.load.status === 'error') {

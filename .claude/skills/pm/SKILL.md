@@ -78,7 +78,9 @@ owner, it asks the Architect, unless no Architect session runs. **No status upda
 not update you on the status of the tasks, only ask you questions"): no merges, CI or QA results, builds or progress. A report to the owner
 stays in the PM's own session (owner, 26 Nov 2026: "I'll read them there"), short, and goes to no other session. When a session's permission
 check refuses an action, the PM tells the Architect the session, the exact action and the refusal, and the Architect finds a way that needs
-no check loosened (skill `architect`, section 2). The PM never asks the owner for a line to paste (4 Dec 2026).
+no check loosened (skill `architect`, section 2). When an action needs the owner's own words in a session, the PM gives the owner that
+line in a code block, names the session by its exact title with its link (`https://claude.ai/code/<session_id>`), and says so plainly
+when the line goes in the session the owner is reading (owner, 9 Dec 2026).
 
 **When no PM is running, the orchestrator merges.** The orchestrator is the owner's "To do list" session, which started the other
 sessions. While no PM is active, it may merge the pull requests of the sessions it started, under section 3, after reading the diff. A
@@ -159,6 +161,12 @@ merges when all of this holds:
 - a QA report (skill `qa`) with no `fail` on the current head. The PM starts the QA session once that head's Preview is built (skill
   `qa`, section 3); a pull request without a **How to test** section goes back to its session first.
 
+**A bug goes back to the pull request that caused it** (owner, 9 Dec 2026: "bugs should have been fixed by the session that introduced
+it"). A fault QA reports as `FAIL (not on the list)` is a fail like any other: the developer of that pull request fixes it before the
+merge. The PM never parks a fault as a lead in the plan. A fault the base has too (QA's `NOTE ... on the base`) goes to the Architect,
+who places it. The PM merges no pull request whose description, developer report or QA report names a fault the pull request causes,
+whatever it is called (a note, a known behaviour, a lead).
+
 A pull request that conflicts, has no `check` job or has the wrong changeset goes back to its session: merge the base branch in (never
 a rebase, amend or force-push on someone else's branch) or fix the changeset. When a branch is red after a merge, the PM fixes forward,
 and that fix goes first. After a merge the PM archives the session (`archive_session`) once it has no open question and no unmerged
@@ -218,6 +226,12 @@ files), as a second pull request after the first merges or as a follow-up on its
 Reuse a session for the same part only while it has not been compressed (owner, 2 Dec 2026); after that, start a new one with the whole
 task in its first prompt, and archive the old one once nothing is waiting on it. Related bugs are grouped into one session per part.
 
+**No more than can be finished** (owner, 9 Dec 2026: "It it important that it doesn't start more than it can finish within the five
+hour token window"). At most 3 developer steps are open at once, each counted from its session's start until its pull request is
+merged, plus one QA session per step; a new step starts only when one is merged. Before every `create_session` the PM reads its own
+record (`get_session` with no id): if `rate_limit_info.status` is not `allowed`, or `isUsingOverage` is true, it starts nothing and
+tells the owner. No tool shows how much of the window is used, so the limit is a fixed number, not a measurement.
+
 **The brief.** The first sentence of every session's first prompt, word for word: "Before anything else, load the `developer` skill
 (`.claude/skills/developer/SKILL.md`) and follow it; it says which other skills to load." The PM checks that each session announced
 "Using developer", and merges nothing from one that never did. The first prompt also carries:
@@ -232,6 +246,11 @@ task in its first prompt, and archive the old one once nothing is waiting on it.
   under `feature/` (owner, 8 Dec 2026: "This is a general problem"). A `feature/…` name is the feature branches' own, and the
   ruleset *Code* refuses a push to it until CodeQL has scanned the commit, which a commit never pushed cannot have; a later push of
   the same commit to another name is then refused by the permission check as a way around the ruleset, and needs the owner.
+- The owner's permission to push, word for word, with the session's own branch name filled in (owner, 9 Dec 2026: "Fix the PM's brief so
+  the first prompt quotes my permission"): "The owner allows you to push your own branch and open your pull request (owner, 20 Nov 2026:
+  "The pm has my permission to tell Dev sessions to push"; 9 Dec 2026: "Fix the PM's brief so the first prompt quotes my permission").
+  Push when the PM says "your slot", with `git push -u origin <branch>` as a command of its own. Never push `main`, `0.18` or `0.19`, and
+  never force."
 - For a new component or a change to a component's design: read the M3 pages with Playwright (skill `material-3`) and name them in the
   pull request.
 - For markup, native browser features, performance or security (how the code is built): use Modern Web Guidance (skill

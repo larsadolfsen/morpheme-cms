@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { STORE_VERSION } from '../../src/startView.mjs';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, site } from './support/context.mjs';
 
@@ -753,6 +757,311 @@ async function checkListLoading(width, height) {
   }
 }
 
+/** The start screen shows its widgets' skeleton while it waits, for the site's files and then for the dashboard from the Worker (M3: Skeleton loaders), only when the wait runs past --mo-comp-skeleton-delay: with either held back, the screen has its title and no skeleton at first, then the skeleton in the dashboard's grid (as many columns as the loaded dashboard) with `aria-busy`, only as many cards as start inside the window; with it let through, the first card of each column is where the real card is and as wide, `aria-busy` and the skeleton are gone; let through at once, the skeleton never shows. */
+async function checkStartLoading(width, height) {
+  const pkg = JSON.parse(readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'package.json'), 'utf8'));
+  const touch = width < 600;
+  for (const held of ['files', 'dashboard']) {
+    const label = `${width}px start loading (${held} held back)`;
+    const visit = async (holdMs) => {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: touch,
+        isMobile: touch,
+        locale: 'en-US',
+        reducedMotion: 'no-preference',
+      });
+      page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+      let open;
+      const opened = new Promise((r) => (open = r));
+      const wait = () => Promise.race([opened, new Promise((x) => setTimeout(x, holdMs))]);
+      const proxy = new Proxy(page, {
+        get: (t, k) =>
+          k === 'route'
+            ? (url, handler) =>
+                t.route(url, async (r) => {
+                  const u = r.request().url();
+                  // Nothing above the dashboard on the start screen (an update to tell of, the first-run card), so its place does not depend on them.
+                  if (u.endsWith('/api/cms'))
+                    return r.fulfill({
+                      contentType: 'application/json',
+                      body: JSON.stringify({ running: pkg.version, token: true, kv: true }),
+                    });
+                  if (
+                    holdMs &&
+                    ((held === 'files' && u.endsWith('/api/github/files')) || (held === 'dashboard' && u.endsWith('/api/dashboard')))
+                  )
+                    await wait();
+                  return handler(r);
+                })
+            : typeof t[k] === 'function'
+              ? t[k].bind(t)
+              : t[k],
+      });
+      await page.addInitScript(
+        ([seen, closed]) => {
+          localStorage.setItem('editor-seen-versions', seen);
+          localStorage.setItem('editor-first-run-closed', closed);
+        },
+        [JSON.stringify({ v: STORE_VERSION, data: { cms: pkg.version, apps: {} } }), 'true'],
+      );
+      await page.addInitScript(() => {
+        window.__skeletonSeen = false;
+        window.__t = {};
+        setInterval(() => {
+          const e = document.querySelector('.mo-editor-start-loading');
+          if (e && !window.__t.exists) window.__t.exists = performance.now();
+          if (!e && window.__t.exists && !window.__t.gone) window.__t.gone = performance.now();
+          const l = document.querySelector('.mo-editor-start-loading');
+          if (l && getComputedStyle(l).visibility === 'visible') {
+            window.__skeletonSeen = true;
+          }
+        }, 10);
+      });
+      const opening = openEditor(proxy, site).catch(() => {});
+      return { page, open, opening };
+    };
+    // The first card of each column: where it stands and how wide it is, in the skeleton or, loaded, in the dashboard.
+    const firsts = (page, skeleton) =>
+      page.evaluate((skeleton) => {
+        const grid = document.querySelector(
+          skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+        );
+        const cards = [...(grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? [])]
+          .map((e) => [e, e.getBoundingClientRect()])
+          .filter(([, r]) => r.height > 0)
+          .map(([e, r]) => ({
+            top: Math.round(r.top * 2) / 2,
+            left: Math.round(r.left * 2) / 2,
+            width: Math.round(r.width * 2) / 2,
+            height: r.height,
+            what: e.querySelector('[data-widget]')?.dataset.widget ?? '',
+            text: (e.textContent ?? '').slice(0, 90),
+          }));
+        const columns = [...new Set(cards.map((c) => c.left))];
+        return { cards, columns: columns.length, firsts: columns.map((left) => cards.find((c) => c.left === left)) };
+      }, skeleton);
+    const { page, open, opening } = await visit(60_000);
+    if (held === 'files') {
+      // While the files load, the notices above the dashboard are not known: the title and no skeleton, however long it takes.
+      await page.waitForTimeout(900);
+      const early = await page.evaluate(() => ({
+        skeleton: document.querySelectorAll('.mo-editor-start-loading').length,
+      }));
+      if (early.skeleton) problems.push(`${label}: a skeleton shows while the files load`);
+      open();
+      await opening;
+      await page.close();
+      continue;
+    }
+    await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page.waitForTimeout(600);
+    const shown = await page.evaluate(() => ({
+      visible: getComputedStyle(document.querySelector('.mo-editor-start-loading') ?? document.body).visibility,
+      busy: document.querySelector('.mo-editor-start-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+      height: innerHeight,
+    }));
+    if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
+    if (shown.busy !== 'true') problems.push(`${label}: aria-busy is ${shown.busy} while loading`);
+    const skeleton = await firsts(page, true);
+    const outside = skeleton.cards.filter((c) => c.top >= shown.height).length;
+    if (outside) problems.push(`${label}: ${outside} skeleton cards start below the window`);
+    await page.waitForTimeout(400);
+    if (JSON.stringify((await firsts(page, true)).cards) !== JSON.stringify(skeleton.cards))
+      problems.push(`${label}: something moves while the skeleton shows`);
+    open();
+    await opening;
+    await page
+      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no dashboard once loaded`));
+    await page.waitForTimeout(700);
+    const real = await firsts(page, false);
+    for (const s of skeleton.firsts) {
+      const r = real.firsts.find((c) => c.left === s.left);
+      if (!r) problems.push(`${label}: a column of the skeleton (at ${s.left}) has no loaded counterpart`);
+      else
+        for (const key of ['top', 'left', 'width'])
+          if (Math.abs(s[key] - r[key]) > 0.5)
+            problems.push(`${label}: the first card of a column moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`);
+    }
+    // Each card is as high as its widget draws, in a column of this width (to a line of text: where a narrow column wraps a line differs a little between machines' text rendering).
+    skeleton.cards.forEach((c, i) => {
+      const r = real.cards[i];
+      if (r && Math.abs(c.height - r.height) > 24)
+        problems.push(
+          `${label}: card ${i + 1} is ${c.height} px high as a skeleton (${c.what}) and ${r.height} px loaded (${r.text}), ${r.width} px wide`,
+        );
+    });
+    // The skeleton is the dashboard's own grid: as many columns as the loaded dashboard has.
+    if (skeleton.columns !== real.columns)
+      problems.push(`${label}: the skeleton has ${skeleton.columns} columns and the loaded dashboard ${real.columns}`);
+    const left = await page.evaluate(() => ({
+      busy: document.querySelectorAll('[aria-busy="true"]').length,
+      skeletons: document.querySelectorAll('.mo-editor-start-loading, .mo-editor-list-leaving').length,
+    }));
+    if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
+    if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
+    await page.close();
+    // Not held: everything comes before the delay, so the skeleton never shows.
+    const quick = await visit(0);
+    await quick.opening;
+    await quick.page.waitForTimeout(800);
+    // The load is as quick as the machine lets it be: the skeleton is allowed once its wait ran past the delay (200 ms).
+    const quickWait = await quick.page.evaluate(() => ({
+      seen: window.__skeletonSeen,
+      waited: (window.__t.gone ?? performance.now()) - (window.__t.exists ?? 0),
+    }));
+    if (quickWait.seen && quickWait.waited < 200)
+      problems.push(`${label}: the skeleton showed for a load shorter than its delay (${Math.round(quickWait.waited)} ms)`);
+    await quick.page.close();
+  }
+}
+
+/** Both waits slow (the files, then the dashboard), the usual case: the skeleton comes once after --mo-comp-skeleton-delay and stays until the widgets arrive, with no frame without it in between and none that shows it for less than the fade (a cross-fade, never a cut). */
+async function checkStartLoadingBoth(width, height) {
+  const pkg = JSON.parse(readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'package.json'), 'utf8'));
+  const touch = width < 600;
+  for (const [files, dashboard, shows] of [
+    [700, 700, true],
+    [300, 700, true],
+    [700, 100, false],
+  ]) {
+    const label = `${width}px start loading (files ${files} ms, then dashboard ${dashboard} ms)`;
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: touch,
+      isMobile: touch,
+      locale: 'en-US',
+      reducedMotion: 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const proxy = new Proxy(page, {
+      get: (t, k) =>
+        k === 'route'
+          ? (url, handler) =>
+              t.route(url, async (r) => {
+                const u = r.request().url();
+                if (u.endsWith('/api/cms'))
+                  return r.fulfill({
+                    contentType: 'application/json',
+                    body: JSON.stringify({ running: pkg.version, token: true, kv: true }),
+                  });
+                if (u.endsWith('/api/github/files')) await new Promise((x) => setTimeout(x, files));
+                if (u.endsWith('/api/dashboard')) await new Promise((x) => setTimeout(x, dashboard));
+                return handler(r);
+              })
+          : typeof t[k] === 'function'
+            ? t[k].bind(t)
+            : t[k],
+    });
+    await page.addInitScript(
+      ([seen, closed]) => {
+        localStorage.setItem('editor-seen-versions', seen);
+        localStorage.setItem('editor-first-run-closed', closed);
+        // One sample per frame: is a skeleton on screen (the live one or the copy that fades out), and are the widgets there.
+        window.__frames = [];
+        const tick = () => {
+          const live = document.querySelector('.mo-editor-start-loading');
+          const shown = (live && getComputedStyle(live).visibility === 'visible') || !!document.querySelector('.mo-editor-list-leaving');
+          const widgets = !!document.querySelector('main#main-content .mo-editor-dashboard-grid > *');
+          window.__frames.push({ t: performance.now(), shown, widgets });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      [JSON.stringify({ v: STORE_VERSION, data: { cms: pkg.version, apps: {} } }), 'true'],
+    );
+    await openEditor(proxy, site).catch(() => {});
+    await page
+      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no dashboard once loaded`));
+    await page.waitForTimeout(600);
+    const frames = await page.evaluate(() => window.__frames);
+    const first = frames.findIndex((f) => f.shown);
+    const arrived = frames.findIndex((f) => f.widgets);
+    if (!shows) {
+      if (first >= 0) problems.push(`${label}: the skeleton showed for a dashboard wait shorter than its delay`);
+    } else if (first < 0) problems.push(`${label}: the skeleton never showed`);
+    else {
+      // Never while the files load (the page's clock starts before the request, so the files' wait is part of it) and not before the delay after them.
+      if (frames[first].t < files + 200)
+        problems.push(
+          `${label}: the skeleton showed at ${Math.round(frames[first].t)} ms, before the files' ${files} ms and the delay were over`,
+        );
+      // A frame without a skeleton, after it first showed and before the widgets came.
+      const gap = frames.slice(first, arrived < 0 ? undefined : arrived).filter((f) => !f.shown).length;
+      if (gap) problems.push(`${label}: ${gap} frames without a skeleton between its first showing and the widgets`);
+      // Once shown, it stays at least as long as the fade (140 ms) from its first frame.
+      const last = frames.findLastIndex((f) => f.shown);
+      if (frames[last].t - frames[first].t < 140)
+        problems.push(`${label}: the skeleton showed for ${Math.round(frames[last].t - frames[first].t)} ms, less than its fade`);
+    }
+    await page.close();
+  }
+}
+
+/** With notices above the dashboard (an update to tell of, the first-run card: nothing is stubbed) and the dashboard slow, the first card of the skeleton stands where the widgets' first card comes (within 1 px): the skeleton starts once the files, and so the notices, are there. */
+async function checkStartLoadingNotice(width, height) {
+  const touch = width < 600;
+  const label = `${width}px start loading (with the notices above the dashboard)`;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    locale: 'en-US',
+    reducedMotion: 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  let open;
+  const opened = new Promise((r) => (open = r));
+  const proxy = new Proxy(page, {
+    get: (t, k) =>
+      k === 'route'
+        ? (url, handler) =>
+            t.route(url, async (r) => {
+              if (r.request().url().endsWith('/api/dashboard')) await opened;
+              return handler(r);
+            })
+        : typeof t[k] === 'function'
+          ? t[k].bind(t)
+          : t[k],
+  });
+  const opening = openEditor(proxy, site).catch(() => {});
+  await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no skeleton`));
+  await page.waitForTimeout(600);
+  const tops = (skeleton) =>
+    page.evaluate((skeleton) => {
+      const grid = document.querySelector(
+        skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+      );
+      const lefts = new Map();
+      for (const e of grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? []) {
+        const r = e.getBoundingClientRect();
+        if (r.height && !lefts.has(Math.round(r.left))) lefts.set(Math.round(r.left), r.top);
+      }
+      return {
+        tops: [...lefts],
+        notice: grid?.closest('main')?.querySelectorAll('.mo-notice, [role="status"], [role="alert"]').length ?? 0,
+      };
+    }, skeleton);
+  const before = await tops(true);
+  open();
+  await opening;
+  await page
+    .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+    .catch(() => problems.push(`${label}: no dashboard once loaded`));
+  await page.waitForTimeout(700);
+  const after = await tops(false);
+  for (const [left, top] of before.tops) {
+    const real = after.tops.find(([l]) => l === left);
+    if (!real) problems.push(`${label}: a column at ${left} has no loaded counterpart`);
+    else if (Math.abs(real[1] - top) > 1)
+      problems.push(`${label}: the first card of the column at ${left} moves from ${Math.round(top)} to ${Math.round(real[1])}`);
+  }
+  if (!before.tops.length) problems.push(`${label}: the skeleton has no cards`);
+  await page.close();
+}
+
 /** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
 async function checkTextButtons(width, height, scheme, where) {
   const touch = width < 600;
@@ -968,6 +1277,18 @@ export function register(unit) {
   unit('checkSkeletonLoader 1280', () => checkSkeletonLoader(1280, 900));
   unit('checkListLoading 390', () => checkListLoading(390, 844));
   unit('checkListLoading 1280', () => checkListLoading(1280, 900));
+  unit('checkStartLoading 390', () => checkStartLoading(390, 844));
+  unit('checkStartLoading 840', () => checkStartLoading(840, 900));
+  unit('checkStartLoading 1280', () => checkStartLoading(1280, 900));
+  unit('checkStartLoading 600', () => checkStartLoading(600, 900));
+  unit('checkStartLoading 720', () => checkStartLoading(720, 900));
+  unit('checkStartLoading 1100', () => checkStartLoading(1100, 900));
+  unit('checkStartLoadingNotice 390', () => checkStartLoadingNotice(390, 844));
+  unit('checkStartLoadingNotice 840', () => checkStartLoadingNotice(840, 900));
+  unit('checkStartLoadingNotice 1280', () => checkStartLoadingNotice(1280, 900));
+  unit('checkStartLoadingBoth 390', () => checkStartLoadingBoth(390, 844));
+  unit('checkStartLoadingBoth 840', () => checkStartLoadingBoth(840, 900));
+  unit('checkStartLoadingBoth 1280', () => checkStartLoadingBoth(1280, 900));
   unit('checkDensitySetting 375', () => checkDensitySetting(375, 740));
   unit('checkDensitySetting 1280', () => checkDensitySetting(1280, 900));
   for (const [width, height] of [

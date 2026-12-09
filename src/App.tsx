@@ -194,6 +194,8 @@ import { config, relationsOf, type SiteData, siteName, siteOf, testimonialsOf, u
 import { themes } from './themes';
 import Screen from './Screen';
 import ListLoading from './ListLoading';
+import { StartStatus } from './StartStatus';
+import { LoadAnnounce } from './useAnnounce';
 import { Button, EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './ui';
 import { useMenuOpen } from './menuOpen';
 import { MainMenu } from './MainMenu';
@@ -833,11 +835,20 @@ function Editor() {
             {files ? (
               <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
             ) : (
-              <Screen title={loadingTitle ?? siteName}>
-                {loadingTitle && !error ? (
+              // The start screen's own header (Library.tsx Start). Its widgets' skeleton comes once the files are there (DashboardGrid.tsx): until then the notices above
+              // the dashboard are not known, so a skeleton's cards would stand in the wrong place.
+              <Screen
+                title={loadingTitle ?? siteName}
+                {...(route === '' ? { wide: true, status: <StartStatus builtAt={builtAt} />, home: true } : null)}
+              >
+                {error ? (
+                  <EmptyNote>{error}</EmptyNote>
+                ) : loadingTitle ? (
                   <ListLoading tiles={route === 'files'} />
+                ) : route === '' ? (
+                  <LoadAnnounce text={t.app.loading} />
                 ) : (
-                  <EmptyNote busy={!error}>{error || t.app.loading}</EmptyNote>
+                  <EmptyNote busy>{t.app.loading}</EmptyNote>
                 )}
               </Screen>
             )}

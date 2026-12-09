@@ -206,9 +206,9 @@ demo is a pull request here.
 
 The blocks every site has without an app: `buttons`, `cards`, `carousel`, `cookies`, `expand`, `imagegrid`, `list`, `notice`, `posts`,
 `pricecards`, `steps`, `table`, `testimonials` and `video`. Each has its contract (type, fields, rules, texts, `viewOf.ts`, `load.ts`)
-in `src/standard/<type>/`, its look (`View.tsx`, CSS) in `theme/blocks/<type>/`, and one page on the demo (`/blocks/<type>/`).
-`checklist` is a former block (check lists are typed in the text) and the hero went in 0.18; their migrations go in 0.19.10
-(*No backwards compatibility, no fallback*). The list is `editorBlocks()` in
+in `src/standard/<type>/`, its look (`View.tsx`, CSS) in `theme/blocks/<type>/`, and its examples on the demo page of its main component
+(`/blocks/<page>/`; `blockPages` in `scripts/demo-blocks.mjs`). `checklist` is a former block (check lists are typed in the text) and the
+hero went in 0.18; their migrations go in 0.19.10 (*No backwards compatibility, no fallback*). The list is `editorBlocks()` in
 `scripts/demo-blocks.mjs`; a pull request that adds or removes a block changes this paragraph. A theme styles every one of them; an app
 brings its own blocks, never a new standard one.
 

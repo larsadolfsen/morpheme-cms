@@ -24,7 +24,7 @@
 // with no pan of their own: the zoom keeps the edges that leave no gap. A button is disabled where it has nothing to do (zoomAvailable).
 // A zoomed image shows the largest copy of its `srcset` (the copy whose width is the zoom limit, the image's own size), so it is sharp and not the softer copy that fit loaded (M3, Desktop interaction, Zooming & panning,
 // prints none; Modern Web Guidance for images: no layout shift and no flash): the copy is fetched and decoded off screen (`decode()`) when the zoom starts, the image keeps the copy it has until then and takes it in
-// one step when it is ready, with the same proportions, and back at fit it takes the copy it showed before again, which is already loaded (sharpen and soften).
+// one step when it is ready, with the same proportions, and back at fit it takes the copy it showed before again, which is already loaded (sharpen and soften). The large copy is kept, as the `<img>` that decoded it, for as long as the Lightbox is open, so each zoom after the first takes it at once and it is asked for once per image; it is dropped when the Lightbox closes.
 import { dialog } from '@theme/ui/dialogControl';
 import {
   containFit,
@@ -144,7 +144,14 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let limit = 1;
   // An image that has been given its largest copy: the srcset it was made with (`own`, which its zoom limit is read from), the copy it showed at fit (`normal`, a srcset of that one), an image that holds that copy (`keep`: while the large copy is shown nothing else uses the normal one, and the browser may then
   // drop it, which would load it again at fit) and whether it shows the largest now.
-  const copies = new WeakMap<HTMLImageElement, { own: string; normal: string; keep: HTMLImageElement; sharp: boolean }>();
+  const copies = new Map<HTMLImageElement, { own: string; normal: string; keep: HTMLImageElement; sharp: boolean }>();
+  // The large copy of each image that has been zoomed, kept as the `<img>` that fetched and decoded it for as long as the Lightbox is open, so zooming in again (or in after a move to another image and back) takes it at once and
+  // asks for it no more; `forget` drops them all, with the copies above, when the Lightbox closes (and when it opens, for its new images). Bounded to the images zoomed in this Lightbox.
+  const larges = new Map<HTMLImageElement, HTMLImageElement>();
+  const forget = () => {
+    copies.clear();
+    larges.clear();
+  };
   const srcsetOf = (image: HTMLImageElement) => copies.get(image)?.own ?? image.srcset;
   // The double tap's zoom of the image that is zoomed (its token), which + and - take as their step.
   let step = 1;
@@ -230,22 +237,32 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     if (!copy || copies.get(image)?.sharp) return;
     const address = new URL(copy.src, document.baseURI).href;
     if (image.currentSrc === address) return;
-    const probe = new Image();
-    probe.src = address;
+    // The large copy is asked for once per image: a zoom that ended before it arrived, and the next zoom, wait for the same `<img>`.
+    let probe = larges.get(image);
+    if (!probe) {
+      probe = new Image();
+      probe.src = address;
+      larges.set(image, probe);
+    }
     try {
       await probe.decode();
     } catch {
+      larges.delete(image);
       return;
     }
     if (!image.isConnected || !image.hasAttribute('data-zoomed') || copies.get(image)?.sharp) return;
-    const own = srcsetOf(image);
-    const shown = own
-      .split(',')
-      .map((candidate) => candidate.trim())
-      .find((candidate) => new URL(candidate.split(/\s+/)[0], document.baseURI).href === image.currentSrc);
-    const keep = new Image();
-    keep.src = image.currentSrc;
-    copies.set(image, { own, normal: shown ?? own, keep, sharp: true });
+    const prior = copies.get(image);
+    if (prior) copies.set(image, { ...prior, sharp: true });
+    else {
+      const own = srcsetOf(image);
+      const shown = own
+        .split(',')
+        .map((candidate) => candidate.trim())
+        .find((candidate) => new URL(candidate.split(/\s+/)[0], document.baseURI).href === image.currentSrc);
+      const keep = new Image();
+      keep.src = image.currentSrc;
+      copies.set(image, { own, normal: shown ?? own, keep, sharp: true });
+    }
     image.srcset = `${copy.src} ${copy.width}w`;
   }
 
@@ -544,6 +561,7 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     opening = true;
     from = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     sources = images.map((image) => image.from ?? null);
+    forget();
     total = images.length;
     current = moved(index, 0, total);
     transitionHero(
@@ -591,7 +609,10 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   // left (its exit, dialog.css), unless it was opened again meanwhile.
   el.addEventListener('close', () => {
     void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
-      if (!el.open) track.replaceChildren();
+      if (!el.open) {
+        track.replaceChildren();
+        forget();
+      }
     });
     from?.focus();
     from = null;

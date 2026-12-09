@@ -1466,6 +1466,7 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
       await new Promise((done) => setTimeout(done, 1500));
       await route.fulfill({ response });
     });
+    const before = requests.length;
     await double(spot);
     await page.waitForTimeout(500);
     let now = await look();
@@ -1516,7 +1517,7 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
       problems.push(
         `${label}: ${mode}: at fit the second time the image shows ${now.source}${now.drawn ? '' : ' (not drawn)'}, not ${fitSource}`,
       );
-    // The test server sends no cache headers, so the browser may fetch the large copy again; the normal copy, which fit shows, is never asked for again.
+    // The normal copy, which fit shows, is never asked for again (the large copy is counted at the end).
     const again = requests.slice(asks).filter((url) => url.endsWith(fitSource.split('/').pop()));
     if (again.length) problems.push(`${label}: ${mode}: going back to fit asked for the normal copy again: ${again.join(', ')}`);
     // Zoomed again the large copy is there at once (it is loaded), and a move to another image and back leaves the first at the normal copy.
@@ -1532,6 +1533,13 @@ async function checkLightboxZoomSharp(kind, width, height, rtl) {
     if (back.index !== start) problems.push(`${label}: ${mode}: the key went to image ${back.index + 1}, not ${start + 1}`);
     if (back.marked || !now.source.endsWith(fitSource.split('/').pop()))
       problems.push(`${label}: ${mode}: after moving away and back the image shows ${now.source}, not its normal copy`);
+    // The large copy is kept while the Lightbox is open: zoomed in again after the move it is there at once, and over every zoom of this image it was asked for once.
+    await double(spot);
+    if (!(await until(zoomedShows(), file)))
+      problems.push(`${label}: ${mode}: zoomed in again after a move the image never took the largest copy (${file})`);
+    const asked = requests.slice(before).filter((url) => url.includes(`/${file}`)).length;
+    if (asked !== 1)
+      problems.push(`${label}: ${mode}: the largest copy ${file} was asked for ${asked} times while the Lightbox was open, not once`);
     await page.close();
   };
   await run(false);

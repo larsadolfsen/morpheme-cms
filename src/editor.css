@@ -8,6 +8,13 @@
 @import './editor-settings.css';
 @import './editor-ui.css';
 
+/* The editor is one document: every move in it is a same-document view transition (src/transitions.ts), and its only navigations are its own reloads. It does not take part in the
+   site's cross-document ones (theme/styles/transitions.css opts the site in), which a reload or the demo's service worker's first reload turned into the page error "Transition
+   was aborted because of invalid state" (batch 13 of the plan 2026-12-02-0-19-9). This file comes after the theme's, so this rule is the one that counts. */
+@view-transition {
+  navigation: none;
+}
+
 /* Density (theme/styles/base.css) reaches the editor's own screens, not the page and post editing area: what is typed in place
    there keeps the theme's own step (--mo-sys-density-base) at every choice, as on the site, so a block is drawn as it will be. The
    derived variable is computed where they are declared, so it is declared again here. */

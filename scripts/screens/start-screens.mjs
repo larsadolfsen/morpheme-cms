@@ -1645,6 +1645,14 @@ export function register(unit) {
     [1280, 900],
     [390, 844],
   ])
+    for (const reduced of [false, true])
+      unit(`checkEditorLoadNoTransitionError ${width}${reduced ? ' reduced' : ''}`, () =>
+        checkEditorLoadNoTransitionError(width, height, reduced),
+      );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
     for (const dir of ['ltr', 'rtl'])
       for (const reduced of [false, true])
         unit(`checkTopLevelTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
@@ -1916,6 +1924,52 @@ async function checkTabTransition(width, height, dir, reduced) {
     for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('mo-lateral-tabs')))
       if (a.name === 'mo-transition-fade-out' || a.name === 'mo-transition-fade-in')
         problems.push(`${label}: ${what}: ${a.at} fades; the tabs' slide has no fade (the fast spring is ${fast} ms)`);
+  }
+  await page.close();
+}
+
+/**
+ * The editor's load and reload make no view-transition error (plan 2026-12-02-0-19-9, batch 13, the editor's View Transition error): the editor is one document whose moves are all
+ * same-document transitions (src/transitions.ts), so it does not opt in to the site's cross-document ones (`@view-transition { navigation: auto }`, theme/styles/transitions.css); the
+ * page that did got "Transition was aborted because of invalid state" on its first load and on a reload. Opens the editor, reloads it twice, and fails on any page error or console
+ * error, on a view transition at a page's reveal, and on an opt-in that is left on. A same-document move still runs (checkTopLevelTransition and the units next to it).
+ */
+async function checkEditorLoadNoTransitionError(width, height, reduced) {
+  const label = `${width}px editor load${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: page error: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /transition/i.test(m.text())) problems.push(`${label}: console error: ${m.text()}`);
+  });
+  await page.addInitScript(() => {
+    window.__moRevealed = [];
+    addEventListener('pagereveal', (e) => window.__moRevealed.push(!!e.viewTransition));
+  });
+  await openEditor(page, site);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  const optIn = () =>
+    page.evaluate(() => {
+      const rules = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((r) => r.constructor.name === 'CSSViewTransitionRule');
+      return rules.length ? rules.at(-1).navigation : 'none';
+    });
+  for (let reload = 0; reload < 2; reload++) {
+    const navigation = await optIn();
+    if (navigation !== 'none') problems.push(`${label}: the editor opts in to cross-document view transitions (navigation: ${navigation})`);
+    const revealed = await page.evaluate(() => window.__moRevealed);
+    if (revealed.includes(true)) problems.push(`${label}: a page reveal of the editor has a view transition`);
+    await page.reload();
+    await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(800);
   }
   await page.close();
 }
