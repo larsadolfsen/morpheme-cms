@@ -36,10 +36,16 @@ export const STYLE_PROPERTIES = [
   'transform',
   'color',
   'background-color',
-  'border-top-color',
-  'border-top-width',
+  'background-image',
+  ...['top', 'right', 'bottom', 'left'].flatMap((side) => [`border-${side}-width`, `border-${side}-style`, `border-${side}-color`]),
+  ...['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((corner) => `border-${corner}-radius`),
+  'font-family',
+  'font-size',
+  'font-weight',
   'mask-image',
 ];
+/** The colour schemes measured: the theme's light and dark tokens. */
+export const BOX_SCHEMES = ['light', 'dark'];
 /** Properties of an element that a script changes after the first paint by design, so the two states differ: `[selector, property]`
  * with the reason. None today: a difference is a rule the critical CSS lacks. */
 export const SCRIPTED = /** @type {{ selector: string, property: string, reason: string }[]} */ ([]);
@@ -73,9 +79,9 @@ const elementsOf = (page, properties) =>
     return out;
   }, properties);
 
-/** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {{ width: number, height: number }} screen @param {boolean} full */
-async function snapshot(browser, site, path, screen, full) {
-  const context = await browser.newContext({ viewport: screen });
+/** @param {import('playwright').Browser} browser @param {string} site @param {string} path @param {{ width: number, height: number }} screen @param {'light'|'dark'} scheme @param {boolean} full */
+async function snapshot(browser, site, path, screen, scheme, full) {
+  const context = await browser.newContext({ viewport: screen, colorScheme: scheme });
   try {
     const page = await context.newPage();
     if (!full) await page.route(/\.css(\?|$)/, (route) => route.abort());
@@ -117,15 +123,16 @@ export async function criticalBoxProblems(dist) {
   const problems = [];
   try {
     for (const path of BOX_PAGES)
-      for (const screen of BOX_SCREENS) {
-        const first = await snapshot(browser, site, path, screen, false);
-        const full = await snapshot(browser, site, path, screen, true);
-        const moved = compareSnapshots(first, full);
-        if (moved.length)
-          problems.push(
-            `${path} at ${screen.width}: ${moved.length} differences between the critical CSS alone and the full sheet, e.g. ${moved.slice(0, 4).join('; ')}`,
-          );
-      }
+      for (const screen of BOX_SCREENS)
+        for (const scheme of BOX_SCHEMES) {
+          const first = await snapshot(browser, site, path, screen, scheme, false);
+          const full = await snapshot(browser, site, path, screen, scheme, true);
+          const moved = compareSnapshots(first, full);
+          if (moved.length)
+            problems.push(
+              `${path} at ${screen.width} (${scheme}): ${moved.length} differences between the critical CSS alone and the full sheet, e.g. ${moved.slice(0, 4).join('; ')}`,
+            );
+        }
   } finally {
     await browser.close();
     server.close();
