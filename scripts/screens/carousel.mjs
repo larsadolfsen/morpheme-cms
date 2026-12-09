@@ -3445,7 +3445,7 @@ async function checkCarouselVideoThumbnailSite(width, height) {
   const item = page.locator('.mo-block-carousel .mo-block-video__facade-image img[src*="braies"]').first();
   if (!(await item.count())) problems.push(`${label}: no video item draws its own thumbnail on the carousel's Blocks page`);
   else {
-    const frame = item.locator('xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," mo-block-video ")][1]');
+    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-block-video__facade ")][1]');
     if (!(await frame.locator('svg').count())) problems.push(`${label}: the video item with a thumbnail has no play button`);
     if (!/own thumbnail/.test((await frame.textContent()) ?? ''))
       problems.push(`${label}: the video item with a thumbnail has lost its title`);
