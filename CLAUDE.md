@@ -272,6 +272,13 @@ Not affected: 0.22 Page accessibility, which rates a writer's content as advice 
 `accessibility.json` and its statement on the theme page (`docs/superpowers/specs/2026-11-21-theme-accessibility-statement-design.md`),
 which keep working; no theme is asked to fill it in.
 
+### Fonts are self-hosted
+
+Owner, 9 Dec 2026: "Fonts should always be self-hosted". Every font a site shows (the theme's, one a site installs or selects, one
+from the store) is copied into the site's build and served from the site's own address, never from Google Fonts or another font
+server. 0.19.9 batch 13 item 13 adds the CMS's two fallback tokens (sans-serif and serif), `font-size-adjust` (Modern Web Guidance,
+`visually-stable-font-fallbacks`) and a `check:demo` check that fails a page requesting a font from another origin.
+
 ### Icons are Material Symbols
 
 Owner, 14 and 22 Nov 2026: the editor and the site draw Material Symbols; Phosphor and Lucide are not in the package (0.19.6). The
