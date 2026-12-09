@@ -789,7 +789,7 @@ async function checkLightboxRadius(kind, width, height) {
   await page.close();
 }
 
-/** A2 (plan `2026-12-02-0-19-9.md`, batch 15): the Lightbox opens and closes over a page that stays (M3, Transition patterns, *Container transform*: only the container and what it holds move; the rest of the page is not part of it). Every frame of the transition
+/** A2 (plan `2026-12-02-0-19-9.md`, batch 15): the Lightbox opens and closes over a page that stays (M3, Transition patterns, *Container transform*: "seamlessly transform an element to show more detail"; the page is not the element that moves). Every frame of the transition
  * reads the opacity of the root's two snapshots (`::view-transition-old(root)` and `::view-transition-new(root)`): both are 1 all the way, so the page never dips behind the Lightbox. */
 async function checkLightboxPageStays(kind, width, height) {
   const label = `${width}px ${kind} lightbox page stays`;

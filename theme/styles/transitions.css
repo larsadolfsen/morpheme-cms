@@ -123,7 +123,7 @@
       animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
     }
   }
-  /* The Lightbox opens and closes over a page that stays (M3, Container transform: only the container and what it holds move). The type is `container-transform-in-page`, which only
+  /* The Lightbox opens and closes over a page that stays (M3, Transition patterns, Container transform: "seamlessly transform an element to show more detail"; the page is not the element that moves). The type is `container-transform-in-page`, which only
      transitionHero sets, so the card-to-page move between two documents (`container-transform`) keeps its cross-fade of the pages. The dialog, its scrim included, is its own named
      picture: it alone fades in (opening) or out (closing), while the page is drawn once, undimmed by any fade of its own (the old picture of the page is not drawn: both pictures at full
      opacity would add up to a brighter page). The tapped image is the named `mo-hero` and moves as one group. */
