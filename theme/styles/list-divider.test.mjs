@@ -21,3 +21,13 @@ test('a plain list and a list that asks for dividers draw the divider', () => {
   assert.ok(inset.includes(line));
   assert.doesNotMatch(listCss, /comp-list-divider|comp-list-expand-divider/);
 });
+
+test('an inset divider is in 16 dp from the start and 24 dp from the end, read from tokens with no fallback (M3 Lists, Specs)', () => {
+  assert.match(
+    listCss,
+    /:is\(\.mo-list__dividers-inset, \.mo-list__dividers-middle-inset\) > li \+ li::before \{\s*margin-inline: var\(--mo-comp-list-item-inset-start\) var\(--mo-comp-list-item-inset-end\);/,
+  );
+  assert.doesNotMatch(listCss, /leading-room/);
+  const tokens = read('./tokens/ui/comp/list.css');
+  assert.match(tokens, /--mo-comp-list-item-inset-start: 1rem;\s*--mo-comp-list-item-inset-end: 1\.5rem;/);
+});
