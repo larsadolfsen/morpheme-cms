@@ -45,7 +45,7 @@ import { useFormPages } from './FormFrame';
 import { useKeepScroll } from './useKeepScroll';
 import { replace } from './nav';
 import { t } from './i18n';
-import { frameOf, imageLoadingScript } from '../lib/imageLoading.mjs';
+import { frameOf } from '../lib/imageLoading.mjs';
 
 /** What a form puts in the page: undefined leaves it as it is on the site. */
 export type PageDraft = {
@@ -295,10 +295,7 @@ export function usePagePreview(route: string, shown: boolean, name: string): [(d
     pageDocument(draft).then(
       (page) => {
         if (n !== run.current) return;
-        // The images' frames (lib/imageLoading.mjs) get the same script the built site has.
-        setHtml(
-          page.replace('</head>', `${HOVER_LINES}</head>`).replace('</body>', () => `<script>${imageLoadingScript()}</script></body>`),
-        );
+        setHtml(page.replace('</head>', `${HOVER_LINES}</head>`));
         // The person asked for the preview (the button): said once when it is ready, never as the form changes.
         announce(t.preview.updated);
       },

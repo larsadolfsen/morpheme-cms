@@ -11,6 +11,7 @@ import { ConnectedButtons } from './ui';
 import { SiteToolbar } from './themeUi';
 import { t } from './i18n';
 import { announce } from '../lib/announce';
+import { SKELETON_DELAY, startImageLoading } from '../lib/imageLoading.mjs';
 
 // The handle's width, px, on each edge of the page.
 const HANDLE = 20;
@@ -22,6 +23,9 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
   const [at, setAt] = useState(() => siteBreakpoints(null));
   const [width, setWidth] = useState(() => widthOf(sizeAt(innerWidth, at), at));
   const drag = useRef<{ x: number; width: number } | null>(null);
+  // Stops the image loading of the frame's page (the frame has no script of its own: the editor works its images, lib/imageLoading.mjs).
+  const stopImages = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopImages.current?.(), []);
 
   useEffect(() => {
     const el = stage.current;
@@ -137,6 +141,8 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
                     ?.querySelectorAll<HTMLElement>('a, button, input, select, textarea, summary, [tabindex]')
                     .forEach((el) => (el.inert = true));
                   setAt(siteBreakpoints(doc));
+                  stopImages.current?.();
+                  stopImages.current = doc ? startImageLoading({ document: doc, delay: SKELETON_DELAY }) : null;
                 }}
               />
               {handle(1)}
