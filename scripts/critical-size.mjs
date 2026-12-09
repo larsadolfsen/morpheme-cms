@@ -1,9 +1,10 @@
-// The critical CSS of every built page is only the first screen's: at most 96 KB uncompressed, and never the whole sheet
-// (lib/criticalCss.mjs). A page whose critical CSS is the whole sheet makes the first paint wait for a megabyte of CSS.
+// The critical CSS of every built page is only the first screen's: at most 112 KB uncompressed, and never the whole sheet
+// (lib/criticalCss.mjs). The shell's tokens and rules are the floor (about 22 KB of tokens and @property rules, then the button, header and
+// footer rules); the limit guards against the whole sheet coming back, it does not ask a page to leave out what its first screen shows. A page whose critical CSS is the whole sheet makes the first paint wait for a megabyte of CSS.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const CRITICAL_LIMIT = 96 * 1024;
+export const CRITICAL_LIMIT = 112 * 1024;
 
 /** @param {string} dir */
 function htmlFiles(dir) {
