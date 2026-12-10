@@ -27,7 +27,7 @@ A toolbar is a row of actions, docked across the window or floating over the con
 - Tokens: `--mo-comp-toolbar-gap`, `-fab-gap`, `-docked-padding-block`, `-docked-padding-inline`, `-docked-backdrop`, `-docked-container-color`, `-standard-text`, `-vibrant-surface`, `-vibrant-text`, `-floating-padding`, `-floating-container-shape`, `-floating-line`, `-floating-shadow`. Material declares the docked container (`surface-container`), no backdrop, no line and the full floating shape in `theme/styles/tokens/material/comp/toolbar.css`; `theme/styles/tokens/ui/comp/toolbar.css` sets the vibrant toolbar's divider and floating line to transparent.
 - A toggle icon button (`aria-pressed`) on a toolbar takes the selected colours of the table, with the state layers above; an unselected one rests as a standard icon button in the toolbar's text colour.
 - A floating toolbar paired with a FAB collapses into it (`expanded` false): the toolbar scales to 0.6 and fades towards the FAB, and the toolbar takes no input; reduced motion removes the movement.
-- M3's text omits the state-layer opacities and the FAB's size; they are M3's token values as declared in the five `docs/m3-tokens/md.comp.toolbar.*.json` files. The measurement pictures are not in the text.
+- M3's text omits the state-layer opacities and the FAB's size; they are M3's token values as declared in the five `docs/m3-tokens/md.comp.toolbar.*.json` files. The measurement images are not in the text.
 
 ## Guidelines
 

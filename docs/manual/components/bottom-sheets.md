@@ -28,7 +28,7 @@ A bottom sheet holds additional or secondary content that slides up from the bot
 - Classes (`theme/styles/ui/bottom-sheet.css`): `mo-sheet`, `mo-sheet__container`, `mo-is-bottom`, `mo-sheet__standard`, `mo-sheet__drag-handle`, `mo-sheet__header`, `mo-sheet__headline`, `mo-sheet__supporting-text`, `mo-sheet__actions`, `mo-sheet__peek`, `mo-sheet__content`, `mo-sheet__footer`, `mo-sheet__fit`, `mo-sheet__full`.
 - Tokens: `--mo-comp-sheet-bottom-docked-container-shape`, `--mo-comp-sheet-bottom-scrim` and `--mo-comp-sheet-bottom-docked-drag-handle-color` (declared in `theme/styles/tokens/material/comp/bottom-sheet.css`); `--mo-comp-bottom-sheet-keyboard-inset` and `-visual-height` (set by the sheet's script). The stylesheet also reads `--mo-comp-bottom-sheet-surface`, `-shadow`, `-handle-focus`, `-max-width`, `-top-gap` and `-margin-wide`.
 - The sheet slides on the y axis with no fade; the scrim fades; reduced motion fades only [0.19.9 plan, batch 4; M3: transition patterns, Enter and exit].
-- M3's text omits the elevation, the handle's size and opacity, and the focus indicator (3dp thick, `secondary`); they are M3's token values as declared in `docs/m3-tokens/md.comp.sheet.bottom.json`. The measurement pictures are not in the text.
+- M3's text omits the elevation, the handle's size and opacity, and the focus indicator (3dp thick, `secondary`); they are M3's token values as declared in `docs/m3-tokens/md.comp.sheet.bottom.json`. The measurement images are not in the text.
 
 ## Guidelines
 

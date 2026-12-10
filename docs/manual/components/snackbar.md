@@ -26,7 +26,7 @@ A snackbar is a short message at the bottom of the screen about a process, which
 - Tokens: `--mo-comp-snackbar-container-shape`, `-container-color`, `-supporting-text-color`, `-padding-block`, `-padding-inline`, `-max-width`, `-font-size`, `-line-height`, `-link-weight`, `-shadow`, `-backdrop`, `-action-label-text-color`, `-action-hover`, `-close-text`, `-close-size`. Material declares the shape (extra-small), colours, `-padding-block`, `-backdrop: none` and the action's colours in `theme/styles/tokens/material/comp/snackbar.css`.
 - Inside a snackbar the buttons take the snackbar's colours (`theme/styles/tokens/ui/comp/button.css`, `icon-button.css`) and density stays at Medium [M3: density, "Don't increase the density in components that alert a person of changes, such as snackbars or dialogs", via `theme/styles/ui/snackbar.css`].
 - Enter and exit: a message rises 1rem from the bottom edge and fades in on the fast spring, and leaves the way it came; reduced motion keeps the fade only [0.19.9 plan, batch 5; M3: transition patterns, Enter and exit].
-- M3's text omits the container's elevation value and the type sizes; they are M3's token values as declared in `docs/m3-tokens/md.comp.snackbar.json`, and the measurement pictures are not in the text.
+- M3's text omits the container's elevation value and the type sizes; they are M3's token values as declared in `docs/m3-tokens/md.comp.snackbar.json`, and the measurement images are not in the text.
 
 ## Guidelines
 

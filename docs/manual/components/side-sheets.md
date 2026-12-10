@@ -30,7 +30,7 @@ A side sheet holds secondary content beside the page, such as settings, details 
 - Classes (`theme/styles/ui/side-sheet.css`): `mo-sheet`, `mo-is-side`, `mo-sheet__container`, `mo-sheet__standard`, `mo-sheet__modal`, `mo-sheet__header`, `mo-sheet__headline`, `mo-sheet__content`, `mo-sheet__actions`.
 - Tokens: `--mo-comp-sheet-side-icon-inset` (`theme/styles/tokens/ui/comp/side-sheet.css`), `--mo-comp-sheet-side-docked-modal-container-shape` and `--mo-comp-sheet-side-scrim` (`theme/styles/tokens/material/comp/side-sheet.css`). The stylesheet also reads `--mo-comp-side-sheet-width`, `-surface`, `-modal-surface`, `-line`, `-shadow`, `-padding`, `-headline-size`, `-headline-weight` and `-content-top`.
 - The sheet slides in from its side and out again; the sheet takes no input while it slides out [0.19.9 plan, batch 4; M3: transition patterns, Enter and exit].
-- M3's text omits the type of the headline, the elevation and the state-layer opacities of the action buttons; they are M3's token values as declared in `docs/m3-tokens/md.comp.sheet.side.json` (the headline is `title-large`, the actions' hover, focus and pressed layers 0.08, 0.10 and 0.10). The measurement pictures are not in the text.
+- M3's text omits the type of the headline, the elevation and the state-layer opacities of the action buttons; they are M3's token values as declared in `docs/m3-tokens/md.comp.sheet.side.json` (the headline is `title-large`, the actions' hover, focus and pressed layers 0.08, 0.10 and 0.10). The measurement images are not in the text.
 
 ## Guidelines
 

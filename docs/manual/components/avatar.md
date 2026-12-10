@@ -6,7 +6,7 @@ The avatar is a round mark of 40 dp that shows a letter or a small image. It lea
 
 **Built from:** M3's *Lists*, where the avatar is one of the leading elements of a list item ("Leading slots can contain: Elements: Avatar, checkbox, icon, image, radio button, switch, or video thumbnail"; anatomy: "Container and label text are required. All other elements are optional: … Leading avatar, Leading icon, Leading media - image or video"). The size, the colours, the shape and the label type are M3's list tokens `md.comp.list.list-item.leading-avatar.*` and `leading-avatar-label.*`. Level of the order of priority: 1 for the list it sits in (M3 prints an Expressive list and calls the baseline list "Not recommended"), 2 for the avatar itself, which M3 prints only as these tokens.
 
-- Use an avatar to lead a list item whose subject is a person, a place or a named thing. Use an icon when the item is a kind of thing, and an image or a video thumbnail when the picture is the content [M3: lists/specs, anatomy and slots].
+- Use an avatar to lead a list item whose subject is a person, a place or a named thing. Use an icon when the item is a kind of thing, and an image or a video thumbnail when the image is the content [M3: lists/specs, anatomy and slots].
 - Use the letter of the item's name when there is no image. The row's text names the item, so the avatar never carries the only name [M3: lists/specs, "Container and label text are required"].
 - Use one leading element per item. The avatar never shares the leading slot with an icon or a checkbox [M3: lists/specs, "Use only one selection interaction per list item"].
 
@@ -35,7 +35,7 @@ M3's text omits: the avatar's colours, shape, size and label type (they are in M
 
 1. **Draw it through the list item.** A list item's `leadingAvatar` draws the avatar with the item's leading space and, for a letter, hides it from assistive technology; use `Avatar` on its own only where no list item holds it [M3: lists/specs, "Use standard list item padding"].
 2. **Give the letter, not a word.** Pass one or two letters from the item's name in `children`. The letter is hidden from assistive technology, so the row's text must name the item [M3: lists/specs, "Container and label text are required"].
-3. **Leave `alt` out when the row names the item.** An avatar image with no `alt` gets an empty one; give `alt` only where the picture says something the row's text does not.
+3. **Leave `alt` out when the row names the item.** An avatar image with no `alt` gets an empty one; give `alt` only where the image says something the row's text does not.
 4. **Let the frame load the image.** An avatar image sits in `ImageFrame` with `sized={false}`, so the 40 dp circle holds its place and shows the skeleton until the image is there; read [image-frame](image-frame.md) and [skeleton-loader](skeleton-loader.md). The skeleton's circle kind takes its size from `--mo-comp-avatar-size`, so an avatar and its skeleton stay the same size.
 5. **Keep the colours to the roles.** The avatar reads the primary container and its on-colour; a theme changes them through the M3 roles, never through a fixed colour [M3: lists/specs, colour roles].
 6. **Do not frame it.** The avatar has no border, ring or shadow; its container colour is its only edge.
