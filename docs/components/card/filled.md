@@ -18,7 +18,7 @@ Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components
 
 ## Stored data
 
-The `testimonials` view draws each item as a card. The theme draws it as an filled card.
+The `testimonials` view draws each item as a card. The theme draws it as a filled card.
 
 - `description` is the quote and `author` is a name that points to a person record, whose name the card shows.
 - Neither item has a `url`, so both are containers.

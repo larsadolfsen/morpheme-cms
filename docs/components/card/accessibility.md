@@ -10,41 +10,63 @@ A card is either a container that holds actions, or one actionable surface, and 
 </article>
 ```
 
-Everything under Material 3 below is from the [Accessibility tab on m3.material.io](https://m3.material.io/components/cards/accessibility).
+Each section says which section of the [Accessibility tab on m3.material.io](https://m3.material.io/components/cards/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
 
 ## Actionable or not
 
-- **Material 3:** A card is a non-actionable container with buttons or links in it, or it is directly actionable with no buttons or links. An action shouldn't sit on an actionable surface.
-- **Morpheme:** An item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container, and its action is a button the item carries.
+From **Interaction & style**:
+
+- A card can be a non-actionable container that holds actions like buttons and links, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements. An action shouldn't be placed on an actionable surface.
+
+Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container. This mapping is open until the PL confirms it.
 
 ## Keyboard
 
-| Card | Tab | Space or Enter |
-| :--- | :--- | :--- |
-| Directly actionable | Moves to the next card. The card is one tab stop. | Follows the link. |
-| Non-actionable | Skips the card and goes to each button or link in it, in order, before the next card. | Presses the button or follows the link. |
+From **Keyboard**, **Focus** and **Keyboard navigation**:
 
-A focus indicator appears around every actionable element.
+- A focus indicator appears around actionable elements when tabbing through cards.
+- Directly actionable cards are tab stops. Tab moves to the next card container.
+- A non-actionable card is not a tab stop. Every actionable element in it is, and all of them are visited before focus moves to the next card.
+- Space or Enter confirms the action.
+
+Morpheme: a link is followed with Enter.
 
 ## Screen readers
 
-- A directly actionable card is a link, so it has the `link` role. A non-actionable card is a container, so it has no role.
-- The card's text is read in this order: headline, image, supporting text, then the buttons.
-- An image that is purely decorative is hidden from screen readers. An image with a `description` in its media record has that text as its alt text. See [Data](../../develop/data.md).
+From **Labeling elements**:
+
+- The informative contents of a card are verbalized when navigating to them with a screen reader.
+- An image that is purely decorative is hidden from screen readers.
+- All actionable elements must receive both screen reader and keyboard focus.
+- "Directly actionable cards can have the button or link role, depending on how they're used. Non-actionable cards are purely containers, so they don't need a role."
+- The tab's example reads a card in this order: heading, image, body text, primary button, secondary button.
+
+Morpheme: a card with a `url` is an `a` element, so it has the `link` role. A card without a `url` is an `article` and has no role. An image with a `description` in its media record has that text as its alt text, and an image without one is hidden from screen readers. See [Data](../../develop/data.md).
 
 ## Pointer
 
-- A directly actionable card shows a hover state and a ripple when pressed. A non-actionable card has neither.
-- A drag or a swipe needs a single-pointer alternative, such as a menu with the same actions. A card doesn't cover its own menu.
+From **Interaction & style**, "Touch" and "Cursor":
+
+- A directly actionable card shows a touch ripple when tapped, a hover state when hovered and a ripple when clicked.
+- A non-actionable card has no ripple and no hover state.
+
+From **Interaction & style**, "Dragging and dismissing":
+
+- Any dragging or swiping needs a single-pointer alternative, such as the same actions in a menu.
+- A menu shouldn't cover the card.
 
 ## What the base theme guarantees
 
-- The container, text and outline colors meet WCAG 2.2 AA contrast in every color scheme.
-- Every actionable card and every button in a card has a visible focus indicator.
+Morpheme's own guarantees, from [Accessibility](../../foundations/accessibility.md), not from the tab:
+
+- The base theme meets WCAG 2.2 AA, so the container, text and outline colors of a card meet the contrast minimums in every color scheme.
+- Every control works with a keyboard and shows a visible focus indicator.
 - Targets are at least 24 by 24 CSS pixels.
 
 ## What a theme must keep
 
-- The same text, focus and outline contrast as the base theme.
+Morpheme's own rules:
+
+- The same contrast of text, focus indicator and outline as the base theme.
 - A focus indicator on every directly actionable card.
 - The container color and the text color as a pair, so text on a card stays readable.

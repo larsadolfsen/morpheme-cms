@@ -41,9 +41,9 @@ Dividers, video and an overflow menu are also in the Guidelines tab. Morpheme do
 
 The Specs tab prints these states for each variant: enabled, disabled, hovered, focused, pressed and dragged.
 
-- A card that has a `url` is directly actionable. It has all the states.
-- A card without a `url` is a container. It stays in its enabled state, because per the [Accessibility tab](https://m3.material.io/components/cards/accessibility) a non-actionable card has no hover state and no ripple.
-- Dragging belongs to a card that a person can reorder. A site's published page doesn't reorder cards, so the dragged tokens are for the editor.
+- Morpheme: a card that has a `url` is directly actionable. It has all the states.
+- Morpheme: a card without a `url` is a container. It stays in its enabled state, because per the [Accessibility tab](https://m3.material.io/components/cards/accessibility) a non-actionable card has no hover state and no ripple.
+- Morpheme: dragging belongs to a card that a person can reorder. A site's published page doesn't reorder cards, so the dragged tokens are for the editor.
 
 ## Measurements
 
@@ -58,9 +58,9 @@ From the [Specs tab](https://m3.material.io/components/cards/specs):
 
 ## Tokens
 
-A token is `--mo-` followed by the Material 3 name without its `md.comp.` prefix, as [Design tokens](../../foundations/design-tokens.md) says. Each variant has its own set, so a card takes its tokens from its variant: `--mo-elevated-card-…`, `--mo-filled-card-…` and `--mo-outlined-card-…`. The variant pages list their values in the base theme.
+The [Specs tab](https://m3.material.io/components/cards/specs) names each variant's tokens, such as `md.comp.elevated-card.container.color`. In Morpheme a token is `--mo-` followed by the Material 3 name without its `md.comp.` prefix, as [Design tokens](../../foundations/design-tokens.md) says. Each variant has its own set, so a card takes its tokens from its variant: `--mo-elevated-card-…`, `--mo-filled-card-…` and `--mo-outlined-card-…`. The variant pages list their values in the base theme.
 
-The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state (`disabled`, `hover`, `focus`, `pressed` and `dragged`) with its container elevation, state layer color and state layer opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and a color for each state.
+The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state. `hover`, `focus`, `pressed` and `dragged` have a container elevation, a state layer color and a state layer opacity. `disabled` has no state layer: the elevated and filled cards have a container elevation, container opacity and container color, and the outlined card has a container elevation, an outline color and an outline opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and an outline color for the `hover`, `focus`, `pressed` and `dragged` states.
 
 ## Deviations from Material 3
 
