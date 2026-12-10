@@ -20,9 +20,9 @@ Start with [definition.md](definition.md): it says what a block is and what a th
 | [posts.md](posts.md) | A list of posts. |
 | [pricecards.md](pricecards.md) | Price cards. |
 | [steps.md](steps.md) | Numbered steps. |
-| `table.md` | A table (a later page). |
-| `testimonials.md` | Testimonials (a later page). |
-| `video.md` | A video (a later page). |
+| [table.md](table.md) | A table. |
+| [testimonials.md](testimonials.md) | Testimonials. |
+| [video.md](video.md) | A video from YouTube or Vimeo, loaded when played. |
 
 ## Rules for every page of this section
 
