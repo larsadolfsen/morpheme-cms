@@ -8,7 +8,7 @@
 // into main, so HEAD^1 is the main commit that is about to be released; after the merge HEAD^1 is the same commit):
 //   (a) `npm view @morphemecms/cms@next gitHead` equals HEAD^1. The Release PR adds only the version and the changelog, so the `next` build
 //       of that main commit is the code that will be `latest`. It may also be an ancestor of HEAD^1 when every path changed since is
-//       on UNSHIPPED (docs, agent files, an empty changeset): such commits change nothing in the package, so the bytes staging ran are
+//       on UNSHIPPED (docs/m3-tokens, docs/superpowers, agent files, an empty changeset): such commits change nothing in the package, so the bytes staging ran are
 //       the bytes released (plan 2026-11-22-release-gate-unshipped-commits.md). Anything else, or any git error, blocks.
 //   (b) GET <STAGING_URL>/__staging/version answers 200 with the exact installed version as plain text (trimmed; written at build time by
 //       morpheme-staging). A static file proves the build and the deploy, not that pages render, so also:
@@ -24,14 +24,28 @@ export const VERSION_PATH = '/__staging/version';
 export const PAGE_PATHS = ['/', '/editor/'];
 
 /** Paths the package never ships. `package.json` `files` must not reach any of them (tested). Fails closed: a path not named blocks. */
-export const UNSHIPPED = ['docs/**', '.claude/**', '.agents/**', 'AGENTS.md', 'CLAUDE.md', '.changeset/*.md (empty front matter only)'];
+export const UNSHIPPED = [
+  'docs/m3-tokens/**',
+  'docs/superpowers/**',
+  '.claude/**',
+  '.agents/**',
+  'AGENTS.md',
+  'CLAUDE.md',
+  '.changeset/*.md (empty front matter only)',
+];
 
 /**
  * @param {string} path a repository path, forward slashes
  * @param {string} [content] the file's content at the released commit; only read for `.changeset/*.md`
  */
 export function isUnshipped(path, content) {
-  if (path.startsWith('docs/') || path.startsWith('.claude/') || path.startsWith('.agents/')) return !path.split('/').includes('..');
+  if (
+    path.startsWith('docs/m3-tokens/') ||
+    path.startsWith('docs/superpowers/') ||
+    path.startsWith('.claude/') ||
+    path.startsWith('.agents/')
+  )
+    return !path.split('/').includes('..');
   if (path === 'AGENTS.md' || path === 'CLAUDE.md') return true;
   if (/^\.changeset\/[^/]+\.md$/.test(path)) return typeof content === 'string' && /^---[ \t]*\r?\n---[ \t]*(\r?\n|$)/.test(content);
   return false;
