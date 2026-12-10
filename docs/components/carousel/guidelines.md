@@ -5,6 +5,8 @@ These guidelines say which layout and scrolling a carousel uses, what to put in 
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -89,3 +91,5 @@ From the Anatomy section, "Large item" and "Small item":
 ## Reaching every item
 
 From **Usage**, "Accessibility requirements on scrolling pages": on vertically scrolling pages, carousels require an accessible way to view all the items without horizontally scrolling. The requirement doesn't apply to full-screen carousels. See [Accessibility](accessibility.md#reaching-every-item).
+
+Morpheme: give the `ItemList` a `url`, such as the page that lists every item, on pages that scroll vertically. The base theme draws a "Show all" link to it.

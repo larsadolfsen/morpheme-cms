@@ -5,6 +5,8 @@ A carousel must let people reach every item with a keyboard or assistive technol
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -31,9 +33,10 @@ itemListElement:
     </a>
   </li>
 </ul>
+<a href="/features/">Show all</a>
 ```
 
-The example is Morpheme's mapping of the tab's text onto native elements. It is inferred, not printed by the tab. The `aria-label` stands for the carousel's label. The data model has no field for it, which is a gap listed in the pull request's Not tested section.
+The example is Morpheme's mapping of the tab's text onto native elements. It is inferred, not printed by the tab. The `aria-label` is the `ItemList`'s `name`, and the "Show all" link goes to the `ItemList`'s `url`. Both are Morpheme's own mapping, not the tab's.
 
 Each section says which section of the [Accessibility tab on m3.material.io](https://m3.material.io/components/carousel/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
 
@@ -56,7 +59,11 @@ From **Requirements on scrolling pages**:
 - Avoid customizing the solution when possible. If a product needs an alternative, add a Show all button in nearby navigation, or add alternative control buttons close to the carousel.
 - Don't (callouts): avoid adding buttons into the carousel container or beside it, and place any buttons above or below the carousel. Don't cover the carousel with buttons or other UI.
 
-Morpheme: the data model has no field for a button, so a carousel block can't carry a Show all button or an arrow icon button. This requirement is a gap that is listed in the pull request's Not tested section.
+Morpheme's own statements, not the tab's:
+
+- The `ItemList`'s own `url` is where to see all its items. When the carousel has a `url`, the base theme draws a "Show all" link after the carousel, which is Morpheme's version of the Show all button.
+- A carousel without a `url` gets no link. On a page that scrolls vertically, the writer should add one, because the tab requires "an accessible way to view all the items without horizontally scrolling".
+- The data model has no field for an arrow icon button, so the carousel doesn't draw one.
 
 ## Keyboard
 
@@ -83,7 +90,7 @@ From **Labeling elements**:
 - The carousel container has the container role, and is labelled appropriately.
 - Each carousel may have a different number of items, so the label reads out the total number of items and the current item in focus.
 
-Morpheme: the container is a `ul` with an `aria-label`, and each item is an `li`. This mapping is inferred. The tab prints no HTML for its "container role", and this page doesn't say how a screen reader reads the label's item count.
+Morpheme: the container is a `ul` whose `aria-label` is the `ItemList`'s `name`, and each item is an `li`. This mapping is inferred. The tab prints no HTML for its "container role", and this page doesn't say how a screen reader reads the label's item count.
 
 ## Pointer
 

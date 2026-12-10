@@ -5,6 +5,8 @@ The uncontained multi-aspect ratio layout shows carousel items of various widths
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -38,7 +40,7 @@ From the layout's section on the [Guidelines tab](https://m3.material.io/compone
 ## Stored data
 
 The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with an `image`, a `name`, a `description` and a `url`. See [Specs](specs.md#what-it-reads).
-The data model has no field for an item's aspect ratio, so the stored data can't say which of the ratios an item has. This is a gap listed in the pull request's Not tested section.
+Morpheme's own statement, not the tab's: an item's aspect ratio comes from its image's media record. The record has a `width` and a `height`, which the CMS writes when it stores the file. See [Data](../../develop/data.md#references).
 
 
 ## HTML
@@ -76,6 +78,7 @@ The theme draws the stored data as this markup. It is Morpheme's mapping, inferr
     </a>
   </li>
 </ul>
+<a href="/features/">Show all</a>
 ```
 
 ## Measurements

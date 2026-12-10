@@ -5,6 +5,8 @@ The uncontained layout shows items that scroll to the edge of the container.
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -74,6 +76,7 @@ The theme draws the stored data as this markup. It is Morpheme's mapping, inferr
     </a>
   </li>
 </ul>
+<a href="/features/">Show all</a>
 ```
 
 ## Measurements

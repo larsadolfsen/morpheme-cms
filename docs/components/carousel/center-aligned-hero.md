@@ -5,6 +5,8 @@ The center-aligned hero layout shows at least one large item and two small items
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -62,6 +64,7 @@ The theme draws the stored data as this markup. It is Morpheme's mapping, inferr
     </a>
   </li>
 </ul>
+<a href="/features/">Show all</a>
 ```
 
 ## Measurements

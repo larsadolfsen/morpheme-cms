@@ -5,6 +5,8 @@ The full-screen layout shows one edge-to-edge large item.
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -52,6 +54,7 @@ The theme draws the stored data as this markup. It is Morpheme's mapping, inferr
     </a>
   </li>
 </ul>
+<a href="/features/">Show all</a>
 ```
 
 ## Measurements

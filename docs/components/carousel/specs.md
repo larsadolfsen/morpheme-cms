@@ -5,6 +5,8 @@ The specs of the Carousel component are its anatomy, states, the fields it reads
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -44,7 +46,9 @@ Not drawn, because the data model has no field for them:
 
 - Video in an item.
 - Buttons, icons or other UI in an item or beside the carousel.
-- A Show all button or an arrow icon button. See [Accessibility](accessibility.md#reaching-every-item).
+- An arrow icon button.
+
+The `ItemList`'s own fields are drawn too: its `name` is the carousel's accessible name, and its `url` is where to see all the items, drawn as a "Show all" link after the carousel. See [Accessibility](accessibility.md#reaching-every-item).
 
 ## What it reads
 
@@ -55,7 +59,14 @@ Not drawn, because the data model has no field for them:
 | `description` | label text | no label text |
 | `url` | the item is a link | a plain item |
 
-An item with a more specific type keeps its extra fields, and the `carousel` view doesn't draw them. See [Collections](../../develop/collections.md#items). The data model has no field for an item's aspect ratio, so a carousel can't tell the multi-aspect-ratio layout which ratio an item has.
+The `ItemList` itself has two fields the carousel reads. They are Morpheme's own statements, not the tab's.
+
+| `ItemList` field | Drawn as | If missing |
+| :--- | :--- | :--- |
+| `name` | the carousel's accessible name (`aria-label`) | the carousel has no label |
+| `url` | a "Show all" link after the carousel | no link |
+
+An item with a more specific type keeps its extra fields, and the `carousel` view doesn't draw them. See [Collections](../../develop/collections.md#items). An item's aspect ratio comes from its image's media record, which has a `width` and a `height`. See [Data](../../develop/data.md#references).
 
 ## States
 

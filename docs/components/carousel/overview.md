@@ -5,6 +5,8 @@ A carousel shows items as a row of mostly visual items that scroll on and off th
 ```block
 "@type": ItemList
 view: carousel
+name: Features
+url: /features/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -56,11 +58,11 @@ The `carousel` view reads the fields every item shares. See [Data](../../develop
 | Item field | Drawn as |
 | :--- | :--- |
 | `image` | the item's visual |
-| `name` | the item's label text |
+| `name` | the item's title (inferred) |
 | `description` | the item's label text (inferred) |
 | `url` | the item links to this address |
 
-How each field maps to a part of the item is in [Specs](specs.md#what-it-reads).
+The `ItemList`'s own `name` is the carousel's accessible name, and its `url` is where to see all the items. How each field maps to a part of the item is in [Specs](specs.md#what-it-reads).
 
 ## Layouts
 
