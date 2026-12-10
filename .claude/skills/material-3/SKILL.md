@@ -34,4 +34,9 @@ Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibil
 
 ## Components Material 3 doesn't have
 
-None yet.
+Each is built from Material 3 parts. Their pages are on morpheme.dev (`docs/develop/collections.md`).
+
+- **Table:** one row per item.
+- **Image grid:** a grid of images.
+- **Steps:** numbered steps.
+- **Expandable list:** items that open to show their text.
