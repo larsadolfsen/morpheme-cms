@@ -33,28 +33,37 @@ From Material 3's Accessibility tab:
 - People must be able to navigate to and select an item.
 - Don't rely on color alone to show a selection. Use two cues, such as a checkmark and a fill.
 - An item's accessibility label is its label text followed by its supporting text.
-- On the web, the container has the role "List box" with a label that describes the selection type, and the items have the role "Option" with the state Selected or Not selected.
+- On the web, the tab prints the container role "List box" with a label that describes the selection type, and the item role "Option" with the state Selected or Not selected.
 - Swipe needs an alternative.
 
-The keys Material 3 lists for a list:
+For a single-action list, the tab prints (Accessibility tab, Focus, Single-action lists):
 
-| Key | Action |
+> After an element is focused, a person should be able to navigate within the list using arrow keys.
+
+It also prints: "All list items must be able to be activated using the Space or Enter key." The tab's Keyboard navigation table lists these keys:
+
+| Key | Action (Accessibility tab) |
 | :--- | :--- |
-| Tab | Moves focus to the first or last item, or out of the list |
-| Down, Right | Moves to the next item, and wraps to the top |
-| Up, Left | Moves to the previous item, and wraps to the bottom |
-| Space, Enter | Selects an item that isn't selected yet |
+| Tab | To move focus to the first list item, last list item, or outside of the list component |
+| Down and right arrow keys | Moves to the next element in the list; if the focused element is the last in the list, it wraps back to the top of the list |
+| Up and left arrow keys | Moves to the previous element in the list; if the focused element is the first in the list, it wraps back to the bottom of the list |
+| Space or Enter | To select a list item not yet selected |
 
 ## What the base theme guarantees
 
-- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text.
-- **Keyboard:** Tab and Shift+Tab move between linked items, and Enter follows a link. A native link needs no key handler.
-- **Roles:** the "List box" and "Option" roles are for lists with selection. The `list` view stores no selection, so it uses native list and link semantics. The arrow-key movement above also belongs to selection lists.
+These are Morpheme's statements about the `list` view.
+
+- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, as the tab says (Accessibility tab, Labeling elements).
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. The items stay native links.
+- **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
+- **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
 - **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
 - **Icons:** decorative icons carry `aria-hidden="true"`. A leading `image` repeats what the label text says, so it has an empty `alt`.
 - **Name:** each link's name is its visible text, so a writer should give links to different addresses different `name` values.
 
 ## What a theme must keep
+
+These are Morpheme's rules, except where a tab is named.
 
 - Contrast of at least 3:1 for the focus indicator against the container, and the contrast of the label and supporting text colors.
 - A target of at least 48dp tall (Material 3, Specs tab), and never smaller than 24 by 24 CSS pixels.
