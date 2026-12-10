@@ -1,0 +1,114 @@
+# List specs
+
+The specs of the List component are its anatomy, states, the fields it reads and its tokens.
+
+```block
+"@type": ItemList
+view: list
+itemListElement:
+  - name: Fast
+    description: Static pages served from the edge.
+    icon: bolt
+    url: /speed/
+```
+
+## Anatomy
+
+A list item has these parts (Material 3, Specs tab). The container and the label text are required.
+
+| Part | Required | Read from |
+| :--- | :--- | :--- |
+| Container | yes | |
+| Label text | yes | `name` |
+| Supporting text | no | `description` |
+| Leading icon | no | `icon` |
+| Leading media (image or video) | no | `image` |
+| Overline | no | |
+| Trailing supporting text | no | |
+| Trailing icon | no | |
+| Leading avatar | no | |
+| Divider | no | |
+
+Material 3 also describes slots, which are the leading, content and trailing areas. They need custom code, and the content slot is the largest (Material 3, Specs tab). Badges aren't supported on the web (Material 3, Specs tab).
+
+## What it reads
+
+An item with a more specific type keeps its extra fields, and the `list` view doesn't draw them. See [Collections](../../develop/collections.md#items).
+
+| Field | Part | If missing |
+| :--- | :--- | :--- |
+| `name` | label text | (always set) |
+| `description` | supporting text | one-line item |
+| `icon` | leading icon | no leading part |
+| `image` | leading image | no leading part |
+| `url` | the item is a link | a plain item |
+
+Parts without a field in the table aren't drawn by the `list` view.
+
+## States
+
+A list item has these states, each in an unselected and a selected form (Material 3, Specs tab): enabled, disabled, hovered, focused, pressed and dragged. A drawn `list` item can be enabled, hovered, focused and pressed. Disabled, dragged and selected are for lists with selection or reordering, which the `list` view doesn't draw.
+
+Expressive lists change shape with the state (Material 3, Specs tab):
+
+| State | Corner radius |
+| :--- | :--- |
+| Enabled, unselected | 4dp inside a segmented list, 16dp on the outer corners |
+| Hovered | 12dp |
+| Focused, pressed, dragged, selected | 16dp |
+
+The values for each state are in [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json), which is Material 3's own token export. Material 3's token viewer shows shapes as swatches without numbers.
+
+## Measurements
+
+| Part | Value | Source |
+| :--- | :--- | :--- |
+| Container height | 56dp one line, 72dp two lines, 88dp three lines | Specs tab, tokens |
+| Leading and trailing space | 16dp | Specs tab, tokens |
+| Top and bottom space | 10dp | Specs tab, tokens |
+| Space between parts | 12dp | Specs tab, tokens |
+| Gap between segments | 2dp | Specs tab, tokens |
+| Leading icon | 24dp, 20dp in Expressive | Specs tab, tokens |
+| Leading image | 56dp by 56dp | Specs tab, tokens |
+| Divider | 1dp, inset 16dp on both sides | Specs tab, tokens |
+| Touch target | 48dp | Specs tab |
+
+Material 3 sets the height by the tallest element. It middle-aligns the elements, and top-aligns them at 88dp and above or with three or more lines of text (Material 3, Overview tab).
+
+## Tokens
+
+Material 3's List tokens are in two sets, Common and Expand (Material 3, Specs tab). The `md.comp.list` names become `--mo-list-` names. See [Design tokens](../../foundations/design-tokens.md#names). This table is the part the `list` view reads.
+
+| Token | Role | Value in Material 3 |
+| :--- | :--- | :--- |
+| `--mo-list-list-item-container-color` | container | `--mo-color-surface` |
+| `--mo-list-list-item-segmented-container-color` | container, segmented | `--mo-color-surface` |
+| `--mo-list-list-item-label-text-color` | label text | `--mo-color-on-surface` |
+| `--mo-list-list-item-supporting-text-color` | supporting text | `--mo-color-on-surface-variant` |
+| `--mo-list-list-item-leading-icon-color` | leading icon | `--mo-color-on-surface-variant` |
+| `--mo-list-list-item-hover-state-layer-opacity` | hovered state layer | `0.08` |
+| `--mo-list-list-item-focus-state-layer-opacity` | focused state layer | `0.1` |
+| `--mo-list-list-item-pressed-state-layer-opacity` | pressed state layer | `0.1` |
+| `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` |
+| `--mo-list-divider-color` | divider | `--mo-color-outline` |
+| `--mo-list-divider-height` | divider | `1dp` |
+| `--mo-list-segmented-gap` | space between segments | `2dp` |
+| `--mo-list-container-shape` | container | `--mo-shape-corner-large` |
+| `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` |
+| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` |
+| `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` |
+| `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` |
+| `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` |
+| `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` |
+| `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` |
+| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` |
+| `--mo-list-list-item-trailing-space` | trailing space | `--mo-measurement-space200` |
+| `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` |
+| `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` |
+| `--mo-list-list-item-between-space` | space between parts | `--mo-measurement-space150` |
+
+The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. Every token of the set, including the selected, disabled and dragged states, is in [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
+
+## Deviations from Material 3
+
+None.
