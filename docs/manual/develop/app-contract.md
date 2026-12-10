@@ -4,7 +4,7 @@ The rules between the editor and an app: what an app is, what it may read, impor
 
 ## Overview
 
-An app is a folder `src/apps/<id>/` in a site: blocks, lists, slots, widgets, a Worker part and build steps. Its id is the folder's name and is not in `app.json`. The contract is `APP_API` 8 in `lib/contracts.mjs`; the editor reads `APP_APIS` `[8]` only, and a manifest with any other `api` fails with `The key "api" must be 8.` [`lib/contracts.mjs`, `lib/appManifest.mjs`]. An app brings its own blocks, never a new standard block [CLAUDE.md, *The standard blocks*]. Rules from the former contracts 2 to 7 are part of this page.
+An app is a folder `src/apps/<id>/` in a site: blocks, lists, slots, widgets, a Worker part and build steps. Its id is the folder's name and is not in `app.json`. The contract is `APP_API` 8 in `lib/contracts.mjs`; the editor reads `APP_APIS` `[8]` only, and a manifest with any other `api` fails with `The key "api" must be 8.` [`lib/contracts.mjs`, `lib/appManifest.mjs`]. An app brings its own blocks, never a new standard block [CLAUDE.md, *The standard blocks*]. This page is the whole contract.
 
 ## Specs
 
@@ -24,7 +24,7 @@ One `app.json` sits in the app's folder. An unknown key fails the check [`lib/ap
 | `mcp` | no | `{ server, auth, tools }` of a connector: `server` is an https name (no port, user info or IP address), `auth` is `oauth`, `token` or `none`, `tools` is a non-empty list of names matching `^[a-z0-9_-]+$`, each once. `auth: "token"` needs a settings field `token` with `"secret": true`. |
 | `mediaProviders` | no | Sources of images for the image picker, data only (below). |
 
-Each cookie's `when.setting` is a field in `settings.fields`, written `{ "setting": "<field>" }`. A store app has every text in en-US; other languages are optional. A site's own app may set `defaultLanguage` in `defineApp` [`lib/appManifest.mjs`; `docs/app-contract.md`].
+A `screenshots` entry says what the image shows with `shows`: `block:<type>`, `kind:<list>:<n>` (`0` without variants), `list:<id>`, `settings` (with made-up `values`) or `page`; the file is `<n>-block-<type>.jpg`, `<n>-kind-<list>-<n>.jpg`, `<n>-list-<id>.jpg`, `<n>-settings.jpg` or `<n>-page.jpg`, `<n>` being the entry's place from 1. An unknown keyword is a build problem; `npx morpheme app-screenshots` takes the images [`lib/appShots.mjs`]. Each cookie's `when.setting` is a field in `settings.fields`, written `{ "setting": "<field>" }`. A store app has every text in en-US; other languages are optional. A site's own app may set `defaultLanguage` in `defineApp` [`lib/appManifest.mjs`; `docs/app-contract.md`].
 
 ### Files and places
 
