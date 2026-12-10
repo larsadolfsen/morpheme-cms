@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
 import { addDemoEditor } from './demo-editor.mjs';
+import { addManual } from './demo-manual.mjs';
 import { addNamesView } from './demo-names.mjs';
 import { addTypeView } from './demo-type.mjs';
 
@@ -41,6 +42,8 @@ rmSync(site, { recursive: true, force: true });
 renameSync(demoSite(), site);
 
 const run = (args) => execFileSync(process.execPath, args, { cwd: site, stdio: 'inherit' });
+// The developer manual (docs/manual/) as pages under /developer/, in this copy only (scripts/demo-manual.mjs).
+console.log(`Developer manual: ${addManual(site)} pages`);
 run([join(self, 'scripts/check-content.mjs')]);
 run([binOf('astro', 'astro', site), 'build']);
 // The demo's Names view (demo/public/demo-names.js): a script of the demo's own, in its pages only.
