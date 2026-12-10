@@ -57,4 +57,4 @@ A chip is a short option in a set: it filters content, shows or removes somethin
 
 No rule until the base theme (CLAUDE.md, *Accessibility: not a rule until the base theme*).
 
-Checked: 10 Dec 2026 · M3: https://m3.material.io/components/chips/overview, /specs, /guidelines, /accessibility · MWG: not retrieved · Every site: gets the same four kinds, 32dp size and set layouts from the same tokens; a theme changes a chip by setting its M3 tokens, and an app asks for a `kind`, `selected` and an icon only.
+Checked: 10 Dec 2026 · M3: https://m3.material.io/components/chips/overview, /specs, /guidelines, /accessibility · MWG: none (search "chips" found no guide for a chip) · Every site: gets the same four kinds, 32dp size and set layouts from the same tokens; a theme changes a chip by setting its M3 tokens, and an app asks for a `kind`, `selected` and an icon only.
