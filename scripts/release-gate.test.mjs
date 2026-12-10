@@ -235,6 +235,8 @@ test('isUnshipped: the list', () => {
   assert.equal(isUnshipped('docs/data.md'), false);
   assert.equal(isUnshipped('docsx/y.md'), false);
   assert.equal(isUnshipped('.changeset/README.md', '# Changesets'), false);
+  assert.equal(isUnshipped('.changeset/a.md', '---\n\n---\n\n\n'), true, 'the form Prettier writes');
+  assert.equal(isUnshipped('.changeset/a.md', "---\n'@morphemecms/cms': patch\n---\n"), false);
   assert.equal(isUnshipped('.changeset/config.json', EMPTY_CS), false);
   assert.equal(isUnshipped('.changeset/sub/a.md', EMPTY_CS), false);
   assert.equal(isUnshipped('package.json'), false);
