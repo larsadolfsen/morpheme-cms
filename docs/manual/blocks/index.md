@@ -12,10 +12,10 @@ Start with [definition.md](definition.md): it says what a block is and what a th
 | [buttons.md](buttons.md) | Buttons in a row, each to a page or a target of the site; four kinds. |
 | [cards.md](cards.md) | Cards with media, text and one link or buttons; outlined, filled or elevated. |
 | [carousel.md](carousel.md) | Items that scroll sideways in M3's four layouts, with *Show all*. |
-| `cookies.md` | The cookie notice and its choices (a later page). |
-| `expand.md` | The expandable list: rows that open (a later page). |
-| `imagegrid.md` | Images in a grid (a later page). |
-| `list.md` | The list of rows (a later page). |
+| [cookies.md](cookies.md) | A table of the cookies a site sets, by category. |
+| [expand.md](expand.md) | The expandable list: rows that fold out. |
+| [imagegrid.md](imagegrid.md) | Images from Files in a filterable grid of cards. |
+| [list.md](list.md) | The list of rows. |
 | `notice.md` | A notice in the text (a later page). |
 | `posts.md` | A list of posts (a later page). |
 | `pricecards.md` | Price cards (a later page). |
