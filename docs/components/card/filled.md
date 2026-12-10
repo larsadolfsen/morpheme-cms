@@ -1,0 +1,77 @@
+# Filled card
+
+A filled card has subtle separation from the background, with less emphasis than elevated or outlined cards.
+
+```block
+"@type": ItemList
+view: testimonials
+itemListElement:
+  - "@type": Review
+    author: lars
+    description: We moved the whole site in an afternoon.
+  - "@type": Review
+    author: mia
+    description: Our pages load before the logo does.
+```
+
+Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says filled cards provide subtle separation from the background, with less emphasis than elevated or outlined cards. The [Specs tab](https://m3.material.io/components/cards/specs) lists its container color role as Surface container highest.
+
+## Stored data
+
+The `testimonials` view draws each item as a card. The theme draws it as a filled card.
+
+- `description` is the quote and `author` is a name that points to a person record, whose name the card shows.
+- Neither item has a `url`, so both are containers.
+
+## HTML
+
+```html
+<ul class="mo-cards">
+  <li>
+    <article class="mo-filled-card">
+      <blockquote>We moved the whole site in an afternoon.</blockquote>
+      <p>Lars</p>
+    </article>
+  </li>
+  <li>
+    <article class="mo-filled-card">
+      <blockquote>Our pages load before the logo does.</blockquote>
+      <p>Mia</p>
+    </article>
+  </li>
+</ul>
+```
+
+## Tokens
+
+A theme that uses the filled card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: it gives hex values for most colors, and role names only for the container and outline colors. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.filled-card` alone.
+
+```css
+:root {
+  --mo-filled-card-container-color: var(--mo-color-surface-container-highest);
+  --mo-filled-card-container-elevation: var(--mo-elevation-level0);
+  --mo-filled-card-container-shape: var(--mo-shape-corner-medium);
+  --mo-filled-card-container-shadow-color: var(--mo-color-shadow);
+  --mo-filled-card-container-surface-tint-layer-color: var(--mo-color-surface-tint);
+  --mo-filled-card-icon-color: var(--mo-color-primary);
+  --mo-filled-card-icon-size: 24px;
+  --mo-filled-card-disabled-container-elevation: var(--mo-elevation-level0);
+  --mo-filled-card-disabled-container-opacity: 0.38;
+  --mo-filled-card-disabled-container-color: var(--mo-color-on-surface);
+  --mo-filled-card-hover-container-elevation: var(--mo-elevation-level1);
+  --mo-filled-card-hover-state-layer-color: var(--mo-color-on-surface);
+  --mo-filled-card-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
+  --mo-filled-card-focus-indicator-color: var(--mo-color-secondary);
+  --mo-filled-card-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
+  --mo-filled-card-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
+  --mo-filled-card-focus-container-elevation: var(--mo-elevation-level0);
+  --mo-filled-card-focus-state-layer-color: var(--mo-color-on-surface);
+  --mo-filled-card-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
+  --mo-filled-card-pressed-container-elevation: var(--mo-elevation-level0);
+  --mo-filled-card-pressed-state-layer-color: var(--mo-color-on-surface);
+  --mo-filled-card-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
+  --mo-filled-card-dragged-container-elevation: var(--mo-elevation-level3);
+  --mo-filled-card-dragged-state-layer-color: var(--mo-color-on-surface);
+  --mo-filled-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
+}
+```
