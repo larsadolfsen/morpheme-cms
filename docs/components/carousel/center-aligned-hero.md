@@ -1,0 +1,117 @@
+# Center-aligned hero carousel
+
+The center-aligned hero layout shows at least one large item and two small items.
+
+```block
+"@type": ItemList
+view: carousel
+itemListElement:
+  - name: Fast
+    description: Static pages served from the edge.
+    image: /media/fast.webp
+    url: /speed/
+  - name: Safe
+    description: No database and no plugins to patch.
+    image: /media/safe.webp
+    url: /security/
+  - name: Simple
+    description: One block, any theme.
+    image: /media/simple.webp
+    url: /simple/
+```
+
+Every claim below names its tab on [m3.material.io](https://m3.material.io/components/carousel). A statement marked Morpheme is Morpheme's own. The theme chooses the layout and the stored data has no field for it, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. See [Overview](overview.md#layouts).
+
+## What the Material 3 tabs say
+
+From the layout's section on the [Guidelines tab](https://m3.material.io/components/carousel/guidelines):
+
+- When the hero layout is center-aligned, it adds an additional previewed item on the leading edge, making the large carousel item centered.
+- The tab's example has two small carousel items, with a large item centered.
+- The Usage section says center-aligned hero is the most common centered carousel.
+
+## Stored data
+
+The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with an `image`, a `name`, a `description` and a `url`. See [Specs](specs.md#what-it-reads).
+
+## HTML
+
+The theme draws the stored data as this markup. It is Morpheme's mapping, inferred from the tabs, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+
+```html
+<ul class="mo-carousel" aria-label="Features">
+  <li>
+    <a class="mo-carousel-item" href="/speed/">
+      <img src="/media/fast.webp" alt="" />
+      <span>Fast</span>
+      <span>Static pages served from the edge.</span>
+    </a>
+  </li>
+  <li>
+    <a class="mo-carousel-item" href="/security/">
+      <img src="/media/safe.webp" alt="" />
+      <span>Safe</span>
+      <span>No database and no plugins to patch.</span>
+    </a>
+  </li>
+  <li>
+    <a class="mo-carousel-item" href="/simple/">
+      <img src="/media/simple.webp" alt="" />
+      <span>Simple</span>
+      <span>One block, any theme.</span>
+    </a>
+  </li>
+</ul>
+```
+
+## Measurements
+
+The Specs tab says center-aligned hero carousels have padding on both sides of the container.
+
+| Attribute | Value (Specs tab) |
+| :--- | :--- |
+| Alignment | Vertically centered |
+| Leading/trailing padding | 16dp |
+| Top/bottom padding | 8dp |
+| Padding between elements | 8dp |
+| Large item width | Dynamic |
+| Small item width | 40-56dp, dynamic |
+| Item corner radius | 28dp |
+
+The tab prints these as values, not as tokens, so this page gives them no token names.
+
+## Tokens
+
+A theme that draws this layout fills the Carousel's one token set. The page [Specs](specs.md#tokens) says where each value comes from: the Specs tab prints only the container color role, and every other value is from the token file.
+
+```css
+:root {
+  --mo-carousel-item-with-outline-outline-color: var(--mo-color-outline);
+  --mo-carousel-item-with-outline-outline-width: 1px;
+  --mo-carousel-item-container-color: var(--mo-color-surface);
+  --mo-carousel-item-container-elevation: var(--mo-elevation-level0);
+  --mo-carousel-item-container-shadow-color: var(--mo-color-shadow);
+  --mo-carousel-item-container-surface-tint-layer-color: var(--mo-color-surface-tint);
+  --mo-carousel-item-container-shape: var(--mo-shape-corner-extra-large);
+  --mo-carousel-item-hover-container-elevation: var(--mo-elevation-level1);
+  --mo-carousel-item-hover-state-layer-color: var(--mo-color-on-surface);
+  --mo-carousel-item-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
+  --mo-carousel-item-with-outline-hover-outline-color: var(--mo-color-outline);
+  --mo-carousel-item-with-outline-focus-outline-color: var(--mo-color-on-surface);
+  --mo-carousel-item-focus-indicator-color: var(--mo-color-secondary);
+  --mo-carousel-item-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
+  --mo-carousel-item-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
+  --mo-carousel-item-focus-container-elevation: var(--mo-elevation-level0);
+  --mo-carousel-item-focus-state-layer-color: var(--mo-color-on-surface);
+  --mo-carousel-item-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
+  --mo-carousel-item-with-outline-pressed-outline-color: var(--mo-color-outline);
+  --mo-carousel-item-pressed-container-elevation: var(--mo-elevation-level0);
+  --mo-carousel-item-pressed-state-layer-color: var(--mo-color-on-surface);
+  --mo-carousel-item-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
+  --mo-carousel-item-disabled-container-elevation: var(--mo-elevation-level0);
+  --mo-carousel-item-disabled-container-opacity: 0.38;
+  --mo-carousel-item-disabled-container-color: var(--mo-color-surface);
+  --mo-carousel-item-with-outline-disabled-outline-color: var(--mo-color-outline);
+  --mo-carousel-item-with-outline-disabled-outline-opacity: 0.12;
+}
+```
