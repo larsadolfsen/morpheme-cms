@@ -37,6 +37,8 @@
     "!scripts/starter.mjs",
     "!scripts/check-starter.mjs",
     "!scripts/demo-build.mjs",
+    "!scripts/demo-manual.mjs",
+    "!scripts/demo-manual.test.mjs",
     "site",
     "src",
     "starter",
