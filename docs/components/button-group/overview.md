@@ -66,7 +66,7 @@ The Specs tab prints two variants. Its Expressive column lists both as "Availabl
 | Standard button group | [Standard](standard.md) | Per the Specs tab, "Selection & activation": adds interaction between adjacent buttons when a button is selected or activated. |
 | Connected button group | [Connected](connected.md) | Per the Specs tab, "Selection & activation": doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
 
-Morpheme: the theme chooses the variant for every button group on the site. A writer doesn't choose it, and the stored data has no field for it.
+Morpheme: the theme chooses the variant for every button group on the site. A writer doesn't choose it, and the stored data has no field for it. The base theme's variant is the standard button group. This is inferred from the Guidelines tab, which says to avoid a connected group when none of the buttons can be toggled, and the buttons of this view are links.
 
 ## Read next
 

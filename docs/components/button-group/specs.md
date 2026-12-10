@@ -122,7 +122,7 @@ The Specs tab prints one token set per variant and size, and says the tokens are
 
 A token name follows [Design tokens](../../foundations/design-tokens.md): `md.comp.button-group.standard.xsmall.container.height` becomes `--mo-button-group-standard-xsmall-container-height`. The names are made from the token file [`docs/m3-tokens/`](../../m3-tokens/), which has one file per set, for example `md.comp.button-group.standard.xsmall.json`.
 
-The tab prints the values below as text, except where the Source says "token file". The container shape is a swatch on the tab, so its value comes from the token file.
+The tab prints the values below as text, except where the Source says "token file". Mapped from the Specs tab: the tab names a token "Button group xsmall container height", and the page maps it to the Morpheme name by the rule above. The pairing of the Measurements corner sizes with the token sets' inner corner sizes is also mapped from the tab. The container shape is a swatch on the tab, so its value comes from the token file.
 
 ### Standard button group
 

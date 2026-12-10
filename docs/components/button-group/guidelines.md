@@ -40,7 +40,7 @@ From **Usage**:
 
 From **Anatomy**, "Container": the connected button group should span the width of the page or surface it's placed on, increasing the button widths inside. In larger windows, consider adding a maximum width to the connected group to avoid it growing too wide.
 
-Morpheme: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is Morpheme's reading of the tab, not the tab's statement.
+Morpheme: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is inferred, not the tab's statement. It is why the base theme draws the standard variant.
 
 ### Behavior
 
