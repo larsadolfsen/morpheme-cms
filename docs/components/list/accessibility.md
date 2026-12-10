@@ -1,0 +1,72 @@
+# List accessibility
+
+The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
+
+```block
+"@type": ItemList
+view: list
+itemListElement:
+  - name: Fast
+    description: Static pages served from the edge.
+    icon: bolt
+    url: /speed/
+```
+
+```html
+<ul class="list" role="list" aria-label="Features">
+  <li>
+    <a class="list-item" href="/speed/">
+      <span class="list-item-leading-icon" aria-hidden="true">bolt</span>
+      <span class="list-item-label-text">Fast</span>
+      <span class="list-item-supporting-text">Static pages served from the edge.</span>
+    </a>
+  </li>
+</ul>
+```
+
+The example follows Modern Web Guidance: native `<ul>` and `<a>`, a decorative icon hidden from assistive technology, and `role="list"` to keep list semantics in Safari when `list-style: none` is set.
+
+## What Material 3 asks for
+
+From Material 3's Accessibility tab:
+
+- People should be able to navigate to a list item and select it.
+- Don't rely on color alone to show a selection. Use two cues, such as a checkmark and a fill.
+- The accessibility label for a list item is "typically the same as the label text and supporting text".
+- For single-select and multi-select lists on the web, the tab prints the container role "List box" with a label that describes the selection type, and the item role "Option".
+- Swipe needs an alternative.
+
+For a single-action list, the tab prints (Accessibility tab, Focus, Single-action lists):
+
+> After an element is focused, a person should be able to navigate within the list using arrow keys.
+
+It also prints: "All list items must be able to be activated using the Space or Enter key." The tab's Keyboard navigation table lists these keys:
+
+| Key | Action (Accessibility tab) |
+| :--- | :--- |
+| Tab | To move focus to the first list item, last list item, or outside of the list component |
+| Down and right arrow keys | Moves to the next element in the list; if the focused element is the last in the list, it wraps back to the top of the list |
+| Up and left arrow keys | Moves to the previous element in the list; if the focused element is the first in the list, it wraps back to the bottom of the list |
+| Space or Enter | To select a list item not yet selected |
+
+## What the base theme guarantees
+
+These are Morpheme's statements about the `list` view.
+
+- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which the tab calls "typically" the label (Accessibility tab, Labeling elements).
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Space or Enter follows the link, and Tab leaves the list. The items stay native links.
+- **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
+- **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
+- **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
+- **Icons:** decorative icons carry `aria-hidden="true"`. A leading `image` repeats what the label text says, so it has an empty `alt`.
+- **Name:** each link's name is its visible text, so a writer should give links to different addresses different `name` values.
+
+## What a theme must keep
+
+These are Morpheme's rules, except where a tab is named.
+
+- Contrast of at least 3:1 for the focus indicator against the container, and the contrast of the label and supporting text colors.
+- A target of at least 48dp tall (Material 3, Specs tab), and never smaller than 24 by 24 CSS pixels.
+- The DOM order as the reading order. Don't reorder items with CSS.
+- State changes shown by more than color.
+- A touch ripple when a person taps an item and a hover cue that shows the item is interactive (Material 3, Accessibility tab).
