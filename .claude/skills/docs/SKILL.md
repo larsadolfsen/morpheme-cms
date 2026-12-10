@@ -9,6 +9,17 @@ morpheme.dev is where developers, vibe coders and their AI read how to build wit
 
 ## Files
 
+The site has the same sections as m3.material.io, each a folder in `docs/`:
+
+| Folder | Contents |
+| :--- | :--- |
+| `get-started/` | a first site in minutes, for vibe coders and their AI |
+| `develop/` | data (schema.org), themes, apps, the CLI and the site's Worker |
+| `foundations/` | design tokens, accessibility, content design, layout and interaction |
+| `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
+| `components/` | one folder per component |
+| `blog/` | release notes: one post per released version, `blog/<version>.md` |
+
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
 - One topic per file, for example `docs/data.md` and `docs/themes.md`.
 - A component has a folder, `docs/components/<name>/`, with the same tabs as m3.material.io plus code:
@@ -21,6 +32,7 @@ morpheme.dev is where developers, vibe coders and their AI read how to build wit
 | `accessibility.md` | what the base theme guarantees and what a theme must keep |
 | `<variant>.md` | the Code tab: one file per variant, named after Material 3's variant (`segmented.md` for "Segmented list") |
 
+- A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
 - The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files, never written by hand, so they can't drift from the code.
 - `docs/` holds only morpheme.dev pages. Data that checks or scripts read lives next to that code.
 - `docs/` ships inside the npm package (`files` in `package.json`), so an AI finds the docs for the installed version in `node_modules/@morphemecms/cms/docs/`.
