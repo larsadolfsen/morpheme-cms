@@ -83,11 +83,13 @@ A media record holds what belongs to the file. `src/content/media/pro.json`:
 {
   "@type": "ImageObject",
   "contentUrl": "/media/pro.webp",
-  "description": "The Pro plan's dashboard on a laptop."
+  "description": "The Pro plan's dashboard on a laptop.",
+  "width": 1200,
+  "height": 800
 }
 ```
 
-`description` is the image's alt text. An image without a `description` is decorative.
+`description` is the image's alt text. An image without a `description` is decorative. `width` and `height` are plain numbers, the image's size in pixels, which the CMS writes when it stores the file, and a component that needs the image's aspect ratio reads them.
 
 ## Blocks
 

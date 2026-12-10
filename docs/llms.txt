@@ -36,3 +36,13 @@
 - [List accessibility](components/list/accessibility.md): The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
 - [Expressive list](components/list/expressive.md): The Expressive list shows items as a segmented list with round corners that change shape on hover, focus and press.
 - [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard style with square corners and standard colors.
+- [Carousel](components/carousel/overview.md): A carousel shows items as a row of mostly visual items that scroll on and off the screen, drawn from an `ItemList` block with `view: carousel`.
+- [Carousel specs](components/carousel/specs.md): The specs of the Carousel component are its anatomy, states, the fields it reads, its measurements and its tokens.
+- [Carousel guidelines](components/carousel/guidelines.md): These guidelines say which layout and scrolling a carousel uses, what to put in its items and how it adapts to the screen, for writers and theme makers.
+- [Carousel accessibility](components/carousel/accessibility.md): A carousel must let people reach every item with a keyboard or assistive technology, and a theme must keep the focus indicator, the contrast and the reduced-motion behavior.
+- [Multi-browse carousel](components/carousel/multi-browse.md): The multi-browse layout shows at least one large, medium, and small carousel item.
+- [Uncontained carousel](components/carousel/uncontained.md): The uncontained layout shows items that scroll to the edge of the container.
+- [Uncontained multi-aspect ratio carousel](components/carousel/uncontained-multi-aspect-ratio.md): The uncontained multi-aspect ratio layout shows carousel items of various widths.
+- [Hero carousel](components/carousel/hero.md): The hero layout shows at least one large item and one small item.
+- [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): The center-aligned hero layout shows at least one large item and two small items.
+- [Full-screen carousel](components/carousel/full-screen.md): The full-screen layout shows one edge-to-edge large item.
