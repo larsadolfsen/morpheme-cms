@@ -11,7 +11,9 @@
 - [Data](develop/data.md): Morpheme stores content as plain files with schema.org names and plain values, and writes schema.org JSON-LD from them.
 - [Collections](develop/collections.md): Every list of items on a page, from cards to a table, is one `ItemList` block whose `view` decides how it looks.
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so one site can look like Material, Bootstrap or glass without changing its content.
-- [Apps](app-contract.md): What an app is and what it can add to a site.
+- [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.
+- [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS.
+- [CLI](develop/cli.md): The `morpheme` command builds and checks a Morpheme site from its folder.
 
 ## Foundations
 
