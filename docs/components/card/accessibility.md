@@ -18,7 +18,7 @@ From **Interaction & style**:
 
 - A card can be a non-actionable container that holds actions like buttons and links, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements. An action shouldn't be placed on an actionable surface.
 
-Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container. This mapping is open until the PL confirms it.
+Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container, and it has no buttons or links in it.
 
 ## Keyboard
 

@@ -38,7 +38,7 @@ The `cards` view draws each item as a card. The theme draws it as an elevated ca
   </li>
   <li>
     <article class="mo-elevated-card">
-      <span class="mo-icon" aria-hidden="true">shield</span>
+      <span class="mo-card-icon" aria-hidden="true">shield</span>
       <h3>Safe</h3>
       <p>No database and no plugins to patch.</p>
     </article>

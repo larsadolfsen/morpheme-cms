@@ -18,11 +18,28 @@ Per the [Guidelines tab on m3.material.io](https://m3.material.io/components/car
 | Container | | Holds all the elements. Its size comes from them, and it expresses the card's elevation. |
 | Thumbnail or image | `image`, or `icon` | A thumbnail is an avatar or a logo. An image is a photo, an illustration or another graphic. |
 | Headline | `name` | The subject of the card. |
-| Subhead | a field of the item's type | A smaller line, such as a byline or a date. For a `BlogPosting` it is `author`. |
+| Subhead | `author`, `datePublished` | A smaller line, such as a byline or a date. |
 | Supporting text | `description` | Body content, such as a summary. |
-| Buttons | `url` | A card with a `url` is one actionable surface and has no buttons. |
 
-Dividers, video and an overflow menu are also in the Guidelines tab. Morpheme doesn't read them from the stored data, so a card doesn't show them.
+## Parts Morpheme draws
+
+The Guidelines tab prints more parts than a card's stored data can hold. A card is allowed to draw a subset of them, because the tab lists them as optional.
+
+Drawn from the stored data:
+
+- The container.
+- A thumbnail or an image, from `icon` or `image`.
+- The headline, from `name`.
+- The subhead, from `author` and `datePublished`.
+- The supporting text, from `description`.
+
+Not drawn:
+
+- Buttons and other actions in the card. A card with a
+- Dividers.
+- Video.
+- The overflow menu.
+- Icon buttons and selection controls such as chips, sliders and checkboxes.
 
 ## Fields it reads
 
@@ -32,7 +49,7 @@ Dividers, video and an overflow menu are also in the Guidelines tab. Morpheme do
 | `description` | all | The supporting text. For a `Review`, the quote. |
 | `image` | all | The image. |
 | `icon` | all | A Material Symbols icon, when the item has no `image`. |
-| `url` | all | The whole card links there. |
+|
 | `author` | `BlogPosting`, `Review` | The subhead. |
 | `datePublished` | `BlogPosting` | The subhead, next to the author. |
 | `offers` | `Product` | The price, in the `price-cards` view. |
@@ -41,8 +58,8 @@ Dividers, video and an overflow menu are also in the Guidelines tab. Morpheme do
 
 The Specs tab prints these states for each variant: enabled, disabled, hovered, focused, pressed and dragged.
 
-- Morpheme: a card that has a `url` is directly actionable. It has all the states.
-- Morpheme: a card without a `url` is a container. It stays in its enabled state, because per the [Accessibility tab](https://m3.material.io/components/cards/accessibility) a non-actionable card has no hover state and no ripple.
+- Morpheme: a card that has a
+- Morpheme: a card without a
 - Morpheme: dragging belongs to a card that a person can reorder. A site's published page doesn't reorder cards, so the dragged tokens are for the editor.
 
 ## Measurements
