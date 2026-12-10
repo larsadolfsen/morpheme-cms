@@ -66,7 +66,7 @@ These are the keys of `SiteBlock` today (`src/blocks.ts`).
 ## Code differs
 
 - **Key names.** The decision gives a block WordPress's names: `label` becomes `title`, `hint` `description`, `group` `category`, `written` and `former` `supports: { inserter: false }`, and adds `transforms`, `styles: [{ name, label, isDefault }]` (stored in the prop `style`) and `parts` [owner, 3 Dec 2026, decisions 11 and 12, `specs/2026-12-03-shared-item-design.md` §12]. The code still has `label`, `hint`, `group`, `written`, `former`, and none of the added keys. The page above lists today's keys.
-- **`design` is `style`.** Cards, Carousel, List and Expandable list store the choice of outlined, filled or elevated in `design`; the decision stores it in `style` [same spec, §12].
+- **`design` is `style`.** Cards and Carousel store the choice of outlined, filled or elevated in `design`; the decision stores it in `style` [same spec, §12].
 - **No old forms.** The code still reads older stored forms (`kindOf` in `src/standard/buttons/view.ts`, `layoutOf` in `src/standard/carousel/view.ts`, `FORMER` in `lib/blocks.mjs`, the former `checklist` block); the decision keeps none [owner, 3 Dec 2026: "no fall back in code eg aliases"; CLAUDE.md, *No backwards compatibility, no fallback*].
 
 Checked: 10 Dec 2026 · M3: none (the page decides no look) · MWG: not retrieved (the command was refused) · Every site: gets the same contract, view and classes; a theme changes only the look of the standard blocks and an app adds blocks of its own.
