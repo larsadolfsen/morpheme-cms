@@ -29,6 +29,19 @@ A list item has these parts (Material 3, Specs tab). The container and the label
 | Leading avatar | no | |
 | Divider | no | |
 
+## Parts Morpheme draws
+
+Material 3 lists the optional parts above (Material 3, Specs tab). Morpheme draws the parts its stored data has a field for, which is a subset of them.
+
+| Drawn from stored data | Field |
+| :--- | :--- |
+| Label text | `name` |
+| Supporting text | `description` |
+| Leading icon or leading image | `icon` or `image` |
+| Link (the whole item) | `url` |
+
+Not drawn, because the data model has no field for them: overline, trailing supporting text, trailing icon, leading avatar, selection controls, secondary actions, swipe and selection. This isn't a deviation, because drawing some of the optional parts doesn't contradict the Specs tab.
+
 Material 3 also describes slots, which are the leading, content and trailing areas. They need custom code, and the content slot is the largest (Material 3, Specs tab). Badges aren't supported on the web (Material 3, Specs tab).
 
 ## What it reads
@@ -42,8 +55,6 @@ An item with a more specific type keeps its extra fields, and the `list` view do
 | `icon` | leading icon | no leading part |
 | `image` | leading image | no leading part |
 | `url` | the item is a link | a plain item |
-
-Parts without a field in the table aren't drawn by the `list` view.
 
 ## States
 
