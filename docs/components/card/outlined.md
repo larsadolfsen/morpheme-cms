@@ -1,0 +1,92 @@
+# Outlined card
+
+An outlined card has a visible outline around its container, which gives it more emphasis than the other variants.
+
+```block
+"@type": ItemList
+view: price-cards
+itemListElement:
+  - "@type": Product
+    name: Basic
+    description: Everything you need to start.
+    offers:
+      price: 9
+      priceCurrency: EUR
+  - "@type": Product
+    name: Pro
+    description: Everything in Basic, plus a custom domain.
+    url: /products/pro/
+    offers:
+      price: 19
+      priceCurrency: EUR
+```
+
+Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says outlined cards have a visual boundary around the container and can have greater emphasis than the other variants. The [Specs tab](https://m3.material.io/components/cards/specs) lists its colors as Surface for the container and Outline variant for the outline.
+
+## Stored data
+
+The `price-cards` view draws each item as a card. The theme draws it as an outlined card.
+
+- `offers` gives the price, and the site formats it for the visitor.
+- Pro has a `url`, so its whole card is one link.
+
+## HTML
+
+```html
+<ul class="mo-cards">
+  <li>
+    <article class="mo-outlined-card">
+      <h3>Basic</h3>
+      <p>Everything you need to start.</p>
+      <p><data value="9">€9</data></p>
+    </article>
+  </li>
+  <li>
+    <a class="mo-outlined-card" href="/products/pro/">
+      <h3>Pro</h3>
+      <p>Everything in Basic, plus a custom domain.</p>
+      <p><data value="19">€19</data></p>
+    </a>
+  </li>
+</ul>
+```
+
+## Tokens
+
+A theme that uses the outlined card fills these tokens. The values are the base theme's, from the Material 3 token file for `md.comp.outlined-card`.
+
+```css
+:root {
+  --mo-outlined-card-container-color: var(--mo-color-surface);
+  --mo-outlined-card-container-elevation: var(--mo-elevation-level0);
+  --mo-outlined-card-container-surface-tint-layer-color: var(--mo-color-surface-tint);
+  --mo-outlined-card-container-shape: var(--mo-shape-corner-medium);
+  --mo-outlined-card-container-shadow-color: var(--mo-color-shadow);
+  --mo-outlined-card-outline-width: 1px;
+  --mo-outlined-card-outline-color: var(--mo-color-outline-variant);
+  --mo-outlined-card-icon-color: var(--mo-color-primary);
+  --mo-outlined-card-icon-size: 24px;
+  --mo-outlined-card-disabled-container-elevation: var(--mo-elevation-level0);
+  --mo-outlined-card-disabled-outline-color: var(--mo-color-outline);
+  --mo-outlined-card-disabled-outline-opacity: 0.12;
+  --mo-outlined-card-hover-container-elevation: var(--mo-elevation-level1);
+  --mo-outlined-card-hover-state-layer-color: var(--mo-color-on-surface);
+  --mo-outlined-card-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
+  --mo-outlined-card-hover-outline-color: var(--mo-color-outline-variant);
+  --mo-outlined-card-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
+  --mo-outlined-card-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
+  --mo-outlined-card-focus-indicator-color: var(--mo-color-secondary);
+  --mo-outlined-card-focus-container-elevation: var(--mo-elevation-level0);
+  --mo-outlined-card-focus-state-layer-color: var(--mo-color-on-surface);
+  --mo-outlined-card-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
+  --mo-outlined-card-focus-outline-color: var(--mo-color-on-surface);
+  --mo-outlined-card-pressed-container-elevation: var(--mo-elevation-level0);
+  --mo-outlined-card-pressed-state-layer-color: var(--mo-color-on-surface);
+  --mo-outlined-card-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
+  --mo-outlined-card-pressed-outline-color: var(--mo-color-outline-variant);
+  --mo-outlined-card-dragged-container-elevation: var(--mo-elevation-level3);
+  --mo-outlined-card-dragged-state-layer-color: var(--mo-color-on-surface);
+  --mo-outlined-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
+  --mo-outlined-card-dragged-outline-color: var(--mo-color-outline-variant);
+}
+```
