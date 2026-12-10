@@ -17,7 +17,7 @@ You build or fix one task as one pull request. Your lead is the PM: ask it, neve
 ## Build for the CMS
 
 - Every feature works on a new, empty site made from the starter. No CMS code refers to the content of the test site or any other site.
-- Data uses schema.org names. A field schema.org doesn't have needs the PL's approval; the only own fields today are `slug`, `view` and `icon`.
+- Data uses schema.org names, typed with `schema-dts` (`import type { WebPage } from 'schema-dts'`). A field schema.org doesn't have needs the PL's approval; the only own fields today are `view` and `icon`.
 - Components, variants and CSS classes use Material 3's names. CSS custom properties are `--mo-` followed by Material 3's role names.
 - Files, functions and types follow the Google TypeScript Style Guide: `item-list.ts`, `itemListOf`, `ItemList`.
 - A fix comes with a test that fails without it.

@@ -19,5 +19,6 @@ Changesets keeps the Release PR (*Release @morphemecms/cms*, branch `changeset-r
 4. **Merge** the Release PR only after the owner's yes.
 5. **Tell the owner to approve** the staged version on npmjs.com.
 6. **Verify** after the approval: `npm view @morphemecms/cms dist-tags` shows the version as `latest`, the tag `v<version>` exists, and the GitHub release exists. Report what you saw.
+7. **Publish the release notes:** open a pull request that adds `docs/blog/<version>.md`, made from the version's section of `CHANGELOG.md` (skill `docs`).
 
 Never run `npm publish`, `npm dist-tag` or `changeset version`, and never create a tag or a GitHub release by hand.
