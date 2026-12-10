@@ -64,4 +64,4 @@ From **Adaptive design** on the Guidelines tab:
 - From **Usage** on the Guidelines tab: the three variants (elevated, filled and outlined) each give the same legibility and function, so the variant you use depends on style alone.
 - Morpheme: a theme picks one variant for every card on the site, and fills that variant's tokens. See [Specs](specs.md).
 - From **Cards in a collection** on the Guidelines tab: every card in a collection has the same elevation until it is picked up or dragged.
-- From **Behavior**, "Pick up & move": when a card is moved, its elevation increases.
+- From **Behavior**, "Pick up & move", the Do callout: "When moving a card, increase its elevation".

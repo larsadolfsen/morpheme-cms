@@ -53,7 +53,7 @@ The `price-cards` view draws each item as a card. The theme draws it as an outli
 
 ## Tokens
 
-A theme that uses the outlined card fills these tokens. The values are the base theme's, from the Material 3 token file for `md.comp.outlined-card`. The elevation levels and the shape are graphics on the Specs tab, so they come from the token file alone; the tab's printed color roles and sizes match it.
+A theme that uses the outlined card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: it gives hex values for most colors, and role names only for the container and outline colors. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.outlined-card` alone.
 
 ```css
 :root {
