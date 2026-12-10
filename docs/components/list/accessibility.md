@@ -1,6 +1,6 @@
 # List accessibility
 
-The base theme draws every `list` item as a native link in a native list, and a theme must keep that structure, the focus indicator and the contrast.
+The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
 
 ```block
 "@type": ItemList
@@ -30,10 +30,10 @@ The example follows Modern Web Guidance: native `<ul>` and `<a>`, a decorative i
 
 From Material 3's Accessibility tab:
 
-- People must be able to navigate to and select an item.
+- People should be able to navigate to a list item and select it.
 - Don't rely on color alone to show a selection. Use two cues, such as a checkmark and a fill.
-- An item's accessibility label is its label text followed by its supporting text.
-- On the web, the tab prints the container role "List box" with a label that describes the selection type, and the item role "Option" with the state Selected or Not selected.
+- The accessibility label for a list item is "typically the same as the label text and supporting text".
+- For single-select and multi-select lists on the web, the tab prints the container role "List box" with a label that describes the selection type, and the item role "Option".
 - Swipe needs an alternative.
 
 For a single-action list, the tab prints (Accessibility tab, Focus, Single-action lists):
@@ -53,8 +53,8 @@ It also prints: "All list items must be able to be activated using the Space or 
 
 These are Morpheme's statements about the `list` view.
 
-- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, as the tab says (Accessibility tab, Labeling elements).
-- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. The items stay native links.
+- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which the tab calls "typically" the label (Accessibility tab, Labeling elements).
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Space or Enter follows the link, and Tab leaves the list. The items stay native links.
 - **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
 - **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
 - **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
@@ -69,4 +69,4 @@ These are Morpheme's rules, except where a tab is named.
 - A target of at least 48dp tall (Material 3, Specs tab), and never smaller than 24 by 24 CSS pixels.
 - The DOM order as the reading order. Don't reorder items with CSS.
 - State changes shown by more than color.
-- The hover, focus and pressed state layers (Material 3, Accessibility tab: touch ripple and hover cursor).
+- A touch ripple when a person taps an item and a hover cue that shows the item is interactive (Material 3, Accessibility tab).

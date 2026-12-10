@@ -1,6 +1,6 @@
 # Baseline list
 
-The Baseline list shows items in the standard style with square corners and dividers between them.
+The Baseline list shows items in the standard style with square corners and standard colors.
 
 Material 3 marks baseline lists "Not recommended" in Expressive and says to use Expressive lists instead (Specs tab). Use it when a theme wants square corners and standard colors.
 
@@ -52,8 +52,6 @@ A theme overrides these tokens. The values are Material 3's (Specs tab, tokens).
   --mo-list-list-item-container-color: var(--mo-color-surface);
   --mo-list-list-item-container-shape: var(--mo-shape-corner-none);
   --mo-list-list-item-leading-image-shape: var(--mo-shape-corner-none);
-  --mo-list-divider-color: var(--mo-color-outline);
-  --mo-list-divider-height: 1px;
   --mo-list-list-item-label-text-color: var(--mo-color-on-surface);
   --mo-list-list-item-supporting-text-color: var(--mo-color-on-surface-variant);
   --mo-list-focus-indicator-color: var(--mo-color-secondary);
