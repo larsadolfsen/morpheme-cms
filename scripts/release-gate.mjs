@@ -47,7 +47,8 @@ export function isUnshipped(path, content) {
   )
     return !path.split('/').includes('..');
   if (path === 'AGENTS.md' || path === 'CLAUDE.md') return true;
-  if (/^\.changeset\/[^/]+\.md$/.test(path)) return typeof content === 'string' && /^---[ \t]*\r?\n---[ \t]*(\r?\n|$)/.test(content);
+  if (/^\.changeset\/[^/]+\.md$/.test(path))
+    return typeof content === 'string' && /^---[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*(\r?\n|$)/.test(content);
   return false;
 }
 
