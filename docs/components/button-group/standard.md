@@ -20,6 +20,8 @@ itemListElement:
 
 ## HTML
 
+The tabs print no HTML, so this markup is inferred from them: Morpheme's own.
+
 ```html
 <div class="mo-standard-button-group">
   <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>

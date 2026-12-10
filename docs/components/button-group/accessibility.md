@@ -10,6 +10,8 @@ A button group's container is not focusable and needs no label, and each button 
 </div>
 ```
 
+The tabs print no HTML, so this example is inferred from them: Morpheme's own markup.
+
 Each section says which part of the [Accessibility tab on m3.material.io](https://m3.material.io/components/button-groups/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
 
 ## What Material 3 asks for
@@ -51,7 +53,7 @@ Morpheme's own guarantees, from [Accessibility](../../foundations/accessibility.
 
 Morpheme's own guarantees for this view:
 
-- The container is a plain element with no role, no label and no tab stop.
+- The container is a plain element with no role and no tab stop. It has no label unless the list has a `name`, which is then its accessible name. The tab says the container doesn't need one.
 - Each item is an `a` element with the `link` role, and its name is the item's `name`.
 - The keys above are the target: Tab lands on the first button, the arrow keys move between the buttons, and Space or Enter follows the link.
 
