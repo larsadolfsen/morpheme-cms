@@ -40,7 +40,7 @@ Material 3 lists the optional parts above (Material 3, Specs tab). Morpheme draw
 | Leading icon or leading image | `icon` or `image` |
 | Link (the whole item) | `url` |
 
-Not drawn, because the data model has no field for them: overline, trailing text, trailing icon, leading avatar, selection controls, secondary actions, swipe and selection. A divider is also not drawn: Morpheme's lists separate items with the segment gap. This isn't a deviation, because drawing some of the optional parts doesn't contradict the Specs tab.
+Not drawn, because the data model has no field for them: overline, trailing text, trailing icon, leading avatar, selection controls, secondary actions, swipe and selection. A divider is also not drawn. The Expressive list separates its segments with the segment gap, and the Baseline list draws no separator. This isn't a deviation, because drawing some of the optional parts doesn't contradict the Specs tab.
 
 Material 3 also describes slots, which are the leading, content and trailing areas. They need custom code, and the content slot is the largest (Material 3, Specs tab). Badges aren't supported on the web (Material 3, Specs tab).
 
@@ -76,14 +76,14 @@ The corner radius of each other state is in [`docs/m3-tokens/md.comp.list.json`]
 | Leading element left padding | 16dp | Specs tab, Baseline layout |
 | Trailing element left padding | 16dp | Specs tab, Baseline layout |
 | Trailing element right padding | 24dp | Specs tab, Baseline layout |
-| Touch target | at least 48dp by 48dp | Specs tab, Anatomy |
+| Targets | 48dp | Specs tab, Baseline layout |
 | Top and bottom space | 10dp | token JSON |
 | Space between parts | 12dp | token JSON |
 | Gap between segments | 2dp | token JSON |
 | Leading icon | 24dp, 20dp in Expressive | token JSON |
 | Leading image | 56dp by 56dp | token JSON |
 
-Values marked "token JSON" aren't printed as text on the tab, so they come from the token file [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
+Values marked "token JSON" or "token file" aren't printed as text on the tab, so they come from the token file [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
 
 Material 3 sets the height by the tallest element. It middle-aligns the elements, and top-aligns them at 88dp and above or with three or more lines of text (Material 3, Overview tab).
 
@@ -91,33 +91,33 @@ Material 3 sets the height by the tallest element. It middle-aligns the elements
 
 Material 3's List tokens are in two sets, Common and Expand (Material 3, Specs tab). The `md.comp.list` names become `--mo-list-` names. See [Design tokens](../../foundations/design-tokens.md#names). This table is the part the `list` view reads.
 
-| Token | Role | Value in Material 3 |
-| :--- | :--- | :--- |
-| `--mo-list-list-item-container-color` | container | `--mo-color-surface` |
-| `--mo-list-list-item-segmented-container-color` | container, segmented | `--mo-color-surface` |
-| `--mo-list-list-item-label-text-color` | label text | `--mo-color-on-surface` |
-| `--mo-list-list-item-supporting-text-color` | supporting text | `--mo-color-on-surface-variant` |
-| `--mo-list-list-item-leading-icon-color` | leading icon | `--mo-color-on-surface-variant` |
-| `--mo-list-list-item-hover-state-layer-opacity` | hovered state layer | `0.08` |
-| `--mo-list-list-item-focus-state-layer-opacity` | focused state layer | `0.1` |
-| `--mo-list-list-item-pressed-state-layer-opacity` | pressed state layer | `0.1` |
-| `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` |
-| `--mo-list-segmented-gap` | space between segments | `2dp` |
-| `--mo-list-container-shape` | container | `--mo-shape-corner-large` |
-| `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` |
-| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` |
-| `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` |
-| `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` |
-| `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` |
-| `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` |
-| `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` |
-| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` |
-| `--mo-list-list-item-trailing-space` | trailing space | `24dp` |
-| `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` |
-| `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` |
-| `--mo-list-list-item-between-space` | space between parts | `--mo-measurement-space150` |
+| Token | Role | Value in Material 3 | Source |
+| :--- | :--- | :--- | :--- |
+| `--mo-list-list-item-container-color` | container | `--mo-color-surface` | token file |
+| `--mo-list-list-item-segmented-container-color` | container, segmented | `--mo-color-surface` | token file |
+| `--mo-list-list-item-label-text-color` | label text | `--mo-color-on-surface` | token file |
+| `--mo-list-list-item-supporting-text-color` | supporting text | `--mo-color-on-surface-variant` | token file |
+| `--mo-list-list-item-leading-icon-color` | leading icon | `--mo-color-on-surface-variant` | token file |
+| `--mo-list-list-item-hover-state-layer-opacity` | hovered state layer | `0.08` | token file |
+| `--mo-list-list-item-focus-state-layer-opacity` | focused state layer | `0.1` | token file |
+| `--mo-list-list-item-pressed-state-layer-opacity` | pressed state layer | `0.1` | token file |
+| `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` | token file |
+| `--mo-list-segmented-gap` | space between segments | `2dp` | token file |
+| `--mo-list-container-shape` | container | `--mo-shape-corner-large` | token file |
+| `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` | token file |
+| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` | token file |
+| `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` | token file |
+| `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` | token file |
+| `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` | token file |
+| `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` | token file |
+| `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` | token file |
+| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` | token file |
+| `--mo-list-list-item-trailing-space` | trailing space | `24dp` | Specs tab, Baseline layout |
+| `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` | token file |
+| `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` | token file |
+| `--mo-list-list-item-between-space` | space between parts | `--mo-measurement-space150` | token file |
 
-The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. The Specs tab's color roles list "Outline variant" for the divider. The `list` view draws no divider. The token file has every other token of the set, including the selected, disabled and dragged states. It is reference data and may be older than the tab: [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
+The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. The Specs tab prints a list of color roles that includes "Outline variant", without saying which part uses it. Mapping it to the divider is Morpheme's inference. The `list` view draws no divider. The token file has every other token of the set, including the selected, disabled and dragged states. It is reference data and may be older than the tab: [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
 
 ## Deviations from Material 3
 

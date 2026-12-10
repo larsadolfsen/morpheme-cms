@@ -26,6 +26,6 @@
 - [List](components/list/overview.md): A list shows items as a continuous, vertical index of text and images, drawn from an `ItemList` block with `view: list`.
 - [List specs](components/list/specs.md): The specs of the List component are its anatomy, states, the fields it reads and its tokens.
 - [List guidelines](components/list/guidelines.md): These guidelines say what to put in a list and how a list adapts to the screen, for writers and theme makers.
-- [List accessibility](components/list/accessibility.md): The base theme draws every `list` item as a native link in a native list, and a theme must keep that structure, the focus indicator and the contrast.
+- [List accessibility](components/list/accessibility.md): The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
 - [Expressive list](components/list/expressive.md): The Expressive list shows items as a segmented list with round corners that change shape on hover, focus and press.
-- [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard style with square corners and dividers between them.
+- [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard style with square corners and standard colors.

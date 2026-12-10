@@ -54,7 +54,7 @@ itemListElement:
 
 ## Tokens
 
-A theme overrides these tokens. The values are Material 3's (Specs tab, tokens). See [Specs](specs.md#tokens) for every token.
+A theme overrides these tokens. The values come from Material 3's token file. See [Specs](specs.md#tokens) for the source of each token and for every token.
 
 ```css
 :root {
