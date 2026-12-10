@@ -27,7 +27,7 @@ Start with [definition.md](definition.md): it says what a block is and what a th
 ## Rules for every page of this section
 
 - A block page has the sections *Overview*, *Fields*, *Look*, *Guidelines* and *Accessibility*.
-- Pages use today's block names. Whether a block takes M3's name is not decided.
+- Pages use today's block names.
 - The demo shows every block's examples on `/blocks/<page>/` (`scripts/demo-blocks.mjs`).
 
 Checked: 10 Dec 2026 · M3: none (the page decides no look) · MWG: none · Every site: gets the same blocks; a theme changes their look and an app adds blocks of its own.
