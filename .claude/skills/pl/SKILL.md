@@ -38,6 +38,7 @@ Ask one question per message, with your recommendation.
    - Remove explanatory comments from code (`CLAUDE.md`, "Code").
    - Remove the version-at-feature-start rule (`scripts/version-rule.mjs`); Changesets computes the version.
    - Make `docs/` hold only morpheme.dev pages: delete the mo-names map with its migration, and move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them. `docs/superpowers/` then goes.
+   - Replace `docs/app-contract.md` with `docs/develop/apps.md`: move its public imports list there, point `check:imports` at it, and delete the old page.
 4. The Docs app: the CMS lets any app add pages to a site, and a Docs app uses that to publish morpheme.dev as a Morpheme site in its own repository. It reads `docs/` from the installed package.
 
 Version `1.0.0` comes when the new CMS is ready.

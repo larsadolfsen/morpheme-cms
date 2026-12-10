@@ -13,7 +13,7 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 - The editor runs at `/editor/` on the site. You sign in with GitHub, and each save is one commit.
 - Content uses [schema.org](https://schema.org) names, and every page carries schema.org JSON-LD. See [Data](../develop/data.md).
 - Every component follows [Material 3](https://m3.material.io). A theme changes the look by filling the same design tokens. See [Themes](../develop/themes.md).
-- Apps add blocks, settings, lists and pages to a site. See [Apps](../app-contract.md).
+- Apps add blocks, settings, lists and pages to a site. See [Apps](../develop/apps.md).
 
 ## Read next
 
