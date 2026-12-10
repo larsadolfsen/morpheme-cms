@@ -1,0 +1,13 @@
+# Morpheme
+
+> Morpheme is a CMS for websites that is faster, safer and simpler than WordPress, built for the people who write with it and for the AI that builds with it.
+
+## Docs
+
+- [Morpheme](index.md): Morpheme is a CMS for websites that is faster, safer and simpler than WordPress, built for the people who write with it and for the AI that builds with it.
+- [Data](data.md): Morpheme stores content as plain files with schema.org names and plain values, and writes schema.org JSON-LD from them.
+- [Collections](collections.md): Every list of items on a page, from cards to a table, is one `ItemList` block whose `view` decides how it looks.
+- [Themes](themes.md): A theme sets the look of a site by filling Morpheme's design tokens, which are CSS custom properties named after Material 3's roles.
+- [Accessibility](accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page.
+- [Language](language.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code.
+- [Apps](app-contract.md): What an app is and what it can add to a site.

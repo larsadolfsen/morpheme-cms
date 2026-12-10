@@ -45,9 +45,4 @@ Version `1.0.0` comes when the new CMS is ready.
 
 These product decisions have no page yet. Write each into morpheme.dev, then delete it here.
 
-- **Data:** schema.org names with plain values (a title is a string). Our own fields are only `slug`, `view` and `icon` (a Material Symbols name). A page is `WebPage`, a post `Article`, a product `Product` with `offers`. Status is `creativeWorkStatus` (`Draft` or `Published`). References are slugs and paths, not numbers (`"author": "lars"`, `"image": "/media/pro.webp"`). The site writes schema.org JSON-LD from the stored data.
-- **Collections:** cards, list, table, carousel, image grid, testimonials, price cards, steps, expand, posts and buttons are one block: `ItemList` with a `view` setting. All items share one shape (`name`, `description`, `image`, `url`, and type fields such as `offers` or `startDate`). Switching the view never drops data. The editor's insert menu offers each view as its own choice.
-- **Tokens:** CSS custom properties are `--mo-` followed by Material 3's role names (`--mo-color-primary`, `--mo-typescale-body-large`). Every theme (Material, a Bootstrap or a glass theme) fills the same names.
-- **Accessibility:** the base theme meets WCAG 2.2 AA. Every other theme gets an accessibility rating, shown on its theme page. The editor uses the site's theme by default, and each person can choose another editor theme for themselves.
-- **Language:** English only. Interface texts stay in one language file, so a translation can be added later without touching code.
 - **morpheme.dev:** described in the skill `docs`.
