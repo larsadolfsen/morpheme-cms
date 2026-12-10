@@ -83,7 +83,7 @@ The corner radius of each other state is in [`docs/m3-tokens/md.comp.list.json`]
 | Leading icon | 24dp, 20dp in Expressive | token JSON |
 | Leading image | 56dp by 56dp | token JSON |
 
-The token JSON is [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json). It sets the trailing space to 16dp, where the Baseline layout on the Specs tab prints 24dp for the trailing element right padding. The page keeps both: the token follows the JSON, and the layout is what the tab prints. This difference is open.
+Values marked "token JSON" aren't printed as text on the tab, so they come from the token file [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
 
 Material 3 sets the height by the tallest element. It middle-aligns the elements, and top-aligns them at 88dp and above or with three or more lines of text (Material 3, Overview tab).
 
@@ -112,12 +112,12 @@ Material 3's List tokens are in two sets, Common and Expand (Material 3, Specs t
 | `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` |
 | `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` |
 | `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` |
-| `--mo-list-list-item-trailing-space` | trailing space | `--mo-measurement-space200` |
+| `--mo-list-list-item-trailing-space` | trailing space | `24dp` |
 | `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` |
 | `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` |
 | `--mo-list-list-item-between-space` | space between parts | `--mo-measurement-space150` |
 
-The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. The Specs tab's color roles list "Outline variant" for the divider, and the JSON's divider color is `--mo-color-outline`. This difference is open and doesn't affect the `list` view, which draws no divider. Every token of the set, including the selected, disabled and dragged states, is in [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
+The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. The Specs tab's color roles list "Outline variant" for the divider. The `list` view draws no divider. The token file has every other token of the set, including the selected, disabled and dragged states. It is reference data and may be older than the tab: [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
 
 ## Deviations from Material 3
 
