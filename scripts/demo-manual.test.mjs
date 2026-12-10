@@ -51,9 +51,16 @@ test('without docs/manual nothing is written; with it pages and the menu entry a
   assert.equal(readFileSync(join(site, 'src/data/menu.json'), 'utf8'), '{"items":[]}');
   const manual = join(site, 'manual');
   mkdirSync(join(manual, 'get-started'), { recursive: true });
+  const code = '```sh\n# not a title\n[x](../index.md)\nnpm run build\n```';
   writeFileSync(join(manual, 'index.md'), '# Manual\n');
-  writeFileSync(join(manual, 'get-started/index.md'), '# Start\n\n[home](../index.md)\n');
+  writeFileSync(join(manual, 'get-started/index.md'), `# Start\n\n[home](../index.md#top)\n\n${code}\n`);
   assert.equal(addManual(site, manual), 2);
-  assert.match(readFileSync(join(site, 'src/content/pages/developer-get-started.md'), 'utf8'), /\(\/developer\/\)/);
+  const pages = join(site, 'src/content/pages');
+  const home = readFileSync(join(pages, 'developer-index.md'), 'utf8');
+  const start = readFileSync(join(pages, 'developer-get-started.md'), 'utf8');
+  assert.match(home, /^---\ntitle: "Manual"\npath: "\/developer\/"\nnoindex: true\n---/);
+  assert.match(start, /^---\ntitle: "Start"\npath: "\/developer\/get-started\/"\nnoindex: true\n---/);
+  assert.match(start, /\[home\]\(\/developer\/#top\)/);
+  assert.ok(start.includes(code), 'the code block stays unchanged');
   assert.deepEqual(JSON.parse(readFileSync(join(site, 'src/data/menu.json'), 'utf8')).items, [{ label: 'Developer', href: '/developer/' }]);
 });
