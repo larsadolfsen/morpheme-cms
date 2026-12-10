@@ -21,8 +21,9 @@ From **Usage** on the Guidelines tab:
 - A card should be easy to scan for relevant and actionable information.
 - Text and images on a card are placed so that they clearly indicate hierarchy.
 - A card can be an entry point into deeper levels of detail or navigation, such as a music album or details on an upcoming vacation.
-- **Do** (callout "Cards can be shown together"): show cards together, in a grid, a vertical list or a carousel.
-- **Don't** (callout): force content into cards when spacing, headlines or dividers would create a simpler visual hierarchy.
+- Cards can be displayed together in a grid, a vertical list or a carousel.
+- **Do** (callout): "Cards can be shown together".
+- **Don't** (callout): "Don't force content into cards when spacing, headlines, or dividers would create a simpler visual hierarchy".
 
 From **Anatomy**, "Layering text, icons, and images":
 
@@ -30,7 +31,8 @@ From **Anatomy**, "Layering text, icons, and images":
 
 From **Accessibility** ([Accessibility tab](https://m3.material.io/components/cards/accessibility), "Interaction & style"):
 
-- An action shouldn't be placed on an actionable surface, so a card that is a link has no buttons. See [Accessibility](accessibility.md).
+- An action shouldn't be placed on an actionable surface.
+- Morpheme: a card that is a link (it has a `url`) has no buttons. See [Accessibility](accessibility.md).
 
 ## Collections
 

@@ -1,6 +1,6 @@
 # Filled card
 
-A filled card has a filled container with the subtlest separation from the background of the three variants.
+A filled card has subtle separation from the background, with less emphasis than elevated or outlined cards.
 
 ```block
 "@type": ItemList
@@ -44,7 +44,7 @@ The `testimonials` view draws each item as a card. The theme draws it as a fille
 
 ## Tokens
 
-A theme that uses the filled card fills these tokens. The values are the base theme's, from the Material 3 token file for `md.comp.filled-card`.
+A theme that uses the filled card fills these tokens. The values are the base theme's, from the Material 3 token file for `md.comp.filled-card`. The elevation levels and the shape are graphics on the Specs tab, so they come from the token file alone; the tab's printed color roles and sizes match it.
 
 ```css
 :root {

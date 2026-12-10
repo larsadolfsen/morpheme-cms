@@ -47,8 +47,8 @@ The Overview tab on m3.material.io prints three variants. It prints no Expressiv
 | Variant | Page | Container |
 | :--- | :--- | :--- |
 | Elevated card | [Elevated](elevated.md) | Per the Guidelines tab: a drop shadow, which separates it from the background more than a filled card does and less than an outlined card does. |
-| Filled card | [Filled](filled.md) | Per the Guidelines tab: a filled container, with the subtlest separation of the three. |
-| Outlined card | [Outlined](outlined.md) | Per the Guidelines tab: a visible outline, with the most emphasis of the three. |
+| Filled card | [Filled](filled.md) | Per the Guidelines tab: subtle separation from the background, with less emphasis than elevated or outlined cards. |
+| Outlined card | [Outlined](outlined.md) | Per the Guidelines tab: a visual boundary around the container, which can provide greater emphasis than the other variants. |
 
 The variants offer the same legibility and function, so the variant is a matter of style alone ([Guidelines tab](https://m3.material.io/components/cards/guidelines)). Morpheme: the theme chooses the variant for every card on the site. A writer doesn't choose it, and the stored data has no field for it.
 

@@ -53,7 +53,7 @@ From **Interaction & style**, "Touch" and "Cursor":
 From **Interaction & style**, "Dragging and dismissing":
 
 - Any dragging or swiping needs a single-pointer alternative, such as the same actions in a menu.
-- A menu shouldn't cover the card.
+- Caution (the tab's callout): "Ensure that the menu doesn't cover the card".
 
 ## What the base theme guarantees
 
