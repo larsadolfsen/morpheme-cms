@@ -40,8 +40,8 @@ From the layout's section on the [Guidelines tab](https://m3.material.io/compone
 ## Stored data
 
 The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with an `image`, a `name`, a `description` and a `url`. See [Specs](specs.md#what-it-reads).
-Morpheme's own statement, not the tab's: an item's aspect ratio comes from its image's media record. The record has a `width` and a `height`, which the CMS writes when it stores the file. See [Data](../../develop/data.md#references).
 
+Morpheme's own statement, not the tab's: an item's aspect ratio comes from its image's media record. The record has a `width` and a `height`, which the CMS writes when it stores the file. See [Data](../../develop/data.md#references).
 
 ## HTML
 
@@ -97,7 +97,7 @@ The tab prints these as values, not as tokens, so this page gives them no token 
 
 ## Tokens
 
-A theme that draws this layout fills the Carousel's one token set. The page [Specs](specs.md#tokens) says where each value comes from: the Specs tab prints only the container color role, and every other value is from the token file.
+A theme that draws this layout fills the Carousel's one token set. The page [Specs](specs.md#tokens) says where each value comes from: the Specs tab, Light, Default, prints most values, and the token file supplies the role names and the seven values the tab doesn't print. The CSS writes the outline width as `1px`; the step from `1dp` to `1px` is inferred.
 
 ```css
 :root {

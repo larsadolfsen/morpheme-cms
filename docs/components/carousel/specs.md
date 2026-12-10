@@ -92,39 +92,39 @@ Each layout has its own table of measurements, on its page: [Multi-browse](multi
 
 Material 3's Carousel has one token set, `md.comp.carousel-item`, and the Specs tab lists it for the item. The `md.comp.carousel-item` names become `--mo-carousel-item-` names. See [Design tokens](../../foundations/design-tokens.md#names).
 
-The Specs tab prints one color for the carousel: "Container: Surface". It prints the other token values only in a collapsed table whose rows the page text doesn't contain, so every other value comes from the token file [`docs/m3-tokens/md.comp.carousel-item.json`](../../m3-tokens/md.comp.carousel-item.json).
+The Specs tab, Light, Default, prints most token values as hex colors or numbers. The tab's token labels read "Carousel item …", except the offset, which it labels "Carousel focus indicator offset". The role names (the Role column) come from the token file [`docs/m3-tokens/md.comp.carousel-item.json`](../../m3-tokens/md.comp.carousel-item.json), because the tab prints values, not role names. The tab lists seven rows with no value text: the outline width, the container shape, and the container, hover, focus, pressed and disabled elevations. Their values come from the token file, and the container shape and elevations are listed under "token file". The outline width is `1dp` in the token file, and the CSS on the layout pages writes it as `1px`; the step from dp to px is inferred.
 
-| Token | Group | Value in Material 3 | Source |
-| :--- | :--- | :--- | :--- |
-| `--mo-carousel-item-with-outline-outline-color` | Enabled, Outline | `--mo-color-outline` | token file |
-| `--mo-carousel-item-with-outline-outline-width` | Enabled, Outline | `1dp` | token file |
-| `--mo-carousel-item-container-color` | Enabled, Container | `--mo-color-surface` | Specs tab, Color, Container: Surface (mapped to this token: inferred) |
-| `--mo-carousel-item-container-elevation` | Enabled, Container | `--mo-elevation-level0` | token file |
-| `--mo-carousel-item-container-shadow-color` | Enabled, Container | `--mo-color-shadow` | token file |
-| `--mo-carousel-item-container-surface-tint-layer-color` | Enabled, Container | `--mo-color-surface-tint` | token file |
-| `--mo-carousel-item-container-shape` | Enabled, Container | `--mo-shape-corner-extra-large` | token file |
-| `--mo-carousel-item-hover-container-elevation` | Hover, Container | `--mo-elevation-level1` | token file |
-| `--mo-carousel-item-hover-state-layer-color` | Hover, State layer | `--mo-color-on-surface` | token file |
-| `--mo-carousel-item-hover-state-layer-opacity` | Hover, State layer | `--mo-state-hover-state-layer-opacity` | token file |
-| `--mo-carousel-item-with-outline-hover-outline-color` | Hover, Outline | `--mo-color-outline` | token file |
-| `--mo-carousel-item-with-outline-focus-outline-color` | Focus, Outline | `--mo-color-on-surface` | token file |
-| `--mo-carousel-item-focus-indicator-color` | Focus, Focus indicator | `--mo-color-secondary` | token file |
-| `--mo-carousel-item-focus-indicator-thickness` | Focus, Focus indicator | `--mo-state-focus-indicator-thickness` | token file |
-| `--mo-carousel-item-focus-indicator-outline-offset` | Focus, Focus indicator | `--mo-state-focus-indicator-outer-offset` | token file |
-| `--mo-carousel-item-focus-container-elevation` | Focus, Container | `--mo-elevation-level0` | token file |
-| `--mo-carousel-item-focus-state-layer-color` | Focus, State layer | `--mo-color-on-surface` | token file |
-| `--mo-carousel-item-focus-state-layer-opacity` | Focus, State layer | `--mo-state-focus-state-layer-opacity` | token file |
-| `--mo-carousel-item-with-outline-pressed-outline-color` | Pressed (ripple), Outline | `--mo-color-outline` | token file |
-| `--mo-carousel-item-pressed-container-elevation` | Pressed (ripple), Container | `--mo-elevation-level0` | token file |
-| `--mo-carousel-item-pressed-state-layer-color` | Pressed (ripple), State layer | `--mo-color-on-surface` | token file |
-| `--mo-carousel-item-pressed-state-layer-opacity` | Pressed (ripple), State layer | `--mo-state-pressed-state-layer-opacity` | token file |
-| `--mo-carousel-item-disabled-container-elevation` | Disabled, Container | `--mo-elevation-level0` | token file |
-| `--mo-carousel-item-disabled-container-opacity` | Disabled, Container | `0.38` | token file |
-| `--mo-carousel-item-disabled-container-color` | Disabled, Container | `--mo-color-surface` | token file |
-| `--mo-carousel-item-with-outline-disabled-outline-color` | Disabled, Outline | `--mo-color-outline` | token file |
-| `--mo-carousel-item-with-outline-disabled-outline-opacity` | Disabled, Outline | `0.12` | token file |
+| Token | Group | Role (token file) | Value | Source of the value |
+| :--- | :--- | :--- | :--- | :--- |
+| `--mo-carousel-item-with-outline-outline-color` | Enabled, Outline | `--mo-color-outline` | `#79747E` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-outline-width` | Enabled, Outline | none | `1dp` | token file |
+| `--mo-carousel-item-container-color` | Enabled, Container | `--mo-color-surface` | `#FEF7FF` | Specs tab, Light, Default |
+| `--mo-carousel-item-container-elevation` | Enabled, Container | `--mo-elevation-level0` | `0dp` | token file |
+| `--mo-carousel-item-container-shadow-color` | Enabled, Container | `--mo-color-shadow` | `#000000` | Specs tab, Light, Default |
+| `--mo-carousel-item-container-surface-tint-layer-color` | Enabled, Container | `--mo-color-surface-tint` | `#6750A4` | Specs tab, Light, Default |
+| `--mo-carousel-item-container-shape` | Enabled, Container | `--mo-shape-corner-extra-large` | `28dp` | token file |
+| `--mo-carousel-item-hover-container-elevation` | Hover, Container | `--mo-elevation-level1` | `1dp` | token file |
+| `--mo-carousel-item-hover-state-layer-color` | Hover, State layer | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
+| `--mo-carousel-item-hover-state-layer-opacity` | Hover, State layer | `--mo-state-hover-state-layer-opacity` | `0.08` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-hover-outline-color` | Hover, Outline | `--mo-color-outline` | `#79747E` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-focus-outline-color` | Focus, Outline | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
+| `--mo-carousel-item-focus-indicator-color` | Focus, Focus indicator | `--mo-color-secondary` | `#625B71` | Specs tab, Light, Default |
+| `--mo-carousel-item-focus-indicator-thickness` | Focus, Focus indicator | `--mo-state-focus-indicator-thickness` | `3dp` | Specs tab, Light, Default |
+| `--mo-carousel-item-focus-indicator-outline-offset` | Focus, Focus indicator | `--mo-state-focus-indicator-outer-offset` | `2dp` | Specs tab, Light, Default |
+| `--mo-carousel-item-focus-container-elevation` | Focus, Container | `--mo-elevation-level0` | `0dp` | token file |
+| `--mo-carousel-item-focus-state-layer-color` | Focus, State layer | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
+| `--mo-carousel-item-focus-state-layer-opacity` | Focus, State layer | `--mo-state-focus-state-layer-opacity` | `0.1` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-pressed-outline-color` | Pressed (ripple), Outline | `--mo-color-outline` | `#79747E` | Specs tab, Light, Default |
+| `--mo-carousel-item-pressed-container-elevation` | Pressed (ripple), Container | `--mo-elevation-level0` | `0dp` | token file |
+| `--mo-carousel-item-pressed-state-layer-color` | Pressed (ripple), State layer | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
+| `--mo-carousel-item-pressed-state-layer-opacity` | Pressed (ripple), State layer | `--mo-state-pressed-state-layer-opacity` | `0.1` | Specs tab, Light, Default |
+| `--mo-carousel-item-disabled-container-elevation` | Disabled, Container | `--mo-elevation-level0` | `0dp` | token file |
+| `--mo-carousel-item-disabled-container-opacity` | Disabled, Container | none | `0.38` | Specs tab, Light, Default |
+| `--mo-carousel-item-disabled-container-color` | Disabled, Container | `--mo-color-surface` | `#FEF7FF` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-disabled-outline-color` | Disabled, Outline | `--mo-color-outline` | `#79747E` | Specs tab, Light, Default |
+| `--mo-carousel-item-with-outline-disabled-outline-opacity` | Disabled, Outline | none | `0.12` | Specs tab, Light, Default |
 
-The `with-outline` tokens are for an item with an outline. The text of the tabs doesn't describe an outline for a carousel item, so these tokens are known only from the token file, and this page doesn't say when a theme uses them.
+The `with-outline` tokens are for an item with an outline. The Specs tab prints their colors and opacity, but the text of the tabs doesn't describe an outline for a carousel item, so this page doesn't say when a theme uses them.
 
 ## Deviations from Material 3
 
