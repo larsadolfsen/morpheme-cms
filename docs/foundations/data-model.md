@@ -305,7 +305,7 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - When the writer chooses an image, `image` holds it
-- When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the [index](#index) instead, so the card follows the content
+- When the writer hasn't, the featured image is always the first image in the page's image blocks: on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page, and the editor works out the first image on every save and puts it in the [index](#index), so it follows the content
 - A page with no images has no featured image
 
 ### Share image
