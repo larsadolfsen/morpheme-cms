@@ -153,13 +153,27 @@ Every component reads these same fields. A field a component doesn't know is kep
 An entry about a page or post points to it instead of copying it. Its `item` holds only the page's `@id`:
 
 ```json
-{ "@type": "ListItem", "item": { "@id": "/blog/vegan-lasagne/" }, "containerColor": "tertiary-container" }
+{ "@type": "ListItem", "@id": "e7k2", "item": { "@id": "p8x2k" }, "containerColor": "tertiary-container" }
 ```
 
 - The site reads the `name`, `description`, featured `image`, and `url` from the page's summary in the index, so the entry always shows the page as it is now
 - The `ListItem` keeps its own look, like `containerColor` and `icon`
 - An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
 - When the page is deleted, the site leaves the entry out, and the site check reports it
+
+## IDs
+
+Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor gives it when the thing is created, and it never changes.
+
+| Field | Holds | Changes |
+| :--- | :--- | :--- |
+| `@id` | A short ID from the editor, like `p8x2k` | Never |
+| `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
+
+- References point to the `@id`, so renaming or moving a page never breaks them
+- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and history shows what changed in each one
+- The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
+- When a `url` changes, the old address redirects to the new one
 
 ## Index
 
@@ -170,7 +184,8 @@ A summary holds everything a card shows, plus what lists sort and filter by:
 ```json
 {
   "@type": "BlogPosting",
-  "@id": "/blog/vegan-lasagne/",
+  "@id": "p8x2k",
+  "url": "/blog/vegan-lasagne/",
   "name": "Vegan lasagne",
   "description": "A lasagne without cheese",
   "image": { "@type": "ImageObject", "contentUrl": "/media/lasagne.jpg", "description": "A slice of vegan lasagne" },
