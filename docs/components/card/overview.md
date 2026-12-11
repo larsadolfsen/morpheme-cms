@@ -52,7 +52,7 @@ A card reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 A card keeps the `item`'s price and doesn't show it. A card with a `url` is one link, and keeps its buttons without showing them. A card without a `url` is a container that shows its buttons.
 
-Cards sit on the grid. Without `columnSpan`, a card is 4 columns wide: 1 per row at compact, 2 at medium, and 3 at expanded and wider. See [Grid](../../foundations/data-model.md#grid).
+Cards sit on the grid. Without `columnSpan`, a card is 4 columns wide: 1 per row at compact, 2 at medium, and 3 at expanded and wider. A card whose `item` has only an `image` or a `video` shows only its media, so cards 2 columns wide make a grid of photos. See [Grid](../../foundations/data-model.md#grid).
 
 ## Markup
 
@@ -99,3 +99,4 @@ Each variant page has the full markup and the tokens a theme fills.
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
 - The code stores a card's buttons as `buttons`, not `potentialAction` (`src/standard/cards/index.tsx:144-159`)
 - The code's card items use `title`, `text`, and `href`, not `name`, `description`, and `url` (`LinkCardProps` in `src/standard/cards/view.ts`)
+- The code has an Image grid block of its own, with a filter by tags and a viewer that opens an image larger (`theme/blocks/imagegrid/View.tsx`). A grid of photos is cards that show only their media. The filter and the viewer are extras for a block that extends Card

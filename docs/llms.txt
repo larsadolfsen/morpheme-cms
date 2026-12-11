@@ -40,7 +40,6 @@
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Full-screen carousel](components/carousel/full-screen.md): A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Expandable list](components/expandable-list/overview.md): An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
-- [Image grid](components/image-grid/overview.md): An image grid shows each entry of an `ItemList` as an image or video tile in a staggered grid, and opens it larger in a viewer.
 - [List](components/list/overview.md): A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two styles: standard or segmented.
 - [Standard list](components/list/standard.md): A standard list is a list with `componentType: StandardList`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Segmented list](components/list/segmented.md): A segmented list is a list with `componentType: SegmentedList`, and this page has its stored data, its markup, and the tokens a theme fills.

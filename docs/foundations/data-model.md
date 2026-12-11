@@ -93,7 +93,6 @@ Every component reads these same fields. A field a component doesn't know is kep
 | Card | Media | Media | Thumbnail, or full media | Headline | Subhead | Supporting text | - | - | Whole card | Action area, when the card has no `url` |
 | Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
 | Data table | Media column | Media column | Circle in the media column | Column 1 | Column 2 | Column 3 | Column 4 | Column 5 | On the `name` cell | Last column |
-| Image grid | The item | The item | The item, full size | Caption | - | - | - | - | - | - |
 
 ## Item types
 
@@ -155,9 +154,9 @@ Most components place their entries on Material 3's column grid, which has 4 col
 | `columnSpan` | Compact (4) | Medium (8) | Expanded and wider (12) |
 | :--- | :--- | :--- | :--- |
 | 4 | 1 per row | 2 per row | 3 per row |
-| 2 | 2 per row | 4 per row | 6 per row |
+| 2 | 2 per row | 4 per row | 6 per row, like a grid of photos |
 
-- Without `columnSpan`, the component's default applies. A card is 4 columns wide, an image grid tile 2, and a list row the full width. Each component page gives its default
+- Without `columnSpan`, the component's default applies. A card is 4 columns wide, and a list row the full width. Cards that show only an image, 2 columns wide, make a grid of photos. Each component page gives its default
 - An entry is never wider than the grid. At compact, an entry 6 columns wide fills the 4 columns
 - One entry per row, at full width, is a vertical list
 - A carousel, a data table, and steps don't use `columnSpan`. Steps will, after a redesign. A carousel scrolls its entries in one row, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back
@@ -193,7 +192,6 @@ Compact shows a list, medium shows filled cards two to a row, and expanded, larg
 | Expandable list | `StandardExpandableList`, `SegmentedExpandableList` |
 | Data table | `DataTable` |
 | Steps | `Steps` |
-| Image grid | `ImageGrid` |
 
 - Data is never removed when a type changes. Changing a block's `componentType` or an `item`'s `@type` keeps every field, and a field the new type doesn't show comes back when you switch back. An `item` that stops being a `Product` keeps its `offers`
 - When a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
@@ -248,7 +246,7 @@ schema.org has no field for how a list looks. Morpheme adds seven fields of its 
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list, data table, steps, or image grid, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
+- Material 3 has no expandable list, data table, or steps, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
