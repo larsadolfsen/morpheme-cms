@@ -48,22 +48,24 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 
 Every type shares `@id`, `name`, `description`, `image`, and `url`.
 
-A page or post can be a more specific schema.org type, which the writer chooses. Its `@type` is then the subtype, and it gets the properties that type adds:
+### Page types
 
-| Content | Subtypes, for example |
-| :--- | :--- |
-| Page | `AboutPage`, `ContactPage`, `FAQPage`, `CollectionPage`, `ProfilePage` |
-| Post | `NewsArticle`, `Report`, `TechArticle` |
+A page is a `WebPage` unless the user gives it a more specific type. The user decides it in one of two places, and the CMS never guesses:
 
-A subtype is still a page or a post, so it stays in its collection and shows wherever pages or posts do.
+| Where | Page | `@type` |
+| :--- | :--- | :--- |
+| No choice | Any page, and a post's page | `WebPage` |
+| Default pages | Home page | `WebPage` |
+| Default pages | Blog page | `CollectionPage`, with the `Blog` as its `mainEntity` |
+| Default pages | 404 page | `WebPage` |
+| Default pages | Contact page | `ContactPage` |
+| Default pages | About page | `AboutPage` |
+| The page's "Page type" setting | A page that lists other pages, like a product overview | `CollectionPage` |
+| Made by the site | Each tag page | `CollectionPage` |
 
-The writer also chooses what a page or post is mainly about, its `mainEntity`, like the questions of an FAQ page or the recipe in a post. The CMS never works out the subtype or the `mainEntity` by itself. The editor can suggest one, like an FAQ page for a page with questions and answers, but the writer decides.
-
-Pages and posts both hold blocks in their text. Each content type allows its own blocks:
-
-- The content type gives the default list. The CMS sets it for pages and posts, and an app for the content types it adds
-- The site owner can narrow the list per content type in Block settings, but can't add a block the content type doesn't allow
-- The editor offers only the allowed blocks, and the site check reports a block that isn't allowed, like one from an import
+- A site has one of each Default page. A type a site can have many of is set on the page itself
+- A post is a `BlogPosting` on a plain `WebPage`. The `BlogPosting` names its page with `mainEntityOfPage`
+- An FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A product page with questions stays a product page
 
 ### Tags and SEO words
 
@@ -523,5 +525,5 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Data](../develop/data.md) still describes content as files in git. Storage is now one database per site, as the [decisions](decisions.md) say
 - Later, not now: a content type, like an app's products, will define its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries will store only the values, as `PropertyValue` with a `propertyID` that names the definition. Variants, like a size with its own price and stock, will be schema.org's `ProductGroup` with `hasVariant`, in a products app. Nothing in this model may block that
 - Later, not now: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products will use Shopify's open Standard Product Taxonomy for their categories and each category's properties, with the category in schema.org's `category` and each property's `propertyID` taken from the taxonomy. Read the taxonomy's own source before building it
-- Check the page and post subtypes against schema.org's `WebPage` and `Article` pages before the editor offers them
-- The code works out the page type and `mainEntity` by itself: `AboutPage` and `ContactPage` from the page's address, and `FAQPage` with its questions as `mainEntity` when the page has questions (`site/schema.ts:126-143`)
+- Default pages has no About row yet
+- The code works out the page type by itself: `AboutPage` and `ContactPage` from the page's address, and `FAQPage` with its questions as `mainEntity` when the page has questions (`site/schema.ts:126-143`). The table above replaces that
