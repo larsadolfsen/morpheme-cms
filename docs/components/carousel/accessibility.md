@@ -21,13 +21,13 @@ itemListElement:
 ```html
 <ul class="mo-carousel" aria-label="Features">
   <li>
-    <a class="mo-carousel-item" href="/speed/">
+    <a class="mo-carousel__item" href="/speed/">
       <img src="/media/fast.webp" alt="" />
       <span>Fast</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/security/">
+    <a class="mo-carousel__item" href="/security/">
       <img src="/media/safe.webp" alt="" />
       <span>Safe</span>
     </a>

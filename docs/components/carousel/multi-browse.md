@@ -5,6 +5,7 @@ The multi-browse layout shows at least one large, medium, and small carousel ite
 ```block
 "@type": ItemList
 view: carousel
+layout: multi-browse
 name: Features
 url: /features/
 itemListElement:
@@ -26,7 +27,7 @@ itemListElement:
     url: /light/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. By default, a carousel is multi-browse, as the default theme, `material`, draws it. Another theme may choose differently. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. The HTML on this page is the same as on the other layout pages. It is repeated here so that each layout page is complete. In the stored data above, `layout` is `multi-browse`, which is also what a carousel uses when `layout` is left out. See [Overview](overview.md#layouts).
 
 ## About this layout
 
@@ -41,33 +42,33 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel__item`.
 
 ```html
 <ul class="mo-carousel" aria-label="Features">
   <li>
-    <a class="mo-carousel-item" href="/speed/">
+    <a class="mo-carousel__item" href="/speed/">
       <img src="/media/fast.webp" alt="" />
       <span>Fast</span>
       <span>Static pages served from the edge.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/security/">
+    <a class="mo-carousel__item" href="/security/">
       <img src="/media/safe.webp" alt="" />
       <span>Safe</span>
       <span>No database and no plugins to patch.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/simple/">
+    <a class="mo-carousel__item" href="/simple/">
       <img src="/media/simple.webp" alt="" />
       <span>Simple</span>
       <span>One block, any theme.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/light/">
+    <a class="mo-carousel__item" href="/light/">
       <img src="/media/light.webp" alt="" />
       <span>Light</span>
       <span>Pages load before the logo does.</span>

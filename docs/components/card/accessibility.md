@@ -3,7 +3,7 @@
 A card is either a container that holds actions, or one actionable surface, and never both.
 
 ```html
-<article class="mo-elevated-card">
+<article class="mo-card mo-is-elevated">
   <h3>Fast</h3>
   <p>Static pages served from the edge.</p>
   <a href="/speed/">Read about speed</a>

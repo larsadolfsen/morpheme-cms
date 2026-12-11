@@ -66,7 +66,7 @@ The `ItemList`'s own `name` and `url` are explained in [The list itself](../../d
 
 ## Layouts
 
-The carousel has no variants and no Expressive version. It has six layouts, and each has its own measurements. Each layout has a page in this order, which is Material 3's order.
+The carousel has no variants of its own and no Expressive version. Its card items take the three card variants. See [Card](../card/overview.md#variants). The carousel has six layouts, and each has its own measurements. Each layout has a page in this order, which is Material 3's order.
 
 | Layout | Page | Best used for |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ The carousel has no variants and no Expressive version. It has six layouts, and 
 | Center-aligned hero | [Center-aligned hero](center-aligned-hero.md) | Centered, large visual items |
 | Full-screen | [Full-screen](full-screen.md) | Vertically-scrolling video or image feeds, immersive experiences |
 
-Morpheme: the stored data has no field for the layout, so a writer doesn't choose it. By default, a carousel is multi-browse, as the default theme, `material`, draws it. Another theme may choose differently. If writers should choose a layout, that is a new `view` value, and the owner decides it.
+Morpheme: the block's `layout` field stores the layout: `multi-browse`, `uncontained`, `hero` or `full-screen`. `multiAspectRatio` set to `true` on `uncontained` gives Uncontained multi-aspect ratio, and `centerAligned` set to `true` on `hero` gives Center-aligned hero. A carousel with no `layout` is multi-browse.
 
 ## Read next
 

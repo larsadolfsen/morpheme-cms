@@ -5,6 +5,7 @@ An elevated card has a drop shadow, which separates it from the background more 
 ```block
 "@type": ItemList
 view: cards
+design: elevated
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -19,7 +20,7 @@ An elevated card has a drop shadow, with more separation from the background tha
 
 ## Stored data
 
-The `cards` view is one of the views that draw each item as a card. Any of them can draw an elevated card, and this example shows it with this view. By default, no view draws elevated cards: the default theme, `material`, draws the `cards`, `testimonials` and `price-cards` views as outlined cards. Another theme may draw them differently.
+The `cards` view stores the variant in `design`, here `elevated`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons.
 - The second has none, so it is a container.
@@ -30,14 +31,14 @@ The `cards` view is one of the views that draw each item as a card. Any of them 
 ```html
 <ul class="mo-cards">
   <li>
-    <a class="mo-elevated-card" href="/speed/">
+    <a class="mo-card mo-is-elevated" href="/speed/">
       <img src="/media/fast.webp" alt="" width="640" height="360" loading="lazy">
       <h3>Fast</h3>
       <p>Static pages served from the edge.</p>
     </a>
   </li>
   <li>
-    <article class="mo-elevated-card">
+    <article class="mo-card mo-is-elevated">
       <span class="mo-card-icon" aria-hidden="true">shield</span>
       <h3>Safe</h3>
       <p>No database and no plugins to patch.</p>

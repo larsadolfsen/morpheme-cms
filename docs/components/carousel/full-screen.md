@@ -5,6 +5,7 @@ The full-screen layout shows one edge-to-edge large item.
 ```block
 "@type": ItemList
 view: carousel
+layout: full-screen
 name: Features
 url: /features/
 itemListElement:
@@ -18,7 +19,7 @@ itemListElement:
     url: /security/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. By default, a carousel is multi-browse, not this layout, as the default theme, `material`, draws it. Any theme may draw a carousel in this layout. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. The HTML on this page is the same as on the other layout pages. It is repeated here so that each layout page is complete. In the stored data above, `layout` is `full-screen`. See [Overview](overview.md#layouts).
 
 ## About this layout
 
@@ -33,19 +34,19 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel__item`.
 
 ```html
 <ul class="mo-carousel" aria-label="Features">
   <li>
-    <a class="mo-carousel-item" href="/speed/">
+    <a class="mo-carousel__item" href="/speed/">
       <img src="/media/fast.webp" alt="" />
       <span>Fast</span>
       <span>Static pages served from the edge.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/security/">
+    <a class="mo-carousel__item" href="/security/">
       <img src="/media/safe.webp" alt="" />
       <span>Safe</span>
       <span>No database and no plugins to patch.</span>

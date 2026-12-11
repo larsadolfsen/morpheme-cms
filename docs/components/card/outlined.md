@@ -25,7 +25,7 @@ An outlined card has a visual boundary around the container and can have greater
 
 ## Stored data
 
-The `price-cards` view is one of the views that draw each item as a card. Any of them can draw an outlined card, and this example shows it with this view. By default, the `cards`, `testimonials` and `price-cards` views draw outlined cards, as the default theme, `material`, does. Another theme may draw them differently.
+The `price-cards` view has no `design` field and always draws outlined cards. The `cards` view draws an outlined card when `design` is `outlined` or left out.
 
 - `offers` gives the price, and the site formats it for the visitor.
 - Pro has a `url`, so its whole card is one link.
@@ -35,14 +35,14 @@ The `price-cards` view is one of the views that draw each item as a card. Any of
 ```html
 <ul class="mo-cards">
   <li>
-    <article class="mo-outlined-card">
+    <article class="mo-card mo-is-outlined">
       <h3>Basic</h3>
       <p>Everything you need to start.</p>
       <p><data value="9">€9</data></p>
     </article>
   </li>
   <li>
-    <a class="mo-outlined-card" href="/products/pro/">
+    <a class="mo-card mo-is-outlined" href="/products/pro/">
       <h3>Pro</h3>
       <p>Everything in Basic, plus a custom domain.</p>
       <p><data value="19">€19</data></p>

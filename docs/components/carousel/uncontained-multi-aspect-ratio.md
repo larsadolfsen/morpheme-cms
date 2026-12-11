@@ -5,6 +5,8 @@ The uncontained multi-aspect ratio layout shows carousel items of various widths
 ```block
 "@type": ItemList
 view: carousel
+layout: uncontained
+multiAspectRatio: true
 name: Features
 url: /features/
 itemListElement:
@@ -26,7 +28,7 @@ itemListElement:
     url: /light/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. By default, a carousel is multi-browse, not this layout, as the default theme, `material`, draws it. Any theme may draw a carousel in this layout. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. The HTML on this page is the same as on the other layout pages. It is repeated here so that each layout page is complete. In the stored data above, `layout` is `uncontained` and `multiAspectRatio` is `true`. Material 3 names this layout "Uncontained multi-aspect ratio"; the code stores it as a setting of Uncontained. See [Overview](overview.md#layouts).
 
 ## About this layout
 
@@ -43,33 +45,33 @@ Morpheme: an item's aspect ratio comes from its image's media record. The record
 
 ## HTML
 
-A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel__item`.
 
 ```html
 <ul class="mo-carousel" aria-label="Features">
   <li>
-    <a class="mo-carousel-item" href="/speed/">
+    <a class="mo-carousel__item" href="/speed/">
       <img src="/media/fast.webp" alt="" />
       <span>Fast</span>
       <span>Static pages served from the edge.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/security/">
+    <a class="mo-carousel__item" href="/security/">
       <img src="/media/safe.webp" alt="" />
       <span>Safe</span>
       <span>No database and no plugins to patch.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/simple/">
+    <a class="mo-carousel__item" href="/simple/">
       <img src="/media/simple.webp" alt="" />
       <span>Simple</span>
       <span>One block, any theme.</span>
     </a>
   </li>
   <li>
-    <a class="mo-carousel-item" href="/light/">
+    <a class="mo-carousel__item" href="/light/">
       <img src="/media/light.webp" alt="" />
       <span>Light</span>
       <span>Pages load before the logo does.</span>

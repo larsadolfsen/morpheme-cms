@@ -4,39 +4,41 @@ A filled card has subtle separation from the background, with less emphasis than
 
 ```block
 "@type": ItemList
-view: testimonials
+view: cards
+design: filled
 itemListElement:
-  - "@type": Review
-    author: ada
-    description: We moved the whole site in an afternoon.
-  - "@type": Review
-    author: mia
-    description: Our pages load before the logo does.
+  - name: Fast
+    description: Static pages served from the edge.
+    url: /speed/
+  - name: Safe
+    description: No database and no plugins to patch.
+    icon: shield
 ```
 
 A filled card provides subtle separation from the background, with less emphasis than an elevated or an outlined card. Its container color role is Surface container highest.
 
 ## Stored data
 
-The `testimonials` view is one of the views that draw each item as a card. Any of them can draw a filled card, and this example shows it with this view. By default, no view draws filled cards: the default theme, `material`, draws the `cards`, `testimonials` and `price-cards` views as outlined cards. Another theme may draw them differently.
+The `cards` view stores the variant in `design`, here `filled`.
 
-- `description` is the quote and `author` is a name that points to a person record, whose name the card shows.
-- Neither item has a `url`, so both are containers.
+- The first item has a `url`, so the whole card is one link and has no buttons.
+- The second has none, so it is a container.
 
 ## HTML
 
 ```html
 <ul class="mo-cards">
   <li>
-    <article class="mo-filled-card">
-      <blockquote>We moved the whole site in an afternoon.</blockquote>
-      <p>Ada</p>
-    </article>
+    <a class="mo-card mo-is-filled" href="/speed/">
+      <h3>Fast</h3>
+      <p>Static pages served from the edge.</p>
+    </a>
   </li>
   <li>
-    <article class="mo-filled-card">
-      <blockquote>Our pages load before the logo does.</blockquote>
-      <p>Mia</p>
+    <article class="mo-card mo-is-filled">
+      <span class="mo-card-icon" aria-hidden="true">shield</span>
+      <h3>Safe</h3>
+      <p>No database and no plugins to patch.</p>
     </article>
   </li>
 </ul>
