@@ -120,7 +120,7 @@ A component without a place for the price doesn't show it, and keeps it.
 - An address is a path, like `/pricing/`
 - A reference is a name or a path, never a number. `"author": "ada"` points to a person, and `"image": "/media/pro.webp"` points to an image
 - `creativeWorkStatus` is `Draft` or `Published`
-- Color isn't data. The theme and the component decide it, so no block or item stores a color
+- An item can have a `containerColor`, the background of the component that shows it. Its value is a Material 3 color role, like `tertiary`. Only components that have a container use it, and the others keep it
 
 ## Published data
 
@@ -128,16 +128,17 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType` and `icon` are left out, because they say how a block looks, not what the content is
+- `componentType`, `icon`, and `containerColor` are left out, because they say how a block looks, not what the content is
 - A field the item's `@type` doesn't take in schema.org, like `offers` on a `ListItem`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds two fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds three fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
+| `containerColor` | A Material 3 color role, like `tertiary`, for the background of the component that shows the item | schema.org's `color` is a product's own color, not a background |
 | `icon` | The name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `video` on a `ListItem` | The path to a video | schema.org has `video` only on creative works like `BlogPosting`, not on `ListItem` |
 

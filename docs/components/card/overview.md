@@ -38,6 +38,7 @@ Changing `componentType` between these values changes only how the cards look. A
 | `image` | All | The card's media: an image |
 | `icon` | All | The card's media: a Material Symbols icon |
 | `video` | All | The card's media: a video |
+| `containerColor` | All | The card's container color, a Material 3 color role like `tertiary` |
 | `url` | All | The whole card is a link to it |
 | `author` | `BlogPosting` | The subhead |
 | `datePublished` | `BlogPosting` | The subhead, next to the author |
@@ -85,7 +86,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Notes
 
-- The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). Color isn't data: the theme and the component decide it, so the cleanup removes the field
+- The code stores the container color as `color` on the block, for filled cards only, with `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`), not as `containerColor` on each item
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
 - The code stores one media choice for the whole block, so every card shows an icon, an image, a video, or nothing (`src/standard/cards/view.ts`), not each item's own media
 - The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`
