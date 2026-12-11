@@ -1,24 +1,27 @@
 # Outlined card
 
-An outlined card has a visual boundary around its container, which can provide greater emphasis than the other variants.
+An outlined card is a card with `componentType: OutlinedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ```block
 "@type": ItemList
-view: cards
-variant: outlined
+componentType: OutlinedCard
 itemListElement:
-  - name: Fast
+  - "@type": ListItem
+    position: 1
+    name: Fast
     description: Static pages served from the edge.
     url: /speed/
-  - name: Safe
+  - "@type": ListItem
+    position: 2
+    name: Safe
     description: No database and no plugins to patch.
 ```
 
-An outlined card has a visual boundary around the container and can have greater emphasis than the other variants. Its colors are Surface for the container and Outline variant for the outline.
+For how it looks and when to use it, see [Cards](https://m3.material.io/components/cards/guidelines) in Material 3.
 
 ## Stored data
 
-The `cards` view stores the variant in `variant`, here `outlined`.
+`componentType` is `OutlinedCard`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.
@@ -56,44 +59,42 @@ A theme that uses the outlined card fills these tokens. The values come from the
 
 ```css
 :root {
-  --mo-outlined-card-container-color: var(--mo-color-surface);
-  --mo-outlined-card-container-elevation: var(--mo-elevation-level0);
-  --mo-outlined-card-container-surface-tint-layer-color: var(--mo-color-surface-tint);
-  --mo-outlined-card-container-shape: var(--mo-shape-corner-medium);
-  --mo-outlined-card-container-shadow-color: var(--mo-color-shadow);
-  --mo-outlined-card-outline-width: 1px;
-  --mo-outlined-card-outline-color: var(--mo-color-outline-variant);
-  --mo-outlined-card-icon-color: var(--mo-color-primary);
-  --mo-outlined-card-icon-size: 24px;
-  --mo-outlined-card-disabled-container-elevation: var(--mo-elevation-level0);
-  --mo-outlined-card-disabled-outline-color: var(--mo-color-outline);
-  --mo-outlined-card-disabled-outline-opacity: 0.12;
-  --mo-outlined-card-hover-container-elevation: var(--mo-elevation-level1);
-  --mo-outlined-card-hover-state-layer-color: var(--mo-color-on-surface);
-  --mo-outlined-card-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
-  --mo-outlined-card-hover-outline-color: var(--mo-color-outline-variant);
-  --mo-outlined-card-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
-  --mo-outlined-card-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
-  --mo-outlined-card-focus-indicator-color: var(--mo-color-secondary);
-  --mo-outlined-card-focus-container-elevation: var(--mo-elevation-level0);
-  --mo-outlined-card-focus-state-layer-color: var(--mo-color-on-surface);
-  --mo-outlined-card-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
-  --mo-outlined-card-focus-outline-color: var(--mo-color-on-surface);
-  --mo-outlined-card-pressed-container-elevation: var(--mo-elevation-level0);
-  --mo-outlined-card-pressed-state-layer-color: var(--mo-color-on-surface);
-  --mo-outlined-card-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
-  --mo-outlined-card-pressed-outline-color: var(--mo-color-outline-variant);
-  --mo-outlined-card-dragged-container-elevation: var(--mo-elevation-level3);
-  --mo-outlined-card-dragged-state-layer-color: var(--mo-color-on-surface);
-  --mo-outlined-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
-  --mo-outlined-card-dragged-outline-color: var(--mo-color-outline-variant);
+  --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface);
+  --mo-comp-outlined-card-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-outlined-card-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
+  --mo-comp-outlined-card-container-shape: var(--mo-sys-shape-corner-medium);
+  --mo-comp-outlined-card-container-shadow-color: var(--mo-sys-color-shadow);
+  --mo-comp-outlined-card-outline-width: 1px;
+  --mo-comp-outlined-card-outline-color: var(--mo-sys-color-outline-variant);
+  --mo-comp-outlined-card-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-outlined-card-icon-size: 24px;
+  --mo-comp-outlined-card-disabled-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-outlined-card-disabled-outline-color: var(--mo-sys-color-outline);
+  --mo-comp-outlined-card-disabled-outline-opacity: 0.12;
+  --mo-comp-outlined-card-hover-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-outlined-card-hover-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-outlined-card-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-outlined-card-hover-outline-color: var(--mo-sys-color-outline-variant);
+  --mo-comp-outlined-card-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-outlined-card-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+  --mo-comp-outlined-card-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-outlined-card-focus-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-outlined-card-focus-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-outlined-card-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-outlined-card-focus-outline-color: var(--mo-sys-color-on-surface);
+  --mo-comp-outlined-card-pressed-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-outlined-card-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-outlined-card-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-outlined-card-pressed-outline-color: var(--mo-sys-color-outline-variant);
+  --mo-comp-outlined-card-dragged-container-elevation: var(--mo-sys-elevation-level3);
+  --mo-comp-outlined-card-dragged-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-outlined-card-dragged-state-layer-opacity: var(--mo-sys-state-dragged-state-layer-opacity);
+  --mo-comp-outlined-card-dragged-outline-color: var(--mo-sys-color-outline-variant);
 }
 ```
 
 ## Read more
 
-- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
-- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
-- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
-- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
-- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
+- [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it
+- [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token

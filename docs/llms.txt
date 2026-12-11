@@ -31,13 +31,10 @@
 - [Button group accessibility](components/button-group/accessibility.md): A button group's container is not focusable, and each button in it is a link that has its own name and takes focus.
 - [Standard button group](components/button-group/standard.md): A standard button group adds interaction between adjacent buttons when a button is selected or activated, and hugs the width of its buttons.
 - [Connected button group](components/button-group/connected.md): A connected button group puts 2dp between its buttons and changes only the shape of the button being selected or activated.
-- [Card](components/card/overview.md): A card shows content and actions about a single subject, and comes in three variants: elevated, filled and outlined.
-- [Card specs](components/card/specs.md): A card's specs list its anatomy, its states, its measurements, the schema.org fields it reads and the tokens a theme fills.
-- [Card guidelines](components/card/guidelines.md): Use a card to display content and actions on a single topic, and choose the variant by style alone.
-- [Card accessibility](components/card/accessibility.md): A card is either a container that holds actions, or one actionable surface, and never both.
-- [Elevated card](components/card/elevated.md): An elevated card has a drop shadow, which separates it from the background more than a filled card does and less than an outlined card does.
-- [Filled card](components/card/filled.md): A filled card has subtle separation from the background, with less emphasis than elevated or outlined cards.
-- [Outlined card](components/card/outlined.md): An outlined card has a visual boundary around its container, which can provide greater emphasis than the other variants.
+- [Card](components/card/overview.md): A card shows each item of an `ItemList` as a Material 3 card, in one of three variants: elevated, filled, or outlined.
+- [Elevated card](components/card/elevated.md): An elevated card is a card with `componentType: ElevatedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Filled card](components/card/filled.md): A filled card is a card with `componentType: FilledCard`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Outlined card](components/card/outlined.md): An outlined card is a card with `componentType: OutlinedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [List](components/list/overview.md): A list shows items as a continuous, vertical index of text and images, drawn from an `ItemList` block with `view: list`.
 - [List specs](components/list/specs.md): The specs of the List component are its anatomy, states, the fields it reads and its tokens.
 - [List guidelines](components/list/guidelines.md): These guidelines say what to put in a list and how a list adapts to the screen, for writers and theme makers.

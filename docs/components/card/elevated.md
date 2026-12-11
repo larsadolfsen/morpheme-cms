@@ -1,24 +1,27 @@
 # Elevated card
 
-An elevated card has a drop shadow, which separates it from the background more than a filled card does and less than an outlined card does.
+An elevated card is a card with `componentType: ElevatedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ```block
 "@type": ItemList
-view: cards
-variant: elevated
+componentType: ElevatedCard
 itemListElement:
-  - name: Fast
+  - "@type": ListItem
+    position: 1
+    name: Fast
     description: Static pages served from the edge.
     url: /speed/
-  - name: Safe
+  - "@type": ListItem
+    position: 2
+    name: Safe
     description: No database and no plugins to patch.
 ```
 
-An elevated card has a drop shadow, with more separation from the background than a filled card and less than an outlined card. Its container color role is Surface container low.
+For how it looks and when to use it, see [Cards](https://m3.material.io/components/cards/guidelines) in Material 3.
 
 ## Stored data
 
-The `cards` view stores the variant in `variant`, here `elevated`.
+`componentType` is `ElevatedCard`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.
@@ -56,38 +59,36 @@ A theme that uses the elevated card fills these tokens. The values come from the
 
 ```css
 :root {
-  --mo-elevated-card-container-color: var(--mo-color-surface-container-low);
-  --mo-elevated-card-container-elevation: var(--mo-elevation-level1);
-  --mo-elevated-card-container-surface-tint-layer-color: var(--mo-color-surface-tint);
-  --mo-elevated-card-container-shape: var(--mo-shape-corner-medium);
-  --mo-elevated-card-container-shadow-color: var(--mo-color-shadow);
-  --mo-elevated-card-icon-color: var(--mo-color-primary);
-  --mo-elevated-card-icon-size: 24px;
-  --mo-elevated-card-disabled-container-elevation: var(--mo-elevation-level1);
-  --mo-elevated-card-disabled-container-opacity: 0.38;
-  --mo-elevated-card-disabled-container-color: var(--mo-color-surface);
-  --mo-elevated-card-hover-container-elevation: var(--mo-elevation-level2);
-  --mo-elevated-card-hover-state-layer-color: var(--mo-color-on-surface);
-  --mo-elevated-card-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
-  --mo-elevated-card-focus-indicator-color: var(--mo-color-secondary);
-  --mo-elevated-card-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
-  --mo-elevated-card-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
-  --mo-elevated-card-focus-container-elevation: var(--mo-elevation-level1);
-  --mo-elevated-card-focus-state-layer-color: var(--mo-color-on-surface);
-  --mo-elevated-card-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
-  --mo-elevated-card-pressed-container-elevation: var(--mo-elevation-level1);
-  --mo-elevated-card-pressed-state-layer-color: var(--mo-color-on-surface);
-  --mo-elevated-card-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
-  --mo-elevated-card-dragged-container-elevation: var(--mo-elevation-level4);
-  --mo-elevated-card-dragged-state-layer-color: var(--mo-color-on-surface);
-  --mo-elevated-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
+  --mo-comp-elevated-card-container-color: var(--mo-sys-color-surface-container-low);
+  --mo-comp-elevated-card-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-elevated-card-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
+  --mo-comp-elevated-card-container-shape: var(--mo-sys-shape-corner-medium);
+  --mo-comp-elevated-card-container-shadow-color: var(--mo-sys-color-shadow);
+  --mo-comp-elevated-card-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-elevated-card-icon-size: 24px;
+  --mo-comp-elevated-card-disabled-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-elevated-card-disabled-container-opacity: 0.38;
+  --mo-comp-elevated-card-disabled-container-color: var(--mo-sys-color-surface);
+  --mo-comp-elevated-card-hover-container-elevation: var(--mo-sys-elevation-level2);
+  --mo-comp-elevated-card-hover-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-elevated-card-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-elevated-card-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-elevated-card-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-elevated-card-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+  --mo-comp-elevated-card-focus-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-elevated-card-focus-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-elevated-card-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-elevated-card-pressed-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-elevated-card-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-elevated-card-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-elevated-card-dragged-container-elevation: var(--mo-sys-elevation-level4);
+  --mo-comp-elevated-card-dragged-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-elevated-card-dragged-state-layer-opacity: var(--mo-sys-state-dragged-state-layer-opacity);
 }
 ```
 
 ## Read more
 
-- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
-- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
-- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
-- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
-- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
+- [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it
+- [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token

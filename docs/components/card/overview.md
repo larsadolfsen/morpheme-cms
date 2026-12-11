@@ -1,72 +1,93 @@
 # Card
 
-A card shows content and actions about a single subject, and comes in three variants: elevated, filled and outlined.
+A card shows each item of an `ItemList` as a Material 3 card, in one of three variants: elevated, filled, or outlined.
 
 ```block
 "@type": ItemList
-view: cards
+componentType: OutlinedCard
 itemListElement:
-  - name: Fast
-    description: Static pages served from the edge.
+  - "@type": ListItem
+    position: 1
+    name: Fast
+    description: Pages are static and served from the edge.
     image: /media/fast.webp
     url: /speed/
-  - name: Safe
-    description: No database and no plugins to patch.
+  - "@type": ListItem
+    position: 2
+    name: Safe
+    description: There's no database or plugin to attack.
     icon: shield
 ```
 
-## What it is
+For when to use a card and how it looks, see [Cards](https://m3.material.io/components/cards/overview) in Material 3.
 
-A card:
+## Component types
 
-- Contains related elements.
-- Can contain anything from images to headlines, supporting text, buttons and lists, and can contain other components.
-- Has a flexible layout and size, based on its contents.
+| `componentType` | Page |
+| :--- | :--- |
+| `ElevatedCard` | [Elevated card](elevated.md) |
+| `FilledCard` | [Filled card](filled.md) |
+| `OutlinedCard` | [Outlined card](outlined.md) |
 
-## When to use it
+Changing `componentType` between these values changes only how the cards look. A list of posts shows as cards too: each item is a `BlogPosting`.
 
-Use a card to display content and actions on a single topic. A card can be an entry point into deeper levels of detail or navigation. Cards can be shown together in a grid, a vertical list or a carousel. See [Guidelines](guidelines.md).
+## Fields
 
-## Views
-
-A card is not a block of its own. An [`ItemList`](../../develop/collections.md) block draws its items as cards in these views:
-
-| `view` | Items | What is different |
+| Field | Items | Shown as |
 | :--- | :--- | :--- |
-| `cards` | `ListItem` | One card per item. |
-| `posts` | none stored; the site's latest published `BlogPosting`s | One card per post, newest first. |
+| `name` | All | The headline |
+| `description` | All | The supporting text |
+| `image` | All | The image |
+| `icon` | All | A Material Symbols icon, when the card has no image |
+| `url` | All | The whole card is a link to it |
+| `author` | `BlogPosting` | The subhead |
+| `datePublished` | `BlogPosting` | The subhead, next to the author |
 
-Switching between these views never drops data. A view that doesn't show a field keeps it.
+A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
 
-## Availability
+## Markup
 
-- Material 3 lists the Web status of the card as Unavailable.
+A card with a `url` is an `a` element, and a card without one is a `div`. The cards are items of a `ul`:
 
-## Variants
+```html
+<ul class="mo-block-cards">
+  <li>
+    <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Pages are static and served from the edge.</div>
+      </div>
+    </a>
+  </li>
+</ul>
+```
 
-A card has three variants.
+Each variant page has the full markup and the tokens a theme fills.
 
-| Variant | Page | Container |
-| :--- | :--- | :--- |
-| Elevated card | [Elevated](elevated.md) | A drop shadow, which separates it from the background more than a filled card does and less than an outlined card does. |
-| Filled card | [Filled](filled.md) | Subtle separation from the background, with less emphasis than elevated or outlined cards. |
-| Outlined card | [Outlined](outlined.md) | A visual boundary around the container, which can provide greater emphasis than the other variants. |
+## Accessibility
 
-The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the stored `variant` is `outlined`, `filled` or `elevated`, and a card with no `variant` is outlined. A filled card also takes a `color`: `primary`, `secondary` or `tertiary`, else the surface color.
+- A card with a `url` has the link role and is one tab stop. Enter follows the link
+- A card without a `url` has no role and isn't a tab stop. Its buttons are, in order
+- An image with a `description` in its media record has that text as its alt text. An image without one is hidden from screen readers. See [Data](../../develop/data.md)
+- The base theme meets WCAG 2.2 AA for the card's container, text, and outline colors. A theme must keep the same contrast and a visible focus indicator on every card with a `url`
 
-## Read next
+## Deviations from Material 3
 
-- [Specs](specs.md): anatomy, states, measurements and the fields a card reads.
-- [Guidelines](guidelines.md): when to use a card, and how to lay out a collection of them.
-- [Accessibility](accessibility.md): what the base theme guarantees.
+| Material 3 | Morpheme | Why | Approved |
+| :--- | :--- | :--- | :--- |
+| Space or Enter confirms the action of a card ([Accessibility](https://m3.material.io/components/cards/accessibility), Keyboard navigation) | Enter follows a card's link, and Space scrolls the page | A card with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 
-- [Cards](https://m3.material.io/components/cards/overview) in Material Design 3: what a card is and its variants.
-- [Cards guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use a card and how to lay out a collection.
-- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
+- [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Collections](../../develop/collections.md), for each block and the component that shows it
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 
 ## Notes
 
-- The documented `variant` is stored as `design` in the code: `''` is outlined, then `filled` and `elevated` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`). The `color` of a filled card is stored as `color` (`index.tsx:57`).
-- The documented item `buttons` and `divider` are stored on a card item as `buttons` and `divider`, and only on a card without a link (`src/standard/cards/index.tsx:144-159`, `src/standard/cards/load.ts:14,21`).
+- The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
+- The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). `color` isn't a schema.org field. Should it stay, as a deviation, or go?
+- The code stores whether the cards show an icon, an image, a video, or nothing as one choice for the whole block (`src/standard/cards/view.ts`). That choice isn't a schema.org field either. Should it stay, or should each card show what its item has?
+- The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`
+- The code's card items use `title`, `text`, and `href`, not `name`, `description`, and `url` (`LinkCardProps` in `src/standard/cards/view.ts`)
