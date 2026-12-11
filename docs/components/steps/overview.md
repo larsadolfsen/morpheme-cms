@@ -1,74 +1,58 @@
 # Steps
 
-Steps show items as numbered steps along a line, drawn from an `ItemList` block with `view: steps` whose items are `ListItem`s in ascending order.
+Steps show each entry of an `ItemList` as a numbered step of a process, in order.
 
 ```block
 "@type": ItemList
-view: steps
+componentType: Steps
 name: Get started
 itemListOrder: https://schema.org/ItemListOrderAscending
 itemListElement:
   - "@type": ListItem
     position: 1
-    name: Install
-    description: Run the installer and open the editor.
+    item:
+      "@type": HowToStep
+      name: Install
+      description: Run the installer and open the editor.
   - "@type": ListItem
     position: 2
-    name: Write
-    description: Add a page and write its first block.
+    item:
+      "@type": HowToStep
+      name: Write
+      description: Add a page and write its first block.
   - "@type": ListItem
     position: 3
-    name: Publish
-    description: Publish the site from the editor.
+    item:
+      "@type": HowToStep
+      name: Publish
+      description: Publish the site from the editor.
 ```
 
-## Not a Material 3 component
+Material 3 has no steps component, and the owner approved the name `Steps` on 2026-12-11. Steps are built from Material 3's Lists, for the text and the leading avatar that holds the number, and Divider, for the line that joins one number to the next.
 
-Material 3 has no Steps component. The components index on m3.material.io lists none, and steps are built from the Material 3 parts a list of steps uses: Lists and Divider.
+## Component types
 
-- Lists give the step's text and spacing, and the leading avatar that holds the number. Lists are continuous, vertical indexes of text and images, and a list of steps is the same kind of index.
-- Divider is the line that joins one number to the next. Using it for this is inferred: Material 3 doesn't say a divider joins numbers.
-
-Mapping a part's value onto steps is Morpheme's choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
-
-## Behavior
-
-Steps are an HTML `<ol>`. The `position` of a `ListItem` is the step's number, and the block draws the number from the step's place in the list. Steps take measurements, colors and states from the Material 3 parts, and take behavior from the `<ol>` (Morpheme's choice):
-
-- The order of `itemListElement` is the order of the steps.
-- The keyboard follows native elements: steps have no tab stop, and there is no arrow-key navigation.
-- A step is not selectable and has no stored state.
-
-## When to use it
-
-These are Morpheme's guidelines, not Material 3's:
-
-- Use steps when the order of the items matters, such as how to install a product.
-- Use a [list](../list/overview.md) when the order doesn't matter.
-
-## Which views draw it
-
-| `view` | Component |
+| `componentType` | Page |
 | :--- | :--- |
-| `steps` | Steps |
+| `Steps` | This page |
 
-The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views).
+## Fields
 
-## What it reads
+Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
 
-| Source | Drawn as |
-| :--- | :--- |
-| `ItemList` `name` | not drawn |
-| `ItemList` `url` | not drawn |
-| item `name` | the step's heading, the stored `title` |
-| item `description` | the step's text, the stored `text` |
-| item `url` | not drawn |
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `position` | `ListItem` | The step's number |
+| `name` | `item` | The step's heading |
+| `description` | `item` | The step's text |
 
-The `icon` and `image` of an item are kept and not drawn. See [Collections](../../develop/collections.md#items).
+Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
 
-## HTML
+Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/data-model.md#grid).
 
-The stored data above is drawn as an ordered list. The number is drawn in the markup, hidden from screen readers, because the list's own numbering is not used (`theme/blocks/steps/StepList.tsx`):
+## Markup
+
+Steps are an `ol`. The number is drawn in the markup and hidden from screen readers, because the list's own numbering isn't used:
 
 ```html
 <ol class="mo-block-steps">
@@ -96,36 +80,45 @@ The stored data above is drawn as an ordered list. The number is drawn in the ma
 </ol>
 ```
 
-The `h3` is one level below the heading of the block (Morpheme's choice).
+The `h3` is one level below the block's heading.
 
 ## Tokens
 
-Steps have no tokens of their own. A theme overrides the tokens of the parts it uses. The mapping is inferred, and [Specs](specs.md#tokens) says where each value comes from.
+Steps have no tokens of their own. A theme fills the tokens of the parts they use:
 
 ```css
 :root {
-  --mo-list-list-item-leading-avatar-color: var(--mo-color-primary-container);
-  --mo-list-list-item-leading-avatar-label-color: var(--mo-color-on-primary-container);
-  --mo-list-list-item-leading-avatar-size: 40px;
-  --mo-list-list-item-between-space: var(--mo-measurement-space150);
-  --mo-list-list-item-label-text-color: var(--mo-color-on-surface);
-  --mo-list-list-item-supporting-text-color: var(--mo-color-on-surface-variant);
-  --mo-divider-color: var(--mo-color-outline-variant);
-  --mo-divider-thickness: 1px;
+  --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-primary-container);
+  --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-list-list-item-leading-avatar-size: 40px;
+  --mo-comp-list-list-item-between-space: var(--mo-sys-measurement-space150);
+  --mo-comp-list-list-item-label-text-color: var(--mo-sys-color-on-surface);
+  --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-divider-color: var(--mo-sys-color-outline-variant);
+  --mo-comp-divider-thickness: 1px;
 }
 ```
 
+## Accessibility
+
+- Steps are a native `ol`, so a screen reader announces the number of steps and each step's place
+- Steps have no tab stop and no arrow-key handling, and a step isn't selectable
+- A theme must keep the heading level and the contrast of the text and the number
+
+## Deviations from Material 3
+
+None. Material 3 has no steps component.
+
 ## Read more
 
-- [Specs](specs.md): anatomy, fields, states, measurements and tokens.
-- [Guidelines](guidelines.md): what to put in steps and how they adapt.
-- [Accessibility](accessibility.md): what the base theme guarantees and what a theme must keep.
-- [Collections](../../develop/collections.md#views): the views of an `ItemList`, and its items.
-- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
-- [Lists](https://m3.material.io/components/lists) in Material Design 3: the step's text, spacing and the leading avatar that holds the number.
-- [Divider](https://m3.material.io/components/divider) in Material Design 3: the line that joins one number to the next.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
+- [List](../list/overview.md), for entries whose order doesn't matter
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Lists](https://m3.material.io/components/lists) and [Divider](https://m3.material.io/components/divider) in Material 3, the parts steps are built from
 
 ## Notes
 
-- The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). The documented `ListItem` `position` and `itemListOrder` are not stored.
-- The code has no `url` on a step, so the block draws no link in a step (`theme/blocks/steps/StepList.tsx:6-20`).
+- The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). `position` and `itemListOrder` aren't stored
+- The code has no `url` on a step (`theme/blocks/steps/StepList.tsx:6-20`)
+- `--mo-sys-measurement-space150` isn't in the code
+- Steps don't use `columnSpan` yet. The owner wants steps to sit on the grid too, for example side by side on wide screens, which needs a redesign of the component first

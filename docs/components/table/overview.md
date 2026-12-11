@@ -1,126 +1,134 @@
-# Table
+# Data table
 
-A table shows items as rows with one column for each field the items have, drawn from an `ItemList` block with `view: table`.
+A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have.
 
 ```block
 "@type": ItemList
-view: table
+componentType: DataTable
 name: Plans
-url: /pricing/
 itemListElement:
-  - "@type": Product
-    name: Basic
-    url: /products/basic/
-    description: One site and a free domain.
-    offers: { price: 9, priceCurrency: EUR }
-  - "@type": Product
-    name: Pro
-    url: /products/pro/
-    description: Everything in Basic, plus a custom domain.
-    offers: { price: 19, priceCurrency: EUR }
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Product
+      name: Basic
+      description: One site and a free domain.
+      url: /products/basic/
+      offers:
+        price: 9
+        priceCurrency: EUR
+        priceSpecification:
+          unitText: per month
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Product
+      name: Pro
+      description: Everything in Basic, plus a custom domain.
+      url: /products/pro/
+      offers:
+        price: 19
+        priceCurrency: EUR
+        priceSpecification:
+          unitText: per month
 ```
 
-## Not a Material 3 component
+Material 3 has no table, and the owner approved the name `DataTable` on 2026-12-11. A data table is built from Material 3's Divider, for the line between rows, and Lists, for the row's text styles, height, padding, and focus.
 
-Material 3 has no Table component. The components index on m3.material.io lists none, and a table is built from the Material 3 parts it uses: Divider and Lists.
+## Component types
 
-- Divider is the line between rows.
-- Lists give the row's text styles, height, padding and focus. Lists are continuous, vertical indexes of text and images, and a table row is the same kind of item.
-
-Mapping a part's value onto a table is Morpheme's choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
-
-## When to use it
-
-These are Morpheme's guidelines, not Material 3's:
-
-- Use a table when people compare items by one or more values, such as plans by price.
-- Use a [list](../list/overview.md) when each item has only a name and a line of text.
-- Use cards when each item needs a large image.
-
-## Which views draw it
-
-| `view` | Component |
+| `componentType` | Page |
 | :--- | :--- |
-| `table` | Table |
+| `DataTable` | This page |
 
-The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views).
+## Fields
 
-## What it reads
+A data table reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. A column shows only when an entry has its part, in this order:
 
-The columns are the fields that any item has, in a fixed order. A field no item has gets no column. This order is Morpheme's choice. A column's alignment is stored, and nothing else about a column is.
-
-| Order | Column | Read from |
+| Column | Field | On |
 | :--- | :--- | :--- |
-| 1 | the item's name, with its `icon` or `image` | `name` |
-| 2 | the type fields, for example the price | for example `offers` |
-| 3 | the text | `description` |
+| Media | `image`, `video`, or an avatar from `image` | `item` |
+| Media | `icon`, `iconColor` | `ListItem` |
+| 1 | `name`, a link when the `item` has a `url` | `item` |
+| 2 | `disambiguatingDescription` | `item` |
+| 3 | `description` | `item` |
+| 4 | The price, from `offers` | `item` |
+| 5 | The unit, from `offers.priceSpecification.unitText` | `item` |
+| Last | `potentialAction`, the buttons | `item` |
 
-- The column header is the field's label from the site's language file.
-- Morpheme: the block draws no `<caption>` and no "Show all" link. The scroll box is named with `aria-label`.
-- An item whose type field is empty leaves the cell empty.
+The block stores each column's header text and alignment. The `ItemList`'s `name` is the table's accessible name.
 
-## HTML
+A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
 
-The block draws the stored data as a native table in an outlined card that scrolls sideways on a narrow screen. The headers "Name", "Price" and "Description" are examples. The code draws a table's cells as plain text, in the order of the stored columns (`theme/blocks/table/View.tsx`).
+## Markup
+
+The table is a native `table` in an outlined card that scrolls sideways on a narrow screen:
 
 ```html
 <div
   class="mo-card mo-is-outlined mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
   role="region"
-  aria-label="Table"
+  aria-label="Plans"
   tabindex="0"
 >
   <table>
     <thead>
       <tr>
         <th scope="col" class="mo-block-table__left">Name</th>
-        <th scope="col" class="mo-block-table__right">Price</th>
         <th scope="col" class="mo-block-table__left">Description</th>
+        <th scope="col" class="mo-block-table__right">Price</th>
+        <th scope="col" class="mo-block-table__left">Unit</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td class="mo-block-table__left">Basic</td>
-        <td class="mo-block-table__right">€9</td>
+        <td class="mo-block-table__left"><a href="/products/basic/">Basic</a></td>
         <td class="mo-block-table__left">One site and a free domain.</td>
-      </tr>
-      <tr>
-        <td class="mo-block-table__left">Pro</td>
-        <td class="mo-block-table__right">€19</td>
-        <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
+        <td class="mo-block-table__right">€9</td>
+        <td class="mo-block-table__left">per month</td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
 
-The `aria-label` is the word "Table" in the site's language. The header row is `thead` with `th scope="col"`, and every other cell is a `td`. The class on a cell is its column's alignment: `left`, `center` or `right`.
+A cell's class is its column's alignment: `left`, `center`, or `right`.
 
 ## Tokens
 
-A table has no tokens of its own. A theme overrides the tokens of the parts it uses. The mapping is inferred, and [Specs](specs.md#tokens) says where each value comes from.
+A data table has no tokens of its own. A theme fills the tokens of the parts it uses:
 
 ```css
 :root {
-  --mo-divider-color: var(--mo-color-outline-variant);
-  --mo-divider-thickness: 1px;
-  --mo-list-list-item-container-color: var(--mo-color-surface);
-  --mo-list-list-item-label-text-color: var(--mo-color-on-surface);
-  --mo-list-list-item-supporting-text-color: var(--mo-color-on-surface-variant);
+  --mo-comp-divider-color: var(--mo-sys-color-outline-variant);
+  --mo-comp-divider-thickness: 1px;
+  --mo-comp-list-list-item-container-color: var(--mo-sys-color-surface);
+  --mo-comp-list-list-item-label-text-color: var(--mo-sys-color-on-surface);
+  --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-list-focus-indicator-color: var(--mo-sys-color-secondary);
 }
 ```
 
+## Accessibility
+
+- The table is a native `table` in a scroll box with `role="region"`, a name, and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name
+- Each column header is a `th` with `scope="col"`, so a screen reader names the column with each value. An empty cell stays empty
+- A screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands
+- A theme must keep the `th` elements and their `scope`, a visible focus indicator on the scroll box, the text contrast, and a way to reach every column on a narrow screen
+
+## Deviations from Material 3
+
+None. Material 3 has no table.
+
 ## Read more
 
-- [Specs](specs.md): anatomy, fields, states, measurements and tokens.
-- [Guidelines](guidelines.md): what to put in a table and how it adapts.
-- [Accessibility](accessibility.md): what the base theme guarantees and what a theme must keep.
-- [Collections](../../develop/collections.md#views): the views of an `ItemList` and the list itself.
-- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
-- [Divider](https://m3.material.io/components/divider) in Material Design 3: the line between rows.
-- [Lists](https://m3.material.io/components/lists) in Material Design 3: the row's text styles, height, padding and focus.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [List](../list/overview.md), for entries with only a name and a line of text
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Divider](https://m3.material.io/components/divider) and [Lists](https://m3.material.io/components/lists) in Material 3, the parts a data table is built from
 
 ## Notes
 
-- The code stores a table as a grid of cells with `header`, `striped` and a per-column alignment, not as the items of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`).
-- The column mapping above, from the fields of the items to the columns, the field labels as headers and the name column with its `icon` or `image`, has no code yet. The block draws the cells as plain text, with no link in a row (`theme/blocks/table/View.tsx:36-38`). If the target has a name column that links to the item's `url`, that is not drawn today.
+- The code stores a table as a grid of cells with `header`, `striped`, and an alignment per column, not as the entries of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`)
+- The code draws every cell as plain text, with no link and no media column (`theme/blocks/table/View.tsx:36-38`)
+- The spec keeps columns after the fifth in `cells`. schema.org has no general field for them, and where they go is open

@@ -25,7 +25,9 @@ itemListElement:
 - Every Material 3 component, style and layout, and how Morpheme implements each one.
 - The data model as schema.org describes it. Where the code still stores other names, the page says so in a note at the bottom.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
-- Price cards and testimonials are not Material 3 components, so they have no pages.
+- Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
+- The notice is not a component. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer.
+- Promotions are shown across the site too, so they move from Content to Globals.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 
 ## Data model
@@ -35,7 +37,7 @@ itemListElement:
 - `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
 - Changing `componentType` never changes or drops data.
 - The variant that the code stores as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
-- A variant can have its own component in the code because people use it differently, for example the baseline list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
+- A variant can have its own component in the code because people use it differently, for example the standard list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
 - The schema.org JSON-LD that a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
 
 ## Deviations from schema.org
@@ -46,6 +48,23 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant that shows a block. |
 | `icon` | The name of a Material Symbols icon. |
+
+## Storage
+
+- Morpheme must be a true alternative to WordPress, for small and large sites alike.
+- Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
+- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site. There's one way to render, on every site.
+- Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
+- Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
+- What visitors create, like the cookie banner's consent log, stays in a database.
+- A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
+- Images and videos are in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
+- The site doesn't depend on where its content is stored. Each host has one connector, the only code that knows the host. It covers both content and media: reading, saving, listing, and deleting entries, and uploading, deleting, and listing media.
+- A connector gives each media file as an address the browser fetches directly from storage or its CDN. Only a host without public storage serves media through the site, inside its connector.
+- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every host, through its connector.
+- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. It goes through the same connector: a save writes the entry and its summary in one transaction, and clears the page from the cache.
+- Adding a host means writing its connector, and nothing else.
+- Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
 
@@ -60,3 +79,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 ## Notes
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
+- The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
+- Being explored, not decided: git as an optional backup, which sign-in provider works on every cloud, which hosted SQLite serves AWS, Azure, and Firebase, and D1's size and read limits on the free plan
+- Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
+- Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the first live loader

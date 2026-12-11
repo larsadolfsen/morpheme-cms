@@ -1,24 +1,29 @@
 # Filled card
 
-A filled card has subtle separation from the background, with less emphasis than elevated or outlined cards.
+A filled card is a card with `componentType: FilledCard`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ```block
 "@type": ItemList
-view: cards
-variant: filled
+componentType: FilledCard
 itemListElement:
-  - name: Fast
-    description: Static pages served from the edge.
-    url: /speed/
-  - name: Safe
-    description: No database and no plugins to patch.
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: Fast
+      description: Static pages served from the edge.
+      url: /speed/
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: Safe
+      description: No database and no plugins to patch.
 ```
-
-A filled card provides subtle separation from the background, with less emphasis than an elevated or an outlined card. Its container color role is Surface container highest.
 
 ## Stored data
 
-The `cards` view stores the variant in `variant`, here `filled`.
+`componentType` is `FilledCard`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.
@@ -56,38 +61,36 @@ A theme that uses the filled card fills these tokens. The values come from the t
 
 ```css
 :root {
-  --mo-filled-card-container-color: var(--mo-color-surface-container-highest);
-  --mo-filled-card-container-elevation: var(--mo-elevation-level0);
-  --mo-filled-card-container-shape: var(--mo-shape-corner-medium);
-  --mo-filled-card-container-shadow-color: var(--mo-color-shadow);
-  --mo-filled-card-container-surface-tint-layer-color: var(--mo-color-surface-tint);
-  --mo-filled-card-icon-color: var(--mo-color-primary);
-  --mo-filled-card-icon-size: 24px;
-  --mo-filled-card-disabled-container-elevation: var(--mo-elevation-level0);
-  --mo-filled-card-disabled-container-opacity: 0.38;
-  --mo-filled-card-disabled-container-color: var(--mo-color-on-surface);
-  --mo-filled-card-hover-container-elevation: var(--mo-elevation-level1);
-  --mo-filled-card-hover-state-layer-color: var(--mo-color-on-surface);
-  --mo-filled-card-hover-state-layer-opacity: var(--mo-state-hover-state-layer-opacity);
-  --mo-filled-card-focus-indicator-color: var(--mo-color-secondary);
-  --mo-filled-card-focus-indicator-thickness: var(--mo-state-focus-indicator-thickness);
-  --mo-filled-card-focus-indicator-outline-offset: var(--mo-state-focus-indicator-outer-offset);
-  --mo-filled-card-focus-container-elevation: var(--mo-elevation-level0);
-  --mo-filled-card-focus-state-layer-color: var(--mo-color-on-surface);
-  --mo-filled-card-focus-state-layer-opacity: var(--mo-state-focus-state-layer-opacity);
-  --mo-filled-card-pressed-container-elevation: var(--mo-elevation-level0);
-  --mo-filled-card-pressed-state-layer-color: var(--mo-color-on-surface);
-  --mo-filled-card-pressed-state-layer-opacity: var(--mo-state-pressed-state-layer-opacity);
-  --mo-filled-card-dragged-container-elevation: var(--mo-elevation-level3);
-  --mo-filled-card-dragged-state-layer-color: var(--mo-color-on-surface);
-  --mo-filled-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-filled-card-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-medium);
+  --mo-comp-filled-card-container-shadow-color: var(--mo-sys-color-shadow);
+  --mo-comp-filled-card-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
+  --mo-comp-filled-card-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-filled-card-icon-size: 24px;
+  --mo-comp-filled-card-disabled-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-filled-card-disabled-container-opacity: 0.38;
+  --mo-comp-filled-card-disabled-container-color: var(--mo-sys-color-on-surface);
+  --mo-comp-filled-card-hover-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-filled-card-hover-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-filled-card-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-filled-card-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-filled-card-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-filled-card-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+  --mo-comp-filled-card-focus-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-filled-card-focus-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-filled-card-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-filled-card-pressed-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-filled-card-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-filled-card-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-filled-card-dragged-container-elevation: var(--mo-sys-elevation-level3);
+  --mo-comp-filled-card-dragged-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-filled-card-dragged-state-layer-opacity: var(--mo-sys-state-dragged-state-layer-opacity);
 }
 ```
 
 ## Read more
 
-- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
-- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
-- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
-- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
-- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
+- [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it

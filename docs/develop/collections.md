@@ -92,11 +92,11 @@ numberOfItems: 3
 
 ## Read more
 
+- [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
+- [Data](data.md): how content and its fields are stored.
 - [Cards](https://m3.material.io/components/cards) in Material Design 3: when to use a card and its three variants.
 - [Lists](https://m3.material.io/components/lists) in Material Design 3: continuous, vertical indexes of text and images.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: its layouts and how items scroll.
-- [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
-- [Data](data.md): how content and its fields are stored.
 
 ## Notes
 

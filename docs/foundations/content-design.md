@@ -18,6 +18,6 @@ export const texts = {
 
 ## Read more
 
-- [Content design](https://m3.material.io/foundations/content-design/overview) in Material Design 3: how to write clear interface text.
 - [inLanguage](https://schema.org/inLanguage) on schema.org: the property that names a content's language.
 - [Data](../develop/data.md): how a site's content and its JSON-LD are stored.
+- [Content design](https://m3.material.io/foundations/content-design/overview) in Material Design 3: how to write clear interface text.

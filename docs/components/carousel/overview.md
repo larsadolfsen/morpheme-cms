@@ -1,100 +1,112 @@
 # Carousel
 
-A carousel shows items as a row of mostly visual items that scroll on and off the screen, drawn from an `ItemList` block with `view: carousel`.
+A carousel shows each entry of an `ItemList` as an item of a Material 3 carousel, in one of six layouts.
 
 ```block
 "@type": ItemList
-view: carousel
+componentType: MultiBrowseCarousel
 name: Features
-url: /features/
 itemListElement:
-  - name: Fast
-    description: Static pages served from the edge.
-    image: /media/fast.webp
-    url: /speed/
-  - name: Safe
-    description: No database and no plugins to patch.
-    image: /media/safe.webp
-    url: /security/
-  - name: Simple
-    description: One block, any theme.
-    image: /media/simple.webp
-    url: /simple/
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: Fast
+      description: Pages are static and served from the edge.
+      image: /media/fast.webp
+      url: /speed/
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: Safe
+      description: There's no database or plugin to attack.
+      image: /media/safe.webp
+      url: /security/
 ```
 
-## What it is
+## Component types
 
-A carousel:
+Material 3 calls the carousel's variants layouts.
 
-- Shows a collection of items that can be scrolled on and off the screen.
-- Contains visual items like images or video, along with optional label text.
-- Has six layouts: multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero and full-screen. Layouts can be start-aligned or center-aligned.
-- Gives item visuals a parallax effect when scrolled.
-- Changes the size of items as they move through the carousel, and can show items of various sizes.
-
-Material 3 lists the web implementation as "Unavailable". Morpheme draws the carousel itself.
-
-Updates: in November 2025 Material 3 added a new carousel layout, uncontained multi-aspect ratio.
-
-## When to use it
-
-Carousels display a scrollable list of items. Carousel items emphasize visuals, but can also contain brief text that adapts to the item size.
-
-- Use a carousel for visual items, such as photos, and keep the text short.
-- If the items need a lot of text, consider the uncontained layout, which can show more information, or use a series of [cards](../card/overview.md).
-
-See [Guidelines](guidelines.md) and [Collections](../../develop/collections.md#views).
-
-## Which views draw it
-
-| `view` | Component |
+| `componentType` | Page |
 | :--- | :--- |
-| `carousel` | Carousel |
+| `MultiBrowseCarousel` | [Multi-browse carousel](multi-browse.md) |
+| `UncontainedCarousel` | [Uncontained carousel](uncontained.md) |
+| `UncontainedMultiAspectRatioCarousel` | [Uncontained multi-aspect ratio carousel](uncontained-multi-aspect-ratio.md) |
+| `HeroCarousel` | [Hero carousel](hero.md) |
+| `CenterAlignedHeroCarousel` | [Center-aligned hero carousel](center-aligned-hero.md) |
+| `FullScreenCarousel` | [Full-screen carousel](full-screen.md) |
 
-The other views of an `ItemList` draw other components, so a collection can change its look without changing its data. See [Collections](../../develop/collections.md#views).
+## Fields
 
-## What it reads
+A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. "Card" means only an item the carousel draws as a card, in the uncontained layouts.
 
-The `carousel` view reads the fields every item shares. See [Data](../../develop/data.md) and [Collections](../../develop/collections.md#items).
-
-| Item field | Drawn as |
-| :--- | :--- |
-| `image` | the item's visual |
-| `name` | the item's title (inferred) |
-| `description` | the item's label text (inferred) |
-| `url` | the item links to this address |
-
-The `ItemList`'s own `name` and `url` are explained in [The list itself](../../develop/collections.md#the-list-itself). How each field maps to a part of the item is in [Specs](specs.md#what-it-reads).
-
-## Layouts
-
-The carousel has no variants of its own. Its card items take the three card variants. See [Card](../card/overview.md#variants). The carousel has six layouts, and each has its own measurements. Each layout has a page in this order, which is Material 3's order.
-
-| Layout | Page | Best used for |
+| Field | On | Shown as |
 | :--- | :--- | :--- |
-| Multi-browse | [Multi-browse](multi-browse.md) | Browsing many visual items at once (like photos), dynamic designs |
-| Uncontained | [Uncontained](uncontained.md) | Highly-customized or text-heavy carousels, stacked imaged and text, traditional carousel behavior |
-| Uncontained multi-aspect ratio | [Uncontained multi-aspect ratio](uncontained-multi-aspect-ratio.md) | It has no "best used for" row. Only use this carousel layout if the items have various widths. |
-| Hero | [Hero](hero.md) | Spotlighting very large visual items (like a movie or featured app) |
-| Center-aligned hero | [Center-aligned hero](center-aligned-hero.md) | Centered, large visual items |
-| Full-screen | [Full-screen](full-screen.md) | Vertically-scrolling video or image feeds, immersive experiences |
+| `image`, `video` | `item` | The item |
+| `icon`, `iconColor` | `ListItem` | The item's media |
+| `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
+| `name` | `item` | The brief text |
+| `disambiguatingDescription` | `item` | The subhead, on a card |
+| `description` | `item` | The supporting text, on a card |
+| `url` | `item` | The whole item is a link to it |
+| `potentialAction` | `item` | The action area, on a card without a `url` |
+| `containerColor` | `ListItem` | The card's container color. The text and icons take the matching content color |
+| `name` | `ItemList` | The carousel's accessible name, and the title of the page of all items |
 
-Morpheme: the stored `variant` is the layout: `multi-browse`, `uncontained`, `uncontained-multi-aspect-ratio`, `hero`, `center-aligned-hero` or `full-screen`. A carousel with no `variant` is multi-browse.
+A carousel keeps the `item`'s price and doesn't show it.
 
-## Read next
+A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
 
-- [Specs](specs.md): anatomy, states, tokens and the fields a carousel reads.
-- [Guidelines](guidelines.md): which layout to use, and how a carousel adapts to the screen.
-- [Accessibility](accessibility.md): keyboard, labels, the way to reach every item and reduced motion.
+## Markup
+
+The carousel is a region with a name. Its items are a `ul`, each item a slide, and an item with a `url` is an `a`. The markup leaves out the images and the Show all button's content:
+
+```html
+<div class="mo-carousel mo-is-contained" role="region" aria-roledescription="carousel" aria-label="Features">
+  <ul class="mo-carousel__items" aria-label="Features">
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/speed/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Fast</span>
+            <span class="mo-block-carousel__item-text">Pages are static and served from the edge.</span>
+          </span>
+        </a>
+      </div>
+    </li>
+  </ul>
+</div>
+<div class="mo-block-carousel__show-all">…</div>
+```
+
+Each layout page has the full markup and the tokens a theme fills.
+
+## Accessibility
+
+- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel
+- An item with a `url` is a native link. Enter follows it
+- A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. When the block has a header, an arrow icon button next to it does the same. Both are native `button` elements
+- With reduced motion on, items don't change size as they scroll and have no parallax
+- The base theme meets WCAG 2.2 AA for the item text and the focus indicator. A theme must keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order
+
+## Deviations from Material 3
+
+| Material 3 | Morpheme | Why | Approved |
+| :--- | :--- | :--- | :--- |
+| Space or Enter activates the focused carousel item ([Accessibility](https://m3.material.io/components/carousel/accessibility), Keyboard navigation) | Enter follows an item's link, and Space scrolls the page | An item with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 
-- [Carousel overview](https://m3.material.io/components/carousel/overview) in Material Design 3: what a carousel is and its six layouts.
-- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use each layout.
-- [Cards](../card/overview.md): the component for items that need a lot of text.
-- [Collections](../../develop/collections.md#views): how the `view` of an `ItemList` picks the component.
-- [Data](../../develop/data.md): the fields every item shares.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Card](../card/overview.md), for items with more text
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Overview](https://m3.material.io/components/carousel/overview), [Specs](https://m3.material.io/components/carousel/specs), [Guidelines](https://m3.material.io/components/carousel/guidelines), and [Accessibility](https://m3.material.io/components/carousel/accessibility) of carousels in Material 3
 
 ## Notes
 
-- The documented `variant` is the layout. The code stores it as `layout` (`multi-browse`, `uncontained`, `hero`, `full-screen`), with `multiAspectRatio` and `centerAligned` as separate settings (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`). The code stores the variant of the card items as `design` and `color` (`index.tsx:82,95`).
+- The code stores the layout as `layout`, with `multi-browse`, `uncontained`, `hero`, or `full-screen`, and `multiAspectRatio` and `centerAligned` as separate settings, not as `componentType` (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`)
+- The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`)
+- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel
+- The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`)

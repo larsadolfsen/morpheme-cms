@@ -21,7 +21,7 @@ https://example.com/editor/
 ## Save and publish
 
 - Each save is one commit to the site's repository.
-- A new page is a `Draft` until you publish it. See [Status](data.md#status).
+- A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
 - Publish puts it on the site. Cloudflare builds and deploys the site after each commit.
 - A published page with a future `datePublished` appears at that time.
 
