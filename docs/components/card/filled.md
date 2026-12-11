@@ -5,41 +5,47 @@ A filled card has subtle separation from the background, with less emphasis than
 ```block
 "@type": ItemList
 view: cards
-design: filled
+variant: filled
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
     url: /speed/
   - name: Safe
     description: No database and no plugins to patch.
-    icon: shield
 ```
 
 A filled card provides subtle separation from the background, with less emphasis than an elevated or an outlined card. Its container color role is Surface container highest.
 
 ## Stored data
 
-The `cards` view stores the variant in `design`, here `filled`.
+The `cards` view stores the variant in `variant`, here `filled`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons.
 - The second has none, so it is a container.
+- The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
 ## HTML
 
 ```html
-<ul class="mo-cards">
+<ul class="mo-block-cards">
   <li>
-    <a class="mo-card mo-is-filled" href="/speed/">
-      <h3>Fast</h3>
-      <p>Static pages served from the edge.</p>
+    <a class="mo-card mo-is-filled mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Static pages served from the edge.</div>
+        <div class="mo-card__content">
+          <span class="mo-block-cards__card-more">…</span>
+        </div>
+      </div>
     </a>
   </li>
   <li>
-    <article class="mo-card mo-is-filled">
-      <span class="mo-card-icon" aria-hidden="true">shield</span>
-      <h3>Safe</h3>
-      <p>No database and no plugins to patch.</p>
-    </article>
+    <div class="mo-card mo-is-filled mo-block-cards__card">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Safe</div>
+        <div class="mo-card__supporting">No database and no plugins to patch.</div>
+      </div>
+    </div>
   </li>
 </ul>
 ```

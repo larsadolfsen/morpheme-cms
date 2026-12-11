@@ -5,7 +5,7 @@ The uncontained layout shows items that scroll to the edge of the container.
 ```block
 "@type": ItemList
 view: carousel
-layout: uncontained
+variant: uncontained
 name: Features
 url: /features/
 itemListElement:
@@ -27,7 +27,7 @@ itemListElement:
     url: /light/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The HTML on this page is the same as on the other layout pages. It is repeated here so that each layout page is complete. In the stored data above, `layout` is `uncontained`. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. In the stored data above, `variant` is `uncontained`. The stored data on the other layout pages differs only in `variant`, and the HTML in its layout classes. See [Overview](overview.md#layouts).
 
 ## About this layout
 
@@ -42,40 +42,37 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel__item`.
+A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image and the `data-carousel-*` attributes, the previous and next buttons, and the page indicator.
 
 ```html
-<ul class="mo-carousel" aria-label="Features">
-  <li>
-    <a class="mo-carousel__item" href="/speed/">
-      <img src="/media/fast.webp" alt="" />
-      <span>Fast</span>
-      <span>Static pages served from the edge.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel__item" href="/security/">
-      <img src="/media/safe.webp" alt="" />
-      <span>Safe</span>
-      <span>No database and no plugins to patch.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel__item" href="/simple/">
-      <img src="/media/simple.webp" alt="" />
-      <span>Simple</span>
-      <span>One block, any theme.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel__item" href="/light/">
-      <img src="/media/light.webp" alt="" />
-      <span>Light</span>
-      <span>Pages load before the logo does.</span>
-    </a>
-  </li>
-</ul>
-<a href="/features/">Show all</a>
+<div class="mo-carousel" role="region" aria-roledescription="carousel" aria-label="Features">
+  <ul class="mo-carousel__items" tabindex="0" aria-label="Features">
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
+      <a class="mo-block-carousel__item" href="/speed/">
+        <span class="mo-block-carousel__item-label">
+          <span class="mo-block-carousel__item-title">Fast</span>
+          <span class="mo-block-carousel__item-text">Static pages served from the edge.</span>
+        </span>
+      </a>
+    </li>
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="2 of 3">
+      <a class="mo-block-carousel__item" href="/security/">
+        <span class="mo-block-carousel__item-label">
+          <span class="mo-block-carousel__item-title">Safe</span>
+          <span class="mo-block-carousel__item-text">No database and no plugins to patch.</span>
+        </span>
+      </a>
+    </li>
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="3 of 3">
+      <a class="mo-block-carousel__item" href="/simple/">
+        <span class="mo-block-carousel__item-label">
+          <span class="mo-block-carousel__item-title">Simple</span>
+          <span class="mo-block-carousel__item-text">One block, any theme.</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>
 ```
 
 ## Measurements

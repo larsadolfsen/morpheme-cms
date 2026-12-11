@@ -3,11 +3,12 @@
 A card is either a container that holds actions, or one actionable surface, and never both.
 
 ```html
-<article class="mo-card mo-is-elevated">
-  <h3>Fast</h3>
-  <p>Static pages served from the edge.</p>
-  <a href="/speed/">Read about speed</a>
-</article>
+<a class="mo-card mo-is-elevated mo-block-cards__card" href="/speed/">
+  <div class="mo-card__body">
+    <div class="mo-card__headline">Fast</div>
+    <div class="mo-card__supporting">Static pages served from the edge.</div>
+  </div>
+</a>
 ```
 
 ## Actionable or not

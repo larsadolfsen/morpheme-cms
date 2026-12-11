@@ -38,7 +38,7 @@ Morpheme:
 
 ## Choosing a layout
 
-This table lists what each layout is best used for. Morpheme: the block's `layout` field stores the layout, and a carousel with no `layout` is multi-browse. See [Overview](overview.md#layouts).
+This table lists what each layout is best used for. Morpheme: the stored `variant` is the layout, and a carousel with no `variant` is multi-browse. See [Overview](overview.md#layouts).
 
 | Layout | Best used for |
 | :--- | :--- |

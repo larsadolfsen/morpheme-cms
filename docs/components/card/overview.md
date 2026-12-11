@@ -50,7 +50,7 @@ A card has three variants. Material 3 has no Expressive version of the card, so 
 | Filled card | [Filled](filled.md) | Subtle separation from the background, with less emphasis than elevated or outlined cards. |
 | Outlined card | [Outlined](outlined.md) | A visual boundary around the container, which can provide greater emphasis than the other variants. |
 
-The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the `cards` view and the card items of a carousel store the variant in the block's `design` field: `outlined`, `filled` or `elevated`. A block with no `design` is outlined. A filled card also takes a `color`: `primary`, `secondary` or `tertiary`, else the surface color. The `testimonials` and `price-cards` views have no `design` field and draw outlined cards.
+The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the stored `variant` is `outlined`, `filled` or `elevated`, and a card with no `variant` is outlined. A filled card also takes a `color`: `primary`, `secondary` or `tertiary`, else the surface color. The `testimonials` and `price-cards` views have no `variant` and draw outlined cards.
 
 ## Read next
 

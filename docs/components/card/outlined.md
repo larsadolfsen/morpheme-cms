@@ -4,49 +4,48 @@ An outlined card has a visual boundary around its container, which can provide g
 
 ```block
 "@type": ItemList
-view: price-cards
+view: cards
+variant: outlined
 itemListElement:
-  - "@type": Product
-    name: Basic
-    description: Everything you need to start.
-    offers:
-      price: 9
-      priceCurrency: EUR
-  - "@type": Product
-    name: Pro
-    description: Everything in Basic, plus a custom domain.
-    url: /products/pro/
-    offers:
-      price: 19
-      priceCurrency: EUR
+  - name: Fast
+    description: Static pages served from the edge.
+    url: /speed/
+  - name: Safe
+    description: No database and no plugins to patch.
 ```
 
 An outlined card has a visual boundary around the container and can have greater emphasis than the other variants. Its colors are Surface for the container and Outline variant for the outline.
 
 ## Stored data
 
-The `price-cards` view has no `design` field and always draws outlined cards. The `cards` view draws an outlined card when `design` is `outlined` or left out.
+The `cards` view stores the variant in `variant`, here `outlined`. The `price-cards` and `testimonials` views have no `variant` and draw outlined cards.
 
-- `offers` gives the price, and the site formats it for the visitor.
-- Pro has a `url`, so its whole card is one link.
+- The first item has a `url`, so the whole card is one link and has no buttons.
+- The second has none, so it is a container.
+- The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
 ## HTML
 
 ```html
-<ul class="mo-cards">
+<ul class="mo-block-cards">
   <li>
-    <article class="mo-card mo-is-outlined">
-      <h3>Basic</h3>
-      <p>Everything you need to start.</p>
-      <p><data value="9">€9</data></p>
-    </article>
+    <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Static pages served from the edge.</div>
+        <div class="mo-card__content">
+          <span class="mo-block-cards__card-more">…</span>
+        </div>
+      </div>
+    </a>
   </li>
   <li>
-    <a class="mo-card mo-is-outlined" href="/products/pro/">
-      <h3>Pro</h3>
-      <p>Everything in Basic, plus a custom domain.</p>
-      <p><data value="19">€19</data></p>
-    </a>
+    <div class="mo-card mo-is-outlined mo-block-cards__card">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Safe</div>
+        <div class="mo-card__supporting">No database and no plugins to patch.</div>
+      </div>
+    </div>
   </li>
 </ul>
 ```

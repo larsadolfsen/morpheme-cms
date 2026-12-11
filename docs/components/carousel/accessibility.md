@@ -19,21 +19,30 @@ itemListElement:
 ```
 
 ```html
-<ul class="mo-carousel" aria-label="Features">
-  <li>
-    <a class="mo-carousel__item" href="/speed/">
-      <img src="/media/fast.webp" alt="" />
-      <span>Fast</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel__item" href="/security/">
-      <img src="/media/safe.webp" alt="" />
-      <span>Safe</span>
-    </a>
-  </li>
-</ul>
-<a href="/features/">Show all</a>
+<div class="mo-carousel mo-is-contained mo-is-multi-browse" role="region" aria-roledescription="carousel" aria-label="Features">
+  <ul class="mo-carousel__items" tabindex="0" aria-label="Features">
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/speed/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Fast</span>
+          </span>
+        </a>
+      </div>
+      <span class="mo-carousel__item-ring" aria-hidden="true"></span>
+    </li>
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="2 of 2">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/security/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Safe</span>
+          </span>
+        </a>
+      </div>
+      <span class="mo-carousel__item-ring" aria-hidden="true"></span>
+    </li>
+  </ul>
+</div>
 ```
 
 The example is Morpheme's mapping onto native elements. It is inferred. The `aria-label` is the `ItemList`'s `name`, and the "Show all" link goes to the `ItemList`'s `url`. Both are Morpheme's choice.

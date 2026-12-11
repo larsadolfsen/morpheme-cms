@@ -77,7 +77,7 @@ The carousel has no variants of its own and no Expressive version. Its card item
 | Center-aligned hero | [Center-aligned hero](center-aligned-hero.md) | Centered, large visual items |
 | Full-screen | [Full-screen](full-screen.md) | Vertically-scrolling video or image feeds, immersive experiences |
 
-Morpheme: the block's `layout` field stores the layout: `multi-browse`, `uncontained`, `hero` or `full-screen`. `multiAspectRatio` set to `true` on `uncontained` gives Uncontained multi-aspect ratio, and `centerAligned` set to `true` on `hero` gives Center-aligned hero. A carousel with no `layout` is multi-browse.
+Morpheme: the stored `variant` is the layout: `multi-browse`, `uncontained`, `uncontained-multi-aspect-ratio`, `hero`, `center-aligned-hero` or `full-screen`. A carousel with no `variant` is multi-browse.
 
 ## Read next
 
