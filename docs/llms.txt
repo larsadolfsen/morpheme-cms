@@ -9,7 +9,7 @@
 
 ## Develop
 
-- [Data](develop/data.md): Morpheme keeps each site's content in one database and its media in file storage, and a site, theme, or app reads them through Astro's live content collections.
+- [Data](develop/data.md): The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on.
 - [Collections](develop/collections.md): Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
 - [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.

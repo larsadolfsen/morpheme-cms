@@ -1,6 +1,6 @@
 # Data
 
-Morpheme keeps each site's content in one database and its media in file storage, and a site, theme, or app reads them through Astro's live content collections.
+The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on.
 
 ```astro
 ---
@@ -14,7 +14,7 @@ const { entries } = await getLiveCollection('blog', { keywords: 'recipes', limit
 </ul>
 ```
 
-This shows the three newest posts tagged `recipes`. It works the same on every host, because the code never knows where the content is stored.
+This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage interface, so the code is the same on every host and never knows where the content is stored.
 
 ## Where content lives
 
