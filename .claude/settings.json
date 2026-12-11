@@ -20,6 +20,16 @@
     "refreshInterval": 5
   },
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Before you act: does this fit How Morpheme works in CLAUDE.md, and is it the job of your role (your role skill)?'"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "compact",
