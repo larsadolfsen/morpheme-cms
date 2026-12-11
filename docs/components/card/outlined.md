@@ -4,56 +4,55 @@ An outlined card has a visual boundary around its container, which can provide g
 
 ```block
 "@type": ItemList
-view: price-cards
+view: cards
+variant: outlined
 itemListElement:
-  - "@type": Product
-    name: Basic
-    description: Everything you need to start.
-    offers:
-      price: 9
-      priceCurrency: EUR
-  - "@type": Product
-    name: Pro
-    description: Everything in Basic, plus a custom domain.
-    url: /products/pro/
-    offers:
-      price: 19
-      priceCurrency: EUR
+  - name: Fast
+    description: Static pages served from the edge.
+    url: /speed/
+  - name: Safe
+    description: No database and no plugins to patch.
 ```
 
-Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says outlined cards have a visual boundary around the container and can have greater emphasis than the other variants. The [Specs tab](https://m3.material.io/components/cards/specs) lists its colors as Surface for the container and Outline variant for the outline.
+An outlined card has a visual boundary around the container and can have greater emphasis than the other variants. Its colors are Surface for the container and Outline variant for the outline.
 
 ## Stored data
 
-The `price-cards` view draws each item as a card. The theme draws it as an outlined card.
+The `cards` view stores the variant in `variant`, here `outlined`.
 
-- `offers` gives the price, and the site formats it for the visitor.
-- Pro has a `url`, so its whole card is one link.
+- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
+- The second has none, so it is a container.
+- The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
 ## HTML
 
 ```html
-<ul class="mo-cards">
+<ul class="mo-block-cards">
   <li>
-    <article class="mo-outlined-card">
-      <h3>Basic</h3>
-      <p>Everything you need to start.</p>
-      <p><data value="9">€9</data></p>
-    </article>
+    <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Static pages served from the edge.</div>
+        <div class="mo-card__content">
+          <span class="mo-block-cards__card-more">…</span>
+        </div>
+      </div>
+    </a>
   </li>
   <li>
-    <a class="mo-outlined-card" href="/products/pro/">
-      <h3>Pro</h3>
-      <p>Everything in Basic, plus a custom domain.</p>
-      <p><data value="19">€19</data></p>
-    </a>
+    <div class="mo-card mo-is-outlined mo-block-cards__card">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Safe</div>
+        <div class="mo-card__supporting">No database and no plugins to patch.</div>
+      </div>
+    </div>
   </li>
 </ul>
 ```
 
 ## Tokens
 
-A theme that uses the outlined card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: its token table (Light, Default) gives a hex value for every color, and its Color section gives role names only. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.outlined-card` alone.
+A theme that uses the outlined card fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.outlined-card.json`, which resolves every token to a value.
 
 ```css
 :root {
@@ -90,3 +89,11 @@ A theme that uses the outlined card fills these tokens. The colors, opacities an
   --mo-outlined-card-dragged-outline-color: var(--mo-color-outline-variant);
 }
 ```
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
+- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
+- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
+- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
+- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
