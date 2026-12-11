@@ -65,7 +65,8 @@ Every entry in a list is a `ListItem`, whatever component shows it. An entry has
 | :--- | :--- | :--- |
 | `ListItem` | `position` | The entry's place in the list |
 | `ListItem` | `icon` | A Material Symbols icon |
-| `ListItem` | `iconColor` | The icon's Material 3 color role, like `tertiary` |
+| `ListItem` | `containerColor` | The background's Material 3 color role, like `tertiary-container` |
+| `ListItem` | `iconColor` | The icon's Material 3 color role, like `tertiary`, when the icon stands out |
 | `ListItem` | `divider` | A line above the entry's buttons |
 | `item` | `@type` | What the content is |
 | `item` | `name` | The headline |
@@ -114,6 +115,12 @@ The type says what the content is, not how it looks. A list of questions stays a
 ## Media
 
 An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or carousel shows an image as an avatar is a setting of the block.
+
+## Color
+
+- `containerColor` is the entry's background, the CSS `background-color`. Its value is a Material 3 color role, like `tertiary-container`. Only components with a container use it, and the others keep it
+- The content color, the CSS `color` of the text and icons, isn't stored. It follows from the container color as Material 3 pairs them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
+- `iconColor` is the one exception: an icon that should stand out takes its own color role
 
 ## Price
 
@@ -167,16 +174,17 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType`, `icon`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
+- `componentType`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds four fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds five fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
+| `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
