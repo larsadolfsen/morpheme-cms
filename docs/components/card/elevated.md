@@ -15,7 +15,7 @@ itemListElement:
     icon: shield
 ```
 
-Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says elevated cards have a drop shadow, with more separation from the background than filled cards and less than outlined cards. The [Specs tab](https://m3.material.io/components/cards/specs) lists its container color role as Surface container low.
+An elevated card has a drop shadow, with more separation from the background than a filled card and less than an outlined card. Its container color role is Surface container low.
 
 ## Stored data
 
@@ -48,7 +48,7 @@ The `cards` view draws each item as a card. The theme draws it as an elevated ca
 
 ## Tokens
 
-A theme that uses the elevated card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: its token table (Light, Default) gives a hex value for every color, and its Color section gives role names only. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.elevated-card` alone.
+A theme that uses the elevated card fills these tokens. The colors, opacities and sizes are the values of the Material 3 token table (Light, Default), which gives a hex value for every color, while the color section of the specs gives role names only. The container elevation levels and the shape are not given as text, so they come from the Material 3 token file for `md.comp.elevated-card` alone.
 
 ```css
 :root {
@@ -79,3 +79,11 @@ A theme that uses the elevated card fills these tokens. The colors, opacities an
   --mo-elevated-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
 }
 ```
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
+- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
+- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
+- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
+- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.

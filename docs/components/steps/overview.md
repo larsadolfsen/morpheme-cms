@@ -21,16 +21,16 @@ itemListElement:
 
 ## Not a Material 3 component
 
-Material 3 has no Steps component. The components index on m3.material.io lists none, and this page was written from the Material 3 parts a list of steps uses: [Lists](https://m3.material.io/components/lists) and [Divider](https://m3.material.io/components/divider). I read the Overview, Specs, Guidelines and Accessibility tabs of both.
+Material 3 has no Steps component. The components index on m3.material.io lists none, and steps are built from the Material 3 parts a list of steps uses: Lists and Divider.
 
-- Lists give the step's text and spacing, and the leading avatar that holds the number. Material 3 says "lists are continuous, vertical indexes of text and images" (Lists, Overview tab), and a list of steps is the same kind of index.
+- Lists give the step's text and spacing, and the leading avatar that holds the number. Lists are continuous, vertical indexes of text and images, and a list of steps is the same kind of index.
 - Divider is the line that joins one number to the next. Using it for this is inferred: Material 3 doesn't say a divider joins numbers.
 
-Mapping a part's value onto steps is Morpheme's own choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
+Mapping a part's value onto steps is Morpheme's choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
 
 ## Behavior
 
-Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. A theme takes measurements, colors and states from the Material 3 parts, and takes behavior from the `<ol>` (Morpheme's own):
+Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. A theme takes measurements, colors and states from the Material 3 parts, and takes behavior from the `<ol>` (Morpheme's choice):
 
 - The order of `itemListElement` is the order of the steps.
 - The keyboard follows native elements: Tab reaches each link, and there is no arrow-key navigation.
@@ -38,7 +38,7 @@ Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. A 
 
 ## When to use it
 
-These are Morpheme's own guidelines, not Material 3's:
+These are Morpheme's guidelines, not Material 3's:
 
 - Use steps when the order of the items matters, such as how to install a product.
 - Use a [list](../list/overview.md) when the order doesn't matter.
@@ -63,13 +63,6 @@ The other views of an `ItemList` draw other components, so a list of items can c
 
 The `icon` and `image` of an item are kept and not drawn. See [Collections](../../develop/collections.md#items).
 
-## Where to read more
-
-- [Specs](specs.md): anatomy, fields, states, measurements and tokens
-- [Guidelines](guidelines.md): what to put in steps and how they adapt
-- [Accessibility](accessibility.md): what the base theme guarantees and what a theme must keep
-- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made
-
 ## HTML
 
 A theme draws the stored data above as an ordered list. The number before each step is drawn by the list itself, with a CSS counter, so it is not in the markup:
@@ -91,7 +84,7 @@ A theme draws the stored data above as an ordered list. The number before each s
 </ol>
 ```
 
-The `h3` is one level below the heading of the block (Morpheme's own).
+The `h3` is one level below the heading of the block (Morpheme's choice).
 
 ## Tokens
 
@@ -109,3 +102,13 @@ Steps have no tokens of their own. A theme overrides the tokens of the parts it 
   --mo-divider-thickness: 1px;
 }
 ```
+
+## Read more
+
+- [Specs](specs.md): anatomy, fields, states, measurements and tokens.
+- [Guidelines](guidelines.md): what to put in steps and how they adapt.
+- [Accessibility](accessibility.md): what the base theme guarantees and what a theme must keep.
+- [Collections](../../develop/collections.md#views): the views of an `ItemList`, and its items.
+- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
+- [Lists](https://m3.material.io/components/lists) in Material Design 3: the step's text, spacing and the leading avatar that holds the number.
+- [Divider](https://m3.material.io/components/divider) in Material Design 3: the line that joins one number to the next.

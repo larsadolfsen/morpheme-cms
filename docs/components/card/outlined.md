@@ -21,7 +21,7 @@ itemListElement:
       priceCurrency: EUR
 ```
 
-Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says outlined cards have a visual boundary around the container and can have greater emphasis than the other variants. The [Specs tab](https://m3.material.io/components/cards/specs) lists its colors as Surface for the container and Outline variant for the outline.
+An outlined card has a visual boundary around the container and can have greater emphasis than the other variants. Its colors are Surface for the container and Outline variant for the outline.
 
 ## Stored data
 
@@ -53,7 +53,7 @@ The `price-cards` view draws each item as a card. The theme draws it as an outli
 
 ## Tokens
 
-A theme that uses the outlined card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: its token table (Light, Default) gives a hex value for every color, and its Color section gives role names only. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.outlined-card` alone.
+A theme that uses the outlined card fills these tokens. The colors, opacities and sizes are the values of the Material 3 token table (Light, Default), which gives a hex value for every color, while the color section of the specs gives role names only. The container elevation levels and the shape are not given as text, so they come from the Material 3 token file for `md.comp.outlined-card` alone.
 
 ```css
 :root {
@@ -90,3 +90,11 @@ A theme that uses the outlined card fills these tokens. The colors, opacities an
   --mo-outlined-card-dragged-outline-color: var(--mo-color-outline-variant);
 }
 ```
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
+- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
+- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
+- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
+- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.

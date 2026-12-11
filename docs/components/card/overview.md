@@ -17,7 +17,7 @@ itemListElement:
 
 ## What it is
 
-Per the [Overview tab on m3.material.io](https://m3.material.io/components/cards/overview), a card:
+A card:
 
 - Contains related elements.
 - Can contain anything from images to headlines, supporting text, buttons and lists, and can contain other components.
@@ -25,7 +25,7 @@ Per the [Overview tab on m3.material.io](https://m3.material.io/components/cards
 
 ## When to use it
 
-From **Usage** on the [Guidelines tab](https://m3.material.io/components/cards/guidelines): use a card to display content and actions on a single topic. A card can be an entry point into deeper levels of detail or navigation. Cards can be shown together in a grid, a vertical list or a carousel. See [Guidelines](guidelines.md).
+Use a card to display content and actions on a single topic. A card can be an entry point into deeper levels of detail or navigation. Cards can be shown together in a grid, a vertical list or a carousel. See [Guidelines](guidelines.md).
 
 ## Views
 
@@ -42,18 +42,24 @@ Switching between these views never drops data. A view that doesn't show a field
 
 ## Variants
 
-The Overview tab on m3.material.io prints three variants. It prints no Expressive version of the card, so none comes first.
+A card has three variants. Material 3 has no Expressive version of the card, so none comes first.
 
 | Variant | Page | Container |
 | :--- | :--- | :--- |
-| Elevated card | [Elevated](elevated.md) | Per the Guidelines tab: a drop shadow, which separates it from the background more than a filled card does and less than an outlined card does. |
-| Filled card | [Filled](filled.md) | Per the Guidelines tab: subtle separation from the background, with less emphasis than elevated or outlined cards. |
-| Outlined card | [Outlined](outlined.md) | Per the Guidelines tab: a visual boundary around the container, which can provide greater emphasis than the other variants. |
+| Elevated card | [Elevated](elevated.md) | A drop shadow, which separates it from the background more than a filled card does and less than an outlined card does. |
+| Filled card | [Filled](filled.md) | Subtle separation from the background, with less emphasis than elevated or outlined cards. |
+| Outlined card | [Outlined](outlined.md) | A visual boundary around the container, which can provide greater emphasis than the other variants. |
 
-The variants offer the same legibility and function, so the variant is a matter of style alone ([Guidelines tab](https://m3.material.io/components/cards/guidelines)). Morpheme: the theme chooses the variant for every card on the site. A writer doesn't choose it, and the stored data has no field for it.
+The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the theme chooses the variant for every card on the site. A writer doesn't choose it, and the stored data has no field for it.
 
 ## Read next
 
 - [Specs](specs.md): anatomy, states, measurements and the fields a card reads.
 - [Guidelines](guidelines.md): when to use a card, and how to lay out a collection of them.
 - [Accessibility](accessibility.md): what the base theme guarantees.
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards/overview) in Material Design 3: what a card is and its variants.
+- [Cards guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use a card and how to lay out a collection.
+- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.

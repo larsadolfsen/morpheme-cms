@@ -36,13 +36,13 @@ itemListElement:
 <a href="/features/">Show all</a>
 ```
 
-The example is Morpheme's mapping of the tab's text onto native elements. It is inferred, not printed by the tab. The `aria-label` is the `ItemList`'s `name`, and the "Show all" link goes to the `ItemList`'s `url`. Both are Morpheme's own mapping, not the tab's.
+The example is Morpheme's mapping onto native elements. It is inferred. The `aria-label` is the `ItemList`'s `name`, and the "Show all" link goes to the `ItemList`'s `url`. Both are Morpheme's choice.
 
-Each section says which section of the [Accessibility tab on m3.material.io](https://m3.material.io/components/carousel/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
+A statement marked Morpheme is Morpheme's choice.
 
 ## What people must be able to do
 
-From **Use cases**: people should be able to use assistive technology to:
+People should be able to use assistive technology to:
 
 - Navigate to the carousel container.
 - Navigate between different carousel items.
@@ -51,50 +51,40 @@ From **Use cases**: people should be able to use assistive technology to:
 
 ## Reaching every item
 
-From **Requirements on scrolling pages**:
-
 - On vertically scrolling pages, carousels require an accessible way to view all the items without horizontally scrolling. This doesn't apply to full-screen carousels.
 - Material recommends a Show all button below the carousel, which opens a dedicated vertically scrolling page of all carousel items. The button has a padding of 4dp.
 - If the carousel has a header, an arrow icon button can replace the Show all button. Place the arrow directly next to the header or in the same row. The header is also displayed on the page of all items. Headers align with the leading edge, and the arrow icon has a size of 48dp.
 - Avoid customizing the solution when possible. If a product needs an alternative, add a Show all button in nearby navigation, or add alternative control buttons close to the carousel.
-- Don't (callouts): avoid adding buttons into the carousel container or beside it, and place any buttons above or below the carousel. Don't cover the carousel with buttons or other UI.
+- Avoid adding buttons into the carousel container or beside it, and place any buttons above or below the carousel. Don't cover the carousel with buttons or other UI.
 
-Morpheme's own statements, not the tab's:
+Morpheme's choice:
 
 - The `ItemList`'s own `url` is where to see all its items. When the carousel has a `url`, the base theme draws a "Show all" link after the carousel, which is Morpheme's version of the Show all button.
-- A carousel without a `url` gets no link. On a page that scrolls vertically, the writer should add one, because the tab requires "an accessible way to view all the items without horizontally scrolling".
+- A carousel without a `url` gets no link. On a page that scrolls vertically, the writer should add one, because carousels require "an accessible way to view all the items without horizontally scrolling".
 - The data model has no field for an arrow icon button, so the carousel doesn't draw one.
 
 ## Keyboard
 
-From **Interaction & style**, "Initial focus":
-
 - When navigating to a carousel using assistive technology, Tab places initial focus on the first carousel item. Then Tab or the arrow keys navigate the items.
 - The up and down arrow keys leave the carousel and focus the next element on the page, like the Show all button.
-- Do (callout): "Set initial focus on the first carousel item, and use arrows to navigate items".
-- Don't (callout): "Avoid focusing on the carousel container".
+- Do: set initial focus on the first carousel item, and use arrows to navigate items.
+- Don't: avoid focusing on the carousel container.
 
-From **Keyboard navigation**:
-
-| Key | Action (Accessibility tab) |
+| Key | Action |
 | :--- | :--- |
 | Tab or arrows | Moves to the previous or next carousel item |
 | Space or Enter | Activates the focused carousel item |
 
-Morpheme: a carousel item with a link follows it with Enter only. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The other keys are the target for a theme. How the base theme handles them today isn't stated on this page.
+Morpheme: a carousel item with a link follows it with Enter only. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The other keys are the target for a theme. How the base theme handles them today isn't stated on this page.
 
 ## Screen readers
-
-From **Labeling elements**:
 
 - The carousel container has the container role, and is labelled appropriately.
 - Each carousel may have a different number of items, so the label reads out the total number of items and the current item in focus.
 
-Morpheme: the container is a `ul` whose `aria-label` is the `ItemList`'s `name`, and each item is an `li`. This mapping is inferred. The tab prints no HTML for its "container role", and this page doesn't say how a screen reader reads the label's item count.
+Morpheme: the container is a `ul` whose `aria-label` is the `ItemList`'s `name`, and each item is an `li`. This mapping is inferred. Material 3 gives no HTML for its "container role", and this page doesn't say how a screen reader reads the label's item count.
 
 ## Pointer
-
-From **Interaction & style**, "Touch" and "Cursor":
 
 - Tapping a carousel item changes the shape slightly and creates a touch ripple.
 - The hover state provides a visual cue that the item is interactive.
@@ -102,18 +92,21 @@ From **Interaction & style**, "Touch" and "Cursor":
 
 ## Reduced motion
 
-From **Reduced motion**:
-
 - When reduced motion settings are on, the parallax effect should be removed and carousel items should no longer expand as they come into view. All items are the same size.
 - Carousels with reduced motion reach the edges of the window to avoid clipping visuals.
 - For hero carousels with reduced motion, the small carousel item is only partially shown on screen.
 
 ## What a theme must keep
 
-Morpheme's own rules, except where a tab is named.
+Morpheme's choice, except the way to reach every item and the reduced-motion behavior, which Material 3 requires.
 
 - The same contrast of the focus indicator and of the item text as the base theme.
 - A focus indicator on every item that has a `url`.
-- A way to reach every item without horizontal scrolling on a vertically scrolling page (Accessibility tab).
+- A way to reach every item without horizontal scrolling on a vertically scrolling page.
 - The DOM order as the reading order. Don't reorder items with CSS.
-- Reduced-motion behavior as the tab prints it (Accessibility tab).
+- Reduced-motion behavior as in [Reduced motion](#reduced-motion).
+
+## Read more
+
+- [Carousel accessibility](https://m3.material.io/components/carousel/accessibility) in Material Design 3: use cases, scrolling-page requirements, focus, keys, labels and reduced motion.
+- [Carousel specs](specs.md#deviations-from-material-3): the approved deviation on the key that follows an item's link.
