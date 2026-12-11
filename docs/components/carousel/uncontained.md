@@ -7,7 +7,6 @@ An uncontained carousel is a carousel with `componentType: UncontainedCarousel`,
 ```block
 "@type": ItemList
 componentType: UncontainedCarousel
-name: Features
 itemListElement:
   - "@type": ListItem
     position: 1
@@ -15,7 +14,7 @@ itemListElement:
       "@type": Thing
       name: Fast
       description: Static pages served from the edge.
-      image: /media/fast.webp
+      image: { "@id": m1fa }
       url: /speed/
   - "@type": ListItem
     position: 2
@@ -23,7 +22,7 @@ itemListElement:
       "@type": Thing
       name: Safe
       description: No database and no plugins to patch.
-      image: /media/safe.webp
+      image: { "@id": m2sa }
       url: /security/
   - "@type": ListItem
     position: 3
@@ -31,7 +30,7 @@ itemListElement:
       "@type": Thing
       name: Simple
       description: One block, any theme.
-      image: /media/simple.webp
+      image: { "@id": m3si }
       url: /simple/
 ```
 

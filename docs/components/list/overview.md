@@ -12,7 +12,7 @@ itemListElement:
     item:
       "@type": Thing
       name: Fast
-      description: Pages are static and served from the edge.
+      description: Pages are served from the edge.
       url: /speed/
   - "@type": ListItem
     position: 2
@@ -20,7 +20,7 @@ itemListElement:
     item:
       "@type": Thing
       name: Safe
-      description: There's no database or plugin to attack.
+      description: There's no plugin to attack.
       url: /security/
 ```
 
@@ -65,7 +65,7 @@ A list is a `ul`. A row with a `url` is an `a`, and a row without one is a `div`
       <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
       <span class="mo-list__item-content">
         <span class="mo-list__item-headline">Fast</span>
-        <span class="mo-list__item-supporting">Pages are static and served from the edge.</span>
+        <span class="mo-list__item-supporting">Pages are served from the edge.</span>
       </span>
     </a>
   </li>
@@ -79,7 +79,7 @@ Each variant page has the full markup and the tokens a theme fills.
 - A list is a native `ul`, and a row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
 - A list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles
 - A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names
-- Icons are hidden from screen readers. A leading image has an empty `alt` unless its media record has a `description`
+- Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`
 - The focus indicator uses `--mo-comp-list-focus-indicator-color`, and a theme must keep it visible
 
 ## Deviations from Material 3

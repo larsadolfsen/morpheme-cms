@@ -5,23 +5,22 @@ A carousel shows each entry of an `ItemList` as an item of a Material 3 carousel
 ```block
 "@type": ItemList
 componentType: MultiBrowseCarousel
-name: Features
 itemListElement:
   - "@type": ListItem
     position: 1
     item:
       "@type": Thing
       name: Fast
-      description: Pages are static and served from the edge.
-      image: /media/fast.webp
+      description: Pages are served from the edge.
+      image: { "@id": m1fa }
       url: /speed/
   - "@type": ListItem
     position: 2
     item:
       "@type": Thing
       name: Safe
-      description: There's no database or plugin to attack.
-      image: /media/safe.webp
+      description: There's no plugin to attack.
+      image: { "@id": m2sa }
       url: /security/
 ```
 
@@ -71,7 +70,7 @@ The carousel is a region with a name. Its items are a `ul`, each item a slide, a
         <a class="mo-block-carousel__item" href="/speed/">
           <span class="mo-block-carousel__item-label">
             <span class="mo-block-carousel__item-title">Fast</span>
-            <span class="mo-block-carousel__item-text">Pages are static and served from the edge.</span>
+            <span class="mo-block-carousel__item-text">Pages are served from the edge.</span>
           </span>
         </a>
       </div>
@@ -110,3 +109,4 @@ Each layout page has the full markup and the tokens a theme fills.
 - The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`)
 - The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel
 - The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`)
+- The code labels the carousel with `aria-label` from its `header`. In the data model, the carousel is named by the heading right above it, with `aria-labelledby`

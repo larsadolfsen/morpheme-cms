@@ -5,7 +5,6 @@ A button group shows each entry of an `ItemList` as a Material 3 button that lin
 ```block
 "@type": ItemList
 componentType: StandardButtonGroup
-name: Pages
 itemListElement:
   - "@type": ListItem
     position: 1
