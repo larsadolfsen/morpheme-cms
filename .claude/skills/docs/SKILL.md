@@ -45,6 +45,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - Write for every site and every theme: never write "the theme draws" or "the theme chooses". Examples use made-up, neutral content and names, never a real person or site.
 - A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
+- A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
 - Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
