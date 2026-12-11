@@ -160,7 +160,7 @@ Most components place their entries on Material 3's column grid, which has 4 col
 - Without `columnSpan`, the component's default applies. A card is 4 columns wide, an image grid tile 2, and a list row the full width. Each component page gives its default
 - An entry is never wider than the grid. At compact, an entry 6 columns wide fills the 4 columns
 - One entry per row, at full width, is a vertical list
-- A carousel, a data table, and steps don't use `columnSpan`. A carousel scrolls its entries in one row, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back
+- A carousel, a data table, and steps don't use `columnSpan`. Steps will, after a redesign. A carousel scrolls its entries in one row, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back
 - In the editor, a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
 
 ## Breakpoints

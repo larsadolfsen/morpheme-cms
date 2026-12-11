@@ -123,3 +123,4 @@ None. Material 3 has no steps component.
 - The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). `position` and `itemListOrder` aren't stored
 - The code has no `url` on a step (`theme/blocks/steps/StepList.tsx:6-20`)
 - `--mo-sys-measurement-space150` isn't in the code
+- Steps don't use `columnSpan` yet. The owner wants steps to sit on the grid too, for example side by side on wide screens, which needs a redesign of the component first
