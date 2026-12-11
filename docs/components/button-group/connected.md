@@ -20,7 +20,7 @@ itemListElement:
 
 ## HTML
 
-The tabs print no HTML, so this markup is inferred from them: Morpheme's own. The button style, here `mo-filled-tonal-button`, is the base theme's choice, as with the card variant.
+The tabs print no HTML, so this markup is inferred from them: Morpheme's own. The button style, here `mo-filled-tonal-button`, is the base theme's choice.
 
 ```html
 <div class="mo-connected-button-group">

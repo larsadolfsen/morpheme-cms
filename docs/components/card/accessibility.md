@@ -27,9 +27,9 @@ From **Keyboard**, **Focus** and **Keyboard navigation**:
 - A focus indicator appears around actionable elements when tabbing through cards.
 - Directly actionable cards are tab stops. Tab moves to the next card container.
 - A non-actionable card is not a tab stop. Every actionable element in it is, and all of them are visited before focus moves to the next card.
-- Space or Enter confirms the action.
+- Space or Enter: Confirm action.
 
-Morpheme: a link is followed with Enter.
+Morpheme: a link is followed with Enter only. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation awaiting the owner: see [Deviations from Material 3](specs.md#deviations-from-material-3).
 
 ## Screen readers
 
