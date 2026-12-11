@@ -1,97 +1,102 @@
 # List
 
-A list shows items as a continuous, vertical index of text and images, drawn from an `ItemList` block with `view: list`.
+A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two variants: baseline or segmented.
 
 ```block
 "@type": ItemList
-view: list
+componentType: BaselineList
 itemListElement:
-  - name: Fast
-    description: Static pages served from the edge.
+  - "@type": ListItem
+    position: 1
     icon: bolt
-    url: /speed/
-  - name: Safe
-    description: No database and no plugins to patch.
+    item:
+      "@type": Thing
+      name: Fast
+      description: Pages are static and served from the edge.
+      url: /speed/
+  - "@type": ListItem
+    position: 2
     icon: shield
-    url: /security/
+    item:
+      "@type": Thing
+      name: Safe
+      description: There's no database or plugin to attack.
+      url: /security/
 ```
 
-## When to use it
+## Component types
 
-People use lists to find a specific item and act on it, so items should be short and easy to scan. Use a list when:
-
-- each item has a short title and at most a few lines of text
-- the items have a logical order, such as alphabetical or numerical
-- the item can link to a page
-
-Use [cards](https://m3.material.io/components/cards) when each item needs a large image or several actions. See [Collections](../../develop/collections.md#views) for every view.
-
-## Which views draw it
-
-| `view` | Component |
+| `componentType` | Page |
 | :--- | :--- |
-| `list` | List |
+| `BaselineList` | [Baseline list](baseline.md) |
+| `SegmentedList` | [Segmented list](segmented.md) |
 
-The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views). The `expand` view shows items that open to show their `description`. It's an [Expandable list](../expandable-list/overview.md), not a List, and expanding lists have their own token set.
+The segmented list has its own markup, and it's still a variant of the List: changing `componentType` between the two changes only how the rows look.
 
-## What it reads
+## Fields
 
-The `list` view reads the fields every item shares. See [Data](../../develop/data.md) and [Collections](../../develop/collections.md#items).
+A list reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
 
-| Item field | Drawn as |
-| :--- | :--- |
-| `name` | label text |
-| `description` | supporting text |
-| `image` | leading image |
-| `icon` | leading icon |
-| `url` | the item links to this address |
-
-A list draws links or plain items, never a selection control. See [Specs](specs.md#what-it-reads).
-
-## What a writer can set
-
-- Limit how many rows show. The rest sit behind a Show more button.
-- Add one text button under the last row.
-- Choose what leads an item that has an `image`: an avatar, a square image or a landscape image.
-- Turn the multi-column layout off, so the rows always sit in one column.
-
-## Variants
-
-A writer picks a variant with `variant`. A list without a `variant` is `standard`.
-
-| `variant` | Use it | Page |
+| Field | On | Shown as |
 | :--- | :--- | :--- |
-| `standard` | for rows with square corners that stand on the page. | [Baseline list](baseline.md) |
-| `segmented` | for rows that each sit on a surface of their own, with a small gap between them. | [Baseline list](baseline.md) |
+| `icon`, `iconColor` | `ListItem` | The leading icon |
+| `image` | `item` | The leading avatar or leading image, as the block says |
+| `video` | `item` | The leading media |
+| `disambiguatingDescription` | `item` | The overline |
+| `name` | `item` | The label text |
+| `description` | `item` | The supporting text |
+| `offers` | `item` | The trailing text: the price |
+| `url` | `item` | The whole row is a link to it |
+| `potentialAction` | `item` | One trailing icon button, or a menu when there are several |
+| `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
 
-The variant is a visual choice and doesn't change how a list behaves.
+The block sets what leads a row with an image: an avatar, a square image, or a landscape image. It can also limit how many rows show, with the rest behind a Show more button.
 
-## In Material 3
+## Markup
 
-Material 3 lists these resources for the component:
+A list is a `ul`. A row with a `url` is an `a`, and a row without one is a `div`:
 
-| Type           | Resource                                | Status      |
-| :------------- | :-------------------------------------- | :---------- |
-| Design         | Design Kit (Figma)                      | Available   |
-| Implementation | Flutter                                 | Available   |
-| Implementation | Jetpack Compose                         | Available   |
-| Implementation | Jetpack Compose: Expressive             | Available   |
-| Implementation | Android Views (MDC-Android)             | Available   |
-| Implementation | Android Views (MDC-Android): Expressive | Available   |
-| Implementation | Web                                     | Available   |
-| Implementation | Web: Expressive                         | Unavailable |
+```html
+<ul class="mo-list mo-is-not-prose mo-block-list">
+  <li>
+    <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
+      <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
+      <span class="mo-list__item-content">
+        <span class="mo-list__item-headline">Fast</span>
+        <span class="mo-list__item-supporting">Pages are static and served from the edge.</span>
+      </span>
+    </a>
+  </li>
+</ul>
+```
 
-Under **M3 Expressive update**, Material 3 says that lists have a new segmented visual style, an improved selection treatment and support for slots, and records one update:
+Each variant page has the full markup and the tokens a theme fills.
 
-- **December 2025:** an expressive list was added and is recommended for new designs, and the baseline list is still available. New visual styles: standard or segmented, highlighted selection states and flexible slots. Supported platforms: Android Views (MDC-Android) and Jetpack Compose.
+## Accessibility
 
-Morpheme draws its own markup and CSS. The `standard` and `segmented` variants above are the two visual styles of the one List component.
+- A list is a native `ul`, and a row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
+- A list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles
+- A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names
+- Icons are hidden from screen readers. A leading image has an empty `alt` unless its media record has a `description`
+- The focus indicator uses `--mo-comp-list-focus-indicator-color`, and a theme must keep it visible
+
+## Deviations from Material 3
+
+| Material 3 | Morpheme | Why | Approved |
+| :--- | :--- | :--- | :--- |
+| All list items can be activated with Space or Enter ([Accessibility](https://m3.material.io/components/lists/accessibility), Focus) | Enter follows a row's link, and Space scrolls the page | A row with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 
-- [Specs](specs.md): anatomy, states, fields and tokens.
-- [Guidelines](guidelines.md): what to put in a list and how it adapts.
-- [Accessibility](accessibility.md): what a list keeps.
-- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
-- [Lists](https://m3.material.io/components/lists) in Material Design 3: the list variants and when to use them.
-- [Cards](https://m3.material.io/components/cards) in Material Design 3: the component for items with a large image or several actions.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Expandable list](../expandable-list/overview.md), for rows that open to show more
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Overview](https://m3.material.io/components/lists/overview), [Specs](https://m3.material.io/components/lists/specs), [Guidelines](https://m3.material.io/components/lists/guidelines), and [Accessibility](https://m3.material.io/components/lists/accessibility) of lists in Material 3
+
+## Notes
+
+- The code stores the variant as `design`, where `segmented` is the segmented list and an empty value the baseline list, not as `componentType` (`src/standard/list/view.ts`, `ListView`)
+- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item` (`ListRow` in `src/standard/list/view.ts:17`)
+- The code's rows have no overline, no trailing price, and no leading video (`ListRow` in `src/standard/list/view.ts:17`)
+- The code stores a row's buttons as `buttons`, not `potentialAction` (`ListRow` in `src/standard/list/view.ts:17`)
+- `SegmentedList` is the name the data model gives the segmented variant. Check it against the live Material 3 tabs
