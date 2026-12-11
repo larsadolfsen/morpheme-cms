@@ -10,7 +10,7 @@ A button group's container is not focusable and needs no label, and each button 
 </div>
 ```
 
-The tabs print no HTML, so this example is inferred from them: Morpheme's own markup. The button style, here `mo-filled-tonal-button`, is the base theme's choice, as with the card variant.
+The tabs print no HTML, so this example is inferred from them: Morpheme's own markup. The button style, here `mo-filled-tonal-button`, is the base theme's choice.
 
 Each section says which part of the [Accessibility tab on m3.material.io](https://m3.material.io/components/button-groups/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
 

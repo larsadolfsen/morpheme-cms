@@ -103,19 +103,21 @@ Material 3's List tokens are in two sets, Common and Expand (Material 3, Specs t
 | `--mo-list-list-item-pressed-state-layer-opacity` | pressed state layer | `0.1` | token file |
 | `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` | token file |
 | `--mo-list-segmented-gap` | space between segments | `2dp` | token file |
-| `--mo-list-container-shape` | container | `--mo-shape-corner-large` | Specs tab, Shape morphing |
+| `--mo-list-container-shape` | container | `--mo-shape-corner-large` | mapped from the Specs tab, Shape morphing |
 | `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` | token file |
-| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` | Specs tab, Shape morphing |
+| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` | mapped from the Specs tab, Shape morphing |
 | `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` | token file |
 | `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` | token file |
 | `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` | token file |
 | `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` | token file |
 | `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` | token file |
-| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` | Specs tab, Baseline layout |
-| `--mo-list-list-item-trailing-space` | trailing space | `24dp` | Specs tab, Baseline layout |
+| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` | mapped from the Specs tab, Baseline layout |
+| `--mo-list-list-item-trailing-space` | trailing space | `24dp` | mapped from the Specs tab, Baseline layout |
 | `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` | token file |
 | `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` | token file |
 | `--mo-list-list-item-between-space` | space between parts | `--mo-measurement-space150` | token file |
+
+The trailing space row takes the tab's 24dp for the trailing element's right padding. The token file sets `md.comp.list.list-item.trailing-space` to `--mo-measurement-space200`, which is 16dp, so the tab and the token file differ and the mapping of the 24dp to this token is inferred.
 
 The label text, supporting text and leading icon sizes follow Material 3's `body-large`, `body-medium` and 24dp (20dp in Expressive) values. The Specs tab prints a list of color roles that includes "Outline variant", without saying which part uses it. Mapping it to the divider is Morpheme's inference. The `list` view draws no divider. The token file has every other token of the set, including the selected, disabled and dragged states. It is reference data and may be older than the tab: [`docs/m3-tokens/md.comp.list.json`](../../m3-tokens/md.comp.list.json).
 

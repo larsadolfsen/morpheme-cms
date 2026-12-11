@@ -48,7 +48,7 @@ Not drawn, because the data model has no field for them:
 - Buttons, icons or other UI in an item or beside the carousel.
 - An arrow icon button.
 
-The `ItemList`'s own fields are drawn too: its `name` is the carousel's accessible name, and its `url` is where to see all the items, drawn as a "Show all" link after the carousel. See [Accessibility](accessibility.md#reaching-every-item).
+The `ItemList`'s own fields are drawn too, as [The list itself](../../develop/collections.md#the-list-itself) says: the `name` as the carousel's accessible name, and the `url` as a "Show all" link after the carousel. See [Accessibility](accessibility.md#reaching-every-item).
 
 ## What it reads
 

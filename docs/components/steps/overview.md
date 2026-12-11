@@ -24,7 +24,7 @@ itemListElement:
 Material 3 has no Steps component. The components index on m3.material.io lists none, and this page was written from the Material 3 parts a list of steps uses: [Lists](https://m3.material.io/components/lists) and [Divider](https://m3.material.io/components/divider). I read the Overview, Specs, Guidelines and Accessibility tabs of both.
 
 - Lists give the step's text and spacing, and the leading avatar that holds the number. Material 3 says "lists are continuous, vertical indexes of text and images" (Lists, Overview tab), and a list of steps is the same kind of index.
-- Divider is the line that joins one number to the next.
+- Divider is the line that joins one number to the next. Using it for this is inferred: Material 3 doesn't say a divider joins numbers.
 
 Mapping a part's value onto steps is Morpheme's own choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
 

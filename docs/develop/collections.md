@@ -5,6 +5,8 @@ Every list of items on a page, from cards to a table, is one `ItemList` block wh
 ```block
 "@type": ItemList
 view: cards
+name: Why Morpheme
+url: /why/
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
@@ -14,6 +16,17 @@ itemListElement:
     description: No database and no plugins to patch.
     icon: shield
 ```
+
+## The list itself
+
+The `ItemList` has a `name` and a `url` of its own, with the same schema.org names as an item:
+
+| Field | Value |
+| :--- | :--- |
+| `name` | The collection's accessible name: the `aria-label` of the list, or the `<caption>` of a table. |
+| `url` | A path such as `/why/`, where to see all the items. The view shows it as a "Show all" link after the collection. |
+
+Both are optional. Without a `name` the collection has no accessible name, and without a `url` there is no "Show all" link.
 
 ## Items
 
