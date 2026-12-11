@@ -8,13 +8,17 @@ componentType: FilledCard
 itemListElement:
   - "@type": ListItem
     position: 1
-    name: Fast
-    description: Static pages served from the edge.
-    url: /speed/
+    item:
+      "@type": Thing
+      name: Fast
+      description: Static pages served from the edge.
+      url: /speed/
   - "@type": ListItem
     position: 2
-    name: Safe
-    description: No database and no plugins to patch.
+    item:
+      "@type": Thing
+      name: Safe
+      description: No database and no plugins to patch.
 ```
 
 ## Stored data
