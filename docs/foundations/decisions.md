@@ -7,13 +7,18 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "ItemList",
+  "@id": "b1f3",
   "componentType": "FilledCard",
   "itemListElement": [
     {
       "@type": "ListItem",
+      "@id": "e1a7",
       "position": 1,
-      "name": "Fast",
-      "description": "Static pages served from the edge."
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge."
+      }
     }
   ]
 }

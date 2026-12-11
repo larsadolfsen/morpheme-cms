@@ -73,7 +73,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | How many items the site reads from the `source` |
 
-A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule.
+A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule. A block with no heading right above it has no name, which a list doesn't need.
 
 [Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
 
@@ -188,7 +188,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | :--- | :--- |
 | `id` | The `@id`, which never changes |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address, for an entry that has one |
+| `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
 | `status` | `Draft` or `Published`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |

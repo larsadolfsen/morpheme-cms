@@ -107,7 +107,7 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 - The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel
 - An item with a `url` is a native link. Enter follows it
-- A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. When the block has a header, an arrow icon button next to it does the same. Both are native `button` elements
+- A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. Both are native `button` elements
 - With reduced motion on, items don't change size as they scroll and have no parallax
 - The base theme meets WCAG 2.2 AA for the item text and the focus indicator. A theme must keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order
 
