@@ -120,6 +120,7 @@ A component without a place for the price doesn't show it, and keeps it.
 - An address is a path, like `/pricing/`
 - A reference is a name or a path, never a number. `"author": "ada"` points to a person, and `"image": "/media/pro.webp"` points to an image
 - `creativeWorkStatus` is `Draft` or `Published`
+- Color isn't data. The theme and the component decide it, so no block or item stores a color
 
 ## Published data
 

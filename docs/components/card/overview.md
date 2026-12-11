@@ -85,7 +85,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Notes
 
-- The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). `color` isn't a schema.org field. Should it stay, as a deviation, or go?
+- The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). Color isn't data: the theme and the component decide it, so the cleanup removes the field
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
 - The code stores one media choice for the whole block, so every card shows an icon, an image, a video, or nothing (`src/standard/cards/view.ts`), not each item's own media
 - The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`
