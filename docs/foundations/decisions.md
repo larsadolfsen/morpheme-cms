@@ -72,5 +72,5 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
 - The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
-- Being explored, not decided: content as files in the cloud's file storage (R2, S3, Cloud Storage, Blob Storage) instead of git, an `index.json` per collection with a summary of each entry, git as an optional backup, and which sign-in provider works on every cloud
+- Being explored, not decided: content as files in the cloud's file storage (R2, S3, Cloud Storage, Blob Storage) instead of git, git as an optional backup, and which sign-in provider works on every cloud
 - Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
