@@ -38,7 +38,7 @@ Morpheme:
 
 ## Choosing a layout
 
-This table lists what each layout is best used for. Morpheme: the theme chooses the layout, and a writer doesn't, because the stored data has no field for it.
+This table lists what each layout is best used for. Morpheme: a writer doesn't choose the layout, because the stored data has no field for it.
 
 | Layout | Best used for |
 | :--- | :--- |
@@ -65,7 +65,7 @@ Scrolling:
 - In full-screen layouts, items must snap to the edges of the container. Full-screen layouts must use snap-scrolling.
 - Don't: avoid scrolling freely on full-screen carousels.
 
-Morpheme: a theme picks one layout for every carousel on the site, and fills the tokens in [Specs](specs.md#tokens).
+Morpheme: a theme fills the tokens in [Specs](specs.md#tokens).
 
 ## Adaptive layout
 
@@ -88,7 +88,7 @@ Large and small items:
 
 On vertically scrolling pages, carousels require an accessible way to view all the items without horizontally scrolling. The requirement doesn't apply to full-screen carousels. See [Accessibility](accessibility.md#reaching-every-item).
 
-Morpheme: give the `ItemList` a `url`, such as the page that lists every item, on pages that scroll vertically. The base theme draws a "Show all" link to it.
+Morpheme: give the `ItemList` a `url`, such as the page that lists every item, on pages that scroll vertically. A "Show all" link to it is drawn after the carousel.
 
 ## Read more
 

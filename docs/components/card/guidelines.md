@@ -46,7 +46,7 @@ Morpheme: a collection is one `ItemList` block. See [Collections](../../develop/
 ## For theme makers
 
 - The three variants (elevated, filled and outlined) each give the same legibility and function, so the variant you use depends on style alone.
-- Morpheme: a theme picks one variant for every card on the site, and fills that variant's tokens. See [Specs](specs.md).
+- Morpheme: a card takes the tokens of its variant. See [Specs](specs.md).
 - Every card in a collection has the same elevation until it is picked up or dragged.
 - Do: when moving a card, increase its elevation.
 

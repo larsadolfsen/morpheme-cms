@@ -59,7 +59,7 @@ People should be able to use assistive technology to:
 
 Morpheme's choice:
 
-- The `ItemList`'s own `url` is where to see all its items. When the carousel has a `url`, the base theme draws a "Show all" link after the carousel, which is Morpheme's version of the Show all button.
+- The `ItemList`'s own `url` is where to see all its items. When the carousel has a `url`, a "Show all" link is drawn after the carousel, which is Morpheme's version of the Show all button.
 - A carousel without a `url` gets no link. On a page that scrolls vertically, the writer should add one, because carousels require "an accessible way to view all the items without horizontally scrolling".
 - The data model has no field for an arrow icon button, so the carousel doesn't draw one.
 

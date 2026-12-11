@@ -34,7 +34,7 @@ A table is one way to show items. See [Collections](../../develop/collections.md
 ## Adapting to the screen
 
 - Avoid excessively long lines of text, and reduce the amount of information shown at compact breakpoints.
-- Which columns to hide at a compact width, and how a table scrolls, are the theme's choice. Material 3 says nothing about them, and that choice is Morpheme's.
+- Which columns to hide at a compact width, and how a table scrolls, are left to the theme. Material 3 says nothing about them (Morpheme's choice).
 - A table must never hide the name column (Morpheme's choice).
 
 ## Read more

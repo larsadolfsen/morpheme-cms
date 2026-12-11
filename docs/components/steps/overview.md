@@ -30,7 +30,7 @@ Mapping a part's value onto steps is Morpheme's choice, and the pages say "infer
 
 ## Behavior
 
-Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. A theme takes measurements, colors and states from the Material 3 parts, and takes behavior from the `<ol>` (Morpheme's choice):
+Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. Steps take measurements, colors and states from the Material 3 parts, and take behavior from the `<ol>` (Morpheme's choice):
 
 - The order of `itemListElement` is the order of the steps.
 - The keyboard follows native elements: Tab reaches each link, and there is no arrow-key navigation.
@@ -65,7 +65,7 @@ The `icon` and `image` of an item are kept and not drawn. See [Collections](../.
 
 ## HTML
 
-A theme draws the stored data above as an ordered list. The number before each step is drawn by the list itself, with a CSS counter, so it is not in the markup:
+The stored data above is drawn as an ordered list. The number before each step is drawn by the list itself, with a CSS counter, so it is not in the markup:
 
 ```html
 <ol class="mo-steps" aria-label="Get started">

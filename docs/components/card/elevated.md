@@ -19,7 +19,7 @@ An elevated card has a drop shadow, with more separation from the background tha
 
 ## Stored data
 
-The `cards` view draws each item as a card. The theme draws it as an elevated card.
+The `cards` view is one of the views that draw each item as a card. Any of them can draw an elevated card, and this example shows it with this view.
 
 - The first item has a `url`, so the whole card is one link and has no buttons.
 - The second has none, so it is a container.

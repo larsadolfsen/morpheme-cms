@@ -22,7 +22,7 @@ itemListElement:
     url: /simple/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The theme chooses the layout and the stored data has no field for it, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. See [Overview](overview.md#layouts).
 
 ## About this layout
 
@@ -37,7 +37,7 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-The theme draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+A carousel draws the stored data as this markup. It is Morpheme's mapping, inferred, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
 
 ```html
 <ul class="mo-carousel" aria-label="Features">
@@ -123,4 +123,4 @@ A theme that draws this layout fills the Carousel's one token set. The page [Spe
 - [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use this layout and how it scrolls.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: the component and its layouts.
 - [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
-- [Carousel overview](overview.md#layouts): how the theme chooses the layout.
+- [Carousel overview](overview.md#layouts): the layouts and what each is best used for.

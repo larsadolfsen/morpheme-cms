@@ -25,7 +25,7 @@ An outlined card has a visual boundary around the container and can have greater
 
 ## Stored data
 
-The `price-cards` view draws each item as a card. The theme draws it as an outlined card.
+The `price-cards` view is one of the views that draw each item as a card. Any of them can draw an outlined card, and this example shows it with this view.
 
 - `offers` gives the price, and the site formats it for the visitor.
 - Pro has a `url`, so its whole card is one link.

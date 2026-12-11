@@ -31,7 +31,7 @@ Steps are one way to show items. See [Collections](../../develop/collections.md#
 ## Adapting to the screen
 
 - Avoid excessively long lines of text, and reduce the amount of information shown at compact breakpoints.
-- Steps stay in one column at every width. The column's maximum width is the theme's choice. Material 3 says nothing about it, and that choice is Morpheme's.
+- Steps stay in one column at every width. The column's maximum width is left to the theme. Material 3 says nothing about it (Morpheme's choice).
 - The number and the line stay at the leading edge, and the text wraps beside them (Morpheme's choice).
 
 ## Read more

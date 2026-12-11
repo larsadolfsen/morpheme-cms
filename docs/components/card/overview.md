@@ -38,7 +38,7 @@ A card is not a block of its own. An [`ItemList`](../../develop/collections.md) 
 | `price-cards` | `Product` | The card shows the product and its `offers`. |
 | `posts` | none stored; the site's latest published `BlogPosting`s | One card per post, newest first. |
 
-Switching between these views never drops data. A view that doesn't show a field keeps it. Any of these views can be drawn in any variant, because the theme picks the variant. The three variant pages each use a different view as their example only to show three views.
+Switching between these views never drops data. A view that doesn't show a field keeps it. Any of these views can be drawn in any variant. The three variant pages each use a different view as their example only to show three views.
 
 ## Variants
 
@@ -50,7 +50,7 @@ A card has three variants. Material 3 has no Expressive version of the card, so 
 | Filled card | [Filled](filled.md) | Subtle separation from the background, with less emphasis than elevated or outlined cards. |
 | Outlined card | [Outlined](outlined.md) | A visual boundary around the container, which can provide greater emphasis than the other variants. |
 
-The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the theme chooses the variant for every card on the site. A writer doesn't choose it, and the stored data has no field for it.
+The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: a writer doesn't choose the variant, and the stored data has no field for it.
 
 ## Read next
 

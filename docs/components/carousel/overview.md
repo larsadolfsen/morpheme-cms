@@ -77,7 +77,7 @@ The carousel has no variants and no Expressive version. It has six layouts, and 
 | Center-aligned hero | [Center-aligned hero](center-aligned-hero.md) | Centered, large visual items |
 | Full-screen | [Full-screen](full-screen.md) | Vertically-scrolling video or image feeds, immersive experiences |
 
-Morpheme: the theme chooses the layout for every carousel on the site, and the stored data has no field for it. The base theme uses the multi-browse layout, because it is best used for "Browsing many visual items at once". If writers should choose a layout, that is a new `view` value, and the owner decides it.
+Morpheme: the stored data has no field for the layout, so a writer doesn't choose it. If writers should choose a layout, that is a new `view` value, and the owner decides it.
 
 ## Read next
 

@@ -7,7 +7,7 @@ A filled card has subtle separation from the background, with less emphasis than
 view: testimonials
 itemListElement:
   - "@type": Review
-    author: lars
+    author: ada
     description: We moved the whole site in an afternoon.
   - "@type": Review
     author: mia
@@ -18,7 +18,7 @@ A filled card provides subtle separation from the background, with less emphasis
 
 ## Stored data
 
-The `testimonials` view draws each item as a card. The theme draws it as a filled card.
+The `testimonials` view is one of the views that draw each item as a card. Any of them can draw a filled card, and this example shows it with this view.
 
 - `description` is the quote and `author` is a name that points to a person record, whose name the card shows.
 - Neither item has a `url`, so both are containers.
@@ -30,7 +30,7 @@ The `testimonials` view draws each item as a card. The theme draws it as a fille
   <li>
     <article class="mo-filled-card">
       <blockquote>We moved the whole site in an afternoon.</blockquote>
-      <p>Lars</p>
+      <p>Ada</p>
     </article>
   </li>
   <li>

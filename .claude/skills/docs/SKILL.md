@@ -42,6 +42,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - Follow the [Google developer documentation style guide](https://developers.google.com/style).
 - Start every page with an H1, a one-sentence summary (the same sentence as in `llms.txt`), and a working example.
 - Describe Morpheme in its own words, and state each fact plainly. Don't cite sources in the text ("the Specs tab says…", "Source: …"). End the page with a `## Read more` section that links the pages it builds on, each with what the reader finds there. A value Morpheme chose itself is marked "Morpheme's choice".
+- Write for every site and every theme. Never say which variant, layout or style a theme uses, or tie a view to a variant ("the theme draws it as a filled card"). A variant page describes the variant itself, and any theme may use it for any view that draws this component. Examples use made-up, neutral content and names, never a real person or site.
 - A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
