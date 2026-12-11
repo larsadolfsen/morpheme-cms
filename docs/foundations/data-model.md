@@ -412,6 +412,15 @@ Compact shows a list, medium shows filled cards two to a row, and expanded, larg
 - A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
 - `creativeWorkStatus` is `Draft` or `Published`
 
+### Status
+
+| State | Stored as |
+| :--- | :--- |
+| Draft | `creativeWorkStatus: Draft`. Not on the site |
+| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past |
+| Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
+| Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
+
 ## Published data
 
 The site writes schema.org JSON-LD for each page from the stored data:
@@ -420,6 +429,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - A reference becomes the full object, so `"author": { "@id": "u5n2" }` becomes a `Person`, and an image reference a full `ImageObject`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
+- `unlisted` is left out. An unlisted page's JSON-LD is still published on the page itself
 - `shareImage` is left out. It's only for the `og:image` tag
 - `decorative` is left out. The image is still published, without a description
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
@@ -428,7 +438,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds thirteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds fourteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -436,6 +446,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |
 | `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
@@ -461,7 +472,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - The code doesn't store this model yet. A block is stored in Markdown as `<div data-block="cards" data-props="…">` (`demo/src/content/pages/blocks-cards.md`), not as an `ItemList`
 - The code stores the variant in fields like `design` on cards, not in `componentType` (`src/standard/cards/view.ts`)
 - The code's card items use `title`, `text`, and `href` directly on the entry, not `name`, `description`, and `url` in an `item` (`LinkCardProps` in `src/standard/cards/view.ts`)
-- The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
+- The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, and the time in `publishAt` (`site/content.config.ts:10`), not as `creativeWorkStatus`, `datePublished`, and `unlisted`
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
 - Material 3 has no expandable list, so `StandardExpandableList` and `SegmentedExpandableList` need the owner's approval. The owner approved `DataTable` and `Steps` on 2026-12-11
