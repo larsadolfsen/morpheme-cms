@@ -42,7 +42,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ## HTML
 
-The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`. The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card:
+The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
 
 ```html
 <h2 id="features">Features</h2>
@@ -53,7 +53,6 @@ The `h2` is the page's own text right above the block, and names the list with `
         <div class="mo-card__headline">Fast</div>
         <div class="mo-card__supporting">Pages served from the edge.</div>
         <div class="mo-card__content">
-          <span class="mo-block-cards__card-more">…</span>
         </div>
       </div>
     </a>
