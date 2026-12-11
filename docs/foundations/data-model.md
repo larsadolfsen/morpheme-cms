@@ -145,7 +145,7 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `image` | An image, also shown as an avatar when the block says so |
 | `item` | `video` | A video |
 | `item` | `offers` | The price, its currency, and its unit |
-| `item` | `potentialAction` | The buttons, each with a `name` and a `target` |
+| `item` | `potentialAction` | The buttons, each with a `name`, a `target`, and a `componentType` for its kind, like `FilledButton` or `OutlinedButton` |
 
 Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
 

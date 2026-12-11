@@ -78,5 +78,5 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Notes
 
 - The code draws a buttons block as separate `mo-button` links in a row, `mo-block-buttons`, with no group around them (`theme/blocks/buttons/View.tsx`). The `mo-button-group` component exists in `theme/ui/ButtonGroup.tsx`, and the buttons block doesn't use it
-- The code stores each button's kind, filled, tonal, outlined, or text, as `kind` on the button (`src/standard/buttons/fields.ts:14`). The data model has no field for it. Where does it go?
+- The code stores each button's kind as `kind` on the button, `filled`, `tonal`, `outlined`, or `text` (`src/standard/buttons/fields.ts:14`). In the data model, it's the button's `componentType`: `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton`
 - The code stores a button as `label` and `to` or `href`, not `name` and `url` in an `item` (`src/standard/buttons/fields.ts:14`)
