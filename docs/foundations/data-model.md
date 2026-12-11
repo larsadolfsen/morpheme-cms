@@ -67,6 +67,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
 | `singleOpen` | `true` when an expandable list keeps only one row open at a time |
+| `moreText` | The label of the text button that opens each card's `url`, like "Read more". Without it, the whole card is the link |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
@@ -238,7 +239,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds eighteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds nineteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -248,6 +249,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
+| `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |
