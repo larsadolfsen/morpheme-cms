@@ -156,6 +156,10 @@ A component without a place for the price doesn't show it, and keeps it. A card 
 | Carousel | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
 | List | `BaselineList`, `SegmentedList` |
 | Button group | `StandardButtonGroup`, `ConnectedButtonGroup` |
+| Expandable list | `ExpandableList`, `SegmentedExpandableList` |
+| Data table | `DataTable` |
+| Steps | `Steps` |
+| Image grid | `ImageGrid` |
 
 - Data is never removed when a type changes. Changing a block's `componentType` or an `item`'s `@type` keeps every field, and a field the new type doesn't show comes back when you switch back. An `item` that stops being a `Product` keeps its `offers`
 - When a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
@@ -207,6 +211,7 @@ schema.org has no field for how a list looks. Morpheme adds five fields of its o
 - The code's card items use `title`, `text`, and `href` directly on the entry, not `name`, `description`, and `url` in an `item` (`LinkCardProps` in `src/standard/cards/view.ts`)
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
-- The `componentType` values in the table come from the docs' variant pages, except `SegmentedList`, which has no page yet. Check them against the live Material 3 tabs before the pages use them
+- The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
+- Material 3 has no expandable list, data table, steps, or image grid, so `ExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
