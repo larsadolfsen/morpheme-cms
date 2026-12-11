@@ -81,7 +81,7 @@ From **Keyboard navigation**:
 | Tab or arrows | Moves to the previous or next carousel item |
 | Space or Enter | Activates the focused carousel item |
 
-Morpheme: this is the target for a theme. A native link follows with Enter, not with Space, so a theme that wants Space to follow it needs script. How the base theme behaves today isn't stated on this page.
+Morpheme: a carousel item with a link follows it with Enter only. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The other keys are the target for a theme. How the base theme handles them today isn't stated on this page.
 
 ## Screen readers
 

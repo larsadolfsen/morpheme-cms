@@ -128,4 +128,8 @@ The `with-outline` tokens are for an item with an outline. The Specs tab prints 
 
 ## Deviations from Material 3
 
-None.
+One deviation, on the key that follows a carousel item's link. The owner approved it on 2026-12-11. A link stays a native link: Enter opens it, and Space scrolls.
+
+- **What the tab prints:** the [Accessibility tab](https://m3.material.io/components/carousel/accessibility), under **Keyboard navigation**, lists the keys **Space or Enter** with the action **Activates the focused carousel item**.
+- **What Morpheme does:** a carousel item with a `url` is a native link. Enter follows it, and Space does not.
+- **Why:** a native link keeps the browser's and the screen reader's own behavior, and Space on a link scrolls the page. Making Space follow the link would need script that replaces that behavior.

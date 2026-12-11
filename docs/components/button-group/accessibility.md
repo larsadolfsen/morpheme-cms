@@ -55,7 +55,7 @@ Morpheme's own guarantees for this view:
 
 - The container is a plain element with no role and no tab stop. It has no label unless the list has a `name`, which is then its accessible name. The tab says the container doesn't need one.
 - Each item is an `a` element with the `link` role, and its name is the item's `name`.
-- The keys above are the target: Tab lands on the first button, the arrow keys move between the buttons, and Space or Enter follows the link.
+- The keys above are the target: Tab lands on the first button, the arrow keys move between the buttons, and Enter follows the link. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3).
 
 ## What a theme must keep
 
