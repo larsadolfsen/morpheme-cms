@@ -56,6 +56,25 @@ Every type shares `name`, `description`, `image`, and `url`. For files and folde
 
 Only Entries change into one another. Forms and tools follow their own data and never change into another block. Forms come later, through apps.
 
+## Globals
+
+Globals are shown across the site, not in one page's blocks. Each one's data has a schema.org type in `@type`:
+
+| Editor name | `@type` |
+| :--- | :--- |
+| Header | `WPHeader` |
+| Menu and mobile menu | `SiteNavigationElement` |
+| Footer | `WPFooter` |
+| Sidebar | `WPSideBar` |
+| Notice | `SpecialAnnouncement` |
+| Promotions | `WebPageElement` |
+
+- WP in `WPHeader`, `WPFooter`, and `WPSideBar` means web page, not WordPress. They're schema.org's own names
+- The editor shows the plain names. Only the data uses the schema.org types
+- File names follow the Google TypeScript Style Guide, so they stay lowercase, like `footer.json`
+- A notice's text is in `description`, and the time it stops showing is in `expires`
+- A promotion's `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+
 ## Blocks
 
 A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, and steps are all an `ItemList`.
@@ -283,3 +302,4 @@ schema.org has no field for how a list looks. Morpheme adds seven fields of its 
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
+- The code doesn't use these types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
