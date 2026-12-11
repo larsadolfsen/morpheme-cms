@@ -18,7 +18,7 @@ itemListElement:
     url: /security/
 ```
 
-A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. The stored data has no field for the layout, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. By default, a carousel is multi-browse, not this layout, as the default theme, `material`, draws it. Any theme may draw a carousel in this layout. See [Overview](overview.md#layouts).
 
 ## About this layout
 

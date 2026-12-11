@@ -18,7 +18,7 @@ A filled card provides subtle separation from the background, with less emphasis
 
 ## Stored data
 
-The `testimonials` view is one of the views that draw each item as a card. Any of them can draw a filled card, and this example shows it with this view.
+The `testimonials` view is one of the views that draw each item as a card. Any of them can draw a filled card, and this example shows it with this view. By default, no view draws filled cards: the default theme, `material`, draws the `cards`, `testimonials` and `price-cards` views as outlined cards. Another theme may draw them differently.
 
 - `description` is the quote and `author` is a name that points to a person record, whose name the card shows.
 - Neither item has a `url`, so both are containers.
