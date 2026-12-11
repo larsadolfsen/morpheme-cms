@@ -39,8 +39,11 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 ## Write
 
+- Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
 - Follow the [Google developer documentation style guide](https://developers.google.com/style).
 - Start every page with an H1, a one-sentence summary (the same sentence as in `llms.txt`), and a working example.
 - A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
+- Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
+- When something is wrong or unclear, add a note under `## Notes` at the bottom of the page it concerns, and go on.
