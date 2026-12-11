@@ -40,3 +40,5 @@ Each is built from Material 3 parts. Their pages are on morpheme.dev (`docs/deve
 - **Image grid:** a grid of images.
 - **Steps:** numbered steps.
 - **Expandable list:** items that open to show their text.
+- **Footer:** the end of every page: a surface container, a list, a text button and a connected button group.
+- **Banner:** a short notice at the top of every page: a surface in the secondary container color, an icon and body text.

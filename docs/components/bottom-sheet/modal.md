@@ -1,0 +1,53 @@
+# Modal bottom sheet
+
+A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again.
+
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-bottom-sheet` `mo-is-modal` |
+| Tokens | `--mo-comp-sheet-bottom-*` |
+
+## Example
+
+The HTML of a modal bottom sheet:
+
+```html
+<dialog class="mo-bottom-sheet mo-is-modal" aria-labelledby="promo-title">
+  <button type="button" class="mo-bottom-sheet__handle" aria-label="Resize"></button>
+  <h2 id="promo-title">10% off your first order</h2>
+  <p>Sign up and save on your first order.</p>
+  <a class="mo-button" href="/shop/">Shop now</a>
+</dialog>
+```
+
+- The sheet opens with `showModal()`, so Escape closes it and the page behind it is inert.
+
+## Tokens
+
+To change the modal bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
+
+```css
+:root {
+  --mo-comp-sheet-bottom-docked-container-color: var(--mo-sys-color-surface-container-low);
+  --mo-comp-sheet-bottom-docked-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
+  --mo-comp-sheet-bottom-docked-modal-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-sheet-bottom-docked-standard-container-elevation: var(--mo-sys-elevation-level1);
+  --mo-comp-sheet-bottom-docked-container-shape: var(--mo-sys-shape-corner-extra-large-top);
+  --mo-comp-sheet-bottom-docked-minimized-container-shape: var(--mo-sys-shape-corner-none);
+  --mo-comp-sheet-bottom-docked-drag-handle-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-sheet-bottom-docked-drag-handle-opacity: 0.4;
+  --mo-comp-sheet-bottom-docked-drag-handle-width: 32px;
+  --mo-comp-sheet-bottom-docked-drag-handle-height: 4px;
+  --mo-comp-sheet-bottom-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-sheet-bottom-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-sheet-bottom-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+}
+```
+
+## Read more
+
+- [Bottom sheet](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Specs](https://m3.material.io/components/bottom-sheets/specs) and [Guidelines](https://m3.material.io/components/bottom-sheets/guidelines) of bottom sheets in Material 3, for the variant's color roles, measurements, and when to use it

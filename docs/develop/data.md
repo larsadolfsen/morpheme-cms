@@ -1,6 +1,6 @@
 # Data
 
-Morpheme keeps each site's content in one database and its media in file storage, and a site, theme, or app reads them through Astro's live content collections.
+The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on.
 
 ```astro
 ---
@@ -14,7 +14,7 @@ const { entries } = await getLiveCollection('blog', { keywords: 'recipes', limit
 </ul>
 ```
 
-This shows the three newest posts tagged `recipes`. It works the same on every host, because the code never knows where the content is stored.
+This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage interface, so the code is the same on every host and never knows where the content is stored.
 
 ## Where content lives
 
@@ -33,7 +33,7 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage interface
 
-Morpheme has one storage interface. Each service has an adapter for it, the only code that knows that service. Adding a service means writing its adapter, and nothing else.
+Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS. The site, themes, apps, the editor, and the MCP server never reach a service directly. Each service implements the interface in code of its own, which is the only code that knows that service. To add a service, implement the storage interface for it. Nothing else changes.
 
 | The interface | Does |
 | :--- | :--- |
@@ -48,7 +48,7 @@ A site chooses a service for its content and one for its media, independently:
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
 
-The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its adapter.
+The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 
 ## Reading
 
@@ -62,12 +62,12 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 ## Saving
 
-The editor and the MCP server save through one interface of Morpheme's own, because Astro only reads. A save:
+The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
 
 1. Writes the entry and its summary in the index in one transaction, so they never disagree
 2. Clears the changed pages from the cache
 
-Nothing else writes content. An app saves its own content types through the same interface.
+Nothing writes content any other way. An app saves its own content types through the storage interface too.
 
 ## Images
 

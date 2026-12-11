@@ -14,6 +14,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
       "@type": "ListItem",
       "@id": "e1a7",
       "position": 1,
+      "componentType": "FilledTonalButton",
       "item": {
         "@type": "Thing",
         "name": "Get started",
@@ -24,6 +25,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
       "@type": "ListItem",
       "@id": "e2c4",
       "position": 2,
+      "componentType": "FilledTonalButton",
       "item": {
         "@type": "Thing",
         "name": "Pricing",
@@ -71,6 +73,7 @@ A button group reads the entry's `ListItem` and its `item`, as [Data model](../.
 | `name` | `item` | The button's label |
 | `url` | `item` | The button is a link to it |
 | `icon` | `ListItem` | An icon before the label, or after it when it's `arrow_forward` |
+| `componentType` | `ListItem` | The button's kind: `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
 
 A button group keeps every other field and doesn't show it. The block stores no name of its own: the heading right above it names the group. Every button is small and round, and none is a toggle.
 
@@ -98,6 +101,6 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 ## Notes
 
 - The code draws a buttons block as separate `mo-button` links in a row, `mo-block-buttons`, with no group around them (`theme/blocks/buttons/View.tsx`). The `mo-button-group` component exists in `theme/ui/ButtonGroup.tsx`, and the buttons block doesn't use it
-- The code stores each button's kind as `kind` on the button, `filled`, `tonal`, `outlined`, or `text` (`src/standard/buttons/fields.ts:14`). In the data model, it's the button's `componentType`: `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton`
+- Today the code stores each button's kind as `kind`, `filled`, `tonal`, `outlined`, or `text` (`src/standard/buttons/fields.ts:14`), not as `componentType`
 - The code stores a button as `label` and `to` or `href`, not `name` and `url` in an `item` (`src/standard/buttons/fields.ts:14`)
 - `ButtonGroup` names the group with `aria-label` from its `label` prop, not with `aria-labelledby` from the heading above (`theme/ui/ButtonGroup.tsx`)
