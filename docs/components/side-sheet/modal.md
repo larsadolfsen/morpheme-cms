@@ -28,7 +28,6 @@ To change the modal side sheet in your theme, set these tokens in its `styles/gl
   --mo-comp-sheet-side-docked-modal-container-elevation: var(--mo-sys-elevation-level1);
   --mo-comp-sheet-side-docked-standard-container-elevation: var(--mo-sys-elevation-level0);
   --mo-comp-sheet-side-docked-container-height: 100;
-  --mo-comp-sheet-side-docked-container-shape: var(--mo-sys-shape-corner-none);
   --mo-comp-sheet-side-detached-container-shape: var(--mo-sys-shape-corner-large);
   --mo-comp-sheet-side-docked-container-width: 256px;
   --mo-comp-sheet-side-docked-modal-container-shape: var(--mo-sys-shape-corner-large-start);
