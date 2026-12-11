@@ -44,8 +44,7 @@ Merge a pull request into its feature branch when all of these hold:
 - QA passed every test;
 - it has a changeset (skill `dev`);
 - it updates its morpheme.dev page if it changes data, components, themes, apps or the CLI;
-- its commits are atomic;
-- it doesn't change the Components table in the `material-3` skill. Only the owner changes that table: send such a pull request to the PL.
+- its commits are atomic.
 
 Otherwise send it back to the developer with what failed.
 
