@@ -4,10 +4,11 @@ Morpheme follows schema.org for data, Material 3 for everything a person sees, a
 
 ```block
 "@type": ItemList
-view: cards
-variant: filled
+componentType: FilledCard
 itemListElement:
-  - name: Fast
+  - "@type": ListItem
+    position: 1
+    name: Fast
     description: Static pages served from the edge.
 ```
 
@@ -30,9 +31,21 @@ itemListElement:
 ## Data model
 
 - Every block is a list of data: a schema.org `ItemList`, with its items in `itemListElement`.
-- The style or layout a writer chooses for a block is stored in `variant`. schema.org has no term for it, so `variant` is Morpheme's own field.
-- A `variant` value is Material 3's name for that variant. The variant stored as empty is called `outlined`.
-- A variant can have its own component in the code because people use it differently, for example the baseline list and the segmented list. It is still a variant of the same component: one component, one value of `variant`, and one page per variant.
+- An item is a `ListItem`, or a more specific schema.org type when its content is one, for example `Question` for a question with its answer, `HowToStep` for a step or `Product` for something for sale. The type follows what the content is, never the component that shows it.
+- `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
+- Changing `componentType` never changes or drops data.
+- The variant that the code stores as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
+- A variant can have its own component in the code because people use it differently, for example the baseline list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
+- The schema.org JSON-LD that a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
+
+## Deviations from schema.org
+
+schema.org has no term for how a list looks. Morpheme adds two fields of its own, named in schema.org's pattern:
+
+| Field | Value |
+| :--- | :--- |
+| `componentType` | Material 3's name for the component and variant that shows a block. |
+| `icon` | The name of a Material Symbols icon. |
 
 ## Names
 
