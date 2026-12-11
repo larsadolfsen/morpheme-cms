@@ -16,7 +16,7 @@ itemListElement:
 
 ## What it is
 
-Per the [Overview tab on m3.material.io](https://m3.material.io/components/button-groups/overview), button groups:
+Button groups:
 
 - Organize buttons and add interactions between them.
 - Can contain buttons and icon buttons.
@@ -24,11 +24,9 @@ Per the [Overview tab on m3.material.io](https://m3.material.io/components/butto
 - Work with all button sizes: XS, S, M, L and XL.
 - Support single-select, multi-select and selection-required.
 
-The tab's "M3 Expressive update" says connected button groups replace the segmented button. It also says to use a button group instead of a segmented button, which is no longer recommended.
+Connected button groups replace the segmented button. Use a button group instead of a segmented button, which is no longer recommended.
 
 ## When to use it
-
-From **Usage** on the [Guidelines tab](https://m3.material.io/components/button-groups/guidelines):
 
 - Standard groups add interaction between adjacent buttons so they respond to each other. When a button in a standard group is selected, the selected button changes shape and width, a selected toggle button also changes color, and adjacent buttons move and temporarily change width.
 - Use a connected group when the button content is related and buttons can be selected. It helps people select options, switch views or sort elements in a page. It behaves like a standard group, except it doesn't affect adjacent buttons.
@@ -59,14 +57,14 @@ The view doesn't draw `description` or `image`, and it keeps them. A button's co
 
 ## Variants
 
-The Specs tab prints two variants. Its Expressive column lists both as "Available", so the tab's order is the page order. The Overview tab lists web Expressive as "Unavailable".
+There are two variants. Both are available in M3 Expressive, and web Expressive is listed as "Unavailable".
 
 | Variant | Page | What it does |
 | :--- | :--- | :--- |
-| Standard button group | [Standard](standard.md) | Per the Specs tab, "Selection & activation": adds interaction between adjacent buttons when a button is selected or activated. |
-| Connected button group | [Connected](connected.md) | Per the Specs tab, "Selection & activation": doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
+| Standard button group | [Standard](standard.md) | Adds interaction between adjacent buttons when a button is selected or activated. |
+| Connected button group | [Connected](connected.md) | Doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
 
-Morpheme: the theme chooses the variant for every button group on the site. A writer doesn't choose it, and the stored data has no field for it. The base theme's variant is the standard button group. This is inferred from the Guidelines tab, which says to avoid a connected group when none of the buttons can be toggled, and the buttons of this view are links.
+Morpheme's choice: the theme chooses the variant for every button group on the site. A writer doesn't choose it, and the stored data has no field for it. The base theme's variant is the standard button group. This is inferred: avoid a connected group when none of the buttons can be toggled, and the buttons of this view are links.
 
 ## Read next
 
@@ -74,3 +72,8 @@ Morpheme: the theme chooses the variant for every button group on the site. A wr
 - [Guidelines](guidelines.md): when to use each variant, and how a group adapts to the screen.
 - [Accessibility](accessibility.md): what the base theme guarantees.
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
+
+## Read more
+
+- [Button groups overview](https://m3.material.io/components/button-groups/overview) in Material Design 3: what a button group is and what it contains.
+- [Button groups guidelines](https://m3.material.io/components/button-groups/guidelines) in Material Design 3: when to use each variant.

@@ -2,7 +2,7 @@
 
 The Expressive list shows items as a segmented list with round corners that change shape on hover, focus and press.
 
-Material 3 recommends it for new designs. On the web, Material 3 builds expressive lists on top of baseline lists, and its Overview tab lists the web availability of Expressive as "Unavailable". This page follows the Specs tab.
+Material 3 recommends it for new designs. On the web, Material 3 builds expressive lists on top of baseline lists, and the web availability of Expressive is "Unavailable".
 
 ## Stored data
 
@@ -54,7 +54,7 @@ itemListElement:
 
 ## Tokens
 
-A theme overrides these tokens. The values come from Material 3's token file. See [Specs](specs.md#tokens) for the source of each token and for every token.
+A theme overrides these tokens. The values are those of Material 3's token file. See [Specs](specs.md#tokens) for every token.
 
 ```css
 :root {
@@ -71,3 +71,9 @@ A theme overrides these tokens. The values come from Material 3's token file. Se
   --mo-list-focus-indicator-color: var(--mo-color-secondary);
 }
 ```
+
+## Read more
+
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the Expressive list, its shape morphing and its tokens.
+- [Lists overview](https://m3.material.io/components/lists/overview) in Material Design 3: web availability of Expressive lists.
+- [Specs](specs.md#tokens): every List token and its value.

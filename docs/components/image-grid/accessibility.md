@@ -41,27 +41,27 @@ itemListElement:
 <a href="/work/">Show all</a>
 ```
 
-The tabs print no HTML, so this example is inferred from them and from the HTML elements: Morpheme's own markup.
+Material 3 has no HTML for Cards, so this example is inferred from the Card and from the HTML elements. The markup is Morpheme's choice.
 
-Material 3 has no Image grid, so the sections below take the Material 3 parts from the [Accessibility tab for Cards](https://m3.material.io/components/cards/accessibility), and take the behavior from the HTML element the grid is. Each section says which it uses. A statement marked Morpheme is Morpheme's own, not the tab's.
+Material 3 has no Image grid, so the sections below take the Material 3 parts from the Material 3 accessibility guidance for Cards, and take the behavior from the HTML element the grid is. A statement marked Morpheme's choice is a decision Morpheme made.
 
 ## What people must be able to do
 
-From **Use cases**: people should be able to use assistive technology to navigate to a card and the elements within a card, and to get appropriate feedback based on input type documented under Interaction & style.
+People should be able to use assistive technology to navigate to a card and the elements within a card, and to get appropriate feedback based on input type.
 
-Morpheme: people reach the grid, each image and each link in it, and follow a link.
+Morpheme's choice: people reach the grid, each image and each link in it, and follow a link.
 
 ## Actionable or not
 
-From **Interaction & style**: a card can be a non-actionable container, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements.
+A card can be a non-actionable container, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements.
 
-Morpheme: an item with a `url` is directly actionable, and the whole `figure` is inside the link. An item without a `url` is not actionable, and it has no link and no button. The grid draws no buttons, so no action sits on an actionable surface.
+Morpheme's choice: an item with a `url` is directly actionable, and the whole `figure` is inside the link. An item without a `url` is not actionable, and it has no link and no button. The grid draws no buttons, so no action sits on an actionable surface.
 
 ## Keyboard
 
-The Accessibility tab, **Keyboard** and **Keyboard navigation**, prints: "A person can Tab to navigate between actionable elements of the cards", and "Directly actionable cards: Move to next card container". Space or Enter confirms an action.
+A person can Tab to navigate between actionable elements of the cards. On directly actionable cards, Tab moves to the next card container. Space or Enter confirms an action.
 
-Morpheme, taking the behavior from the element, a list of links:
+Morpheme's choice, taking the behavior from the element, a list of links:
 
 | Key | What it does |
 | :--- | :--- |
@@ -69,26 +69,26 @@ Morpheme, taking the behavior from the element, a list of links:
 | Shift + Tab | Moves focus to the previous link |
 | Enter | Follows the focused link |
 
-- An item without a `url` is not a tab stop, as the tab says of non-actionable cards.
+- An item without a `url` is not a tab stop, as with non-actionable cards.
 - The grid has no arrow-key navigation.
-- The Accessibility tab, **Interaction & style**, **Keyboard**, prints: "A focus indicator appears around actionable elements when tabbing through cards."
-- A native link follows on Enter, and Space scrolls the page, as browsers do. That is native link behavior, not the tab's. The tab says Space or Enter confirms an action, and the grid draws no button.
+- A focus indicator appears around actionable elements when tabbing through cards.
+- A native link follows on Enter, and Space scrolls the page, as browsers do. That is native link behavior. Material 3 says Space or Enter confirms an action, and the grid draws no button.
 
 ## Focus
 
-From **Focus**: all interactive elements of cards need a tab stop so they can be focused. Directly actionable cards are tab stops.
+All interactive elements of cards need a tab stop so they can be focused. Directly actionable cards are tab stops.
 
-Morpheme: the focus indicator is on the link. Its color, thickness and offset are the Filled card's `focus-indicator` tokens, mapped to the grid (inferred). See [Specs](specs.md#tokens).
+Morpheme's choice: the focus indicator is on the link. Its color, thickness and offset are the Filled card's `focus-indicator` tokens, mapped to the grid (inferred). See [Specs](specs.md#tokens).
 
 ## Screen readers
 
-From **Labeling elements**:
+About labeling elements:
 
 - The informative contents of a card are verbalized when navigating to them with a screen reader.
 - If an image in a card is purely decorative, hide it from screen readers.
 - "Directly actionable cards can have the button or link role, depending on how they're used. Non-actionable cards are purely containers, so they don't need a role."
 
-Morpheme:
+Morpheme's choice:
 
 - The grid is a `ul` with `role="list"`, so a screen reader announces a list and its number of items. Modern Web Guidance says Safari removes list semantics from a `ul` outside `nav` when `list-style: none` or `display: grid` is applied, and that `role="list"` restores them. The [List page](../list/accessibility.md) does the same. The `ItemList`'s `name` is its accessible name (`aria-label`). A grid without a `name` has no label.
 - Each item is an `li` with a `figure`. The `figcaption` is the figure's caption, and it is the link's name together with the image's alt text when the item is a link.
@@ -99,16 +99,16 @@ Morpheme:
 
 ## Pointer
 
-From **Interaction & style**, "Touch" and "Cursor":
+About touch and cursor:
 
 - When a directly actionable card is tapped, a touch ripple appears across it. When it is hovered, the hover state provides a visual cue that it is interactive. When it is clicked, a ripple appears.
 - Non-actionable cards don't ripple and have no hover state.
 
-Morpheme: a linked item has these. An item without a `url` has none.
+Morpheme's choice: a linked item has these. An item without a `url` has none.
 
 ## What the base theme guarantees
 
-Morpheme's own guarantees, from [Accessibility](../../foundations/accessibility.md), not from the tab:
+Morpheme's guarantees, from [Accessibility](../../foundations/accessibility.md):
 
 - The base theme meets WCAG 2.2 AA, so the caption text meets the contrast minimums in every color scheme.
 - Every link works with a keyboard and shows a visible focus indicator.
@@ -116,10 +116,15 @@ Morpheme's own guarantees, from [Accessibility](../../foundations/accessibility.
 
 ## What a theme must keep
 
-Morpheme's own rules:
+Morpheme's choice:
 
 - The `ul` with `role="list"`, and the `li`, `figure` and `figcaption` elements, so assistive technology announces a list of figures.
 - The `ItemList`'s `name` as the grid's `aria-label`.
 - A focus indicator on every link, with the contrast of the base theme.
-- No text or icon on an image, because the Guidelines tab for Cards says it isn't recommended. When a theme does it, the text keeps a contrast that meets WCAG 2.2 AA.
+- No text or icon on an image, because it isn't recommended for Cards. When a theme does it, the text keeps a contrast that meets WCAG 2.2 AA.
 - No arrow-key navigation, and no keyboard trap.
+
+## Read more
+
+- [Card accessibility](https://m3.material.io/components/cards/accessibility) in Material Design 3: use cases, keyboard, focus, labeling and pointer states for cards.
+- [Card guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: why text and icons on images are not recommended.

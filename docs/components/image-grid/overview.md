@@ -79,26 +79,26 @@ itemListElement:
 }
 ```
 
-Material 3 has no image grid, so Morpheme builds it from the Material 3 Card, and the HTML, the class and the CSS above are Morpheme's own. The tabs print no HTML, so the markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio are the theme's choice, because the data stores neither. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
+Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class and the CSS above are Morpheme's choice. The markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio are the theme's choice, because the data stores neither. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
 
 ## What it is
 
-Material 3 has no Image grid component. Morpheme builds it from the Card, which is the Material 3 component that holds images in a collection. Per the [Guidelines tab for Cards](https://m3.material.io/components/cards/guidelines):
+Material 3 has no Image grid component. Morpheme builds it from the Card, which is the Material 3 component that holds images in a collection. For Cards:
 
 - Cards can include photos, illustrations and other graphics as an image.
 - Multiple cards can be grouped together into collections displayed in a grid, list or carousel.
 - The default grid can be customized in code to show cards in staggered or mosaic grids.
 
-The Overview tab for Cards lists the web implementation as "Unavailable". Morpheme draws the grid itself.
+Material 3 lists the web implementation of Cards as "Unavailable". Morpheme draws the grid itself.
 
-Morpheme: an image grid is a list of figures. Each item is a `li` with a `figure`, an `img` and an optional `figcaption`. See [Specs](specs.md#the-element-it-is).
+Morpheme's choice: an image grid is a list of figures. Each item is a `li` with a `figure`, an `img` and an optional `figcaption`. See [Specs](specs.md#the-element-it-is).
 
 ## When to use it
 
-Morpheme's own guidance, built on the Cards Guidelines tab:
+Morpheme's choice:
 
 - Use an image grid for a collection of images that people look through, such as photos, work samples or products shown only as images.
-- When each item needs more than a short caption, use [cards](../card/overview.md) instead. The Cards Guidelines tab says not to force content into cards when spacing, headlines or dividers would create a simpler hierarchy.
+- When each item needs more than a short caption, use [cards](../card/overview.md) instead. Do not force content into cards when spacing, headlines or dividers would create a simpler hierarchy.
 - When the items should scroll sideways, use a [carousel](../carousel/overview.md).
 
 See [Guidelines](guidelines.md) and [Collections](../../develop/collections.md#views).
@@ -124,8 +124,10 @@ The `image-grid` view reads the fields every item shares. See [Data](../../devel
 
 The `ItemList`'s own `name` is the grid's accessible name, and its `url` is where to see all the items. The grid has no variants, so it has no variant pages. How each field maps to an element is in [Specs](specs.md#what-it-reads).
 
-## Read next
+## Read more
 
 - [Specs](specs.md): the element it is, anatomy, states, measurements and the tokens it maps.
 - [Guidelines](guidelines.md): what to put in an image grid and how it adapts to the screen.
 - [Accessibility](accessibility.md): keyboard, labels and what a theme must keep.
+- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use cards and how to group them in collections.
+- [Cards](https://m3.material.io/components/cards) in Material Design 3: the overview of the Card, including its web implementation.

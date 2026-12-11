@@ -18,18 +18,18 @@ itemListElement:
     url: /work/market/
 ```
 
-Material 3 has no Image grid, so these guidelines are built on the [Guidelines tab for Cards](https://m3.material.io/components/cards/guidelines). Each section says which part of the tab it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
+Material 3 has no Image grid, so these guidelines are built on the Material 3 guidance for Cards. A statement marked Morpheme's choice is a decision Morpheme made.
 
 ## For writers
 
-From **Usage** and **Anatomy**:
+About cards and their images:
 
 - Cards should be easy to scan, and elements like text and images should be placed so that they clearly indicate hierarchy.
 - Cards can include "photos, illustrations, and other graphics".
-- The tab's Don't (callout): "Don't force content into cards when spacing, headlines, or dividers would create a simpler visual hierarchy".
+- Don't force content into cards when spacing, headlines, or dividers would create a simpler visual hierarchy.
 - It isn't recommended to place text or icons on images. If it's necessary, ensure the background image provides sufficient contrast for the text.
 
-Morpheme:
+Morpheme's choice:
 
 - Give every item an `image`. An item without one has nothing to show in a grid of images.
 - Keep the `name` short, and use the `description` only when the caption needs one more line.
@@ -39,14 +39,14 @@ Morpheme:
 
 ## For theme makers
 
-From **Cards in a collection**:
+About cards in a collection:
 
 - Multiple cards can be grouped into collections displayed in a grid, list or carousel.
 - By default, cards in a collection are coplanar. They share the same resting elevation unless they're picked up or dragged.
 - "Card collections can be filtered in a variety of ways, including by date or alphabetical order." If a collection can be filtered, the filter must apply to each card in the collection, and filter or sort options "should be placed outside of the card collection".
 - The default grid "can be customized in code to show cards in staggered or mosaic grids".
 
-Morpheme:
+Morpheme's choice:
 
 - Give every item the same resting state. The grid has no container, so it has no elevation to share.
 - The theme chooses the number of columns and the aspect ratio of the images. The data stores neither.
@@ -56,7 +56,7 @@ Morpheme:
 
 ## Adapting to the screen
 
-From **Adaptive design**, **Ergonomics** and **Column-based layouts**:
+About adaptive design, ergonomics and column-based layouts:
 
 - As cards scale to adapt to different breakpoints, their position and alignment can change.
 - Components like lists, cards and images should optimize space while filling the region of the screen that suits a breakpoint's ergonomic needs.
@@ -65,8 +65,12 @@ From **Adaptive design**, **Ergonomics** and **Column-based layouts**:
 - Avoid extending UI elements across the screen when possible.
 - On compact breakpoints, consider swapping cards for lists, which can display images and text in a more compact form.
 
-Morpheme: the number of columns grows with the window. The tab says only to use multiple columns on large screens. It prints no breakpoints or counts for a grid, so the base theme's choice is its own.
+Morpheme's choice: the number of columns grows with the window. Material 3 says only to use multiple columns on large screens. It sets no breakpoints or counts for a grid, so the base theme chooses them.
 
 ## Where to see all the images
 
-Morpheme: the `ItemList`'s `url` is where to see all its items, and the base theme draws it as a "Show all" link after the grid. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
+Morpheme's choice: the `ItemList`'s `url` is where to see all its items, and the base theme draws it as a "Show all" link after the grid. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
+
+## Read more
+
+- [Card guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: usage, anatomy, collections and adaptive layouts for cards.

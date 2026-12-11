@@ -2,7 +2,7 @@
 
 The Baseline list shows items in the standard style with square corners and standard colors.
 
-Material 3 marks baseline lists "Not recommended" in Expressive and says to use Expressive lists instead (Specs tab). Use it when a theme wants square corners and standard colors.
+Material 3 marks baseline lists "Not recommended" in Expressive and says to use Expressive lists instead. Use it when a theme wants square corners and standard colors.
 
 ## Stored data
 
@@ -45,7 +45,7 @@ The `alt` is empty because the label text already names the item.
 
 ## Tokens
 
-A theme overrides these tokens. The values come from Material 3's token file. See [Specs](specs.md#tokens) for the source of each token and for every token.
+A theme overrides these tokens. The values are those of Material 3's token file. See [Specs](specs.md#tokens) for every token.
 
 ```css
 :root {
@@ -57,3 +57,8 @@ A theme overrides these tokens. The values come from Material 3's token file. Se
   --mo-list-focus-indicator-color: var(--mo-color-secondary);
 }
 ```
+
+## Read more
+
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the baseline and Expressive list variants and their tokens.
+- [Specs](specs.md#tokens): every List token and its value.

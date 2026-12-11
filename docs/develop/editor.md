@@ -30,3 +30,10 @@ https://example.com/editor/
 - The start screen has widgets. Each person places, orders and sets up their own.
 - The editor uses the site's theme. Each person can choose another theme for the editor, for themselves only.
 - Apps add pages, widgets and settings to the editor. See [Apps](apps.md).
+
+## Read more
+
+- [Data](data.md): how pages, posts and products are stored, and what `Draft` and `Published` mean.
+- [Collections](collections.md): the views the insert menu offers.
+- [Themes](themes.md): how the site's theme and the editor's theme are chosen.
+- [Apps](apps.md): how an app adds pages, widgets and settings to the editor.

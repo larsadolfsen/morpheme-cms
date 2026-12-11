@@ -16,28 +16,26 @@ itemListElement:
     url: /security/
 ```
 
-Every claim below names the Material 3 tab it comes from.
-
 ## For writers
 
-- Keep the `name` brief (Material 3, Guidelines tab).
-- Limit the `description` to one to three lines (Material 3, Guidelines tab).
-- Order items logically, for example alphabetically or numerically, and keep each item short and easy to scan (Material 3, Overview tab).
+- Keep the `name` brief.
+- Limit the `description` to one to three lines.
+- Order items logically, for example alphabetically or numerically, and keep each item short and easy to scan.
 - Give every item the same parts. A list that mixes items with and without an `icon` or `image` is harder to scan, because the text no longer lines up. This is Morpheme's advice, not Material 3's.
-- Material 3 puts leading visuals at the leading edge (Material 3, Guidelines tab). Use an `icon` or an `image`, not both: this is Morpheme's advice.
-- Link an item with `url` when the whole item is one action, such as going to a page (Material 3, Specs tab, Configurations: "In a single-action list, each item is a single tappable area").
+- Put leading visuals at the leading edge. Use an `icon` or an `image`, not both: this is Morpheme's advice.
+- Link an item with `url` when the whole item is one action, such as going to a page. In a single-action list, each item is a single tappable area.
 - Switch the `view` to `cards` when items need a large image or several actions. The data stays. See [Collections](../../develop/collections.md).
 
 ## For theme makers
 
-- Separate the items of a contained list with gaps, not dividers. Use dividers only for an uncontained or complex list (Material 3, Guidelines tab). The segmented style does this with `--mo-list-segmented-gap`.
-- Choose the style, standard or segmented, as a visual choice. It doesn't change how a list behaves (Material 3, Specs tab).
-- Make the container height follow the number of lines, 56dp, 72dp or 88dp (Material 3, Overview tab).
-- Keep a touch target of at least 48dp (Material 3, Specs tab).
+- Separate the items of a contained list with gaps, not dividers. Use dividers only for an uncontained or complex list. The segmented style does this with `--mo-list-segmented-gap`.
+- Choose the style, standard or segmented, as a visual choice. It doesn't change how a list behaves.
+- Make the container height follow the number of lines, 56dp, 72dp or 88dp.
+- Keep a touch target of at least 48dp.
 
 ## Adapting to the screen
 
-Material 3 sets these rules (Guidelines tab, Adaptive design):
+These rules adapt a list to the screen:
 
 - Keep a line length of 40 to 60 characters, and up to 120 on large screens.
 - On compact screens, a list runs edge to edge, and selecting an item opens its detail page.
@@ -46,4 +44,11 @@ Material 3 sets these rules (Guidelines tab, Adaptive design):
 
 ## What the list view doesn't draw
 
-Material 3's Guidelines tab also covers selection lists (single-select with radio buttons, multi-select with checkboxes or switches), and multi-action lists. The Specs tab covers expand and collapse and swipe, and prints that swipe is "only available on Android Views" (Material 3, Specs tab, Interactions). The `list` view stores no selection or secondary action, so it draws none of them.
+Material 3 also covers selection lists (single-select with radio buttons, multi-select with checkboxes or switches), multi-action lists, expand and collapse, and swipe. Swipe is only available on Android Views. The `list` view stores no selection or secondary action, so it draws none of them.
+
+## Read more
+
+- [Lists guidelines](https://m3.material.io/components/lists/guidelines) in Material Design 3: what to put in a list, dividers, selection and adaptive design.
+- [Lists overview](https://m3.material.io/components/lists/overview) in Material Design 3: when to use a list and how to order its items.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: container heights, touch targets and the segmented style.
+- [Collections](../../develop/collections.md): the views an `ItemList` can use.

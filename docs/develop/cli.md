@@ -24,3 +24,9 @@ The starter's `package.json` maps `npm run build`, `npm run check` and `npm run 
 
 - Every message is in English and names the file, and the line when there is one.
 - A command exits with `0` when it passes and `1` when it fails.
+
+## Read more
+
+- [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/): the standard that `morpheme accessibility` checks every page against, at level AA.
+- [Accessibility](../foundations/accessibility.md): what the base theme guarantees.
+- [Apps](apps.md): the after-build steps the build runs for each app.

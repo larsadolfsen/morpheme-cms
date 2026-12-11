@@ -13,5 +13,11 @@ export const texts = {
 
 - The editor, the site's standard texts and the CLI are in English.
 - Every text a person sees comes from the language file, never from code.
-- Interface text follows Material 3's [content design](https://m3.material.io/foundations/content-design/overview).
+- Interface text follows Material 3's content design.
 - A site's own content is in any language. `inLanguage` on the `WebSite` names it.
+
+## Read more
+
+- [Content design](https://m3.material.io/foundations/content-design/overview) in Material Design 3: how to write clear interface text.
+- [inLanguage](https://schema.org/inLanguage) on schema.org: the property that names a content's language.
+- [Data](../develop/data.md): how a site's content and its JSON-LD are stored.

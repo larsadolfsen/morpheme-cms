@@ -21,3 +21,9 @@ The base theme meets WCAG 2.2 AA. Every other theme gets an accessibility rating
 ## The editor's theme
 
 The editor uses the site's theme. Each person can choose another theme for the editor, for themselves only.
+
+## Read more
+
+- [Design tokens](../foundations/design-tokens.md): the names a theme fills.
+- [Accessibility](../foundations/accessibility.md): what the base theme guarantees and what a theme's rating says.
+- [Editor](editor.md): where each person can choose a theme for the editor.

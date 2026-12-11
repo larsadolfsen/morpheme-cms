@@ -87,3 +87,10 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 ## One app of a type
 
 Some types allow one active app, because two would collide, such as two apps for redirects. Activating a second one turns off the first, which keeps its folder, settings and data.
+
+## Read more
+
+- [Data](data.md): how the content a block shows is stored.
+- [Design tokens](../foundations/design-tokens.md): the names an app's CSS reads.
+- [Editor](editor.md): where an app's pages, widgets and settings appear.
+- [CLI](cli.md): the commands that build the site and run the apps' after-build steps.

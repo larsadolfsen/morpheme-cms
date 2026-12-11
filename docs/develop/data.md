@@ -21,15 +21,15 @@ This file is `src/content/posts/why-we-moved.md`, and the post is at `/why-we-mo
 
 ## Names
 
-- Every field has its [schema.org](https://schema.org) name: `name`, `url`, `description`, `image`, `datePublished`, `dateModified`, `author`, `offers`.
+- Every field has its schema.org name: `name`, `url`, `description`, `image`, `datePublished`, `dateModified`, `author`, `offers`.
 - Values are plain. A title is a string, a date is an ISO 8601 date, a price is a number, and an address is a path.
-- The types come from Google's [`schema-dts`](https://github.com/google/schema-dts). Code imports them as types only, so nothing reaches the browser.
+- The types come from Google's `schema-dts`. Code imports them as types only, so nothing reaches the browser.
 - Morpheme has two fields of its own:
 
 | Field | Value |
 | :--- | :--- |
 | `view` | How a block shows its items. See [Collections](collections.md). |
-| `icon` | A [Material Symbols](https://fonts.google.com/icons) name, such as `rocket_launch`. |
+| `icon` | A Material Symbols name, such as `rocket_launch`. |
 
 Any other field needs a schema.org name.
 
@@ -114,3 +114,11 @@ itemListElement:
 ## JSON-LD
 
 The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page's own type with its fields, and its `BreadcrumbList`. Paths become full addresses, and a resolved reference becomes a full object, so `"author": "lars"` becomes the `Person`. A page with `noindex` gets no JSON-LD.
+
+## Read more
+
+- [Schema.org](https://schema.org): the vocabulary for every field and type name, and how it is written as JSON-LD.
+- [schema-dts](https://github.com/google/schema-dts): Google's TypeScript types for schema.org.
+- [Material Symbols](https://fonts.google.com/icons): the icon names the `icon` field takes.
+- [Collections](collections.md): how a block shows its items with `view`.
+- [Editor](editor.md): how writers make and publish pages, posts and products.

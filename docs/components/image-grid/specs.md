@@ -14,11 +14,11 @@ itemListElement:
     url: /work/harbor/
 ```
 
-Material 3 has no Image grid, so there is no Image grid tab to quote. The parts below come from the four tabs of [Cards on m3.material.io](https://m3.material.io/components/cards), read in a browser, and each claim names its tab. A statement marked Morpheme is Morpheme's own, and a value marked inferred is mapped by Morpheme from what a tab prints.
+Material 3 has no Image grid. The parts below come from the Material 3 Card. A statement marked Morpheme's choice is a decision Morpheme made, and a value marked inferred is mapped by Morpheme from the Card.
 
 ## The element it is
 
-Morpheme builds the image grid from the HTML element it is, a list of figures, and takes only measurements, colors and states from the Card. These are Morpheme's own statements.
+Morpheme builds the image grid from the HTML element it is, a list of figures, and takes only measurements, colors and states from the Card. These are Morpheme's choice.
 
 | Part | HTML element |
 | :--- | :--- |
@@ -32,18 +32,18 @@ The class `mo-image-grid` is approved by the Project Lead. The grid has no varia
 
 ## Anatomy
 
-From the **Anatomy** section of the [Guidelines tab for Cards](https://m3.material.io/components/cards/guidelines):
+The Card has these parts:
 
-| Card part | What the tab prints | Image grid |
+| Card part | What it is | Image grid |
 | :--- | :--- | :--- |
-| Container | "The card container is the only required element of a card." It holds all the card's elements, and elevation is expressed by the container. | Not drawn. The `li` holds the item and has no color or elevation. |
-| Image | "Cards can include photos, illustrations, and other graphics, such as weather icons." | The `img`, from `image`. |
-| Headline | "Headline text often communicates the subject of the card, such as the name of a photo album or article." | The caption's title, from `name` (inferred). |
-| Supporting text | "Supporting text includes body content, such as an article summary or a restaurant description." | The caption's text, from `description` (inferred). |
-| Subhead | "smaller text elements, such as an article byline or a tagged location" | Not drawn. The data model has no field for it. |
+| Container | The card container is the only required element of a card. It holds all the card's elements, and elevation is expressed by the container. | Not drawn. The `li` holds the item and has no color or elevation. |
+| Image | Cards can include photos, illustrations, and other graphics, such as weather icons. | The `img`, from `image`. |
+| Headline | Headline text often communicates the subject of the card, such as the name of a photo album or article. | The caption's title, from `name` (inferred). |
+| Supporting text | Supporting text includes body content, such as an article summary or a restaurant description. | The caption's text, from `description` (inferred). |
+| Subhead | Smaller text elements, such as an article byline or a tagged location. | Not drawn. The data model has no field for it. |
 | Button | Cards can include buttons for actions. | Not drawn. |
 
-The tab doesn't say which of an item's fields is the headline or the supporting text, so the mapping from `name` and `description` is inferred.
+The Card does not say which of an item's fields is the headline or the supporting text, so the mapping from `name` and `description` is inferred.
 
 ## Parts Morpheme draws
 
@@ -54,13 +54,13 @@ Drawn from the stored data:
 - A caption, from `name` and `description`.
 - A link, from `url`: the whole item is the link.
 
-Not drawn, because the data model has no field for them, or the tab advises against them:
+Not drawn, because the data model has no field for them, or Material 3 advises against them:
 
 - A card container, a divider or a thumbnail.
 - Video in an item.
 - Buttons, icon buttons, selection controls and an overflow menu.
-- Text or icons on the image. The Guidelines tab says it "isn't recommended to place text or icons on images", so the caption sits under the image.
-- A filter or a sort. The Guidelines tab says filter or sort options "should be placed outside of the card collection", and the data model has no field for one.
+- Text or icons on the image. It isn't recommended to place text or icons on images, so the caption sits under the image.
+- A filter or a sort. Filter or sort options should be placed outside of the card collection, and the data model has no field for one.
 
 ## What it reads
 
@@ -71,7 +71,7 @@ Not drawn, because the data model has no field for them, or the tab advises agai
 | `description` | the caption's text | no text |
 | `url` | the item is a link | a plain item, with no link and no states |
 
-The `ItemList` itself has two fields the image grid reads. They are Morpheme's own statements, not the tab's.
+The `ItemList` itself has two fields the image grid reads. They are Morpheme's choice.
 
 | `ItemList` field | Drawn as | If missing |
 | :--- | :--- | :--- |
@@ -84,48 +84,55 @@ The columns and the aspect ratio are not stored. The theme chooses the number of
 
 ## States
 
-The Specs tab for Cards prints these states for each card variant: enabled, disabled, hovered, focused, pressed and dragged.
+Each card variant has these states: enabled, disabled, hovered, focused, pressed and dragged.
 
-- Morpheme: an item with a `url` is a link and has the hovered, focused and pressed states. The grid takes them from the Card, as a directly actionable card has them.
-- Morpheme: an item without a `url` stays in its enabled state. The Accessibility tab says non-actionable cards don't ripple and have no hover state.
-- Morpheme: the data model has no field that disables an item, and a published page doesn't reorder items, so the disabled and dragged states are not used.
+- Morpheme's choice: an item with a `url` is a link and has the hovered, focused and pressed states. The grid takes them from the Card, as a directly actionable card has them.
+- Morpheme's choice: an item without a `url` stays in its enabled state. Non-actionable cards don't ripple and have no hover state.
+- Morpheme's choice: the data model has no field that disables an item, and a published page doesn't reorder items, so the disabled and dragged states are not used.
 
-The Accessibility tab, Interaction & style, prints the pointer states of a directly actionable card: a touch ripple when tapped, a hover state that is a visual cue that the element is interactive, and a ripple when clicked.
+The pointer states of a directly actionable card are a touch ripple when tapped, a hover state that is a visual cue that the element is interactive, and a ripple when clicked.
 
 ## Measurements
 
-From the **Measurements** section of the [Specs tab for Cards](https://m3.material.io/components/cards/specs):
+The Card has these measurements:
 
-| Attribute | What the tab prints | Image grid |
+| Attribute | Card | Image grid |
 | :--- | :--- | :--- |
 | Shape | 12dp corner radius | The image's corners, `--mo-shape-corner-medium` (inferred) |
 | Left and right padding | 16dp | Not used. The grid has no container, so an item has no padding. |
 | Padding between cards | 8dp max | The gap between items is at most 8dp (inferred) |
 | Label text alignment | Start-aligned | The caption is start-aligned |
 
-The tab prints no number of columns and no aspect ratio for a grid. The Guidelines tab, under Column-based layouts, says to "use multiple columns to display content" on large screens, and to stretch components to the full width of the screen on mobile. See [Guidelines](guidelines.md#adapting-to-the-screen).
+Material 3 sets no number of columns and no aspect ratio for a grid. On large screens, use multiple columns to display content, and on mobile stretch components to the full width of the screen. See [Guidelines](guidelines.md#adapting-to-the-screen).
 
 ## Tokens
 
-Image grid has no tokens of its own, and no `--mo-image-grid-` tokens. A theme maps tokens of the Card's Filled set to the grid. Every mapping below is inferred, because no tab names an image grid.
+Image grid has no tokens of its own, and no `--mo-image-grid-` tokens. A theme maps tokens of the Card's Filled set to the grid. Every mapping below is inferred, because Material 3 has no image grid.
 
-The names follow [Design tokens](../../foundations/design-tokens.md): `md.comp.filled-card.hover.state-layer.opacity` becomes `--mo-filled-card-hover-state-layer-opacity`. The values are the ones the Specs tab prints for the Filled card under **Light, Default** (read in the tab's token viewer). The tab prints the container shape as a graphic, so its role comes from the token file [`docs/m3-tokens/md.comp.filled-card.json`](../../m3-tokens/md.comp.filled-card.json) and the 12dp from the Measurements table above. I read only the Filled card's token set, so the Elevated and Outlined sets may differ.
+The names follow [Design tokens](../../foundations/design-tokens.md): `md.comp.filled-card.hover.state-layer.opacity` becomes `--mo-filled-card-hover-state-layer-opacity`. The values are those of the Filled card under **Light, Default**. The container shape's role comes from the token file [`docs/m3-tokens/md.comp.filled-card.json`](../../m3-tokens/md.comp.filled-card.json) and the 12dp from the Measurements table above. Only the Filled card's token set was read, so the Elevated and Outlined sets may differ.
 
-| Token | Used for | Role (token file) | Value | Source of the value |
-| :--- | :--- | :--- | :--- | :--- |
-| `--mo-filled-card-container-shape` | the image's corners | `--mo-shape-corner-medium` | 12dp | Specs tab, Measurements |
-| `--mo-filled-card-hover-state-layer-color` | hovered link | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
-| `--mo-filled-card-hover-state-layer-opacity` | hovered link | `--mo-state-hover-state-layer-opacity` | `0.08` | Specs tab, Light, Default |
-| `--mo-filled-card-focus-indicator-color` | focused link | `--mo-color-secondary` | `#625B71` | Specs tab, Light, Default |
-| `--mo-filled-card-focus-indicator-thickness` | focused link | `--mo-state-focus-indicator-thickness` | `3dp` | Specs tab, Light, Default |
-| `--mo-filled-card-focus-indicator-outline-offset` | focused link | `--mo-state-focus-indicator-outer-offset` | `2dp` | Specs tab, Light, Default |
-| `--mo-filled-card-focus-state-layer-color` | focused link | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
-| `--mo-filled-card-focus-state-layer-opacity` | focused link | `--mo-state-focus-state-layer-opacity` | `0.1` | Specs tab, Light, Default |
-| `--mo-filled-card-pressed-state-layer-color` | pressed link | `--mo-color-on-surface` | `#1D1B20` | Specs tab, Light, Default |
-| `--mo-filled-card-pressed-state-layer-opacity` | pressed link | `--mo-state-pressed-state-layer-opacity` | `0.1` | Specs tab, Light, Default |
+| Token | Used for | Role (token file) | Value |
+| :--- | :--- | :--- | :--- |
+| `--mo-filled-card-container-shape` | the image's corners | `--mo-shape-corner-medium` | 12dp |
+| `--mo-filled-card-hover-state-layer-color` | hovered link | `--mo-color-on-surface` | `#1D1B20` |
+| `--mo-filled-card-hover-state-layer-opacity` | hovered link | `--mo-state-hover-state-layer-opacity` | `0.08` |
+| `--mo-filled-card-focus-indicator-color` | focused link | `--mo-color-secondary` | `#625B71` |
+| `--mo-filled-card-focus-indicator-thickness` | focused link | `--mo-state-focus-indicator-thickness` | `3dp` |
+| `--mo-filled-card-focus-indicator-outline-offset` | focused link | `--mo-state-focus-indicator-outer-offset` | `2dp` |
+| `--mo-filled-card-focus-state-layer-color` | focused link | `--mo-color-on-surface` | `#1D1B20` |
+| `--mo-filled-card-focus-state-layer-opacity` | focused link | `--mo-state-focus-state-layer-opacity` | `0.1` |
+| `--mo-filled-card-pressed-state-layer-color` | pressed link | `--mo-color-on-surface` | `#1D1B20` |
+| `--mo-filled-card-pressed-state-layer-opacity` | pressed link | `--mo-state-pressed-state-layer-opacity` | `0.1` |
 
-The tab labels the focus indicator's last token "Filled card focus indicator offset", and the token file names it `md.comp.filled-card.focus.indicator.outline.offset`. The page uses the token file's name, as the [Card page](../card/filled.md) does.
+The token file names the focus indicator's last token `md.comp.filled-card.focus.indicator.outline.offset`; Material 3 labels it "Filled card focus indicator offset". The page uses the token file's name, as the [Card page](../card/filled.md) does.
 
 ## Deviations from Material 3
 
 None. Material 3 has no Image grid, and the grid is built from Card parts as [Collections](../../develop/collections.md#views) says.
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards) in Material Design 3: the overview of the Card.
+- [Card guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: anatomy, collections and adaptive layouts.
+- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: measurements, states and tokens.
+- [Card accessibility](https://m3.material.io/components/cards/accessibility) in Material Design 3: interaction and pointer states.

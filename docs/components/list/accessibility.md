@@ -24,25 +24,19 @@ itemListElement:
 </ul>
 ```
 
-The example follows Modern Web Guidance: native `<ul>` and `<a>`, a decorative icon hidden from assistive technology, and `role="list"` to keep list semantics in Safari when `list-style: none` is set.
+The example uses native `<ul>` and `<a>`, a decorative icon hidden from assistive technology, and `role="list"` to keep list semantics in Safari when `list-style: none` is set.
 
 ## What Material 3 asks for
 
-From Material 3's Accessibility tab:
-
 - People should be able to navigate to a list item and select it.
 - Don't rely on color alone to show a selection. Use two cues, such as a checkmark and a fill.
-- The accessibility label for a list item is "typically the same as the label text and supporting text".
-- For single-select and multi-select lists on the web, the tab prints the container role "List box" with a label that describes the selection type, and the item role "Option".
+- The accessibility label for a list item is typically the same as the label text and supporting text.
+- For single-select and multi-select lists on the web, the container role is "List box" with a label that describes the selection type, and the item role is "Option".
 - Swipe needs an alternative.
 
-For a single-action list, the tab prints (Accessibility tab, Focus, Single-action lists):
+For a single-action list, after an element is focused, a person should be able to navigate within the list using arrow keys. All list items must be able to be activated using the Space or Enter key. These keys apply:
 
-> After an element is focused, a person should be able to navigate within the list using arrow keys.
-
-It also prints: "All list items must be able to be activated using the Space or Enter key." The tab's Keyboard navigation table lists these keys:
-
-| Key | Action (Accessibility tab) |
+| Key | Action |
 | :--- | :--- |
 | Tab | To move focus to the first list item, last list item, or outside of the list component |
 | Down and right arrow keys | Moves to the next element in the list; if the focused element is the last in the list, it wraps back to the top of the list |
@@ -53,8 +47,8 @@ It also prints: "All list items must be able to be activated using the Space or 
 
 These are Morpheme's statements about the `list` view.
 
-- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which the tab calls "typically" the label (Accessibility tab, Labeling elements).
-- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
+- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which is typically the label.
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
 - **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
 - **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
 - **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
@@ -63,10 +57,16 @@ These are Morpheme's statements about the `list` view.
 
 ## What a theme must keep
 
-These are Morpheme's rules, except where a tab is named.
+These are Morpheme's rules.
 
 - Contrast of at least 3:1 for the focus indicator against the container, and the contrast of the label and supporting text colors.
-- A target of at least 48dp tall (Material 3, Specs tab), and never smaller than 24 by 24 CSS pixels.
+- A target of at least 48dp tall, and never smaller than 24 by 24 CSS pixels.
 - The DOM order as the reading order. Don't reorder items with CSS.
 - State changes shown by more than color.
-- A touch ripple when a person taps an item and a hover cue that shows the item is interactive (Material 3, Accessibility tab).
+- A touch ripple when a person taps an item and a hover cue that shows the item is interactive.
+
+## Read more
+
+- [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: labeling, focus and keyboard navigation for lists.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: touch target size.
+- [Specs](specs.md): the focus indicator token and the deviation on the Space key.

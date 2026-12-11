@@ -59,17 +59,17 @@ The editor's insert menu offers each view as its own choice. Each view is a Mate
 
 | `view` | Shows the items as | Component |
 | :--- | :--- | :--- |
-| `cards` | cards | [Card](https://m3.material.io/components/cards) |
-| `list` | a list | [List](https://m3.material.io/components/lists) |
+| `cards` | cards | Card |
+| `list` | a list | List |
 | `table` | a table with one row per item | Table |
-| `carousel` | a carousel | [Carousel](https://m3.material.io/components/carousel) |
+| `carousel` | a carousel | Carousel |
 | `image-grid` | a grid of images | Image grid |
 | `testimonials` | quotes from `Review` items | Card |
 | `price-cards` | cards for `Product` items with their `offers` | Card |
 | `steps` | numbered `HowToStep` items | Steps |
 | `expand` | items that open to show their `description` | Expandable list |
 | `posts` | the site's latest published posts | Card |
-| `buttons` | buttons | [Button group](https://m3.material.io/components/button-groups) |
+| `buttons` | buttons | Button group |
 
 Table, Image grid, Steps and Expandable list aren't Material 3 components. Each is built from Material 3 parts.
 
@@ -82,3 +82,12 @@ A `posts` list has no stored items. It shows the site's published `BlogPosting`s
 view: posts
 numberOfItems: 3
 ```
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards) in Material Design 3: when to use a card and its three variants.
+- [Lists](https://m3.material.io/components/lists) in Material Design 3: continuous, vertical indexes of text and images.
+- [Carousel](https://m3.material.io/components/carousel) in Material Design 3: its layouts and how items scroll.
+- [Button groups](https://m3.material.io/components/button-groups) in Material Design 3: the standard and connected variants.
+- [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
+- [Data](data.md): how content and its fields are stored.
