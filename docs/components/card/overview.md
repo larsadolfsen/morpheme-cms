@@ -42,8 +42,6 @@ Changing `componentType` between these values changes only how the cards look. A
 | `author` | `BlogPosting` | The subhead |
 | `datePublished` | `BlogPosting` | The subhead, next to the author |
 
-The `ItemList` can also have `color`, the container color of filled cards: `primary`, `secondary`, or `tertiary`. Elevated and outlined cards keep it and don't show it.
-
 Each card shows its own item's media: an image, an icon, or a video. A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
 
 ## Markup
@@ -87,6 +85,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Notes
 
+- The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). `color` isn't a schema.org field. Should it stay, as a deviation, or go?
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
 - The code stores one media choice for the whole block, so every card shows an icon, an image, a video, or nothing (`src/standard/cards/view.ts`), not each item's own media
 - The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`

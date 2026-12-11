@@ -110,7 +110,7 @@ A component without a place for the price doesn't show it, and keeps it.
 | List | `BaselineList`, `SegmentedList` |
 | Button group | `StandardButtonGroup`, `ConnectedButtonGroup` |
 
-- Data is never removed when a type changes. Changing a block's `componentType` or an item's `@type` keeps every field, and a field the new type doesn't show comes back when you switch back
+- Data is never removed when a type changes. Changing a block's `componentType` or an item's `@type` keeps every field, and a field the new type doesn't show comes back when you switch back. An item that stops being a `Product` keeps its `offers`
 - When a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
 - A variant can have its own component in the code, like the segmented list. It's still a variant, with one value and one page
 
@@ -127,17 +127,16 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType`, `icon`, and `color` are left out, because they say how a block looks, not what the content is
+- `componentType` and `icon` are left out, because they say how a block looks, not what the content is
 - A field the item's `@type` doesn't take in schema.org, like `offers` on a `ListItem`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds three fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds two fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
-| `color` | On the `ItemList`: the container color of filled cards, `primary`, `secondary`, or `tertiary` | schema.org has no field for how a list looks |
 | `icon` | The name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `video` on a `ListItem` | The path to a video | schema.org has `video` only on creative works like `BlogPosting`, not on `ListItem` |
 
