@@ -45,6 +45,17 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 
 Every type shares `name`, `description`, `image`, and `url`. For files and folders, see [Data](../develop/data.md).
 
+## Kinds of blocks
+
+| Kind | Data | Changes into another block |
+| :--- | :--- | :--- |
+| Entries | An `ItemList` of `ListItem` entries | Yes, any Entries block into any other |
+| Text | The page's own Markdown: headings, paragraphs, and lists | No |
+| Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
+| Tools | An app's settings, like the cookie banner | No |
+
+Only Entries change into one another. Forms and tools follow their own data and never change into another block. Forms come later, through apps.
+
 ## Blocks
 
 A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, and steps are all an `ItemList`.
