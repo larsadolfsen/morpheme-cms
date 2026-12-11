@@ -8,7 +8,7 @@
 
 ## Develop
 
-- [Data](develop/data.md): Morpheme stores content as plain files with schema.org names and plain values, and writes schema.org JSON-LD from them.
+- [Data](develop/data.md): Morpheme keeps each site's content in one database and its media in file storage, and a site, theme, or app reads them through Astro's live content collections.
 - [Collections](develop/collections.md): Every list of items on a page, from cards to a table, is one `ItemList` block whose `view` decides how it looks.
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
 - [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.
@@ -18,7 +18,7 @@
 ## Foundations
 
 - [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties named `--mo-` followed by Material 3's role names, and every theme fills the same names.
-- [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data, and every block on a page is a list of items.
+- [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page.
 - [Decisions](foundations/decisions.md): Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them.
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code.

@@ -35,7 +35,7 @@ itemListElement:
       url: /simple/
 ```
 
-Each item's width follows its image's aspect ratio, from the `width` and `height` in the image's media record. See [Data](../../develop/data.md#references).
+Each item's width follows its image's aspect ratio, from the `width` and `height` in the image's media record. See [Every image is an ImageObject](../../foundations/data-model.md#every-image-is-an-imageobject).
 
 ## HTML
 
