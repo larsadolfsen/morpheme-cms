@@ -123,4 +123,8 @@ The label text, supporting text and leading icon sizes follow Material 3's `body
 
 ## Deviations from Material 3
 
-None.
+One deviation, on the key that follows a list item's link. The owner approved it on 2026-12-11. A link stays a native link: Enter opens it, and Space scrolls.
+
+- **What the tab prints:** the [Accessibility tab](https://m3.material.io/components/lists/accessibility), under **Focus**, **Single-action lists**, says: "All list items must be able to be activated using the Space or Enter key." Its **Keyboard navigation** table lists **Space or Enter** with the action **To select a list item not yet selected**.
+- **What Morpheme does:** a list item with a `url` is a native link. Enter follows it, and Space does not.
+- **Why:** a native link keeps the browser's and the screen reader's own behavior, and Space on a link scrolls the page. Making Space follow the link would need script that replaces that behavior.

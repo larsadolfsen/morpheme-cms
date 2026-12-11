@@ -72,7 +72,7 @@ Morpheme, taking the behavior from the element, a list of links:
 - An item without a `url` is not a tab stop, as the tab says of non-actionable cards.
 - The grid has no arrow-key navigation.
 - The Accessibility tab, **Interaction & style**, **Keyboard**, prints: "A focus indicator appears around actionable elements when tabbing through cards."
-- A native link follows on Enter, and Space scrolls the page, as browsers do. That is the element's own behavior and Morpheme's own statement, not the tab's. The tab says Space or Enter confirms an action, and the grid draws no button.
+- A native link follows on Enter, and Space scrolls the page, as browsers do. That is native link behavior, not the tab's. The tab says Space or Enter confirms an action, and the grid draws no button.
 
 ## Focus
 
