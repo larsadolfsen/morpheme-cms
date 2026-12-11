@@ -18,5 +18,18 @@
     "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/statusline.mjs\"",
     "padding": 2,
     "refreshInterval": 5
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Your context was compressed. CLAUDE.md follows in full; follow it. Load your role skill again with the Skill tool (pl, pm, dev or qa), and every other skill your work needs, before you do anything else.'; cat \"${CLAUDE_PROJECT_DIR:-.}/CLAUDE.md\""
+          }
+        ]
+      }
+    ]
   }
 }
