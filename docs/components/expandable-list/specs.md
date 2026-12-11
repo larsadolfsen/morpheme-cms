@@ -5,6 +5,7 @@ The specs of the Expandable list component are its anatomy, the fields it reads,
 ```block
 "@type": ItemList
 view: expand
+variant: standard
 name: Questions
 itemListElement:
   - name: Can I use my own domain?
@@ -25,12 +26,15 @@ Everything that maps a Lists value onto an expandable list is inferred, and the 
 
 | Part | HTML element |
 | :--- | :--- |
-| Group | `<section class="mo-expandable-list" aria-label="…">` |
+| Group | `<ul class="mo-list mo-is-not-prose mo-list__expand mo-block-accordion">`, with `mo-block-accordion__segmented` added for the `segmented` variant |
+| Row | `<li>` that holds one `<details class="mo-list__item-expand">` |
 | Item | `<details>` (Morpheme's choice) |
-| Item name | `<summary>` (Morpheme's choice) |
-| Item text | the content of the `<details>` after the `<summary>` (Morpheme's choice) |
+| Item name | `<summary class="mo-list__item-container mo-list__item-expand-summary">` (Morpheme's choice) |
+| Trailing icon | `<span class="mo-list__item-expand-icon" aria-hidden="true">` in the `<summary>` |
+| Item text | `<div class="mo-list__item-expand-body">` after the `<summary>`, with the `description` in `<div class="mo-block-accordion__answer">` (Morpheme's choice) |
+| Read more button | `<div class="mo-block-accordion__row-links">` with `<a class="mo-button mo-is-text">`, in the body after the text |
 
-There is one class and no `mo-is-*` modifier. A closed item has no attribute, and an open item has the `open` attribute that the element sets itself, so the style reads `details[open]`.
+A closed item has no attribute, and an open item has the `open` attribute that the element sets itself, so the style reads `.mo-list__item-expand[open]`. A group has no `mo-is-*` modifier. When a writer turns the multi-column layout off, the `<ul>` has `data-columns="one"`.
 
 ## Anatomy
 
@@ -51,18 +55,23 @@ These are Morpheme's parts, mapped from those (Morpheme's choice):
 
 | Source | Drawn as |
 | :--- | :--- |
-| `ItemList` `name` | the accessible name of the group (`aria-label`) |
-| `ItemList` `url` | a "Show all" link after the group |
+| `ItemList` `name` | the name of the whole list |
+| `ItemList` `url` | where to see all its items |
+| `ItemList` `variant` | the variant: `standard` (default) or `segmented` |
 | item `name` | the `<summary>` text |
 | item `description` | the text of the item |
 | item `icon` | a leading icon in the `<summary>` |
-| item `image` | a leading image in the `<summary>` |
-| item `url` | a link inside the `<details>`, after the `description`, so it shows only when the item is open (Morpheme's choice) |
+| item `image` | a leading image in the `<summary>`, as an avatar, a square image or a landscape image |
+| item `url` | a Read more text button inside the `<details>`, after the `description`, so it shows only when the item is open (Morpheme's choice) |
 
-- The `url` link sits inside the `<details>`, after the `description`, and never inside the `<summary>`. A link in the `<summary>` would compete with the `<summary>`'s own toggle, so the opened text is the only place a link can go without fighting it. This is Morpheme's choice. Don't nest links or buttons directly in `<summary>` text.
-- Nothing about the open items is stored. Every item starts closed, and a person's choice isn't saved. This is Morpheme's choice.
-- Nothing about opening one item at a time is stored. A theme chooses it.
-- An item without a `description` has nothing to open, so it is drawn as a plain row. This is Morpheme's choice.
+- The `url` button sits inside the `<details>`, after the `description`, and never inside the `<summary>`. A link in the `<summary>` would compete with the `<summary>`'s own toggle, so the opened text is the only place a link can go without fighting it. This is Morpheme's choice. Don't nest links or buttons directly in `<summary>` text.
+- The `description` is Markdown: bold, italic, links and lists.
+- Every item starts closed, and a person's choice isn't saved. This is Morpheme's choice.
+- One item is open at a time by default, because every `<details>` of the list has the same `name`. A writer can turn this off, and then any number of items can be open at once.
+- A writer can limit how many rows show at first. The rest sit behind a Show more button, and the button is gone after a person uses it.
+- A writer can add one text button under the last row.
+- A writer can choose what leads each row: an icon, an avatar, a square image or a landscape image.
+- The rows sit in as many columns as fit the width of the list: one column on a narrow list, two from about 720px and three from 1080px. A writer can turn the columns off for one column.
 
 ## States
 
@@ -76,11 +85,11 @@ A list has the state groups Enabled, Enabled - Selected, Disabled, Disabled - Se
 | Hovered | yes, on the `<summary>` |
 | Focused | yes, on the `<summary>` |
 | Pressed | yes, on the `<summary>` |
-| Disabled | no, because an item has no stored disabled state |
-| Selected states | no, because an item has no stored selection. Expanded isn't selected |
+| Disabled | no, because an item has no disabled state |
+| Selected states | no, because an item has no selection. Expanded isn't selected |
 | Dragged | no, because an item can't be dragged |
 
-That the hovered, focused and pressed states of a list item apply to the `<summary>` is inferred. Morpheme's choice: the element marks an open item with the `open` attribute and a closed item without it, and the style reads `details[open]`. Open and closed are not a stored value.
+That the hovered, focused and pressed states of a list item apply to the `<summary>` is inferred. Morpheme's choice: the element marks an open item with the `open` attribute and a closed item without it, and the style reads `.mo-list__item-expand[open]`.
 
 ## Measurements
 
@@ -107,7 +116,7 @@ The colors are the Light, Default values. The token file names the role behind e
 
 The text styles, the focus indicator and the state layers of the `<summary>` come from the List tokens, and the [List specs](../list/specs.md#tokens) table has them. Using them here is inferred.
 
-The segmented container token is in the set, but an expandable list stores no style, so a theme chooses whether it uses it.
+The segmented container token is in the set. It belongs to the `segmented` variant (inferred from its name).
 
 ## Deviations from Material 3
 

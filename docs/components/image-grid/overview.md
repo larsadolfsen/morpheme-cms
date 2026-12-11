@@ -5,6 +5,7 @@ An image grid shows items as a grid of images with optional captions, drawn from
 ```block
 "@type": ItemList
 view: image-grid
+variant: filled
 name: Our work
 url: /work/
 itemListElement:
@@ -21,65 +22,106 @@ itemListElement:
 ```
 
 ```html
-<ul class="mo-image-grid" role="list" aria-label="Our work">
-  <li>
-    <a href="/work/harbor/">
-      <figure>
-        <img src="/media/harbor.webp" alt="Boats in the old harbor at sunrise." width="1200" height="800" />
-        <figcaption>
-          <strong>Harbor</strong>
-          <span>A morning at the old harbor.</span>
-        </figcaption>
-      </figure>
-    </a>
-  </li>
-  <li>
-    <a href="/work/market/">
-      <figure>
-        <img src="/media/market.webp" alt="Stalls at the Saturday market." width="1200" height="800" />
-        <figcaption>
-          <strong>Market</strong>
-          <span>The Saturday market.</span>
-        </figcaption>
-      </figure>
-    </a>
-  </li>
-  <li>
-    <figure>
-      <img src="/media/studio.webp" alt="" width="1200" height="800" />
-      <figcaption>
-        <strong>Studio</strong>
-      </figcaption>
-    </figure>
-  </li>
-</ul>
-<a href="/work/">Show all</a>
+<div class="mo-block-imagegrid mo-is-not-prose mo-is-in-text" data-imagegrid data-open>
+  <ul class="mo-staggered-grid mo-block-imagegrid__grid" data-columns="3">
+    <li data-tags="" data-index="0" data-caption="A morning at the old harbor.">
+      <a class="mo-card mo-is-filled mo-has-media" href="/media/harbor.webp" data-image>
+        <div class="mo-card__media-slot">
+          <span class="mo-card__media" style="aspect-ratio: 1.5">
+            <picture>
+              <img src="/media/harbor.webp" width="1200" height="800" alt="Boats in the old harbor at sunrise." loading="eager" decoding="async" fetchpriority="high" />
+            </picture>
+          </span>
+        </div>
+        <div class="mo-card__body">
+          <div class="mo-card__supporting">A morning at the old harbor.</div>
+        </div>
+      </a>
+    </li>
+    <li data-tags="" data-index="1" data-caption="The Saturday market.">
+      <a class="mo-card mo-is-filled mo-has-media" href="/media/market.webp" data-image>
+        <div class="mo-card__media-slot">
+          <span class="mo-card__media" style="aspect-ratio: 1.5">
+            <picture>
+              <img src="/media/market.webp" width="1200" height="800" alt="Stalls at the Saturday market." loading="eager" decoding="async" />
+            </picture>
+          </span>
+        </div>
+        <div class="mo-card__body">
+          <div class="mo-card__supporting">The Saturday market.</div>
+        </div>
+      </a>
+    </li>
+    <li data-tags="" data-index="2">
+      <a class="mo-card mo-is-filled mo-has-media" href="/media/studio.webp" data-image aria-label="Image">
+        <div class="mo-card__media-slot">
+          <span class="mo-card__media" style="aspect-ratio: 1.5">
+            <picture>
+              <img src="/media/studio.webp" width="1200" height="800" alt="" loading="lazy" decoding="async" />
+            </picture>
+          </span>
+        </div>
+      </a>
+    </li>
+  </ul>
+</div>
 ```
 
 ```css
-.mo-image-grid {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  list-style: none;
+.mo-staggered-grid {
   margin: 0;
   padding: 0;
+  list-style: none;
+  column-count: var(--mo-comp-grid-columns);
+  column-gap: var(--mo-comp-card-gap, 0.5rem);
 }
 
-.mo-image-grid img {
-  border-radius: var(--mo-filled-card-container-shape);
+.mo-staggered-grid > * {
+  break-inside: avoid;
+  margin-block-end: var(--mo-comp-card-gap, 0.5rem);
+}
+
+.mo-block-imagegrid__grid[data-columns='3'] {
+  --mo-comp-grid-columns: 3;
+}
+
+.mo-card {
   display: block;
-  height: auto;
-  width: 100%;
+  border-radius: var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius));
+  padding: var(--mo-comp-card-padding, var(--mo-ref-space-200));
 }
 
-.mo-image-grid a:focus-visible {
-  outline: var(--mo-filled-card-focus-indicator-thickness) solid var(--mo-filled-card-focus-indicator-color);
-  outline-offset: var(--mo-filled-card-focus-indicator-outline-offset);
+a.mo-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mo-card.mo-is-filled {
+  background: var(--mo-comp-filled-card-container-color, var(--mo-sys-color-surface-container-highest, var(--mo-comp-block-tint)));
+}
+
+.mo-card.mo-has-media {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mo-card__media {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.mo-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 ```
 
-Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class and the CSS above are Morpheme's choice. The markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio aren't stored, so a theme chooses them. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
+Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class names and the CSS above are Morpheme's choice, and the Card's own classes are `mo-card` with `mo-is-filled`, `mo-is-elevated` or `mo-is-outlined`. The CSS is shortened to the rules this example needs. The example shows the filled card kind, with the caption turned on and three columns picked. The filter, the viewer, the `srcset` of each image and its blurred preview are left out. The hover and focus state layers are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
 
 ## What it is
 
@@ -91,7 +133,7 @@ Material 3 has no Image grid component. Morpheme builds it from the Card, which 
 
 Material 3 lists the web implementation of Cards as "Unavailable". Morpheme draws the grid itself.
 
-Morpheme's choice: an image grid is a list of figures. Each item is a `li` with a `figure`, an `img` and an optional `figcaption`. See [Specs](specs.md#the-element-it-is).
+Morpheme's choice: an image grid is a list of cards. Each item is a `li` that holds one card, and the card is a link to its image. See [Specs](specs.md#the-element-it-is).
 
 ## When to use it
 
@@ -111,23 +153,43 @@ See [Guidelines](guidelines.md) and [Collections](../../develop/collections.md#v
 
 The other views of an `ItemList` draw other components, so a collection can change its look without changing its data. See [Collections](../../develop/collections.md#views).
 
+## Variants
+
+The card kind is stored as `variant`. A writer can pick one of three. When none is picked, the image grid uses `filled`.
+
+| `variant` | Card kind | Class |
+| :--- | :--- | :--- |
+| `filled` (default) | [Filled card](../card/filled.md) | `mo-card mo-is-filled` |
+| `elevated` | [Elevated card](../card/elevated.md) | `mo-card mo-is-elevated` |
+| `outlined` | [Outlined card](../card/outlined.md) | `mo-card mo-is-outlined` |
+
+The stored data above shows `variant: filled`. The other two values are `variant: elevated` and `variant: outlined`. The three kinds have no pages of their own here, because the image grid is the same in each. Only the card's container differs. See [Specs](specs.md#tokens).
+
+## What a writer can choose
+
+- Whether the grid has 2, 3 or 4 columns. When none is picked, the number of columns follows the window width.
+- The card kind, from `variant`.
+- What a card shows under its image: a caption, tags and a credit.
+- Whether a tag filter shows above the grid.
+- Whether a tap on a card opens the image bigger.
+
 ## What it reads
 
 The `image-grid` view reads the fields every item shares. See [Data](../../develop/data.md) and [Collections](../../develop/collections.md#items).
 
 | Item field | Drawn as |
 | :--- | :--- |
-| `image` | the image in the item's `figure` |
-| `name` | the caption's title (inferred) |
-| `description` | the caption's text (inferred) |
-| `url` | the item links to this address |
+| `image` | the image at the top of the card |
+| `description` | the card's caption (inferred) |
+| `name` | the item's name, not drawn as a headline (inferred) |
+| `url` | the address the item points to |
 
-The `ItemList`'s own `name` is the grid's accessible name, and its `url` is where to see all the items. The grid has no variants, so it has no variant pages. How each field maps to an element is in [Specs](specs.md#what-it-reads).
+The `ItemList`'s own `name` is the name of the collection, and its `url` is where to see all its items. How each field maps to an element is in [Specs](specs.md#what-it-reads).
 
 ## Read more
 
 - [Specs](specs.md): the element it is, anatomy, states, measurements and the tokens it maps.
 - [Guidelines](guidelines.md): what to put in an image grid and how it adapts to the screen.
-- [Accessibility](accessibility.md): keyboard, labels and what a theme must keep.
+- [Accessibility](accessibility.md): keyboard, labels and what the grid keeps.
 - [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use cards and how to group them in collections.
 - [Cards](https://m3.material.io/components/cards) in Material Design 3: the overview of the Card, including its web implementation.

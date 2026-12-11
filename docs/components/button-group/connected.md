@@ -6,11 +6,12 @@ The connected button group is available in M3 Expressive and as the segmented bu
 
 ## Stored data
 
-By default, the `buttons` view draws a standard button group, not a connected one. Any theme may use the connected variant for any view that draws a button group.
+A writer picks this variant with `variant: connected`. When `variant` is left out, the variant is `standard`. The `buttons` view draws each button as its own `mo-button`, with no group around them.
 
 ```block
 "@type": ItemList
 view: buttons
+variant: connected
 itemListElement:
   - name: Day
     url: /schedule/day/
@@ -22,19 +23,19 @@ itemListElement:
 
 ## HTML
 
-This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is the default; another theme may use another button style.
+This markup follows the button group component, `mo-button-group` with `mo-is-connected`, and its buttons `mo-button` with a kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined or text. The group is a `group` with a name. Material 3 gives no HTML, so this is Morpheme's choice.
 
 ```html
-<div class="mo-connected-button-group">
-  <a class="mo-filled-tonal-button" href="/schedule/day/">Day</a>
-  <a class="mo-filled-tonal-button" href="/schedule/week/">Week</a>
-  <a class="mo-filled-tonal-button" href="/schedule/month/">Month</a>
+<div role="group" aria-label="Schedule view" class="mo-button-group mo-is-connected">
+  <a class="mo-button mo-is-tonal" href="/schedule/day/">Day</a>
+  <a class="mo-button mo-is-tonal" href="/schedule/week/">Week</a>
+  <a class="mo-button mo-is-tonal" href="/schedule/month/">Month</a>
 </div>
 ```
 
 ## Tokens
 
-A theme overrides these tokens for the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. See [Specs](specs.md#tokens) for the tokens of every size.
 
 ```css
 :root {

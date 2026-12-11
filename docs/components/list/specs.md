@@ -25,22 +25,23 @@ A list item has these parts. The container and the label text are required.
 | Leading media (image or video) | no | `image` |
 | Overline | no | |
 | Trailing text | no | |
-| Trailing icon | no | |
-| Leading avatar | no | |
+| Trailing icon | no | `url` (an arrow after a linked item) |
+| Leading avatar | no | `image` |
 | Divider | no | |
 
 ## Parts Morpheme draws
 
-Morpheme draws the parts its stored data has a field for, which is a subset of the optional parts above.
+Morpheme draws a subset of the optional parts above.
 
 | Drawn from stored data | Field |
 | :--- | :--- |
 | Label text | `name` |
 | Supporting text | `description` |
-| Leading icon or leading image | `icon` or `image` |
-| Link (the whole item) | `url` |
+| Leading icon | `icon` |
+| Leading avatar, image or video (a landscape image) | `image`, as the writer chooses |
+| Link (the whole item) and its trailing arrow | `url` |
 
-Not drawn, because the data model has no field for them: overline, trailing text, trailing icon, leading avatar, selection controls, secondary actions, swipe and selection. A divider is also not drawn. The Expressive list separates its segments with the segment gap, and the Baseline list draws no separator. This isn't a deviation, because drawing some of the optional parts doesn't contradict Material 3.
+Not drawn: overline, trailing text, selection controls, secondary actions, swipe and selection. A divider is also not drawn. The segmented variant separates its items with the gap, and the standard variant draws no separator. This isn't a deviation, because drawing some of the optional parts doesn't contradict Material 3.
 
 The leading, content and trailing areas are slots. They need custom code, and the content slot is the largest. Badges aren't supported on the web.
 
@@ -53,14 +54,14 @@ An item with a more specific type keeps its extra fields, and the `list` view do
 | `name` | label text | (always set) |
 | `description` | supporting text | one-line item |
 | `icon` | leading icon | no leading part |
-| `image` | leading image | no leading part |
-| `url` | the item is a link | a plain item |
+| `image` | leading avatar, image or video, as the writer chooses | no leading part |
+| `url` | the item is a link, with a trailing arrow | a plain item, with no arrow |
 
 ## States
 
-A list item has these states, each with an unselected and a selected form: enabled, disabled, hovered, focused, pressed and dragged. A drawn `list` item can be enabled, hovered, focused and pressed. Morpheme's choice: the `list` view stores no selection, and it doesn't reorder items, so it doesn't draw the disabled, dragged and selected states.
+A list item has these states, each with an unselected and a selected form: enabled, disabled, hovered, focused, pressed and dragged. A drawn `list` item can be enabled, hovered, focused and pressed. Morpheme's choice: the `list` view draws no selection, and it doesn't reorder items, so it doesn't draw the disabled, dragged and selected states.
 
-Expressive lists change shape with the state:
+The segmented variant changes shape with the state:
 
 - Unselected list items have a 4dp inner corner radius and a 16dp outer corner radius.
 - Selected list items have a 16dp corner radius all around.
@@ -104,13 +105,13 @@ The List tokens are in two sets, Common and Expand. The `md.comp.list` names bec
 | `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` |
 | `--mo-list-segmented-gap` | space between segments | `2dp` |
 | `--mo-list-container-shape` | container | `--mo-shape-corner-large` |
-| `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` |
-| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` |
-| `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` |
-| `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` |
-| `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` |
-| `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` |
-| `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` |
+| `--mo-list-list-item-container-shape` | container, standard | `--mo-shape-corner-none` |
+| `--mo-list-list-item-container-expressive-shape` | container, segmented | `--mo-shape-corner-extra-small` |
+| `--mo-list-list-item-hovered-container-expressive-shape` | hovered, segmented | `--mo-shape-corner-medium` |
+| `--mo-list-list-item-focused-container-expressive-shape` | focused, segmented | `--mo-shape-corner-large` |
+| `--mo-list-list-item-pressed-container-expressive-shape` | pressed, segmented | `--mo-shape-corner-large` |
+| `--mo-list-list-item-leading-image-shape` | leading image, standard | `--mo-shape-corner-none` |
+| `--mo-list-list-item-leading-image-expressive-shape` | leading image, segmented | `--mo-shape-corner-small` |
 | `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` |
 | `--mo-list-list-item-trailing-space` | trailing space | `24dp` |
 | `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` |

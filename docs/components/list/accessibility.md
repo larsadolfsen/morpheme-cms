@@ -13,18 +13,25 @@ itemListElement:
 ```
 
 ```html
-<ul class="list" role="list" aria-label="Features">
+<ul class="mo-list mo-is-not-prose mo-block-list">
   <li>
-    <a class="list-item" href="/speed/">
-      <span class="list-item-leading-icon" aria-hidden="true">bolt</span>
-      <span class="list-item-label-text">Fast</span>
-      <span class="list-item-supporting-text">Static pages served from the edge.</span>
+    <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
+      <span class="mo-list__item-leading mo-list__item-leading-icon">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true" viewBox="…">…</svg>
+      </span>
+      <span class="mo-list__item-content">
+        <span class="mo-list__item-headline">Fast</span>
+        <span class="mo-list__item-supporting">Static pages served from the edge.</span>
+      </span>
+      <span class="mo-list__item-trailing">
+        <svg width="24" height="24" fill="currentColor" aria-hidden="true" viewBox="…">…</svg>
+      </span>
     </a>
   </li>
 </ul>
 ```
 
-The example uses native `<ul>` and `<a>`, a decorative icon hidden from assistive technology, and `role="list"` to keep list semantics in Safari when `list-style: none` is set.
+The example uses a native `<ul>` and `<a>`, and icons hidden from assistive technology. The `svg` content is the icon's paths, left out here.
 
 ## What Material 3 asks for
 
@@ -43,16 +50,16 @@ For a single-action list, after an element is focused, a person should be able t
 | Up and left arrow keys | Moves to the previous element in the list; if the focused element is the first in the list, it wraps back to the bottom of the list |
 | Space or Enter | To select a list item not yet selected |
 
-## What the base theme guarantees
+## What a list keeps
 
 These are Morpheme's statements about the `list` view.
 
 - **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which is typically the label.
-- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab moves focus to each link in turn, and Enter follows the link. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
 - **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
-- **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
+- **Roles:** the `list` view draws no selection, so it adds no "List box" or "Option" role. It uses the native list and link roles.
 - **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
-- **Icons:** decorative icons carry `aria-hidden="true"`. A leading `image` repeats what the label text says, so it has an empty `alt`.
+- **Icons:** decorative icons carry `aria-hidden="true"`. A leading `image` repeats what the label text says, so it has an empty `alt` unless the writer describes it.
 - **Name:** each link's name is its visible text, so a writer should give links to different addresses different `name` values.
 
 ## What a theme must keep

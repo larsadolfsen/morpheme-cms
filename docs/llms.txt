@@ -24,9 +24,9 @@
 ## Components
 
 - [Button group](components/button-group/overview.md): A button group organizes buttons and adds interactions between them, and comes in two variants: standard and connected.
-- [Button group specs](components/button-group/specs.md): A button group's specs list its anatomy, its states, its measurements, the fields it reads and the tokens a theme fills.
+- [Button group specs](components/button-group/specs.md): A button group's specs list its anatomy, its states, its measurements, the fields it reads and its tokens.
 - [Button group guidelines](components/button-group/guidelines.md): Use a button group for related buttons that belong together, and choose the variant by how the buttons behave when they're selected.
-- [Button group accessibility](components/button-group/accessibility.md): A button group's container is not focusable and needs no label, and each button in it is a link that has its own name and takes focus.
+- [Button group accessibility](components/button-group/accessibility.md): A button group's container is not focusable, and each button in it is a link that has its own name and takes focus.
 - [Standard button group](components/button-group/standard.md): A standard button group adds interaction between adjacent buttons when a button is selected or activated, and hugs the width of its buttons.
 - [Connected button group](components/button-group/connected.md): A connected button group puts 2dp between its buttons and changes only the shape of the button being selected or activated.
 - [Card](components/card/overview.md): A card shows content and actions about a single subject, and comes in three variants: elevated, filled and outlined.
@@ -40,8 +40,7 @@
 - [List specs](components/list/specs.md): The specs of the List component are its anatomy, states, the fields it reads and its tokens.
 - [List guidelines](components/list/guidelines.md): These guidelines say what to put in a list and how a list adapts to the screen, for writers and theme makers.
 - [List accessibility](components/list/accessibility.md): A `list` is drawn as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
-- [Expressive list](components/list/expressive.md): The Expressive list shows items as a segmented list with round corners that change shape on hover, focus and press.
-- [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard style with square corners and standard colors.
+- [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard or the segmented variant, which a writer picks with `variant`.
 - [Carousel](components/carousel/overview.md): A carousel shows items as a row of mostly visual items that scroll on and off the screen, drawn from an `ItemList` block with `view: carousel`.
 - [Carousel specs](components/carousel/specs.md): The specs of the Carousel component are its anatomy, states, the fields it reads, its measurements and its tokens.
 - [Carousel guidelines](components/carousel/guidelines.md): These guidelines say which layout and scrolling a carousel uses, what to put in its items and how it adapts to the screen, for writers and theme makers.
@@ -53,9 +52,9 @@
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): The center-aligned hero layout shows at least one large item and two small items.
 - [Full-screen carousel](components/carousel/full-screen.md): The full-screen layout shows one edge-to-edge large item.
 - [Image grid](components/image-grid/overview.md): An image grid shows items as a grid of images with optional captions, drawn from an `ItemList` block with `view: image-grid`.
-- [Image grid specs](components/image-grid/specs.md): An image grid's specs list the element it is, its anatomy, its states, its measurements, the fields it reads and the Card tokens a theme maps to it.
-- [Image grid guidelines](components/image-grid/guidelines.md): These guidelines say what to put in an image grid and how it adapts to the screen, for writers and theme makers.
-- [Image grid accessibility](components/image-grid/accessibility.md): An image grid is a list of figures, so people reach its links with Tab and hear each image's text, and a theme must keep the focus indicator and the contrast.
+- [Image grid specs](components/image-grid/specs.md): An image grid's specs list the element it is, its anatomy, its states, its measurements, the fields it reads and the Card tokens it maps.
+- [Image grid guidelines](components/image-grid/guidelines.md): These guidelines say what to put in an image grid and how it adapts to the screen, for writers.
+- [Image grid accessibility](components/image-grid/accessibility.md): An image grid is a list of cards that link to their images, so people reach each card with Tab and hear each image's text.
 - [Table](components/table/overview.md): A table shows items as rows with one column for each field the items have, drawn from an `ItemList` block with `view: table`.
 - [Table specs](components/table/specs.md): The specs of the Table component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Divider and Lists.
 - [Table guidelines](components/table/guidelines.md): These guidelines say what to put in a table and how a table adapts to the screen, for writers and theme makers.
@@ -67,4 +66,4 @@
 - [Expandable list](components/expandable-list/overview.md): An expandable list shows items whose `description` opens and closes under the item's `name`, drawn from an `ItemList` block with `view: expand`.
 - [Expandable list specs](components/expandable-list/specs.md): The specs of the Expandable list component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Lists.
 - [Expandable list guidelines](components/expandable-list/guidelines.md): These guidelines say what to put in an expandable list and how it adapts to the screen, for writers and theme makers.
-- [Expandable list accessibility](components/expandable-list/accessibility.md): An expandable list is drawn with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.
+- [Expandable list accessibility](components/expandable-list/accessibility.md): An expandable list is drawn with native `<details>` and `<summary>` elements, which give it its structure and its focus indicator.

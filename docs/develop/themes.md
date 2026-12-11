@@ -12,7 +12,7 @@ A theme sets the look of a site by filling Morpheme's design tokens, so one site
 
 ## Make a theme
 
-A theme fills the [design tokens](../foundations/design-tokens.md) it changes. A token it leaves out keeps the base theme's value. A theme changes only tokens, never the components or the stored data.
+A theme fills the [design tokens](../foundations/design-tokens.md) it changes. A token it leaves out keeps the base theme's value.
 
 ## Accessibility rating
 

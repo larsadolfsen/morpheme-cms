@@ -24,12 +24,14 @@ itemListElement:
 - Give every item the same parts. A list that mixes items with and without an `icon` or `image` is harder to scan, because the text no longer lines up. This is Morpheme's advice, not Material 3's.
 - Put leading visuals at the leading edge. Use an `icon` or an `image`, not both: this is Morpheme's advice.
 - Link an item with `url` when the whole item is one action, such as going to a page. In a single-action list, each item is a single tappable area.
+- Pick `variant: standard` or `variant: segmented`. The variant is a visual choice and doesn't change how a list behaves.
+- Limit how many rows show when the list is long. The rest sit behind a Show more button.
+- Add one text button under the last row for the one action that belongs to the whole list.
 - Switch the `view` to `cards` when items need a large image or several actions. The data stays. See [Collections](../../develop/collections.md).
 
 ## For theme makers
 
-- Separate the items of a contained list with gaps, not dividers. Use dividers only for an uncontained or complex list. The segmented style does this with `--mo-list-segmented-gap`.
-- Choose the style, standard or segmented, as a visual choice. It doesn't change how a list behaves.
+- Separate the items of a contained list with gaps, not dividers. Use dividers only for an uncontained or complex list. The segmented variant does this with `--mo-list-segmented-gap`.
 - Make the container height follow the number of lines, 56dp, 72dp or 88dp.
 - Keep a touch target of at least 48dp.
 
@@ -44,7 +46,7 @@ These rules adapt a list to the screen:
 
 ## What the list view doesn't draw
 
-Material 3 also covers selection lists (single-select with radio buttons, multi-select with checkboxes or switches), multi-action lists, expand and collapse, and swipe. Swipe is only available on Android Views. The `list` view stores no selection or secondary action, so it draws none of them.
+Material 3 also covers selection lists (single-select with radio buttons, multi-select with checkboxes or switches), multi-action lists, expand and collapse, and swipe. Swipe is only available on Android Views. The `list` view draws none of them.
 
 ## Read more
 

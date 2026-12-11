@@ -24,11 +24,12 @@ This file is `src/content/posts/why-we-moved.md`, and the post is at `/why-we-mo
 - Every field has its schema.org name: `name`, `url`, `description`, `image`, `datePublished`, `dateModified`, `author`, `offers`.
 - Values are plain. A title is a string, a date is an ISO 8601 date, a price is a number, and an address is a path.
 - The types come from Google's `schema-dts`. Code imports them as types only, so nothing reaches the browser.
-- Morpheme has two fields of its own:
+- Morpheme has three fields of its own:
 
 | Field | Value |
 | :--- | :--- |
 | `view` | How a block shows its items. See [Collections](collections.md). |
+| `variant` | The Material 3 variant a block uses, such as `filled`. See [Collections](collections.md#variants). |
 | `icon` | A Material Symbols name, such as `rocket_launch`. |
 
 Any other field needs a schema.org name.

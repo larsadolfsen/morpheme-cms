@@ -46,18 +46,25 @@ The `list` view reads the fields every item shares. See [Data](../../develop/dat
 | `icon` | leading icon |
 | `url` | the item links to this address |
 
-An item has no stored selection, so a list draws links or plain items, never a selection control. See [Specs](specs.md#what-it-reads).
+A list draws links or plain items, never a selection control. See [Specs](specs.md#what-it-reads).
+
+## What a writer can set
+
+- Limit how many rows show. The rest sit behind a Show more button.
+- Add one text button under the last row.
+- Choose what leads an item that has an `image`: an avatar, a square image or a landscape image.
+- Turn the multi-column layout off, so the rows always sit in one column.
 
 ## Variants
 
-There are two kinds of list:
+A writer picks a variant with `variant`. A list without a `variant` is `standard`.
 
-| Variant | Use it | Page |
+| `variant` | Use it | Page |
 | :--- | :--- | :--- |
-| Expressive lists | for new designs. They have round corners, more flexible styling, highlighted selection states and customizable slots. | [Expressive list](expressive.md) |
-| Baseline lists | when you want square corners and standard colors. Material 3 marks them "Not recommended" in Expressive. | [Baseline list](baseline.md) |
+| `standard` | for rows with square corners that stand on the page. | [Baseline list](baseline.md) |
+| `segmented` | for rows that each sit on a surface of their own, with a small gap between them. | [Baseline list](baseline.md) |
 
-A list is drawn in the standard or the segmented style. The style is a visual choice and doesn't change how a list behaves, and the segmented style is for Expressive lists.
+The variant is a visual choice and doesn't change how a list behaves.
 
 ## Read more
 
@@ -65,5 +72,5 @@ A list is drawn in the standard or the segmented style. The style is a visual ch
 - [Cards](https://m3.material.io/components/cards) in Material Design 3: the component for items with a large image or several actions.
 - [Specs](specs.md): anatomy, states, fields and tokens.
 - [Guidelines](guidelines.md): what to put in a list and how it adapts.
-- [Accessibility](accessibility.md): what the base theme guarantees.
+- [Accessibility](accessibility.md): what a list keeps.
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.

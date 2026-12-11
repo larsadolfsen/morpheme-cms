@@ -6,11 +6,12 @@ The standard button group is available in M3 Expressive, and web Expressive is l
 
 ## Stored data
 
-By default, the `buttons` view draws a standard button group. Another theme may draw it differently, and any theme may use this variant for any view that draws a button group.
+A writer picks this variant with `variant: standard`. It is also the variant when `variant` is left out. The `buttons` view draws each button as its own `mo-button`, with no group around them.
 
 ```block
 "@type": ItemList
 view: buttons
+variant: standard
 itemListElement:
   - name: Get started
     url: /get-started/
@@ -22,19 +23,19 @@ itemListElement:
 
 ## HTML
 
-This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is the default; another theme may use another button style.
+This markup follows the button group component, `mo-button-group` with `mo-is-standard`, and its buttons `mo-button` with a kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined or text. The group is a `group` with a name. Material 3 gives no HTML, so this is Morpheme's choice.
 
 ```html
-<div class="mo-standard-button-group">
-  <a class="mo-filled-tonal-button" href="/get-started/">Get started</a>
-  <a class="mo-filled-tonal-button" href="/pricing/">Pricing</a>
-  <a class="mo-filled-tonal-button" href="/contact/">Contact</a>
+<div role="group" aria-label="Pages" class="mo-button-group mo-is-standard">
+  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
 </div>
 ```
 
 ## Tokens
 
-A theme overrides these tokens for the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. See [Specs](specs.md#tokens) for the tokens of every size.
 
 ```css
 :root {

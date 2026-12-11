@@ -1,10 +1,11 @@
 # Image grid guidelines
 
-These guidelines say what to put in an image grid and how it adapts to the screen, for writers and theme makers.
+These guidelines say what to put in an image grid and how it adapts to the screen, for writers.
 
 ```block
 "@type": ItemList
 view: image-grid
+variant: filled
 name: Our work
 url: /work/
 itemListElement:
@@ -31,13 +32,18 @@ About cards and their images:
 
 Morpheme's choice:
 
+- Pick the card kind with `variant`: `filled`, `elevated` or `outlined`. When none is picked, the grid uses `filled`.
+- Pick 2, 3 or 4 columns, or leave the number of columns to the window width.
+- Choose what a card shows under its image: the caption, the tags and the credit.
+- Choose whether the tag filter shows. It is on when none is chosen.
+- Choose whether a tap on a card opens the image bigger. It is on when none is chosen.
 - Give every item an `image`. An item without one has nothing to show in a grid of images.
-- Keep the `name` short, and use the `description` only when the caption needs one more line.
+- Keep the `description` short. It is the caption, and a card shows it only when a writer turns the caption on.
 - Give every image a `description` in its media record when it carries information, so a screen reader has its alt text. An image without one is decorative. See [Data](../../develop/data.md#references).
-- Give the `ItemList` a `name`, which is the grid's accessible name, and a `url` when the page has a place that shows every image.
+- Give the `ItemList` a `name`, and a `url` when the page has a place that shows every image.
 - A collection is one `ItemList` block. See [Collections](../../develop/collections.md). Switch the `view` to `cards` when each item needs more text, or to `carousel` for items that scroll sideways. The data stays.
 
-## For theme makers
+## Cards in a collection
 
 About cards in a collection:
 
@@ -48,11 +54,11 @@ About cards in a collection:
 
 Morpheme's choice:
 
-- Give every item the same resting state. The grid has no container, so it has no elevation to share.
-- A theme chooses the number of columns and the aspect ratio of the images. The data stores neither.
-- Use the `width` and `height` of each image's media record to reserve its space, so the grid doesn't shift when the images load. See [Data](../../develop/data.md#references).
-- A staggered or mosaic grid is a theme's choice and doesn't change the stored data.
-- The data has no filter or sort field, so a grid has none.
+- Every card in a grid has the same card kind, so every card has the same resting state.
+- The grid is a staggered grid: each card keeps the height of its image, and the cards pack into columns.
+- Each image keeps its own aspect ratio, from the `width` and `height` of its media record, so the grid doesn't shift when the images load. See [Data](../../develop/data.md#references).
+- A grid can have a tag filter. It sits above the grid, outside the cards. A writer turns it on or off, and it shows only when the shown images have two tags or more, because a filter shouldn't offer a single option.
+- The grid has no sort.
 
 ## Adapting to the screen
 
@@ -65,11 +71,11 @@ About adaptive design, ergonomics and column-based layouts:
 - Avoid extending UI elements across the screen when possible.
 - On compact breakpoints, consider swapping cards for lists, which can display images and text in a more compact form.
 
-Morpheme's choice: the number of columns grows with the window. Material 3 says only to use multiple columns on large screens. It sets no breakpoints or counts for a grid, so a theme chooses them.
+Morpheme's choice: when no number of columns is picked, the grid has 2 columns on a window narrower than 37.5rem, 3 columns from 37.5rem and 4 columns from 75rem. A picked number of 2, 3 or 4 applies from 37.5rem, and a narrower window always has 2. Material 3 says only to use multiple columns on large screens. It sets no breakpoints or counts for a grid.
 
 ## Where to see all the images
 
-Morpheme's choice: the `ItemList`'s `url` is where to see all its items, and by default it is drawn as a "Show all" link after the grid; another theme may draw it differently. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
+Morpheme's choice: the `ItemList`'s `url` is where to see all its items. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
 
 ## Read more
 

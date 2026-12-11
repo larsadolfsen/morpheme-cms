@@ -8,9 +8,9 @@ Button groups add more expression to a product. Mix and match the different butt
 
 Morpheme's choice:
 
-- A `buttons` list is one button group. Put the buttons that belong together in one list, and use a second `ItemList` for a different group. Multiple button groups can be stacked to keep items close together, and button groups don't interact vertically.
+- A `buttons` list is one row of buttons that belong together. The view draws each button on its own, with no group. Use a second `ItemList` for a different set of buttons. Multiple button groups can be stacked to keep items close together, and button groups don't interact vertically.
 - Every item is a link. Give each one a `name` that says where it goes, and a `url`. See [Specs](specs.md#what-it-reads).
-- A writer can't choose the variant, the size, the color style or the shape. None of them is stored, so a writer can't mix them. A theme chooses them; by default, the variant is the standard button group. See [Overview](overview.md#variants).
+- A writer picks the variant with `variant`: `standard` or `connected`. When none is picked, it is `standard`. A writer also picks the kind of each button: filled, tonal, outlined or text. Every button is drawn at the small size with the round shape. See [Overview](overview.md#variants).
 
 ## For theme makers
 
@@ -34,7 +34,7 @@ The standard button group container has padding between buttons so they can anim
 
 The connected button group should span the width of the page or surface it's placed on, increasing the button widths inside. In larger windows, consider adding a maximum width to the connected group to avoid it growing too wide.
 
-Morpheme's choice: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is inferred. It is why, by default, the `buttons` view uses the standard variant; another theme may choose differently.
+Morpheme's choice: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is inferred. It is why `standard` is the variant when none is picked.
 
 ### Behavior
 
@@ -50,7 +50,7 @@ Morpheme's choice: the buttons the `buttons` view draws are links, and none of t
 - When scaling to larger breakpoints, make sure that the visual hierarchy of each button is preserved using qualities like color and size. For example, the primary action should remain the largest, widest or most visually prominent button at all breakpoints.
 - Presentation: buttons at the trailing edge of the button group can be customized to collapse into an overflow menu at smaller breakpoints, and become visible again at larger sizes. Place the overflow menu at the trailing end of the group. Buttons outside the group aren't affected by button group behavior.
 
-Morpheme's choice: the `buttons` view stores no overflow menu and no hierarchy between its buttons, so it draws none. See [Specs](specs.md#what-it-reads).
+Morpheme's choice: the `buttons` view has no overflow menu and no hierarchy between its buttons, so it draws none. See [Specs](specs.md#what-it-reads).
 
 ## Read more
 

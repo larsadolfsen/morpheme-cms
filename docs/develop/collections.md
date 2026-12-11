@@ -5,6 +5,7 @@ Every list of items on a page, from cards to a table, is one `ItemList` block wh
 ```block
 "@type": ItemList
 view: cards
+variant: filled
 name: Why Morpheme
 url: /why/
 itemListElement:
@@ -24,9 +25,9 @@ The `ItemList` has a `name` and a `url` of its own, with the same schema.org nam
 | Field | Value |
 | :--- | :--- |
 | `name` | The collection's accessible name: the `aria-label` of the list, or the `<caption>` of a table. |
-| `url` | A path such as `/why/`, where to see all the items. The view shows it as a "Show all" link after the collection. |
+| `url` | A path such as `/why/`, where to see all the items. |
 
-Both are optional. Without a `name` the collection has no accessible name, and without a `url` there is no "Show all" link.
+Both are optional. Without a `name` the collection has no accessible name.
 
 ## Items
 
@@ -69,9 +70,15 @@ The editor's insert menu offers each view as its own choice. Each view is a Mate
 | `steps` | numbered `HowToStep` items | Steps |
 | `expand` | items that open to show their `description` | Expandable list |
 | `posts` | the site's latest published posts | Card |
-| `buttons` | buttons | Button group |
+| `buttons` | buttons | Button |
 
 Table, Image grid, Steps and Expandable list aren't Material 3 components. Each is built from Material 3 parts.
+
+## Variants
+
+A component can have variants. A writer picks one for a block with `variant`, whose value is Material 3's name for the variant in kebab case, such as `filled` for a card. When `variant` is left out, the block uses the default that the component's page names. Each component page lists its variants.
+
+Switching `view` keeps the data of the items. A `variant` that the new view doesn't have is dropped.
 
 ## Posts
 
@@ -88,6 +95,5 @@ numberOfItems: 3
 - [Cards](https://m3.material.io/components/cards) in Material Design 3: when to use a card and its three variants.
 - [Lists](https://m3.material.io/components/lists) in Material Design 3: continuous, vertical indexes of text and images.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: its layouts and how items scroll.
-- [Button groups](https://m3.material.io/components/button-groups) in Material Design 3: the standard and connected variants.
 - [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
 - [Data](data.md): how content and its fields are stored.
