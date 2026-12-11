@@ -229,6 +229,8 @@ Captions aren't required. A writer can publish a video without them.
 
 A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is part of the design: the theme's template for posts or pages draws it or leaves it out. Other images are in image blocks.
 
+The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
+
 - When the writer chooses an image, `image` holds it
 - When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the index instead, so the card follows the content
 - A page with no images has no featured image
@@ -380,3 +382,4 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 - The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and `imageDecorative` (`site/content.config.ts`), not as an `ImageObject`
 - Whether the site check warns about a video without captions is open
 - A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), so a writer can't place other images in a post. Whether posts get blocks is open
+- The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
