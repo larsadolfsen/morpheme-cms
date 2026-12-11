@@ -39,7 +39,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 ## Write
 
-- Follow the owner's decisions in [decisions.md](decisions.md). They replace any rule in this skill that they contradict.
+- Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md) and in [decisions.md](decisions.md). They replace any rule in this skill that they contradict.
 - Follow the [Google developer documentation style guide](https://developers.google.com/style).
 - Start every page with an H1, a one-sentence summary (the same sentence as in `llms.txt`), and a working example.
 - A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
