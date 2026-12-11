@@ -191,4 +191,8 @@ The tab prints the values below as text, except where the Source says "token fil
 
 ## Deviations from Material 3
 
-None.
+One deviation, on the key that follows a button's link. The owner approved it on 2026-12-11. A link stays a native link: Enter opens it, and Space scrolls.
+
+- **What the tab prints:** the [Accessibility tab](https://m3.material.io/components/button-groups/accessibility), under **Keyboard navigation**, lists the keys **Space or Enter** with the action **Activate a focused button**.
+- **What Morpheme does:** each button is a native link. Enter follows it, and Space does not.
+- **Why:** a native link keeps the browser's and the screen reader's own behavior, and Space on a link scrolls the page. Making Space follow the link would need script that replaces that behavior.
