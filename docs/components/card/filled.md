@@ -2,6 +2,16 @@
 
 A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `FilledCard` |
+| Class | `mo-card mo-is-filled` |
+| Tokens | `--mo-comp-filled-card-*` |
+
+## Example
+
 A `FilledCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json

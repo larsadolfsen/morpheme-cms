@@ -27,7 +27,7 @@ Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibil
 ## Decide
 
 - **Expressive first:** when a component has a Material 3 Expressive version, use it.
-- **Names:** components, variants and CSS classes use Material 3's names: `segmented-button`, `list-item`, "Basic list". CSS custom properties are `--mo-` followed by Material 3's role names: `--mo-color-primary`, `--mo-typescale-body-large`, `--mo-shape-corner-medium`.
+- **Names:** components, variants and CSS classes use Material 3's names: `segmented-button`, `list-item`, "Basic list". CSS custom properties are Material 3's token names with `md.` changed to `--mo-` and each dot changed to a hyphen: `--mo-sys-color-primary`, `--mo-sys-typescale-body-large`, `--mo-sys-shape-corner-medium`, `--mo-comp-elevated-card-container-color`.
 - **Interface text** follows Material 3's content design (`/foundations/content-design/`).
 - **Missing components:** a component Material 3 doesn't have is built from Material 3 parts and named after them. The PL approves the name and adds it to the list below.
 - **Deviations:** anything that differs from what the page prints needs the owner's yes. Record it, with its reason, under **Deviations from Material 3** on the component's Specs page on morpheme.dev.

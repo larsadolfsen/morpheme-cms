@@ -2,6 +2,16 @@
 
 A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `ConnectedButtonGroup` |
+| Class | `mo-button-group mo-is-connected` |
+| Tokens | `--mo-comp-button-group-connected-*` |
+
+## Example
+
 A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
 
 ```json

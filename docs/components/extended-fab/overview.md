@@ -14,12 +14,6 @@ Its names in the markup and the theme:
 | Variant classes | Small extended FAB: `mo-is-small`<br>Medium extended FAB: `mo-is-medium`<br>Large extended FAB: `mo-is-large` |
 | Tokens | `--mo-comp-extended-fab-small-*`, `--mo-comp-extended-fab-primary-container-*`, `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-large-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- Where an app's booking button is stored, and whether it's a global.
-
 ## Example
 
 The HTML of the booking button, a small extended FAB:
@@ -30,13 +24,6 @@ The HTML of the booking button, a small extended FAB:
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
 ```
-
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/extended-fab/overview):
-
-- Use an extended FAB for the most common or important action on a screen.
-- Use it instead of a FAB when the action needs a label to be understood.
 
 ## Variants
 
@@ -85,3 +72,9 @@ None.
 ## Notes
 
 - The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`).
+
+## Open questions
+
+These aren't decided yet:
+
+- Where an app's booking button is stored, and whether it's a global.

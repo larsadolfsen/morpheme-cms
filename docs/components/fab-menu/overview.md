@@ -29,14 +29,6 @@ The HTML of a FAB menu that makes a page or a post:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/fab-menu/overview):
-
-- A FAB menu shows 2 to 6 related actions.
-- One FAB menu size works with every FAB size. Don't use it with an extended FAB.
-- A FAB menu comes in three color sets: primary, secondary, and tertiary.
-
 ## Where Morpheme uses it
 
 - **Editor:** A FAB menu makes something new on a list screen and on the start screen.

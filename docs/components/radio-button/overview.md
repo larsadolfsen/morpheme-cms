@@ -25,13 +25,6 @@ The HTML of a set of radio buttons:
 </fieldset>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/radio-button/overview):
-
-- Use radio buttons, not switches, when people can choose only one item.
-- Keep labels easy to scan.
-
 ## Where Morpheme uses it
 
 - **Editor:** Radio buttons choose one option from a few, like an image's size in the media panel.

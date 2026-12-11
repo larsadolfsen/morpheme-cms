@@ -25,13 +25,6 @@ The HTML of an input time picker:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/time-pickers/overview):
-
-- Use a scroll time picker inline, and a dial time picker in a modal. Let people switch to the input time picker to type the time.
-- Use a time picker only for hours and minutes.
-
 ## Variants
 
 | Variant |

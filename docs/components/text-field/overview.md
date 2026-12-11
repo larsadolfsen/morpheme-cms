@@ -25,14 +25,6 @@ The HTML of an outlined text field:
 </label>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/text-fields/overview):
-
-- Make sure text fields look interactive.
-- Show a field's state, like empty, filled, or in error, at a glance.
-- Keep labels and error messages brief and easy to act on.
-
 ## Variants
 
 | Variant |

@@ -2,6 +2,16 @@
 
 A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `StandardList` |
+| Class | `mo-list` |
+| Tokens | `--mo-comp-list-*` |
+
+## Example
+
 A `StandardList` block with 2 entries, each with a square leading image, as JSON in the `data` column of its row:
 
 ```json

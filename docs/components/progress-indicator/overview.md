@@ -22,13 +22,6 @@ The HTML of a linear progress indicator while a site builds:
 <div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Publishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/progress-indicators/overview):
-
-- Use the same variant for every instance of a process, like loading.
-- Progress indicators catch the eye through motion.
-
 ## Variants
 
 | Variant |

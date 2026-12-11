@@ -2,6 +2,43 @@
 
 A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, or `FullScreenCarousel` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `url` | A path to a page with all the entries | schema.org, [Thing](https://schema.org/Thing) |
+| `breakpoints` | The changes from a breakpoint upward, like another `componentType` on wider screens | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
+| `name` | On the `item`: the brief text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `disambiguatingDescription` | On the `item`: the subhead, one short line | schema.org, [Thing](https://schema.org/Thing) |
+| `description` | On the `item`: the supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `image` | On the `item`: a reference to a media record, like `{ "@id": "m1fa" }` | schema.org, [Thing](https://schema.org/Thing) |
+| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `url` | On the `item`: a path, like `/speed/` | schema.org, [Thing](https://schema.org/Thing) |
+| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-carousel` |
+| Variant classes | Multi-browse carousel: `mo-is-contained mo-is-multi-browse`<br>Uncontained carousel: none<br>Uncontained multi-aspect ratio carousel: `mo-is-multi-aspect`<br>Hero carousel: `mo-is-contained mo-is-hero`<br>Center-aligned hero carousel: `mo-is-contained mo-is-hero mo-carousel__center`<br>Full-screen carousel: `mo-is-contained mo-is-full-screen` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
+
 A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json
@@ -57,7 +94,7 @@ A carousel's variants are called layouts.
 1. In the editor, open the insert menu and choose **Carousel**.
 2. In the block's settings, choose a variant.
 
-Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+To add one from code or AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -105,11 +142,11 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## Accessibility
 
-- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel
-- An item with a `url` is a native link. Enter follows it
-- A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. Both are native `button` elements
-- With reduced motion on, items don't change size as they scroll and have no parallax
-- The base theme meets WCAG 2.2 AA for the item text and the focus indicator. A theme must keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order
+- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel.
+- An item with a `url` is a native link. Enter follows it.
+- A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. Both are native `button` elements.
+- With reduced motion on, items don't change size as they scroll and have no parallax.
+- The base theme meets WCAG 2.2 AA for the item text and the focus indicator. If you make a theme, keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order.
 
 ## Deviations from Material 3
 
@@ -126,8 +163,14 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## Notes
 
-- The code stores the layout as `layout`, with `multi-browse`, `uncontained`, `hero`, or `full-screen`, and `multiAspectRatio` and `centerAligned` as separate settings, not as `componentType` (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`)
-- The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`)
-- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel
-- The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`)
-- The code labels the carousel with `aria-label` from its `header`. In the data model, the carousel is named by the heading right above it, with `aria-labelledby`
+- The code stores the layout as `layout`, with `multi-browse`, `uncontained`, `hero`, or `full-screen`, and `multiAspectRatio` and `centerAligned` as separate settings, not as `componentType` (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`).
+- The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`).
+- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel.
+- The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`).
+- The code labels the carousel with `aria-label` from its `header`. In the data model, the carousel is named by the heading right above it, with `aria-labelledby`.
+
+## Open questions
+
+These aren't decided yet:
+
+- Which block field says whether a carousel shows an `image` as a thumbnail or as the full item. `cardMedia` is only for a card.

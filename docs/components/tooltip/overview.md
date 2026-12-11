@@ -25,13 +25,6 @@ The HTML of a plain tooltip on an icon button:
 <span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/tooltips/overview):
-
-- Use a plain tooltip to describe an icon button's action.
-- Use a rich tooltip for more detail, like what a feature does. It can have a title, a link, and buttons.
-
 ## Variants
 
 | Variant |

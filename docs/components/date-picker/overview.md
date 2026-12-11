@@ -28,13 +28,6 @@ The HTML of a docked date picker for when a post is published:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/date-pickers/overview):
-
-- Clearly show important dates, like today and the chosen date.
-- Follow common patterns, like a calendar view.
-
 ## Variants
 
 | Variant |

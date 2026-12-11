@@ -37,13 +37,6 @@ The sidebar, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/side-sheets/overview):
-
-- Use a side sheet for optional content and actions that don't interrupt the main content.
-- A side sheet can hold a back button for navigation inside it.
-
 ## Variants
 
 | Variant | `componentType` |

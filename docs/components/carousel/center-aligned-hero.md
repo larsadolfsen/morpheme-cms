@@ -2,7 +2,15 @@
 
 A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `CenterAlignedHeroCarousel` |
+| Class | `mo-carousel mo-is-contained mo-is-hero mo-carousel__center` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `CenterAlignedHeroCarousel` block with 3 entries, as JSON in the `data` column of its row:
 

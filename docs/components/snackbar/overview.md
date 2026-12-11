@@ -23,13 +23,6 @@ The HTML of the snackbar that confirms a copied link:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/snackbar/overview):
-
-- A snackbar doesn't interrupt what people are doing.
-- A snackbar can disappear by itself or stay until people act on it.
-
 ## Where Morpheme uses it
 
 - **Site:** A snackbar says "Link copied" after the share row's copy button.

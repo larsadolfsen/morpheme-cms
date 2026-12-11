@@ -22,12 +22,6 @@ Its names in the markup and the theme:
 | Variant classes | Standard bottom sheet: `mo-is-standard`<br>Modal bottom sheet: `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.
-
 ## Example
 
 A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
@@ -51,14 +45,6 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
   ]
 }
 ```
-
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/bottom-sheets/overview):
-
-- Use a bottom sheet at the compact and medium breakpoints.
-- Keep the content secondary, never the page's main content.
-- People can dismiss a bottom sheet to get back to the main content.
 
 ## Variants
 
@@ -112,3 +98,9 @@ None.
 ## Notes
 
 - The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`).
+
+## Open questions
+
+These aren't decided yet:
+
+- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.

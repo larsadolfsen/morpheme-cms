@@ -2,6 +2,35 @@
 
 Steps show each entry of an `ItemList` as a numbered step of a process, in order.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `Steps` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `itemListOrder` | `https://schema.org/ItemListOrderAscending` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `position` | On the `ListItem`: the step's number, like `1` | schema.org, [ListItem](https://schema.org/ListItem) |
+| `item` | On the `ListItem`: the content, a `HowToStep` | schema.org, [HowToStep](https://schema.org/HowToStep) |
+| `name` | On the `item`: the step's heading, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `description` | On the `item`: the step's text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-block-steps` |
+| Variant classes | None |
+| Tokens | None of its own: `--mo-comp-list-list-item-*` and `--mo-comp-divider-*` |
+
+## Example
+
 A `Steps` block with 3 entries, as JSON in the `data` column of its row:
 
 ```json
@@ -51,7 +80,7 @@ A `Steps` block with 3 entries, as JSON in the `data` column of its row:
 
 In the editor, open the insert menu and choose **Steps**.
 
-Code and AI add one by saving a block with `componentType` set to `Steps`. See [Saving](../../develop/data.md#saving).
+To add one from code or AI, save a block with `componentType` set to `Steps`. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -101,7 +130,7 @@ Steps run in one ordered list and don't use `columnSpan`. They keep the value. S
 
 ## Tokens
 
-Steps have no tokens of their own. A theme fills the tokens of the parts they use:
+Steps have no tokens of their own. If you make a theme, fill the tokens of the parts they use:
 
 ```css
 :root {
@@ -118,9 +147,9 @@ Steps have no tokens of their own. A theme fills the tokens of the parts they us
 
 ## Accessibility
 
-- Steps are a native `ol`, so a screen reader announces the number of steps and each step's place
-- Steps have no tab stop and no arrow-key handling, and a step isn't selectable
-- A theme must keep the heading level and the contrast of the text and the number
+- Steps are a native `ol`, so a screen reader announces the number of steps and each step's place.
+- Steps have no tab stop and no arrow-key handling, and a step isn't selectable.
+- If you make a theme, keep the heading level and the contrast of the text and the number.
 
 ## Read more
 
@@ -131,7 +160,7 @@ Steps have no tokens of their own. A theme fills the tokens of the parts they us
 
 ## Notes
 
-- The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). `position` and `itemListOrder` aren't stored
-- The code has no `url` on a step (`theme/blocks/steps/StepList.tsx:6-20`)
-- `--mo-sys-measurement-space150` isn't in the code
-- Steps don't use `columnSpan` yet. The owner wants steps to sit on the grid too, for example side by side on wide screens, which needs a redesign of the component first
+- The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). `position` and `itemListOrder` aren't stored.
+- The code has no `url` on a step (`theme/blocks/steps/StepList.tsx:6-20`).
+- `--mo-sys-measurement-space150` isn't in the code.
+- Steps don't use `columnSpan` yet. The owner wants steps to sit on the grid too, for example side by side on wide screens, which needs a redesign of the component first.

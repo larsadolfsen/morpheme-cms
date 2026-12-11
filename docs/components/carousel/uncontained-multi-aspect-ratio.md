@@ -2,7 +2,15 @@
 
 An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `UncontainedMultiAspectRatioCarousel` |
+| Class | `mo-carousel mo-is-multi-aspect` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `UncontainedMultiAspectRatioCarousel` block with 3 entries, as JSON in the `data` column of its row:
 

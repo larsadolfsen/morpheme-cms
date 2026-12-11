@@ -23,12 +23,6 @@ Its names in the markup and the theme:
 | Variant classes | Standard navigation drawer: `mo-is-standard`<br>Modal navigation drawer: `mo-is-modal` |
 | Tokens | `--mo-comp-navigation-drawer-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- Whether a menu item points to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`.
-
 ## Example
 
 The main menu, as JSON in the `data` column of its row:
@@ -62,15 +56,6 @@ The main menu, as JSON in the `data` column of its row:
   ]
 }
 ```
-
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-drawer/overview):
-
-- Use a standard navigation drawer at the expanded, large, and extra-large breakpoints.
-- Use a modal navigation drawer at the compact and medium breakpoints.
-- Put the most frequent destinations at the top, and group related destinations.
-- Material 3 Expressive no longer recommends the navigation drawer, and points to the expanded navigation rail.
 
 ## Variants
 
@@ -133,3 +118,9 @@ None.
 
 - Material 3 no longer recommends the navigation drawer in the Expressive update, and points to the expanded navigation rail instead ([Specs](https://m3.material.io/components/navigation-drawer/specs)). The site keeps the modal drawer for its menu.
 - The code stores the menu in the site's settings as `nav`, items with `label`, `href`, and `children` (`site/site.ts`, `site/header.mjs`), not as a `SiteNavigationElement`.
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether a menu item points to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`.

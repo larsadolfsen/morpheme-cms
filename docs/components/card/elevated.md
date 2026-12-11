@@ -2,6 +2,16 @@
 
 An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `ElevatedCard` |
+| Class | `mo-card mo-is-elevated` |
+| Tokens | `--mo-comp-elevated-card-*` |
+
+## Example
+
 An `ElevatedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json

@@ -26,13 +26,6 @@ The HTML of a split button that publishes a page:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/split-button/overview):
-
-- Use a split button to show an action with a menu of related actions.
-- A split button has the same sizes as buttons and icon buttons, from extra small to extra large.
-
 ## Where Morpheme uses it
 
 - **Editor:** Only the parts gallery shows a split button. No screen uses it yet.

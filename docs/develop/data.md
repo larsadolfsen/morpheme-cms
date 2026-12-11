@@ -94,3 +94,9 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 - Today the site reads content with Astro's `getCollection()` when it builds, not with live collections
 - Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the live loader
 - Which hosted SQLite serves AWS, Azure, and Firebase, and D1's limits on the free plan, are still open
+
+## Open questions
+
+These aren't decided yet:
+
+- What to call one service's implementation of the storage interface, like the code for D1 or for S3. These pages say "its implementation of the storage interface". Drizzle and Prisma call such code a driver.

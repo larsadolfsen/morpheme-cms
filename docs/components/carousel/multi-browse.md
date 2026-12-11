@@ -2,7 +2,15 @@
 
 A multi-browse carousel is a carousel with `componentType: MultiBrowseCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `MultiBrowseCarousel` |
+| Class | `mo-carousel mo-is-contained mo-is-multi-browse` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `MultiBrowseCarousel` block with 3 entries, as JSON in the `data` column of its row:
 
