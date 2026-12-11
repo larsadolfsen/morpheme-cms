@@ -246,7 +246,7 @@ itemListElement:
     position: 1
     item:
       "@type": ImageObject
-      contentUrl: /media/harbor.webp
+      "@id": m3q7z
       caption: A morning at the old harbor.
 ```
 
