@@ -49,6 +49,17 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 | `componentType` | Material 3's name for the component and variant that shows a block. |
 | `icon` | The name of a Material Symbols icon. |
 
+## Storage
+
+- Morpheme must be a true alternative to WordPress, for small and large sites alike.
+- A site stores its content in git or in a database, never both. Git suits smaller sites, and a database suits larger ones.
+- The data model is the same in both. Each page, post, and block is one JSON document with the same fields, as a file in git or as a row in the database.
+- Both are Astro sites, and their content collections check the data with the same schema. Git uses Astro's file loader, and a database uses a loader for the database.
+- A git site is built as static files.
+- A database site renders each page on demand and caches it at Cloudflare's edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site.
+- Each block is stored as its own JSON file or row, in a `blocks` collection. A page's Markdown only calls it by name.
+- What visitors create, like the cookie banner's consent log, stays in a database on every site.
+
 ## Names
 
 - Components, variants and CSS classes use Material 3's names.
@@ -63,3 +74,4 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
 - The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
+- No database storage exists yet. Content is in git, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`).
