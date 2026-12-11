@@ -14,6 +14,7 @@ A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of i
       "@type": "ListItem",
       "@id": "e1a7",
       "position": 1,
+      "componentType": "FilledTonalButton",
       "item": {
         "@type": "Thing",
         "name": "Get started",
@@ -24,6 +25,7 @@ A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of i
       "@type": "ListItem",
       "@id": "e2c4",
       "position": 2,
+      "componentType": "FilledTonalButton",
       "item": {
         "@type": "Thing",
         "name": "Pricing",
@@ -34,6 +36,7 @@ A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of i
       "@type": "ListItem",
       "@id": "e3f8",
       "position": 3,
+      "componentType": "FilledTonalButton",
       "item": {
         "@type": "Thing",
         "name": "Contact",
@@ -51,7 +54,7 @@ A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of i
 
 ## HTML
 
-The group is `mo-button-group` with `mo-is-connected`, and each button is `mo-button` with its kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined, or text. The `h2` is the page's own text right above the block, and names the group with `aria-labelledby`. This markup is Morpheme's choice:
+The group is `mo-button-group` with `mo-is-connected`, and each button is `mo-button` with the class of its entry's `componentType`, here `mo-is-tonal` for `FilledTonalButton`. The `h2` is the page's own text right above the block, and names the group with `aria-labelledby`. This markup is Morpheme's choice:
 
 ```html
 <h2 id="next-steps">Next steps</h2>
