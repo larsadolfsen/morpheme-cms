@@ -25,7 +25,7 @@ Morpheme: an item with a `url` is a directly actionable card, and the whole card
 - Tab navigates directly to the actionable buttons or links within the cards.
 - Space or Enter: Confirm action.
 
-Morpheme: a link is followed with Enter only. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3).
+Morpheme: a link is followed with Enter only. Space scrolls the page, as it does on any link. This is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3).
 
 ## Screen readers
 
@@ -35,7 +35,7 @@ Morpheme: a link is followed with Enter only. Space scrolls the page, as it does
 - Directly actionable cards can have the button or link role, depending on how they're used. Non-actionable cards are purely containers, so they don't need a role.
 - A card reads in this order: heading, image, body text, primary button, secondary button.
 
-Morpheme: a card with a `url` is an `a` element, so it has the `link` role. A card without a `url` is an `article` and has no role. An image with a `description` in its media record has that text as its alt text, and an image without one is hidden from screen readers. See [Data](../../develop/data.md).
+Morpheme: a card with a `url` is an `a` element, so it has the `link` role. A card without a `url` is a `div` and has no role. An image with a `description` in its media record has that text as its alt text, and an image without one is hidden from screen readers. See [Data](../../develop/data.md).
 
 ## Pointer
 

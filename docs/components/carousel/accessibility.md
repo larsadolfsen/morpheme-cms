@@ -20,7 +20,7 @@ itemListElement:
 
 ```html
 <div class="mo-carousel mo-is-contained mo-is-multi-browse" role="region" aria-roledescription="carousel" aria-label="Features">
-  <ul class="mo-carousel__items" tabindex="0" aria-label="Features">
+  <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 2">
       <div class="mo-carousel__item-mask">
         <a class="mo-block-carousel__item" href="/speed/">
@@ -70,7 +70,7 @@ Morpheme's choice:
 
 - The block draws a Show all button after the carousel (`theme/blocks/carousel/View.tsx:247-251`). A script opens a page of its own with every item in a grid, and its back arrow returns (`theme/blocks/carousel/script.ts:62-65`).
 - When the carousel has a `header` setting, the block draws the header with an arrow icon button next to it instead of the Show all button (`View.tsx:207-217`). The page of all items then has the header as its title.
-- Both are native `button` elements, not links. The `ItemList`'s `url` is not what they open. How the data model's `header` and the collection's `url` relate is not checked on this page.
+- Both are native `button` elements, not links, and the `ItemList`'s `url` is not what they open.
 
 ## Keyboard
 
@@ -84,14 +84,14 @@ Morpheme's choice:
 | Tab or arrows | Moves to the previous or next carousel item |
 | Space or Enter | Activates the focused carousel item |
 
-Morpheme: a carousel item with a link follows it with Enter only. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The other keys are the target for a theme. How the base theme handles them today isn't stated on this page.
+Morpheme: a carousel item with a link follows it with Enter only. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The other keys are the target for a theme.
 
 ## Screen readers
 
 - The carousel container has the container role, and is labelled appropriately.
 - Each carousel may have a different number of items, so the label reads out the total number of items and the current item in focus.
 
-Morpheme: the container is a `div` with `role="region"`, `aria-roledescription="carousel"` and an `aria-label`. The label is the carousel's `name`, else its `header`, else the word "carousel" (`theme/blocks/carousel/View.tsx:222`). Material 3 gives no HTML for its "container role", so the choice of `region` is inferred. Inside it, a `ul` that the keyboard can reach has the same `aria-label`, and each item is an `li` with `aria-roledescription="slide"` and the label "N of M": its place and the total (`theme/ui/Carousel.tsx:124-141`). That label names the item's place, not the item in focus, and how a screen reader reads it is not checked.
+Morpheme: the container is a `div` with `role="region"`, `aria-roledescription="carousel"` and an `aria-label`. The label is the carousel's `name`, else its `header`, else the word "carousel" (`theme/blocks/carousel/View.tsx:222`). Material 3 gives no HTML for its "container role", so the choice of `region` is inferred. Inside it, a `ul` has the same `aria-label`. It is a tab stop only when no item holds anything that takes focus, and each item is an `li` with `aria-roledescription="slide"` and the label "N of M": its place and the total (`theme/ui/Carousel.tsx:124-141`). That label names the item's place, not the item in focus.
 
 ## Pointer
 

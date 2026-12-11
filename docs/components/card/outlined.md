@@ -18,7 +18,7 @@ An outlined card has a visual boundary around the container and can have greater
 
 ## Stored data
 
-The `cards` view stores the variant in `variant`, here `outlined`. The `price-cards` and `testimonials` views have no `variant` and draw outlined cards.
+The `cards` view stores the variant in `variant`, here `outlined`.
 
 - The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.

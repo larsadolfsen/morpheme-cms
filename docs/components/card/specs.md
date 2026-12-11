@@ -52,13 +52,12 @@ These fields are Morpheme's mapping from stored data to the card's parts.
 | Field | Item types | Shown as |
 | :--- | :--- | :--- |
 | `name` | all | The headline. |
-| `description` | all | The supporting text. For a `Review`, the quote. |
+| `description` | all | The supporting text. |
 | `image` | all | The image. |
-| `icon` | all | A Material Symbols icon. Morpheme: it is shown when the item has no `image`. |
+| `icon` | all | A Material Symbols icon. Morpheme: it is shown when the block's media choice is `icon`. |
 | `url` | all | The whole card links there. |
-| `author` | `BlogPosting`, `Review` | The subhead. |
+| `author` | `BlogPosting` | The subhead. |
 | `datePublished` | `BlogPosting` | The subhead, next to the author. |
-| `offers` | `Product` | The price, in the `price-cards` view. |
 
 ## States
 
@@ -81,9 +80,9 @@ Each variant has these states: enabled, disabled, hovered, focused, pressed and 
 
 Each variant has its own tokens, such as `md.comp.elevated-card.container.color`. In Morpheme a token is `--mo-` followed by the Material 3 name without its `md.comp.` prefix, as [Design tokens](../../foundations/design-tokens.md) says. A card takes its tokens from its variant: `--mo-elevated-card-…`, `--mo-filled-card-…` and `--mo-outlined-card-…`.
 
-The variant pages list the values in the base theme. They come from the token files in `docs/m3-tokens`. The Specs tab prints the shape as a 12dp corner radius.
+The variant pages list the values in the base theme. They come from the token files in `docs/m3-tokens`. The shape is a 12dp corner radius.
 
-The groups below come from the token files. The Specs tab itself lists only Container, and Outline for the outlined card. The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state. `hover`, `focus`, `pressed` and `dragged` have a container elevation, a state layer color and a state layer opacity. `disabled` has no state layer: the elevated and filled cards have a container elevation, container opacity and container color, and the outlined card has a container elevation, an outline color and an outline opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and an outline color for the `hover`, `focus`, `pressed` and `dragged` states.
+The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state. `hover`, `focus`, `pressed` and `dragged` have a container elevation, a state layer color and a state layer opacity. `disabled` has no state layer: the elevated and filled cards have a container elevation, container opacity and container color, and the outlined card has a container elevation, an outline color and an outline opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and an outline color for the `hover`, `focus`, `pressed` and `dragged` states.
 
 ## Deviations from Material 3
 
@@ -92,7 +91,6 @@ One deviation, on the key that follows a card's link. The owner approved it on 2
 - **What the tab prints:** the [Accessibility tab](https://m3.material.io/components/cards/accessibility), under **Keyboard navigation**, lists the keys **Space or Enter** with the action **Confirm action**.
 - **What Morpheme does:** a card with a `url` is a native link. Enter follows it, and Space does not.
 - **Why:** a native link keeps the browser's and the screen reader's own behavior, and Space on a link scrolls the page. Making Space follow the link would need script that replaces that behavior.
-
 
 ## Read more
 

@@ -47,11 +47,11 @@ The other views of an `ItemList` draw other components, so a list of items can c
 
 ## What it reads
 
-The columns are the fields that any item has, in a fixed order, and nothing about the columns is stored. A field no item has gets no column. This order is Morpheme's choice.
+The columns are the fields that any item has, in a fixed order. A field no item has gets no column. This order is Morpheme's choice. A column's alignment is stored, and nothing else about a column is.
 
 | Order | Column | Read from |
 | :--- | :--- | :--- |
-| 1 | the item's name, with its `icon` or `image` | `name`, linked by `url` |
+| 1 | the item's name, with its `icon` or `image` | `name` |
 | 2 | the type fields, for example the price | for example `offers` |
 | 3 | the text | `description` |
 
@@ -119,3 +119,8 @@ A table has no tokens of its own. A theme overrides the tokens of the parts it u
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
 - [Divider](https://m3.material.io/components/divider) in Material Design 3: the line between rows.
 - [Lists](https://m3.material.io/components/lists) in Material Design 3: the row's text styles, height, padding and focus.
+
+## Notes
+
+- The code stores a table as a grid of cells with `header`, `striped` and a per-column alignment, not as the items of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`).
+- The column mapping above, from the fields of the items to the columns, the field labels as headers and the name column with its `icon` or `image`, has no code yet. The block draws the cells as plain text, with no link in a row (`theme/blocks/table/View.tsx:36-38`). If the target has a name column that links to the item's `url`, that is not drawn today.

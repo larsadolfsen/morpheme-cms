@@ -7,7 +7,7 @@ Material 3 has no Table component, so these guidelines build on the guidance of 
 ## For writers
 
 - Morpheme: the block names the scroll box with `aria-label`, in the site's language, and draws no caption.
-- Give every item a `name`. The first column shows it, linked by the item's `url` (Morpheme's choice).
+- Give every item a `name`. The first column shows it (Morpheme's choice).
 - Keep the `name` brief, as Material 3 asks for label text in lists.
 - Keep the text short, at most one to three lines, as Material 3 asks for supporting text in lists.
 - Fill the same fields in every item. A field that some items leave empty leaves empty cells, and Material 3 says not to vary the position of elements within a list.

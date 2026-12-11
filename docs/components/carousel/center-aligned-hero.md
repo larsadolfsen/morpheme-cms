@@ -28,7 +28,7 @@ A statement marked Morpheme is Morpheme's choice. In the stored data above, `var
 ## About this layout
 
 - When the hero layout is center-aligned, it adds an additional previewed item on the leading edge, making the large carousel item centered.
-- The example has two small carousel items, with a large item centered.
+- Material 3's example has two small carousel items, with a large item centered.
 - Center-aligned hero is the most common centered carousel.
 
 ## Stored data
@@ -37,11 +37,11 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image and the `data-carousel-*` attributes, the previous and next buttons, and the page indicator.
+A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
 <div class="mo-carousel mo-is-contained mo-is-hero mo-carousel__center" role="region" aria-roledescription="carousel" aria-label="Features">
-  <ul class="mo-carousel__items" tabindex="0" aria-label="Features">
+  <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
       <div class="mo-carousel__item-mask">
         <a class="mo-block-carousel__item" href="/speed/">
@@ -134,6 +134,7 @@ A theme that draws this layout fills the Carousel's one token set. The page [Spe
 ## Read more
 
 - [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use this layout and how it scrolls.
+- [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: the measurements of this layout.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: the component and its layouts.
 - [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
 - [Carousel overview](overview.md#layouts): the layouts and what each is best used for.

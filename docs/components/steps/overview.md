@@ -36,7 +36,7 @@ Mapping a part's value onto steps is Morpheme's choice, and the pages say "infer
 Steps are an HTML `<ol>`. The `position` of a `ListItem` is the step's number, and the block draws the number from the step's place in the list. Steps take measurements, colors and states from the Material 3 parts, and take behavior from the `<ol>` (Morpheme's choice):
 
 - The order of `itemListElement` is the order of the steps.
-- The keyboard follows native elements: Tab reaches each link, and there is no arrow-key navigation.
+- The keyboard follows native elements: steps have no tab stop, and there is no arrow-key navigation.
 - A step is not selectable and has no stored state.
 
 ## When to use it
@@ -124,3 +124,8 @@ Steps have no tokens of their own. A theme overrides the tokens of the parts it 
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
 - [Lists](https://m3.material.io/components/lists) in Material Design 3: the step's text, spacing and the leading avatar that holds the number.
 - [Divider](https://m3.material.io/components/divider) in Material Design 3: the line that joins one number to the next.
+
+## Notes
+
+- The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). The documented `ListItem` `position` and `itemListOrder` are not stored.
+- The code has no `url` on a step, so the block draws no link in a step (`theme/blocks/steps/StepList.tsx:6-20`).

@@ -68,7 +68,7 @@ The `ItemList`'s own `name` and `url` are explained in [The list itself](../../d
 
 ## Layouts
 
-The carousel has no variants of its own and no Expressive version. Its card items take the three card variants. See [Card](../card/overview.md#variants). The carousel has six layouts, and each has its own measurements. Each layout has a page in this order, which is Material 3's order.
+The carousel has no variants of its own. Its card items take the three card variants. See [Card](../card/overview.md#variants). The carousel has six layouts, and each has its own measurements. Each layout has a page in this order, which is Material 3's order.
 
 | Layout | Page | Best used for |
 | :--- | :--- | :--- |
@@ -94,3 +94,7 @@ Morpheme: the stored `variant` is the layout: `multi-browse`, `uncontained`, `un
 - [Cards](../card/overview.md): the component for items that need a lot of text.
 - [Collections](../../develop/collections.md#views): how the `view` of an `ItemList` picks the component.
 - [Data](../../develop/data.md): the fields every item shares.
+
+## Notes
+
+- The documented `variant` is the layout. The code stores it as `layout` (`multi-browse`, `uncontained`, `hero`, `full-screen`), with `multiAspectRatio` and `centerAligned` as separate settings (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`). The code stores the variant of the card items as `design` and `color` (`index.tsx:82,95`).

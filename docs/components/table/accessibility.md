@@ -4,7 +4,7 @@ The Table accessibility page says what the base theme guarantees and what a them
 
 Material 3 has no Table component, so this page builds on the accessibility guidance of Divider and Lists, and everything else is Morpheme's choice. See [Overview](overview.md#not-a-material-3-component).
 
-## What Material 3 says
+## Guidance from Lists and Divider
 
 - People should be able to navigate to a list item with assistive technology.
 - Dividers are decorative elements and have no contrast minimum.
@@ -15,7 +15,7 @@ Material 3 has no Table component, so this page builds on the accessibility guid
 
 A table is a native HTML table, and its keyboard follows the table's own semantics (Morpheme's choice):
 
-- Tab moves focus to each link in the table, in reading order, and then out of it. Enter follows the focused link.
+- The scroll box around the table is a tab stop, so the keyboard can scroll it. The block draws no links in a table.
 - A screen reader moves through the cells with its own table commands.
 
 A table borrows the measurements, colors and states of a list item, and not its interaction model. For a list with one action in each item, Tab moves focus to the first list item, the last list item or outside the list, the arrow keys move between items and wrap, and Space or Enter activates the focused item. That is how a list works, and it doesn't apply to a table: arrow-key navigation would fight the table commands of a screen reader.
@@ -27,15 +27,13 @@ These are Morpheme's choices for the target:
 - A table is a native `<table>` in a scroll box with `role="region"`, an `aria-label` and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name (`theme/blocks/table/View.tsx`).
 - Each column header is a `<th scope="col">`, so a screen reader announces the column with each value. A row has no header cell.
 - An empty cell is empty, and the column header still names it.
-- The `icon` and the `image` before the name have an empty `alt` or `aria-hidden`, because the name already names the item.
 - A row divider is a border, so no assistive technology announces it.
 
 ## What a theme must keep
 
 - The `<th>` elements and their `scope`, and the name of the scroll box. Don't draw the table with `<div>` elements.
-- A visible focus indicator on every link, with the color `--mo-list-focus-indicator-color` or a color with the same contrast.
+- A visible focus indicator on the scroll box, with the color `--mo-list-focus-indicator-color` or a color with the same contrast.
 - Text and background colors that keep their contrast. Dividers have no contrast minimum, and text does (Morpheme's choice).
-- A pointer target of at least 48x48dp for each link. This is the Material 3 rule for slots, and applying it to a table is inferred.
 - A way to reach every column on a narrow screen. Don't cut a column off without a way to scroll to it (Morpheme's choice).
 - Information that doesn't depend on color alone. Don't rely on color as the only visual cue for selection. A table has no selection, and the rule is kept for hover and focus (inferred).
 

@@ -34,20 +34,18 @@ A card is not a block of its own. An [`ItemList`](../../develop/collections.md) 
 | `view` | Items | What is different |
 | :--- | :--- | :--- |
 | `cards` | `ListItem` | One card per item. |
-| `testimonials` | `Review` | The card shows the quote, which is `description`, and its `author`. |
-| `price-cards` | `Product` | The card shows the product and its `offers`. |
 | `posts` | none stored; the site's latest published `BlogPosting`s | One card per post, newest first. |
 
-Switching between these views never drops data. A view that doesn't show a field keeps it. Any of these views can be drawn in any variant. The three variant pages each use a different view as their example only to show three views.
+Switching between these views never drops data. A view that doesn't show a field keeps it.
 
 ## Availability and changes from Material 2
 
 - Material 3 lists the Web status of the card as Unavailable.
-- Differences from Material 2: lower elevation and no shadow by default.
+- Differences from Material 2: color, elevation and variants. Elevation is lower, with no shadow by default.
 
 ## Variants
 
-A card has three variants. Material 3 has no Expressive version of the card, so none comes first.
+A card has three variants.
 
 | Variant | Page | Container |
 | :--- | :--- | :--- |
@@ -55,7 +53,7 @@ A card has three variants. Material 3 has no Expressive version of the card, so 
 | Filled card | [Filled](filled.md) | Subtle separation from the background, with less emphasis than elevated or outlined cards. |
 | Outlined card | [Outlined](outlined.md) | A visual boundary around the container, which can provide greater emphasis than the other variants. |
 
-The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the stored `variant` is `outlined`, `filled` or `elevated`, and a card with no `variant` is outlined. A filled card also takes a `color`: `primary`, `secondary` or `tertiary`, else the surface color. The `testimonials` and `price-cards` views have no `variant` and draw outlined cards.
+The variants offer the same legibility and function, so the variant is a matter of style alone. Morpheme: the stored `variant` is `outlined`, `filled` or `elevated`, and a card with no `variant` is outlined. A filled card also takes a `color`: `primary`, `secondary` or `tertiary`, else the surface color.
 
 ## Read next
 
@@ -68,3 +66,8 @@ The variants offer the same legibility and function, so the variant is a matter 
 - [Cards](https://m3.material.io/components/cards/overview) in Material Design 3: what a card is and its variants.
 - [Cards guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use a card and how to lay out a collection.
 - [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.
+
+## Notes
+
+- The documented `variant` is stored as `design` in the code: `''` is outlined, then `filled` and `elevated` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`). The `color` of a filled card is stored as `color` (`index.tsx:57`).
+- The documented item `buttons` and `divider` are stored on a card item as `buttons` and `divider`, and only on a card without a link (`src/standard/cards/index.tsx:144-159`, `src/standard/cards/load.ts:14,21`).

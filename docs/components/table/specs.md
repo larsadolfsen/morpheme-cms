@@ -50,7 +50,7 @@ These are Morpheme's parts, mapped from those:
 | item type fields, for example `offers` | a column for each field some item has |
 | item `description` | the last column |
 
-- The columns are in a fixed order and nothing about them is stored. See [Overview](overview.md#what-it-reads).
+- The columns are in a fixed order. Only a column's alignment is stored. See [Overview](overview.md#what-it-reads).
 - Each column header is the field's label from the site's language file.
 - A field that no item has gets no column. An item without the field leaves the cell empty.
 - A table has no stored sorting, selection or pagination, so none is drawn. Lists can be selected, and a table isn't selectable.

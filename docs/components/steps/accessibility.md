@@ -4,7 +4,7 @@ The Steps accessibility page says what the base theme guarantees and what a them
 
 Material 3 has no Steps component, so this page builds on the accessibility guidance of Lists and Divider, and everything else is Morpheme's choice. See [Overview](overview.md#not-a-material-3-component).
 
-## What Material 3 says
+## Guidance from Lists and Divider
 
 - People should be able to navigate to a list item with assistive technology.
 - Dividers are decorative elements and have no contrast minimum.
@@ -15,7 +15,7 @@ Material 3 has no Steps component, so this page builds on the accessibility guid
 
 Steps are a native HTML `<ol>`, and the keyboard follows native elements (Morpheme's choice):
 
-- Tab moves focus to each link in the steps, in reading order, and then out of them. Enter follows the focused link.
+- Steps have no tab stop. The block draws no link in a step.
 - A screen reader moves through the list items with its own list commands.
 
 The steps borrow the measurements, colors and states of a list item, and not its interaction model. For a list with one action in each item, the arrow keys move between items and wrap, and Space or Enter activates the focused item. That is how a list works, and it doesn't apply to steps: the steps are an ordered list, and arrow-key navigation would fight the list commands of a screen reader.
@@ -34,7 +34,6 @@ These are Morpheme's choices for the target:
 - The `<ol>` and its `<li>` elements. Don't draw the steps with `<div>` elements.
 - The order of the steps, in the markup and on the screen. A layout that puts the steps in another visual order than the markup breaks the numbering (Morpheme's choice).
 - Text and background colors that keep their contrast, including the number on its avatar color. Dividers have no contrast minimum, and text and the number do (Morpheme's choice).
-- A pointer target of at least 48x48dp for each link. This is the Material 3 rule for slots, and applying it to steps is inferred.
 - A way to tell that the steps are a list. Check that a screen reader announces the list and its items after any change to the markers (Morpheme's choice).
 
 ## Read more

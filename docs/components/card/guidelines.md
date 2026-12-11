@@ -51,7 +51,6 @@ Morpheme: a collection is one `ItemList` block. See [Collections](../../develop/
 - Every card in a collection has the same elevation until it is picked up or dragged.
 - Do: when moving a card, increase its elevation.
 
-
 ## Read more
 
 - [Cards guidelines](https://m3.material.io/components/cards/guidelines) in Material Design 3: usage, anatomy, collections, adaptive design and behavior.

@@ -44,11 +44,11 @@ Morpheme: an item's aspect ratio comes from its image's media record. The record
 
 ## HTML
 
-A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image and the `data-carousel-*` attributes, the previous and next buttons, and the page indicator.
+A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
-<div class="mo-carousel mo-is-multi-aspect mo-is-contained" role="region" aria-roledescription="carousel" aria-label="Features">
-  <ul class="mo-carousel__items" tabindex="0" aria-label="Features">
+<div class="mo-carousel mo-is-multi-aspect" role="region" aria-roledescription="carousel" aria-label="Features">
+  <ul class="mo-carousel__items" aria-label="Features">
     <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
       <div class="mo-carousel__item-mask">
         <a class="mo-block-carousel__item" href="/speed/">
@@ -139,6 +139,7 @@ A theme that draws this layout fills the Carousel's one token set. The page [Spe
 ## Read more
 
 - [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use this layout and how it scrolls.
+- [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: the measurements of this layout.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: the component and its layouts.
 - [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
 - [Carousel overview](overview.md#layouts): the layouts and what each is best used for.
