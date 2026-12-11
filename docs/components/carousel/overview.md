@@ -108,5 +108,5 @@ Each layout page has the full markup and the tokens a theme fills.
 
 - The code stores the layout as `layout`, with `multi-browse`, `uncontained`, `hero`, or `full-screen`, and `multiAspectRatio` and `centerAligned` as separate settings, not as `componentType` (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`)
 - The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`)
-- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). The data model has no field for it. Should it be the `ItemList`'s `name`?
+- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel
 - The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`)

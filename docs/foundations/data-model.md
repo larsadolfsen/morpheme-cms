@@ -98,11 +98,12 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `componentType` | The Material 3 component and variant that shows the items |
 | `columnSpan` | How many grid columns each item is wide |
 | `breakpoints` | Changes from a breakpoint upward |
-| `name` | The list's name, which screen readers announce |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | How many items the site reads from the `source` |
+
+A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule.
 
 ### Read entries
 
