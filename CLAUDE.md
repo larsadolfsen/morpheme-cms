@@ -31,7 +31,7 @@ A deviation from a source needs the owner's yes.
 ## Roles
 
 - **Owner:** decides what Morpheme does, approves deviations and new dependencies, reviews each feature and releases.
-- **Project Lead (PL):** decides architecture, starts the PM and answers its questions. Runs on Opus.
+- **Project Lead (PL):** the owner's critical sparring partner. Decides architecture with the owner, starts the PM and answers its questions from those decisions. Runs on Opus.
 - **Project manager (PM):** runs the work: tasks, developer sessions, QA, merges and bugs. One PM at a time.
 - **Developer:** builds or fixes one task as one pull request.
 - **QA:** a short-lived subagent that tests one pull request on its Preview and reports.
