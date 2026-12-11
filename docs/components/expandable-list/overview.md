@@ -131,7 +131,7 @@ None. Material 3 has no expandable list.
 
 ## Notes
 
-- `StandardExpandableList` and `SegmentedExpandableList` are names of Morpheme's own. Material 3 has no expandable list, so the names need the owner's approval
+- `StandardExpandableList` and `SegmentedExpandableList` are names of Morpheme's own, approved by the owner, because Material 3 has no expandable list
 - The two variants share this page, because their markup differs by one class. The docs skill asks for one page per variant
 - The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`
 - The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`)

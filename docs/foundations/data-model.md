@@ -511,7 +511,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, and the time in `publishAt` (`site/content.config.ts:10`), not as `creativeWorkStatus`, `datePublished`, and `unlisted`
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list, so `StandardExpandableList` and `SegmentedExpandableList` need the owner's approval. The owner approved `DataTable` and `Steps` on 2026-12-11
+- Material 3 has no expandable list. The owner approved `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` as Morpheme's own names
 - The 3 December spec numbered the table's columns 1 to 5 and kept more in `cells`. Columns now follow the fields the entries have, and extra values are `additionalProperty`
 - schema.org lists `additionalProperty` on some types, like `Product` and `Place`. Check which, and whether it's a deviation on the others
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
@@ -519,12 +519,12 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - The code doesn't use the globals' types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
 - The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
 - The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
-- Whether the site check warns about a video without captions is open
+- Later: whether the site check warns about a video without captions
 - A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), and Block settings turns blocks off for the whole site, not per content type
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
 - The code copies a card's title, text, and link into the block. It has no references
 - The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
-- Open: whether the media record holds credit for an image, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
+- Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
 - [Data](../develop/data.md) still describes content as files in git. Storage is now one database per site, as the [decisions](decisions.md) say
 - Later, not now: a content type, like an app's products, will define its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries will store only the values, as `PropertyValue` with a `propertyID` that names the definition. Variants, like a size with its own price and stock, will be schema.org's `ProductGroup` with `hasVariant`, in a products app. Nothing in this model may block that
 - Later, not now: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products will use Shopify's open Standard Product Taxonomy for their categories and each category's properties, with the category in schema.org's `category` and each property's `propertyID` taken from the taxonomy. Read the taxonomy's own source before building it
