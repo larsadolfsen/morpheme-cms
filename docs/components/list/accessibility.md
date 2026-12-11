@@ -54,7 +54,7 @@ It also prints: "All list items must be able to be activated using the Space or 
 These are Morpheme's statements about the `list` view.
 
 - **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which the tab calls "typically" the label (Accessibility tab, Labeling elements).
-- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Space or Enter follows the link, and Tab leaves the list. The items stay native links.
+- **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab enters the list at the first item, the arrow keys move between items and wrap at both ends, Enter follows the link, and Tab leaves the list. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
 - **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
 - **Roles:** the `list` view stores no selection, so the base theme adds no "List box" or "Option" role. It uses the native list and link roles.
 - **Focus:** a visible focus indicator that uses `--mo-list-focus-indicator-color`, and never removes the browser's indicator without replacing it.
