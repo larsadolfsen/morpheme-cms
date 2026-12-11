@@ -1,25 +1,55 @@
 # Image grid
 
-An image grid shows items as a grid of images with optional captions, drawn from an `ItemList` block with `view: image-grid`.
+An image grid shows each entry of an `ItemList` as an image or video tile in a staggered grid, and opens it larger in a viewer.
 
 ```block
 "@type": ItemList
-view: image-grid
-variant: filled
+componentType: ImageGrid
 name: Our work
-url: /work/
 itemListElement:
-  - name: Harbor
-    description: A morning at the old harbor.
-    image: /media/harbor.webp
-    url: /work/harbor/
-  - name: Market
-    description: The Saturday market.
-    image: /media/market.webp
-    url: /work/market/
-  - name: Studio
-    image: /media/studio.webp
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: A morning at the old harbor.
+      image: /media/harbor.webp
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: The Saturday market.
+      image: /media/market.webp
+  - "@type": ListItem
+    position: 3
+    item:
+      "@type": Thing
+      image: /media/studio.webp
 ```
+
+Material 3 has no image grid. A grid is a layout in Material 3, and each tile is a Material 3 card.
+
+## Component types
+
+| `componentType` | Page |
+| :--- | :--- |
+| `ImageGrid` | This page |
+
+## Fields
+
+An image grid reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `image`, `video` | `item` | The tile |
+| `image` as an avatar | `item` | The tile, full size |
+| `icon`, `iconColor` | `ListItem` | The tile, an icon on its color |
+| `name` | `item` | The caption. Without one, the caption from the image's media record shows |
+
+An image grid keeps every other field and doesn't show it. The block can also fill the grid with the images and videos that have certain tags, instead of stored entries.
+
+## Markup
+
+The grid is a `ul` of cards, each a link to its image. The markup leaves out the filter, the viewer, each image's `srcset`, and its blurred preview:
 
 ```html
 <div class="mo-block-imagegrid mo-is-not-prose mo-is-in-text" data-imagegrid data-open>
@@ -66,6 +96,8 @@ itemListElement:
   </ul>
 </div>
 ```
+
+The CSS, shortened to the rules this example needs:
 
 ```css
 .mo-staggered-grid {
@@ -121,75 +153,28 @@ a.mo-card {
 }
 ```
 
-Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class names and the CSS above are Morpheme's choice, and the Card's own classes are `mo-card` with `mo-is-filled`, `mo-is-elevated` or `mo-is-outlined`. The CSS is shortened to the rules this example needs. The example shows the filled card kind, with the caption turned on and three columns picked. The filter, the viewer, the `srcset` of each image and its blurred preview are left out. The hover and focus state layers are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
+## Accessibility
 
-## What it is
+- The grid is a `ul` of `li`, one card each. A card is a native link to its image, and Enter opens it in the viewer
+- A card's name comes from its image's alt text and its caption. An image without alt text is decorative. When a card would have no name, it gets the image's caption from its record, or the site's word for "Image"
+- The filter's chips are buttons that say whether they're pressed, and a count of the shown images is announced after each choice
+- The viewer is a modal dialog with a name. Its close, previous, and next buttons have names, and the position, like "2 of 5", is announced
+- The focus indicator follows the card's corners. A theme must keep it visible, with the base theme's contrast
 
-Material 3 has no Image grid component. Morpheme builds it from the Card, which is the Material 3 component that holds images in a collection. For Cards:
+## Deviations from Material 3
 
-- Cards can include photos, illustrations and other graphics as an image.
-- Multiple cards can be grouped together into collections displayed in a grid, list or carousel.
-- The default grid can be customized in code to show cards in staggered or mosaic grids.
-
-Material 3 lists the web implementation of Cards as "Unavailable". Morpheme draws the grid itself.
-
-Morpheme's choice: an image grid is a list of cards. Each item is a `li` that holds one card, and the card is a link to its image. See [Specs](specs.md#the-element-it-is).
-
-## When to use it
-
-Morpheme's choice:
-
-- Use an image grid for a collection of images that people look through, such as photos, work samples or products shown only as images.
-- When each item needs more than a short caption, use [cards](../card/overview.md) instead. Do not force content into cards when spacing, headlines or dividers would create a simpler hierarchy.
-- When the items should scroll sideways, use a [carousel](../carousel/overview.md).
-
-See [Guidelines](guidelines.md) and [Collections](../../develop/collections.md#views).
-
-## Which views draw it
-
-| `view` | Component |
-| :--- | :--- |
-| `image-grid` | Image grid |
-
-The other views of an `ItemList` draw other components, so a collection can change its look without changing its data. See [Collections](../../develop/collections.md#views).
-
-## Variants
-
-The card kind is stored as `variant`. A writer can pick one of three. When none is picked, the image grid uses `filled`.
-
-| `variant` | Card kind | Class |
-| :--- | :--- | :--- |
-| `filled` (default) | [Filled card](../card/filled.md) | `mo-card mo-is-filled` |
-| `elevated` | [Elevated card](../card/elevated.md) | `mo-card mo-is-elevated` |
-| `outlined` | [Outlined card](../card/outlined.md) | `mo-card mo-is-outlined` |
-
-The stored data above shows `variant: filled`. The other two values are `variant: elevated` and `variant: outlined`. The three kinds have no pages of their own here, because the image grid is the same in each. Only the card's container differs. See [Specs](specs.md#tokens).
-
-## What a writer can choose
-
-- Whether the grid has 2, 3 or 4 columns. When none is picked, the number of columns follows the window width.
-- The card kind, from `variant`.
-- What a card shows under its image: a caption, tags and a credit.
-- Whether a tag filter shows above the grid.
-- Whether a tap on a card opens the image bigger.
-
-## What it reads
-
-The `image-grid` view reads the fields every item shares. See [Data](../../develop/data.md) and [Collections](../../develop/collections.md#items).
-
-| Item field | Drawn as |
-| :--- | :--- |
-| `image` | the image at the top of the card |
-| `description` | the card's caption (inferred) |
-| `name` | the item's name, not drawn as a headline (inferred) |
-| `url` | the address the item points to |
-
-The `ItemList`'s own `name` is the name of the collection, and its `url` is where to see all its items. How each field maps to an element is in [Specs](specs.md#what-it-reads).
+None. Material 3 has no image grid.
 
 ## Read more
 
-- [Specs](specs.md): the element it is, anatomy, states, measurements and the tokens it maps.
-- [Guidelines](guidelines.md): what to put in an image grid and how it adapts to the screen.
-- [Accessibility](accessibility.md): keyboard, labels and what the grid keeps.
-- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use cards and how to group them in collections.
-- [Cards](https://m3.material.io/components/cards) in Material Design 3: the overview of the Card, including its web implementation.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [Card](../card/overview.md), the component each tile is
+- [Data](../../develop/data.md#references), for an image's media record and its alt text
+- [Cards](https://m3.material.io/components/cards/overview) in Material 3, the component each tile is built from
+
+## Notes
+
+- `ImageGrid` is a name of Morpheme's own. Material 3 has no image grid, so the name needs the owner's approval
+- The owner decided a grid is a layout in Material 3, not a component. Should this page move to a Layouts section?
+- The code stores the tile's card variant as `filled`, `elevated`, or `outlined`. The data model has no place for a card variant inside another component. Where does it go?
+- The code links a tile to its image file, not to the `item`'s `url`, and shows no `name` as a headline
