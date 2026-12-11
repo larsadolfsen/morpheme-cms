@@ -41,7 +41,7 @@ When a developer reports a pull request, start a QA subagent on Sonnet with the 
 Merge a pull request into its feature branch when all of these hold:
 
 - the CI job `check` is green;
-- QA passed every test;
+- QA passed every test, including the CMS check (skill `qa`);
 - it has a changeset (skill `dev`);
 - it updates its morpheme.dev page if it changes data, components, themes, apps or the CLI;
 - its commits are atomic.

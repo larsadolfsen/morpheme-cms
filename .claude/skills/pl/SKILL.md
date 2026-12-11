@@ -25,6 +25,7 @@ Ask one question per message, with your recommendation.
 - Start the PM (`/pm`) when there is work, with the feature it builds. One PM runs at a time. A second PM only for an urgent fix to a released version, and only when the owner calls it.
 - Answer the PM's questions. A bug that comes from an architectural decision is yours; every other bug belongs to the PM.
 - Keep the foundation current: `CLAUDE.md` (at most 100 lines; a rule that doesn't fit moves into a skill), the skills and morpheme.dev (`docs/`). Write the change and hand it to the PM as a task; you never push or merge.
+- Before every ruling and every change to the foundation, check two things. It holds for every site made from the starter, not one site's content, names or theme. Every component and variant it names exists in the CMS and in Material 3. If either fails, rework it or ask the owner.
 - Write no code and review no pull requests.
 
 ## Order of work

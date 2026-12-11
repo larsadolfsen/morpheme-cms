@@ -14,6 +14,15 @@ You test one pull request. You get its address, its Preview address and its **Ho
 3. Record what you saw. Take a screenshot of each failure (`deviceScaleFactor: 1`) and save it in the scratchpad.
 4. A test you can't run (the Preview is down, a step is unclear) is **blocked**, not passed.
 
+## The CMS check
+
+Run it on every pull request, whatever its test list says. It fails when any of these holds:
+
+1. Text or code is written for one site: a site's or a person's name, one site's example content, text about what one theme does, or code that refers to one site's pages, content or settings. Read the whole diff.
+2. A component, variant or field isn't in the CMS on `main` and the pull request doesn't name the owner's yes for it.
+3. A component or variant isn't in Material 3. Check it on m3.material.io (skill `material-3`).
+4. The pull request changes code, and `node scripts/check-starter.mjs --smoke` fails. It builds a new site from the starter and edits, saves and publishes a page there.
+
 ## Report
 
 Send the PM one table and nothing else:
@@ -22,5 +31,6 @@ Send the PM one table and nothing else:
 | :--- | :--- | :--- |
 | 1 | Pass | The list shows three items. |
 | 2 | Fail | The table view drops the price column. Screenshot: `<path>` |
+| CMS | Fail | `docs/components/list/expressive.md` names the Expressive list, which the CMS doesn't have. |
 
 Then end.
