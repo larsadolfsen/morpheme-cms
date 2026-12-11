@@ -75,6 +75,30 @@ An item has at most one media: `image`, `icon`, or `video`. The media belongs to
 
 A component without a place for a media type doesn't show it, and keeps it. Each component page lists the media it shows.
 
+## Price
+
+An item with a price is a `Product`, a `Service`, or an `Event`, because schema.org gives `offers` only to types like these, not to `ListItem`. The price is in `offers`:
+
+```block
+"@type": Product
+name: Pro
+offers:
+  price: 19
+  priceCurrency: EUR
+```
+
+- `price` is a number, like `19`, never text like `€19`
+- `priceCurrency` is a three-letter ISO 4217 code, like `EUR`, `USD`, or `DKK`
+- The site formats the price for the reader
+
+| Component | Where the price shows |
+| :--- | :--- |
+| Card | Below the headline |
+| List | The trailing supporting text |
+| Table | A cell of its own in the row |
+
+A component without a place for the price doesn't show it, and keeps it.
+
 ## Component type
 
 `componentType` says which Material 3 component and variant shows a block. Its value is Material 3's name for the variant, written like a schema.org type name:
