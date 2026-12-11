@@ -1,28 +1,31 @@
 # Data model
 
-Morpheme stores all content as schema.org data, and every block on a page is a list of items.
+Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
 
 ```block
 "@type": ItemList
+"@id": b4m9
 componentType: OutlinedCard
-name: Plans
 itemListElement:
   - "@type": ListItem
+    "@id": e1a7
     position: 1
     icon: bolt
     item:
       "@type": Thing
       name: Fast
       disambiguatingDescription: Built for speed
-      description: Pages are static and served from the edge.
+      description: Pages are served from the edge.
       url: /speed/
   - "@type": ListItem
+    "@id": e2c4
     position: 2
     item:
       "@type": Product
       name: Pro
       description: Everything in Basic, plus a custom domain.
-      image: /media/pro.webp
+      image:
+        "@id": m3q7z
       offers:
         price: 19
         priceCurrency: EUR
@@ -43,7 +46,7 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 | Post | `BlogPosting` | `datePublished`, `author` |
 | Product | `Product` | `offers` |
 
-Every type shares `name`, `description`, `image`, and `url`. For files and folders, see [Data](../develop/data.md).
+Every type shares `@id`, `name`, `description`, `image`, and `url`.
 
 ### Tags and SEO words
 
@@ -84,7 +87,6 @@ Globals are shown across the site, not in one page's blocks. Each one's data has
 
 - WP in `WPHeader`, `WPFooter`, and `WPSideBar` means web page, not WordPress. They're schema.org's own names
 - The editor shows the plain names. Only the data uses the schema.org types
-- File names follow the Google TypeScript Style Guide, so they stay lowercase, like `footer.json`
 - A notice's text is in `description`, and the time it stops showing is in `expires`
 - A promotion's `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
 
@@ -124,7 +126,6 @@ A block can read its entries from the site instead of storing them, like the thr
 - A block has either `source` or `itemListElement`, never both
 - Changing from stored to read entries is never silent. The editor asks first, and the stored entries stay in the data
 - What it reads is the collection itself, like the blog's posts or an app's catalog. That's schema.org's `DataFeed`, not the block
-
 
 ## Entries
 
@@ -197,7 +198,7 @@ A summary holds everything a card shows, plus what lists sort and filter by:
 ```
 
 - The editor writes the summary on every save, from the entry. Nobody edits it by hand
-- `image` is the featured image the writer chose, or the first image in the entry's image blocks
+- `image` is the featured image the writer chose, or the first image in the entry's image blocks that isn't marked `decorative`
 - `keywords` and `creativeWorkStatus` aren't shown on cards. They let a list find the newest posts with a tag, without drafts, without opening each post
 - The text, SEO fields, and everything else stay in the entry itself
 
@@ -408,15 +409,15 @@ Compact shows a list, medium shows filled cards two to a row, and expanded, larg
 
 - Values are plain. A name is a string, a date is an ISO 8601 date, and a price is a number
 - An address is a path, like `/pricing/`
-- A reference is a name or a path, never a number. `"author": "ada"` points to a person, and `"image": "/media/pro.webp"` points to an image
+- A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
 - `creativeWorkStatus` is `Draft` or `Published`
 
 ## Published data
 
 The site writes schema.org JSON-LD for each page from the stored data:
 
-- Paths become full addresses
-- A reference becomes the full object, so `"author": "ada"` becomes a `Person`
+- Paths become full addresses, and each `@id` becomes the full address of what it names
+- A reference becomes the full object, so `"author": { "@id": "u5n2" }` becomes a `Person`, and an image reference a full `ImageObject`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
 - `shareImage` is left out. It's only for the `og:image` tag
@@ -427,7 +428,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds thirteen fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds thirteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -449,7 +450,6 @@ schema.org has no field for how a list looks. Morpheme adds thirteen fields of i
 ## Read more
 
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
-- [Data](../develop/data.md), for how content is stored in files and folders
 - [Collections](../develop/collections.md), for each block and the components that show it
 - [Decisions](decisions.md), for the sources Morpheme follows
 - [Components](https://m3.material.io/components) in Material 3, the components and variants that `componentType` names
@@ -468,7 +468,7 @@ schema.org has no field for how a list looks. Morpheme adds thirteen fields of i
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
-- The code doesn't use these types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
+- The code doesn't use the globals' types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
 - The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
 - The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
 - Whether the site check warns about a video without captions is open
@@ -476,3 +476,5 @@ schema.org has no field for how a list looks. Morpheme adds thirteen fields of i
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
 - The code copies a card's title, text, and link into the block. It has no references
 - The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
+- Open: whether the media record holds credit for an image, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
+- [Data](../develop/data.md) still describes content as files in git. Storage is now one database per site, as the [decisions](decisions.md) say
