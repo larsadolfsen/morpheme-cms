@@ -20,12 +20,6 @@ Its names in the markup and the theme:
 | :--- | :--- |
 | Class | `mo-footer` |
 
-## Open questions
-
-These aren't decided yet:
-
-- Where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.
-
 ## Example
 
 The footer, as JSON in the `data` column of its row:
@@ -124,3 +118,9 @@ None.
 
 - Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens.
 - The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`.
+
+## Open questions
+
+These aren't decided yet:
+
+- Where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.

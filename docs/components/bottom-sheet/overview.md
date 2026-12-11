@@ -22,12 +22,6 @@ Its names in the markup and the theme:
 | Variant classes | Standard bottom sheet: `mo-is-standard`<br>Modal bottom sheet: `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.
-
 ## Example
 
 A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
@@ -112,3 +106,9 @@ None.
 ## Notes
 
 - The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`).
+
+## Open questions
+
+These aren't decided yet:
+
+- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.

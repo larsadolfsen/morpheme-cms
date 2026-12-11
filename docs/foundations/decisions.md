@@ -100,3 +100,10 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Being explored, not decided: git as an optional backup, which sign-in provider works on every cloud, which hosted SQLite serves AWS, Azure, and Firebase, and D1's size and read limits on the free plan
 - Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
 - Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the first live loader
+
+## Open questions
+
+These aren't decided yet:
+
+- Which data model is right where the owner's `CLAUDE.md` and these pages disagree. `CLAUDE.md` says a block's look is `view`, that `Thing` is never used directly, and that references are names and paths, like `"author": "lars"`. These pages use `componentType`, an `item` whose `@type` can be `Thing`, and references by `@id`, like `"author": { "@id": "u5n2" }`.
+- The name of the image tile (`theme/ui/ImageTile.tsx`). Material 3 has no image tile, and the name isn't in `scripts/m3-names.ours.mjs`, so it has no component page yet.

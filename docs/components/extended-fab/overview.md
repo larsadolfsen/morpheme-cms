@@ -14,12 +14,6 @@ Its names in the markup and the theme:
 | Variant classes | Small extended FAB: `mo-is-small`<br>Medium extended FAB: `mo-is-medium`<br>Large extended FAB: `mo-is-large` |
 | Tokens | `--mo-comp-extended-fab-small-*`, `--mo-comp-extended-fab-primary-container-*`, `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-large-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- Where an app's booking button is stored, and whether it's a global.
-
 ## Example
 
 The HTML of the booking button, a small extended FAB:
@@ -85,3 +79,9 @@ None.
 ## Notes
 
 - The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`).
+
+## Open questions
+
+These aren't decided yet:
+
+- Where an app's booking button is stored, and whether it's a global.

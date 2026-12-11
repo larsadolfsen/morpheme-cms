@@ -22,12 +22,6 @@ Its names in the markup and the theme:
 | Variant classes | Search app bar: `mo-is-search`<br>Small app bar: `mo-is-small`<br>Medium flexible app bar: `mo-is-medium-flexible`<br>Large flexible app bar: `mo-is-large-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*`, `--mo-comp-app-bar-small-*`, `--mo-comp-app-bar-medium-flexible-*`, `--mo-comp-app-bar-large-flexible-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- How the header stores its phone number button and the side its menu button sits on. Today they're `phone` and `menuSide` in `src/data/header.json`.
-
 ## Example
 
 The header, as JSON in the `data` column of its row:
@@ -126,3 +120,9 @@ None.
 - The code stores the header in `src/data/header.json`, with `button`, `phone`, and `menuSide` (`site/header.mjs`), not as a `WPHeader`.
 - The code draws the header with `mo-top-app-bar`, Material 3's old name, not `mo-app-bar` (`theme/ui/TopAppBar.tsx`, `theme/components/Header.astro`).
 - The base theme draws only the small app bar. The other variants are Material 3's and not built yet.
+
+## Open questions
+
+These aren't decided yet:
+
+- How the header stores its phone number button and the side its menu button sits on. Today they're `phone` and `menuSide` in `src/data/header.json`.

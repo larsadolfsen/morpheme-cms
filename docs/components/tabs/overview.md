@@ -24,12 +24,6 @@ Its names in the markup and the theme:
 | Variant classes | Primary tabs: `mo-is-primary`<br>Secondary tabs: `mo-is-secondary` |
 | Tokens | `--mo-comp-primary-navigation-tab-*`, `--mo-comp-secondary-navigation-tab-*` |
 
-## Open questions
-
-These aren't decided yet:
-
-- Whether the mobile menu needs `componentType` at all, because only tabs show it.
-
 ## Example
 
 The mobile menu, as JSON in the `data` column of its row:
@@ -121,3 +115,9 @@ None.
 
 - The code stores the mobile menu as `mobileNav` in the site's settings (`site/site.ts`), not as a `SiteNavigationElement`, and has no `componentType` for it.
 - The code draws the mobile menu with `mo-tabs__tab` links in a scrolling row (`theme/components/MobileNav.astro`, `theme/ui/Tabs.tsx`).
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether the mobile menu needs `componentType` at all, because only tabs show it.
