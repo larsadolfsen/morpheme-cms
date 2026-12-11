@@ -57,7 +57,7 @@ An item is a `ListItem`. Use a more specific schema.org type when the content is
 | `Question` | A question, with its answer in `description` | |
 | `HowToStep` | A step in a process | `position` |
 
-Every item can have `name`, `description`, `image`, and `url`. `Thing` is never used directly.
+Every item can have `name`, `description`, and `url`, and one media: `image`, `icon`, or `video`. `Thing` is never used directly.
 
 The type says what the content is, not how it looks. A list of questions stays a list of `Question` items when you show it as cards.
 
@@ -93,12 +93,13 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds two fields of its own, named in schema.org's style:
+schema.org has no field for how a list looks. Morpheme adds two fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
 | `icon` | The name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `video` on a `ListItem` | The path to a video | schema.org has `video` only on creative works like `BlogPosting`, not on `ListItem` |
 
 ## Read more
 

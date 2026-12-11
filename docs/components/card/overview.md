@@ -35,13 +35,14 @@ Changing `componentType` between these values changes only how the cards look. A
 | :--- | :--- | :--- |
 | `name` | All | The headline |
 | `description` | All | The supporting text |
-| `image` | All | The image |
-| `icon` | All | A Material Symbols icon, when the card has no image |
+| `image` | All | The card's media: an image |
+| `icon` | All | The card's media: a Material Symbols icon |
+| `video` | All | The card's media: a video |
 | `url` | All | The whole card is a link to it |
 | `author` | `BlogPosting` | The subhead |
 | `datePublished` | `BlogPosting` | The subhead, next to the author |
 
-A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
+Each card shows its own item's media: an image, an icon, or a video. A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
 
 ## Markup
 
@@ -86,6 +87,6 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
 - The code stores a filled card's container color as `color`: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`). `color` isn't a schema.org field. Should it stay, as a deviation, or go?
-- The code stores whether the cards show an icon, an image, a video, or nothing as one choice for the whole block (`src/standard/cards/view.ts`). That choice isn't a schema.org field either. Should it stay, or should each card show what its item has?
+- The code stores one media choice for the whole block, so every card shows an icon, an image, a video, or nothing (`src/standard/cards/view.ts`), not each item's own media
 - The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`
 - The code's card items use `title`, `text`, and `href`, not `name`, `description`, and `url` (`LinkCardProps` in `src/standard/cards/view.ts`)
