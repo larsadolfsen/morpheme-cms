@@ -245,7 +245,7 @@ schema.org has no field for how a list looks. Morpheme adds seven fields of its 
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list or data table, so `StandardExpandableList`, `SegmentedExpandableList`, and `DataTable` need the owner's approval
+- Material 3 has no expandable list, so `StandardExpandableList` and `SegmentedExpandableList` need the owner's approval. The owner approved `DataTable` on 2026-12-11
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number

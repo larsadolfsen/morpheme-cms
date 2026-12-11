@@ -33,7 +33,7 @@ itemListElement:
           unitText: per month
 ```
 
-Material 3 has no table. A data table is built from Material 3's Divider, for the line between rows, and Lists, for the row's text styles, height, padding, and focus.
+Material 3 has no table, and the owner approved the name `DataTable` on 2026-12-11. A data table is built from Material 3's Divider, for the line between rows, and Lists, for the row's text styles, height, padding, and focus.
 
 ## Component types
 
@@ -129,7 +129,6 @@ None. Material 3 has no table.
 
 ## Notes
 
-- `DataTable` is the name the owner's spec of 3 December uses. Material 3 has no table, so the name needs the owner's approval
 - The code stores a table as a grid of cells with `header`, `striped`, and an alignment per column, not as the entries of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`)
 - The code draws every cell as plain text, with no link and no media column (`theme/blocks/table/View.tsx:36-38`)
 - The spec keeps columns after the fifth in `cells`. schema.org has no general field for them, and where they go is open
