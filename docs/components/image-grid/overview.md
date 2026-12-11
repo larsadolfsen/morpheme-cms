@@ -21,7 +21,7 @@ itemListElement:
 ```
 
 ```html
-<ul class="mo-image-grid" aria-label="Our work">
+<ul class="mo-image-grid" role="list" aria-label="Our work">
   <li>
     <a href="/work/harbor/">
       <figure>
@@ -67,7 +67,7 @@ itemListElement:
 }
 
 .mo-image-grid img {
-  border-radius: var(--mo-shape-corner-medium);
+  border-radius: var(--mo-filled-card-container-shape);
   display: block;
   height: auto;
   width: 100%;
@@ -79,7 +79,7 @@ itemListElement:
 }
 ```
 
-Material 3 has no image grid, so Morpheme builds it from the Material 3 Card, and the HTML, the class and the CSS above are Morpheme's own. The tabs print no HTML, so the markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio are the theme's choice, because the data stores neither. The CSS maps the Card's tokens to the grid, and each mapping is inferred. See [Specs](specs.md#tokens).
+Material 3 has no image grid, so Morpheme builds it from the Material 3 Card, and the HTML, the class and the CSS above are Morpheme's own. The tabs print no HTML, so the markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio are the theme's choice, because the data stores neither. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
 
 ## What it is
 

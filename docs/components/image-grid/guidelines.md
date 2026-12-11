@@ -43,7 +43,7 @@ From **Cards in a collection**:
 
 - Multiple cards can be grouped into collections displayed in a grid, list or carousel.
 - By default, cards in a collection are coplanar. They share the same resting elevation unless they're picked up or dragged.
-- "Card collections can be filtered in a variety of ways." If a collection can be filtered, the filter must apply to each card in the collection, and filter or sort options "should be placed outside of the card collection".
+- "Card collections can be filtered in a variety of ways, including by date or alphabetical order." If a collection can be filtered, the filter must apply to each card in the collection, and filter or sort options "should be placed outside of the card collection".
 - The default grid "can be customized in code to show cards in staggered or mosaic grids".
 
 Morpheme:
@@ -65,7 +65,7 @@ From **Adaptive design**, **Ergonomics** and **Column-based layouts**:
 - Avoid extending UI elements across the screen when possible.
 - On compact breakpoints, consider swapping cards for lists, which can display images and text in a more compact form.
 
-Morpheme: the number of columns grows with the window, as the tab says. The tab prints no breakpoints or counts for a grid, so the base theme's choice is its own.
+Morpheme: the number of columns grows with the window. The tab says only to use multiple columns on large screens. It prints no breakpoints or counts for a grid, so the base theme's choice is its own.
 
 ## Where to see all the images
 

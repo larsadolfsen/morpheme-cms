@@ -40,7 +40,7 @@ From the **Anatomy** section of the [Guidelines tab for Cards](https://m3.materi
 | Image | "Cards can include photos, illustrations, and other graphics, such as weather icons." | The `img`, from `image`. |
 | Headline | "Headline text often communicates the subject of the card, such as the name of a photo album or article." | The caption's title, from `name` (inferred). |
 | Supporting text | "Supporting text includes body content, such as an article summary or a restaurant description." | The caption's text, from `description` (inferred). |
-| Subhead | "Smaller text elements, such as an article byline or a tagged location." | Not drawn. The data model has no field for it. |
+| Subhead | "smaller text elements, such as an article byline or a tagged location" | Not drawn. The data model has no field for it. |
 | Button | Cards can include buttons for actions. | Not drawn. |
 
 The tab doesn't say which of an item's fields is the headline or the supporting text, so the mapping from `name` and `description` is inferred.
