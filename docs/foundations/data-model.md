@@ -510,3 +510,4 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
 - Open: whether the media record holds credit for an image, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
 - [Data](../develop/data.md) still describes content as files in git. Storage is now one database per site, as the [decisions](decisions.md) say
+- Later, not now: a content type, like an app's products, will define its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries will store only the values, as `PropertyValue` with a `propertyID` that names the definition. Variants, like a size with its own price and stock, will be schema.org's `ProductGroup` with `hasVariant`, in a products app. Nothing in this model may block that
