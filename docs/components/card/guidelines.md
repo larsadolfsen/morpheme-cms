@@ -24,7 +24,7 @@ itemListElement:
 - Placing text or icons on images isn't recommended. If it is necessary, make sure the background image gives enough contrast for the text to meet accessibility standards. A translucent scrim or a bounding shape under the text helps.
 
 - An action shouldn't be placed on an actionable surface.
-- Morpheme: a card that is a link (it has a `url`) has no buttons. See [Accessibility](accessibility.md).
+- Morpheme: a card that is a link (it has a `url`) has no buttons. A card without a `url` can have buttons. See [Accessibility](accessibility.md).
 
 ## Collections
 

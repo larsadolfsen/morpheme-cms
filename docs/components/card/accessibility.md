@@ -15,7 +15,7 @@ A card is either a container that holds actions, or one actionable surface, and 
 
 - A card can be a non-actionable container that holds actions like buttons and links, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements. An action shouldn't be placed on an actionable surface.
 
-Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container. The data model has no field for a button or a link, so Morpheme draws none in it.
+Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container, and it can hold the item's `buttons` (a list of buttons) and a `divider` above them. A card with a `url` has no buttons, so an action is never placed on an actionable surface.
 
 ## Keyboard
 

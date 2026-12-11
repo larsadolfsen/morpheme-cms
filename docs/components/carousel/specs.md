@@ -40,10 +40,9 @@ Drawn from stored data:
 - An item's text, from `name` and `description`.
 - A link, from `url`: the whole item is the link.
 
-Not drawn, because the data model has no field for them:
+Also drawn, in an item that is a card: the card's `buttons`, only on a card without a `url`, and a video as the card's media (`src/standard/carousel/index.tsx:201-213`, `theme/blocks/carousel/View.tsx:120-129`).
 
-- Video in an item.
-- Buttons, icons or other UI in an item.
+Not drawn: other buttons, icons or UI in an item.
 
 The `ItemList`'s own fields are drawn too, as [The list itself](../../develop/collections.md#the-list-itself) says: the `name` as the carousel's accessible name, and the Show all button after the carousel, or the arrow icon button next to a `header`. See [Accessibility](accessibility.md#reaching-every-item).
 
@@ -69,7 +68,7 @@ An item with a more specific type keeps its extra fields, and the `carousel` vie
 A carousel item has these states: enabled, hovered, focused, pressed and disabled. The token set has a group for each of the five.
 
 - Morpheme: an item with a `url` is directly actionable, and has all of them except disabled, which Material 3 also lists. The data model has no field that disables an item, so the disabled tokens are for a theme that needs them.
-- Morpheme: an item without a `url` stays in its enabled state, because it has no action.
+- Morpheme: an item without a `url` stays in its enabled state, because it has no action of its own. A card item's `buttons` are its actions.
 
 Pointer states: tapping a carousel item changes the shape slightly and creates a touch ripple, the hover state provides a visual cue that the carousel item is interactive, and a click creates a ripple.
 

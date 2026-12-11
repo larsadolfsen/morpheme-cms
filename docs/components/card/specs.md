@@ -17,7 +17,7 @@ The container is the only required element of a card. Every other element is opt
 | :--- | :--- | :--- |
 | Container | | Holds all the elements. Its size comes from them, and it expresses the card's elevation. |
 | Thumbnail or image | `image`, or `icon` | A thumbnail is an avatar or a logo. An image is a photo, an illustration or another graphic. |
-| Button | | An action in the card. Morpheme: not drawn, because the data model has no field for a button. |
+| Button | `buttons` | An action in the card: a list of buttons on the item, as in a [button group](../button-group/overview.md). Morpheme: only on an item without a `url`. |
 | Supporting text | `description` | Body content, such as a summary. |
 | Subhead | `author`, `datePublished` | Smaller text elements, such as an article byline or a tagged location. Morpheme: the author is the byline, and the publish date is shown next to it. |
 | Headline | `name` | The subject of the card. |
@@ -34,13 +34,14 @@ Drawn from the stored data:
 - The subhead, from `author` and `datePublished`.
 - The supporting text, from `description`.
 - The primary action area, which is one large touch target that triggers an expanded detail screen. Morpheme: a card with a `url` is that touch target, and it follows the link to the page.
+- The action area: the item's `buttons`, only on a card without a `url` (`src/standard/cards/index.tsx:144-148`). A card with a `url` is one link and has no buttons.
+- A divider between the text and the buttons: the item's `divider`, only on a card with buttons (`index.tsx:151-159`).
+- A video as the card's media (`src/standard/cards/index.tsx:3`).
 
 Not drawn:
 
-- Buttons and other actions in the card. A card with a `url` is one link, and Morpheme draws no buttons in it. A card without a `url` is a container with no actions, because the data model has no field for a button.
+- Actions other than the item's `buttons`.
 - Linked text in the supporting text. The supporting text is plain text.
-- Dividers.
-- Video.
 - The overflow menu.
 - Icon buttons and selection controls such as chips, sliders and checkboxes.
 

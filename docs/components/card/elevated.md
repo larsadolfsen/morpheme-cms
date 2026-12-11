@@ -20,7 +20,7 @@ An elevated card has a drop shadow, with more separation from the background tha
 
 The `cards` view stores the variant in `variant`, here `elevated`.
 
-- The first item has a `url`, so the whole card is one link and has no buttons.
+- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.
 - The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
