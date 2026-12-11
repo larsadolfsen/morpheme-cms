@@ -85,7 +85,7 @@ A card reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 | `name` | `item` | The headline |
 | `disambiguatingDescription` | `item` | The subhead |
 | `description` | `item` | The supporting text |
-| `image` | `item` | The media, or an avatar when the block says so |
+| `image` | `item` | The media: a thumbnail or the full image, as the block's `cardMedia` says. See [Breakpoints](../../foundations/layout.md#breakpoints) |
 | `video` | `item` | The media |
 | `icon`, `iconColor` | `ListItem` | The media: a Material Symbols icon in its color role |
 | `url` | `item` | The whole card is a link to it |

@@ -56,9 +56,21 @@ Most components place their entries on the column grid. The grid has 4 columns a
 
 ## Breakpoints
 
-Compact comes first. The block's `componentType` and `columnSpan` are what a compact window shows, and `breakpoints` holds only changes. A change starts at its breakpoint and holds for every larger one, until a later change replaces it.
+Compact comes first. The block's `componentType`, `columnSpan`, and `cardMedia` are what a compact window shows, and `breakpoints` holds only changes. A change starts at its breakpoint and holds for every larger one, until a later change replaces it.
 
 In the example at the top of this page, compact shows a list. Medium shows filled cards, two to a row. Expanded, large, and extra-large show a data table. The data never changes, because every component reads the same entries.
+
+A card block can show each image as a thumbnail on a phone and as a full image on a larger screen:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4c8",
+  "componentType": "FilledCard",
+  "cardMedia": "Thumbnail",
+  "breakpoints": { "expanded": { "cardMedia": "Image" } }
+}
+```
 
 ## Color
 
