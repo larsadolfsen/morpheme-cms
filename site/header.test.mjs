@@ -63,3 +63,39 @@ test('sortedNav sorts the sub-items in Danish order and keeps the items in order
     ['\u00d8re', 'Arm', 'Zone'],
   );
 });
+
+test('sortedNav sorts the sub-items at every depth', () => {
+  const items = [
+    {
+      label: 'Components',
+      href: '/c/',
+      children: [
+        { label: 'List', href: '/c/list/' },
+        {
+          label: 'Card',
+          href: '/c/card/',
+          children: [
+            {
+              label: 'Outlined',
+              href: '/c/card/outlined/',
+              children: [
+                { label: 'B', href: '/b/' },
+                { label: 'A', href: '/a/' },
+              ],
+            },
+            { label: 'Elevated', href: '/c/card/elevated/' },
+          ],
+        },
+      ],
+    },
+  ];
+  const card = sortedNav(items)[0].children[0];
+  assert.deepEqual(
+    card.children.map((c) => c.label),
+    ['Elevated', 'Outlined'],
+  );
+  assert.deepEqual(
+    card.children[1].children.map((c) => c.label),
+    ['A', 'B'],
+  );
+});
