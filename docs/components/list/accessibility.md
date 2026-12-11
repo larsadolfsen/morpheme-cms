@@ -1,6 +1,6 @@
 # List accessibility
 
-The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
+A `list` is drawn as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
 
 ```block
 "@type": ItemList

@@ -8,7 +8,7 @@ Morpheme stores content as plain files with schema.org names and plain values, a
 name: Why we moved to Morpheme
 url: /why-we-moved/
 description: A faster site in an afternoon.
-author: lars
+author: ada
 image: /media/pro.webp
 datePublished: 2026-12-01
 creativeWorkStatus: Published
@@ -74,7 +74,7 @@ creativeWorkStatus: Published
 
 A reference is a name or a path, never a number:
 
-- `"author": "lars"` points to `src/content/people/lars.json`.
+- `"author": "ada"` points to `src/content/people/ada.json`.
 - `"image": "/media/pro.webp"` points to `public/media/pro.webp`.
 
 A media record holds what belongs to the file. `src/content/media/pro.json`:
@@ -113,7 +113,7 @@ itemListElement:
 
 ## JSON-LD
 
-The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page's own type with its fields, and its `BreadcrumbList`. Paths become full addresses, and a resolved reference becomes a full object, so `"author": "lars"` becomes the `Person`. A page with `noindex` gets no JSON-LD.
+The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page's own type with its fields, and its `BreadcrumbList`. Paths become full addresses, and a resolved reference becomes a full object, so `"author": "ada"` becomes the `Person`. A page with `noindex` gets no JSON-LD.
 
 ## Read more
 

@@ -29,7 +29,7 @@ itemListElement:
 - Use the List - Expand tokens for the colors and the shapes. See [Specs](specs.md#tokens).
 - Show the open state with more than a color change. The List - Expand set has an expanded container color, and a trailing icon container color that is `#FEF7FF` collapsed and `#F3EDF7` expanded. Use two visual cues to show a selected item. Applying the two-cue rule to the open state is inferred.
 - Keep a closed item and an open item the same width. Open and close the text in place, so the items below move and nothing covers them (Morpheme's choice).
-- Choosing whether one open item closes another is the theme's choice. Nothing is stored for it.
+- Whether one open item closes another isn't stored.
 
 ## Adapting to the screen
 

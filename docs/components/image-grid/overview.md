@@ -79,7 +79,7 @@ itemListElement:
 }
 ```
 
-Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class and the CSS above are Morpheme's choice. The markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio are the theme's choice, because the data stores neither. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
+Material 3 has no image grid, so Morpheme builds it from the Material 3 Card. The HTML, the class and the CSS above are Morpheme's choice. The markup is inferred from what the data model stores and from the HTML elements a list of figures is. The number of columns and the aspect ratio aren't stored. The CSS shows only the container shape and the focus indicator of the Card's Filled set, and each mapping is inferred. The hover and pressed state layers and the focus state layer are listed in Specs and not drawn in this example. See [Specs](specs.md#tokens).
 
 ## What it is
 

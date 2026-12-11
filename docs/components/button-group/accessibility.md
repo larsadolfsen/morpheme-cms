@@ -10,7 +10,7 @@ A button group's container is not focusable and needs no label, and each button 
 </div>
 ```
 
-This example is inferred and the markup is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is the base theme's choice.
+This example is inferred and the markup is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is only an example, and a button can use any button style.
 
 ## What Material 3 asks for
 

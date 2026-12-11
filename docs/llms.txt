@@ -39,7 +39,7 @@
 - [List](components/list/overview.md): A list shows items as a continuous, vertical index of text and images, drawn from an `ItemList` block with `view: list`.
 - [List specs](components/list/specs.md): The specs of the List component are its anatomy, states, the fields it reads and its tokens.
 - [List guidelines](components/list/guidelines.md): These guidelines say what to put in a list and how a list adapts to the screen, for writers and theme makers.
-- [List accessibility](components/list/accessibility.md): The base theme draws a `list` as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
+- [List accessibility](components/list/accessibility.md): A `list` is drawn as a native list, with each item that has a `url` as a native link, and a theme must keep that structure, the focus indicator and the contrast.
 - [Expressive list](components/list/expressive.md): The Expressive list shows items as a segmented list with round corners that change shape on hover, focus and press.
 - [Baseline list](components/list/baseline.md): The Baseline list shows items in the standard style with square corners and standard colors.
 - [Carousel](components/carousel/overview.md): A carousel shows items as a row of mostly visual items that scroll on and off the screen, drawn from an `ItemList` block with `view: carousel`.
@@ -67,4 +67,4 @@
 - [Expandable list](components/expandable-list/overview.md): An expandable list shows items whose `description` opens and closes under the item's `name`, drawn from an `ItemList` block with `view: expand`.
 - [Expandable list specs](components/expandable-list/specs.md): The specs of the Expandable list component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Lists.
 - [Expandable list guidelines](components/expandable-list/guidelines.md): These guidelines say what to put in an expandable list and how it adapts to the screen, for writers and theme makers.
-- [Expandable list accessibility](components/expandable-list/accessibility.md): The base theme draws an expandable list with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.
+- [Expandable list accessibility](components/expandable-list/accessibility.md): An expandable list is drawn with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.

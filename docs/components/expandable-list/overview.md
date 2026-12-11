@@ -70,11 +70,11 @@ The other views of an `ItemList` draw other components, so a list of items can c
 | item `icon` or `image` | before the name, in the `<summary>` |
 | item `url` | a link inside the `<details>`, after the `description`, so it shows only when the item is open (Morpheme's choice) |
 
-Nothing about which items start open, or whether one open item closes another, is stored. The theme chooses the variant and the layout. See [Specs](specs.md#what-it-reads).
+Nothing about which items start open, or whether one open item closes another, is stored. See [Specs](specs.md#what-it-reads).
 
 ## HTML
 
-A theme draws the stored data above as native `<details>` elements.
+The stored data above is drawn as native `<details>` elements.
 
 ```html
 <section class="mo-expandable-list" aria-label="Questions">

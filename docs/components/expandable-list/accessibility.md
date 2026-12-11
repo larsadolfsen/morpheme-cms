@@ -1,6 +1,6 @@
 # Expandable list accessibility
 
-The base theme draws an expandable list with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.
+An expandable list is drawn with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.
 
 ```block
 "@type": ItemList

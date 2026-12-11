@@ -10,7 +10,7 @@ Morpheme's choice:
 
 - A `buttons` list is one button group. Put the buttons that belong together in one list, and use a second `ItemList` for a different group. Multiple button groups can be stacked to keep items close together, and button groups don't interact vertically.
 - Every item is a link. Give each one a `name` that says where it goes, and a `url`. See [Specs](specs.md#what-it-reads).
-- A writer can't choose the variant, the size, the color style or the shape. The theme chooses them, so a writer can't mix them. See [Overview](overview.md#variants).
+- A writer can't choose the variant, the size, the color style or the shape. None of them is stored, so a writer can't mix them. See [Overview](overview.md#variants).
 
 ## For theme makers
 
@@ -34,7 +34,7 @@ The standard button group container has padding between buttons so they can anim
 
 The connected button group should span the width of the page or surface it's placed on, increasing the button widths inside. In larger windows, consider adding a maximum width to the connected group to avoid it growing too wide.
 
-Morpheme's choice: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is inferred. It is why the base theme draws the standard variant.
+Morpheme's choice: the buttons the `buttons` view draws are links, and none of them can be toggled. The point above about avoiding a connected group when none of the buttons can be toggled therefore applies to this view. This is inferred.
 
 ### Behavior
 
