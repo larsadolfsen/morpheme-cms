@@ -68,7 +68,7 @@ The other views of an `ItemList` draw other components, so a list of items can c
 | item `name` | the `<summary>` text |
 | item `description` | the text that opens |
 | item `icon` or `image` | before the name, in the `<summary>` |
-| item `url` | a link after the `description`, in the opened text (Morpheme's own) |
+| item `url` | a link inside the `<details>`, after the `description`, so it shows only when the item is open (Morpheme's own) |
 
 Nothing about which items start open, or whether one open item closes another, is stored. The theme chooses the variant and the layout. See [Specs](specs.md#what-it-reads).
 

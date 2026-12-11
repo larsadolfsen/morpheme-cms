@@ -57,8 +57,9 @@ These are Morpheme's own parts, mapped from those:
 | item `description` | the text of the item |
 | item `icon` | a leading icon in the `<summary>` |
 | item `image` | a leading image in the `<summary>` |
-| item `url` | a link after the `description`, in the opened text (Morpheme's own) |
+| item `url` | a link inside the `<details>`, after the `description`, so it shows only when the item is open (Morpheme's own) |
 
+- The `url` link sits inside the `<details>`, after the `description`, and never inside the `<summary>`. A link in the `<summary>` would compete with the `<summary>`'s own toggle, so the opened text is the only place a link can go without fighting it. This is Morpheme's own, and Modern Web Guidance says not to nest links or buttons directly in `<summary>` text.
 - Nothing about the open items is stored. Every item starts closed, and a person's choice isn't saved. This is Morpheme's own.
 - Nothing about opening one item at a time is stored. The theme chooses it.
 - An item without a `description` has nothing to open, so it is drawn as a plain row. This is Morpheme's own.
