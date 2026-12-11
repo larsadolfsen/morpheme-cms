@@ -49,4 +49,5 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - Describe how the CMS works or should work, never one site's content.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
 - Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
+- Morpheme follows Material 3 only. Never compare a component with Material 2.
 - When something is wrong or unclear, add a note under `## Notes` at the bottom of the page it concerns, and go on.

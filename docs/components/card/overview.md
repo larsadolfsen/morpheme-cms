@@ -38,10 +38,9 @@ A card is not a block of its own. An [`ItemList`](../../develop/collections.md) 
 
 Switching between these views never drops data. A view that doesn't show a field keeps it.
 
-## Availability and changes from Material 2
+## Availability
 
 - Material 3 lists the Web status of the card as Unavailable.
-- Differences from Material 2: color, elevation and variants. Elevation is lower, with no shadow by default.
 
 ## Variants
 
