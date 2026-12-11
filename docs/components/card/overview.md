@@ -45,11 +45,10 @@ A card reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 | `video` | `item` | The card's media: a video |
 | `icon` | `ListItem` | The card's media: a Material Symbols icon |
 | `url` | `item` | The whole card is a link to it |
-| `offers` | `item` | The price, below the headline |
 | `author`, `datePublished` | `item` of type `BlogPosting` | The subhead |
 | `containerColor` | `ListItem` | The card's container color |
 
-Each card shows its own entry's media. A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
+Each card shows its own entry's media. A card never shows a price: it keeps an `item`'s `offers` and doesn't show them. A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
 
 ## Markup
 

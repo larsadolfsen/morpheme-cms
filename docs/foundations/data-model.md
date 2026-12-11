@@ -117,11 +117,10 @@ item:
 
 | Component | Where the price shows |
 | :--- | :--- |
-| Card | Below the headline |
 | List | The trailing supporting text |
 | Table | A cell of its own in the row |
 
-A component without a place for the price doesn't show it, and keeps it.
+A component without a place for the price doesn't show it, and keeps it. A card never shows a price. A list of things for sale needs a component of its own for that, like a product card.
 
 ## Container color
 
