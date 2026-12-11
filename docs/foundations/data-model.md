@@ -198,8 +198,40 @@ itemListElement:
 ```
 
 - One image is a list of one. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
-- The image's alt text is the `description` in its media record. See [Data](../develop/data.md)
 - The page's text holds only words: headings, paragraphs, and lists. Images and videos are blocks
+
+### Every image is an ImageObject
+
+An image is always an `ImageObject`, wherever it is: in an image block, in an entry's `item`, or as a post's featured image. Its `description` is the alt text:
+
+| `description` | Means | The site draws |
+| :--- | :--- | :--- |
+| Has text | The alt text | `alt="A slice of vegan lasagne"` |
+| `""` | Decorative, on purpose | `alt=""`, which screen readers skip |
+| Missing | Not filled in yet | `alt=""`, and the site check reports it |
+
+### Every video is a VideoObject
+
+A video is always a `VideoObject`:
+
+| Field | Holds |
+| :--- | :--- |
+| `contentUrl` | The video file |
+| `name` | What the video is. Screen readers read it |
+| `description` | A short summary |
+| `thumbnailUrl` | The image shown before the video plays |
+| `caption` | The captions file, a `MediaObject` with `encodingFormat` `text/vtt` |
+| `transcript` | The spoken text |
+
+Captions aren't required. A writer can publish a video without them.
+
+### Featured image
+
+A page or post has one featured image, in its own `image`. It represents the page on cards, at the top of the page, and in search results. Other images are in image blocks.
+
+- When the writer chooses an image, `image` holds it
+- When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the index instead, so the card follows the content
+- A page with no images has no featured image
 
 ## Media
 
@@ -319,7 +351,7 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
-| `video` on any `item` | The path to a video | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
+| `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 
 ## Read more
 
@@ -345,3 +377,5 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
 - The code doesn't use these types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
 - The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
+- The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and `imageDecorative` (`site/content.config.ts`), not as an `ImageObject`
+- Whether the site check warns about a video without captions is open
