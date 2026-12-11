@@ -2,6 +2,15 @@
 
 An input time picker lets people type the hour and minute.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-time-picker` `mo-is-input` |
+| Tokens | `--mo-comp-time-input-*` |
+
+## Example
+
 The HTML of a input time picker:
 
 ```html

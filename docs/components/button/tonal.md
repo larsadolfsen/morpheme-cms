@@ -2,6 +2,16 @@
 
 A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `FilledTonalButton` |
+| Class | `mo-button` `mo-is-tonal` |
+| Tokens | `--mo-comp-button-tonal-*` |
+
+## Example
+
 A tonal button in an `item`'s `potentialAction`, as JSON:
 
 ```json

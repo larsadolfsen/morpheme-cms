@@ -2,6 +2,15 @@
 
 An outlined text field is a field with an outline around it and no container.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-text-field` `mo-is-outlined` |
+| Tokens | `--mo-comp-outlined-text-field-*` |
+
+## Example
+
 The HTML of a outlined text field:
 
 ```html

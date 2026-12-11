@@ -2,6 +2,19 @@
 
 Radio buttons let people select one option from a set of options.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-radio-button` |
+| Tokens | `--mo-comp-radio-button-*` |
+
+## Example
+
 The HTML of a set of radio buttons:
 
 ```html
@@ -22,8 +35,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Radio buttons choose one option from a few, like an image's size in the media panel.
-
-The site stores no data for it.
 
 ## Markup
 

@@ -2,6 +2,19 @@
 
 Search lets people enter a keyword or phrase to get relevant information.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-search` |
+| Tokens | `--mo-comp-search-bar-*`, `--mo-comp-search-view-*` |
+
+## Example
+
 The HTML of a search bar:
 
 ```html
@@ -22,8 +35,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** A search bar at the top of a screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.
-
-The site stores no data for it.
 
 ## Markup
 

@@ -2,6 +2,15 @@
 
 A docked date picker opens a calendar under its text field, on a screen wide enough for both.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-date-picker` `mo-is-docked` |
+| Tokens | `--mo-comp-date-picker-docked-*` |
+
+## Example
+
 The HTML of a docked date picker:
 
 ```html

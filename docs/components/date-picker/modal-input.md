@@ -2,6 +2,15 @@
 
 A modal date input lets people type a date in a dialog instead of picking it from a calendar.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-date-picker` `mo-is-modal` `mo-is-input` |
+| Tokens | `--mo-comp-date-input-modal-*` |
+
+## Example
+
 The HTML of a modal date input:
 
 ```html

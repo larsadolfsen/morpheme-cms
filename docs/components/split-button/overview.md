@@ -2,6 +2,19 @@
 
 Split buttons open a menu to give people more options related to an action.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-split-button` |
+| Tokens | `--mo-comp-split-button-small-*` |
+
+## Example
+
 The HTML of a split button that publishes a page:
 
 ```html

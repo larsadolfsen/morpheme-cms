@@ -2,6 +2,16 @@
 
 A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `SmallAppBar` |
+| Class | `mo-app-bar` `mo-is-small` |
+| Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-small-*` |
+
+## Example
+
 A header shown as a small app bar, as JSON in the `data` column of its row:
 
 ```json

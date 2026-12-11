@@ -2,6 +2,16 @@
 
 An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `OutlinedButton` |
+| Class | `mo-button` `mo-is-outlined` |
+| Tokens | `--mo-comp-button-outlined-*` |
+
+## Example
+
 A outlined button in an `item`'s `potentialAction`, as JSON:
 
 ```json

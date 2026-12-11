@@ -2,6 +2,15 @@
 
 A dial time picker chooses the hour and minute on a clock face, in a dialog.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-time-picker` `mo-is-dial` |
+| Tokens | `--mo-comp-time-picker-*` |
+
+## Example
+
 The HTML of a dial time picker:
 
 ```html

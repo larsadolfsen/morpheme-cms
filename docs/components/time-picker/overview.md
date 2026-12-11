@@ -2,6 +2,20 @@
 
 Time pickers help people select and set a specific time.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-time-picker` |
+| Variant classes | Scroll time picker: `mo-is-scroll`<br>Input time picker: `mo-is-input`<br>Dial time picker: `mo-is-dial` |
+| Tokens | `--mo-comp-scroll-field-*`, `--mo-comp-time-input-*`, `--mo-comp-time-picker-*` |
+
+## Example
+
 The HTML of an input time picker:
 
 ```html
@@ -29,8 +43,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Only the parts gallery shows a time picker. No field of the editor uses it yet.
-
-The site stores no data for it.
 
 ## Markup
 

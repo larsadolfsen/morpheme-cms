@@ -2,6 +2,15 @@
 
 A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-dialog` `mo-is-basic` |
+| Tokens | `--mo-comp-dialog-*` |
+
+## Example
+
 The HTML of a basic dialog:
 
 ```html

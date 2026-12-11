@@ -2,6 +2,15 @@
 
 A standard icon button is an icon without a container, for actions beside other content.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-icon-button` `mo-is-standard` |
+| Tokens | `--mo-comp-icon-button-standard-*` |
+
+## Example
+
 The HTML of a standard icon button:
 
 ```html

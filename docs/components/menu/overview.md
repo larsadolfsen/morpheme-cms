@@ -2,6 +2,19 @@
 
 Menus display a list of choices on a temporary surface.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-menu` |
+| Tokens | `--mo-comp-menus-*`, `--mo-comp-menus-standard-*` |
+
+## Example
+
 The HTML of the menu that opens a page's sub-pages in the header:
 
 ```html

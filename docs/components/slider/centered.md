@@ -2,6 +2,15 @@
 
 A centered slider chooses one value on either side of a center, like a change up or down.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-slider` `mo-is-centered` |
+| Tokens | `--mo-comp-slider-*` |
+
+## Example
+
 The HTML of a centered slider:
 
 ```html

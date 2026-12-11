@@ -2,6 +2,15 @@
 
 A circular progress indicator is a ring that fills clockwise.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-progress-indicator` `mo-is-circular` |
+| Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-circular-*` |
+
+## Example
+
 The HTML of a circular progress indicator:
 
 ```html

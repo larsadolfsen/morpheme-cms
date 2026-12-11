@@ -2,6 +2,16 @@
 
 Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `SecondaryTabs` |
+| Class | `mo-tabs` `mo-is-secondary` |
+| Tokens | `--mo-comp-secondary-navigation-tab-*` |
+
+## Example
+
 The HTML of a secondary tabs:
 
 ```html

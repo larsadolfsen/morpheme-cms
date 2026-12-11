@@ -2,6 +2,19 @@
 
 Snackbars show short updates about app processes at the bottom of the screen.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-snackbar` |
+| Tokens | `--mo-comp-snackbar-*` |
+
+## Example
+
 The HTML of the snackbar that confirms a copied link:
 
 ```html

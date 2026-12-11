@@ -2,6 +2,15 @@
 
 A tonal icon button is an icon on a container in the secondary container color.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-icon-button` `mo-is-tonal` |
+| Tokens | `--mo-comp-icon-button-tonal-*` |
+
+## Example
+
 The HTML of a tonal icon button:
 
 ```html

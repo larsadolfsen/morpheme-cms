@@ -2,6 +2,24 @@
 
 Chips help people enter information, make selections, filter content, or trigger actions.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `keywords` | A list of tags on a post or page, each plain text, like `["recipes", "vegan"]` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-chip` |
+| Variant classes | Assist chip: `mo-is-assist`<br>Filter chip: none, the default<br>Input chip: `mo-is-input`<br>Suggestion chip: `mo-is-suggestion` |
+| Tokens | `--mo-comp-assist-chip-*`, `--mo-comp-filter-chip-*`, `--mo-comp-input-chip-*`, `--mo-comp-suggestion-chip-*` |
+
+## Example
+
 A post's tags, which the blog page shows as filter chips, as JSON in the `data` column of its row:
 
 ```json

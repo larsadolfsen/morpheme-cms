@@ -2,6 +2,35 @@
 
 Navigation drawers let people switch between UI views on larger devices.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `SiteNavigationElement`, on the menu and on each item | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
+| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `name` | The menu's name, like `Main menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
+| `url` | On an item: a path, like `/menu/` | schema.org, [Thing](https://schema.org/Thing) |
+| `hasPart` | The items, in order. On an item: its sub-pages | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-drawer` |
+| Variant classes | Standard navigation drawer: `mo-is-standard`<br>Modal navigation drawer: `mo-is-modal` |
+| Tokens | `--mo-comp-navigation-drawer-*` |
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether a menu item points to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`.
+
+## Example
+
 The main menu, as JSON in the `data` column of its row:
 
 ```json
@@ -104,4 +133,3 @@ None.
 
 - Material 3 no longer recommends the navigation drawer in the Expressive update, and points to the expanded navigation rail instead ([Specs](https://m3.material.io/components/navigation-drawer/specs)). The site keeps the modal drawer for its menu.
 - The code stores the menu in the site's settings as `nav`, items with `label`, `href`, and `children` (`site/site.ts`, `site/header.mjs`), not as a `SiteNavigationElement`.
-- Not decided: whether a menu item points to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`.

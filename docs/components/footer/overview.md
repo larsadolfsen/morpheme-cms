@@ -2,6 +2,32 @@
 
 The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `WPFooter` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `WPFooter` | schema.org, [WPFooter](https://schema.org/WPFooter) |
+| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `description` | A short text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `hasPart` | The link columns, each a `SiteNavigationElement` with `name` and `hasPart` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-footer` |
+
+## Open questions
+
+These aren't decided yet:
+
+- Where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.
+
+## Example
+
 The footer, as JSON in the `data` column of its row:
 
 ```json
@@ -98,4 +124,3 @@ None.
 
 - Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens.
 - The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`.
-- Not decided: where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.

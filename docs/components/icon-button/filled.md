@@ -2,6 +2,15 @@
 
 A filled icon button is an icon on a container in the primary color, for the most important action in a group.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-icon-button` `mo-is-filled` |
+| Tokens | `--mo-comp-icon-button-filled-*` |
+
+## Example
+
 The HTML of a filled icon button:
 
 ```html

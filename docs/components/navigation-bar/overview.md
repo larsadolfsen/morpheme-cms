@@ -2,6 +2,19 @@
 
 Navigation bars let people switch between UI views on smaller devices.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-bar` |
+| Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-vertical-*` |
+
+## Example
+
 The HTML of a navigation bar with three destinations:
 
 ```html
@@ -23,8 +36,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md).
-
-The site stores no data for it.
 
 ## Markup
 

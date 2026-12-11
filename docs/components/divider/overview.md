@@ -2,6 +2,23 @@
 
 Dividers are thin lines that group content in lists or other containers.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `divider` | `true` on a `ListItem` draws a line above the entry's buttons | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-divider` |
+| Tokens | `--mo-comp-divider-*` |
+
+## Example
+
 A divider above an entry's buttons, as JSON in its `ListItem`:
 
 ```json

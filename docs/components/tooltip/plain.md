@@ -2,6 +2,15 @@
 
 A plain tooltip is a short label, like the name of an icon button.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-tooltip` `mo-is-plain` |
+| Tokens | `--mo-comp-plain-tooltip-*` |
+
+## Example
+
 The HTML of a plain tooltip:
 
 ```html

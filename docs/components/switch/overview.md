@@ -2,6 +2,19 @@
 
 Switches toggle the selection of an item on and off.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-switch` |
+| Tokens | `--mo-comp-switch-*` |
+
+## Example
+
 The HTML of a switch:
 
 ```html
@@ -22,8 +35,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Switches turn settings on and off at once, like the main menu or an app.
-
-The site stores no data for it.
 
 ## Markup
 

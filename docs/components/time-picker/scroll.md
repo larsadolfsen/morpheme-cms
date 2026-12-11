@@ -2,6 +2,15 @@
 
 A scroll time picker chooses the hour and minute from columns that scroll, inline in a form.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-time-picker` `mo-is-scroll` |
+| Tokens | `--mo-comp-scroll-field-*` |
+
+## Example
+
 The HTML of a scroll time picker:
 
 ```html

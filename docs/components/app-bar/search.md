@@ -2,6 +2,16 @@
 
 A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `SearchAppBar` |
+| Class | `mo-app-bar` `mo-is-search` |
+| Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*` |
+
+## Example
+
 A header shown as a search app bar, as JSON in the `data` column of its row:
 
 ```json

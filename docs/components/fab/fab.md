@@ -2,6 +2,15 @@
 
 A FAB is the default size of floating action button, 56 pixels square.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-fab` |
+| Tokens | `--mo-comp-fab-*`, `--mo-comp-fab-primary-container-*` |
+
+## Example
+
 The HTML of a FAB:
 
 ```html

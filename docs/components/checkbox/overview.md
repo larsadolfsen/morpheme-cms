@@ -2,6 +2,19 @@
 
 Checkboxes let users select one or more items from a list, or turn an item on or off.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-checkbox` |
+| Tokens | `--mo-comp-checkbox-*` |
+
+## Example
+
 The HTML of a checkbox in the cookie banner:
 
 ```html

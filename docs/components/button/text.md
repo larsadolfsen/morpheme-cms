@@ -2,6 +2,16 @@
 
 A text button, with `componentType: TextButton`, is a button with only its label, for the least important action.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `TextButton` |
+| Class | `mo-button` `mo-is-text` |
+| Tokens | `--mo-comp-button-text-*` |
+
+## Example
+
 A text button in an `item`'s `potentialAction`, as JSON:
 
 ```json

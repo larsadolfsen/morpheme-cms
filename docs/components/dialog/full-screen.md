@@ -2,6 +2,15 @@
 
 A full-screen dialog fills the screen for a task with several steps, with a close button and a confirming action at the top.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-dialog` `mo-is-full-screen` |
+| Tokens | `--mo-comp-full-screen-dialog-*` |
+
+## Example
+
 The HTML of a full-screen dialog:
 
 ```html

@@ -2,6 +2,16 @@
 
 An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container raised on a shadow.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `ElevatedButton` |
+| Class | `mo-button` `mo-is-elevated` |
+| Tokens | `--mo-comp-button-elevated-*` |
+
+## Example
+
 A elevated button in an `item`'s `potentialAction`, as JSON:
 
 ```json

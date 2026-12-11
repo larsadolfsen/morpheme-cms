@@ -2,6 +2,15 @@
 
 A medium FAB is a floating action button 80 pixels square, for a screen with more room.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-fab` `mo-is-medium` |
+| Tokens | `--mo-comp-fab-medium-*`, `--mo-comp-fab-primary-container-*` |
+
+## Example
+
 The HTML of a medium FAB:
 
 ```html

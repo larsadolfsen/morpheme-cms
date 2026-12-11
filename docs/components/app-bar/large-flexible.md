@@ -2,6 +2,16 @@
 
 A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `LargeFlexibleAppBar` |
+| Class | `mo-app-bar` `mo-is-large-flexible` |
+| Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-large-flexible-*` |
+
+## Example
+
 A header shown as a large flexible app bar, as JSON in the `data` column of its row:
 
 ```json

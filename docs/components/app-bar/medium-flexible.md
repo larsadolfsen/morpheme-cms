@@ -2,6 +2,16 @@
 
 A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `MediumFlexibleAppBar` |
+| Class | `mo-app-bar` `mo-is-medium-flexible` |
+| Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-medium-flexible-*` |
+
+## Example
+
 A header shown as a medium flexible app bar, as JSON in the `data` column of its row:
 
 ```json

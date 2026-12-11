@@ -2,6 +2,16 @@
 
 A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `StandardSideSheet` |
+| Class | `mo-side-sheet` `mo-is-standard` |
+| Tokens | `--mo-comp-sheet-side-*` |
+
+## Example
+
 The HTML of a standard side sheet:
 
 ```html

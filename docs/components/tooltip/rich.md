@@ -2,6 +2,15 @@
 
 A rich tooltip explains more, with an optional title, a link, and buttons.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-tooltip` `mo-is-rich` |
+| Tokens | `--mo-comp-rich-tooltip-*` |
+
+## Example
+
 The HTML of a rich tooltip:
 
 ```html

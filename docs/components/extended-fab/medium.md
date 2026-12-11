@@ -2,6 +2,15 @@
 
 A medium extended FAB is an extended floating action button in Material 3's medium size.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-extended-fab` `mo-is-medium` |
+| Tokens | `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-primary-container-*` |
+
+## Example
+
 The HTML of a medium extended FAB:
 
 ```html

@@ -2,6 +2,34 @@
 
 Bottom sheets show secondary content anchored to the bottom of the screen.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
+| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `BottomSheet` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `name`, `description`, `image`, `potentialAction` | As in a [dialog](../dialog/overview.md#names-and-values) | schema.org, [Thing](https://schema.org/Thing) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-bottom-sheet` |
+| Variant classes | Standard bottom sheet: `mo-is-standard`<br>Modal bottom sheet: `mo-is-modal` |
+| Tokens | `--mo-comp-sheet-bottom-*` |
+
+## Open questions
+
+These aren't decided yet:
+
+- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.
+
+## Example
+
 A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 
 ```json
@@ -83,4 +111,4 @@ None.
 
 ## Notes
 
-- The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`). Not decided: its `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.
+- The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`).

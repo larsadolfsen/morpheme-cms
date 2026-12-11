@@ -2,6 +2,15 @@
 
 A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-bottom-sheet` `mo-is-modal` |
+| Tokens | `--mo-comp-sheet-bottom-*` |
+
+## Example
+
 The HTML of a modal bottom sheet:
 
 ```html

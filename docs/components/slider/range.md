@@ -2,6 +2,15 @@
 
 A range slider chooses a start and an end value with two handles.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-slider` |
+| Tokens | `--mo-comp-slider-*` |
+
+## Example
+
 The HTML of a range slider:
 
 ```html

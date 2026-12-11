@@ -2,6 +2,15 @@
 
 A standard navigation drawer stays open beside the content, on screens wide enough for both.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-drawer` `mo-is-standard` |
+| Tokens | `--mo-comp-navigation-drawer-*` |
+
+## Example
+
 The HTML of a standard navigation drawer:
 
 ```html

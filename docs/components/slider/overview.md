@@ -2,6 +2,20 @@
 
 Sliders allow users to make selections from a range of values.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-slider` |
+| Variant classes | Standard slider: none, the default<br>Centered slider: `mo-is-centered`<br>Range slider: none, the default |
+| Tokens | `--mo-comp-slider-*` |
+
+## Example
+
 The HTML of a standard slider:
 
 ```html
@@ -29,8 +43,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** A slider sets the zoom when you crop an image.
-
-The site stores no data for it.
 
 ## Markup
 

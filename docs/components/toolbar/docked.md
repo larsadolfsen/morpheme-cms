@@ -2,6 +2,15 @@
 
 A docked toolbar spans the bottom of the screen.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-toolbar` `mo-is-docked` |
+| Tokens | `--mo-comp-toolbar-docked-*`, `--mo-comp-toolbar-standard-*` |
+
+## Example
+
 The HTML of a docked toolbar:
 
 ```html

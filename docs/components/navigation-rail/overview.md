@@ -2,6 +2,20 @@
 
 Navigation rails let people switch between UI views on mid-sized devices.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-rail` |
+| Variant classes | Collapsed navigation rail: `mo-is-collapsed`<br>Expanded navigation rail: `mo-is-expanded` |
+| Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*`, `--mo-comp-nav-rail-expanded-*` |
+
+## Example
+
 The HTML of a collapsed navigation rail:
 
 ```html
@@ -32,8 +46,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** A navigation rail holds the editor's main navigation on a medium screen. Its menu button expands it.
-
-The site stores no data for it.
 
 ## Markup
 

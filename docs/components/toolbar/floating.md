@@ -2,6 +2,15 @@
 
 A floating toolbar floats over the content as a rounded bar.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-toolbar` `mo-is-floating` |
+| Tokens | `--mo-comp-toolbar-floating-*`, `--mo-comp-toolbar-standard-*` |
+
+## Example
+
 The HTML of a floating toolbar:
 
 ```html

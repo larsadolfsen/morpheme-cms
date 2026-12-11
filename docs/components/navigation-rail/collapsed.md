@@ -2,6 +2,15 @@
 
 A collapsed navigation rail is a narrow column with each destination's icon over its label.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-rail` `mo-is-collapsed` |
+| Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*` |
+
+## Example
+
 The HTML of a collapsed navigation rail:
 
 ```html

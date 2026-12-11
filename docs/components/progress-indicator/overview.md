@@ -2,6 +2,20 @@
 
 Progress indicators show the status of a process in real time.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-progress-indicator` |
+| Variant classes | Linear progress indicator: `mo-is-linear`<br>Circular progress indicator: `mo-is-circular` |
+| Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-linear-*`, `--mo-comp-progress-indicator-circular-*` |
+
+## Example
+
 The HTML of a linear progress indicator while a site builds:
 
 ```html
@@ -27,8 +41,6 @@ Without `aria-valuenow`, a progress indicator is indeterminate: it moves without
 ## Where Morpheme uses it
 
 - **Editor:** A linear progress indicator shows a site's publishing and uploads.
-
-The site stores no data for it.
 
 ## Markup
 

@@ -2,6 +2,19 @@
 
 Loading indicators show the progress of a process for a short wait time.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-loading-indicator` |
+| Tokens | `--mo-comp-loading-indicator-*` |
+
+## Example
+
 The HTML of a loading indicator while the editor loads a site's colors:
 
 ```html
@@ -19,8 +32,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Loading indicators show short waits, like loading a brand's colors, and a button that's busy.
-
-The site stores no data for it.
 
 ## Markup
 

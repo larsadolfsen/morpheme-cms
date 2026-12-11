@@ -2,6 +2,15 @@
 
 A modal navigation drawer opens over the content and its scrim, and closes when a destination is chosen.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-drawer` `mo-is-modal` |
+| Tokens | `--mo-comp-navigation-drawer-*` |
+
+## Example
+
 The HTML of a modal navigation drawer:
 
 ```html

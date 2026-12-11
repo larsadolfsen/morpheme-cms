@@ -2,6 +2,39 @@
 
 Dialogs provide important prompts in a user flow.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
+| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `Dialog`, or `BottomSheet` for a bottom sheet | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `name` | The headline, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `description` | The supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `image` | A reference to a media record: `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
+| `potentialAction` | The buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-dialog` |
+| Variant classes | Basic dialog: `mo-is-basic`<br>Full-screen dialog: `mo-is-full-screen` |
+| Tokens | `--mo-comp-dialog-*`, `--mo-comp-full-screen-dialog-*` |
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether a promotion's `componentType` stays `Dialog` and `BottomSheet`, the components' names, or becomes a variant's name, like `BasicDialog` and `ModalBottomSheet`.
+- How a promotion stores when it opens. Today that's `delay`, `scroll`, and `trigger` in a file under `popups/`.
+- Whether a basic dialog has the `alertdialog` role, as Material 3 says for the web, or the `dialog` role, as the code has today.
+
+## Example
+
 A promotion shown in a dialog, as JSON in the `data` column of its row:
 
 ```json
@@ -93,7 +126,5 @@ None.
 
 ## Notes
 
-- Material 3 says a basic dialog on the web has the `alertdialog` role ([Accessibility](https://m3.material.io/components/dialogs/accessibility)). The code's promotions use a `dialog` element with its own `dialog` role (`theme/ui/Dialog.tsx`). That's a deviation the owner hasn't decided yet.
-- `componentType` for a promotion is `Dialog` or `BottomSheet`, per [Content types](../../foundations/content-types.md#globals). Those are component names, not variant names like `BasicDialog`. The owner hasn't decided whether to change them.
-- The code stores promotions as files in `popups/` under Content, with the time they open in `delay`, `scroll`, and `trigger` (`site/popups.ts`). Not decided: how those are stored on a `WebPageElement`.
+- The code stores promotions as files in `popups/` under Content, with the time they open in `delay`, `scroll`, and `trigger` (`site/popups.ts`).
 - The cookie banner's texts are an app's settings, a tool without a schema.org type, per [Data model](../../foundations/data-model.md#kinds-of-blocks) (`theme/components/CookieConsent.astro`).

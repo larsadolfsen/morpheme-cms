@@ -2,6 +2,15 @@
 
 A modal date picker shows a calendar in a dialog, on a phone.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-date-picker` `mo-is-modal` |
+| Tokens | `--mo-comp-date-picker-modal-*` |
+
+## Example
+
 The HTML of a modal date picker:
 
 ```html

@@ -2,6 +2,15 @@
 
 A linear progress indicator is a line that fills from start to end.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-progress-indicator` `mo-is-linear` |
+| Tokens | `--mo-comp-progress-indicator-*`, `--mo-comp-progress-indicator-linear-*` |
+
+## Example
+
 The HTML of a linear progress indicator:
 
 ```html

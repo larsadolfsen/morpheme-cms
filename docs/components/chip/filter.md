@@ -2,6 +2,15 @@
 
 A filter chip narrows what a list shows, like the posts with one tag.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-chip` |
+| Tokens | `--mo-comp-filter-chip-*` |
+
+## Example
+
 The HTML of a filter chip:
 
 ```html

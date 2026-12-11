@@ -2,6 +2,15 @@
 
 An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-navigation-rail` `mo-is-expanded` |
+| Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
+
+## Example
+
 The HTML of a expanded navigation rail:
 
 ```html

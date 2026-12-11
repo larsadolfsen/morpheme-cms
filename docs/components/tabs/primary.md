@@ -2,6 +2,16 @@
 
 Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `PrimaryTabs` |
+| Class | `mo-tabs` `mo-is-primary` |
+| Tokens | `--mo-comp-primary-navigation-tab-*` |
+
+## Example
+
 The HTML of a primary tabs:
 
 ```html

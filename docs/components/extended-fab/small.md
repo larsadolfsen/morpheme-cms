@@ -2,6 +2,15 @@
 
 A small extended FAB is an extended floating action button in Material 3's small size.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-extended-fab` `mo-is-small` |
+| Tokens | `--mo-comp-extended-fab-small-*`, `--mo-comp-extended-fab-primary-container-*` |
+
+## Example
+
 The HTML of a small extended FAB:
 
 ```html

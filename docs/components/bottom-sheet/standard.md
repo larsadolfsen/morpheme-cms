@@ -2,6 +2,15 @@
 
 A standard bottom sheet stays at the bottom of the screen and leaves the page usable.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-bottom-sheet` `mo-is-standard` |
+| Tokens | `--mo-comp-sheet-bottom-*` |
+
+## Example
+
 The HTML of a standard bottom sheet:
 
 ```html

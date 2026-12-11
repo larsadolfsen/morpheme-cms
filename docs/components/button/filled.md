@@ -2,6 +2,16 @@
 
 A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `FilledButton` |
+| Class | `mo-button` |
+| Tokens | `--mo-comp-button-filled-*` |
+
+## Example
+
 A filled button in an `item`'s `potentialAction`, as JSON:
 
 ```json

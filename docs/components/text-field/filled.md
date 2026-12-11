@@ -2,6 +2,15 @@
 
 A filled text field is a field on a filled container with an indicator line under it.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-text-field` `mo-is-filled` |
+| Tokens | `--mo-comp-filled-text-field-*` |
+
+## Example
+
 The HTML of a filled text field:
 
 ```html

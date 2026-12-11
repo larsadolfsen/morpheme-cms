@@ -2,6 +2,15 @@
 
 An assist chip starts a smart or automated action, like adding an event to a calendar.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-chip` `mo-is-assist` |
+| Tokens | `--mo-comp-assist-chip-*` |
+
+## Example
+
 The HTML of a assist chip:
 
 ```html

@@ -2,6 +2,36 @@
 
 Tabs organize content across different screens and views.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `SiteNavigationElement` | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
+| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `PrimaryTabs` or `SecondaryTabs` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `name` | The menu's name, like `Mobile menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
+| `url` | On an item: a path, like `/book/` | schema.org, [Thing](https://schema.org/Thing) |
+| `hasPart` | The items, in order | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-tabs` |
+| Variant classes | Primary tabs: `mo-is-primary`<br>Secondary tabs: `mo-is-secondary` |
+| Tokens | `--mo-comp-primary-navigation-tab-*`, `--mo-comp-secondary-navigation-tab-*` |
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether the mobile menu needs `componentType` at all, because only tabs show it.
+
+## Example
+
 The mobile menu, as JSON in the `data` column of its row:
 
 ```json

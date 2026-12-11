@@ -2,6 +2,15 @@
 
 A suggestion chip offers a likely next step, like a tag to add.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-chip` `mo-is-suggestion` |
+| Tokens | `--mo-comp-suggestion-chip-*` |
+
+## Example
+
 The HTML of a suggestion chip:
 
 ```html

@@ -2,6 +2,20 @@
 
 Toolbars display frequently used actions relevant to the current page.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-toolbar` |
+| Variant classes | Docked toolbar: `mo-is-docked`<br>Floating toolbar: `mo-is-floating` |
+| Tokens | `--mo-comp-toolbar-docked-*`, `--mo-comp-toolbar-standard-*`, `--mo-comp-toolbar-floating-*` |
+
+## Example
+
 The HTML of the action bar's docked toolbar:
 
 ```html

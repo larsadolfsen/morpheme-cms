@@ -2,6 +2,20 @@
 
 Icon buttons help people take actions with a single tap.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-icon-button` |
+| Variant classes | Standard icon button: `mo-is-standard`<br>Filled icon button: `mo-is-filled`<br>Tonal icon button: `mo-is-tonal`<br>Outlined icon button: `mo-is-outlined` |
+| Tokens | `--mo-comp-icon-button-standard-*`, `--mo-comp-icon-button-filled-*`, `--mo-comp-icon-button-tonal-*`, `--mo-comp-icon-button-outlined-*` |
+
+## Example
+
 The HTML of a standard icon button that copies a post's address:
 
 ```html

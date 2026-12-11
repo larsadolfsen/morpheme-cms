@@ -2,6 +2,15 @@
 
 A large badge holds a count or a short label of up to four characters, like 999+.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-badge` `mo-is-large` |
+| Tokens | `--mo-comp-badge-*` |
+
+## Example
+
 The HTML of a large badge:
 
 ```html

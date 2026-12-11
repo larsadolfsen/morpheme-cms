@@ -2,6 +2,20 @@
 
 Text fields let users enter text into a UI.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-text-field` |
+| Variant classes | Filled text field: `mo-is-filled`<br>Outlined text field: `mo-is-outlined` |
+| Tokens | `--mo-comp-filled-text-field-*`, `--mo-comp-outlined-text-field-*` |
+
+## Example
+
 The HTML of an outlined text field:
 
 ```html
@@ -29,8 +43,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Text fields hold every field you type in, like a page's title and description. A text field menu opens a [menu](../menu/overview.md) of choices from a field.
-
-The site stores no data for it.
 
 ## Markup
 

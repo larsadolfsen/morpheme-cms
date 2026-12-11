@@ -2,6 +2,15 @@
 
 A small badge is a dot that says there's something new, without a count.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-badge` `mo-is-small` |
+| Tokens | `--mo-comp-badge-*` |
+
+## Example
+
 The HTML of a small badge:
 
 ```html

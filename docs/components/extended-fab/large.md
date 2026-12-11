@@ -2,6 +2,15 @@
 
 A large extended FAB is an extended floating action button in Material 3's large size.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-extended-fab` `mo-is-large` |
+| Tokens | `--mo-comp-extended-fab-large-*`, `--mo-comp-extended-fab-primary-container-*` |
+
+## Example
+
 The HTML of a large extended FAB:
 
 ```html

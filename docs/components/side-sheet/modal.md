@@ -2,6 +2,16 @@
 
 A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `ModalSideSheet` |
+| Class | `mo-side-sheet` `mo-is-modal` |
+| Tokens | `--mo-comp-sheet-side-*` |
+
+## Example
+
 The HTML of a modal side sheet:
 
 ```html

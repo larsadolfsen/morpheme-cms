@@ -2,6 +2,15 @@
 
 An outlined icon button is an icon with an outline and no container.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-icon-button` `mo-is-outlined` |
+| Tokens | `--mo-comp-icon-button-outlined-*` |
+
+## Example
+
 The HTML of a outlined icon button:
 
 ```html

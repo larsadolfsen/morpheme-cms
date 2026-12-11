@@ -2,6 +2,20 @@
 
 Tooltips display brief labels or messages.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-tooltip` |
+| Variant classes | Plain tooltip: `mo-is-plain`<br>Rich tooltip: `mo-is-rich` |
+| Tokens | `--mo-comp-plain-tooltip-*`, `--mo-comp-rich-tooltip-*` |
+
+## Example
+
 The HTML of a plain tooltip on an icon button:
 
 ```html
@@ -28,8 +42,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Tooltips name icon buttons and tell more about a notice, like an update.
-
-The site stores no data for it.
 
 ## Markup
 

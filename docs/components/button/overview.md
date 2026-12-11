@@ -2,6 +2,27 @@
 
 Buttons prompt most actions in a UI.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and every adapter stores them the same way:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `potentialAction` | A list of actions on an `item` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| `name` | The label, as plain text, like `Buy Pro` | schema.org, [Action](https://schema.org/Action) |
+| `target` | A path, like `/buy/pro/`, or a full address | schema.org, [Action](https://schema.org/Action) |
+| `componentType` | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-button` |
+| Variant classes | Elevated button: `mo-is-elevated`<br>Filled button: none, the default<br>Tonal button: `mo-is-tonal`<br>Outlined button: `mo-is-outlined`<br>Text button: `mo-is-text` |
+| Tokens | `--mo-comp-button-elevated-*`, `--mo-comp-button-filled-*`, `--mo-comp-button-tonal-*`, `--mo-comp-button-outlined-*`, `--mo-comp-button-text-*` |
+
+## Example
+
 The buttons of an entry, as JSON in its `item`:
 
 ```json

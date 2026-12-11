@@ -2,6 +2,15 @@
 
 An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-chip` `mo-is-input` |
+| Tokens | `--mo-comp-input-chip-*` |
+
+## Example
+
 The HTML of a input chip:
 
 ```html

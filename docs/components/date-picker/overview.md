@@ -2,6 +2,20 @@
 
 Date pickers let people select a date, or a range of dates.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-date-picker` |
+| Variant classes | Docked date picker: `mo-is-docked`<br>Modal date picker: `mo-is-modal`<br>Modal date input: `mo-is-modal` `mo-is-input` |
+| Tokens | `--mo-comp-date-picker-docked-*`, `--mo-comp-date-picker-modal-*`, `--mo-comp-date-input-modal-*` |
+
+## Example
+
 The HTML of a docked date picker for when a post is published:
 
 ```html
@@ -32,8 +46,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** A date picker fills every date field, like when a post is published.
-
-The site stores no data for it.
 
 ## Markup
 

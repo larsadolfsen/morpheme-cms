@@ -2,6 +2,20 @@
 
 Floating action buttons (FABs) help people take primary actions.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-fab` |
+| Variant classes | FAB: none, the default<br>Medium FAB: `mo-is-medium`<br>Large FAB: `mo-is-large` |
+| Tokens | `--mo-comp-fab-*`, `--mo-comp-fab-primary-container-*`, `--mo-comp-fab-medium-*`, `--mo-comp-fab-large-*` |
+
+## Example
+
 The HTML of a FAB that makes a new page:
 
 ```html

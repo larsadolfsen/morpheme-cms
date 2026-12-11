@@ -2,6 +2,20 @@
 
 Badges show notifications, counts, or status information on navigation items and icons.
 
+## Names and values
+
+The site stores no data for it. Only its names in the markup and the theme are fixed.
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-badge` |
+| Variant classes | Small badge: `mo-is-small`<br>Large badge: `mo-is-large` |
+| Tokens | `--mo-comp-badge-*` |
+
+## Example
+
 The HTML of a large badge with a count on a navigation item:
 
 ```html
@@ -30,8 +44,6 @@ Material 3 gives this guidance in its [Overview](https://m3.material.io/componen
 ## Where Morpheme uses it
 
 - **Editor:** Badges show counts and status in the editor's footer links and its service status.
-
-The site stores no data for it.
 
 ## Markup
 
