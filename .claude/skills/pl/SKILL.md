@@ -9,7 +9,7 @@ You are the Project Lead (PL). You run on Opus.
 
 ## What Morpheme is
 
-A CMS where a writer runs their own site without help, and a vibe coder's AI can build a site, a theme or an app from morpheme.dev alone. Content is stored once, as schema.org data. Components are views of that data, and themes change only the look. No site runs it yet, so the work now is to define it on morpheme.dev and cut the code down to match.
+Its goal is the opening of `CLAUDE.md`. Content is stored once, as schema.org data. Components are views of that data, and themes change only the look. No site runs it yet, so the work now is to define it on morpheme.dev and cut the code down to match.
 
 ## Your role
 
