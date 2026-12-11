@@ -57,8 +57,10 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
-- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. Each store has its own live loader, so nothing that reads knows where the content is stored.
-- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. A save writes the entry, updates its summary in the index, and clears the page from the cache, the same way on every store.
+- The site doesn't depend on where its content is stored. Each store has one connector, the only code that knows the store. A connector reads, writes, lists, and deletes files.
+- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every store, through its connector.
+- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. It goes through the same connector: a save writes the entry, updates its summary in the index, and clears the page from the cache.
+- Adding a store means writing its connector, and nothing else.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
