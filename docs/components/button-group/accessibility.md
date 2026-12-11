@@ -4,13 +4,13 @@ A button group's container is not focusable and needs no label, and each button 
 
 ```html
 <div class="mo-standard-button-group">
-  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
-  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
-  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
+  <a class="mo-filled-tonal-button" href="/get-started/">Get started</a>
+  <a class="mo-filled-tonal-button" href="/pricing/">Pricing</a>
+  <a class="mo-filled-tonal-button" href="/contact/">Contact</a>
 </div>
 ```
 
-The tabs print no HTML, so this example is inferred from them: Morpheme's own markup.
+The tabs print no HTML, so this example is inferred from them: Morpheme's own markup. The button style, here `mo-filled-tonal-button`, is the base theme's choice, as with the card variant.
 
 Each section says which part of the [Accessibility tab on m3.material.io](https://m3.material.io/components/button-groups/accessibility) it comes from. A statement marked Morpheme is Morpheme's own, not the tab's.
 

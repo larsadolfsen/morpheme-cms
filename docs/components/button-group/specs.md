@@ -25,7 +25,7 @@ The Specs tab prints two variants, and for both of them these configurations (Ma
 | Default shape | Round, square |
 | Selection | Single-select, multi-select, selection-required |
 
-Morpheme: none of these is stored. The theme chooses the variant, the size and the default shape, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
+The tables on this page print only the Expressive column. Morpheme: none of these is stored. The theme chooses the variant, the size and the default shape, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
 
 ## Anatomy
 
@@ -122,7 +122,7 @@ The Specs tab prints one token set per variant and size, and says the tokens are
 
 A token name follows [Design tokens](../../foundations/design-tokens.md): `md.comp.button-group.standard.xsmall.container.height` becomes `--mo-button-group-standard-xsmall-container-height`. The names are made from the token file [`docs/m3-tokens/`](../../m3-tokens/), which has one file per set, for example `md.comp.button-group.standard.xsmall.json`.
 
-The tab prints the values below as text, except where the Source says "token file". Every token name below is mapped from the Specs tab: the tab names a token "Button group xsmall container height", and the page maps it to the Morpheme name by the rule above. The pairing of the Measurements corner sizes with the token sets' inner corner sizes is also mapped from the tab. The container shape is a swatch on the tab, so its value comes from the token file.
+The tab prints the values below as text, except where the Source says "token file". The names come from the token file, so some of them differ from the tab's own words. For standard, the tab prints "pressed motion spring dampening", "pressed motion spring stiffness" and "pressed width multiplier", and the page uses `pressed-item-width-motion-spring-dampening`, `pressed-item-width-motion-spring-stiffness` and `pressed-item-width-multiplier`. For connected, the tab prints "space between buttons" and "inner corner size", and the page uses `between-space` and `inner-corner-corner-size`, with the pressed and selected variants of the latter. The pairing of the Measurements corner sizes with the token sets' inner corner sizes is mapped from the tab. The container shape is a swatch on the tab, so its value comes from the token file.
 
 ### Standard button group
 

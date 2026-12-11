@@ -36,7 +36,7 @@ From **Usage**:
 - Connected groups should replace the baseline segmented button, which is no longer recommended.
 - Use connected button groups when the button content is related, and buttons can be selected. Closely related actions work well in a connected button group.
 - Connected button groups should be used for single or multi-select patterns that use toggle buttons. Avoid using a connected group when none of the buttons can be toggled.
-- Don't mix color styles in connected button groups. It can make selection and emphasis unclear.
+- The tab's Don't caption is "Don't mix color styles in connected button groups". Its prose adds: "Avoid mixing color styles in connected button groups; it can make selection and emphasis unclear."
 
 From **Anatomy**, "Container": the connected button group should span the width of the page or surface it's placed on, increasing the button widths inside. In larger windows, consider adding a maximum width to the connected group to avoid it growing too wide.
 

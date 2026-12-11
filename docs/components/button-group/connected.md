@@ -20,13 +20,13 @@ itemListElement:
 
 ## HTML
 
-The tabs print no HTML, so this markup is inferred from them: Morpheme's own.
+The tabs print no HTML, so this markup is inferred from them: Morpheme's own. The button style, here `mo-filled-tonal-button`, is the base theme's choice, as with the card variant.
 
 ```html
 <div class="mo-connected-button-group">
-  <a class="mo-button mo-is-tonal" href="/schedule/day/">Day</a>
-  <a class="mo-button mo-is-tonal" href="/schedule/week/">Week</a>
-  <a class="mo-button mo-is-tonal" href="/schedule/month/">Month</a>
+  <a class="mo-filled-tonal-button" href="/schedule/day/">Day</a>
+  <a class="mo-filled-tonal-button" href="/schedule/week/">Week</a>
+  <a class="mo-filled-tonal-button" href="/schedule/month/">Month</a>
 </div>
 ```
 
