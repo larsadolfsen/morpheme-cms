@@ -24,7 +24,7 @@ Morpheme builds the image grid from the HTML element it is, a list of figures, a
 | :--- | :--- |
 | The grid | `ul` with class `mo-image-grid`, and the `ItemList`'s `name` as its `aria-label` |
 | An item | `li` |
-| An item's picture and caption | `figure` with an `img` and a `figcaption` |
+| An item's image and caption | `figure` with an `img` and a `figcaption` |
 | An item that has a `url` | an `a` around the `figure` |
 | The `ItemList`'s `url` | an `a` with the text "Show all" after the grid |
 
@@ -66,7 +66,7 @@ Not drawn, because the data model has no field for them, or the tab advises agai
 
 | Field | Part | If missing |
 | :--- | :--- | :--- |
-| `image` | the `img` | the item has no picture |
+| `image` | the `img` | the item has no image |
 | `name` | the caption's title | no title |
 | `description` | the caption's text | no text |
 | `url` | the item is a link | a plain item, with no link and no states |

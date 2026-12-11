@@ -97,7 +97,7 @@ Morpheme: an image grid is a list of figures. Each item is a `li` with a `figure
 
 Morpheme's own guidance, built on the Cards Guidelines tab:
 
-- Use an image grid for a collection of images that people look through, such as photos, work samples or products shown only as pictures.
+- Use an image grid for a collection of images that people look through, such as photos, work samples or products shown only as images.
 - When each item needs more than a short caption, use [cards](../card/overview.md) instead. The Cards Guidelines tab says not to force content into cards when spacing, headlines or dividers would create a simpler hierarchy.
 - When the items should scroll sideways, use a [carousel](../carousel/overview.md).
 
@@ -117,7 +117,7 @@ The `image-grid` view reads the fields every item shares. See [Data](../../devel
 
 | Item field | Drawn as |
 | :--- | :--- |
-| `image` | the picture in the item's `figure` |
+| `image` | the image in the item's `figure` |
 | `name` | the caption's title (inferred) |
 | `description` | the caption's text (inferred) |
 | `url` | the item links to this address |
