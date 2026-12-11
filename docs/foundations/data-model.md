@@ -84,7 +84,7 @@ A post or page has tags and SEO words. They're separate, and the writer fills ea
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown: headings, paragraphs, and lists | No |
+| Text | The page's own Markdown: headings, paragraphs, lists, and tables | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
@@ -247,6 +247,8 @@ A data table shows a column for each field its entries have, and leaves out a co
 
 `additionalProperty` is only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, is stored in that field.
 
+A table that isn't a list of things, like opening hours or a size chart, is a Markdown table in the page's text. The theme styles it with the same Material 3 data table tokens as the block, so the two look alike. It has no media, no look per row, and no buttons, and it never changes into another component.
+
 ## Item types
 
 `item` can be any schema.org type. Use the most specific type the content is:
@@ -285,7 +287,7 @@ itemListElement:
 ```
 
 - One image is a list of one. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
-- The page's text holds only words: headings, paragraphs, and lists. Images and videos are blocks
+- The page's text holds only words: headings, paragraphs, lists, and tables. Images and videos are blocks
 
 ### Every image is an ImageObject
 
