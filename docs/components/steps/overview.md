@@ -2,52 +2,56 @@
 
 Steps show each entry of an `ItemList` as a numbered step of a process, in order.
 
-```block
-"@type": ItemList
-componentType: Steps
-itemListOrder: https://schema.org/ItemListOrderAscending
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": HowToStep
-      name: Install
-      description: Run the installer and open the editor.
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": HowToStep
-      name: Write
-      description: Add a page and write its first block.
-  - "@type": ListItem
-    position: 3
-    item:
-      "@type": HowToStep
-      name: Publish
-      description: Publish the site from the editor.
+A `Steps` block with 3 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "Steps",
+  "itemListOrder": "https://schema.org/ItemListOrderAscending",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "HowToStep",
+        "name": "Install",
+        "description": "Run the installer and open the editor."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "HowToStep",
+        "name": "Write",
+        "description": "Add a page and write its first block."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "HowToStep",
+        "name": "Publish",
+        "description": "Publish the site from the editor."
+      }
+    }
+  ]
+}
 ```
 
-Material 3 has no steps component, and the owner approved the name `Steps` on 2026-12-11. Steps are built from Material 3's Lists, for the text and the leading avatar that holds the number, and Divider, for the line that joins one number to the next.
+## Variants
 
-## Component types
-
-| `componentType` | Page |
+| Variant | `componentType` |
 | :--- | :--- |
-| `Steps` | This page |
+| Steps | `Steps` |
 
-## Fields
+## Add a steps block
 
-Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+In the editor, open the insert menu and choose **Steps**.
 
-| Field | On | Shown as |
-| :--- | :--- | :--- |
-| `position` | `ListItem` | The step's number |
-| `name` | `item` | The step's heading |
-| `description` | `item` | The step's text |
-
-Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
-
-Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/data-model.md#grid).
+Code and AI add one by saving a block with `componentType` set to `Steps`. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -81,6 +85,20 @@ Steps are an `ol`. The number is drawn in the markup and hidden from screen read
 
 The `h3` is one level below the heading right above the block.
 
+## Fields
+
+Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `position` | `ListItem` | The step's number |
+| `name` | `item` | The step's heading |
+| `description` | `item` | The step's text |
+
+Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
+
+Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/layout.md#grid).
+
 ## Tokens
 
 Steps have no tokens of their own. A theme fills the tokens of the parts they use:
@@ -103,10 +121,6 @@ Steps have no tokens of their own. A theme fills the tokens of the parts they us
 - Steps are a native `ol`, so a screen reader announces the number of steps and each step's place
 - Steps have no tab stop and no arrow-key handling, and a step isn't selectable
 - A theme must keep the heading level and the contrast of the text and the number
-
-## Deviations from Material 3
-
-None. Material 3 has no steps component.
 
 ## Read more
 

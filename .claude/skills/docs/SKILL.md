@@ -27,7 +27,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is in one sentence, its `componentType` values, the fields it reads, its markup, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
+| `overview.md` | what it is in one sentence and an example, its variants with their `componentType` values, how to add it, its markup, the fields it reads, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
 | `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).

@@ -1,62 +1,63 @@
 # Carousel
 
-A carousel shows each entry of an `ItemList` as an item of a Material 3 carousel, in one of six layouts.
+A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
 
-```block
-"@type": ItemList
-componentType: MultiBrowseCarousel
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Thing
-      name: Fast
-      description: Pages are served from the edge.
-      image: { "@id": m1fa }
-      url: /speed/
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Thing
-      name: Safe
-      description: There's no plugin to attack.
-      image: { "@id": m2sa }
-      url: /security/
+A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "MultiBrowseCarousel",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge.",
+        "image": {
+          "@id": "m1fa"
+        },
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "There's no plugin to attack.",
+        "image": {
+          "@id": "m2sa"
+        },
+        "url": "/security/"
+      }
+    }
+  ]
+}
 ```
 
-## Component types
+## Variants
 
-Material 3 calls the carousel's variants layouts.
+A carousel's variants are called layouts.
 
-| `componentType` | Page |
+| Variant | `componentType` |
 | :--- | :--- |
-| `MultiBrowseCarousel` | [Multi-browse carousel](multi-browse.md) |
-| `UncontainedCarousel` | [Uncontained carousel](uncontained.md) |
-| `UncontainedMultiAspectRatioCarousel` | [Uncontained multi-aspect ratio carousel](uncontained-multi-aspect-ratio.md) |
-| `HeroCarousel` | [Hero carousel](hero.md) |
-| `CenterAlignedHeroCarousel` | [Center-aligned hero carousel](center-aligned-hero.md) |
-| `FullScreenCarousel` | [Full-screen carousel](full-screen.md) |
+| [Multi-browse carousel](multi-browse.md) | `MultiBrowseCarousel` |
+| [Uncontained carousel](uncontained.md) | `UncontainedCarousel` |
+| [Uncontained multi-aspect ratio carousel](uncontained-multi-aspect-ratio.md) | `UncontainedMultiAspectRatioCarousel` |
+| [Hero carousel](hero.md) | `HeroCarousel` |
+| [Center-aligned hero carousel](center-aligned-hero.md) | `CenterAlignedHeroCarousel` |
+| [Full-screen carousel](full-screen.md) | `FullScreenCarousel` |
 
-## Fields
+## Add a carousel
 
-A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. "Card" means only an item the carousel draws as a card, in the uncontained layouts.
+1. In the editor, open the insert menu and choose **Carousel**.
+2. In the block's settings, choose a variant.
 
-| Field | On | Shown as |
-| :--- | :--- | :--- |
-| `image`, `video` | `item` | The item |
-| `icon`, `iconColor` | `ListItem` | The item's media |
-| `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
-| `name` | `item` | The brief text |
-| `disambiguatingDescription` | `item` | The subhead, on a card |
-| `description` | `item` | The supporting text, on a card |
-| `url` | `item` | The whole item is a link to it |
-| `potentialAction` | `item` | The action area, on a card without a `url` |
-| `containerColor` | `ListItem` | The card's container color. The text and icons take the matching content color |
-| `name` | `ItemList` | The carousel's accessible name, and the title of the page of all items |
-
-A carousel keeps the `item`'s price and doesn't show it.
-
-A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
+Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -81,6 +82,26 @@ The carousel is a region with a name. Its items are a `ul`, each item a slide, a
 ```
 
 Each layout page has the full markup and the tokens a theme fills.
+
+## Fields
+
+A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. "Card" means only an item the carousel draws as a card, in the uncontained layouts.
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `image`, `video` | `item` | The item |
+| `icon`, `iconColor` | `ListItem` | The item's media |
+| `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
+| `name` | `item` | The brief text |
+| `disambiguatingDescription` | `item` | The subhead, on a card |
+| `description` | `item` | The supporting text, on a card |
+| `url` | `item` | The whole item is a link to it |
+| `potentialAction` | `item` | The action area, on a card without a `url` |
+| `containerColor` | `ListItem` | The card's container color. The text and icons take the matching content color |
+
+A carousel keeps the `item`'s price and doesn't show it. The block stores no name: the carousel's accessible name is the heading right above it, with `aria-labelledby`.
+
+A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout.md#grid).
 
 ## Accessibility
 

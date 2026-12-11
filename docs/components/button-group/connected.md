@@ -1,50 +1,70 @@
 # Connected button group
 
-A connected button group is a button group with `componentType: ConnectedButtonGroup`, and this page has its stored data, its markup, and the tokens a theme fills.
+A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
+
+A `ConnectedButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b2g6",
+  "componentType": "ConnectedButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Get started",
+        "url": "/get-started/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Pricing",
+        "url": "/pricing/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e3f8",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Contact",
+        "url": "/contact/"
+      }
+    }
+  ]
+}
+```
 
 ## Stored data
 
-The buttons are links, so none is a toggle and the group has no selection.
-
-```block
-"@type": ItemList
-componentType: ConnectedButtonGroup
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Thing
-      name: Get started
-      url: /get-started/
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Thing
-      name: Pricing
-      url: /pricing/
-  - "@type": ListItem
-    position: 3
-    item:
-      "@type": Thing
-      name: Contact
-      url: /contact/
-```
+- Each entry has a `name` and a `url`, so each button is a link with its `name` as the label.
+- The buttons are links, so none is a toggle and the group has no selection.
 
 ## HTML
 
-This markup follows the button group component, `mo-button-group` with `mo-is-connected`, and its buttons `mo-button` with a kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined or text. The group is a `group` with a name. Material 3 gives no HTML, so this is Morpheme's choice.
+The group is `mo-button-group` with `mo-is-connected`, and each button is `mo-button` with its kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined, or text. The `h2` is the page's own text right above the block, and names the group with `aria-labelledby`. This markup is Morpheme's choice:
 
 ```html
-<div role="group" aria-label="Schedule view" class="mo-button-group mo-is-connected">
-  <a class="mo-button mo-is-tonal" href="/schedule/day/">Day</a>
-  <a class="mo-button mo-is-tonal" href="/schedule/week/">Week</a>
-  <a class="mo-button mo-is-tonal" href="/schedule/month/">Month</a>
+<h2 id="next-steps">Next steps</h2>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-connected">
+  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
 </div>
 ```
 
 ## Tokens
 
-These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. Material 3's dp values are written as CSS `px`.
+A theme that uses the connected button group fills these tokens for the small size. The values come from the token file `docs/m3-tokens/md.comp.button-group.connected.small.json`, with dp written as CSS `px`. Every size has the same six tokens with its own values.
 
 ```css
 :root {
@@ -60,5 +80,5 @@ These tokens set the small size. The values are the ones of the token set "Butto
 ## Read more
 
 - [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
-- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets

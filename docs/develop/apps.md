@@ -2,6 +2,8 @@
 
 An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS.
 
+An app's `app.json`, in its folder `src/apps/events/`:
+
 ```json
 {
   "name": "Events",
@@ -15,14 +17,14 @@ An app is a folder of code and data that adds blocks, settings, pages and editor
 }
 ```
 
-This is `src/apps/events/app.json`. The app's id is its folder name, `events`.
+The app's id is its folder name, `events`.
 
 ## Install
 
 - An app is installed from the store or written in the site's own `src/apps/<id>/` folder.
 - `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`.
-- Installing copies the app's folder into the site in one commit, and the next build has it.
 - An app works on a new, empty site made from the starter. It never depends on one site's content.
+- An app saves its own content types through Morpheme's saving interface, like the editor. See [Saving](data.md#saving).
 
 ## app.json
 
@@ -43,13 +45,11 @@ This is `src/apps/events/app.json`. The app's id is its folder name, `events`.
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
 
-The names above are not the ones in the code yet. The check in `lib/appManifest.mjs` requires `api` (the contract version, `8`), `label`, `publisher`, `license`, `icon`, `hint` and `version`, and takes `role` as optional.
-
 ## What an app adds
 
 | Folder or file | Adds |
 | :--- | :--- |
-| `blocks/<type>/` | A block, with its view and its editor form. Its data follows [Data](data.md). |
+| `blocks/<type>/` | A block, with its markup and its editor form. Its data follows the [kinds of blocks](../foundations/data-model.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list. |
 | `pages/` | Pages on the site, such as `/events/`. |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors`. |
 | `after-build.ts` | Code the build runs once in the sandbox; it writes JSON files for the Worker. |
@@ -57,7 +57,7 @@ The names above are not the ones in the code yet. The check in `lib/appManifest.
 | `editor.ts` | The app's page in the editor, its widgets on the start screen and its slots. |
 | `check-page.md` | A test page with each of the app's blocks, which the checks draw. |
 
-An app draws with the theme's components by their Material 3 names and reads only the [design tokens](../foundations/design-tokens.md). It uses no utility classes, and its CSS is scoped to its own blocks.
+An app draws with the theme's components, like `FilledCard`, and reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks.
 
 ## Places and access
 
@@ -92,7 +92,14 @@ Some types allow one active app, because two would collide, such as two apps for
 
 ## Read more
 
-- [Data](data.md): how the content a block shows is stored.
+- [Data](data.md): how the content a block shows is stored and saved.
+- [Collections](collections.md): the blocks and the components that show their entries.
 - [Design tokens](../foundations/design-tokens.md): the names an app's CSS reads.
 - [Editor](editor.md): where an app's pages, widgets and settings appear.
 - [CLI](cli.md): the commands that build the site and run the apps' after-build steps.
+
+## Notes
+
+- The `app.json` names above aren't the ones in the code yet. The check in `lib/appManifest.mjs` requires `api` (the contract version, `8`), `label`, `publisher`, `license`, `icon`, `hint`, and `version`, and takes `role` as optional
+- The code also has a `csp.allowed` scope in `reads` (`READ_SCOPES` in `lib/appManifest.mjs`), which the table above doesn't list
+- Today installing copies the app's folder into the site's repository in one commit, and the site's next build has it (`src/store.ts`). How an app is installed once content is in the site's database isn't decided yet

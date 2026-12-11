@@ -1,38 +1,52 @@
 # Filled card
 
-A filled card is a card with `componentType: FilledCard`, and this page has its stored data, its markup, and the tokens a theme fills.
+A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
 
-```block
-"@type": ItemList
-componentType: FilledCard
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Thing
-      name: Fast
-      description: Pages served from the edge.
-      url: /speed/
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Thing
-      name: Safe
-      description: No plugins to patch.
+A `FilledCard` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4m9",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages served from the edge.",
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "No plugins to patch."
+      }
+    }
+  ]
+}
 ```
 
 ## Stored data
 
-`componentType` is `FilledCard`.
-
-- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have buttons, in `potentialAction`.
-- The second has none, so it is a container.
-- The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
+- The first entry has a `url`, so the whole card is one link and shows no buttons.
+- The second has no `url`, so the card is a container. A container card shows the buttons in its `item`'s `potentialAction`.
 
 ## HTML
 
+The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`. The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card:
+
 ```html
-<ul class="mo-block-cards">
+<h2 id="features">Features</h2>
+<ul class="mo-block-cards" aria-labelledby="features">
   <li>
     <a class="mo-card mo-is-filled mo-block-cards__card" href="/speed/">
       <div class="mo-card__body">
@@ -92,5 +106,5 @@ A theme that uses the filled card fills these tokens. The values come from the t
 ## Read more
 
 - [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
-- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it

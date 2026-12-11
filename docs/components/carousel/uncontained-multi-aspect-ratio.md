@@ -4,41 +4,61 @@ An uncontained multi-aspect ratio carousel is a carousel with `componentType: Un
 
 ## Stored data
 
-```block
-"@type": ItemList
-componentType: UncontainedMultiAspectRatioCarousel
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Thing
-      name: Fast
-      description: Static pages served from the edge.
-      image: { "@id": m1fa }
-      url: /speed/
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Thing
-      name: Safe
-      description: No database and no plugins to patch.
-      image: { "@id": m2sa }
-      url: /security/
-  - "@type": ListItem
-    position: 3
-    item:
-      "@type": Thing
-      name: Simple
-      description: One block, any theme.
-      image: { "@id": m3si }
-      url: /simple/
+A `UncontainedMultiAspectRatioCarousel` block with 3 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "UncontainedMultiAspectRatioCarousel",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge.",
+        "image": {
+          "@id": "m1fa"
+        },
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "There's no plugin to attack.",
+        "image": {
+          "@id": "m2sa"
+        },
+        "url": "/security/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Thing",
+        "name": "Simple",
+        "description": "One block, any theme.",
+        "image": {
+          "@id": "m3si"
+        },
+        "url": "/simple/"
+      }
+    }
+  ]
+}
 ```
 
-Each item's width follows its image's aspect ratio, from the `width` and `height` in the image's media record. See [Every image is an ImageObject](../../foundations/data-model.md#every-image-is-an-imageobject).
+Each item's width follows its image's aspect ratio, from the `width` and `height` in the image's media record. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject).
 
 ## HTML
 
-A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
+A carousel draws the stored data as this markup. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
 <div class="mo-carousel mo-is-multi-aspect" role="region" aria-roledescription="carousel" aria-label="Features">
@@ -48,7 +68,7 @@ A carousel draws the stored data as this markup. The mapping of the fields to th
         <a class="mo-block-carousel__item" href="/speed/">
           <span class="mo-block-carousel__item-label">
             <span class="mo-block-carousel__item-title">Fast</span>
-            <span class="mo-block-carousel__item-text">Static pages served from the edge.</span>
+            <span class="mo-block-carousel__item-text">Pages are served from the edge.</span>
           </span>
         </a>
       </div>
@@ -59,7 +79,7 @@ A carousel draws the stored data as this markup. The mapping of the fields to th
         <a class="mo-block-carousel__item" href="/security/">
           <span class="mo-block-carousel__item-label">
             <span class="mo-block-carousel__item-title">Safe</span>
-            <span class="mo-block-carousel__item-text">No database and no plugins to patch.</span>
+            <span class="mo-block-carousel__item-text">There's no plugin to attack.</span>
           </span>
         </a>
       </div>
@@ -82,7 +102,7 @@ A carousel draws the stored data as this markup. The mapping of the fields to th
 
 ## Tokens
 
-A theme that draws this layout fills the carousel item tokens. The CSS writes Material 3's dp values as CSS `px`.
+A theme that draws this layout fills the carousel item tokens. The CSS writes dp values as CSS `px`.
 
 ```css
 :root {

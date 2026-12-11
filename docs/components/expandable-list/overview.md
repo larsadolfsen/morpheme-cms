@@ -2,53 +2,49 @@
 
 An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
 
-```block
-"@type": ItemList
-componentType: StandardExpandableList
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Question
-      name: Can I use my own domain?
-      description: Yes. Add it in the site's settings and point its DNS to Morpheme.
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Question
-      name: Is there a free plan?
-      description: Yes. One site with a Morpheme address is free.
-      url: /pricing/
+A `StandardExpandableList` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "StandardExpandableList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Question",
+        "name": "Can I use my own domain?",
+        "description": "Yes. Add it in the site's settings and point its DNS to Morpheme."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Question",
+        "name": "Is there a free plan?",
+        "description": "Yes. One site with a Morpheme address is free.",
+        "url": "/pricing/"
+      }
+    }
+  ]
+}
 ```
 
-Material 3 has no expandable list component. It's built from Material 3's Lists, with the List - Expand tokens.
+## Variants
 
-## Component types
-
-| `componentType` | Page |
+| Variant | `componentType` |
 | :--- | :--- |
-| `StandardExpandableList` | This page. The rows sit on the page with a line between them, and an open row gets a surface of its own |
-| `SegmentedExpandableList` | This page. Each row is on its own surface, and the `ul` adds `mo-block-accordion__segmented` |
+| Standard. The rows sit on the page with a line between them, and an open row gets a surface of its own | `StandardExpandableList` |
+| Segmented. Each row is on its own surface, and the `ul` adds `mo-block-accordion__segmented` | `SegmentedExpandableList` |
 
-## Fields
+## Add an expandable list
 
-An expandable list reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+1. In the editor, open the insert menu and choose **Expandable list**.
+2. In the block's settings, choose a variant.
 
-| Field | On | Shown as |
-| :--- | :--- | :--- |
-| `icon`, `iconColor` | `ListItem` | The leading icon |
-| `image` | `item` | The leading avatar or leading image, as the block says |
-| `video` | `item` | The leading media |
-| `disambiguatingDescription` | `item` | The overline |
-| `name` | `item` | The label text, in the `summary` |
-| `description` | `item` | The text that opens |
-| `url` | `item` | A Read more button in the part that opens |
-| `potentialAction` | `item` | The buttons, in the part that opens |
-| `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
-
-An expandable list keeps the `item`'s price and doesn't show it. The block sets how many rows show at first, whether only one row stays open at a time, and what leads a row with an image.
-
-Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/data-model.md#grid).
+Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -92,6 +88,26 @@ Each row is a native `details` with a `summary`, in a `ul`. Every `details` has 
 </ul>
 ```
 
+## Fields
+
+An expandable list reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `icon`, `iconColor` | `ListItem` | The leading icon |
+| `image` | `item` | The leading avatar or leading image, as the block says |
+| `video` | `item` | The leading media |
+| `disambiguatingDescription` | `item` | The overline |
+| `name` | `item` | The label text, in the `summary` |
+| `description` | `item` | The text that opens |
+| `url` | `item` | A Read more button in the part that opens |
+| `potentialAction` | `item` | The buttons, in the part that opens |
+| `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
+
+An expandable list keeps the `item`'s price and doesn't show it. The block sets how many rows show at first, whether only one row stays open at a time, and what leads a row with an image.
+
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout.md#grid).
+
 ## Tokens
 
 An expandable list has no tokens of its own. It takes the List - Expand tokens:
@@ -117,10 +133,6 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 - The Read more button in an open row is a native link
 - A theme must keep the `details` and `summary` elements, a visible focus indicator on each `summary` and link, more than a color change between closed and open, a 48 by 48 pixel target for each `summary`, and no motion when a person asks for less
 
-## Deviations from Material 3
-
-None. Material 3 has no expandable list.
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `Question`
@@ -130,7 +142,6 @@ None. Material 3 has no expandable list.
 
 ## Notes
 
-- `StandardExpandableList` and `SegmentedExpandableList` are names of Morpheme's own, approved by the owner, because Material 3 has no expandable list
 - The two variants share this page, because their markup differs by one class. The docs skill asks for one page per variant
 - The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`
 - The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`)

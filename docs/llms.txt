@@ -10,7 +10,7 @@
 ## Develop
 
 - [Data](develop/data.md): Morpheme keeps each site's content in one database and its media in file storage, and a site, theme, or app reads them through Astro's live content collections.
-- [Collections](develop/collections.md): Every list of items on a page, from cards to a table, is one `ItemList` block whose `view` decides how it looks.
+- [Collections](develop/collections.md): Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
 - [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS.
@@ -18,22 +18,25 @@
 
 ## Foundations
 
-- [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties named `--mo-` followed by Material 3's role names, and every theme fills the same names.
+- [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names.
 - [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
+- [Content types](foundations/content-types.md): Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
+- [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`.
+- [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size.
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page.
 - [Decisions](foundations/decisions.md): Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them.
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code.
 
 ## Components
 
-- [Button group](components/button-group/overview.md): A button group shows each entry of an `ItemList` as a Material 3 button that links to a page, in one of two variants: standard or connected.
-- [Standard button group](components/button-group/standard.md): A standard button group is a button group with `componentType: StandardButtonGroup`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Connected button group](components/button-group/connected.md): A connected button group is a button group with `componentType: ConnectedButtonGroup`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Card](components/card/overview.md): A card shows each item of an `ItemList` as a Material 3 card, in one of three variants: elevated, filled, or outlined.
-- [Elevated card](components/card/elevated.md): An elevated card is a card with `componentType: ElevatedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Filled card](components/card/filled.md): A filled card is a card with `componentType: FilledCard`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Outlined card](components/card/outlined.md): An outlined card is a card with `componentType: OutlinedCard`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Carousel](components/carousel/overview.md): A carousel shows each entry of an `ItemList` as an item of a Material 3 carousel, in one of six layouts.
+- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected.
+- [Standard button group](components/button-group/standard.md): A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
+- [Connected button group](components/button-group/connected.md): A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
+- [Card](components/card/overview.md): A card block shows each entry of an `ItemList` as a card, in one of three variants: elevated, filled, or outlined.
+- [Elevated card](components/card/elevated.md): An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow.
+- [Filled card](components/card/filled.md): A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
+- [Outlined card](components/card/outlined.md): An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.
+- [Carousel](components/carousel/overview.md): A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
 - [Multi-browse carousel](components/carousel/multi-browse.md): A multi-browse carousel is a carousel with `componentType: MultiBrowseCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Uncontained carousel](components/carousel/uncontained.md): An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Uncontained multi-aspect ratio carousel](components/carousel/uncontained-multi-aspect-ratio.md): An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
@@ -41,8 +44,8 @@
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Full-screen carousel](components/carousel/full-screen.md): A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Expandable list](components/expandable-list/overview.md): An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
-- [List](components/list/overview.md): A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two styles: standard or segmented.
-- [Standard list](components/list/standard.md): A standard list is a list with `componentType: StandardList`, and this page has its stored data, its markup, and the tokens a theme fills.
-- [Segmented list](components/list/segmented.md): A segmented list is a list with `componentType: SegmentedList`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [List](components/list/overview.md): A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
+- [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other.
+- [Segmented list](components/list/segmented.md): A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows.
 - [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order.
 - [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have.
