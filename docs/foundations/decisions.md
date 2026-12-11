@@ -25,7 +25,7 @@ itemListElement:
 - Every Material 3 component, style and layout, and how Morpheme implements each one.
 - The data model as schema.org describes it. Where the code still stores other names, the page says so in a note at the bottom.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
-- Price cards and testimonials are not Material 3 components, so they have no pages.
+- Price cards, testimonials, and steps are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 
 ## Data model

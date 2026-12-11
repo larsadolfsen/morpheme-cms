@@ -47,7 +47,7 @@ Every type shares `name`, `description`, `image`, and `url`. For files and folde
 
 ## Blocks
 
-A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, and steps are all an `ItemList`.
+A block is an `ItemList`, a list of data. Cards, a carousel, a list, and a table are all an `ItemList`.
 
 | Field | Value |
 | :--- | :--- |
@@ -57,7 +57,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `breakpoints` | Changes from a breakpoint upward |
 | `name` | The list's name, which screen readers announce |
 | `url` | A path to a page with all the items |
-| `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like steps |
+| `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 
 ## Entries
 
@@ -159,7 +159,7 @@ Most components place their entries on Material 3's column grid, which has 4 col
 - Without `columnSpan`, the component's default applies. A card is 4 columns wide, and a list row the full width. Cards that show only an image, 2 columns wide, make a grid of photos. Each component page gives its default
 - An entry is never wider than the grid. At compact, an entry 6 columns wide fills the 4 columns
 - One entry per row, at full width, is a vertical list
-- A carousel, a data table, and steps don't use `columnSpan`. Steps will, after a redesign. A carousel scrolls its entries in one row, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back
+- A carousel and a data table don't use `columnSpan`. A carousel scrolls its entries in one row, and a data table keeps its own structure. They keep the value, so it comes back when you change back
 - In the editor, a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
 
 ## Breakpoints
@@ -191,7 +191,6 @@ Compact shows a list, medium shows filled cards two to a row, and expanded, larg
 | Button group | `StandardButtonGroup`, `ConnectedButtonGroup` |
 | Expandable list | `StandardExpandableList`, `SegmentedExpandableList` |
 | Data table | `DataTable` |
-| Steps | `Steps` |
 
 - Data is never removed when a type changes. Changing a block's `componentType` or an `item`'s `@type` keeps every field, and a field the new type doesn't show comes back when you switch back. An `item` that stops being a `Product` keeps its `offers`
 - When a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
@@ -246,7 +245,7 @@ schema.org has no field for how a list looks. Morpheme adds seven fields of its 
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list, data table, or steps, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` need the owner's approval
+- Material 3 has no expandable list or data table, so `StandardExpandableList`, `SegmentedExpandableList`, and `DataTable` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
