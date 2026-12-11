@@ -57,6 +57,9 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
+- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. Each store has its own live loader, so nothing that reads knows where the content is stored.
+- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. A save writes the entry, updates its summary in the index, and clears the page from the cache, the same way on every store.
+- Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
 
@@ -74,3 +77,4 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
 - Being explored, not decided: content as files in the cloud's file storage (R2, S3, Cloud Storage, Blob Storage) instead of git, git as an optional backup, and which sign-in provider works on every cloud
 - Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
+- Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the first live loader
