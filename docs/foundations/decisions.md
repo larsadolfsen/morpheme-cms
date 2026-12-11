@@ -26,6 +26,8 @@ itemListElement:
 - The data model as schema.org describes it. Where the code still stores other names, the page says so in a note at the bottom.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
 - Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
+- The notice is not a component. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer.
+- Promotions are shown across the site too, so they move from Content to Globals.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 
 ## Data model
@@ -60,3 +62,4 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 ## Notes
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
+- The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
