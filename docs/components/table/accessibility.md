@@ -13,16 +13,12 @@ Material 3 has no Table component, so this page comes from the Accessibility tab
 
 ## Keyboard
 
-This is the target. For a list with one action in each item, the Lists tab says (Lists, Accessibility tab):
+A table is a native HTML table, and its keyboard follows the table's own semantics (Morpheme's own):
 
-| Keys | Action |
-| :--- | :--- |
-| Tab | Moves focus to the first list item, the last list item, or outside the list. |
-| Down and right arrow | Moves to the next element. From the last element it wraps to the top. |
-| Up and left arrow | Moves to the previous element. From the first element it wraps to the bottom. |
-| Space or Enter | Activates the focused item. |
+- Tab moves focus to each link in the table, in reading order, and then out of it. Enter follows the focused link.
+- A screen reader moves through the cells with its own table commands.
 
-Applying this to a table is inferred. A table row is one action, the link on its name.
+A table borrows the measurements, colors and states of a list item, and not its interaction model. For a list with one action in each item, the Lists tab says that Tab moves focus to the first list item, the last list item or outside the list, that the arrow keys move between items and wrap, and that Space or Enter activates the focused item (Lists, Accessibility tab). That is how a list works, and it doesn't apply to a table: arrow-key navigation would fight the table commands of a screen reader.
 
 ## What the base theme guarantees
 

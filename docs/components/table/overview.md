@@ -68,7 +68,7 @@ The columns are the fields that any item has, in a fixed order, and nothing abou
 
 ## HTML
 
-A theme draws the stored data above as a native table:
+A theme draws the stored data above as a native table. The headers "Name", "Price" and "Description" are examples: a real header is the field's label from the site's language file.
 
 ```html
 <table class="mo-table">
