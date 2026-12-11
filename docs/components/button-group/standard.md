@@ -1,24 +1,32 @@
 # Standard button group
 
-A standard button group adds interaction between adjacent buttons when a button is selected or activated, and hugs the width of its buttons.
-
-The standard button group is available in M3 Expressive, and web Expressive is listed as "Unavailable". This page follows the specs, and the [Specs](specs.md) page lists the tokens of every size.
+A standard button group is a button group with `componentType: StandardButtonGroup`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ## Stored data
 
-A writer picks this variant with `variant: standard`. It is also the variant when `variant` is left out. The `buttons` view draws each button as its own `mo-button`, with no group around them.
-
 ```block
 "@type": ItemList
-view: buttons
-variant: standard
+componentType: StandardButtonGroup
+name: Pages
 itemListElement:
-  - name: Get started
-    url: /get-started/
-  - name: Pricing
-    url: /pricing/
-  - name: Contact
-    url: /contact/
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: Get started
+      url: /get-started/
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: Pricing
+      url: /pricing/
+  - "@type": ListItem
+    position: 3
+    item:
+      "@type": Thing
+      name: Contact
+      url: /contact/
 ```
 
 ## HTML
@@ -35,18 +43,20 @@ This markup follows the button group component, `mo-button-group` with `mo-is-st
 
 ## Tokens
 
-These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. Material 3's dp values are written as CSS `px`. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. Material 3's dp values are written as CSS `px`.
 
 ```css
 :root {
-  --mo-button-group-standard-small-container-height: 40px;
-  --mo-button-group-standard-small-between-space: 12px;
-  --mo-button-group-standard-small-pressed-item-width-multiplier: 15%;
-  --mo-button-group-standard-small-pressed-item-width-motion-spring-dampening: 0.9;
-  --mo-button-group-standard-small-pressed-item-width-motion-spring-stiffness: 1400;
+  --mo-comp-button-group-standard-small-container-height: 40px;
+  --mo-comp-button-group-standard-small-between-space: 12px;
+  --mo-comp-button-group-standard-small-pressed-item-width-multiplier: 15%;
+  --mo-comp-button-group-standard-small-pressed-item-width-motion-spring-dampening: 0.9;
+  --mo-comp-button-group-standard-small-pressed-item-width-motion-spring-stiffness: 1400;
 }
 ```
 
 ## Read more
 
-- [Button groups specs](https://m3.material.io/components/button-groups/specs) in Material Design 3: the variants, measurements and token sets.
+- [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets

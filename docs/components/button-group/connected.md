@@ -1,26 +1,34 @@
 # Connected button group
 
-A connected button group puts 2dp between its buttons and changes only the shape of the button being selected or activated.
-
-The connected button group is available in M3 Expressive and as the segmented button in M3, and web Expressive is listed as "Unavailable". This page follows the specs, and the [Specs](specs.md) page lists the tokens of every size.
+A connected button group is a button group with `componentType: ConnectedButtonGroup`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ## Stored data
 
-A writer picks this variant with `variant: connected`. When `variant` is left out, the variant is `standard`. The `buttons` view draws each button as its own `mo-button`, with no group around them.
-
-Material 3 asks for a connected group to be used with single-select or multi-select patterns of toggle buttons, and to be avoided when none of the buttons can be toggled. The buttons this view draws are links, which can't be toggled, so the example below shows what the view supports today, not a selection. The button group component, `mo-button-group`, takes a selection of one, any number or exactly one, and the parts showcase uses it that way. See [Guidelines](guidelines.md#connected-button-groups).
+The buttons are links, so none is a toggle and the group has no selection.
 
 ```block
 "@type": ItemList
-view: buttons
-variant: connected
+componentType: ConnectedButtonGroup
+name: Pages
 itemListElement:
-  - name: Day
-    url: /schedule/day/
-  - name: Week
-    url: /schedule/week/
-  - name: Month
-    url: /schedule/month/
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: Get started
+      url: /get-started/
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: Pricing
+      url: /pricing/
+  - "@type": ListItem
+    position: 3
+    item:
+      "@type": Thing
+      name: Contact
+      url: /contact/
 ```
 
 ## HTML
@@ -37,19 +45,21 @@ This markup follows the button group component, `mo-button-group` with `mo-is-co
 
 ## Tokens
 
-These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. Material 3's dp values are written as CSS `px`. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. Material 3's dp values are written as CSS `px`.
 
 ```css
 :root {
-  --mo-button-group-connected-small-container-height: 40px;
-  --mo-button-group-connected-small-between-space: 2px;
-  --mo-button-group-connected-small-container-shape: var(--mo-shape-corner-full);
-  --mo-button-group-connected-small-inner-corner-corner-size: 8px;
-  --mo-button-group-connected-small-pressed-inner-corner-corner-size: 4px;
-  --mo-button-group-connected-small-selected-inner-corner-corner-size: 50%;
+  --mo-comp-button-group-connected-small-container-height: 40px;
+  --mo-comp-button-group-connected-small-between-space: 2px;
+  --mo-comp-button-group-connected-small-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-button-group-connected-small-inner-corner-corner-size: 8px;
+  --mo-comp-button-group-connected-small-pressed-inner-corner-corner-size: 4px;
+  --mo-comp-button-group-connected-small-selected-inner-corner-corner-size: 50%;
 }
 ```
 
 ## Read more
 
-- [Button groups specs](https://m3.material.io/components/button-groups/specs) in Material Design 3: the variants, measurements and token sets.
+- [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets

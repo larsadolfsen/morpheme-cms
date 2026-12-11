@@ -1,98 +1,80 @@
 # Button group
 
-A button group organizes buttons and adds interactions between them, and comes in two variants: standard and connected.
+A button group shows each entry of an `ItemList` as a Material 3 button that links to a page, in one of two variants: standard or connected.
 
 ```block
 "@type": ItemList
-view: buttons
+componentType: StandardButtonGroup
+name: Pages
 itemListElement:
-  - name: Get started
-    url: /get-started/
-  - name: Pricing
-    url: /pricing/
-  - name: Contact
-    url: /contact/
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": Thing
+      name: Get started
+      url: /get-started/
+  - "@type": ListItem
+    position: 2
+    item:
+      "@type": Thing
+      name: Pricing
+      url: /pricing/
 ```
 
-## What it is
+## Component types
 
-Button groups:
+| `componentType` | Page |
+| :--- | :--- |
+| `StandardButtonGroup` | [Standard button group](standard.md) |
+| `ConnectedButtonGroup` | [Connected button group](connected.md) |
 
-- Organize buttons and add interactions between them.
-- Can contain buttons and icon buttons.
-- Come in two variants: standard and connected.
-- Apply shape morph when pressed and selected.
-- Work with all button sizes: XS, S, M, L and XL.
-- Apply a default shape to all buttons: round or square.
-- Support single-select, multi-select and selection-required.
+## Fields
 
-Connected button groups replace the segmented button, which is no longer recommended.
+A button group reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
 
-## When to use it
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `name` | `item` | The button's label |
+| `url` | `item` | The button is a link to it |
+| `icon` | `ListItem` | An icon before the label, or after it when it's `arrow_forward` |
+| `name` | `ItemList` | The group's accessible name |
 
-- Standard groups add interaction between adjacent buttons so they respond to each other. When a button in a standard group is selected, the selected button changes shape and width, a selected toggle button also changes color, and adjacent buttons move and temporarily change width.
-- Use a connected group when the button content is related and buttons can be selected. It helps people select options, switch views or sort elements in a page. It behaves like a standard group, except it doesn't affect adjacent buttons.
+A button group keeps every other field and doesn't show it. Every button is small and round, and none is a toggle.
 
-See [Guidelines](guidelines.md).
+## Markup
 
-## Views
+The group is a `div` with the `group` role and a name. Each button is an `a`:
 
-A button group is not a block of its own. The [`ItemList`](../../develop/collections.md) block in the `buttons` view draws each item as its own `mo-button` in a row, `mo-block-buttons`, with no group around them. The button group is the component `mo-button-group`, which the parts showcase uses.
+```html
+<div role="group" aria-label="Pages" class="mo-button-group mo-is-standard">
+  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+</div>
+```
 
-| `view`    | Items      | What is different                 |
-| :-------- | :--------- | :-------------------------------- |
-| `buttons` | `ListItem` | One button per item, not grouped. |
+Each variant page has the full markup and the tokens a theme fills.
 
-Switching to another view never drops data. A view that doesn't show a field keeps it. See [Collections](../../develop/collections.md#views).
+## Accessibility
 
-## What it reads
+- The group has the `group` role and a name, and isn't a tab stop. Each button is a native link and its own tab stop. Enter follows it
+- A button's name is its label, from the `item`'s `name`
+- A button's target grows to 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
+- The base theme meets WCAG 2.2 AA for each button's text, container, and outline colors. A theme must keep that contrast and a visible focus indicator on every button
 
-The `buttons` view reads these fields of each item. See [Data](../../develop/data.md) and [Collections](../../develop/collections.md#items).
+## Deviations from Material 3
 
-| Item field | Drawn as                                     |
-| :--------- | :------------------------------------------- |
-| `name`     | the button's label                           |
-| `url`      | where the button goes. The button is a link. |
-| `icon`     | an icon before the label, or after it when it is `arrow_forward` |
-
-The view doesn't draw `description` or `image`, and it keeps them. A writer picks the kind of each button: filled, tonal, outlined or text. Every button is drawn at the small size with the round shape, and none is a toggle. See [Specs](specs.md#what-it-reads).
-
-## Variants
-
-There are two variants.
-
-| `variant`   | Variant                | Page                      | What it does                                                                                                       |
-| :---------- | :--------------------- | :------------------------ | :----------------------------------------------------------------------------------------------------------------- |
-| `standard`  | Standard button group  | [Standard](standard.md)   | Adds interaction between adjacent buttons when a button is selected or activated.                                  |
-| `connected` | Connected button group | [Connected](connected.md) | Doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
-
-Morpheme's choice: a writer picks the variant with `variant`. When none is picked, it is `standard`, the first variant Material 3 lists. This is inferred: avoid a connected group when none of the buttons can be toggled, and the buttons of the `buttons` view are links.
-
-## In Material 3
-
-Material 3 lists these resources for the component:
-
-| Type           | Resource                                 | Status      |
-| :------------- | :--------------------------------------- | :---------- |
-| Design         | Design Kit (Figma)                       | Available   |
-| Implementation | Jetpack Compose: Expressive              | Available   |
-| Implementation | Android Views (MDC-Android): Expressive  | Available   |
-| Implementation | Web: Expressive                          | Unavailable |
-
-Under **M3 Expressive update**, Material 3 says that button groups apply shape, motion and width changes to buttons and icon buttons to make them more interactive, and records one update:
-
-- **May 2025:** a new component in the catalog. Variants and naming: the standard button group and the connected button group were added, to be used instead of the segmented button, which is no longer recommended. Configurations: works with all button sizes, XS to XL, and applies a default shape to all buttons, round or square.
-
-Morpheme draws its own markup and CSS, so the "Unavailable" web status doesn't limit what a site can use.
-
-## Read next
-
-- [Specs](specs.md): anatomy, states, measurements, the fields a button group reads and its tokens.
-- [Guidelines](guidelines.md): when to use each variant, and how a group adapts to the screen.
-- [Accessibility](accessibility.md): what Material 3 asks for and what a button group keeps.
-- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
+| Material 3 | Morpheme | Why | Approved |
+| :--- | :--- | :--- | :--- |
+| Space or Enter activates a focused button ([Accessibility](https://m3.material.io/components/button-groups/accessibility), Keyboard navigation) | Enter follows a button's link, and Space scrolls the page | Each button is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 
-- [Button groups overview](https://m3.material.io/components/button-groups/overview) in Material Design 3: what a button group is and what it contains.
-- [Button groups guidelines](https://m3.material.io/components/button-groups/guidelines) in Material Design 3: when to use each variant.
+- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Overview](https://m3.material.io/components/button-groups/overview), [Specs](https://m3.material.io/components/button-groups/specs), [Guidelines](https://m3.material.io/components/button-groups/guidelines), and [Accessibility](https://m3.material.io/components/button-groups/accessibility) of button groups in Material 3
+
+## Notes
+
+- The code draws a buttons block as separate `mo-button` links in a row, `mo-block-buttons`, with no group around them (`theme/blocks/buttons/View.tsx`). The `mo-button-group` component exists in `theme/ui/ButtonGroup.tsx`, and the buttons block doesn't use it
+- The code stores each button's kind, filled, tonal, outlined, or text, as `kind` on the button (`src/standard/buttons/fields.ts:14`). The data model has no field for it. Where does it go?
+- The code stores a button as `label` and `to` or `href`, not `name` and `url` in an `item` (`src/standard/buttons/fields.ts:14`)
