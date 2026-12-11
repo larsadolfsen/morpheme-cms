@@ -48,6 +48,15 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 
 Every type shares `@id`, `name`, `description`, `image`, and `url`.
 
+A page or post can be a more specific schema.org type, which the writer chooses. Its `@type` is then the subtype, and it gets the properties that type adds:
+
+| Content | Subtypes, for example |
+| :--- | :--- |
+| Page | `AboutPage`, `ContactPage`, `FAQPage`, `CollectionPage`, `ProfilePage` |
+| Post | `NewsArticle`, `Report`, `TechArticle` |
+
+A subtype is still a page or a post, so it stays in its collection and shows wherever pages or posts do.
+
 Pages and posts both hold blocks in their text. Each content type allows its own blocks:
 
 - The content type gives the default list. The CMS sets it for pages and posts, and an app for the content types it adds
@@ -512,3 +521,5 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Data](../develop/data.md) still describes content as files in git. Storage is now one database per site, as the [decisions](decisions.md) say
 - Later, not now: a content type, like an app's products, will define its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries will store only the values, as `PropertyValue` with a `propertyID` that names the definition. Variants, like a size with its own price and stock, will be schema.org's `ProductGroup` with `hasVariant`, in a products app. Nothing in this model may block that
 - Later, not now: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products will use Shopify's open Standard Product Taxonomy for their categories and each category's properties, with the category in schema.org's `category` and each property's `propertyID` taken from the taxonomy. Read the taxonomy's own source before building it
+- Check the page and post subtypes against schema.org's `WebPage` and `Article` pages before the editor offers them
+- Open: a post or page mainly about something else, like a recipe or an event, could hold it in schema.org's `mainEntity`, so it stays a post
