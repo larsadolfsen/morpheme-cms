@@ -122,10 +122,6 @@ Steps have no tokens of their own. A theme fills the tokens of the parts they us
 - Steps have no tab stop and no arrow-key handling, and a step isn't selectable
 - A theme must keep the heading level and the contrast of the text and the number
 
-## Deviations from Material 3
-
-Material 3 has no steps component. Morpheme builds steps from Lists, for the text and the leading avatar that holds the number, and Divider, for the line that joins one number to the next. The owner approved the name `Steps` on 2026-12-11.
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`

@@ -143,10 +143,6 @@ A data table has no tokens of its own. A theme fills the tokens of the parts it 
 - A screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands
 - A theme must keep the `th` elements and their `scope`, a visible focus indicator on the scroll box, the text contrast, and a way to reach every column on a narrow screen
 
-## Deviations from Material 3
-
-Material 3 has no table. Morpheme builds a data table from Divider, for the line between rows, and Lists, for the row's text styles, height, padding, and focus. The owner approved the name `DataTable` on 2026-12-11.
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows

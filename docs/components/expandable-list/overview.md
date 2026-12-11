@@ -133,10 +133,6 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 - The Read more button in an open row is a native link
 - A theme must keep the `details` and `summary` elements, a visible focus indicator on each `summary` and link, more than a color change between closed and open, a 48 by 48 pixel target for each `summary`, and no motion when a person asks for less
 
-## Deviations from Material 3
-
-Material 3 has no expandable list component. Morpheme builds one from Lists, with the List - Expand tokens. `StandardExpandableList` and `SegmentedExpandableList` are names of Morpheme's own, approved by the owner.
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `Question`
