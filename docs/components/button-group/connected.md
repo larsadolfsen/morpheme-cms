@@ -8,6 +8,8 @@ The connected button group is available in M3 Expressive and as the segmented bu
 
 A writer picks this variant with `variant: connected`. When `variant` is left out, the variant is `standard`. The `buttons` view draws each button as its own `mo-button`, with no group around them.
 
+Material 3 asks for a connected group to be used with single-select or multi-select patterns of toggle buttons, and to be avoided when none of the buttons can be toggled. The buttons this view draws are links, which can't be toggled, so the example below shows what the view supports today, not a selection. The button group component, `mo-button-group`, takes a selection of one, any number or exactly one, and the parts showcase uses it that way. See [Guidelines](guidelines.md#connected-button-groups).
+
 ```block
 "@type": ItemList
 view: buttons
@@ -35,7 +37,7 @@ This markup follows the button group component, `mo-button-group` with `mo-is-co
 
 ## Tokens
 
-These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group connected - Size - Small", except the container shape, which comes from Material 3's token file. Every size has the same six tokens with its own values. Material 3's dp values are written as CSS `px`. See [Specs](specs.md#tokens) for the tokens of every size.
 
 ```css
 :root {

@@ -21,7 +21,7 @@ itemListElement:
 - Keep the `name` brief.
 - Limit the `description` to one to three lines.
 - Order items logically, for example alphabetically or numerically, and keep each item short and easy to scan.
-- Give every item the same parts. A list that mixes items with and without an `icon` or `image` is harder to scan, because the text no longer lines up. This is Morpheme's advice, not Material 3's.
+- Give every item the same parts, and show icons, text and actions in a consistent format. Put the supporting visual and the label in the same position in each item, and don't vary the position of elements within a list. A list that mixes items with and without an `icon` or `image` is harder to scan, because the text no longer lines up.
 - Put leading visuals at the leading edge. Use an `icon` or an `image`, not both: this is Morpheme's advice.
 - Link an item with `url` when the whole item is one action, such as going to a page. In a single-action list, each item is a single tappable area.
 - Pick `variant: standard` or `variant: segmented`. The variant is a visual choice and doesn't change how a list behaves.
@@ -32,7 +32,7 @@ itemListElement:
 ## For theme makers
 
 - Separate the items of a contained list with gaps, not dividers. Use dividers only for an uncontained or complex list. The segmented variant does this with `--mo-list-segmented-gap`.
-- Make the container height follow the number of lines, 56dp, 72dp or 88dp.
+- Let the tallest element within an item determine the item's height: 56dp, 72dp or 88dp.
 - Keep a touch target of at least 48dp.
 
 ## Adapting to the screen

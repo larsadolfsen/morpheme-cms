@@ -20,11 +20,13 @@ Button groups:
 
 - Organize buttons and add interactions between them.
 - Can contain buttons and icon buttons.
-- Apply shape, motion and width changes to buttons and icon buttons to make them more interactive.
+- Come in two variants: standard and connected.
+- Apply shape morph when pressed and selected.
 - Work with all button sizes: XS, S, M, L and XL.
+- Apply a default shape to all buttons: round or square.
 - Support single-select, multi-select and selection-required.
 
-Connected button groups replace the segmented button. Use a button group instead of a segmented button, which is no longer recommended.
+Connected button groups replace the segmented button, which is no longer recommended.
 
 ## When to use it
 
@@ -51,13 +53,13 @@ The `buttons` view reads these fields of each item. See [Data](../../develop/dat
 | :--------- | :------------------------------------------- |
 | `name`     | the button's label                           |
 | `url`      | where the button goes. The button is a link. |
-| `icon`     | an icon before the label                     |
+| `icon`     | an icon before the label, or after it when it is `arrow_forward` |
 
 The view doesn't draw `description` or `image`, and it keeps them. A writer picks the kind of each button: filled, tonal, outlined or text. Every button is drawn at the small size with the round shape, and none is a toggle. See [Specs](specs.md#what-it-reads).
 
 ## Variants
 
-There are two variants. Both are available in M3 Expressive, and web Expressive is listed as "Unavailable".
+There are two variants.
 
 | `variant`   | Variant                | Page                      | What it does                                                                                                       |
 | :---------- | :--------------------- | :------------------------ | :----------------------------------------------------------------------------------------------------------------- |
@@ -65,6 +67,23 @@ There are two variants. Both are available in M3 Expressive, and web Expressive 
 | `connected` | Connected button group | [Connected](connected.md) | Doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
 
 Morpheme's choice: a writer picks the variant with `variant`. When none is picked, it is `standard`, the first variant Material 3 lists. This is inferred: avoid a connected group when none of the buttons can be toggled, and the buttons of the `buttons` view are links.
+
+## In Material 3
+
+Material 3 lists these resources for the component:
+
+| Type           | Resource                                 | Status      |
+| :------------- | :--------------------------------------- | :---------- |
+| Design         | Design Kit (Figma)                       | Available   |
+| Implementation | Jetpack Compose: Expressive              | Available   |
+| Implementation | Android Views (MDC-Android): Expressive  | Available   |
+| Implementation | Web: Expressive                          | Unavailable |
+
+Under **M3 Expressive update**, Material 3 says that button groups apply shape, motion and width changes to buttons and icon buttons to make them more interactive, and records one update:
+
+- **May 2025:** a new component in the catalog. Variants and naming: the standard button group and the connected button group were added, to be used instead of the segmented button, which is no longer recommended. Configurations: works with all button sizes, XS to XL, and applies a default shape to all buttons, round or square.
+
+Morpheme draws its own markup and CSS, so the "Unavailable" web status doesn't limit what a site can use.
 
 ## Read next
 

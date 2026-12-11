@@ -43,7 +43,7 @@ Morpheme's choice, from [Accessibility](../../foundations/accessibility.md):
 
 - The text, container and outline colors of a button meet the WCAG 2.2 AA contrast minimums in every color scheme.
 - Every control works with a keyboard and shows a visible focus indicator.
-- Targets are at least 24 by 24 CSS pixels.
+- Targets are at least 24 by 24 CSS pixels. A button grows its target out to the 48 by 48 minimum where there is room, and inside a group that area reaches at most halfway into the gap to the next button, so two buttons' targets never overlap.
 
 Morpheme's choice for this view:
 

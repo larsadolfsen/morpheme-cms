@@ -71,6 +71,8 @@ creativeWorkStatus: Published
 - `Draft` is saved but not on the site.
 - `Published` is on the site. A published item whose `datePublished` is in the future appears at that time.
 
+This name is not in the code yet. The code stores the field as `status`, with `draft`, `unlisted` or `scheduled`, and leaves it out when the page is published (`site/content.config.ts`).
+
 ## References
 
 A reference is a name or a path, never a number:

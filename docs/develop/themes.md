@@ -1,14 +1,14 @@
 # Themes
 
-A theme sets the look of a site by filling Morpheme's design tokens, so one site can look like Material, Bootstrap or glass without changing its content.
+A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
 
 ```json
-{ "theme": "material" }
+{ "theme": "saturn" }
 ```
 
 ## Pick a theme
 
-`src/data/theme.json` names the site's theme. The base theme, `material`, ships with Morpheme.
+`src/data/theme.json` names the site's theme, and the starter names `saturn`. That theme ships with Morpheme, is called Material, and draws the site in Material 3.
 
 ## Make a theme
 

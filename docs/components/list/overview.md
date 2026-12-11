@@ -66,6 +66,27 @@ A writer picks a variant with `variant`. A list without a `variant` is `standard
 
 The variant is a visual choice and doesn't change how a list behaves.
 
+## In Material 3
+
+Material 3 lists these resources for the component:
+
+| Type           | Resource                                | Status      |
+| :------------- | :-------------------------------------- | :---------- |
+| Design         | Design Kit (Figma)                      | Available   |
+| Implementation | Flutter                                 | Available   |
+| Implementation | Jetpack Compose                         | Available   |
+| Implementation | Jetpack Compose: Expressive             | Available   |
+| Implementation | Android Views (MDC-Android)             | Available   |
+| Implementation | Android Views (MDC-Android): Expressive | Available   |
+| Implementation | Web                                     | Available   |
+| Implementation | Web: Expressive                         | Unavailable |
+
+Under **M3 Expressive update**, Material 3 says that lists have a new segmented visual style, an improved selection treatment and support for slots, and records one update:
+
+- **December 2025:** an expressive list was added and is recommended for new designs, and the baseline list is still available. New visual styles: standard or segmented, highlighted selection states and flexible slots. Supported platforms: Android Views (MDC-Android) and Jetpack Compose.
+
+Morpheme draws its own markup and CSS. The `standard` and `segmented` variants above are the two visual styles of the one List component.
+
 ## Read more
 
 - [Lists](https://m3.material.io/components/lists) in Material Design 3: the list variants and when to use them.

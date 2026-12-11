@@ -37,9 +37,11 @@ The example uses a native `<ul>` and `<a>`, and icons hidden from assistive tech
 
 - People should be able to navigate to a list item and select it.
 - Don't rely on color alone to show a selection. Use two cues, such as a checkmark and a fill.
-- The accessibility label for a list item is typically the same as the label text and supporting text.
+- The accessibility label for a list item is typically the same as the label text and supporting text. Some labels, roles and states depend on the platform.
 - For single-select and multi-select lists on the web, the container role is "List box" with a label that describes the selection type, and the item role is "Option".
-- Swipe needs an alternative.
+- If a list isn't selectable, the label text is read out without a role.
+- When hovered, the hover state is the visual cue that an item is interactive. When a person taps an item, a touch ripple gives the feedback.
+- A list item that can be swiped needs another way to reach the actions the swipe hides, such as a more icon. The alternative can be a single tap, a double tap, a long press or another single-point interaction.
 
 For a single-action list, after an element is focused, a person should be able to navigate within the list using arrow keys. All list items must be able to be activated using the Space or Enter key. These keys apply:
 
@@ -54,7 +56,7 @@ For a single-action list, after an element is focused, a person should be able t
 
 These are Morpheme's statements about the `list` view.
 
-- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's name is its label text and its supporting text, which is typically the label.
+- **Structure:** a `ul` with `li` items, and one `a` per item when it has a `url`. The item's `name` is its label text and its `description` its supporting text, and both sit inside the link, so together they are the item's accessibility label.
 - **Single-action list:** a `list` whose items have a `url` is a single-action list. Tab moves focus to each link in turn, and Enter follows the link. Space scrolls the page, as it does on any link. This differs from Material 3 and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3). The items stay native links.
 - **Plain list:** a `list` without `url`s isn't interactive and gets no key handling.
 - **Roles:** the `list` view draws no selection, so it adds no "List box" or "Option" role. It uses the native list and link roles.

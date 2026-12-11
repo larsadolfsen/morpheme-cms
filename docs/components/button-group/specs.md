@@ -12,18 +12,24 @@ itemListElement:
     url: /pricing/
 ```
 
-## Variants and configurations
+## Variants
+
+| Variant                | M3                             | M3 Expressive |
+| :--------------------- | :----------------------------- | :------------ |
+| Standard button group  | --                             | Available     |
+| Connected button group | Available as segmented button  | Available     |
+
+## Configurations
 
 Both variants have these configurations:
 
-| Category      | Configuration                                   |
-| :------------ | :---------------------------------------------- |
-| Variant       | Standard button group, Connected button group   |
-| Size          | XS, S, M, L, XL                                 |
-| Default shape | Round, square                                   |
-| Selection     | Single-select, multi-select, selection-required |
+| Category      | Configuration                                   | M3                            | M3 Expressive |
+| :------------ | :---------------------------------------------- | :---------------------------- | :------------ |
+| Size          | XS, S, M, L, XL                                 | --                            | Available     |
+| Default shape | Round, square                                   | --                            | Available     |
+| Selection     | Single-select, multi-select, selection-required | Available as segmented button | Available     |
 
-The table lists the M3 Expressive configurations. Morpheme's choice: a writer picks the variant with `variant`, `standard` or `connected`, and `standard` is the variant when none is picked. The `buttons` view draws every button at the small size with the round shape, and no button is a toggle. The button group component, `mo-button-group`, also takes a selection of one, any number or exactly one. See [What it reads](#what-it-reads).
+Morpheme's choice: a writer picks the variant with `variant`, `standard` or `connected`, and `standard` is the variant when none is picked. The `buttons` view draws every button at the small size with the round shape, and no button is a toggle. The button group component, `mo-button-group`, also takes a selection of one, any number or exactly one. See [What it reads](#what-it-reads).
 
 ## Anatomy
 
@@ -55,7 +61,7 @@ There are four groups of states, each shown as images of the same buttons:
 
 The selected group of the connected variant lists no Disabled state.
 
-Morpheme's choice: the `buttons` view draws links and no button is a toggle, so a drawn button can be enabled, hovered, focused and pressed. A link can't be disabled, and no button is selected, so the view doesn't draw the disabled and selected states.
+Morpheme's choice: the `buttons` view draws links and no button is a toggle, so a drawn button can be enabled, hovered, focused and pressed. A link can't be disabled and no button is selected, so the view draws no disabled state and no selected state.
 
 ## Measurements
 
@@ -98,13 +104,13 @@ Button groups adapt to the height of the buttons inside, including when density 
 
 The `buttons` view reads the fields every item shares and draws each button as its own `mo-button` in a row, `mo-block-buttons`, with no group around them. An item with a more specific type keeps its extra fields, and the view doesn't draw them. See [Collections](../../develop/collections.md#items).
 
-| Field  | Part                                 | If missing          |
-| :----- | :----------------------------------- | :------------------ |
-| `name` | the button's label                   | (always set)        |
-| `url`  | the button is a link to this address |                     |
-| `icon` | an icon before the label             | a label-only button |
+| Field  | Part                                                             | If missing                                        |
+| :----- | :--------------------------------------------------------------- | :------------------------------------------------ |
+| `name` | the button's label                                               | (always set)                                      |
+| `url`  | the button is a link to this address                             | a link with an empty address, which points to the page it is on |
+| `icon` | an icon before the label, or after it when it is `arrow_forward` | a label-only button                               |
 
-Morpheme's choice: these parts are what the stored data has a field for. The view draws every button at the small size with the round shape, and it draws no selection, no icon-only button and no overflow menu. A writer picks each button's kind (filled, tonal, outlined or text) and the group's `variant`; when no variant is picked, it is `standard`. This isn't a deviation, because drawing some of the parts doesn't contradict Material 3. See [Deviations from Material 3](#deviations-from-material-3).
+Morpheme's choice: these parts are what the stored data has a field for. The view draws every button at the small size with the round shape, and it draws no selection, no icon-only button and no overflow menu. A writer picks each button's kind (filled, tonal, outlined or text) and the group's `variant`; when no variant is picked, it is `standard`.
 
 ## Tokens
 

@@ -35,7 +35,7 @@ This markup follows the button group component, `mo-button-group` with `mo-is-st
 
 ## Tokens
 
-These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. See [Specs](specs.md#tokens) for the tokens of every size.
+These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. Material 3's dp values are written as CSS `px`. See [Specs](specs.md#tokens) for the tokens of every size.
 
 ```css
 :root {
