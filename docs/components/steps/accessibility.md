@@ -25,18 +25,14 @@ The steps borrow the measurements, colors and states of a list item, and not its
 These are Morpheme's choices for the target:
 
 - The steps are a native `<ol>`, so a screen reader announces a list, its number of items and each item's position.
-- The `ItemList`'s `name` is the `aria-label` of the `<ol>`, so the list has an accessible name.
-- The number before a step is not in the markup. It comes from the list's own numbering.
+- The number before a step is in the markup, in a `span` with `aria-hidden="true"`, so a screen reader gets the position from the `<ol>` and not from the number (`theme/blocks/steps/StepList.tsx`).
 - The line between the numbers is decorative. It is not in the markup and no assistive technology announces it.
-- The heading of an item with a `url` is a native link, so Tab, Enter and the pointer work without script.
-- The "Show all" link after the steps is a native link.
+- The block draws no link in a step and no "Show all" link, so a list of steps has no tab stop.
 
 ## What a theme must keep
 
 - The `<ol>` and its `<li>` elements. Don't draw the steps with `<div>` elements.
-- The `aria-label` from the `ItemList`'s `name`.
 - The order of the steps, in the markup and on the screen. A layout that puts the steps in another visual order than the markup breaks the numbering (Morpheme's choice).
-- A visible focus indicator on every link, with the color `--mo-list-focus-indicator-color` or a color with the same contrast.
 - Text and background colors that keep their contrast, including the number on its avatar color. Dividers have no contrast minimum, and text and the number do (Morpheme's choice).
 - A pointer target of at least 48x48dp for each link. This is the Material 3 rule for slots, and applying it to steps is inferred.
 - A way to tell that the steps are a list. Check that a screen reader announces the list and its items after any change to the markers (Morpheme's choice).

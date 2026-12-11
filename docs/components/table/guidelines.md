@@ -6,13 +6,13 @@ Material 3 has no Table component, so these guidelines build on the guidance of 
 
 ## For writers
 
-- Give the `ItemList` a `name`. It is the table's caption, and a screen reader reads it first (Morpheme's choice).
+- Morpheme: the block names the scroll box with `aria-label`, in the site's language, and draws no caption.
 - Give every item a `name`. The first column shows it, linked by the item's `url` (Morpheme's choice).
 - Keep the `name` brief, as Material 3 asks for label text in lists.
 - Keep the text short, at most one to three lines, as Material 3 asks for supporting text in lists.
 - Fill the same fields in every item. A field that some items leave empty leaves empty cells, and Material 3 says not to vary the position of elements within a list.
 - Use the same type for items that people compare. The columns are the fields that any item has (Morpheme's choice), so mixing types adds columns most items leave empty.
-- Give the `ItemList` a `url` when the table shows only some of the items. It becomes the "Show all" link.
+- Morpheme: the block draws no "Show all" link. Link to the full list in the text around the table.
 
 Material 3 says trailing text can show a price, a count or other details. A table shows such values in their own columns.
 

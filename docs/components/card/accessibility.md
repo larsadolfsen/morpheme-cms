@@ -15,13 +15,14 @@ A card is either a container that holds actions, or one actionable surface, and 
 
 - A card can be a non-actionable container that holds actions like buttons and links, or it can be directly actionable without any buttons or links. This avoids stacking actionable elements. An action shouldn't be placed on an actionable surface.
 
-Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container, and it has no buttons or links in it.
+Morpheme: an item with a `url` is a directly actionable card, and the whole card is the link. An item without a `url` is a container. The data model has no field for a button or a link, so Morpheme draws none in it.
 
 ## Keyboard
 
 - A focus indicator appears around actionable elements when tabbing through cards.
 - Directly actionable cards are tab stops. Tab moves to the next card container.
 - A non-actionable card is not a tab stop. Every actionable element in it is, and all of them are visited before focus moves to the next card.
+- Tab navigates directly to the actionable buttons or links within the cards.
 - Space or Enter: Confirm action.
 
 Morpheme: a link is followed with Enter only. Space scrolls the page, as it does on any link. This differs from the tab and is a deviation approved by the owner on 2026-12-11: see [Deviations from Material 3](specs.md#deviations-from-material-3).

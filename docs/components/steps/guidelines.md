@@ -6,12 +6,10 @@ Material 3 has no Steps component, so these guidelines build on the guidance of 
 
 ## For writers
 
-- Give the `ItemList` a `name`. It is the accessible name of the list, and a screen reader reads it first (Morpheme's choice).
 - Put the steps in the order people do them. The list numbers them, so don't write a number in a `name` (Morpheme's choice).
 - Give every step a `name`, and keep it brief, as Material 3 asks for label text in lists.
 - Keep the `description` short, at most one to three lines, as Material 3 asks for supporting text in lists.
 - Write every step the same way. Material 3 says not to vary the position of elements within a list, and the same shape in each step makes the steps easy to scan.
-- Give a step a `url` only when the link helps people do that step.
 
 ## Choosing another view
 

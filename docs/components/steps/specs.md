@@ -6,8 +6,10 @@ The specs of the Steps component are its anatomy, the fields it reads, its state
 "@type": ItemList
 view: steps
 name: Get started
+itemListOrder: https://schema.org/ItemListOrderAscending
 itemListElement:
-  - "@type": HowToStep
+  - "@type": ListItem
+    position: 1
     name: Install
     description: Run the installer and open the editor.
 ```
@@ -42,13 +44,13 @@ These are Morpheme's parts, mapped from those:
 
 | Source | Drawn as |
 | :--- | :--- |
-| `ItemList` `name` | the `aria-label` of the `<ol>` |
-| `ItemList` `url` | a "Show all" link after the steps |
+| `ItemList` `name` | not drawn |
+| `ItemList` `url` | not drawn |
 | item `name` | the heading |
 | item `description` | the text |
-| item `url` | the heading is a link to this address |
+| item `url` | not drawn |
 
-- The number is not stored. The `<ol>` counts the items in order.
+- The number is not stored as text. It is the step's `position`, and the block draws it from the step's place in the list.
 - The `icon` and `image` of an item are kept and not drawn.
 - A step has no stored selection, state or action, so none is drawn.
 
@@ -59,12 +61,10 @@ A list item has these state groups: Enabled, Enabled - Selected, Disabled, Disab
 | State | Drawn |
 | :--- | :--- |
 | Enabled | yes |
-| Hovered, Focused, Pressed (ripple) | no state layer on the step. A heading with a `url` is a native link, and it takes the browser's link behavior. (Morpheme's choice) |
+| Hovered, Focused, Pressed (ripple) | no state layer on the step. The block draws no link in a step. |
 | Disabled | no, because a step has no stored disabled state (Morpheme's choice) |
 | Selected states | no, because a step has no stored selection (Morpheme's choice) |
 | Dragged | no, because a step can't be dragged (Morpheme's choice) |
-
-A link in the heading takes the focus indicator color `--mo-list-focus-indicator-color`. Drawing it for a link is inferred.
 
 ## Measurements
 

@@ -29,7 +29,7 @@ A statement marked Morpheme is Morpheme's choice. In the stored data above, `var
 
 - The layout is best for spotlighting content that needs more attention, like movie, shows, or other media thumbnails. It highlights one large image to focus on, while providing a sneak peek of what's next.
 - On larger screens, more large items are visible.
-- Use snap-scrolling so users can easily cycle through items one at a time.
+- Use snap-scrolling so users can easily cycle through items one at a time. Swipe through one item at a time.
 - At a compact breakpoint, the example shows one large item and one small item.
 
 ## Stored data

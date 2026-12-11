@@ -48,6 +48,8 @@ This table lists what each layout is best used for. Morpheme: the stored `varian
 | [Center-aligned hero](center-aligned-hero.md) | Centered, large visual items |
 | [Full-screen](full-screen.md) | Vertically-scrolling video or image feeds, immersive experiences |
 
+Material 3's Overview says there are six layouts, and its Guidelines say "There are four carousel layouts" above a table of five rows. This page keeps the table as the Guidelines print it, and the Overview and the layout pages list all six.
+
 All of these layouts can be centered, though center-aligned hero is the most common centered carousel. The [uncontained multi-aspect ratio](uncontained-multi-aspect-ratio.md) layout has no row in this table.
 
 ## For theme makers
@@ -59,6 +61,7 @@ Carousels can scroll in two ways:
 
 Scrolling:
 
+- Items snap to the grid when released.
 - Carousel items have a parallax effect when they're scrolled.
 - Default scrolling doesn't snap items to a layout grid. Only use it for the uncontained layout.
 - Snap-scrolling aligns items to the layout grid after they're scrolled. Use it for multi-browse, hero and full-screen layouts.
@@ -88,7 +91,7 @@ Large and small items:
 
 On vertically scrolling pages, carousels require an accessible way to view all the items without horizontally scrolling. The requirement doesn't apply to full-screen carousels. See [Accessibility](accessibility.md#reaching-every-item).
 
-Morpheme: give the `ItemList` a `url`, such as the page that lists every item, on pages that scroll vertically. A "Show all" link to it is drawn after the carousel.
+Morpheme: the block draws a Show all button after the carousel, or an arrow icon button next to the carousel's `header`. Either opens a page with every item in a grid. See [Accessibility](accessibility.md#reaching-every-item).
 
 ## Read more
 

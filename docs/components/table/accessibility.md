@@ -24,17 +24,15 @@ A table borrows the measurements, colors and states of a list item, and not its 
 
 These are Morpheme's choices for the target:
 
-- A table is a native `<table>` with a `<caption>`, so a screen reader announces its name, its columns and its rows.
-- Each column header is a `<th scope="col">`, and each name cell is a `<th scope="row">`, so a screen reader announces the item's name with each value.
-- The name of an item with a `url` is a native link, so Tab, Enter and the pointer work without script.
+- A table is a native `<table>` in a scroll box with `role="region"`, an `aria-label` and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name (`theme/blocks/table/View.tsx`).
+- Each column header is a `<th scope="col">`, so a screen reader announces the column with each value. A row has no header cell.
 - An empty cell is empty, and the column header still names it.
 - The `icon` and the `image` before the name have an empty `alt` or `aria-hidden`, because the name already names the item.
-- The "Show all" link after the table is a native link.
 - A row divider is a border, so no assistive technology announces it.
 
 ## What a theme must keep
 
-- The `<caption>`, the `<th>` elements and their `scope`. Don't draw the table with `<div>` elements.
+- The `<th>` elements and their `scope`, and the name of the scroll box. Don't draw the table with `<div>` elements.
 - A visible focus indicator on every link, with the color `--mo-list-focus-indicator-color` or a color with the same contrast.
 - Text and background colors that keep their contrast. Dividers have no contrast minimum, and text does (Morpheme's choice).
 - A pointer target of at least 48x48dp for each link. This is the Material 3 rule for slots, and applying it to a table is inferred.

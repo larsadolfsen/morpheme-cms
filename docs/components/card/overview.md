@@ -40,6 +40,11 @@ A card is not a block of its own. An [`ItemList`](../../develop/collections.md) 
 
 Switching between these views never drops data. A view that doesn't show a field keeps it. Any of these views can be drawn in any variant. The three variant pages each use a different view as their example only to show three views.
 
+## Availability and changes from Material 2
+
+- Material 3 lists the Web status of the card as Unavailable.
+- Differences from Material 2: lower elevation and no shadow by default.
+
 ## Variants
 
 A card has three variants. Material 3 has no Expressive version of the card, so none comes first.

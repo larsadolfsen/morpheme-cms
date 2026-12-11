@@ -43,10 +43,9 @@ Drawn from stored data:
 Not drawn, because the data model has no field for them:
 
 - Video in an item.
-- Buttons, icons or other UI in an item or beside the carousel.
-- An arrow icon button.
+- Buttons, icons or other UI in an item.
 
-The `ItemList`'s own fields are drawn too, as [The list itself](../../develop/collections.md#the-list-itself) says: the `name` as the carousel's accessible name, and the `url` as a "Show all" link after the carousel. See [Accessibility](accessibility.md#reaching-every-item).
+The `ItemList`'s own fields are drawn too, as [The list itself](../../develop/collections.md#the-list-itself) says: the `name` as the carousel's accessible name, and the Show all button after the carousel, or the arrow icon button next to a `header`. See [Accessibility](accessibility.md#reaching-every-item).
 
 ## What it reads
 
@@ -57,12 +56,11 @@ The `ItemList`'s own fields are drawn too, as [The list itself](../../develop/co
 | `description` | label text | no label text |
 | `url` | the item is a link | a plain item |
 
-The `ItemList` itself has two fields the carousel reads. They are Morpheme's choice.
+The `ItemList` itself has one field the carousel reads. It is Morpheme's choice.
 
 | `ItemList` field | Drawn as | If missing |
 | :--- | :--- | :--- |
 | `name` | the carousel's accessible name (`aria-label`) | the carousel has no label |
-| `url` | a "Show all" link after the carousel | no link |
 
 An item with a more specific type keeps its extra fields, and the `carousel` view doesn't draw them. See [Collections](../../develop/collections.md#items). An item's aspect ratio comes from its image's media record, which has a `width` and a `height`. See [Data](../../develop/data.md#references).
 
@@ -70,7 +68,7 @@ An item with a more specific type keeps its extra fields, and the `carousel` vie
 
 A carousel item has these states: enabled, hovered, focused, pressed and disabled. The token set has a group for each of the five.
 
-- Morpheme: an item with a `url` is directly actionable, and has all of them except disabled. The data model has no field that disables an item, so the disabled tokens are for a theme that needs them.
+- Morpheme: an item with a `url` is directly actionable, and has all of them except disabled, which Material 3 also lists. The data model has no field that disables an item, so the disabled tokens are for a theme that needs them.
 - Morpheme: an item without a `url` stays in its enabled state, because it has no action.
 
 Pointer states: tapping a carousel item changes the shape slightly and creates a touch ripple, the hover state provides a visual cue that the carousel item is interactive, and a click creates a ripple.
@@ -79,6 +77,7 @@ Pointer states: tapping a carousel item changes the shape slightly and creates a
 
 Carousel item dynamic widths:
 
+- There is no fixed width. Material 3 gives three dynamic widths, one each for large, medium and small items.
 - All kinds of carousel items dynamically adapt to the width of the container.
 - Large items have a customizable maximum width that's used to fit carousel items into the available space.
 - Small carousel items have a minimum width of 40dp and a maximum width of 56dp.
@@ -135,7 +134,7 @@ One deviation, on the key that follows a carousel item's link. The owner approve
 ## Read more
 
 - [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: measurements and token values.
-- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: the parts of a carousel item and what they hold.
+- [Carousel overview](https://m3.material.io/components/carousel/overview) in Material Design 3: what carousel items hold.
 - [Carousel accessibility](https://m3.material.io/components/carousel/accessibility) in Material Design 3: keyboard navigation and pointer states.
 - [Design tokens](../../foundations/design-tokens.md#names): how `md.comp` names become `--mo-` names.
 - [Collections](../../develop/collections.md#the-list-itself): the fields of the `ItemList` itself.

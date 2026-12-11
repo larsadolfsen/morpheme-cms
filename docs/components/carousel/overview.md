@@ -34,6 +34,8 @@ A carousel:
 
 Material 3 lists the web implementation as "Unavailable". Morpheme draws the carousel itself.
 
+Updates: in November 2025 Material 3 added a new carousel layout, uncontained multi-aspect ratio.
+
 ## When to use it
 
 Carousels display a scrollable list of items. Carousel items emphasize visuals, but can also contain brief text that adapts to the item size.

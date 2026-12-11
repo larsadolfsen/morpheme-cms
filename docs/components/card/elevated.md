@@ -52,7 +52,7 @@ The `cards` view stores the variant in `variant`, here `elevated`.
 
 ## Tokens
 
-A theme that uses the elevated card fills these tokens. The colors, opacities and sizes are the values of the Material 3 token table (Light, Default), which gives a hex value for every color, while the color section of the specs gives role names only. The container elevation levels and the shape are not given as text, so they come from the Material 3 token file for `md.comp.elevated-card` alone.
+A theme that uses the elevated card fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.elevated-card.json`, which resolves every token to a value.
 
 ```css
 :root {

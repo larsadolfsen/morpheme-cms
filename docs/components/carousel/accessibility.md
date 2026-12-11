@@ -45,7 +45,7 @@ itemListElement:
 </div>
 ```
 
-The example is Morpheme's mapping onto native elements. It is inferred. The `aria-label` is the `ItemList`'s `name`, and the "Show all" link goes to the `ItemList`'s `url`. Both are Morpheme's choice.
+The example is Morpheme's mapping onto native elements. It is inferred. The `aria-label` is the `ItemList`'s `name`. It is Morpheme's choice.
 
 A statement marked Morpheme is Morpheme's choice.
 
@@ -68,9 +68,9 @@ People should be able to use assistive technology to:
 
 Morpheme's choice:
 
-- The `ItemList`'s own `url` is where to see all its items. When the carousel has a `url`, a "Show all" link is drawn after the carousel, which is Morpheme's version of the Show all button.
-- A carousel without a `url` gets no link. On a page that scrolls vertically, the writer should add one, because carousels require "an accessible way to view all the items without horizontally scrolling".
-- The data model has no field for an arrow icon button, so the carousel doesn't draw one.
+- The block draws a Show all button after the carousel (`theme/blocks/carousel/View.tsx:247-251`). A script opens a page of its own with every item in a grid, and its back arrow returns (`theme/blocks/carousel/script.ts:62-65`).
+- When the carousel has a `header` setting, the block draws the header with an arrow icon button next to it instead of the Show all button (`View.tsx:207-217`). The page of all items then has the header as its title.
+- Both are native `button` elements, not links. The `ItemList`'s `url` is not what they open. How the data model's `header` and the collection's `url` relate is not checked on this page.
 
 ## Keyboard
 
@@ -91,7 +91,7 @@ Morpheme: a carousel item with a link follows it with Enter only. Space scrolls 
 - The carousel container has the container role, and is labelled appropriately.
 - Each carousel may have a different number of items, so the label reads out the total number of items and the current item in focus.
 
-Morpheme: the container is a `ul` whose `aria-label` is the `ItemList`'s `name`, and each item is an `li`. This mapping is inferred. Material 3 gives no HTML for its "container role", and this page doesn't say how a screen reader reads the label's item count.
+Morpheme: the container is a `div` with `role="region"`, `aria-roledescription="carousel"` and an `aria-label`. The label is the carousel's `name`, else its `header`, else the word "carousel" (`theme/blocks/carousel/View.tsx:222`). Material 3 gives no HTML for its "container role", so the choice of `region` is inferred. Inside it, a `ul` that the keyboard can reach has the same `aria-label`, and each item is an `li` with `aria-roledescription="slide"` and the label "N of M": its place and the total (`theme/ui/Carousel.tsx:124-141`). That label names the item's place, not the item in focus, and how a screen reader reads it is not checked.
 
 ## Pointer
 

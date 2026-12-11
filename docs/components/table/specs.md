@@ -32,7 +32,7 @@ These are Morpheme's parts, mapped from those:
 
 | Table part | Required | Mapped from |
 | :--- | :--- | :--- |
-| Caption | yes | `ItemList` `name` |
+| Caption | no | Morpheme: not drawn. The scroll box has an `aria-label` instead. |
 | Header row | yes | the field labels |
 | Row | yes, one for each item | List item container |
 | Name cell | yes | list item label text, with the leading icon or leading media |
@@ -43,9 +43,9 @@ These are Morpheme's parts, mapped from those:
 
 | Source | Drawn as |
 | :--- | :--- |
-| `ItemList` `name` | the `<caption>` |
-| `ItemList` `url` | a "Show all" link after the table |
-| item `name` | the name cell, linked by the item's `url` |
+| `ItemList` `name` | not drawn |
+| `ItemList` `url` | not drawn |
+| item `name` | the name cell, as plain text |
 | item `icon` or `image` | in the name cell, before the name |
 | item type fields, for example `offers` | a column for each field some item has |
 | item `description` | the last column |
@@ -57,14 +57,14 @@ These are Morpheme's parts, mapped from those:
 
 ## States
 
-A row with a `url` is a link. A list item has these state groups: Enabled, Enabled - Selected, Disabled, Disabled - Selected, Hovered, Hovered - Selected, Focused, Focused - Selected, Pressed (ripple), Pressed - Selected and Dragged (baseline only). A table draws these:
+A list item has these state groups: Enabled, Enabled - Selected, Disabled, Disabled - Selected, Hovered, Hovered - Selected, Focused, Focused - Selected, Pressed (ripple), Pressed - Selected and Dragged (baseline only). A table draws these:
 
 | State | Drawn |
 | :--- | :--- |
 | Enabled | yes |
-| Hovered | yes, for a row with a `url` |
-| Focused | yes, for a row with a `url` |
-| Pressed | yes, for a row with a `url` |
+| Hovered | no, because the block draws no link in a row |
+| Focused | no, because the block draws no link in a row |
+| Pressed | no, because the block draws no link in a row |
 | Disabled | no, because an item has no stored disabled state |
 | Selected states | no, because an item has no stored selection |
 | Dragged | no, because an item can't be dragged |

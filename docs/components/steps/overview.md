@@ -1,20 +1,23 @@
 # Steps
 
-Steps show items as numbered steps along a line, drawn from an `ItemList` block with `view: steps` whose items are `HowToStep`s.
+Steps show items as numbered steps along a line, drawn from an `ItemList` block with `view: steps` whose items are `ListItem`s in ascending order.
 
 ```block
 "@type": ItemList
 view: steps
 name: Get started
+itemListOrder: https://schema.org/ItemListOrderAscending
 itemListElement:
-  - "@type": HowToStep
+  - "@type": ListItem
+    position: 1
     name: Install
     description: Run the installer and open the editor.
-  - "@type": HowToStep
+  - "@type": ListItem
+    position: 2
     name: Write
     description: Add a page and write its first block.
-    url: /writing/
-  - "@type": HowToStep
+  - "@type": ListItem
+    position: 3
     name: Publish
     description: Publish the site from the editor.
 ```
@@ -30,7 +33,7 @@ Mapping a part's value onto steps is Morpheme's choice, and the pages say "infer
 
 ## Behavior
 
-Steps are an HTML `<ol>`. The list numbers the steps, so no number is stored. Steps take measurements, colors and states from the Material 3 parts, and take behavior from the `<ol>` (Morpheme's choice):
+Steps are an HTML `<ol>`. The `position` of a `ListItem` is the step's number, and the block draws the number from the step's place in the list. Steps take measurements, colors and states from the Material 3 parts, and take behavior from the `<ol>` (Morpheme's choice):
 
 - The order of `itemListElement` is the order of the steps.
 - The keyboard follows native elements: Tab reaches each link, and there is no arrow-key navigation.
@@ -55,31 +58,40 @@ The other views of an `ItemList` draw other components, so a list of items can c
 
 | Source | Drawn as |
 | :--- | :--- |
-| `ItemList` `name` | the accessible name of the list, as its `aria-label` |
-| `ItemList` `url` | a "Show all" link after the steps, when the `ItemList` has a `url` |
-| item `name` | the step's heading |
-| item `description` | the step's text |
-| item `url` | the heading links to this address |
+| `ItemList` `name` | not drawn |
+| `ItemList` `url` | not drawn |
+| item `name` | the step's heading, the stored `title` |
+| item `description` | the step's text, the stored `text` |
+| item `url` | not drawn |
 
 The `icon` and `image` of an item are kept and not drawn. See [Collections](../../develop/collections.md#items).
 
 ## HTML
 
-The stored data above is drawn as an ordered list. The number before each step is drawn by the list itself, with a CSS counter, so it is not in the markup:
+The stored data above is drawn as an ordered list. The number is drawn in the markup, hidden from screen readers, because the list's own numbering is not used (`theme/blocks/steps/StepList.tsx`):
 
 ```html
-<ol class="mo-steps" aria-label="Get started">
-  <li>
-    <h3>Install</h3>
-    <p>Run the installer and open the editor.</p>
+<ol class="mo-block-steps">
+  <li class="mo-block-steps__step">
+    <span aria-hidden="true" class="mo-block-steps__step-number">1</span>
+    <div class="mo-block-steps__step-body">
+      <h3 class="mo-block-steps__step-title">Install</h3>
+      <p class="mo-block-steps__step-text">Run the installer and open the editor.</p>
+    </div>
   </li>
-  <li>
-    <h3><a href="/writing/">Write</a></h3>
-    <p>Add a page and write its first block.</p>
+  <li class="mo-block-steps__step">
+    <span aria-hidden="true" class="mo-block-steps__step-number">2</span>
+    <div class="mo-block-steps__step-body">
+      <h3 class="mo-block-steps__step-title">Write</h3>
+      <p class="mo-block-steps__step-text">Add a page and write its first block.</p>
+    </div>
   </li>
-  <li>
-    <h3>Publish</h3>
-    <p>Publish the site from the editor.</p>
+  <li class="mo-block-steps__step">
+    <span aria-hidden="true" class="mo-block-steps__step-number">3</span>
+    <div class="mo-block-steps__step-body">
+      <h3 class="mo-block-steps__step-title">Publish</h3>
+      <p class="mo-block-steps__step-text">Publish the site from the editor.</p>
+    </div>
   </li>
 </ol>
 ```

@@ -17,9 +17,10 @@ The container is the only required element of a card. Every other element is opt
 | :--- | :--- | :--- |
 | Container | | Holds all the elements. Its size comes from them, and it expresses the card's elevation. |
 | Thumbnail or image | `image`, or `icon` | A thumbnail is an avatar or a logo. An image is a photo, an illustration or another graphic. |
-| Headline | `name` | The subject of the card. |
-| Subhead | `author`, `datePublished` | Smaller text elements, such as an article byline or a tagged location. Morpheme: the author is the byline, and the publish date is shown next to it. |
+| Button | | An action in the card. Morpheme: not drawn, because the data model has no field for a button. |
 | Supporting text | `description` | Body content, such as a summary. |
+| Subhead | `author`, `datePublished` | Smaller text elements, such as an article byline or a tagged location. Morpheme: the author is the byline, and the publish date is shown next to it. |
+| Headline | `name` | The subject of the card. |
 
 ## Parts Morpheme draws
 
@@ -36,7 +37,7 @@ Drawn from the stored data:
 
 Not drawn:
 
-- Buttons and other actions in the card. A card with a `url` is one link and has no buttons. A card without a `url` has no actions, because the data model has no field for a button.
+- Buttons and other actions in the card. A card with a `url` is one link, and Morpheme draws no buttons in it. A card without a `url` is a container with no actions, because the data model has no field for a button.
 - Linked text in the supporting text. The supporting text is plain text.
 - Dividers.
 - Video.
@@ -79,9 +80,9 @@ Each variant has these states: enabled, disabled, hovered, focused, pressed and 
 
 Each variant has its own tokens, such as `md.comp.elevated-card.container.color`. In Morpheme a token is `--mo-` followed by the Material 3 name without its `md.comp.` prefix, as [Design tokens](../../foundations/design-tokens.md) says. A card takes its tokens from its variant: `--mo-elevated-card-…`, `--mo-filled-card-…` and `--mo-outlined-card-…`.
 
-The variant pages list the values in the base theme. The elevation levels and the shape token are not given as text, so their values come from the token file in `docs/m3-tokens` alone.
+The variant pages list the values in the base theme. They come from the token files in `docs/m3-tokens`. The Specs tab prints the shape as a 12dp corner radius.
 
-The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state. `hover`, `focus`, `pressed` and `dragged` have a container elevation, a state layer color and a state layer opacity. `disabled` has no state layer: the elevated and filled cards have a container elevation, container opacity and container color, and the outlined card has a container elevation, an outline color and an outline opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and an outline color for the `hover`, `focus`, `pressed` and `dragged` states.
+The groups below come from the token files. The Specs tab itself lists only Container, and Outline for the outlined card. The groups every variant has are `container` (color, elevation, shape, shadow color and surface tint layer), `icon` (color and size), and one group per state. `hover`, `focus`, `pressed` and `dragged` have a container elevation, a state layer color and a state layer opacity. `disabled` has no state layer: the elevated and filled cards have a container elevation, container opacity and container color, and the outlined card has a container elevation, an outline color and an outline opacity. `focus` also has the focus indicator's color, thickness and outline offset. The outlined card adds `outline`: its width and color, and an outline color for the `hover`, `focus`, `pressed` and `dragged` states.
 
 ## Deviations from Material 3
 

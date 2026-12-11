@@ -34,7 +34,8 @@ itemListElement:
 
 - On a compact breakpoint, consider swapping cards for lists, which show images and text in a more compact form. Keep the controls and actions.
 
-- Card content that is taller than the maximum card height is truncated and doesn't scroll, but can be shown by expanding the card.
+- Card content that is taller than the maximum card height can be shown by expanding the card. On a desktop device, card content can expand and scroll within a card.
+- Reserve the expanding pattern, a container transform, for hero moments.
 
 Morpheme: a collection is one `ItemList` block. See [Collections](../../develop/collections.md).
 

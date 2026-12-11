@@ -56,40 +56,45 @@ The columns are the fields that any item has, in a fixed order, and nothing abou
 | 3 | the text | `description` |
 
 - The column header is the field's label from the site's language file.
-- The `ItemList`'s own `name` is the table's `<caption>`, and its `url` is a "Show all" link after the table. See [The list itself](../../develop/collections.md#the-list-itself).
+- Morpheme: the block draws no `<caption>` and no "Show all" link. The scroll box is named with `aria-label`.
 - An item whose type field is empty leaves the cell empty.
 
 ## HTML
 
-The stored data above is drawn as a native table. The headers "Name", "Price" and "Description" are examples: a real header is the field's label from the site's language file.
+The block draws the stored data as a native table in an outlined card that scrolls sideways on a narrow screen. The headers "Name", "Price" and "Description" are examples. The code draws a table's cells as plain text, in the order of the stored columns (`theme/blocks/table/View.tsx`).
 
 ```html
-<table class="mo-table">
-  <caption>Plans</caption>
-  <thead>
-    <tr>
-      <th scope="col">Name</th>
-      <th scope="col">Price</th>
-      <th scope="col">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row"><a href="/products/basic/">Basic</a></th>
-      <td>€9</td>
-      <td>One site and a free domain.</td>
-    </tr>
-    <tr>
-      <th scope="row"><a href="/products/pro/">Pro</a></th>
-      <td>€19</td>
-      <td>Everything in Basic, plus a custom domain.</td>
-    </tr>
-  </tbody>
-</table>
-<a href="/pricing/">Show all</a>
+<div
+  class="mo-card mo-is-outlined mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
+  role="region"
+  aria-label="Table"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col" class="mo-block-table__left">Name</th>
+        <th scope="col" class="mo-block-table__right">Price</th>
+        <th scope="col" class="mo-block-table__left">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mo-block-table__left">Basic</td>
+        <td class="mo-block-table__right">€9</td>
+        <td class="mo-block-table__left">One site and a free domain.</td>
+      </tr>
+      <tr>
+        <td class="mo-block-table__left">Pro</td>
+        <td class="mo-block-table__right">€19</td>
+        <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 ```
 
-The `th scope="row"` on the name cell is Morpheme's choice, so a screen reader announces the item's name with each value.
+The `aria-label` is the word "Table" in the site's language. The header row is `thead` with `th scope="col"`, and every other cell is a `td`. The class on a cell is its column's alignment: `left`, `center` or `right`.
 
 ## Tokens
 
