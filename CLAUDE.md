@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Morpheme is a CMS that is faster, safer and simpler than WordPress, built for the people who write with it and for vibe coders and the AI they build with. We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
+Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site owners and writers who use it, and for the vibe coders and the AI who build with it. Test every decision against this: does it make the CMS faster, safer or simpler for them? We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
 This file sets the foundation that every session follows. Each job has its own skill in `.claude/skills/`, and each rule is written in one place only. `AGENTS.md` points here.
 
@@ -31,12 +31,11 @@ A deviation from a source needs the owner's yes.
 ## Roles
 
 - **Owner:** decides what Morpheme does, approves deviations and new dependencies, reviews each feature and releases.
-- **Project Lead (PL):** decides architecture, starts the PM and answers its questions. Runs on Opus.
-- **Project manager (PM):** runs the work: tasks, developer sessions, QA, merges and bugs. One PM at a time.
+- **Project manager (PM):** the only layer between the owner and the work. Decides architecture, splits features into tasks, starts developer sessions and QA, merges and handles bugs. Runs on Opus. One PM at a time.
 - **Developer:** builds or fixes one task as one pull request.
 - **QA:** a short-lived subagent that tests one pull request on its Preview and reports.
 
-Questions go one step up: developer to PM, PM to PL, PL to owner. Your lead is the next step up. The owner reports bugs to the PM.
+Questions go one step up: developer to PM, PM to owner. Your lead is the next step up. The owner reports bugs to the PM.
 
 ## Communication
 
@@ -89,8 +88,7 @@ Load the skill that fits before you start. Never work from memory of a skill, an
 
 | Skill | Load it when |
 | :--- | :--- |
-| `pl` | the owner makes the session the Project Lead (`/pl`) |
-| `pm` | the PL or the owner makes the session the PM (`/pm`) |
+| `pm` | the owner makes the session the PM (`/pm`) |
 | `dev` | the session builds or fixes something as a developer |
 | `qa` | the PM starts a QA subagent for a pull request |
 | `docs` | a page on morpheme.dev (`docs/`) is written or changed |
