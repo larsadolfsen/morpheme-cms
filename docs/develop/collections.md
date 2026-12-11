@@ -97,3 +97,7 @@ numberOfItems: 3
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: its layouts and how items scroll.
 - [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
 - [Data](data.md): how content and its fields are stored.
+
+## Notes
+
+- The carousel's Show all is a button, not a link to the list's `url` (`theme/blocks/carousel/View.tsx:247-251`). No other view has a Show all (`theme/blocks/`).
