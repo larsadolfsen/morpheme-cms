@@ -1,103 +1,119 @@
 # Collections
 
-Every list of items on a page, from cards to a table, is one `ItemList` block whose `view` decides how it looks.
+Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
 
-```block
-"@type": ItemList
-view: cards
-variant: filled
-name: Why Morpheme
-url: /why/
-itemListElement:
-  - name: Fast
-    description: Static pages served from the edge.
-    image: /media/fast.webp
-    url: /speed/
-  - name: Safe
-    description: No database and no plugins to patch.
-    icon: shield
+A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4m9",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages open in a moment.",
+        "image": {
+          "@id": "m3q7z"
+        },
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "icon": "shield",
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "Built to keep your content safe."
+      }
+    }
+  ]
+}
 ```
 
-## The list itself
-
-The `ItemList` has a `name` and a `url` of its own, with the same schema.org names as an item:
+## The block
 
 | Field | Value |
 | :--- | :--- |
-| `name` | The collection's accessible name: the `aria-label` of the list, or the `<caption>` of a table. |
-| `url` | A path such as `/why/`, where to see all the items. |
+| `itemListElement` | The entries, in order |
+| `componentType` | The component and variant that shows the entries, like `FilledCard`. See [Components](#components) |
+| `columnSpan` | How many grid columns each entry is wide |
+| `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
+| `url` | A path to a page with all the entries |
+| `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Read entries](#read-entries) |
+| `numberOfItems` | How many entries the site reads from the `source` |
 
-Both are optional. Without a `name` the collection has no accessible name.
+A block stores no heading or intro of its own. They're the page's own text, written right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
 
-## Items
+## Entries
 
-All items share one shape, so switching the view never drops data:
+Every entry is a `ListItem` with two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is:
 
-| Field | Value |
+| Part | Fields |
 | :--- | :--- |
-| `name` | The item's title. |
-| `description` | Its text. |
-| `image` | A path to an image. |
-| `url` | Where the item links. |
-| `icon` | A Material Symbols name. |
+| `ListItem` | `position`, `icon`, `containerColor`, `iconColor`, `divider` |
+| `item` | `@type`, `name`, `disambiguatingDescription`, `description`, `url`, `image`, `video`, `offers`, `potentialAction` |
 
-An item is a `ListItem`, and a `ListItem` leaves out its `@type`. An item has a more specific type only when its content is one, and then it can carry that type's fields:
+- An image is a reference to its media record, like `{ "@id": "m3q7z" }`. The record holds the file and its alt text in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
+- An entry about a page or post holds only the page's `@id` in its `item`, so it always shows the page as it is now
+- `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
 
-| Type | When | Extra fields |
-| :--- | :--- | :--- |
-| `Product` | the item is for sale | `offers` |
-| `Event` | the item happens at a time | `startDate`, `endDate`, `location` |
-| `BlogPosting` | the item is a post | `datePublished`, `author` |
-| `Review` | the item is a quote from a customer | `author`; `description` is the quote |
-| `Question` | the item is a question; `description` is its answer | |
-| `HowToStep` | the item is a step in the `steps` view | |
+Every component reads these same fields. The [data model](../foundations/data-model.md#entries) describes each one and where each component shows it.
 
-`Thing` is never used. A view that doesn't show a field keeps it, and the field returns when you switch back.
+## Components
 
-## Views
+`componentType` is the component's name for the variant, written like a schema.org type name:
 
-The editor's insert menu offers each view as its own choice. Each view is a Material 3 component, or a component built from Material 3 parts.
+| Component | `componentType` |
+| :--- | :--- |
+| [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
+| [Carousel](../components/carousel/overview.md) | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
+| [List](../components/list/overview.md) | `StandardList`, `SegmentedList` |
+| [Button group](../components/button-group/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup` |
+| [Expandable list](../components/expandable-list/overview.md) | `StandardExpandableList`, `SegmentedExpandableList` |
+| [Data table](../components/table/overview.md) | `DataTable` |
+| [Steps](../components/steps/overview.md) | `Steps` |
 
-| `view` | Shows the items as | Component |
-| :--- | :--- | :--- |
-| `cards` | cards | Card |
-| `list` | a list | List |
-| `table` | a table with one row per item | Table |
-| `carousel` | a carousel | Carousel |
-| `image-grid` | a grid of images | Image grid |
-| `testimonials` | quotes from `Review` items | Card |
-| `price-cards` | cards for `Product` items with their `offers` | Card |
-| `steps` | numbered `HowToStep` items | Steps |
-| `expand` | items that open to show their `description` | Expandable list |
-| `posts` | the site's latest published posts | Card |
-| `buttons` | buttons | Button |
+- The editor's insert menu offers each component as its own choice
+- Changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
+- Images are entries too. Cards that show only an image, 2 columns wide, make a grid of photos, and changing `componentType` makes them a carousel
 
-Table, Image grid, Steps and Expandable list aren't Material 3 components. Each is built from Material 3 parts.
+## Read entries
 
-## Variants
+A block can read its entries from the site instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
-A component can have variants. A writer picks one for a block with `variant`, whose value is Material 3's name for the variant in kebab case, such as `filled` for a card. When `variant` is left out, the block uses the default that the component's page names. Each component page lists its variants.
-
-Switching `view` keeps the data of the items. A `variant` that the new view doesn't have is dropped.
-
-## Posts
-
-A `posts` list has no stored items. It shows the site's published `BlogPosting`s, newest first. `numberOfItems` limits how many.
-
-```block
-"@type": ItemList
-view: posts
-numberOfItems: 3
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "source": "/blog/",
+  "numberOfItems": 3,
+  "itemListOrder": "https://schema.org/ItemListOrderDescending"
+}
 ```
+
+- A block has either `source` or `itemListElement`, never both
+- It changes into any other component like a block with stored entries
+- The site reads the entries from the collection's index, so it never opens each post
 
 ## Read more
 
-- [ItemList](https://schema.org/ItemList) on schema.org: the type behind a collection and its `itemListElement`.
-- [Data](data.md): how content and its fields are stored.
-- [Cards](https://m3.material.io/components/cards) in Material Design 3: when to use a card and its three variants.
-- [Lists](https://m3.material.io/components/lists) in Material Design 3: continuous, vertical indexes of text and images.
-- [Carousel](https://m3.material.io/components/carousel) in Material Design 3: its layouts and how items scroll.
+- [Data model](../foundations/data-model.md): every field of a block and an entry, the item types, and where each component shows each part
+- [Data](data.md): how each block is stored as a row and how a site reads it
+- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org: the types behind a block and its entries
+- [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3: when to use each component and its variants
 
 ## Notes
 
-- The carousel's Show all is a button, not a link to the list's `url` (`theme/blocks/carousel/View.tsx:247-251`). No other view has a Show all (`theme/blocks/`).
+- The code doesn't store blocks this way yet. A block is a `<div data-block="cards" data-props="…">` in the page's Markdown (`demo/src/content/pages/blocks-cards.md`), named by its block folder in `theme/blocks/` (`cards`, `list`, `table`, `carousel`, `imagegrid`, `testimonials`, `pricecards`, `steps`, `expand`, `posts`, `buttons`), with the variant in fields like `design` and a heading of its own (`src/standard/cards/view.ts`)
+- Testimonials and price cards aren't components. Each becomes an app, per the [decisions](../foundations/decisions.md)
+- The carousel's Show all is a button, not a link to the block's `url` (`theme/blocks/carousel/View.tsx:247-251`). No other block has a Show all (`theme/blocks/`)

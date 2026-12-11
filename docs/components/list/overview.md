@@ -1,37 +1,79 @@
 # List
 
-A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two styles: standard or segmented.
+A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
 
-```block
-"@type": ItemList
-componentType: StandardList
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    icon: bolt
-    item:
-      "@type": Thing
-      name: Fast
-      description: Pages are served from the edge.
-      url: /speed/
-  - "@type": ListItem
-    position: 2
-    icon: shield
-    item:
-      "@type": Thing
-      name: Safe
-      description: There's no plugin to attack.
-      url: /security/
+A `StandardList` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b7k3",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "icon": "bolt",
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge.",
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "icon": "shield",
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "There's no plugin to attack.",
+        "url": "/security/"
+      }
+    }
+  ]
+}
 ```
 
-## Component types
+## Variants
 
-| `componentType` | Page |
+| Variant | `componentType` |
 | :--- | :--- |
-| `StandardList` | [Standard list](standard.md) |
-| `SegmentedList` | [Segmented list](segmented.md) |
+| [Standard list](standard.md) | `StandardList` |
+| [Segmented list](segmented.md) | `SegmentedList` |
 
-Morpheme uses Material 3's expressive list, and the two values are its two styles. The styles are a visual choice: changing `componentType` between them changes only how the rows look.
+The two values are the two styles of the expressive list. The styles are a visual choice: changing `componentType` between them changes only how the rows look.
+
+## Add a list
+
+1. In the editor, open the insert menu and choose **List**.
+2. In the block's settings, choose a variant.
+
+Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+
+## Markup
+
+A list is a `ul`, named by the heading right above the block. A row with a `url` is an `a`, and a row without one is a `div`:
+
+```html
+<h2 id="features">Features</h2>
+<ul class="mo-list mo-is-not-prose mo-block-list" aria-labelledby="features">
+  <li>
+    <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
+      <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
+      <span class="mo-list__item-content">
+        <span class="mo-list__item-headline">Fast</span>
+        <span class="mo-list__item-supporting">Pages are served from the edge.</span>
+      </span>
+    </a>
+  </li>
+</ul>
+```
+
+Each variant page has the full markup and the tokens a theme fills.
 
 ## Fields
 
@@ -52,31 +94,12 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 The block sets what leads a row with an image: an avatar, a square image, or a landscape image. It can also limit how many rows show, with the rest behind a Show more button.
 
-Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/data-model.md#grid).
-
-## Markup
-
-A list is a `ul`. A row with a `url` is an `a`, and a row without one is a `div`:
-
-```html
-<ul class="mo-list mo-is-not-prose mo-block-list">
-  <li>
-    <a class="mo-list__item-container mo-list__item-two-line" href="/speed/">
-      <span class="mo-list__item-leading mo-list__item-leading-icon">…</span>
-      <span class="mo-list__item-content">
-        <span class="mo-list__item-headline">Fast</span>
-        <span class="mo-list__item-supporting">Pages are served from the edge.</span>
-      </span>
-    </a>
-  </li>
-</ul>
-```
-
-Each variant page has the full markup and the tokens a theme fills.
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout.md#grid).
 
 ## Accessibility
 
-- A list is a native `ul`, and a row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
+- A list is a native `ul`, named by the heading right above the block with `aria-labelledby`. The block stores no name of its own
+- A row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
 - A list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles
 - A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names
 - Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`
@@ -92,7 +115,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Expandable list](../expandable-list/overview.md), for rows that open to show more
-- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/lists/overview), [Specs](https://m3.material.io/components/lists/specs), [Guidelines](https://m3.material.io/components/lists/guidelines), and [Accessibility](https://m3.material.io/components/lists/accessibility) of lists in Material 3
 
 ## Notes
@@ -101,3 +124,4 @@ Each variant page has the full markup and the tokens a theme fills.
 - The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item` (`ListRow` in `src/standard/list/view.ts:17`)
 - The code's rows have no overline, no trailing price, and no leading video (`ListRow` in `src/standard/list/view.ts:17`)
 - The code stores a row's buttons as `buttons`, not `potentialAction` (`ListRow` in `src/standard/list/view.ts:17`)
+- The code doesn't name the list with the heading above it: the `ul` has no `aria-labelledby` (`theme/blocks/list/`)

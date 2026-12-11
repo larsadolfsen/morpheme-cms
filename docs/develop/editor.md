@@ -8,21 +8,21 @@ https://example.com/editor/
 
 ## Sign in
 
-- You sign in with GitHub. The site's Worker holds the session, and the browser never sees a GitHub token.
-- Each person who can write to the site's repository can sign in.
+- A proven sign-in provider handles sign-in. Morpheme never keeps passwords of its own.
+- Morpheme has its own accounts and roles, which decide who can write on the site.
 
 ## Write
 
 - The editor shows a page as the site does, with the site's theme, and you type in place.
-- The insert menu adds a block. Each [collection](collections.md) view is its own choice, such as Cards or Table.
+- The insert menu adds a block. Each [component](collections.md#components) is its own choice, such as Filled card or Data table.
 - A block's text is typed in place. Its other fields, such as an image, a link or a date, are in the block's settings.
-- Images are uploaded to `public/media/`, and the editor asks for alt text when you add one.
+- An uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for the image to be marked as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
 
 ## Save and publish
 
-- Each save is one commit to the site's repository.
+- A save writes the entry and its summary in the collection's index in one transaction, then clears the changed pages from the cache. The change shows on the site within seconds. See [Saving](data.md#saving).
 - A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
-- Publish puts it on the site. Cloudflare builds and deploys the site after each commit.
+- Publish puts it on the site.
 - A published page with a future `datePublished` appears at that time.
 
 ## Make it yours
@@ -33,7 +33,16 @@ https://example.com/editor/
 
 ## Read more
 
-- [Data](data.md): how pages, posts and products are stored, and what `Draft` and `Published` mean.
-- [Collections](collections.md): the views the insert menu offers.
+- [Data](data.md): how pages, posts and products are stored and saved.
+- [Data model](../foundations/data-model.md): every field, and what `Draft` and `Published` mean.
+- [Collections](collections.md): the components the insert menu offers.
 - [Themes](themes.md): how the site's theme and the editor's theme are chosen.
 - [Apps](apps.md): how an app adds pages, widgets and settings to the editor.
+
+## Notes
+
+- Which sign-in provider Morpheme uses, and which roles it has, isn't decided yet.
+- Today you sign in with GitHub, and each person who can write to the site's repository can sign in (`src/github.ts`, `worker/oauth.js`).
+- Today each save is one commit to the site's repository (`src/github.ts`), and Cloudflare builds and deploys the site after each commit.
+- Today uploaded images are stored in the site's repository, in `public/images/uploads/` (`scripts/responsive-images.mjs`).
+- Today each person picks only light, dark or automatic colors for the editor, not another theme (`src/theme.ts`).

@@ -2,14 +2,21 @@
 
 Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them.
 
-```block
-"@type": ItemList
-componentType: FilledCard
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    name: Fast
-    description: Static pages served from the edge.
+A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Fast",
+      "description": "Static pages served from the edge."
+    }
+  ]
+}
 ```
 
 ## Sources

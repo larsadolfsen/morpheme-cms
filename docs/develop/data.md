@@ -27,6 +27,10 @@ This shows the three newest posts tagged `recipes`. It works the same on every h
 
 The SQLite database is D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Images and videos are never in the database. Their media record holds the address, size, and alt text.
 
+## Rows
+
+Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](../foundations/data-model.md#rows) for the columns.
+
 ## Storage interface
 
 Morpheme has one storage interface. Each service has an adapter for it, the only code that knows that service. Adding a service means writing its adapter, and nothing else.
@@ -67,7 +71,7 @@ Nothing else writes content. An app saves its own content types through the same
 
 ## Images
 
-Images are resized when they're uploaded, or by the host's image service, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/data-model.md#every-image-is-an-imageobject).
+Images are resized when they're uploaded, or by the host's image service, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
 
 ## JSON-LD
 

@@ -1,37 +1,59 @@
 # Standard list
 
-A standard list is a list with `componentType: StandardList`, and this page has its stored data, its markup, and the tokens a theme fills.
+A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other.
+
+A `StandardList` block with 2 entries, each with a square leading image, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b7k3",
+  "componentType": "StandardList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Getting started",
+        "description": "Build a first site in minutes.",
+        "image": {
+          "@id": "m4gs"
+        },
+        "url": "/get-started/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Writing",
+        "description": "Blocks, components and the editor.",
+        "image": {
+          "@id": "m5wr"
+        },
+        "url": "/writing/"
+      }
+    }
+  ]
+}
+```
 
 ## Stored data
 
-```block
-"@type": ItemList
-componentType: StandardList
-itemListElement:
-  - "@type": ListItem
-    position: 1
-    item:
-      "@type": Thing
-      name: Getting started
-      description: Build a first site in minutes.
-      image: { "@id": m4gs }
-      url: /get-started/
-  - "@type": ListItem
-    position: 2
-    item:
-      "@type": Thing
-      name: Writing
-      description: Blocks, views and the editor.
-      image: { "@id": m5wr }
-      url: /writing/
-```
-
-The block shows each `image` as a square leading image.
+- Each `image` is a reference to a media record by its `@id`. The block shows it as a square leading image.
+- Each entry has a `url`, so the whole row is one link.
 
 ## HTML
 
+The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
+
 ```html
-<ul class="mo-list mo-is-not-prose mo-block-list">
+<h2 id="guides">Guides</h2>
+<ul class="mo-list mo-is-not-prose mo-block-list" aria-labelledby="guides">
   <li>
     <a class="mo-list__item-container mo-list__item-two-line" href="/get-started/">
       <span class="mo-list__item-leading mo-list__item-leading-image">
@@ -53,7 +75,7 @@ The block shows each `image` as a square leading image.
       </span>
       <span class="mo-list__item-content">
         <span class="mo-list__item-headline">Writing</span>
-        <span class="mo-list__item-supporting">Blocks, views and the editor.</span>
+        <span class="mo-list__item-supporting">Blocks, components and the editor.</span>
       </span>
       <span class="mo-list__item-trailing">
         <svg width="24" height="24" fill="currentColor" aria-hidden="true" viewBox="…">…</svg>
@@ -63,9 +85,11 @@ The block shows each `image` as a square leading image.
 </ul>
 ```
 
-The `svg` content is the icon's paths, left out here. The `alt` is empty because the headline already names the item. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-block-more` wrapper with its Show more button.
+The `svg` content is the icon's paths, left out here. The `alt` is empty because the media records `m4gs` and `m5wr` are marked `decorative`: the headline already names the item. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-block-more` wrapper with its Show more button.
 
 ## Tokens
+
+A theme that uses the standard list fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.list.json`.
 
 ```css
 :root {
@@ -81,5 +105,5 @@ The `svg` content is the icon's paths, left out here. The `alt` is empty because
 ## Read more
 
 - [List](overview.md), for the fields a list reads, its accessibility, and its deviations from Material 3
-- [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens
