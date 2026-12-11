@@ -305,7 +305,7 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - When the writer chooses an image, `image` holds it
-- When the writer hasn't, the featured image is always the first image in the page's image blocks: on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page, and the editor works out the first image on every save and puts it in the [index](#index), so it follows the content
+- When the writer hasn't, the featured image is always the first image in the page's image blocks that isn't decorative: on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page, and the editor works out that image on every save and puts it in the [index](#index), so it follows the content
 - A page with no images has no featured image
 
 ### Share image
@@ -314,7 +314,7 @@ The image social media shows when a page is shared is its `shareImage`, a use of
 
 1. `shareImage`, when the writer chose one
 2. The featured image in `image`
-3. The first image in the page's image blocks
+3. The first image in the page's image blocks that isn't decorative
 
 `shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
 
