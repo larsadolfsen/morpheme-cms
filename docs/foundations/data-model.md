@@ -263,6 +263,10 @@ An image is always an `ImageObject`, wherever it is: in an image block, in an en
 | `""` | Decorative, on purpose | `alt=""`, which screen readers skip |
 | Missing | Not filled in yet | `alt=""`, and the site check reports it |
 
+An `ImageObject` also holds the original file's `width` and `height` in pixels. The editor reads them from the file on upload, and the writer never types them. They give the browser the image's shape before it loads, so the page doesn't jump.
+
+The site works out the sizes it serves from the block's `columnSpan` and `breakpoints`, and writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
+
 ### Every video is a VideoObject
 
 A video is always a `VideoObject`:
