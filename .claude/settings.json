@@ -18,5 +18,18 @@
     "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/statusline.mjs\"",
     "padding": 2,
     "refreshInterval": 5
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Your context was just compressed, and the skills you loaded are now only a summary. Before anything else, load your role skill again with the Skill tool (pl, pm, dev or qa) and every other skill your current work needs. Then check your recent decisions against CLAUDE.md and those skills.'"
+          }
+        ]
+      }
+    ]
   }
 }
