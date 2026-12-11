@@ -61,7 +61,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 
 ## Entries
 
-Every entry in a list is a `ListItem`, whatever component shows it. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
+Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, the blocks an app adds included, so any block can change into another without losing data. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
 
 | Part | Field | Holds |
 | :--- | :--- | :--- |

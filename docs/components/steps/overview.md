@@ -118,7 +118,6 @@ None. Material 3 has no steps component.
 
 ## Notes
 
-- The owner's spec of 3 December keeps Steps out of the shared item. This page shows steps as `ListItem` entries with a `HowToStep` `item`, like every other list. Is that right?
 - The code stores a step as `title` and `text`, in the order of the list, and draws the number from the step's place (`src/standard/steps/index.tsx:21-29`, `theme/blocks/steps/StepList.tsx:12`). `position` and `itemListOrder` aren't stored
 - The code has no `url` on a step (`theme/blocks/steps/StepList.tsx:6-20`)
 - `--mo-sys-measurement-space150` isn't in the code
