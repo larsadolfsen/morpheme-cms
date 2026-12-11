@@ -74,12 +74,12 @@ Every decision follows a source. Read the source itself, never your memory of it
 
 ## Pull requests
 
-- Branch from `main` and target `main`. I review and merge.
+- Branch from `main` and target `main`.
 - Add a changeset: `npx changeset` with one plain English sentence for site owners, or `npx changeset --empty` when nothing changes for them.
 - If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request.
 - The description has **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**.
-- Before you hand it to me, the CI job `check` is green and you have run **How to test** on the Preview yourself.
-- Never release, publish or tag on npm, or merge the Release PR. Only I release (skill `release`).
+- Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Then tell me what merged.
+- Only I release, to `next` and `latest`. Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask for a release (skill `release`). Never publish or tag on npm yourself.
 
 ## Order of work
 
