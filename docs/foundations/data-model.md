@@ -52,7 +52,9 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | Field | Value |
 | :--- | :--- |
 | `itemListElement` | The items, in order |
-| `componentType` | The Material 3 component and variant that shows the items |
+| `componentType` | The Material 3 component and variant that shows the items in a compact window |
+| `layout` | The layout that places the items, like `Feed` |
+| `breakpoints` | Changes from a breakpoint upward |
 | `name` | The list's name, which screen readers announce |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like steps |
@@ -146,6 +148,26 @@ item:
 
 A component without a place for the price doesn't show it, and keeps it. A card never shows a price.
 
+## Layouts
+
+A block has a layout as well as a component. The layout places the entries on the page and says how they change across Material 3's breakpoints: compact, medium, expanded, large, and extra-large.
+
+```block
+"@type": ItemList
+componentType: StandardList
+layout: Feed
+breakpoints:
+  medium:
+    componentType: FilledCard
+  expanded:
+    componentType: DataTable
+```
+
+- Compact comes first. The block's own `componentType` is what a compact window shows, and the writer can choose any component there
+- `breakpoints` holds only changes. A change starts at its breakpoint and holds for every larger one, until a later change replaces it. In the example, compact shows a list, medium shows filled cards, and expanded, large, and extra-large show a data table
+- A layout, like Material 3's Feed, gives starting choices for each breakpoint. Whatever the writer chooses wins over them
+- Changing the component at a breakpoint changes no data, because every component reads the same entries
+
 ## Component type
 
 `componentType` says which Material 3 component and variant shows a block. Its value is Material 3's name for the variant, written like a schema.org type name:
@@ -178,16 +200,18 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
+- `componentType`, `layout`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds five fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds seven fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
+| `layout` | On the `ItemList`: the layout that places the entries, like `Feed` | schema.org has no field for how a list is laid out |
+| `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
@@ -215,3 +239,4 @@ schema.org has no field for how a list looks. Morpheme adds five fields of its o
 - Material 3 has no expandable list, data table, steps, or image grid, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
+- Which layouts Morpheme has, and the starting choices of each, aren't decided yet. Material 3's canonical layouts are feed, list-detail, and supporting pane
