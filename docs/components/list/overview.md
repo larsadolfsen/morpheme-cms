@@ -52,6 +52,8 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 The block sets what leads a row with an image: an avatar, a square image, or a landscape image. It can also limit how many rows show, with the rest behind a Show more button.
 
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 A list is a `ul`. A row with a `url` is an `a`, and a row without one is a `div`:

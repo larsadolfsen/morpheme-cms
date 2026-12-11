@@ -48,6 +48,8 @@ Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundati
 
 Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
 
+Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 Steps are an `ol`. The number is drawn in the markup and hidden from screen readers, because the list's own numbering isn't used:

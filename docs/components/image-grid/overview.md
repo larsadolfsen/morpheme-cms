@@ -26,7 +26,7 @@ itemListElement:
       image: /media/studio.webp
 ```
 
-Material 3 has no image grid. A grid is a layout in Material 3, and each tile is a Material 3 card.
+Material 3 has no image grid. Its Grids & spacing foundation places content on a column grid, and each tile is a Material 3 card.
 
 ## Component types
 
@@ -46,6 +46,8 @@ An image grid reads the entry's `ListItem` and its `item`, as [Data model](../..
 | `name` | `item` | The caption. Without one, the caption from the image's media record shows |
 
 An image grid keeps every other field and doesn't show it. The block can also fill the grid with the images and videos that have certain tags, instead of stored entries.
+
+Tiles sit on the grid. Without `columnSpan`, a tile is 2 columns wide: 2 per row at compact, 4 at medium, and 6 at expanded and wider. See [Grid](../../foundations/data-model.md#grid).
 
 ## Markup
 
@@ -175,6 +177,5 @@ None. Material 3 has no image grid.
 ## Notes
 
 - `ImageGrid` is a name of Morpheme's own. Material 3 has no image grid, so the name needs the owner's approval
-- The owner decided a grid is a layout in Material 3, not a component. Should this page move to a Layouts section?
 - The code stores the tile's card variant as `filled`, `elevated`, or `outlined`. The data model has no place for a card variant inside another component. Where does it go?
 - The code links a tile to its image file, not to the `item`'s `url`, and shows no headline (`theme/blocks/imagegrid/View.tsx:87`)

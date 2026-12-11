@@ -41,6 +41,8 @@ A button group reads the entry's `ListItem` and its `item`, as [Data model](../.
 
 A button group keeps every other field and doesn't show it. Every button is small and round, and none is a toggle.
 
+A button group sizes its buttons to their labels and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 The group is a `div` with the `group` role and a name. Each button is an `a`:

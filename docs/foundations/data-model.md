@@ -52,9 +52,8 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | Field | Value |
 | :--- | :--- |
 | `itemListElement` | The items, in order |
-| `componentType` | The Material 3 component and variant that shows the items in a compact window |
-| `layout` | The layout that places the items, like `Feed` |
-| `columns` | How many items sit in a row in a compact window |
+| `componentType` | The Material 3 component and variant that shows the items |
+| `columnSpan` | How many grid columns each item is wide |
 | `breakpoints` | Changes from a breakpoint upward |
 | `name` | The list's name, which screen readers announce |
 | `url` | A path to a page with all the items |
@@ -149,38 +148,37 @@ item:
 
 A component without a place for the price doesn't show it, and keeps it. A card never shows a price.
 
-## Layouts
+## Grid
 
-A block has a layout as well as a component. The layout places the entries on the page and says how they change across Material 3's breakpoints: compact, medium, expanded, large, and extra-large.
+Most components place their entries on Material 3's column grid, which has 4 columns at compact, 8 at medium, and 12 at expanded and wider. `columnSpan` is how many grid columns each entry is wide, so the number of entries in a row follows from it:
+
+| `columnSpan` | Compact (4) | Medium (8) | Expanded and wider (12) |
+| :--- | :--- | :--- | :--- |
+| 4 | 1 per row | 2 per row | 3 per row |
+| 2 | 2 per row | 4 per row | 6 per row |
+
+- Without `columnSpan`, the component's default applies. A card is 4 columns wide, an image grid tile 2, and a list row the full width. Each component page gives its default
+- An entry is never wider than the grid. At compact, an entry 6 columns wide fills the 4 columns
+- One entry per row, at full width, is a vertical list
+- A carousel, a data table, and steps don't use `columnSpan`. A carousel scrolls its entries in one row, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back
+- In the editor, a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
+
+## Breakpoints
+
+Compact comes first. The block's `componentType` and `columnSpan` are what a compact window shows, and `breakpoints` holds only changes. A change starts at its breakpoint and holds for every larger one, until a later change replaces it:
 
 ```block
 "@type": ItemList
 componentType: StandardList
-layout: Feed
 breakpoints:
   medium:
     componentType: FilledCard
-    columns: 2
+    columnSpan: 4
   expanded:
     componentType: DataTable
 ```
 
-- Compact comes first. The block's own `componentType` is what a compact window shows, and the writer can choose any component there
-- `breakpoints` holds only changes. A change starts at its breakpoint and holds for every larger one, until a later change replaces it. In the example, compact shows a list, medium shows filled cards two to a row, and expanded, large, and extra-large show a data table
-- A layout, like Material 3's Feed, gives starting choices for each breakpoint. Whatever the writer chooses wins over them
-- Changing the component at a breakpoint changes no data, because every component reads the same entries
-
-### Columns
-
-`columns` is how many entries sit in a row. The entries are placed on Material 3's column grid, which has 4 columns at compact, 8 at medium, and 12 at expanded and wider. Each entry spans an equal share of the grid:
-
-| Breakpoint | Grid columns | `columns` can be |
-| :--- | :--- | :--- |
-| Compact | 4 | 1, 2, or 4 |
-| Medium | 8 | 1, 2, 4, or 8 |
-| Expanded, large, extra-large | 12 | 1, 2, 3, 4, 6, or 12 |
-
-Like `componentType`, `columns` is set at compact and changed only from a breakpoint upward. A layout gives a starting value, and the writer's choice wins
+Compact shows a list, medium shows filled cards two to a row, and expanded, large, and extra-large show a data table. The data never changes, because every component reads the same entries.
 
 ## Component type
 
@@ -214,18 +212,17 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType`, `layout`, `columns`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
+- `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds eight fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds seven fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
-| `layout` | On the `ItemList`: the layout that places the entries, like `Feed` | schema.org has no field for how a list is laid out |
-| `columns` | On the `ItemList`: how many entries sit in a row on Material 3's column grid | schema.org has no field for how a list is laid out |
+| `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
@@ -254,5 +251,4 @@ schema.org has no field for how a list looks. Morpheme adds eight fields of its 
 - Material 3 has no expandable list, data table, steps, or image grid, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
-- Which layouts Morpheme has, and the starting choices of each, aren't decided yet. Material 3's canonical layouts are feed, list-detail, and supporting pane
-- The column grid's counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
+- The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number

@@ -57,6 +57,8 @@ A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../fo
 
 A carousel keeps the `item`'s price and doesn't show it.
 
+A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 The carousel is a region with a name. Its items are a `ul`, each item a slide, and an item with a `url` is an `a`. The markup leaves out the images and the Show all button's content:

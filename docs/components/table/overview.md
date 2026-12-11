@@ -58,6 +58,8 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 
 The block stores each column's header text and alignment. The `ItemList`'s `name` is the table's accessible name.
 
+A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 The table is a native `table` in an outlined card that scrolls sideways on a narrow screen:

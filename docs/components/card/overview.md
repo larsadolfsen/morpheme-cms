@@ -52,6 +52,8 @@ A card reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 A card keeps the `item`'s price and doesn't show it. A card with a `url` is one link, and keeps its buttons without showing them. A card without a `url` is a container that shows its buttons.
 
+Cards sit on the grid. Without `columnSpan`, a card is 4 columns wide: 1 per row at compact, 2 at medium, and 3 at expanded and wider. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 A card with a `url` is an `a` element, and a card without one is a `div`. The cards are items of a `ul`:

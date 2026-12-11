@@ -49,6 +49,8 @@ An expandable list reads the entry's `ListItem` and its `item`, as [Data model](
 
 An expandable list keeps the `item`'s price and doesn't show it. The block sets how many rows show at first, whether only one row stays open at a time, and what leads a row with an image.
 
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/data-model.md#grid).
+
 ## Markup
 
 Each row is a native `details` with a `summary`, in a `ul`. Every `details` has the same `name`, so the browser keeps one row open at a time:
