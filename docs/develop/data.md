@@ -27,20 +27,28 @@ This shows the three newest posts tagged `recipes`. It works the same on every h
 
 The SQLite database is D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Images and videos are never in the database. Their media record holds the address, size, and alt text.
 
-## Connectors
+## Storage interface
 
-Each host has one connector, the only code that knows where the content and media are. Adding a host means writing its connector, and nothing else.
+Morpheme has one storage interface. Each service has an adapter for it, the only code that knows that service. Adding a service means writing its adapter, and nothing else.
 
-| A connector | Does |
+| The interface | Does |
 | :--- | :--- |
 | Content | Reads, saves, lists, and deletes documents |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
 
-A connector gives a media file as an address that the browser fetches directly from storage or its CDN. Only a host without public storage serves media through the site, inside its connector.
+A site chooses a service for its content and one for its media, independently:
+
+| Content | Media |
+| :--- | :--- |
+| D1 | R2 |
+| A SQLite file | A folder on the disk |
+| Turso | S3 |
+
+The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its adapter.
 
 ## Reading
 
-Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every host, through its connector.
+Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 
 - `getLiveCollection()` reads the collection's index, never each entry. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters the summaries
 - `getLiveEntry()` reads one whole entry, like a post for its own page
