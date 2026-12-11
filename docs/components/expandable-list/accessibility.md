@@ -49,7 +49,7 @@ These are Morpheme's own statements about the target:
 - The `<summary>` text is the item's `name`, so a screen reader announces the name that people see.
 - The group has the accessible name from the `ItemList`'s `name`, as an `aria-label` on a `role="group"` container.
 - The leading `icon` and `image` in the `<summary>` have an empty `alt` or `aria-hidden`, because the `name` already names the item.
-- The trailing icon is decorative and is drawn by CSS, so it has no text for a screen reader to read.
+- The trailing icon is decorative and hidden from assistive technology, so it has no text for a screen reader to read.
 - A link in an open item and the "Show all" link after the group are native links.
 
 ## What a theme must keep

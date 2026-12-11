@@ -34,7 +34,7 @@ There is one class and no `mo-is-*` modifier. A closed item has no attribute, an
 
 ## Anatomy
 
-A list item has a container and label text, which are required, and optional parts such as supporting text, a leading icon, leading media and a trailing icon (Lists, Specs tab). The List - Expand set names a container, a segmented container and a trailing icon with a container and an icon color, each for the collapsed and the expanded item (Lists, Specs tab, List - Expand).
+A list item has a container and label text, which are required, and optional parts such as supporting text, a leading icon, leading media and a trailing icon (Lists, Specs tab). The List - Expand set prints a container color and a segmented container color for the expanded item only, and a trailing icon container color and icon color for both the collapsed and the expanded item (Lists, Specs tab, List - Expand).
 
 These are Morpheme's own parts, mapped from those:
 
@@ -57,7 +57,7 @@ These are Morpheme's own parts, mapped from those:
 | item `description` | the text of the item |
 | item `icon` | a leading icon in the `<summary>` |
 | item `image` | a leading image in the `<summary>` |
-| item `url` | a link after the `description`, in the opened text |
+| item `url` | a link after the `description`, in the opened text (Morpheme's own) |
 
 - Nothing about the open items is stored. Every item starts closed, and a person's choice isn't saved. This is Morpheme's own.
 - Nothing about opening one item at a time is stored. The theme chooses it.
@@ -69,8 +69,8 @@ The Lists tab prints the state groups Enabled, Enabled - Selected, Disabled, Dis
 
 | State | Drawn | Source |
 | :--- | :--- | :--- |
-| Collapsed | yes, no `open` attribute | Lists, Specs tab, List - Expand |
-| Expanded | yes, the `open` attribute | Lists, Specs tab, List - Expand |
+| Collapsed | yes. The List - Expand set has a collapsed trailing icon. | Lists, Specs tab, List - Expand |
+| Expanded | yes. The List - Expand set has an expanded container and trailing icon. | Lists, Specs tab, List - Expand |
 | Enabled | yes | Lists, Specs tab |
 | Hovered | yes, on the `<summary>` | Lists, Specs tab |
 | Focused | yes, on the `<summary>` | Lists, Specs tab |
@@ -79,7 +79,7 @@ The Lists tab prints the state groups Enabled, Enabled - Selected, Disabled, Dis
 | Selected states | no, because an item has no stored selection. Expanded isn't selected | |
 | Dragged | no, because an item can't be dragged | |
 
-That the hovered, focused and pressed states of a list item apply to the `<summary>` is inferred. Open and closed are the element's own states, not a stored value.
+That the hovered, focused and pressed states of a list item apply to the `<summary>` is inferred. Morpheme's own: the element marks an open item with the `open` attribute and a closed item without it, and the style reads `details[open]`. Open and closed are not a stored value.
 
 ## Measurements
 

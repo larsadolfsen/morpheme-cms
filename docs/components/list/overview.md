@@ -32,7 +32,7 @@ Use [cards](https://m3.material.io/components/cards) when each item needs a larg
 | :--- | :--- |
 | `list` | List |
 
-The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views). The `expand` view shows items that open to show their `description`. It's an Expandable list, not a List, and Material 3's Specs tab lists its own token set for expanding lists.
+The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views). The `expand` view shows items that open to show their `description`. It's an [Expandable list](../expandable-list/overview.md), not a List, and Material 3's Specs tab lists its own token set for expanding lists.
 
 ## What it reads
 

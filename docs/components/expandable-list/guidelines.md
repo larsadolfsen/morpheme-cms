@@ -19,7 +19,7 @@ itemListElement:
 - Give every item a `name` that tells people what is inside. It is all they see while the item is closed (Morpheme's own).
 - Keep the `name` brief. Lists say "keep label text brief" (Lists, Guidelines tab).
 - Limit the `description` to one to three lines when you can. Lists say "limit supporting text to one to three lines" (Lists, Guidelines tab). A longer text still opens, and a long text is a reason to link to a page with the item's `url` (Morpheme's own).
-- Fill the same fields in every item. Lists say "Don't vary the position of elements within a list" (Lists, Guidelines tab).
+- Fill the same fields in every item, and keep them in the same position. Lists say "Don't vary the position of elements within a list" (Lists, Guidelines tab). Filling the same fields is Morpheme's own.
 - Order the items in a logical way, such as alphabetical or numerical. Lists say to order list items that way (Lists, Overview tab).
 - Give the `ItemList` a `url` when the group shows only some of the items. It becomes the "Show all" link (Morpheme's own).
 
