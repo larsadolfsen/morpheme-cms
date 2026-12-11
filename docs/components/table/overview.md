@@ -56,7 +56,7 @@ The columns are the fields that any item has, in a fixed order, and nothing abou
 | 3 | the text | `description` |
 
 - The column header is the field's label from the site's language file.
-- The `ItemList`'s own `name` is the table's `<caption>`, and its `url` is a "Show all" link after the table. This is how every view reads them. See [Collections](../../develop/collections.md#items).
+- The `ItemList`'s own `name` is the table's `<caption>`, and its `url` is a "Show all" link after the table. See [The list itself](../../develop/collections.md#the-list-itself).
 - An item whose type field is empty leaves the cell empty.
 
 ## Where to read more

@@ -62,7 +62,7 @@ The `carousel` view reads the fields every item shares. See [Data](../../develop
 | `description` | the item's label text (inferred) |
 | `url` | the item links to this address |
 
-The `ItemList`'s own `name` is the carousel's accessible name, and its `url` is where to see all the items. How each field maps to a part of the item is in [Specs](specs.md#what-it-reads).
+The `ItemList`'s own `name` and `url` are explained in [The list itself](../../develop/collections.md#the-list-itself). How each field maps to a part of the item is in [Specs](specs.md#what-it-reads).
 
 ## Layouts
 
