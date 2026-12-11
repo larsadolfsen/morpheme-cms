@@ -25,7 +25,7 @@ The Specs tab prints two variants, and for both of them these configurations (Ma
 | Default shape | Round, square |
 | Selection | Single-select, multi-select, selection-required |
 
-The tables above print only the Expressive column. Morpheme: none of these is stored. The theme chooses the variant, the size and the default shape, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
+The table above prints only the Expressive column. Morpheme: none of these is stored. The theme chooses the variant, the size and the default shape, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
 
 ## Anatomy
 
