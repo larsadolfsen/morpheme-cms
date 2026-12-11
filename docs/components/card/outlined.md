@@ -11,21 +11,21 @@ itemListElement:
     item:
       "@type": Thing
       name: Fast
-      description: Static pages served from the edge.
+      description: Pages served from the edge.
       url: /speed/
   - "@type": ListItem
     position: 2
     item:
       "@type": Thing
       name: Safe
-      description: No database and no plugins to patch.
+      description: No plugins to patch.
 ```
 
 ## Stored data
 
 `componentType` is `OutlinedCard`.
 
-- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
+- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have buttons, in `potentialAction`.
 - The second has none, so it is a container.
 - The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
@@ -37,7 +37,7 @@ itemListElement:
     <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
       <div class="mo-card__body">
         <div class="mo-card__headline">Fast</div>
-        <div class="mo-card__supporting">Static pages served from the edge.</div>
+        <div class="mo-card__supporting">Pages served from the edge.</div>
         <div class="mo-card__content">
           <span class="mo-block-cards__card-more">…</span>
         </div>
@@ -48,7 +48,7 @@ itemListElement:
     <div class="mo-card mo-is-outlined mo-block-cards__card">
       <div class="mo-card__body">
         <div class="mo-card__headline">Safe</div>
-        <div class="mo-card__supporting">No database and no plugins to patch.</div>
+        <div class="mo-card__supporting">No plugins to patch.</div>
       </div>
     </div>
   </li>
