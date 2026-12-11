@@ -40,15 +40,16 @@ A card reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `name` | `item` | The headline |
+| `disambiguatingDescription` | `item` | The subhead |
 | `description` | `item` | The supporting text |
-| `image` | `item` | The card's media: an image |
-| `video` | `item` | The card's media: a video |
-| `icon` | `ListItem` | The card's media: a Material Symbols icon |
+| `image` | `item` | The media, or an avatar when the block says so |
+| `video` | `item` | The media |
+| `icon`, `iconColor` | `ListItem` | The media: a Material Symbols icon in its color role |
 | `url` | `item` | The whole card is a link to it |
-| `author`, `datePublished` | `item` of type `BlogPosting` | The subhead |
-| `containerColor` | `ListItem` | The card's container color |
+| `potentialAction` | `item` | The buttons in the action area, when the card has no `url` |
+| `divider` | `ListItem` | A line above the buttons |
 
-Each card shows its own entry's media. A card never shows a price: it keeps an `item`'s `offers` and doesn't show them. A card with a `url` is one link and holds no buttons. A card without a `url` is a container, and can hold buttons below its text.
+A card keeps the `item`'s price and doesn't show it. A card with a `url` is one link, and keeps its buttons without showing them. A card without a `url` is a container that shows its buttons.
 
 ## Markup
 
@@ -91,8 +92,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Notes
 
-- The code stores the container color as `color` on the block, for filled cards only, with `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`), not as `containerColor` on each item
+- The code stores a filled card's container color as `color` on the block: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`)
 - The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`)
-- The code stores one media choice for the whole block, so every card shows an icon, an image, a video, or nothing (`src/standard/cards/view.ts`), not each item's own media
-- The code stores a card's buttons as `buttons` and the line above them as `divider` on the item (`src/standard/cards/index.tsx:144-159`). Neither is a schema.org field on `ListItem`
+- The code stores a card's buttons as `buttons`, not `potentialAction` (`src/standard/cards/index.tsx:144-159`)
 - The code's card items use `title`, `text`, and `href`, not `name`, `description`, and `url` (`LinkCardProps` in `src/standard/cards/view.ts`)

@@ -4,8 +4,8 @@ Morpheme stores all content as schema.org data, and every block on a page is a l
 
 ```block
 "@type": ItemList
-componentType: FilledCard
-name: Why Morpheme
+componentType: OutlinedCard
+name: Plans
 itemListElement:
   - "@type": ListItem
     position: 1
@@ -13,11 +13,11 @@ itemListElement:
     item:
       "@type": Thing
       name: Fast
+      disambiguatingDescription: Built for speed
       description: Pages are static and served from the edge.
       url: /speed/
   - "@type": ListItem
     position: 2
-    containerColor: tertiary
     item:
       "@type": Product
       name: Pro
@@ -26,6 +26,11 @@ itemListElement:
       offers:
         price: 19
         priceCurrency: EUR
+        priceSpecification:
+          unitText: per month
+      potentialAction:
+        - name: Buy Pro
+          target: /buy/pro/
 ```
 
 ## Content types
@@ -54,14 +59,38 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 
 ## Entries
 
-Every entry in a list is a `ListItem`, whatever component shows it. An entry has two parts:
+Every entry in a list is a `ListItem`, whatever component shows it. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
 
-| Part | Fields | Says |
+| Part | Field | Holds |
 | :--- | :--- | :--- |
-| The `ListItem` | `position`, `icon`, `containerColor` | How the entry looks in the list |
-| Its `item` | `@type`, `name`, `description`, `url`, `image`, `video`, `offers`, and any other field of its type | What the content is |
+| `ListItem` | `position` | The entry's place in the list |
+| `ListItem` | `icon` | A Material Symbols icon |
+| `ListItem` | `iconColor` | The icon's Material 3 color role, like `tertiary` |
+| `ListItem` | `divider` | A line above the entry's buttons |
+| `item` | `@type` | What the content is |
+| `item` | `name` | The headline |
+| `item` | `disambiguatingDescription` | The subhead, one short line |
+| `item` | `description` | The supporting text |
+| `item` | `url` | The page the entry opens |
+| `item` | `image` | An image, also shown as an avatar when the block says so |
+| `item` | `video` | A video |
+| `item` | `offers` | The price, its currency, and its unit |
+| `item` | `potentialAction` | The buttons, each with a `name` and a `target` |
 
-Every component reads the same fields from `item`. A field a component doesn't know is kept and published, and isn't shown.
+Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
+
+## Where each part shows
+
+`-` means the component keeps the part and doesn't show it, so it shows again when you change back.
+
+| Component | Icon | Image or video | Avatar | `name` | `disambiguatingDescription` | `description` | Price | Unit | `url` | Buttons |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| List | Leading icon | Leading media | Leading avatar | Label text | Overline | Supporting text | Trailing text | - | Whole row | Trailing icon button, or a menu |
+| Expandable list | Leading icon | Leading media | Leading avatar | Label text | Overline | The folded-out text | - | - | In the folded-out part | In the folded-out part |
+| Card | Media | Media | Thumbnail, or full media | Headline | Subhead | Supporting text | - | - | Whole card | Action area, when the card has no `url` |
+| Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
+| Data table | Media column | Media column | Circle in the media column | Column 1 | Column 2 | Column 3 | Column 4 | Column 5 | On the `name` cell | Last column |
+| Image grid | The item | The item | The item, full size | Caption | - | - | - | - | - | - |
 
 ## Item types
 
@@ -84,17 +113,7 @@ The type says what the content is, not how it looks. A list of questions stays a
 
 ## Media
 
-An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. The media stays the same whichever component shows the entry.
-
-| Component | Where the media shows |
-| :--- | :--- |
-| Card | The card's media area |
-| List | The leading element |
-| Table | The first cell of the row |
-| Carousel | The entry's image or video |
-| Image grid | The image |
-
-A component without a place for a media type doesn't show it, and keeps it. Each component page lists the media it shows.
+An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or carousel shows an image as an avatar is a setting of the block.
 
 ## Price
 
@@ -109,22 +128,16 @@ item:
   offers:
     price: 19
     priceCurrency: EUR
+    priceSpecification:
+      unitText: per month
 ```
 
 - `price` is a number, like `19`, never text like `€19`
 - `priceCurrency` is a three-letter ISO 4217 code, like `EUR`, `USD`, or `DKK`
+- `priceSpecification.unitText` is the unit, like `per month`
 - The site formats the price for the reader
 
-| Component | Where the price shows |
-| :--- | :--- |
-| List | The trailing supporting text |
-| Table | A cell of its own in the row |
-
-A component without a place for the price doesn't show it, and keeps it. A card never shows a price. A list of things for sale needs a component of its own for that, like a product card.
-
-## Container color
-
-A `ListItem` can have a `containerColor`, the background of the component that shows the entry. Its value is a Material 3 color role, like `tertiary`. Only components that have a container use it, and the others keep it.
+A component without a place for the price doesn't show it, and keeps it. A card never shows a price.
 
 ## Component type
 
@@ -154,17 +167,18 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
-- `componentType`, `icon`, and `containerColor` are left out, because they say how a block looks, not what the content is
+- `componentType`, `icon`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds three fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds four fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
-| `containerColor` | On a `ListItem`: a Material 3 color role, like `tertiary`, for the background of the component that shows the entry | schema.org's `color` is a product's own color, not a background |
+| `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
+| `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `video` on any `item` | The path to a video | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 
@@ -186,3 +200,5 @@ schema.org has no field for how a list looks. Morpheme adds three fields of its 
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values in the table come from the docs' variant pages, except `SegmentedList`, which has no page yet. Check them against the live Material 3 tabs before the pages use them
+- The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
+- The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
