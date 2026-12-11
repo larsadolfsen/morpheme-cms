@@ -18,12 +18,12 @@ The HTML of a basic dialog:
 </dialog>
 ```
 
-- A promotion's `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons
-- The dialog opens with `showModal()`, so the page behind it is inert
+- A promotion's `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons.
+- The dialog opens with `showModal()`, so the page behind it is inert.
 
 ## Tokens
 
-A theme that uses the basic dialog fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.dialog.json`, which resolves every token to a value.
+To change the basic dialog in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.dialog.json`.
 
 ```css
 :root {

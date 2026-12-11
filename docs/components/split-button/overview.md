@@ -1,6 +1,6 @@
 # Split button
 
-A split button is a button for the main action joined to a button that opens a menu of related actions.
+Split buttons open a menu to give people more options related to an action.
 
 The HTML of a split button that publishes a page:
 
@@ -13,10 +13,17 @@ The HTML of a split button that publishes a page:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/split-button/overview):
+
+- Use a split button to show an action with a menu of related actions.
+- A split button has the same sizes as buttons and icon buttons, from extra small to extra large.
+
 ## Where Morpheme uses it
 
-- In the editor: only the parts gallery, under Parts › UI components. No screen of the editor uses it yet
-- The site doesn't use it
+- **Editor:** Only the parts gallery shows a split button. No screen uses it yet.
+- **Site:** The site doesn't use it.
 
 ## Markup
 
@@ -30,7 +37,7 @@ The leading button is a `button`. The trailing button opens a [menu](../menu/ove
 
 ## Tokens
 
-A theme that uses the small split button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.split-button.small.json`, which resolves every token to a value.
+To change the small split button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.split-button.small.json`.
 
 ```css
 :root {
@@ -51,9 +58,9 @@ A theme that uses the small split button fills these tokens. The values come fro
 
 ## Accessibility
 
-- The leading button's name is its label. The trailing button's name says that it opens more choices, like "More ways to publish", and `aria-expanded` gives its state
-- Tab moves between the two buttons. Space or Enter activates the focused one
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every split button
+- The leading button's name is its label. The trailing button's name says that it opens more choices, like "More ways to publish", and `aria-expanded` gives its state.
+- Tab moves between the two buttons. Space or Enter activates the focused one.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every split button.
 
 ## Deviations from Material 3
 
@@ -66,4 +73,4 @@ None.
 
 ## Notes
 
-- The code's colors are `splitButtonKinds` in `theme/ui/SplitButton.tsx`. Material 3 gives a split button the five sizes of a button, and this page shows the small one
+- The code's colors are `splitButtonKinds` in `theme/ui/SplitButton.tsx`. Material 3 gives a split button the five sizes of a button, and this page shows the small one.

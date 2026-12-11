@@ -1,6 +1,6 @@
 # Loading indicator
 
-A loading indicator shows that something is on its way during a short wait, without saying how much is left.
+Loading indicators show the progress of a process for a short wait time.
 
 The HTML of a loading indicator while the editor loads a site's colors:
 
@@ -8,10 +8,19 @@ The HTML of a loading indicator while the editor loads a site's colors:
 <span class="mo-loading-indicator" role="progressbar" aria-label="Loading colors"></span>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/loading-indicator/overview):
+
+- Use a loading indicator instead of an indeterminate circular progress indicator.
+- Always tie it to a process that's running. Never use it as decoration.
+- Don't use it for a process that gets a known length later.
+
 ## Where Morpheme uses it
 
-- In the editor: short waits, like loading a brand's colors, and inside a busy button. A contained loading indicator sits on its own container
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Loading indicators show short waits, like loading a brand's colors, and a button that's busy.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -23,7 +32,7 @@ A loading indicator has the `progressbar` role with no value, so a screen reader
 
 ## Tokens
 
-A theme that uses the loading indicator fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.loading-indicator.json`, which resolves every token to a value.
+To change the loading indicator in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.loading-indicator.json`.
 
 ```css
 :root {
@@ -40,9 +49,9 @@ A theme that uses the loading indicator fills these tokens. The values come from
 
 ## Accessibility
 
-- A loading indicator has the `progressbar` role and a name that says what loads, like "Loading colors"
-- It isn't a tab stop
-- It only moves while something loads, and stops for people who ask for reduced motion
+- A loading indicator has the `progressbar` role and a name that says what loads, like "Loading colors".
+- It isn't a tab stop.
+- It only moves while something loads, and stops for people who ask for reduced motion.
 
 ## Deviations from Material 3
 

@@ -10,7 +10,7 @@ The HTML of a suggestion chip:
 
 ## Tokens
 
-A theme that uses the suggestion chip fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.suggestion-chip.json`, which resolves every token to a value.
+To change the suggestion chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.suggestion-chip.json`.
 
 ```css
 :root {

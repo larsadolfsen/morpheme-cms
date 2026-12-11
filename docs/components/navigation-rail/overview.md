@@ -1,6 +1,6 @@
 # Navigation rail
 
-A navigation rail switches between main destinations from the side of a medium or larger screen, in one of two variants: collapsed or expanded.
+Navigation rails let people switch between UI views on mid-sized devices.
 
 The HTML of a collapsed navigation rail:
 
@@ -14,6 +14,14 @@ The HTML of a collapsed navigation rail:
 </nav>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-rail/overview):
+
+- Use a navigation rail at the medium, expanded, large, and extra-large window sizes.
+- Give it 3 to 7 destinations, and an optional FAB.
+- Keep the rail in the same place on every screen.
+
 ## Variants
 
 | Variant |
@@ -23,8 +31,9 @@ The HTML of a collapsed navigation rail:
 
 ## Where Morpheme uses it
 
-- In the editor: its main navigation on a medium screen, which the menu button expands
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** A navigation rail holds the editor's main navigation on a medium screen. Its menu button expands it.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -38,10 +47,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- The rail is a `navigation` landmark with a name. The open destination has `aria-current`
-- Tab or the arrow keys move between destinations, and Space or Enter opens one
-- Labels stay whole at up to twice the text size
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination
+- The rail is a `navigation` landmark with a name. The open destination has `aria-current`.
+- Tab or the arrow keys move between destinations, and Space or Enter opens one.
+- Labels stay whole at up to twice the text size.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
 
 ## Deviations from Material 3
 
@@ -54,4 +63,4 @@ None.
 
 ## Notes
 
-- The code draws it with `mo-nav-rail`, not `mo-navigation-rail` (`theme/ui/NavigationRail.tsx`)
+- The code draws it with `mo-nav-rail`, not `mo-navigation-rail` (`theme/ui/NavigationRail.tsx`).

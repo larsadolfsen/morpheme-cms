@@ -1,6 +1,6 @@
 # Snackbar
 
-A snackbar shows a short message about something that just happened, at the bottom of the screen.
+Snackbars show short updates about app processes at the bottom of the screen.
 
 The HTML of the snackbar that confirms a copied link:
 
@@ -10,10 +10,17 @@ The HTML of the snackbar that confirms a copied link:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/snackbar/overview):
+
+- A snackbar doesn't interrupt what people are doing.
+- A snackbar can disappear by itself or stay until people act on it.
+
 ## Where Morpheme uses it
 
-- On the site: "Link copied", after the share row's copy button
-- In the editor: short messages in the text editor
+- **Site:** A snackbar says "Link copied" after the share row's copy button.
+- **Editor:** Snackbars show short messages in the text editor.
 
 ## Markup
 
@@ -28,7 +35,7 @@ A snackbar is a live region with the `status` role, so a screen reader reads it 
 
 ## Tokens
 
-A theme that uses the snackbar fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.snackbar.json`, which resolves every token to a value.
+To change the snackbar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.snackbar.json`.
 
 ```css
 :root {
@@ -75,10 +82,10 @@ A theme that uses the snackbar fills these tokens. The values come from the toke
 
 ## Accessibility
 
-- A screen reader reads the snackbar's text when it appears, without moving the focus
-- A snackbar with an action stays until it's dismissed or the action is used, so there's time to reach it. Escape dismisses a focused snackbar
-- The site's snackbar gives enough time to read its links before it closes
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every snackbar action
+- A screen reader reads the snackbar's text when it appears, without moving the focus.
+- A snackbar with an action stays until it's dismissed or the action is used, so there's time to reach it. Escape dismisses a focused snackbar.
+- The site's snackbar gives enough time to read its links before it closes.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every snackbar action.
 
 ## Deviations from Material 3
 
@@ -91,4 +98,4 @@ None.
 
 ## Notes
 
-- The site shows its snackbar with `theme/ui/snackbar.script.ts` (`theme/layouts/PageLayout.astro`)
+- The site shows its snackbar with `theme/ui/snackbar.script.ts` (`theme/layouts/PageLayout.astro`).

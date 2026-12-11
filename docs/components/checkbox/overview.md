@@ -1,6 +1,6 @@
 # Checkbox
 
-A checkbox lets people choose one or more options from a list, or turn one option on or off.
+Checkboxes let users select one or more items from a list, or turn an item on or off.
 
 The HTML of a checkbox in the cookie banner:
 
@@ -11,10 +11,17 @@ The HTML of a checkbox in the cookie banner:
 </label>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/checkbox/overview):
+
+- Use checkboxes, not switches or radio buttons, when people can choose more than one option.
+- Keep labels easy to scan.
+
 ## Where Morpheme uses it
 
-- On the site: the cookie categories a visitor can say yes to, under Advanced in the cookie banner
-- In the editor: choosing more than one item, like rows to delete, and settings in forms
+- **Site:** Checkboxes list the cookie categories under **Advanced** in the cookie banner.
+- **Editor:** Checkboxes choose more than one item, like rows to delete, and settings in forms.
 
 ## Markup
 
@@ -30,7 +37,7 @@ A checkbox is an `input` of type `checkbox` inside its `label`, so a click on th
 
 ## Tokens
 
-A theme that uses the checkbox fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.checkbox.json`, which resolves every token to a value.
+To change the checkbox in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.checkbox.json`.
 
 ```css
 :root {
@@ -120,10 +127,10 @@ A theme that uses the checkbox fills these tokens. The values come from the toke
 
 ## Accessibility
 
-- A checkbox's name is its label, and a click on the label changes it
-- Tab moves to the checkbox, and Space ticks or clears it
-- A checkbox with an error has `aria-invalid` and points to its message with `aria-describedby`
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every checkbox
+- A checkbox's name is its label, and a click on the label changes it.
+- Tab moves to the checkbox, and Space ticks or clears it.
+- A checkbox with an error has `aria-invalid` and points to its message with `aria-describedby`.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every checkbox.
 
 ## Deviations from Material 3
 

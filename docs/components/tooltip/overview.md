@@ -1,6 +1,6 @@
 # Tooltip
 
-A tooltip shows a short label or message about an element on hover and on focus, in one of two variants: plain or rich.
+Tooltips display brief labels or messages.
 
 The HTML of a plain tooltip on an icon button:
 
@@ -11,6 +11,13 @@ The HTML of a plain tooltip on an icon button:
 <span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/tooltips/overview):
+
+- Use a plain tooltip to describe an icon button's action.
+- Use a rich tooltip for more detail, like what a feature does. It can have a title, a link, and buttons.
+
 ## Variants
 
 | Variant |
@@ -20,8 +27,9 @@ The HTML of a plain tooltip on an icon button:
 
 ## Where Morpheme uses it
 
-- In the editor: the names of icon buttons, and more about a notice, like an update
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Tooltips name icon buttons and tell more about a notice, like an update.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -35,9 +43,9 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A tooltip has the `tooltip` role. It shows on hover and on focus, and Escape hides it
-- A plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs
-- A rich tooltip with a link or buttons stays open while the pointer or the focus is on it
+- A tooltip has the `tooltip` role. It shows on hover and on focus, and Escape hides it.
+- A plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs.
+- A rich tooltip with a link or buttons stays open while the pointer or the focus is on it.
 
 ## Deviations from Material 3
 

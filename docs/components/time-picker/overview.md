@@ -1,6 +1,6 @@
 # Time picker
 
-A time picker lets people choose an hour and a minute, in one of three variants: scroll, input, or dial.
+Time pickers help people select and set a specific time.
 
 The HTML of an input time picker:
 
@@ -10,6 +10,13 @@ The HTML of an input time picker:
   <input inputmode="numeric" aria-label="Minute" value="30">
 </div>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/time-pickers/overview):
+
+- Use a scroll time picker inline, and a dial time picker in a modal. Let people switch to the input time picker to type the time.
+- Use a time picker only for hours and minutes.
 
 ## Variants
 
@@ -21,8 +28,9 @@ The HTML of an input time picker:
 
 ## Where Morpheme uses it
 
-- In the editor: only the parts gallery, under Parts › UI components. No field of the editor uses it yet
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Only the parts gallery shows a time picker. No field of the editor uses it yet.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -39,10 +47,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- Tab and Shift+Tab move through the hour, the minute, and AM or PM
-- The up and down arrow keys change the value in a scroll field, and Space or Enter chooses it
-- The dial reads its value with the hour out of 12 or 24, in `aria-valuetext`
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every field in a time picker
+- Tab and Shift+Tab move through the hour, the minute, and AM or PM.
+- The up and down arrow keys change the value in a scroll field, and Space or Enter chooses it.
+- The dial reads its value with the hour out of 12 or 24, in `aria-valuetext`.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every field in a time picker.
 
 ## Deviations from Material 3
 
@@ -55,4 +63,4 @@ None.
 
 ## Notes
 
-- The code also places the time picker inline or horizontal, with `mo-is-inline` and `mo-is-horizontal` (`theme/ui/TimePickerContainer.tsx`)
+- The code also places the time picker inline or horizontal, with `mo-is-inline` and `mo-is-horizontal` (`theme/ui/TimePickerContainer.tsx`).

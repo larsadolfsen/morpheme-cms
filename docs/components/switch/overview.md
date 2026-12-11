@@ -1,6 +1,6 @@
 # Switch
 
-A switch turns one setting on or off, and the change takes effect at once.
+Switches toggle the selection of an item on and off.
 
 The HTML of a switch:
 
@@ -11,10 +11,19 @@ The HTML of a switch:
 </label>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/switch/overview):
+
+- Use switches, not radio buttons, when each item can be turned on or off by itself.
+- Use switches to let people change settings.
+- Make sure the switch's state is clear at a glance.
+
 ## Where Morpheme uses it
 
-- In the editor: settings that take effect at once, like turning the main menu or an app on or off
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Switches turn settings on and off at once, like the main menu or an app.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -26,7 +35,7 @@ A switch is an `input` of type `checkbox` with the `switch` role, inside its `la
 
 ## Tokens
 
-A theme that uses the switch fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.switch.json`, which resolves every token to a value.
+To change the switch in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.switch.json`.
 
 ```css
 :root {
@@ -113,9 +122,9 @@ A theme that uses the switch fills these tokens. The values come from the token 
 
 ## Accessibility
 
-- A switch has the `switch` role, named by its label, and a click on the label changes it
-- Tab moves to the switch, and Space or Enter turns it on or off
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every switch
+- A switch has the `switch` role, named by its label, and a click on the label changes it.
+- Tab moves to the switch, and Space or Enter turns it on or off.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every switch.
 
 ## Deviations from Material 3
 

@@ -1,6 +1,6 @@
 # Chip
 
-A chip helps people filter content, enter information, or take an action, in one of four variants: assist, filter, input, or suggestion.
+Chips help people enter information, make selections, filter content, or trigger actions.
 
 A post's tags, which the blog page shows as filter chips, as JSON in the `data` column of its row:
 
@@ -16,6 +16,13 @@ A post's tags, which the blog page shows as filter chips, as JSON in the `data` 
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/chips/overview):
+
+- Use chips to let people enter information or filter content.
+- Material 3 Expressive has two variants, filter and input. Assist and suggestion chips are baseline variants.
+
 ## Variants
 
 | Variant |
@@ -29,8 +36,8 @@ Material 3 Expressive recommends only filter and input chips. Assist and suggest
 
 ## Where Morpheme uses it
 
-- On the site: the blog page's tags, as filter chips
-- In the editor: a post's tags as input chips, and filters on its lists, like the media library's
+- **Site:** Filter chips show the tags on the blog page.
+- **Editor:** Input chips show a post's tags, and filter chips filter the editor's lists, like the media library.
 
 ## Fields
 
@@ -55,11 +62,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A chip's name is its label. A remove button has its own name, like "Remove vegan"
-- Chips have the `button` role, and a set where only one can be chosen uses the radio role. A link chip keeps the link role
-- Tab moves to the chips, and Space or Enter activates or chooses one
-- A chip's label and outline keep at least 3:1 contrast with the background, so the base theme uses the outline color role, not outline variant
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every chip
+- A chip's name is its label. A remove button has its own name, like "Remove vegan".
+- Chips have the `button` role, and a set where only one can be chosen uses the radio role. A link chip keeps the link role.
+- Tab moves to the chips, and Space or Enter activates or chooses one.
+- A chip's label and outline keep at least 3:1 contrast with the background, so the base theme uses the outline color role, not outline variant.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every chip.
 
 ## Deviations from Material 3
 
@@ -73,4 +80,4 @@ None.
 
 ## Notes
 
-- The code stores tags as `categories` (`site/content.config.ts`)
+- The code stores tags as `categories` (`site/content.config.ts`).

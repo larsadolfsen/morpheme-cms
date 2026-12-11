@@ -1,6 +1,6 @@
 # Date picker
 
-A date picker lets people choose a date, in one of three variants: docked, modal, or modal input.
+Date pickers let people select a date, or a range of dates.
 
 The HTML of a docked date picker for when a post is published:
 
@@ -14,6 +14,13 @@ The HTML of a docked date picker for when a post is published:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/date-pickers/overview):
+
+- Clearly show important dates, like today and the chosen date.
+- Follow common patterns, like a calendar view.
+
 ## Variants
 
 | Variant |
@@ -24,8 +31,9 @@ The HTML of a docked date picker for when a post is published:
 
 ## Where Morpheme uses it
 
-- In the editor: every date field, like when a post is published
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** A date picker fills every date field, like when a post is published.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -39,10 +47,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A date can always be typed in the text field, without the calendar
-- In the calendar, the arrow keys move between days, Page Up and Page Down to the same day in the month before or after, Shift with Page Up or Page Down to the year before or after, and Home and End to the first and last day of the month
-- Enter chooses the focused date and closes the calendar, and Escape closes it without a change
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every day and control in a date picker
+- A date can always be typed in the text field, without the calendar.
+- In the calendar, the arrow keys move between days, Page Up and Page Down to the same day in the month before or after, Shift with Page Up or Page Down to the year before or after, and Home and End to the first and last day of the month.
+- Enter chooses the focused date and closes the calendar, and Escape closes it without a change.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every day and control in a date picker.
 
 ## Deviations from Material 3
 

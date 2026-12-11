@@ -20,12 +20,12 @@ A outlined button in an `item`'s `potentialAction`, as JSON:
 
 ## Stored data
 
-- A button is one action in `potentialAction`: its label in `name`, where it goes in `target`, and its kind in `componentType`
-- The same `componentType` on a `ListItem` makes that entry a button in a [button group](../button-group/overview.md)
+- A button is one action in `potentialAction`: its label in `name`, where it goes in `target`, and its kind in `componentType`.
+- The same `componentType` on a `ListItem` makes that entry a button in a [button group](../button-group/overview.md).
 
 ## HTML
 
-The HTML the site writes for it:
+The site writes this HTML for it:
 
 ```html
 <a class="mo-button mo-is-outlined" href="/buy/pro/">Buy Pro</a>
@@ -33,7 +33,7 @@ The HTML the site writes for it:
 
 ## Tokens
 
-A theme that uses the outlined button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.button.outlined.json`, which resolves every token to a value.
+To change the outlined button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.button.outlined.json`.
 
 ```css
 :root {

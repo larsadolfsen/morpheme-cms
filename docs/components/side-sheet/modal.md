@@ -13,11 +13,11 @@ The HTML of a modal side sheet:
 </dialog>
 ```
 
-- The sheet is a modal `dialog`, opened with `showModal()`, so Escape closes it and the page behind it is inert
+- The sheet is a modal `dialog`, opened with `showModal()`, so Escape closes it and the page behind it is inert.
 
 ## Tokens
 
-A theme that uses the modal side sheet fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.sheet.side.json`, which resolves every token to a value.
+To change the modal side sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {

@@ -10,7 +10,7 @@ The HTML of a plain tooltip:
 
 ## Tokens
 
-A theme that uses the plain tooltip fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.plain-tooltip.json`, which resolves every token to a value.
+To change the plain tooltip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.plain-tooltip.json`.
 
 ```css
 :root {

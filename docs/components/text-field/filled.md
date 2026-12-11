@@ -13,7 +13,7 @@ The HTML of a filled text field:
 
 ## Tokens
 
-A theme that uses the filled text field fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.filled-text-field.json`, which resolves every token to a value.
+To change the filled text field in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.filled-text-field.json`.
 
 ```css
 :root {

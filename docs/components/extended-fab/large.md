@@ -13,7 +13,7 @@ The HTML of a large extended FAB:
 
 ## Tokens
 
-A theme that uses the large extended FAB fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.extended-fab.large.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`, which resolve every token to a value.
+To change the large extended FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.extended-fab.large.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
 
 ```css
 :root {

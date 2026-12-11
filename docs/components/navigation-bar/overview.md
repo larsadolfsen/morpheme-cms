@@ -1,6 +1,6 @@
 # Navigation bar
 
-A navigation bar switches between three to five main destinations at the bottom of a small screen.
+Navigation bars let people switch between UI views on smaller devices.
 
 The HTML of a navigation bar with three destinations:
 
@@ -12,10 +12,19 @@ The HTML of a navigation bar with three destinations:
 </nav>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-bar/overview):
+
+- Use a navigation bar at the compact and medium breakpoints.
+- Give it 3 to 5 destinations of equal importance.
+- Keep the same destinations on every screen.
+
 ## Where Morpheme uses it
 
-- In the editor: the parts gallery. The editor's own navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md)
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md).
+
+The site stores no data for it.
 
 ## Markup
 
@@ -29,7 +38,7 @@ A navigation bar is a `nav` element with a link for each destination. The open d
 
 ## Tokens
 
-A theme that uses the navigation bar fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.nav-bar.json` and `docs/m3-tokens/md.comp.nav-bar.item.vertical.json`, which resolve every token to a value.
+To change the navigation bar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-bar.json` and `docs/m3-tokens/md.comp.nav-bar.item.vertical.json`.
 
 ```css
 :root {
@@ -66,10 +75,10 @@ A theme that uses the navigation bar fills these tokens. The values come from th
 
 ## Accessibility
 
-- The bar is a `navigation` landmark with a name
-- Tab moves between destinations, and Enter opens one
-- Labels stay whole at up to twice the text size, and the bar grows taller to fit them
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination
+- The bar is a `navigation` landmark with a name.
+- Tab moves between destinations, and Enter opens one.
+- Labels stay whole at up to twice the text size, and the bar grows taller to fit them.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
 
 ## Deviations from Material 3
 
@@ -82,4 +91,4 @@ None.
 
 ## Notes
 
-- The code draws it with `mo-nav-bar`, not `mo-navigation-bar` (`theme/ui/NavigationBar.tsx`)
+- The code draws it with `mo-nav-bar`, not `mo-navigation-bar` (`theme/ui/NavigationBar.tsx`).

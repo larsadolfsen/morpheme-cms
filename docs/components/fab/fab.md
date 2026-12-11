@@ -12,7 +12,7 @@ The HTML of a FAB:
 
 ## Tokens
 
-A theme that uses the fAB fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.fab.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`, which resolve every token to a value.
+To change the fAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
 
 ```css
 :root {

@@ -1,6 +1,6 @@
 # FAB menu
 
-A FAB menu opens from a floating action button to show two to six related actions.
+The floating action button (FAB) menu opens from a FAB to display multiple related actions.
 
 The HTML of a FAB menu that makes a page or a post:
 
@@ -16,9 +16,19 @@ The HTML of a FAB menu that makes a page or a post:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/fab-menu/overview):
+
+- A FAB menu shows 2 to 6 related actions.
+- One FAB menu size works with every FAB size. Don't use it with an extended FAB.
+- A FAB menu comes in three color sets: primary, secondary, and tertiary.
+
 ## Where Morpheme uses it
 
-- In the editor: the button that makes something new on a list screen and on the start screen
+- **Editor:** A FAB menu makes something new on a list screen and on the start screen.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -32,7 +42,7 @@ The FAB is a `button` with `aria-expanded`. Its items are links or buttons in a 
 
 ## Tokens
 
-A theme that uses the FAB menu in its primary colors fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`, which resolve every token to a value.
+To change the FAB menu in its primary colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`.
 
 ```css
 :root {
@@ -90,10 +100,10 @@ A theme that uses the FAB menu in its primary colors fills these tokens. The val
 
 ## Accessibility
 
-- The FAB's name says what the menu holds, like "New". The close button's name is "Close menu", and `aria-expanded` tells a screen reader its state
-- Each item is a tab stop, named by its label. Space or Enter activates it
-- Escape closes the menu and puts the focus back on the FAB
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every item
+- The FAB's name says what the menu holds, like "New". The close button's name is "Close menu", and `aria-expanded` tells a screen reader its state.
+- Each item is a tab stop, named by its label. Space or Enter activates it.
+- Escape closes the menu and puts the focus back on the FAB.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every item.
 
 ## Deviations from Material 3
 
@@ -106,4 +116,4 @@ None.
 
 ## Notes
 
-- The code's colors are `fabMenuKinds` in `theme/ui/FabMenu.tsx`: primary, secondary, and tertiary
+- The code's colors are `fabMenuKinds` in `theme/ui/FabMenu.tsx`: primary, secondary, and tertiary.

@@ -35,12 +35,12 @@ The footer, as JSON in the `data` column of its row:
 
 ## Where Morpheme uses it
 
-- On the site: the end of every page
-- In the editor: a preview of the footer under Globals › Footer, beside its form
+- **Site:** The footer ends every page.
+- **Editor:** Globals › Footer shows a preview of the footer beside its form.
 
 ## Fields
 
-The footer is a `WPFooter` global. Globals are described in [Content types](../../foundations/content-types.md#globals). Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are the site's own, not the footer's:
+The footer is a `WPFooter` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are the site's own, not the footer's:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -79,10 +79,10 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 
 ## Accessibility
 
-- The footer is the page's `contentinfo` landmark. Each link column is a `navigation` landmark named by its heading
-- The color scheme buttons are one radio group named "Color scheme". The arrow keys move between them
-- "Cookie settings" shows only when the cookie banner is on and has something to ask
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the footer
+- The footer is the page's `contentinfo` landmark. Each link column is a `navigation` landmark named by its heading.
+- The color scheme buttons are one radio group named "Color scheme". The arrow keys move between them.
+- "Cookie settings" shows only when the cookie banner is on and has something to ask.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the footer.
 
 ## Deviations from Material 3
 
@@ -96,6 +96,6 @@ None.
 
 ## Notes
 
-- Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens
-- The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`
-- Not decided: where the business's name and contact details are stored. They're the site's settings today, under Business › Contact
+- Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens.
+- The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`.
+- Not decided: where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.

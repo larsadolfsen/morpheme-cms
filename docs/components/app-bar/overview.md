@@ -1,6 +1,6 @@
 # App bar
 
-An app bar sits at the top of the screen with the site's name, its menu, and one or two actions, in one of four variants: search, small, medium flexible, or large flexible.
+App bars are placed at the top of the screen to help people navigate through a product.
 
 The header, as JSON in the `data` column of its row:
 
@@ -19,6 +19,14 @@ The header, as JSON in the `data` column of its row:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/app-bars/overview):
+
+- Describe the current page and give one or two essential actions.
+- Use a toolbar, not the app bar, for the page's own actions.
+- When the page scrolls, fill the app bar with a color that separates it from the content.
+
 ## Variants
 
 | Variant | `componentType` |
@@ -32,12 +40,12 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 ## Where Morpheme uses it
 
-- On the site: the header on every page. On a wide screen it shows the [main menu](../navigation-drawer/overview.md#fields) as links, and an item with sub-pages opens them in a [menu](../menu/overview.md). On a narrow screen, or when the links don't fit, a menu button opens the menu in a modal navigation drawer
-- In the editor: the top of each screen, with the screen's title and its actions
+- **Site:** The app bar is the header on every page. On a wide screen it shows the [main menu](../navigation-drawer/overview.md#fields) as links, and an item with sub-pages opens them in a [menu](../menu/overview.md). On a narrow screen, or when the links don't fit, a menu button opens the menu in a modal navigation drawer.
+- **Editor:** An app bar holds each screen's title and actions.
 
 ## Fields
 
-The header is a `WPHeader` global. Globals are described in [Content types](../../foundations/content-types.md#globals). Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The header is a `WPHeader` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -68,11 +76,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- The header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu"
-- The open page's link has `aria-current="page"`
-- The menu button's name is "Open menu", and `aria-expanded` gives the drawer's state
-- Tab moves through the title, the links, and the actions, in that order. Space or Enter activates the focused one
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the header
+- The header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu".
+- The open page's link has `aria-current="page"`.
+- The menu button's name is "Open menu", and `aria-expanded` gives the drawer's state.
+- Tab moves through the title, the links, and the actions, in that order. Space or Enter activates the focused one.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the header.
 
 ## Deviations from Material 3
 
@@ -87,7 +95,7 @@ None.
 
 ## Notes
 
-- The code stores the header in `src/data/header.json`, with `button`, `phone`, and `menuSide` (`site/header.mjs`), not as a `WPHeader`
-- The code draws the header with `mo-top-app-bar`, Material 3's old name, not `mo-app-bar` (`theme/ui/TopAppBar.tsx`, `theme/components/Header.astro`)
-- Not decided: how the header stores its phone number button and the side its menu button sits on. Today they're `phone` and `menuSide` in `src/data/header.json`
-- The base theme draws only the small app bar. The other variants are Material 3's and not built yet
+- The code stores the header in `src/data/header.json`, with `button`, `phone`, and `menuSide` (`site/header.mjs`), not as a `WPHeader`.
+- The code draws the header with `mo-top-app-bar`, Material 3's old name, not `mo-app-bar` (`theme/ui/TopAppBar.tsx`, `theme/components/Header.astro`).
+- Not decided: how the header stores its phone number button and the side its menu button sits on. Today they're `phone` and `menuSide` in `src/data/header.json`.
+- The base theme draws only the small app bar. The other variants are Material 3's and not built yet.

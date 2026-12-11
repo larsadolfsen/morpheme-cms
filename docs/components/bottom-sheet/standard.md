@@ -13,11 +13,11 @@ The HTML of a standard bottom sheet:
 </div>
 ```
 
-- This is the action bar, a promotion with its buttons in a [docked toolbar](../toolbar/docked.md) on a phone
+- This is the action bar, a promotion with its buttons in a [docked toolbar](../toolbar/docked.md) on a phone.
 
 ## Tokens
 
-A theme that uses the standard bottom sheet fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`, which resolves every token to a value.
+To change the standard bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
 
 ```css
 :root {

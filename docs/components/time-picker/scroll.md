@@ -13,7 +13,7 @@ The HTML of a scroll time picker:
 
 ## Tokens
 
-A theme that uses the scroll time picker fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.scroll-field.json`, which resolves every token to a value.
+To change the scroll time picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.scroll-field.json`.
 
 ```css
 :root {

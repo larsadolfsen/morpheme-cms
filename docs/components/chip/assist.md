@@ -12,7 +12,7 @@ The HTML of a assist chip:
 
 ## Tokens
 
-A theme that uses the assist chip fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.assist-chip.json`, which resolves every token to a value.
+To change the assist chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.assist-chip.json`.
 
 ```css
 :root {

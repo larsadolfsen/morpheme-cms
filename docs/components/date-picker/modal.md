@@ -17,7 +17,7 @@ The HTML of a modal date picker:
 
 ## Tokens
 
-A theme that uses the modal date picker fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.date-picker.modal.json`, which resolves every token to a value.
+To change the modal date picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.date-picker.modal.json`.
 
 ```css
 :root {

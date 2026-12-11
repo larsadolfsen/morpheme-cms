@@ -13,7 +13,7 @@ The HTML of a small extended FAB:
 
 ## Tokens
 
-A theme that uses the small extended FAB fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.extended-fab.small.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`, which resolve every token to a value.
+To change the small extended FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.extended-fab.small.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
 
 ```css
 :root {

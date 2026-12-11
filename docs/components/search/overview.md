@@ -1,6 +1,6 @@
 # Search
 
-Search lets people find something by typing, with a search bar that opens a search view of suggestions and results.
+Search lets people enter a keyword or phrase to get relevant information.
 
 The HTML of a search bar:
 
@@ -11,10 +11,19 @@ The HTML of a search bar:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/search/overview):
+
+- Use search to move through a product with queries.
+- A search bar can have a leading search icon, hint text, and trailing icons.
+- Show suggestions or results in a list below the search bar while people type.
+
 ## Where Morpheme uses it
 
-- In the editor: the search bar at the top of a screen, which opens the command palette, as Ctrl+K does, and the search in a media provider, like a stock photo library
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** A search bar at the top of a screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -28,7 +37,7 @@ The search bar's field is a `combobox`. The search view is a `listbox` of result
 
 ## Tokens
 
-A theme that uses the search bar and search view fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.search-bar.json` and `docs/m3-tokens/md.comp.search-view.json`, which resolve every token to a value.
+To change the search bar and search view in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.search-bar.json` and `docs/m3-tokens/md.comp.search-view.json`.
 
 ```css
 :root {
@@ -118,10 +127,10 @@ A theme that uses the search bar and search view fills these tokens. The values 
 
 ## Accessibility
 
-- The field's name is its hint text, like "Search pages"
-- The arrow keys move through the results, Enter opens one, and Escape closes the search view
-- The search bar keeps at least 3:1 contrast with what's around it, and its hint text with its container
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every result and control in search
+- The field's name is its hint text, like "Search pages".
+- The arrow keys move through the results, Enter opens one, and Escape closes the search view.
+- The search bar keeps at least 3:1 contrast with what's around it, and its hint text with its container.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every result and control in search.
 
 ## Deviations from Material 3
 
@@ -134,4 +143,4 @@ None.
 
 ## Notes
 
-- The code has a contained and a divided style, `searchKinds` in `theme/ui/Search.tsx`
+- The code has a contained and a divided style, `searchKinds` in `theme/ui/Search.tsx`.

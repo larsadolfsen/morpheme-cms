@@ -1,6 +1,6 @@
 # Divider
 
-A divider is a thin line that groups content in lists and other containers.
+Dividers are thin lines that group content in lists or other containers.
 
 A divider above an entry's buttons, as JSON in its `ListItem`:
 
@@ -24,10 +24,18 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/divider/overview):
+
+- Make dividers visible but not bold.
+- Use dividers only when items can't be grouped with open space.
+- Use dividers to group things, not to separate single items.
+
 ## Where Morpheme uses it
 
-- On the site: a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the navigation drawer
-- In the editor: between groups in its lists, menus, and its footer
+- **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the navigation drawer.
+- **Editor:** Dividers group the editor's lists, menus, and footer.
 
 ## Fields
 
@@ -48,7 +56,7 @@ A divider that separates groups is an `hr` element. A divider that only decorate
 
 ## Tokens
 
-A theme that uses the divider fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.divider.json`, which resolves every token to a value.
+To change the divider in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.divider.json`.
 
 ```css
 :root {
@@ -59,9 +67,9 @@ A theme that uses the divider fills these tokens. The values come from the token
 
 ## Accessibility
 
-- A divider between groups has the `separator` role, from the `hr` element
-- A divider never takes the focus
-- A divider only shows a grouping that the markup already gives, like separate lists, so it never carries meaning by itself
+- A divider between groups has the `separator` role, from the `hr` element.
+- A divider never takes the focus.
+- A divider only shows a grouping that the markup already gives, like separate lists, so it never carries meaning by itself.
 
 ## Deviations from Material 3
 

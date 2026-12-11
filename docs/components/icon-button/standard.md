@@ -12,7 +12,7 @@ The HTML of a standard icon button:
 
 ## Tokens
 
-A theme that uses the standard icon button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.icon-button.standard.json`, which resolves every token to a value.
+To change the standard icon button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.icon-button.standard.json`.
 
 ```css
 :root {

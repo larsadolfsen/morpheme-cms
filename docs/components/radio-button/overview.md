@@ -1,6 +1,6 @@
 # Radio button
 
-A radio button lets people choose one option from a set.
+Radio buttons let people select one option from a set of options.
 
 The HTML of a set of radio buttons:
 
@@ -12,10 +12,18 @@ The HTML of a set of radio buttons:
 </fieldset>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/radio-button/overview):
+
+- Use radio buttons, not switches, when people can choose only one item.
+- Keep labels easy to scan.
+
 ## Where Morpheme uses it
 
-- In the editor: one choice from a few, like an image's size in the media panel
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Radio buttons choose one option from a few, like an image's size in the media panel.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -27,7 +35,7 @@ Each radio button is an `input` of type `radio` inside its `label`. The set is a
 
 ## Tokens
 
-A theme that uses the radio button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.radio-button.json`, which resolves every token to a value.
+To change the radio button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.radio-button.json`.
 
 ```css
 :root {
@@ -62,9 +70,9 @@ A theme that uses the radio button fills these tokens. The values come from the 
 
 ## Accessibility
 
-- The set has the `radiogroup` role from its `fieldset`, named by its `legend`. Each radio button is named by its label, and a click on the label chooses it
-- Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button
+- The set has the `radiogroup` role from its `fieldset`, named by its `legend`. Each radio button is named by its label, and a click on the label chooses it.
+- Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button.
 
 ## Deviations from Material 3
 

@@ -1,6 +1,6 @@
 # Tabs
 
-Tabs organize content across views at the same level, in one of two variants: primary or secondary.
+Tabs organize content across different screens and views.
 
 The mobile menu, as JSON in the `data` column of its row:
 
@@ -27,6 +27,14 @@ The mobile menu, as JSON in the `data` column of its row:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/tabs/overview):
+
+- Use tabs to group content into helpful categories.
+- Place tabs next to each other as peers.
+- Tabs can scroll sideways, so a UI can have as many tabs as it needs.
+
 ## Variants
 
 | Variant | `componentType` |
@@ -36,8 +44,8 @@ The mobile menu, as JSON in the `data` column of its row:
 
 ## Where Morpheme uses it
 
-- On the site: the mobile menu, a row of links under the header on a phone and a tablet. It scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view
-- In the editor: the views of a screen, like the parts of a page's settings
+- **Site:** Tabs show the mobile menu, a row of links under the header on a phone and a tablet. The row scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view.
+- **Editor:** Tabs switch between the views of a screen.
 
 ## Fields
 
@@ -64,10 +72,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- Link tabs are a `navigation` landmark named by the menu's `name`. Tab moves between them, and Enter follows one
-- View tabs use the `tablist`, `tab`, and `tabpanel` roles. The arrow keys move between tabs, and Space or Enter chooses one
-- Tabs that scroll sideways keep each label whole, so a larger text size never cuts a label
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every tab
+- Link tabs are a `navigation` landmark named by the menu's `name`. Tab moves between them, and Enter follows one.
+- View tabs use the `tablist`, `tab`, and `tabpanel` roles. The arrow keys move between tabs, and Space or Enter chooses one.
+- Tabs that scroll sideways keep each label whole, so a larger text size never cuts a label.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every tab.
 
 ## Deviations from Material 3
 
@@ -81,5 +89,5 @@ None.
 
 ## Notes
 
-- The code stores the mobile menu as `mobileNav` in the site's settings (`site/site.ts`), not as a `SiteNavigationElement`, and has no `componentType` for it
-- The code draws the mobile menu with `mo-tabs__tab` links in a scrolling row (`theme/components/MobileNav.astro`, `theme/ui/Tabs.tsx`)
+- The code stores the mobile menu as `mobileNav` in the site's settings (`site/site.ts`), not as a `SiteNavigationElement`, and has no `componentType` for it.
+- The code draws the mobile menu with `mo-tabs__tab` links in a scrolling row (`theme/components/MobileNav.astro`, `theme/ui/Tabs.tsx`).

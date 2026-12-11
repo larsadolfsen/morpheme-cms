@@ -1,6 +1,6 @@
 # Side sheet
 
-A side sheet shows secondary content at the side of the screen, in one of two variants: standard or modal.
+Side sheets show secondary content anchored to the side of the screen.
 
 The sidebar, as JSON in the `data` column of its row:
 
@@ -15,6 +15,13 @@ The sidebar, as JSON in the `data` column of its row:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/side-sheets/overview):
+
+- Use a side sheet for optional content and actions that don't interrupt the main content.
+- A side sheet can hold a back button for navigation inside it.
+
 ## Variants
 
 | Variant | `componentType` |
@@ -24,12 +31,12 @@ The sidebar, as JSON in the `data` column of its row:
 
 ## Where Morpheme uses it
 
-- On the site: the sidebar, a block beside the text of each page on a wide screen. On a narrow screen it follows the text
-- In the editor: its panes and its notifications
+- **Site:** A standard side sheet shows the sidebar, a block beside the text of each page on a wide screen. On a narrow screen, the block follows the text.
+- **Editor:** Side sheets hold the editor's panes and its notifications.
 
 ## Fields
 
-The sidebar is a `WPSideBar` global. Globals are described in [Content types](../../foundations/content-types.md#globals). Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -48,10 +55,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A standard side sheet is a `complementary` landmark named by its heading
-- A modal side sheet has the `dialog` role, named by its title. The focus moves into it when it opens and back when it closes
-- Tab moves through its content. Space or Enter activates the focused element
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every element in a side sheet
+- A standard side sheet is a `complementary` landmark named by its heading.
+- A modal side sheet has the `dialog` role, named by its title. The focus moves into it when it opens and back when it closes.
+- Tab moves through its content. Space or Enter activates the focused element.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every element in a side sheet.
 
 ## Deviations from Material 3
 
@@ -65,5 +72,5 @@ None.
 
 ## Notes
 
-- The code stores the sidebar's block in the site's config as `config.side` (`src/SideColumn.tsx`), not as a `WPSideBar`
-- The site's sidebar has no surface of its own today. It's a column beside the text
+- The code stores the sidebar's block in the site's config as `config.side` (`src/SideColumn.tsx`), not as a `WPSideBar`.
+- The site's sidebar has no surface of its own today. It's a column beside the text.

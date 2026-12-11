@@ -21,11 +21,11 @@ A header shown as a small app bar, as JSON in the `data` column of its row:
 
 ## Stored data
 
-- `componentType` is the only field that changes between the app bar variants. The header's button stays in `potentialAction`
+- `componentType` is the only field that changes between the app bar variants. The header's button stays in `potentialAction`.
 
 ## HTML
 
-The HTML the site writes for it:
+The site writes this HTML for it:
 
 ```html
 <header class="mo-app-bar mo-is-small">
@@ -41,7 +41,7 @@ The HTML the site writes for it:
 
 ## Tokens
 
-A theme that uses the small app bar fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.small.json`, which resolve every token to a value.
+To change the small app bar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.small.json`.
 
 ```css
 :root {

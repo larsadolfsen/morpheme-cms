@@ -1,6 +1,6 @@
 # Extended FAB
 
-An extended floating action button holds the most important action on a screen with an icon and a label, in one of three sizes: small, medium, or large.
+Extended floating action buttons (extended FABs) help people take primary actions.
 
 The HTML of the booking button, a small extended FAB:
 
@@ -10,6 +10,13 @@ The HTML of the booking button, a small extended FAB:
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/extended-fab/overview):
+
+- Use an extended FAB for the most common or important action on a screen.
+- Use it instead of a FAB when the action needs a label to be understood.
 
 ## Variants
 
@@ -23,8 +30,8 @@ Each size takes one of six color sets, like the [FAB](../fab/overview.md).
 
 ## Where Morpheme uses it
 
-- On the site: "Book an appointment" at the bottom of the screen, from a booking app. While the page scrolls down it shows only its icon, and its label comes back when the page scrolls up
-- In the editor: the parts gallery shows every size
+- **Site:** A booking app shows "Book an appointment" as a small extended FAB at the bottom of the screen. While the page scrolls down, it shows only its icon.
+- **Editor:** The parts gallery shows every size.
 
 ## Markup
 
@@ -41,10 +48,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- The icon and the label are one tab stop, named by the label. It needs no tooltip
-- While it shows only its icon, it keeps its name, so a screen reader still reads the label
-- It comes after the page's content and before the footer in the source, so the keyboard reaches it after the content
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every extended FAB
+- The icon and the label are one tab stop, named by the label. It needs no tooltip.
+- While it shows only its icon, it keeps its name, so a screen reader still reads the label.
+- It comes after the page's content and before the footer in the source, so the keyboard reaches it after the content.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every extended FAB.
 
 ## Deviations from Material 3
 
@@ -57,5 +64,5 @@ None.
 
 ## Notes
 
-- The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`)
-- Not decided: where an app's booking button is stored, and whether it's a global
+- The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`).
+- Not decided: where an app's booking button is stored, and whether it's a global.

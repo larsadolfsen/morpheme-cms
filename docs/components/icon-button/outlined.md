@@ -12,7 +12,7 @@ The HTML of a outlined icon button:
 
 ## Tokens
 
-A theme that uses the outlined icon button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.icon-button.outlined.json`, which resolves every token to a value.
+To change the outlined icon button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.icon-button.outlined.json`.
 
 ```css
 :root {

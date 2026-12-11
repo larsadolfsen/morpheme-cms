@@ -1,6 +1,6 @@
 # Bottom sheet
 
-A bottom sheet shows secondary content anchored to the bottom of the screen, in one of two variants: standard or modal.
+Bottom sheets show secondary content anchored to the bottom of the screen.
 
 A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 
@@ -24,6 +24,14 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/bottom-sheets/overview):
+
+- Use a bottom sheet at the compact and medium breakpoints.
+- Keep the content secondary, never the page's main content.
+- People can dismiss a bottom sheet to get back to the main content.
+
 ## Variants
 
 | Variant |
@@ -33,8 +41,8 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 
 ## Where Morpheme uses it
 
-- On the site: a promotion with `componentType: BottomSheet`, the action bar at the bottom of a phone's screen, and an app's booking sheet
-- In the editor: the settings of a block or an entry on a phone, and choices like the insert menu
+- **Site:** A bottom sheet shows a promotion whose `componentType` is `BottomSheet`, the action bar at the bottom of a phone's screen, and an app's booking sheet.
+- **Editor:** Bottom sheets hold settings and choices on a phone.
 
 ## Fields
 
@@ -57,10 +65,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A modal bottom sheet has the `dialog` role, named by its headline. The focus moves into it when it opens and back when it closes, and Escape closes it
-- The drag handle is the only labeled part of the sheet's frame. Its role is `button`, and Space or Enter changes the sheet's height
-- The action bar is a standard bottom sheet. It doesn't take the focus, and the keyboard reaches it after the page's content
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a bottom sheet
+- A modal bottom sheet has the `dialog` role, named by its headline. The focus moves into it when it opens and back when it closes, and Escape closes it.
+- The drag handle is the only labeled part of the sheet's frame. Its role is `button`, and Space or Enter changes the sheet's height.
+- The action bar is a standard bottom sheet. It doesn't take the focus, and the keyboard reaches it after the page's content.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a bottom sheet.
 
 ## Deviations from Material 3
 
@@ -75,4 +83,4 @@ None.
 
 ## Notes
 
-- The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`). Not decided: its `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion
+- The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`). Not decided: its `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.

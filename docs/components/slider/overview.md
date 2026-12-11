@@ -1,6 +1,6 @@
 # Slider
 
-A slider lets people choose a value or a range along a track, in one of three variants: standard, centered, or range.
+Sliders allow users to make selections from a range of values.
 
 The HTML of a standard slider:
 
@@ -10,6 +10,13 @@ The HTML of a standard slider:
   <input type="range" min="0" max="48" value="16">
 </label>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/sliders/overview):
+
+- Show the full range of values.
+- Apply the slider's value at once.
 
 ## Variants
 
@@ -21,8 +28,9 @@ The HTML of a standard slider:
 
 ## Where Morpheme uses it
 
-- In the editor: the zoom when cropping an image
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** A slider sets the zoom when you crop an image.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -36,9 +44,9 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A slider has the `slider` role, named by its label
-- The arrow keys change the value by one step, and Home and End go to the minimum and the maximum
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every slider handle
+- A slider has the `slider` role, named by its label.
+- The arrow keys change the value by one step, and Home and End go to the minimum and the maximum.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every slider handle.
 
 ## Deviations from Material 3
 

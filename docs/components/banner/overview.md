@@ -1,6 +1,6 @@
 # Banner
 
-A banner shows a short notice across the top of every page until its time is over, like opening hours on a holiday.
+A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday.
 
 The notice, as JSON in the `data` column of its row:
 
@@ -15,12 +15,12 @@ The notice, as JSON in the `data` column of its row:
 
 ## Where Morpheme uses it
 
-- On the site: the notice, at the top of every page, until its `expires` time
-- In the editor: under Globals › Notice
+- **Site:** The banner shows the notice at the top of every page until its `expires` time.
+- **Editor:** You edit the notice under Globals › Notice.
 
 ## Fields
 
-The notice is a `SpecialAnnouncement` global. Globals are described in [Content types](../../foundations/content-types.md#globals). Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The notice is a `SpecialAnnouncement` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -42,9 +42,9 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 ## Accessibility
 
-- The banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open
-- Its text keeps the base theme's WCAG 2.2 AA contrast with its container. A theme must keep that contrast
-- A banner past its `expires` time isn't written to the page at all
+- The banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open.
+- The base theme meets WCAG 2.2 AA contrast for the banner's text on its container. If you make a theme, keep that contrast.
+- A banner past its `expires` time isn't written to the page at all.
 
 ## Deviations from Material 3
 
@@ -57,5 +57,5 @@ None.
 
 ## Notes
 
-- Material 3 has no banner. Material 2 had one, under the same name. The owner approved Banner as Morpheme's own name on 2026-12-11. It's built only from Material 3 parts and their tokens
-- The code has the notice as a block a writer puts in a page, with the time in `until` (`src/standard/notice/`), and draws it with an accent along its left edge (`theme/blocks/notice/View.tsx`). The [decisions](../../foundations/decisions.md) move it to Globals
+- Material 3 has no banner. Material 2 had one, under the same name. The owner approved Banner as Morpheme's own name on 2026-12-11. It's built only from Material 3 parts and their tokens.
+- The code has the notice as a block a writer puts in a page, with the time in `until` (`src/standard/notice/`), and draws it with an accent along its left edge (`theme/blocks/notice/View.tsx`). The [decisions](../../foundations/decisions.md) move it to Globals.

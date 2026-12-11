@@ -1,6 +1,6 @@
 # Menu
 
-A menu shows a list of choices on a temporary surface that opens from a button, a field, or a link.
+Menus display a list of choices on a temporary surface.
 
 The HTML of the menu that opens a page's sub-pages in the header:
 
@@ -16,10 +16,18 @@ The HTML of the menu that opens a page's sub-pages in the header:
 </div>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/menus/overview):
+
+- Use a menu for a temporary set of actions. To keep actions on the screen, use a toolbar.
+- A menu can open from an icon button, a split button, a text field, and other components.
+- Vertical menus can use vibrant colors, gaps, dividers, and submenus.
+
 ## Where Morpheme uses it
 
-- On the site: the sub-pages of a main menu item in the header on a wide screen, from the [main menu](../navigation-drawer/overview.md#fields)'s `hasPart`. It opens on hover and with the button beside the item
-- In the editor: the actions of a row or a block, and the choices of a text field menu. It uses the vertical menu, in its standard or vibrant colors
+- **Site:** A menu shows a main menu item's sub-pages in the header on a wide screen. It opens on hover and with the button beside the item.
+- **Editor:** Menus hold the actions of a row or a block, and the choices of a text field menu.
 
 ## Markup
 
@@ -37,7 +45,7 @@ The site's submenus are links in a list, because a site's navigation is a disclo
 
 ## Tokens
 
-A theme that uses the menu in its standard colors fills these tokens. The values come from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`, which resolve every token to a value.
+To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`.
 
 ```css
 :root {
@@ -189,10 +197,10 @@ A theme that uses the menu in its standard colors fills these tokens. The values
 
 ## Accessibility
 
-- Space or Enter opens a menu, and Escape closes it and puts the focus back on its button
-- The up and down arrow keys move between items, Home and End to the first and last item, and a letter to the next item that starts with it. The left and right arrow keys open and close a submenu
-- Each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every menu item
+- Space or Enter opens a menu, and Escape closes it and puts the focus back on its button.
+- The up and down arrow keys move between items, Home and End to the first and last item, and a letter to the next item that starts with it. The left and right arrow keys open and close a submenu.
+- Each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every menu item.
 
 ## Deviations from Material 3
 
@@ -205,4 +213,4 @@ None.
 
 ## Notes
 
-- The vibrant colors are the token file `docs/m3-tokens/md.comp.menus.vibrant.json`, and the code turns them on with `mo-is-vibrant` (`theme/ui/Menu.tsx`)
+- The vibrant colors are the token file `docs/m3-tokens/md.comp.menus.vibrant.json`, and the code turns them on with `mo-is-vibrant` (`theme/ui/Menu.tsx`).

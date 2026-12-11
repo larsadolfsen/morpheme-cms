@@ -1,6 +1,6 @@
 # Button
 
-A button starts an action or opens a page, in one of five variants: elevated, filled, tonal, outlined, or text.
+Buttons prompt most actions in a UI.
 
 The buttons of an entry, as JSON in its `item`:
 
@@ -23,6 +23,14 @@ The buttons of an entry, as JSON in its `item`:
 }
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/buttons/overview):
+
+- Buttons come in five colors: elevated, filled, tonal, outlined, and text.
+- Buttons come in five sizes, from extra small to extra large, and two shapes: round and square.
+- Keep labels concise and use sentence case.
+
 ## Variants
 
 | Variant | `componentType` |
@@ -37,8 +45,8 @@ Changing `componentType` changes only how the button looks. Material 3 also give
 
 ## Where Morpheme uses it
 
-- On the site: the buttons in an entry's `potentialAction`, each entry of a [button group](../button-group/overview.md), the header's button, and the cookie banner's answers
-- In the editor: every action on its screens, sheets, and dialogs
+- **Site:** Buttons show the actions in an entry's `potentialAction`, each entry of a [button group](../button-group/overview.md), the header's button, and the cookie banner's answers.
+- **Editor:** Buttons start every action on the editor's screens, sheets, and dialogs.
 
 ## Fields
 
@@ -63,10 +71,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A button's name is its label. An icon in a button is decorative and has no name of its own
-- Each button is one tab stop. Enter follows a link, and Space or Enter activates a `button` element
-- A button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every button
+- A button's name is its label. An icon in a button is decorative and has no name of its own.
+- Each button is one tab stop. Enter follows a link, and Space or Enter activates a `button` element.
+- A button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every button.
 
 ## Deviations from Material 3
 
@@ -81,7 +89,7 @@ None.
 
 ## Notes
 
-- A button with a target is a native link, so Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. The owner approved that deviation for cards and button groups on 2026-12-11. It isn't approved for the button yet
-- The code stores an entry's buttons as `buttons`, each with `kind`, not as `potentialAction` with `componentType` (`src/standard/buttons/fields.ts`)
-- The code's button sizes and shapes are `buttonSizes` and `buttonShapes` in `theme/ui/Button.tsx`
-- `ElevatedButton` follows the pattern of the other values. It isn't one of the four kinds the button group offers
+- A button with a target is a native link, so Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. The owner approved that deviation for cards and button groups on 2026-12-11. It isn't approved for the button yet.
+- The code stores an entry's buttons as `buttons`, each with `kind`, not as `potentialAction` with `componentType` (`src/standard/buttons/fields.ts`).
+- The code's button sizes and shapes are `buttonSizes` and `buttonShapes` in `theme/ui/Button.tsx`.
+- `ElevatedButton` follows the pattern of the other values. It isn't one of the four kinds the button group offers.

@@ -1,12 +1,19 @@
 # Progress indicator
 
-A progress indicator shows how far a process has come, in one of two variants: linear or circular.
+Progress indicators show the status of a process in real time.
 
 The HTML of a linear progress indicator while a site builds:
 
 ```html
 <div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Publishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/progress-indicators/overview):
+
+- Use the same variant for every instance of a process, like loading.
+- Progress indicators catch the eye through motion.
 
 ## Variants
 
@@ -19,8 +26,9 @@ Without `aria-valuenow`, a progress indicator is indeterminate: it moves without
 
 ## Where Morpheme uses it
 
-- In the editor: publishing a site, as a linear indicator, and uploads
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** A linear progress indicator shows a site's publishing and uploads.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -34,10 +42,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A progress indicator's name says what's in progress, like "Uploading lasagne.jpg"
-- A determinate indicator has its value in `aria-valuenow`, from 0 to 100
-- It isn't a tab stop
-- Its active indicator keeps at least 3:1 contrast with its track
+- A progress indicator's name says what's in progress, like "Uploading lasagne.jpg".
+- A determinate indicator has its value in `aria-valuenow`, from 0 to 100.
+- It isn't a tab stop.
+- Its active indicator keeps at least 3:1 contrast with its track.
 
 ## Deviations from Material 3
 
@@ -50,4 +58,4 @@ None.
 
 ## Notes
 
-- The code draws them with `mo-linear-progress-indicator` and `mo-circular-progress-indicator` (`theme/ui/ProgressIndicator.tsx`)
+- The code draws them with `mo-linear-progress-indicator` and `mo-circular-progress-indicator` (`theme/ui/ProgressIndicator.tsx`).

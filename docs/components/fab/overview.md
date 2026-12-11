@@ -1,6 +1,6 @@
 # FAB
 
-A floating action button (FAB) holds the most important action on a screen, in one of three sizes: FAB, medium FAB, or large FAB.
+Floating action buttons (FABs) help people take primary actions.
 
 The HTML of a FAB that makes a new page:
 
@@ -9,6 +9,14 @@ The HTML of a FAB that makes a new page:
   <span class="mo-icon" aria-hidden="true">add</span>
 </button>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/floating-action-button/overview):
+
+- Use a FAB for the most common or important action on a screen.
+- Make sure the icon in a FAB is clear and understandable.
+- A FAB stays on the screen while the content scrolls.
 
 ## Variants
 
@@ -22,8 +30,8 @@ Each size takes one of six color sets: primary, secondary, tertiary, or their co
 
 ## Where Morpheme uses it
 
-- In the editor: the FAB that opens the [FAB menu](../fab-menu/overview.md) on a list screen, to make a new page, post, or entry
-- The site uses the [extended FAB](../extended-fab/overview.md), which has a label
+- **Editor:** A FAB opens the [FAB menu](../fab-menu/overview.md) on a list screen, to make a new page, post, or entry.
+- **Site:** The site uses the [extended FAB](../extended-fab/overview.md) instead, because its action needs a label.
 
 ## Markup
 
@@ -39,10 +47,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A FAB's name describes its action, like "New page"
-- On the web, a FAB shows its name in a [plain tooltip](../tooltip/plain.md) on hover and on focus
-- A FAB is one tab stop. Space or Enter activates it. It comes after the screen's content in the source, so the keyboard reaches it after the content
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every FAB
+- A FAB's name describes its action, like "New page".
+- On the web, a FAB shows its name in a [plain tooltip](../tooltip/plain.md) on hover and on focus.
+- A FAB is one tab stop. Space or Enter activates it. It comes after the screen's content in the source, so the keyboard reaches it after the content.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every FAB.
 
 ## Deviations from Material 3
 
@@ -55,4 +63,4 @@ None.
 
 ## Notes
 
-- The code's colors and sizes are `fabKinds` and `fabSizes` in `theme/ui/Fab.tsx`
+- The code's colors and sizes are `fabKinds` and `fabSizes` in `theme/ui/Fab.tsx`.

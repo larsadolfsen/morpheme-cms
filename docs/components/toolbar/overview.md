@@ -1,6 +1,6 @@
 # Toolbar
 
-A toolbar shows the actions that matter on the current page, in one of two variants: docked or floating.
+Toolbars display frequently used actions relevant to the current page.
 
 The HTML of the action bar's docked toolbar:
 
@@ -10,6 +10,14 @@ The HTML of the action bar's docked toolbar:
   <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
 </div>
 ```
+
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/toolbars/overview):
+
+- Use the vibrant colors for more emphasis.
+- A toolbar can hold buttons, icon buttons, text fields, and other controls.
+- Don't show a toolbar at the same time as a navigation bar.
 
 ## Variants
 
@@ -22,8 +30,8 @@ Each variant comes in standard or vibrant colors. Vibrant is the token file `doc
 
 ## Where Morpheme uses it
 
-- On the site: the buttons of the action bar, a docked toolbar in a [standard bottom sheet](../bottom-sheet/standard.md)
-- In the editor: the actions on an image in the media library and on the preview screen
+- **Site:** A docked toolbar holds the buttons of the action bar, in a [standard bottom sheet](../bottom-sheet/standard.md).
+- **Editor:** Toolbars hold the actions on an image in the media library and on the preview screen.
 
 ## Markup
 
@@ -37,9 +45,9 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A toolbar has the `toolbar` role and a name
-- Tab or the arrow keys move between its controls, and Space or Enter activates one
-- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a toolbar
+- A toolbar has the `toolbar` role and a name.
+- Tab or the arrow keys move between its controls, and Space or Enter activates one.
+- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a toolbar.
 
 ## Deviations from Material 3
 

@@ -1,6 +1,6 @@
 # Badge
 
-A badge shows a count or a status on a navigation item or an icon, in one of two variants: small or large.
+Badges show notifications, counts, or status information on navigation items and icons.
 
 The HTML of a large badge with a count on a navigation item:
 
@@ -12,6 +12,14 @@ The HTML of a large badge with a count on a navigation item:
 </a>
 ```
 
+## Usage
+
+Material 3 gives this guidance in its [Overview](https://m3.material.io/components/badges/overview):
+
+- Place a badge inside the icon's bounding box, at its upper trailing edge.
+- Keep a badge to four characters, including a +.
+- Keep the default color mapping.
+
 ## Variants
 
 | Variant |
@@ -21,8 +29,9 @@ The HTML of a large badge with a count on a navigation item:
 
 ## Where Morpheme uses it
 
-- In the editor: counts and status in its footer links and its service status
-- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+- **Editor:** Badges show counts and status in the editor's footer links and its service status.
+
+The site stores no data for it.
 
 ## Markup
 
@@ -36,8 +45,8 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Accessibility
 
-- A screen reader reads a badge's count or status after the item's name, from text that's visually hidden
-- A badge keeps at least 3:1 contrast with what's around it. A theme keeps the default color roles, error and on-error
+- A screen reader reads a badge's count or status after the item's name, from text that's visually hidden.
+- A badge keeps at least 3:1 contrast with what's around it. If you make a theme, keep the default color roles, error and on-error.
 
 ## Deviations from Material 3
 
