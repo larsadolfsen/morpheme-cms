@@ -1,0 +1,119 @@
+# Expandable list
+
+An expandable list shows items whose `description` opens and closes under the item's `name`, drawn from an `ItemList` block with `view: expand`.
+
+```block
+"@type": ItemList
+view: expand
+name: Questions
+url: /faq/
+itemListElement:
+  - name: Can I use my own domain?
+    description: Yes. Add it in the site's settings and point its DNS to Morpheme.
+  - name: Is there a free plan?
+    description: Yes. One site with a Morpheme address is free.
+    url: /pricing/
+```
+
+## Not a Material 3 component
+
+Material 3 has no Expandable list component. The components index on m3.material.io lists none, and this page was written from the Material 3 part an expandable list uses: [Lists](https://m3.material.io/components/lists). I read the Overview, Specs, Guidelines and Accessibility tabs.
+
+- Lists give the row's text styles, height, padding and focus. The Lists Specs tab lists "Expand and collapse" as an interaction of a list, and it has its own token set, List - Expand (Lists, Specs tab).
+- Morpheme's own choice is to draw each item as one row that opens in place. The Guidelines tab describes list items that contain other list items and expand "in a folder-like manner" (Lists, Guidelines tab, Expand & collapse). Morpheme's items contain a `description`, not other items.
+
+Mapping a part's value onto an expandable list is Morpheme's own choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens).
+
+## The element it is
+
+The behavior comes from the HTML element, not from Material 3 and not from script. Each item is a native `<details>` with a `<summary>`. This is Morpheme's own choice:
+
+- The `<summary>` is the item's name. A click, a tap, or Enter or Space on it opens and closes the item.
+- The closed text is in the HTML.
+- No script is needed to open and close an item.
+
+The Lists tab prints arrow-key navigation for a single-action list. An expandable list doesn't use it. See [Accessibility](accessibility.md#keyboard).
+
+## When to use it
+
+These are Morpheme's own guidelines, not Material 3's:
+
+- Use an expandable list when people scan the names and read the text of only a few items, such as questions and answers.
+- Use a [list](../list/overview.md) when every item's text should be visible at once.
+- Use a [table](../table/overview.md) when people compare items by one or more values.
+
+## How it relates to the List
+
+The [List](../list/overview.md) draws `view: list`. An expandable list draws `view: expand`. Both read the same item fields, and the List page's own sentence about `expand` points here. The two share Material 3's Lists part, and the Expandable list adds the List - Expand token set. See [Collections](../../develop/collections.md#views).
+
+| `view` | Component | Item text |
+| :--- | :--- | :--- |
+| `list` | [List](../list/overview.md) | `description` is always visible |
+| `expand` | Expandable list | `description` is hidden until the item opens |
+
+## Which views draw it
+
+| `view` | Component |
+| :--- | :--- |
+| `expand` | Expandable list |
+
+The other views of an `ItemList` draw other components, so a list of items can change its look without changing its data. See [Collections](../../develop/collections.md#views).
+
+## What it reads
+
+| Source | Drawn as |
+| :--- | :--- |
+| `ItemList` `name` | the accessible name of the group (`aria-label`) |
+| `ItemList` `url` | a "Show all" link after the items |
+| item `name` | the `<summary>` text |
+| item `description` | the text that opens |
+| item `icon` or `image` | before the name, in the `<summary>` |
+| item `url` | a link after the `description`, in the opened text |
+
+Nothing about which items start open, or whether one open item closes another, is stored. The theme chooses the variant and the layout. See [Specs](specs.md#what-it-reads).
+
+## HTML
+
+A theme draws the stored data above as native `<details>` elements.
+
+```html
+<div class="mo-expandable-list" role="group" aria-label="Questions">
+  <details>
+    <summary>Can I use my own domain?</summary>
+    <p>Yes. Add it in the site's settings and point its DNS to Morpheme.</p>
+  </details>
+  <details>
+    <summary>Is there a free plan?</summary>
+    <p>Yes. One site with a Morpheme address is free.</p>
+    <a href="/pricing/">Read more</a>
+  </details>
+</div>
+<a href="/faq/">Show all</a>
+```
+
+The `role="group"` gives the container an accessible name. That the group is the container is Morpheme's own choice.
+
+## Tokens
+
+An expandable list has no tokens of its own. It takes the List - Expand tokens and the tokens of the List parts it uses. The mapping is inferred, and [Specs](specs.md#tokens) says where each value comes from.
+
+```css
+.mo-expandable-list {
+  border-radius: var(--mo-list-expand-container-shape);
+}
+
+.mo-expandable-list details[open] {
+  background-color: var(--mo-list-expand-expanded-list-item-container-color);
+}
+
+.mo-expandable-list details[open] summary::after {
+  background-color: var(--mo-list-expand-expanded-list-item-trailing-icon-container-color);
+}
+```
+
+## Where to read more
+
+- [Specs](specs.md): anatomy, fields, states, measurements and tokens
+- [Guidelines](guidelines.md): what to put in an expandable list and how it adapts
+- [Accessibility](accessibility.md): what the base theme guarantees and what a theme must keep
+- [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made
