@@ -51,10 +51,11 @@ Every type shares `name`, `description`, `image`, and `url`. For files and folde
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
 | Text | The page's own Markdown: headings, paragraphs, and lists | No |
+| Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
-| Tools | An app's settings, like the cookie banner | No |
+| Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
 
-Only Entries change into one another. Forms and tools follow their own data and never change into another block. Forms come later, through apps.
+Only Entries change into one another. A special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block. Forms and tools follow their own data and never change into another block either. Forms come later, through apps. Tools aren't published as JSON-LD.
 
 ## Globals
 
