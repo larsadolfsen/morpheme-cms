@@ -6,7 +6,7 @@ The connected button group is available in M3 Expressive and as the segmented bu
 
 ## Stored data
 
-The `buttons` view draws a button group, and any theme may use this variant for it.
+By default, the `buttons` view draws a standard button group, not a connected one. Any theme may use the connected variant for any view that draws a button group.
 
 ```block
 "@type": ItemList
@@ -22,7 +22,7 @@ itemListElement:
 
 ## HTML
 
-This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is only an example, and a button can use any button style.
+This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is the default; another theme may use another button style.
 
 ```html
 <div class="mo-connected-button-group">

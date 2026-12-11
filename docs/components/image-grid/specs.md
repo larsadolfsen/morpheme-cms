@@ -80,7 +80,7 @@ The `ItemList` itself has two fields the image grid reads. They are Morpheme's c
 
 An item with a more specific type keeps its extra fields, and the `image-grid` view doesn't draw them. See [Collections](../../develop/collections.md#items). An item's alternative text is the `description` of its image's media record, and an image without one is decorative. See [Data](../../develop/data.md#references).
 
-The columns and the aspect ratio are not stored. The number of columns isn't stored either. The `width` and `height` of the image's media record give each image's own aspect ratio, which a theme can use to reserve its space. See [Data](../../develop/data.md#references).
+The columns and the aspect ratio are not stored. A theme chooses the number of columns, as it chooses a carousel's layout. By default, the number of columns grows with the window. The `width` and `height` of the image's media record give each image's own aspect ratio, which a theme can use to reserve its space. See [Data](../../develop/data.md#references).
 
 ## States
 

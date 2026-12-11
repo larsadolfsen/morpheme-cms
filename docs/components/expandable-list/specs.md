@@ -61,7 +61,7 @@ These are Morpheme's parts, mapped from those (Morpheme's choice):
 
 - The `url` link sits inside the `<details>`, after the `description`, and never inside the `<summary>`. A link in the `<summary>` would compete with the `<summary>`'s own toggle, so the opened text is the only place a link can go without fighting it. This is Morpheme's choice. Don't nest links or buttons directly in `<summary>` text.
 - Nothing about the open items is stored. Every item starts closed, and a person's choice isn't saved. This is Morpheme's choice.
-- Nothing about opening one item at a time is stored.
+- Nothing about opening one item at a time is stored. A theme chooses it.
 - An item without a `description` has nothing to open, so it is drawn as a plain row. This is Morpheme's choice.
 
 ## States
@@ -107,7 +107,7 @@ The colors are the Light, Default values. The token file names the role behind e
 
 The text styles, the focus indicator and the state layers of the `<summary>` come from the List tokens, and the [List specs](../list/specs.md#tokens) table has them. Using them here is inferred.
 
-The segmented container token is in the set, but an expandable list stores no style.
+The segmented container token is in the set, but an expandable list stores no style, so a theme chooses whether it uses it.
 
 ## Deviations from Material 3
 

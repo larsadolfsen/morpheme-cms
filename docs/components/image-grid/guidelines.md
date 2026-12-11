@@ -49,9 +49,9 @@ About cards in a collection:
 Morpheme's choice:
 
 - Give every item the same resting state. The grid has no container, so it has no elevation to share.
-- The number of columns and the aspect ratio of the images aren't stored. The data stores neither.
+- A theme chooses the number of columns and the aspect ratio of the images. The data stores neither.
 - Use the `width` and `height` of each image's media record to reserve its space, so the grid doesn't shift when the images load. See [Data](../../develop/data.md#references).
-- A staggered or mosaic grid doesn't change the stored data.
+- A staggered or mosaic grid is a theme's choice and doesn't change the stored data.
 - The data has no filter or sort field, so a grid has none.
 
 ## Adapting to the screen
@@ -65,11 +65,11 @@ About adaptive design, ergonomics and column-based layouts:
 - Avoid extending UI elements across the screen when possible.
 - On compact breakpoints, consider swapping cards for lists, which can display images and text in a more compact form.
 
-Morpheme's choice: the number of columns grows with the window. Material 3 says only to use multiple columns on large screens. It sets no breakpoints or counts for a grid.
+Morpheme's choice: the number of columns grows with the window. Material 3 says only to use multiple columns on large screens. It sets no breakpoints or counts for a grid, so a theme chooses them.
 
 ## Where to see all the images
 
-Morpheme's choice: the `ItemList`'s `url` is where to see all its items, and it is shown as a "Show all" link after the grid. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
+Morpheme's choice: the `ItemList`'s `url` is where to see all its items, and by default it is drawn as a "Show all" link after the grid; another theme may draw it differently. Give the `ItemList` a `url` when the site has a page that shows more images. See [Accessibility](accessibility.md).
 
 ## Read more
 

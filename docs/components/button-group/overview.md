@@ -64,7 +64,7 @@ There are two variants. Both are available in M3 Expressive, and web Expressive 
 | Standard button group | [Standard](standard.md) | Adds interaction between adjacent buttons when a button is selected or activated. |
 | Connected button group | [Connected](connected.md) | Doesn't add any interaction between buttons, and only affects the shape of the button being selected or activated. |
 
-Morpheme's choice: a writer doesn't choose the variant, and the stored data has no field for it. This is inferred: avoid a connected group when none of the buttons can be toggled, and the buttons of this view are links.
+Morpheme's choice: a writer doesn't choose the variant, and the stored data has no field for it. By default, the variant is the standard button group, and another theme may choose differently. This is inferred: avoid a connected group when none of the buttons can be toggled, and the buttons of this view are links.
 
 ## Read next
 

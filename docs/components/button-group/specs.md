@@ -23,7 +23,7 @@ Both variants have these configurations:
 | Default shape | Round, square |
 | Selection | Single-select, multi-select, selection-required |
 
-The table lists the M3 Expressive configurations. Morpheme's choice: none of these is stored, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
+The table lists the M3 Expressive configurations. Morpheme's choice: none of these is stored. A theme chooses the variant, the size and the default shape, and the `buttons` view stores no selection. See [What it reads](#what-it-reads).
 
 ## Anatomy
 
@@ -35,7 +35,7 @@ The common layouts are label buttons, label buttons and icon buttons, extra smal
 
 Button groups have no color properties. They can use the default button or toggle button color styles, like filled, tonal and outlined (the examples are labelled Filled, Tonal, Outlined and Elevated). Avoid standard icon buttons or text buttons, as they have no container treatment.
 
-Morpheme's choice: the color style is a property of each button. The `buttons` view stores none. See [What it reads](#what-it-reads).
+Morpheme's choice: the color style is a property of each button. The `buttons` view stores none, so a theme chooses it. See [What it reads](#what-it-reads).
 
 ## Selection and activation
 
@@ -104,7 +104,7 @@ The `buttons` view reads the fields every item shares. An item with a more speci
 | `url` | the button is a link to this address | |
 | `icon` | an icon before the label | a label-only button |
 
-Morpheme's choice: these parts are what the stored data has a field for. The data model has no field for a button's color style, size, shape, selection, an icon-only button or an overflow menu, so the view stores and draws none of them. This isn't a deviation, because drawing some of the parts doesn't contradict Material 3. See [Deviations from Material 3](#deviations-from-material-3).
+Morpheme's choice: these parts are what the stored data has a field for. The data model has no field for a button's color style, size, shape, selection, an icon-only button or an overflow menu, so the view stores and draws none of them. A theme chooses the color style, the size, the shape and the variant; by default, the variant is the standard button group, and another theme may choose differently. This isn't a deviation, because drawing some of the parts doesn't contradict Material 3. See [Deviations from Material 3](#deviations-from-material-3).
 
 ## Tokens
 

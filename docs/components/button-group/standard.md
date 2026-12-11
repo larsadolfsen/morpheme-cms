@@ -6,7 +6,7 @@ The standard button group is available in M3 Expressive, and web Expressive is l
 
 ## Stored data
 
-The `buttons` view draws a button group, and any theme may use this variant for it.
+By default, the `buttons` view draws a standard button group. Another theme may draw it differently, and any theme may use this variant for any view that draws a button group.
 
 ```block
 "@type": ItemList
@@ -22,7 +22,7 @@ itemListElement:
 
 ## HTML
 
-This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is only an example, and a button can use any button style.
+This markup is inferred and is Morpheme's choice, because Material 3 gives no HTML. The button style, here `mo-filled-tonal-button`, is the default; another theme may use another button style.
 
 ```html
 <div class="mo-standard-button-group">
