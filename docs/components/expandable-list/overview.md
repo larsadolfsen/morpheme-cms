@@ -91,7 +91,7 @@ A theme draws the stored data above as native `<details>` elements.
 <a href="/faq/">Show all</a>
 ```
 
-Modern Web Guidance says to wrap the entire accordion in a `<section>` element with an accessible name from `aria-label` or `aria-labelledby` (Modern Web Guidance, HTML guide, "Disclosures: Details and Summary"). The label is the `ItemList`'s `name`. See [Collections](../../develop/collections.md#items).
+Modern Web Guidance says to wrap the entire accordion in a `<section>` element with an accessible name from `aria-label` or `aria-labelledby` (Modern Web Guidance, HTML guide, "Disclosures: Details and Summary"). The label is the `ItemList`'s `name`. See [Collections](../../develop/collections.md#the-list-itself).
 
 ## Tokens
 
