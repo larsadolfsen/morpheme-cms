@@ -261,7 +261,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | :--- | :--- |
 | `contentUrl`, the file | `@id`, which record it uses |
 | `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in image blocks and on the featured image |
-| `description`, the default alt text | `description`, its own alt text, only when this use needs a different one |
+| `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
 
 ```json
 "image": { "@id": "m3q7z", "focalPoint": [0.5, 0.2] }
@@ -271,13 +271,15 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 - Changing the file or the default alt text in the media library changes every use that doesn't have its own
 - The index and the published JSON-LD hold the full `ImageObject`, filled in from the record and the use
 
-The `description` is the alt text:
+The `description` is the alt text. Whether an image is decorative is a setting of its own, `decorative`:
 
-| `description` | Means | The site draws |
+| `decorative` | `description` | The site draws |
 | :--- | :--- | :--- |
-| Has text | The alt text | `alt="A slice of vegan lasagne"` |
-| `""` | Decorative, on purpose | `alt=""`, which screen readers skip |
-| Missing in both the use and the record | Not filled in yet | `alt=""`, and the site check reports it |
+| `true` | Ignored | `alt=""`, which screen readers skip |
+| Not set | Has text | `alt="A slice of vegan lasagne"` |
+| Not set | Missing or empty | `alt=""`, and the site check reports it |
+
+Like the alt text, `decorative` has a default in the media record, which a use can change.
 
 `width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's `columnSpan` and `breakpoints`, and writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
 
@@ -305,7 +307,7 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - When the writer chooses an image, `image` holds it
-- When the writer hasn't, the featured image is always the first image in the page's image blocks that isn't decorative: on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page, and the editor works out that image on every save and puts it in the [index](#index), so it follows the content
+- When the writer hasn't, the featured image is always the first image in the page's image blocks that isn't marked `decorative`: on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page, and the editor works out that image on every save and puts it in the [index](#index), so it follows the content
 - A page with no images has no featured image
 
 ### Share image
@@ -314,7 +316,7 @@ The image social media shows when a page is shared is its `shareImage`, a use of
 
 1. `shareImage`, when the writer chose one
 2. The featured image in `image`
-3. The first image in the page's image blocks that isn't decorative
+3. The first image in the page's image blocks that isn't marked `decorative`
 
 `shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
 
@@ -418,13 +420,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
 - `shareImage` is left out. It's only for the `og:image` tag
+- `decorative` is left out. The image is still published, without a description
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds twelve fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds thirteen fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -433,6 +436,7 @@ schema.org has no field for how a list looks. Morpheme adds twelve fields of its
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
 | `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
+| `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
@@ -466,7 +470,7 @@ schema.org has no field for how a list looks. Morpheme adds twelve fields of its
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
 - The code doesn't use these types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
 - The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
-- The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and `imageDecorative` (`site/content.config.ts`), not as an `ImageObject`
+- The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
 - Whether the site check warns about a video without captions is open
 - A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), so a writer can't place other images in a post. Whether posts get blocks is open
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
