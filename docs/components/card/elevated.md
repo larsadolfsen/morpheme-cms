@@ -5,50 +5,54 @@ An elevated card has a drop shadow, which separates it from the background more 
 ```block
 "@type": ItemList
 view: cards
+variant: elevated
 itemListElement:
   - name: Fast
     description: Static pages served from the edge.
-    image: /media/fast.webp
     url: /speed/
   - name: Safe
     description: No database and no plugins to patch.
-    icon: shield
 ```
 
-Source: the [Guidelines tab on m3.material.io](https://m3.material.io/components/cards/guidelines) says elevated cards have a drop shadow, with more separation from the background than filled cards and less than outlined cards. The [Specs tab](https://m3.material.io/components/cards/specs) lists its container color role as Surface container low.
+An elevated card has a drop shadow, with more separation from the background than a filled card and less than an outlined card. Its container color role is Surface container low.
 
 ## Stored data
 
-The `cards` view draws each item as a card. The theme draws it as an elevated card.
+The `cards` view stores the variant in `variant`, here `elevated`.
 
-- The first item has a `url`, so the whole card is one link and has no buttons.
+- The first item has a `url`, so the whole card is one link and has no buttons. A card without a `url` can have `buttons`.
 - The second has none, so it is a container.
-- The image's alt text is the `description` of its media record. This one has none, so the image is decorative and `alt` is empty.
+- The `…` in the link card stands for the "Read more" text and arrow icon the block draws at the end of a link card. The HTML leaves out the card's media and icon, which are not in this example.
 
 ## HTML
 
 ```html
-<ul class="mo-cards">
+<ul class="mo-block-cards">
   <li>
-    <a class="mo-elevated-card" href="/speed/">
-      <img src="/media/fast.webp" alt="" width="640" height="360" loading="lazy">
-      <h3>Fast</h3>
-      <p>Static pages served from the edge.</p>
+    <a class="mo-card mo-is-elevated mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Static pages served from the edge.</div>
+        <div class="mo-card__content">
+          <span class="mo-block-cards__card-more">…</span>
+        </div>
+      </div>
     </a>
   </li>
   <li>
-    <article class="mo-elevated-card">
-      <span class="mo-card-icon" aria-hidden="true">shield</span>
-      <h3>Safe</h3>
-      <p>No database and no plugins to patch.</p>
-    </article>
+    <div class="mo-card mo-is-elevated mo-block-cards__card">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Safe</div>
+        <div class="mo-card__supporting">No database and no plugins to patch.</div>
+      </div>
+    </div>
   </li>
 </ul>
 ```
 
 ## Tokens
 
-A theme that uses the elevated card fills these tokens. The colors, opacities and sizes are the values the [Specs tab](https://m3.material.io/components/cards/specs) prints: its token table (Light, Default) gives a hex value for every color, and its Color section gives role names only. The container elevation levels and the shape are graphics on the tab, so they come from the Material 3 token file for `md.comp.elevated-card` alone.
+A theme that uses the elevated card fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.elevated-card.json`, which resolves every token to a value.
 
 ```css
 :root {
@@ -79,3 +83,11 @@ A theme that uses the elevated card fills these tokens. The colors, opacities an
   --mo-elevated-card-dragged-state-layer-opacity: var(--mo-state-dragged-state-layer-opacity);
 }
 ```
+
+## Read more
+
+- [Cards](https://m3.material.io/components/cards/guidelines) in Material Design 3: when to use each card variant.
+- [Card specs](https://m3.material.io/components/cards/specs) in Material Design 3: color roles, measurements and tokens.
+- [Specs](specs.md): anatomy, states, the fields a card reads and the token groups.
+- [Design tokens](../../foundations/design-tokens.md): how a Material 3 token name becomes a `--mo-` token.
+- [Collections](../../develop/collections.md): how an `ItemList` block draws its items as cards.

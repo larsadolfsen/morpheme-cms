@@ -5,6 +5,7 @@ The multi-browse layout shows at least one large, medium, and small carousel ite
 ```block
 "@type": ItemList
 view: carousel
+variant: multi-browse
 name: Features
 url: /features/
 itemListElement:
@@ -26,16 +27,14 @@ itemListElement:
     url: /light/
 ```
 
-Every claim below names its tab on [m3.material.io](https://m3.material.io/components/carousel). A statement marked Morpheme is Morpheme's own. The theme chooses the layout and the stored data has no field for it, so the stored data and the HTML on this page are the same as on the other layout pages. They are repeated here so that each layout page is complete. See [Overview](overview.md#layouts).
+A statement marked Morpheme is Morpheme's choice. In the stored data above, `variant` is `multi-browse`. The stored data on the other layout pages differs only in `variant`, and the HTML in its layout classes. See [Overview](overview.md#layouts).
 
-## What the Material 3 tabs say
-
-From the layout's section on the [Guidelines tab](https://m3.material.io/components/carousel/guidelines):
+## About this layout
 
 - The layout is best for browsing many items at once, like photos or event feeds. Snap-scrolling is recommended to ensure items are recognizable and consistently sized.
 - On larger screens, more large and medium items are visible.
 - Avoid using this layout if the carousel items need lots of text or have complicated imagery.
-- At compact breakpoints, only show up to three carousel items if they have text; show more only if the items are easy to understand and recognize (the tab's Caution callout).
+- At compact breakpoints, only show up to three carousel items if they have text; show more only if the items are easy to understand and recognize.
 
 ## Stored data
 
@@ -43,47 +42,53 @@ The `ItemList` block above has `view: carousel`. Each item is a `ListItem` with 
 
 ## HTML
 
-The theme draws the stored data as this markup. It is Morpheme's mapping, inferred from the tabs, and it uses the approved class names `mo-carousel` and `mo-carousel-item`.
+A carousel draws the stored data as this markup. The mapping of the fields to the parts is inferred. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
-<ul class="mo-carousel" aria-label="Features">
-  <li>
-    <a class="mo-carousel-item" href="/speed/">
-      <img src="/media/fast.webp" alt="" />
-      <span>Fast</span>
-      <span>Static pages served from the edge.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel-item" href="/security/">
-      <img src="/media/safe.webp" alt="" />
-      <span>Safe</span>
-      <span>No database and no plugins to patch.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel-item" href="/simple/">
-      <img src="/media/simple.webp" alt="" />
-      <span>Simple</span>
-      <span>One block, any theme.</span>
-    </a>
-  </li>
-  <li>
-    <a class="mo-carousel-item" href="/light/">
-      <img src="/media/light.webp" alt="" />
-      <span>Light</span>
-      <span>Pages load before the logo does.</span>
-    </a>
-  </li>
-</ul>
-<a href="/features/">Show all</a>
+<div class="mo-carousel mo-is-contained mo-is-multi-browse" role="region" aria-roledescription="carousel" aria-label="Features">
+  <ul class="mo-carousel__items" aria-label="Features">
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 3">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/speed/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Fast</span>
+            <span class="mo-block-carousel__item-text">Static pages served from the edge.</span>
+          </span>
+        </a>
+      </div>
+      <span class="mo-carousel__item-ring" aria-hidden="true"></span>
+    </li>
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="2 of 3">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/security/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Safe</span>
+            <span class="mo-block-carousel__item-text">No database and no plugins to patch.</span>
+          </span>
+        </a>
+      </div>
+      <span class="mo-carousel__item-ring" aria-hidden="true"></span>
+    </li>
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="3 of 3">
+      <div class="mo-carousel__item-mask">
+        <a class="mo-block-carousel__item" href="/simple/">
+          <span class="mo-block-carousel__item-label">
+            <span class="mo-block-carousel__item-title">Simple</span>
+            <span class="mo-block-carousel__item-text">One block, any theme.</span>
+          </span>
+        </a>
+      </div>
+      <span class="mo-carousel__item-ring" aria-hidden="true"></span>
+    </li>
+  </ul>
+</div>
 ```
 
 ## Measurements
 
-The Specs tab shows the container with large, medium and small carousel items, and says multi-browse carousels have padding on both sides of the container.
+The container holds large, medium and small carousel items, and multi-browse carousels have padding on both sides of the container.
 
-| Attribute | Value (Specs tab) |
+| Attribute | Value |
 | :--- | :--- |
 | Alignment | Vertically centered |
 | Leading/trailing padding | 16dp |
@@ -94,11 +99,11 @@ The Specs tab shows the container with large, medium and small carousel items, a
 | Small item width | 40–56dp, dynamic |
 | Item corner radius | 28dp |
 
-The tab prints these as values, not as tokens, so this page gives them no token names.
+These are values, not tokens, so this page gives them no token names.
 
 ## Tokens
 
-A theme that draws this layout fills the Carousel's one token set. The page [Specs](specs.md#tokens) says where each value comes from: the Specs tab, Light, Default, prints most values, and the token file supplies the role names and the seven values the tab doesn't print. The CSS writes the outline width as `1px`; the step from `1dp` to `1px` is inferred.
+A theme that draws this layout fills the Carousel's one token set. The page [Specs](specs.md#tokens) says where each value comes from: most values are the light, default values, and the token file supplies the role names and the seven values with no value text. The CSS writes the outline width as `1px`; the step from `1dp` to `1px` is inferred.
 
 ```css
 :root {
@@ -131,3 +136,11 @@ A theme that draws this layout fills the Carousel's one token set. The page [Spe
   --mo-carousel-item-with-outline-disabled-outline-opacity: 0.12;
 }
 ```
+
+## Read more
+
+- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use this layout and how it scrolls.
+- [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: the measurements of this layout.
+- [Carousel](https://m3.material.io/components/carousel) in Material Design 3: the component and its layouts.
+- [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
+- [Carousel overview](overview.md#layouts): the layouts and what each is best used for.

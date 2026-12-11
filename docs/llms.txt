@@ -61,7 +61,7 @@
 - [Table specs](components/table/specs.md): The specs of the Table component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Divider and Lists.
 - [Table guidelines](components/table/guidelines.md): These guidelines say what to put in a table and how a table adapts to the screen, for writers and theme makers.
 - [Table accessibility](components/table/accessibility.md): The Table accessibility page says what the base theme guarantees and what a theme must keep, so that every person can read and use a table.
-- [Steps](components/steps/overview.md): Steps show items as numbered steps along a line, drawn from an `ItemList` block with `view: steps` whose items are `HowToStep`s.
+- [Steps](components/steps/overview.md): Steps show items as numbered steps along a line, drawn from an `ItemList` block with `view: steps` whose items are `ListItem`s in ascending order.
 - [Steps specs](components/steps/specs.md): The specs of the Steps component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Lists and Divider.
 - [Steps guidelines](components/steps/guidelines.md): These guidelines say what to put in steps and how steps adapt to the screen, for writers and theme makers.
 - [Steps accessibility](components/steps/accessibility.md): The Steps accessibility page says what the base theme guarantees and what a theme must keep, so that every person can follow the steps in order.
