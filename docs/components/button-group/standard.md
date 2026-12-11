@@ -2,13 +2,16 @@
 
 A standard button group adds interaction between adjacent buttons when a button is selected or activated, and hugs the width of its buttons.
 
-Per the Specs tab, the standard button group is available in M3 Expressive, and the Overview tab lists web Expressive as "Unavailable". This page follows the Specs tab, and the [Specs](specs.md) page lists the tokens of every size.
+The standard button group is available in M3 Expressive, and web Expressive is listed as "Unavailable". This page follows the specs, and the [Specs](specs.md) page lists the tokens of every size.
 
 ## Stored data
+
+A writer picks this variant with `variant: standard`. It is also the variant when `variant` is left out. The `buttons` view draws each button as its own `mo-button`, with no group around them.
 
 ```block
 "@type": ItemList
 view: buttons
+variant: standard
 itemListElement:
   - name: Get started
     url: /get-started/
@@ -20,19 +23,19 @@ itemListElement:
 
 ## HTML
 
-The tabs print no HTML, so this markup is inferred from them: Morpheme's own. The button style, here `mo-filled-tonal-button`, is the base theme's choice.
+This markup follows the button group component, `mo-button-group` with `mo-is-standard`, and its buttons `mo-button` with a kind. The kind, here `mo-is-tonal`, can be filled, tonal, outlined or text. The group is a `group` with a name. Material 3 gives no HTML, so this is Morpheme's choice.
 
 ```html
-<div class="mo-standard-button-group">
-  <a class="mo-filled-tonal-button" href="/get-started/">Get started</a>
-  <a class="mo-filled-tonal-button" href="/pricing/">Pricing</a>
-  <a class="mo-filled-tonal-button" href="/contact/">Contact</a>
+<div role="group" aria-label="Pages" class="mo-button-group mo-is-standard">
+  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
 </div>
 ```
 
 ## Tokens
 
-A theme overrides these tokens for the small size. The values are the ones the Specs tab prints for its token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. See [Specs](specs.md#tokens) for the source of each token.
+These tokens set the small size. The values are the ones of the token set "Button group standard - Size - Small", and every size has the same five tokens with its own value. Material 3's dp values are written as CSS `px`. See [Specs](specs.md#tokens) for the tokens of every size.
 
 ```css
 :root {
@@ -43,3 +46,7 @@ A theme overrides these tokens for the small size. The values are the ones the S
   --mo-button-group-standard-small-pressed-item-width-motion-spring-stiffness: 1400;
 }
 ```
+
+## Read more
+
+- [Button groups specs](https://m3.material.io/components/button-groups/specs) in Material Design 3: the variants, measurements and token sets.

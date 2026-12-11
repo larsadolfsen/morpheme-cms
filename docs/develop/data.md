@@ -8,7 +8,7 @@ Morpheme stores content as plain files with schema.org names and plain values, a
 name: Why we moved to Morpheme
 url: /why-we-moved/
 description: A faster site in an afternoon.
-author: lars
+author: ada
 image: /media/pro.webp
 datePublished: 2026-12-01
 creativeWorkStatus: Published
@@ -21,15 +21,16 @@ This file is `src/content/posts/why-we-moved.md`, and the post is at `/why-we-mo
 
 ## Names
 
-- Every field has its [schema.org](https://schema.org) name: `name`, `url`, `description`, `image`, `datePublished`, `dateModified`, `author`, `offers`.
+- Every field has its schema.org name: `name`, `url`, `description`, `image`, `datePublished`, `dateModified`, `author`, `offers`.
 - Values are plain. A title is a string, a date is an ISO 8601 date, a price is a number, and an address is a path.
-- The types come from Google's [`schema-dts`](https://github.com/google/schema-dts). Code imports them as types only, so nothing reaches the browser.
-- Morpheme has two fields of its own:
+- The types come from Google's `schema-dts`. Code imports them as types only, so nothing reaches the browser.
+- Morpheme has three fields of its own:
 
 | Field | Value |
 | :--- | :--- |
 | `view` | How a block shows its items. See [Collections](collections.md). |
-| `icon` | A [Material Symbols](https://fonts.google.com/icons) name, such as `rocket_launch`. |
+| `variant` | The Material 3 variant a block uses, such as `filled`. See [Collections](collections.md#variants). |
+| `icon` | A Material Symbols name, such as `rocket_launch`. |
 
 Any other field needs a schema.org name.
 
@@ -70,11 +71,13 @@ creativeWorkStatus: Published
 - `Draft` is saved but not on the site.
 - `Published` is on the site. A published item whose `datePublished` is in the future appears at that time.
 
+This name is not in the code yet. The code stores the field as `status`, with `draft`, `unlisted` or `scheduled`, and leaves it out when the page is published (`site/content.config.ts`).
+
 ## References
 
 A reference is a name or a path, never a number:
 
-- `"author": "lars"` points to `src/content/people/lars.json`.
+- `"author": "ada"` points to `src/content/people/ada.json`.
 - `"image": "/media/pro.webp"` points to `public/media/pro.webp`.
 
 A media record holds what belongs to the file. `src/content/media/pro.json`:
@@ -113,4 +116,12 @@ itemListElement:
 
 ## JSON-LD
 
-The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page's own type with its fields, and its `BreadcrumbList`. Paths become full addresses, and a resolved reference becomes a full object, so `"author": "lars"` becomes the `Person`. A page with `noindex` gets no JSON-LD.
+The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page's own type with its fields, and its `BreadcrumbList`. Paths become full addresses, and a resolved reference becomes a full object, so `"author": "ada"` becomes the `Person`. A page with `noindex` gets no JSON-LD.
+
+## Read more
+
+- [Schema.org](https://schema.org): the vocabulary for every field and type name, and how it is written as JSON-LD.
+- [schema-dts](https://github.com/google/schema-dts): Google's TypeScript types for schema.org.
+- [Material Symbols](https://fonts.google.com/icons): the icon names the `icon` field takes.
+- [Collections](collections.md): how a block shows its items with `view`.
+- [Editor](editor.md): how writers make and publish pages, posts and products.

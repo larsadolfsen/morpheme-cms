@@ -20,7 +20,7 @@ This is `src/apps/events/app.json`. The app's id is its folder name, `events`.
 ## Install
 
 - An app is installed from the store or written in the site's own `src/apps/<id>/` folder.
-- `src/data/apps.json` lists the installed apps and the ones that are turned off: `{ "installed": ["events"], "off": [] }`.
+- `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`.
 - Installing copies the app's folder into the site in one commit, and the next build has it.
 - An app works on a new, empty site made from the starter. It never depends on one site's content.
 
@@ -42,6 +42,8 @@ This is `src/apps/events/app.json`. The app's id is its folder name, `events`.
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads). |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
+
+The names above are not the ones in the code yet. The check in `lib/appManifest.mjs` requires `api` (the contract version, `8`), `label`, `publisher`, `license`, `icon`, `hint` and `version`, and takes `role` as optional.
 
 ## What an app adds
 
@@ -87,3 +89,10 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 ## One app of a type
 
 Some types allow one active app, because two would collide, such as two apps for redirects. Activating a second one turns off the first, which keeps its folder, settings and data.
+
+## Read more
+
+- [Data](data.md): how the content a block shows is stored.
+- [Design tokens](../foundations/design-tokens.md): the names an app's CSS reads.
+- [Editor](editor.md): where an app's pages, widgets and settings appear.
+- [CLI](cli.md): the commands that build the site and run the apps' after-build steps.
