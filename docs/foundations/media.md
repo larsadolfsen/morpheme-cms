@@ -40,6 +40,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | `contentUrl`, the file | `@id`, which record it uses |
 | `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in image blocks and on the featured image |
 | `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
+| | `caption`, the text shown under the image, when this use has one |
 
 An image use with its own crop, as JSON in the `item` that shows it:
 
@@ -116,6 +117,5 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 - The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
-- The image block's `caption` sits on the `item`, and the media record table doesn't list it. Whether a caption belongs to the record or to each use isn't decided
 - Later: whether the site check warns about a video without captions
 - Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
