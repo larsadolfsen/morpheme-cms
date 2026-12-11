@@ -60,7 +60,15 @@ function build(say: (text: string) => string, link: boolean) {
   const shown = <T extends object>(from: T, texts: Partial<T>): T => shownAs(from, texts, link);
   const maybe = (text?: string) => (text === undefined ? text : say(text));
   const edit = (e?: Edit) => e && { ...e, text: say(e.text) };
-  const field = (f: Field): Field =>
+  const translated = new Map<Field, Field>();
+  const field = (f: Field): Field => {
+    const done = translated.get(f);
+    if (done) return done;
+    const out = {} as Field;
+    translated.set(f, out);
+    return Object.assign(out, fieldShown(f));
+  };
+  const fieldShown = (f: Field): Field =>
     shown(f, {
       label: say(f.label),
       hint: maybe(f.hint),

@@ -24,15 +24,15 @@ export function headerOf(raw) {
 }
 
 /** @typedef {{ label: string, href: string }} NavLink */
-/** @typedef {NavLink & { children?: NavLink[] }} NavItem */
+/** @typedef {NavLink & { children?: NavItem[] }} NavItem */
 
 /**
- * The main menu's items (menu.json) as the header draws them: the sub-items in alphabetical order (Danish order: ae, oe and aa letters last).
+ * The main menu's items (menu.json) as the header draws them: the sub-items of every level in alphabetical order (Danish order: ae, oe and aa letters last).
  * @template {NavItem} T
  * @param {T[]} items
  * @returns {T[]}
  */
 export const sortedNav = (items) =>
   items.map((item) =>
-    item.children ? { ...item, children: [...item.children].sort((a, b) => a.label.localeCompare(b.label, 'da')) } : item,
+    item.children ? { ...item, children: sortedNav([...item.children].sort((a, b) => a.label.localeCompare(b.label, 'da'))) } : item,
   );
