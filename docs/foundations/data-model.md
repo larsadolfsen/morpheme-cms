@@ -148,6 +148,19 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 
 Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
 
+### References
+
+An entry about a page or post points to it instead of copying it. Its `item` holds only the page's `@id`:
+
+```json
+{ "@type": "ListItem", "item": { "@id": "/blog/vegan-lasagne/" }, "containerColor": "tertiary-container" }
+```
+
+- The site reads the `name`, `description`, featured `image`, and `url` from the page's summary in the index, so the entry always shows the page as it is now
+- The `ListItem` keeps its own look, like `containerColor` and `icon`
+- An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
+- When the page is deleted, the site leaves the entry out, and the site check reports it
+
 ## Where each part shows
 
 `-` means the component keeps the part and doesn't show it, so it shows again when you change back.
@@ -383,3 +396,4 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 - Whether the site check warns about a video without captions is open
 - A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), so a writer can't place other images in a post. Whether posts get blocks is open
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
+- The code copies a card's title, text, and link into the block. It has no references
