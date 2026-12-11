@@ -38,7 +38,9 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - The data model as schema.org describes it. Where the code still stores other names, the page says so in a note at the bottom.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
 - Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
-- The notice is not a component. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer.
+- The notice is not a block. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer. A [banner](../components/banner/overview.md) shows it.
+- Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts. The owner approved both names on 2026-12-11.
+- Every Material 3 component the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group.
 - Promotions are shown across the site too, so they move from Content to Globals.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 

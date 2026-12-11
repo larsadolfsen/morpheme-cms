@@ -1,0 +1,101 @@
+# Footer
+
+The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings.
+
+The footer, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "WPFooter",
+  "@id": "g3f8",
+  "description": "Coffee and lunch by the old harbor since 1998.",
+  "hasPart": [
+    {
+      "@type": "SiteNavigationElement",
+      "@id": "g3f9",
+      "name": "Practical information",
+      "hasPart": [
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "n6d1",
+          "name": "Delivery",
+          "url": "/delivery/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "@id": "n7p3",
+          "name": "Privacy policy",
+          "url": "/privacy/"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Where Morpheme uses it
+
+- On the site: the end of every page
+- In the editor: a preview of the footer under Globals › Footer, beside its form
+
+## Fields
+
+The footer is a `WPFooter` global. Globals are described in [Content types](../../foundations/content-types.md#globals). Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are the site's own, not the footer's:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `description` | `WPFooter` | A short text under the business's name |
+| `hasPart` | `WPFooter` | The link columns, each a `SiteNavigationElement` with a heading in `name` and its links in `hasPart` |
+| `name` | The site | The business's name, as a headline |
+| `address`, `telephone`, `email` | The site | How to reach the business, as a list with leading icons |
+
+A page can put its own column in place of the links, like a post's related posts.
+
+## Markup
+
+The footer is a `footer` element, so it's the page's `contentinfo` landmark. Each link column is a `nav` named by its heading:
+
+```html
+<footer class="mo-footer">
+  <p class="mo-footer__name">Harbor Café</p>
+  <p class="mo-footer__text">Coffee and lunch by the old harbor since 1998.</p>
+  <ul class="mo-list">
+    <li><a class="mo-list__item" href="tel:+4512345678"><span class="mo-icon" aria-hidden="true">call</span>+45 12 34 56 78</a></li>
+  </ul>
+  <nav aria-labelledby="footer-links">
+    <p id="footer-links" class="mo-footer__heading">Practical information</p>
+    <ul class="mo-list">
+      <li><a class="mo-list__item" href="/delivery/">Delivery</a></li>
+    </ul>
+  </nav>
+  <div class="mo-footer__bottom">
+    <button type="button" class="mo-button mo-is-text">Cookie settings</button>
+    <div class="mo-button-group mo-is-connected" role="radiogroup" aria-label="Color scheme">…</div>
+  </div>
+</footer>
+```
+
+The footer is built from Material 3 parts: a surface container with extra-large top corners, a [list](../list/overview.md) with leading icons, a [text button](../button/text.md), and a [connected button group](../button-group/connected.md) for Light, Auto, and Dark.
+
+## Accessibility
+
+- The footer is the page's `contentinfo` landmark. Each link column is a `navigation` landmark named by its heading
+- The color scheme buttons are one radio group named "Color scheme". The arrow keys move between them
+- "Cookie settings" shows only when the cookie banner is on and has something to ask
+- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the footer
+
+## Deviations from Material 3
+
+None.
+
+## Read more
+
+- [Content types](../../foundations/content-types.md#globals), for the globals
+- [List](../list/overview.md) and [Button group](../button-group/overview.md), for the parts the footer is built from
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+
+## Notes
+
+- Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens
+- The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`
+- Not decided: where the business's name and contact details are stored. They're the site's settings today, under Business › Contact

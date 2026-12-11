@@ -67,19 +67,21 @@ A post or page has tags and SEO words. They're separate, and the writer fills ea
 
 Globals are shown across the site, not in one page's blocks. Each one's data has a schema.org type in `@type`:
 
-| Editor name | `@type` |
-| :--- | :--- |
-| Header | `WPHeader` |
-| Menu and mobile menu | `SiteNavigationElement` |
-| Footer | `WPFooter` |
-| Sidebar | `WPSideBar` |
-| Notice | `SpecialAnnouncement` |
-| Promotions | `WebPageElement` |
+| Editor name | `@type` | Shown by |
+| :--- | :--- | :--- |
+| Header | `WPHeader` | [App bar](../components/app-bar/overview.md) |
+| Menu | `SiteNavigationElement` | [App bar](../components/app-bar/overview.md), [Navigation drawer](../components/navigation-drawer/overview.md), and [Menu](../components/menu/overview.md) |
+| Mobile menu | `SiteNavigationElement` | [Tabs](../components/tabs/overview.md) |
+| Footer | `WPFooter` | [Footer](../components/footer/overview.md) |
+| Sidebar | `WPSideBar` | [Side sheet](../components/side-sheet/overview.md) |
+| Notice | `SpecialAnnouncement` | [Banner](../components/banner/overview.md) |
+| Promotions | `WebPageElement` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
 - WP in `WPHeader`, `WPFooter`, and `WPSideBar` means web page, not WordPress. They're schema.org's own names
 - The editor shows the plain names. Only the data uses the schema.org types
 - A notice's text is in `description`, and the time it stops showing is in `expires`
 - A promotion's `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+- Each component page has the global's fields, its stored JSON, and the markup the site writes
 
 ## Item types
 

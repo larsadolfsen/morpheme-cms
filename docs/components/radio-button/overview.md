@@ -1,0 +1,76 @@
+# Radio button
+
+A radio button lets people choose one option from a set.
+
+The HTML of a set of radio buttons:
+
+```html
+<fieldset class="mo-radio-group">
+  <legend>Image size</legend>
+  <label class="mo-radio-button"><input type="radio" name="size" value="small"> Small</label>
+  <label class="mo-radio-button"><input type="radio" name="size" value="large" checked> Large</label>
+</fieldset>
+```
+
+## Where Morpheme uses it
+
+- In the editor: one choice from a few, like an image's size in the media panel
+- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+
+## Markup
+
+Each radio button is an `input` of type `radio` inside its `label`. The set is a `fieldset` named by its `legend`:
+
+```html
+<label class="mo-radio-button"><input type="radio" name="size" value="small"> Small</label>
+```
+
+## Tokens
+
+A theme that uses the radio button fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.radio-button.json`, which resolves every token to a value.
+
+```css
+:root {
+  --mo-comp-radio-button-selected-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-radio-button-icon-size: 20px;
+  --mo-comp-radio-button-state-layer-size: 40px;
+  --mo-comp-radio-button-disabled-selected-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-disabled-selected-icon-opacity: 0.38;
+  --mo-comp-radio-button-disabled-unselected-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-disabled-unselected-icon-opacity: 0.38;
+  --mo-comp-radio-button-selected-hover-state-layer-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-selected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-radio-button-unselected-hover-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-unselected-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-radio-button-selected-hover-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-unselected-hover-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-selected-focus-state-layer-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-selected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-radio-button-unselected-focus-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-unselected-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-radio-button-selected-focus-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-unselected-focus-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-selected-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-radio-button-selected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-radio-button-unselected-pressed-state-layer-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-unselected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-radio-button-selected-pressed-icon-color: var(--mo-sys-color-primary);
+  --mo-comp-radio-button-unselected-pressed-icon-color: var(--mo-sys-color-on-surface);
+}
+```
+
+## Accessibility
+
+- The set has the `radiogroup` role from its `fieldset`, named by its `legend`. Each radio button is named by its label, and a click on the label chooses it
+- Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around
+- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button
+
+## Deviations from Material 3
+
+None.
+
+## Read more
+
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Overview](https://m3.material.io/components/radio-button/overview), [Specs](https://m3.material.io/components/radio-button/specs), [Guidelines](https://m3.material.io/components/radio-button/guidelines), and [Accessibility](https://m3.material.io/components/radio-button/accessibility) of radio buttons in Material 3

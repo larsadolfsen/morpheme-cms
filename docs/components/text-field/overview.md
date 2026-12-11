@@ -1,0 +1,54 @@
+# Text field
+
+A text field lets people enter text, in one of two variants: filled or outlined.
+
+The HTML of an outlined text field:
+
+```html
+<label class="mo-text-field mo-is-outlined">
+  <span class="mo-text-field__label">Title</span>
+  <input class="mo-text-field__input" name="name" value="Vegan lasagne">
+</label>
+```
+
+## Variants
+
+| Variant |
+| :--- |
+| [Filled text field](filled.md) |
+| [Outlined text field](outlined.md) |
+
+## Where Morpheme uses it
+
+- In the editor: every field a writer types in, like a page's title and description. A text field menu opens a [menu](../menu/overview.md) of choices from a field
+- The site stores nothing for it. It's part of the editor's screens and the theme's parts, not of the content
+
+## Markup
+
+A text field is an `input`, or a `textarea` for more than one line, with its label in a `label`. Supporting text and errors are tied to it with `aria-describedby`:
+
+```html
+<label class="mo-text-field mo-is-outlined mo-is-error">
+  <span class="mo-text-field__label">Address</span>
+  <input class="mo-text-field__input" name="url" aria-invalid="true" aria-describedby="url-error">
+</label>
+<p id="url-error" class="mo-text-field__supporting" role="alert">Start the address with a /.</p>
+```
+
+Each variant page has the full markup and the tokens a theme fills.
+
+## Accessibility
+
+- A text field's name is its label. A trailing icon button has its own name, like "Show password" or "Hide password"
+- Supporting text comes before error text in what a screen reader reads. An error message has the `alert` role
+- Tab moves to the field
+- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every text field
+
+## Deviations from Material 3
+
+None.
+
+## Read more
+
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Overview](https://m3.material.io/components/text-fields/overview), [Specs](https://m3.material.io/components/text-fields/specs), [Guidelines](https://m3.material.io/components/text-fields/guidelines), and [Accessibility](https://m3.material.io/components/text-fields/accessibility) of text fields in Material 3

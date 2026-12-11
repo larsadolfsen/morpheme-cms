@@ -1,0 +1,61 @@
+# Extended FAB
+
+An extended floating action button holds the most important action on a screen with an icon and a label, in one of three sizes: small, medium, or large.
+
+The HTML of the booking button, a small extended FAB:
+
+```html
+<a class="mo-extended-fab mo-is-small mo-is-primary-container" href="/book/">
+  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <span class="mo-extended-fab__label">Book an appointment</span>
+</a>
+```
+
+## Variants
+
+| Variant |
+| :--- |
+| [Small extended FAB](small.md) |
+| [Medium extended FAB](medium.md) |
+| [Large extended FAB](large.md) |
+
+Each size takes one of six color sets, like the [FAB](../fab/overview.md).
+
+## Where Morpheme uses it
+
+- On the site: "Book an appointment" at the bottom of the screen, from a booking app. While the page scrolls down it shows only its icon, and its label comes back when the page scrolls up
+- In the editor: the parts gallery shows every size
+
+## Markup
+
+An extended FAB is an `a` element when it opens a page, and a `button` element when it opens something on the page, like a booking sheet. Its label is its name:
+
+```html
+<button type="button" class="mo-extended-fab mo-is-small mo-is-primary-container" data-open="booking">
+  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <span class="mo-extended-fab__label">Book an appointment</span>
+</button>
+```
+
+Each variant page has the full markup and the tokens a theme fills.
+
+## Accessibility
+
+- The icon and the label are one tab stop, named by the label. It needs no tooltip
+- While it shows only its icon, it keeps its name, so a screen reader still reads the label
+- It comes after the page's content and before the footer in the source, so the keyboard reaches it after the content
+- A theme must keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every extended FAB
+
+## Deviations from Material 3
+
+None.
+
+## Read more
+
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Overview](https://m3.material.io/components/extended-fab/overview), [Specs](https://m3.material.io/components/extended-fab/specs), [Guidelines](https://m3.material.io/components/extended-fab/guidelines), and [Accessibility](https://m3.material.io/components/extended-fab/accessibility) of extended FABs in Material 3
+
+## Notes
+
+- The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`)
+- Not decided: where an app's booking button is stored, and whether it's a global
