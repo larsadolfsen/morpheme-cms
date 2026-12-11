@@ -61,6 +61,20 @@ Every item can have `name`, `description`, and `url`, and one media: `image`, `i
 
 The type says what the content is, not how it looks. A list of questions stays a list of `Question` items when you show it as cards.
 
+## Media
+
+An item has at most one media: `image`, `icon`, or `video`. The media belongs to the item, so it stays the same whichever component shows the item.
+
+| Component | Where the item's media shows |
+| :--- | :--- |
+| Card | The card's media area |
+| List | The leading element |
+| Table | The first cell of the row |
+| Carousel | The item's image or video |
+| Image grid | The image |
+
+A component without a place for a media type doesn't show it, and keeps it. Each component page lists the media it shows.
+
 ## Component type
 
 `componentType` says which Material 3 component and variant shows a block. Its value is Material 3's name for the variant, written like a schema.org type name:
