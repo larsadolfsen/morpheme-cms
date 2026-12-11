@@ -177,4 +177,4 @@ None. Material 3 has no image grid.
 - `ImageGrid` is a name of Morpheme's own. Material 3 has no image grid, so the name needs the owner's approval
 - The owner decided a grid is a layout in Material 3, not a component. Should this page move to a Layouts section?
 - The code stores the tile's card variant as `filled`, `elevated`, or `outlined`. The data model has no place for a card variant inside another component. Where does it go?
-- The code links a tile to its image file, not to the `item`'s `url`, and shows no `name` as a headline
+- The code links a tile to its image file, not to the `item`'s `url`, and shows no headline (`theme/blocks/imagegrid/View.tsx:87`)
