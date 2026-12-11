@@ -2,6 +2,16 @@
 
 A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `StandardButtonGroup` |
+| Class | `mo-button-group mo-is-standard` |
+| Tokens | `--mo-comp-button-group-standard-*` |
+
+## Example
+
 A `StandardButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
 
 ```json

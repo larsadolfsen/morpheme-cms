@@ -2,7 +2,15 @@
 
 A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `FullScreenCarousel` |
+| Class | `mo-carousel mo-is-contained mo-is-full-screen` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `FullScreenCarousel` block with 3 entries, as JSON in the `data` column of its row:
 

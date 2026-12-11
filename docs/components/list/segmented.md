@@ -2,6 +2,16 @@
 
 A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `SegmentedList` |
+| Class | `mo-list mo-list__segmented` |
+| Tokens | `--mo-comp-list-*` |
+
+## Example
+
 A `SegmentedList` block with 2 entries, each with a leading icon, as JSON in the `data` column of its row:
 
 ```json

@@ -2,6 +2,16 @@
 
 An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.
 
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `OutlinedCard` |
+| Class | `mo-card mo-is-outlined` |
+| Tokens | `--mo-comp-outlined-card-*` |
+
+## Example
+
 An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json

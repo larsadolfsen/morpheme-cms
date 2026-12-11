@@ -2,6 +2,46 @@
 
 A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `@id` | A short ID from the editor, like `b7k3`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `StandardList` or `SegmentedList` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `listMedia` | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItemsShown` | How many entries show before the **Show more** button, like `3` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `columnSpan` | How many grid columns each row is wide. Without it, the full width | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `breakpoints` | The changes from a breakpoint upward, like `listMedia` or `numberOfItemsShown` for larger windows | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
+| `name` | On the `item`: the label text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `disambiguatingDescription` | On the `item`: the overline, one short line | schema.org, [Thing](https://schema.org/Thing) |
+| `description` | On the `item`: the supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `image` | On the `item`: a reference to a media record, like `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
+| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `offers` | On the `item`: the price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` | schema.org, [Product](https://schema.org/Product) |
+| `url` | On the `item`: a path, like `/speed/` | schema.org, [Thing](https://schema.org/Thing) |
+| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-list`, with `mo-block-list` on the block |
+| Variant classes | Standard list: none<br>Segmented list: `mo-list__segmented` |
+| Tokens | `--mo-comp-list-*` |
+
+## Example
+
 A `StandardList` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json
@@ -52,7 +92,7 @@ The two values are the two styles of the expressive list. The styles are a visua
 1. In the editor, open the insert menu and choose **List**.
 2. In the block's settings, choose a variant.
 
-Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+To add one from code or AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -98,12 +138,12 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 
 ## Accessibility
 
-- A list is a native `ul`, named by the heading right above the block with `aria-labelledby`. The block stores no name of its own
-- A row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it
-- A list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles
-- A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names
-- Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`
-- The focus indicator uses `--mo-comp-list-focus-indicator-color`, and a theme must keep it visible
+- A list is a native `ul`, named by the heading right above the block with `aria-labelledby`. The block stores no name of its own.
+- A row with a `url` is a native link. Tab moves to each link in turn, and Enter follows it.
+- A list without links isn't interactive and has no key handling. A list draws no selection, so it has no list box or option roles.
+- A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names.
+- Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`.
+- The focus indicator uses `--mo-comp-list-focus-indicator-color`. If you make a theme, keep it visible.
 
 ## Deviations from Material 3
 
@@ -120,8 +160,8 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 
 ## Notes
 
-- The code stores the style as `design`, where `segmented` is the segmented list and an empty value the standard list, not as `componentType` (`src/standard/list/view.ts`, `ListView`)
-- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item` (`ListRow` in `src/standard/list/view.ts:17`)
-- The code's rows have no overline, no trailing price, and no leading video (`ListRow` in `src/standard/list/view.ts:17`)
-- The code stores a row's buttons as `buttons`, not `potentialAction` (`ListRow` in `src/standard/list/view.ts:17`)
-- The code doesn't name the list with the heading above it: the `ul` has no `aria-labelledby` (`theme/blocks/list/`)
+- The code stores the style as `design`, where `segmented` is the segmented list and an empty value the standard list, not as `componentType` (`src/standard/list/view.ts`, `ListView`).
+- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item` (`ListRow` in `src/standard/list/view.ts:17`).
+- The code's rows have no overline, no trailing price, and no leading video (`ListRow` in `src/standard/list/view.ts:17`).
+- The code stores a row's buttons as `buttons`, not `potentialAction` (`ListRow` in `src/standard/list/view.ts:17`).
+- The code doesn't name the list with the heading above it: the `ul` has no `aria-labelledby` (`theme/blocks/list/`).

@@ -2,6 +2,46 @@
 
 An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
 
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
+| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `componentType` | `StandardExpandableList` or `SegmentedExpandableList` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `listMedia` | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItemsShown` | How many entries show before the **Show more** button, like `3` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `singleOpen` | `true` when only one row is open at a time | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `columnSpan` | How many grid columns each row is wide. Without it, the full width | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `breakpoints` | The changes from a breakpoint upward, like `listMedia` or `numberOfItemsShown` for larger windows | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Question` for a question with its answer in `description` | schema.org, [ListItem](https://schema.org/ListItem) |
+| `name` | On the `item`: the label text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `disambiguatingDescription` | On the `item`: the overline, one short line | schema.org, [Thing](https://schema.org/Thing) |
+| `description` | On the `item`: the text that opens, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| `image` | On the `item`: a reference to a media record, like `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
+| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `url` | On the `item`: a path, like `/pricing/` | schema.org, [Thing](https://schema.org/Thing) |
+| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+
+Its names in the markup and the theme:
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-list mo-list__expand`, with `mo-block-accordion` on the block |
+| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-block-accordion__segmented` |
+| Tokens | `--mo-comp-list-expand-*` |
+
+## Example
+
 A `StandardExpandableList` block with 2 entries, as JSON in the `data` column of its row:
 
 ```json
@@ -44,7 +84,7 @@ A `StandardExpandableList` block with 2 entries, as JSON in the `data` column of
 1. In the editor, open the insert menu and choose **Expandable list**.
 2. In the block's settings, choose a variant.
 
-Code and AI add one by saving a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+To add one from code or AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Markup
 
@@ -128,10 +168,10 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 
 ## Accessibility
 
-- Each row is a native `details` with a `summary`, so the browser handles the keyboard and the open state without script. Enter or Space opens and closes a row
-- The `summary` text is the `item`'s `name`, so a screen reader announces the name people see. The trailing icon is hidden from screen readers
-- The Read more button in an open row is a native link
-- A theme must keep the `details` and `summary` elements, a visible focus indicator on each `summary` and link, more than a color change between closed and open, a 48 by 48 pixel target for each `summary`, and no motion when a person asks for less
+- Each row is a native `details` with a `summary`, so the browser handles the keyboard and the open state without script. Enter or Space opens and closes a row.
+- The `summary` text is the `item`'s `name`, so a screen reader announces the name people see. The trailing icon is hidden from screen readers.
+- The Read more button in an open row is a native link.
+- If you make a theme, keep the `details` and `summary` elements, a visible focus indicator on each `summary` and link, more than a color change between closed and open, a 48 by 48 pixel target for each `summary`, and no motion when a person asks for less.
 
 ## Read more
 
@@ -142,6 +182,12 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 
 ## Notes
 
-- The two variants share this page, because their markup differs by one class. The docs skill asks for one page per variant
-- The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`
-- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`)
+- The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`.
+- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`).
+- The markup above gives every `details` the same `name`, which keeps one row open at a time, but the example has no `singleOpen`.
+
+## Open questions
+
+These aren't decided yet:
+
+- Whether each variant gets a page of its own, as the other components have. Today the two variants share this page, because their markup differs by one class.

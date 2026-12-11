@@ -2,7 +2,15 @@
 
 An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `UncontainedCarousel` |
+| Class | `mo-carousel` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `UncontainedCarousel` block with 3 entries, as JSON in the `data` column of its row:
 

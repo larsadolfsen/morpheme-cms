@@ -2,7 +2,15 @@
 
 A hero carousel is a carousel with `componentType: HeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
 
-## Stored data
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `HeroCarousel` |
+| Class | `mo-carousel mo-is-contained mo-is-hero` |
+| Tokens | `--mo-comp-carousel-item-*` |
+
+## Example
 
 A `HeroCarousel` block with 3 entries, as JSON in the `data` column of its row:
 
