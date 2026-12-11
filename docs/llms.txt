@@ -52,3 +52,7 @@
 - [Hero carousel](components/carousel/hero.md): The hero layout shows at least one large item and one small item.
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): The center-aligned hero layout shows at least one large item and two small items.
 - [Full-screen carousel](components/carousel/full-screen.md): The full-screen layout shows one edge-to-edge large item.
+- [Image grid](components/image-grid/overview.md): An image grid shows items as a grid of images with optional captions, drawn from an `ItemList` block with `view: image-grid`.
+- [Image grid specs](components/image-grid/specs.md): An image grid's specs list the element it is, its anatomy, its states, its measurements, the fields it reads and the Card tokens a theme maps to it.
+- [Image grid guidelines](components/image-grid/guidelines.md): These guidelines say what to put in an image grid and how it adapts to the screen, for writers and theme makers.
+- [Image grid accessibility](components/image-grid/accessibility.md): An image grid is a list of figures, so people reach its links with Tab and hear each image's text, and a theme must keep the focus indicator and the contrast.
