@@ -46,3 +46,7 @@
 - [Hero carousel](components/carousel/hero.md): The hero layout shows at least one large item and one small item.
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): The center-aligned hero layout shows at least one large item and two small items.
 - [Full-screen carousel](components/carousel/full-screen.md): The full-screen layout shows one edge-to-edge large item.
+- [Table](components/table/overview.md): A table shows items as rows with one column for each field the items have, drawn from an `ItemList` block with `view: table`.
+- [Table specs](components/table/specs.md): The specs of the Table component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Divider and Lists.
+- [Table guidelines](components/table/guidelines.md): These guidelines say what to put in a table and how a table adapts to the screen, for writers and theme makers.
+- [Table accessibility](components/table/accessibility.md): The Table accessibility page says what the base theme guarantees and what a theme must keep, so that every person can read and use a table.
