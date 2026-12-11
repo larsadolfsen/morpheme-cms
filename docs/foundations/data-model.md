@@ -267,6 +267,8 @@ An `ImageObject` also holds the original file's `width` and `height` in pixels. 
 
 The site works out the sizes it serves from the block's `columnSpan` and `breakpoints`, and writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
 
+When a block shows an image in a fixed shape, the site crops it around its `focalPoint`: a position from the left and from the top, each between 0 and 1, like `[0.5, 0.2]`. The writer sets it by clicking on the image in the editor. Without one, the site crops around the center.
+
 ### Every video is a VideoObject
 
 A video is always a `VideoObject`:
@@ -391,12 +393,13 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
+- `focalPoint` is left out, because it says how an image is cropped, not what it shows
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds ten fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds eleven fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -404,6 +407,7 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `focalPoint` | On an `ImageObject`: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
