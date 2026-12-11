@@ -161,6 +161,30 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 - An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
 - When the page is deleted, the site leaves the entry out, and the site check reports it
 
+## Index
+
+Each collection, like the blog, has an index: one summary per entry. Cards, lists, feeds, and references read the index, never the entries' own files.
+
+A summary holds everything a card shows, plus what lists sort and filter by:
+
+```json
+{
+  "@type": "BlogPosting",
+  "@id": "/blog/vegan-lasagne/",
+  "name": "Vegan lasagne",
+  "description": "A lasagne without cheese",
+  "image": { "@type": "ImageObject", "contentUrl": "/media/lasagne.jpg", "description": "A slice of vegan lasagne" },
+  "datePublished": "2026-12-01",
+  "keywords": ["recipes", "vegan"],
+  "creativeWorkStatus": "Published"
+}
+```
+
+- The editor writes the summary on every save, from the entry. Nobody edits it by hand
+- `image` is the featured image the writer chose, or the first image in the entry's image blocks
+- `keywords` and `creativeWorkStatus` aren't shown on cards. They let a list find the newest posts with a tag, without drafts, without opening each post
+- The text, SEO fields, and everything else stay in the entry's own file
+
 ## Where each part shows
 
 `-` means the component keeps the part and doesn't show it, so it shows again when you change back.
@@ -245,7 +269,7 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - When the writer chooses an image, `image` holds it
-- When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the index instead, so the card follows the content
+- When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the [index](#index) instead, so the card follows the content
 - A page with no images has no featured image
 
 ## Media
@@ -397,3 +421,4 @@ schema.org has no field for how a list looks. Morpheme adds ten fields of its ow
 - A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), so a writer can't place other images in a post. Whether posts get blocks is open
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
 - The code copies a card's title, text, and link into the block. It has no references
+- The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
