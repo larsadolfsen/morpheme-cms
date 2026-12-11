@@ -64,3 +64,7 @@
 - [Steps specs](components/steps/specs.md): The specs of the Steps component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Lists and Divider.
 - [Steps guidelines](components/steps/guidelines.md): These guidelines say what to put in steps and how steps adapt to the screen, for writers and theme makers.
 - [Steps accessibility](components/steps/accessibility.md): The Steps accessibility page says what the base theme guarantees and what a theme must keep, so that every person can follow the steps in order.
+- [Expandable list](components/expandable-list/overview.md): An expandable list shows items whose `description` opens and closes under the item's `name`, drawn from an `ItemList` block with `view: expand`.
+- [Expandable list specs](components/expandable-list/specs.md): The specs of the Expandable list component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Lists.
+- [Expandable list guidelines](components/expandable-list/guidelines.md): These guidelines say what to put in an expandable list and how it adapts to the screen, for writers and theme makers.
+- [Expandable list accessibility](components/expandable-list/accessibility.md): The base theme draws an expandable list with native `<details>` and `<summary>` elements, and a theme must keep that structure, the focus indicator and the contrast.
