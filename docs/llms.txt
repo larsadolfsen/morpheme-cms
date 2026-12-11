@@ -56,3 +56,7 @@
 - [Image grid specs](components/image-grid/specs.md): An image grid's specs list the element it is, its anatomy, its states, its measurements, the fields it reads and the Card tokens a theme maps to it.
 - [Image grid guidelines](components/image-grid/guidelines.md): These guidelines say what to put in an image grid and how it adapts to the screen, for writers and theme makers.
 - [Image grid accessibility](components/image-grid/accessibility.md): An image grid is a list of figures, so people reach its links with Tab and hear each image's text, and a theme must keep the focus indicator and the contrast.
+- [Table](components/table/overview.md): A table shows items as rows with one column for each field the items have, drawn from an `ItemList` block with `view: table`.
+- [Table specs](components/table/specs.md): The specs of the Table component are its anatomy, the fields it reads, its states, its measurements and the tokens it takes from Divider and Lists.
+- [Table guidelines](components/table/guidelines.md): These guidelines say what to put in a table and how a table adapts to the screen, for writers and theme makers.
+- [Table accessibility](components/table/accessibility.md): The Table accessibility page says what the base theme guarantees and what a theme must keep, so that every person can read and use a table.
