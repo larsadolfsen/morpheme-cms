@@ -24,13 +24,6 @@ The HTML of a checkbox in the cookie banner:
 </label>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/checkbox/overview):
-
-- Use checkboxes, not switches or radio buttons, when people can choose more than one option.
-- Keep labels easy to scan.
-
 ## Where Morpheme uses it
 
 - **Site:** Checkboxes list the cookie categories under **Advanced** in the cookie banner.

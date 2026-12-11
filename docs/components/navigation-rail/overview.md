@@ -28,14 +28,6 @@ The HTML of a collapsed navigation rail:
 </nav>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-rail/overview):
-
-- Use a navigation rail at the medium, expanded, large, and extra-large window sizes.
-- Give it 3 to 7 destinations, and an optional FAB.
-- Keep the rail in the same place on every screen.
-
 ## Variants
 
 | Variant |

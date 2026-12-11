@@ -25,14 +25,6 @@ The HTML of the action bar's docked toolbar:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/toolbars/overview):
-
-- Use the vibrant colors for more emphasis.
-- A toolbar can hold buttons, icon buttons, text fields, and other controls.
-- Don't show a toolbar at the same time as a navigation bar.
-
 ## Variants
 
 | Variant |

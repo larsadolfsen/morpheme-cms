@@ -46,14 +46,6 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/bottom-sheets/overview):
-
-- Use a bottom sheet at the compact and medium breakpoints.
-- Keep the content secondary, never the page's main content.
-- People can dismiss a bottom sheet to get back to the main content.
-
 ## Variants
 
 | Variant |

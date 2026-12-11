@@ -41,14 +41,6 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/divider/overview):
-
-- Make dividers visible but not bold.
-- Use dividers only when items can't be grouped with open space.
-- Use dividers to group things, not to separate single items.
-
 ## Where Morpheme uses it
 
 - **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the navigation drawer.

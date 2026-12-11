@@ -44,14 +44,6 @@ The buttons of an entry, as JSON in its `item`:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/buttons/overview):
-
-- Buttons come in five colors: elevated, filled, tonal, outlined, and text.
-- Buttons come in five sizes, from extra small to extra large, and two shapes: round and square.
-- Keep labels concise and use sentence case.
-
 ## Variants
 
 | Variant | `componentType` |

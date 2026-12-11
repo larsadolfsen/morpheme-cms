@@ -24,14 +24,6 @@ The HTML of a search bar:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/search/overview):
-
-- Use search to move through a product with queries.
-- A search bar can have a leading search icon, hint text, and trailing icons.
-- Show suggestions or results in a list below the search bar while people type.
-
 ## Where Morpheme uses it
 
 - **Editor:** A search bar at the top of a screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.

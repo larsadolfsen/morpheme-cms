@@ -25,13 +25,6 @@ The HTML of the booking button, a small extended FAB:
 </a>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/extended-fab/overview):
-
-- Use an extended FAB for the most common or important action on a screen.
-- Use it instead of a FAB when the action needs a label to be understood.
-
 ## Variants
 
 | Variant |

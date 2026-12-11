@@ -49,14 +49,6 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/dialogs/overview):
-
-- Use a dialog to make sure people act on information.
-- Give a dialog one task.
-- A dialog commonly confirms a risky action, like deleting something.
-
 ## Variants
 
 | Variant |

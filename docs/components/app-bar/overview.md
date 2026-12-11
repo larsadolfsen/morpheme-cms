@@ -41,14 +41,6 @@ The header, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/app-bars/overview):
-
-- Describe the current page and give one or two essential actions.
-- Use a toolbar, not the app bar, for the page's own actions.
-- When the page scrolls, fill the app bar with a color that separates it from the content.
-
 ## Variants
 
 | Variant | `componentType` |

@@ -51,14 +51,6 @@ The mobile menu, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/tabs/overview):
-
-- Use tabs to group content into helpful categories.
-- Place tabs next to each other as peers.
-- Tabs can scroll sideways, so a UI can have as many tabs as it needs.
-
 ## Variants
 
 | Variant | `componentType` |

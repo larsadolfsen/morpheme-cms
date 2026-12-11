@@ -25,13 +25,6 @@ The HTML of a standard slider:
 </label>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/sliders/overview):
-
-- Show the full range of values.
-- Apply the slider's value at once.
-
 ## Variants
 
 | Variant |

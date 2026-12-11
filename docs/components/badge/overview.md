@@ -26,14 +26,6 @@ The HTML of a large badge with a count on a navigation item:
 </a>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/badges/overview):
-
-- Place a badge inside the icon's bounding box, at its upper trailing edge.
-- Keep a badge to four characters, including a +.
-- Keep the default color mapping.
-
 ## Variants
 
 | Variant |

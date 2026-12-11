@@ -24,14 +24,6 @@ The HTML of a FAB that makes a new page:
 </button>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/floating-action-button/overview):
-
-- Use a FAB for the most common or important action on a screen.
-- Make sure the icon in a FAB is clear and understandable.
-- A FAB stays on the screen while the content scrolls.
-
 ## Variants
 
 | Variant |

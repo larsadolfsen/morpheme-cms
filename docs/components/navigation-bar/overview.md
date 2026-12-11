@@ -25,14 +25,6 @@ The HTML of a navigation bar with three destinations:
 </nav>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-bar/overview):
-
-- Use a navigation bar at the compact and medium breakpoints.
-- Give it 3 to 5 destinations of equal importance.
-- Keep the same destinations on every screen.
-
 ## Where Morpheme uses it
 
 - **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md).

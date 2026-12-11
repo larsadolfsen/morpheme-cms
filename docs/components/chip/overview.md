@@ -34,13 +34,6 @@ A post's tags, which the blog page shows as filter chips, as JSON in the `data` 
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/chips/overview):
-
-- Use chips to let people enter information or filter content.
-- Material 3 Expressive has two variants, filter and input. Assist and suggestion chips are baseline variants.
-
 ## Variants
 
 | Variant |

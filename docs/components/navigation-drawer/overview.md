@@ -57,15 +57,6 @@ The main menu, as JSON in the `data` column of its row:
 }
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/navigation-drawer/overview):
-
-- Use a standard navigation drawer at the expanded, large, and extra-large breakpoints.
-- Use a modal navigation drawer at the compact and medium breakpoints.
-- Put the most frequent destinations at the top, and group related destinations.
-- Material 3 Expressive no longer recommends the navigation drawer, and points to the expanded navigation rail.
-
 ## Variants
 
 | Variant |

@@ -24,14 +24,6 @@ The HTML of a switch:
 </label>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/switch/overview):
-
-- Use switches, not radio buttons, when each item can be turned on or off by itself.
-- Use switches to let people change settings.
-- Make sure the switch's state is clear at a glance.
-
 ## Where Morpheme uses it
 
 - **Editor:** Switches turn settings on and off at once, like the main menu or an app.

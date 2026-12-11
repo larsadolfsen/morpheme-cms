@@ -21,14 +21,6 @@ The HTML of a loading indicator while the editor loads a site's colors:
 <span class="mo-loading-indicator" role="progressbar" aria-label="Loading colors"></span>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/loading-indicator/overview):
-
-- Use a loading indicator instead of an indeterminate circular progress indicator.
-- Always tie it to a process that's running. Never use it as decoration.
-- Don't use it for a process that gets a known length later.
-
 ## Where Morpheme uses it
 
 - **Editor:** Loading indicators show short waits, like loading a brand's colors, and a button that's busy.

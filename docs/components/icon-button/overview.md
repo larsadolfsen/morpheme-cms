@@ -24,14 +24,6 @@ The HTML of a standard icon button that copies a post's address:
 </button>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/icon-buttons/overview):
-
-- Use a system icon with a clear meaning.
-- On the web, show a tooltip that describes the action on hover.
-- In a toggle icon button, use the outlined icon when it's off and the filled icon when it's on.
-
 ## Variants
 
 | Variant |

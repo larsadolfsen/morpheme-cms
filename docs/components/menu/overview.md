@@ -29,14 +29,6 @@ The HTML of the menu that opens a page's sub-pages in the header:
 </div>
 ```
 
-## Usage
-
-Material 3 gives this guidance in its [Overview](https://m3.material.io/components/menus/overview):
-
-- Use a menu for a temporary set of actions. To keep actions on the screen, use a toolbar.
-- A menu can open from an icon button, a split button, a text field, and other components.
-- Vertical menus can use vibrant colors, gaps, dividers, and submenus.
-
 ## Where Morpheme uses it
 
 - **Site:** A menu shows a main menu item's sub-pages in the header on a wide screen. It opens on hover and with the button beside the item.
