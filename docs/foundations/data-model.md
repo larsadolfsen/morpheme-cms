@@ -49,7 +49,7 @@ Every type shares `name`, `description`, `image`, and `url`. For files and folde
 
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
-| Entries | An `ItemList` of `ListItem` entries | Yes, any Entries block into any other |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
 | Text | The page's own Markdown: headings, paragraphs, and lists | No |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner | No |
@@ -88,6 +88,29 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `name` | The list's name, which screen readers announce |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
+| `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | How many items the site reads from the `source` |
+
+### Read entries
+
+A block can read its entries from the site instead of storing them, like the three newest posts. Its `source` points to where they come from, and it has no `itemListElement`:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "source": "/blog/",
+  "numberOfItems": 3,
+  "itemListOrder": "https://schema.org/ItemListOrderDescending"
+}
+```
+
+- It's an Entries block like the others. It changes into any Entries component, and its items' parts show as on stored entries
+- Each read item has no `ListItem` of its own, so the look is the same for all of them, set on the block
+- A block has either `source` or `itemListElement`, never both
+- Changing from stored to read entries is never silent. The editor asks first, and the stored entries stay in the data
+- What it reads is the collection itself, like the blog's posts or an app's catalog. That's schema.org's `DataFeed`, not the block
+
 
 ## Entries
 
@@ -263,17 +286,19 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - Paths become full addresses
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
+- `source` is left out. The entries the site read from it are written as `itemListElement`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds seven fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds eight fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
