@@ -22,6 +22,25 @@ You build or fix one task as one pull request. Your lead is the PM: ask it, neve
 - Files, functions and types follow the Google TypeScript Style Guide: `item-list.ts`, `itemListOf`, `ItemList`.
 - A fix comes with a test that fails without it.
 
+## Code
+
+- No inline explanatory comments in code. Put the explanation in the commit message or PR description. Only type-carrying docblocks (JSDoc for types) and comments a tool requires (lint pragmas, license headers) stay.
+- No speculative abstractions: no interfaces, factories, config options or flags for a single use. Three similar lines beat a premature helper.
+- No defensive code for cases that can't happen: no try/catch, null checks or fallbacks the caller can't trigger. Validate at system boundaries only.
+- Stay inside the task: no drive-by refactors, renames or reformatting of code you didn't need to touch.
+- Remove what you replace: no dead code, commented-out code, unused imports, compat shims or `_old` copies.
+- Follow the repo's existing patterns and libraries; no new dependency without the owner's yes.
+- No new files beyond what the change needs (no READMEs, notes or helper scripts unless asked); scratch work goes outside the repo: the session scratchpad if there is one, otherwise a temp directory.
+- Commits are atomic: one logical change that builds and passes the tests on its own. Messages follow [Conventional Commits](https://www.conventionalcommits.org), and the body says why.
+
+## Tests
+
+- Test behavior, not lines. Per change: at most a few tests on the main path plus the one edge case that would really hurt (auth, money, data loss, a bug being fixed).
+- Don't test framework behavior, config, constants, getters, log lines, or every error branch separately.
+- Prefer extending an existing test over adding a new file. Don't write tests for code that isn't wired in yet.
+- If a change makes the test suite noticeably slower or the test diff larger than the code diff, stop and justify it to your lead first.
+- Run only the tests for what you touched, not the full suite, unless your lead asks or CI requires it.
+
 ## Checks
 
 - While you work: `npm run check:fast`. It runs what your changed files can break.

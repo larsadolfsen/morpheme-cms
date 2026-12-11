@@ -1,8 +1,18 @@
 # CLAUDE.md
 
-Morpheme is a CMS that is faster, safer and simpler than WordPress, built for the people who write with it and for vibe coders and the AI they build with. We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
+Morpheme is a CMS that is faster, safer and simpler than WordPress, built for the people who write with it and for vibe coders and the AI they build with.
 
 This file sets the foundation that every session follows. Each job has its own skill in `.claude/skills/`, and each rule is written in one place only. `AGENTS.md` points here.
+
+## How Morpheme works
+
+- **A CMS, not a site:** every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content. No site runs Morpheme yet. The code on `main` still holds one site's assumptions, which the cleanup removes (skill `pl`): where the code and this section differ, this section wins.
+- **One data layer:** content is stored once, as schema.org data with plain values. Our own fields are only `view` and `icon`.
+- **Components are views:** cards, list, table, carousel, image grid, testimonials, price cards, steps, expand, posts and buttons are one block, an `ItemList`. Its `view` setting chooses how the items are drawn. All items share one shape, a component has no stored data of its own, and switching the view never drops data.
+- **Themes change only the look:** every theme fills the same `--mo-` tokens, named after Material 3's roles.
+- **morpheme.dev** (`docs/`) describes the CMS as it should be, for the components it has. It is the specification the code is cleaned up to.
+
+Before you act on anything, check that it fits this section.
 
 ## Order of priority
 
@@ -63,25 +73,6 @@ Questions go one step up: developer to PM, PM to PL, PL to owner. Your lead is t
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once your lead has confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and end your turn.
 - Before building: if a plan adds a new file, class, abstraction, config option or dependency: first state in one line the simplest version that would work without it, and why that isn't enough. If you can't say why, build the simple version.
-
-## Code
-
-- No inline explanatory comments in code. Put the explanation in the commit message or PR description. Only type-carrying docblocks (JSDoc for types) and comments a tool requires (lint pragmas, license headers) stay.
-- No speculative abstractions: no interfaces, factories, config options or flags for a single use. Three similar lines beat a premature helper.
-- No defensive code for cases that can't happen: no try/catch, null checks or fallbacks the caller can't trigger. Validate at system boundaries only.
-- Stay inside the task: no drive-by refactors, renames or reformatting of code you didn't need to touch.
-- Remove what you replace: no dead code, commented-out code, unused imports, compat shims or `_old` copies.
-- Follow the repo's existing patterns and libraries; no new dependency without the owner's yes.
-- No new files beyond what the change needs (no READMEs, notes or helper scripts unless asked); scratch work goes outside the repo: the session scratchpad if there is one, otherwise a temp directory.
-- Commits are atomic: one logical change that builds and passes the tests on its own. Messages follow [Conventional Commits](https://www.conventionalcommits.org), and the body says why.
-
-## Tests
-
-- Test behavior, not lines. Per change: at most a few tests on the main path plus the one edge case that would really hurt (auth, money, data loss, a bug being fixed).
-- Don't test framework behavior, config, constants, getters, log lines, or every error branch separately.
-- Prefer extending an existing test over adding a new file. Don't write tests for code that isn't wired in yet.
-- If a change makes the test suite noticeably slower or the test diff larger than the code diff, stop and justify it to your lead first.
-- Run only the tests for what you touched, not the full suite, unless your lead asks or CI requires it.
 
 ## Skills
 
