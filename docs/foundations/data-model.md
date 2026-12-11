@@ -64,6 +64,7 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `columnSpan` | How many grid columns each item is wide |
 | `breakpoints` | Changes from a breakpoint upward |
 | `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
+| `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
 | `url` | A path to a page with all the items |
 | `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
@@ -235,13 +236,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds fifteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds sixteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
 | `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
+| `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |

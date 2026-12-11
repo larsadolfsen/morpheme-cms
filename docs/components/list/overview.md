@@ -82,7 +82,7 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `icon`, `iconColor` | `ListItem` | The leading icon |
-| `image` | `item` | The leading avatar or leading image, as the block says |
+| `image` | `item` | The leading avatar, image, or video thumbnail, as the block's `listMedia` says |
 | `video` | `item` | The leading media |
 | `disambiguatingDescription` | `item` | The overline |
 | `name` | `item` | The label text |
@@ -92,7 +92,7 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 | `potentialAction` | `item` | One trailing icon button, or a menu when there are several |
 | `containerColor` | `ListItem` | The row's container color. The text and icons take the matching content color |
 
-The block sets what leads a row with an image: an avatar, a square image, or a landscape image. It can also limit how many rows show, with the rest behind a Show more button.
+The block's `listMedia` sets what leads a row with an image: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail. `breakpoints` can change it for larger windows. The block can also limit how many rows show, with the rest behind a Show more button.
 
 Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout.md#grid).
 
