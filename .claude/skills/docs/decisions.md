@@ -24,6 +24,7 @@ The owner made these decisions on 2026-12-11. Every session that writes, reviews
 - Every block is a list of data: a schema.org `ItemList` whose items are in `itemListElement`. Owner: "It is a list of data".
 - The style or layout a writer chooses for a block is stored in the field `variant`. Owner: "Let's use variant". schema.org has no term for it, so `variant` is an approved deviation from schema.org.
 - A `variant` value is Material 3's name for that variant. The variant stored as empty is called `outlined`. Owner: "unset should be called outlined."
+- A variant can have its own component in the code because people use it differently, for example the baseline list and the segmented list. It is still a variant of the same component: one component folder in the docs, one value of `variant`, and one page per variant. Owner: "variants eg. Basic and segmented lists may have a unique components because of user behavior, but still be variants".
 - The docs move to schema.org's names, not the code's older names. Owner: "We will change towards schema instead of the old names."
 
 ## Names
