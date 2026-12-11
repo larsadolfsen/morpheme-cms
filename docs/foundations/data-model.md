@@ -108,10 +108,32 @@ Every component reads these same fields. A field a component doesn't know is kep
 | `Review` | A quote from a customer | `author` |
 | `Question` | A question, with its answer in `description` | |
 | `HowToStep` | A step in a process | |
+| `ImageObject` | An image | `contentUrl`, `caption` |
+| `VideoObject` | A video | `contentUrl`, `caption` |
 
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks. A list of questions stays a list of `Question` items when you show it as cards.
+
+## Images and videos
+
+An image or a video is a block of its own, an `ItemList` like every other block. Each image is an entry whose `item` is an `ImageObject`, and each video an entry whose `item` is a `VideoObject`:
+
+```block
+"@type": ItemList
+componentType: FilledCard
+itemListElement:
+  - "@type": ListItem
+    position: 1
+    item:
+      "@type": ImageObject
+      contentUrl: /media/harbor.webp
+      caption: A morning at the old harbor.
+```
+
+- One image is a list of one. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
+- The image's alt text is the `description` in its media record. See [Data](../develop/data.md)
+- The page's text holds only words: headings, paragraphs, and lists. Images and videos are blocks
 
 ## Media
 
