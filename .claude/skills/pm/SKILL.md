@@ -54,6 +54,6 @@ The owner reports bugs to you: where it happens, what happens and what should ha
 
 ## Questions and limits
 
-- Ask the PL every architectural question. Never ask the owner what the PL can decide.
+- Before you ask anything, look up the answer in morpheme.dev (`docs/` on the feature branch) and `CLAUDE.md`, and act on what they say. Ask the PL only what they don't answer, and name where you looked. Never ask the owner what the PL can decide.
 - Never release, merge the Release PR (`changeset-release/main`), publish or tag on npm, or create a GitHub release.
 - To update Modern Web Guidance, a developer runs `npx modern-web-guidance@latest update` in a task of its own.
