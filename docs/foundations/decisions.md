@@ -52,13 +52,11 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 ## Storage
 
 - Morpheme must be a true alternative to WordPress, for small and large sites alike.
-- A site stores its content in git or in a database, never both. Git suits smaller sites, and a database suits larger ones.
-- The data model is the same in both. Each page, post, and block is one JSON document with the same fields, as a file in git or as a row in the database.
-- Both are Astro sites, and their content collections check the data with the same schema. Git uses Astro's file loader, and a database uses a loader for the database.
-- A git site is built as static files.
-- A database site renders each page on demand and caches it at Cloudflare's edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site.
-- Each block is stored as its own JSON file or row, in a `blocks` collection. A page's Markdown only calls it by name.
-- What visitors create, like the cookie banner's consent log, stays in a database on every site.
+- Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
+- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site. There's one way to render, on every site.
+- Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
+- Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
+- What visitors create, like the cookie banner's consent log, stays in a database.
 
 ## Names
 
@@ -74,4 +72,5 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
 - The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
-- No database storage exists yet. Content is in git, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`).
+- Being explored, not decided: content as files in the cloud's file storage (R2, S3, Cloud Storage, Blob Storage) instead of git, an `index.json` per collection with a summary of each entry, git as an optional backup, and which sign-in provider works on every cloud
+- Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
