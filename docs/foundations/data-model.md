@@ -255,19 +255,33 @@ itemListElement:
 
 ### Every image is an ImageObject
 
-An image is always an `ImageObject`, wherever it is: in an image block, in an entry's `item`, or as a post's featured image. Its `description` is the alt text:
+An image is always an `ImageObject`. Each image file has one media record, and every use of the image points to it by `@id`:
+
+| In the media record | In each use |
+| :--- | :--- |
+| `contentUrl`, the file | `@id`, which record it uses |
+| `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in image blocks and on the featured image |
+| `description`, the default alt text | `description`, its own alt text, only when this use needs a different one |
+
+```json
+"image": { "@id": "m3q7z", "focalPoint": [0.5, 0.2] }
+```
+
+- The same image can be cropped differently and described differently in each place it's used, because alt text describes an image's purpose where it is
+- Changing the file or the default alt text in the media library changes every use that doesn't have its own
+- The index and the published JSON-LD hold the full `ImageObject`, filled in from the record and the use
+
+The `description` is the alt text:
 
 | `description` | Means | The site draws |
 | :--- | :--- | :--- |
 | Has text | The alt text | `alt="A slice of vegan lasagne"` |
 | `""` | Decorative, on purpose | `alt=""`, which screen readers skip |
-| Missing | Not filled in yet | `alt=""`, and the site check reports it |
+| Missing in both the use and the record | Not filled in yet | `alt=""`, and the site check reports it |
 
-An `ImageObject` also holds the original file's `width` and `height` in pixels. The editor reads them from the file on upload, and the writer never types them. They give the browser the image's shape before it loads, so the page doesn't jump.
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's `columnSpan` and `breakpoints`, and writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
 
-The site works out the sizes it serves from the block's `columnSpan` and `breakpoints`, and writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
-
-When a block shows an image in a fixed shape, the site crops it around its `focalPoint`: a position from the left and from the top, each between 0 and 1, like `[0.5, 0.2]`. The writer sets it by clicking on the image in the editor. Without one, the site crops around the center.
+When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`: a position from the left and from the top, each between 0 and 1. The writer sets it by clicking on the image in the editor. Without one, and in small images like avatars and list thumbnails, the site crops around the center.
 
 ### Every video is a VideoObject
 
@@ -407,7 +421,7 @@ schema.org has no field for how a list looks. Morpheme adds eleven fields of its
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
-| `focalPoint` | On an `ImageObject`: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
