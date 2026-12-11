@@ -33,7 +33,7 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage interface
 
-Morpheme has one storage interface. Each service has an adapter for it, the only code that knows that service. Adding a service means writing its adapter, and nothing else.
+Morpheme has one storage interface. Each service implements it in code of its own, which is the only code that knows that service. To add a service, implement the storage interface for it. Nothing else changes.
 
 | The interface | Does |
 | :--- | :--- |
@@ -48,7 +48,7 @@ A site chooses a service for its content and one for its media, independently:
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
 
-The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its adapter.
+The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 
 ## Reading
 

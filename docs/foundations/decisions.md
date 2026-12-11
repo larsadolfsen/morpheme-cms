@@ -73,12 +73,13 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - What visitors create, like the cookie banner's consent log, stays in a database.
 - A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
 - Images and videos are in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
-- The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, has an adapter for it. An adapter is the only code that knows its service.
+- The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows its service.
 - A site chooses a service for its content and one for its media, independently, like Turso for content and S3 for media.
-- The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It gives each media file as an address the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its adapter.
+- The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It gives each media file as an address the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 - The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 - The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. It goes through the same storage interface: a save writes the entry and its summary in one transaction, and clears the page from the cache.
-- Adding a service means writing its adapter, and nothing else.
+- Adding a service means implementing the storage interface for it, and nothing else.
+- The name is the storage interface, as the owner decided on 2026-12-11. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
