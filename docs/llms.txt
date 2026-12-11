@@ -43,4 +43,5 @@
 - [List](components/list/overview.md): A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two styles: standard or segmented.
 - [Standard list](components/list/standard.md): A standard list is a list with `componentType: StandardList`, and this page has its stored data, its markup, and the tokens a theme fills.
 - [Segmented list](components/list/segmented.md): A segmented list is a list with `componentType: SegmentedList`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order.
 - [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have.
