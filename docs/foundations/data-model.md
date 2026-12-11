@@ -308,6 +308,16 @@ The writer decides whether to use the same image again on the page, in an image 
 - When the writer hasn't, `image` is left out. On every save, the editor puts the first image in the page's image blocks in the [index](#index) instead, so the card follows the content
 - A page with no images has no featured image
 
+### Share image
+
+The image social media shows when a page is shared is its `shareImage`, a use of a media record like any other image. Each image falls back to the next one:
+
+1. `shareImage`, when the writer chose one
+2. The featured image in `image`
+3. The first image in the page's image blocks
+
+`shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
+
 ## Media
 
 An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or carousel shows an image as an avatar is a setting of the block.
@@ -407,13 +417,14 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
+- `shareImage` is left out. It's only for the `og:image` tag
 - `focalPoint` is left out, because it says how an image is cropped, not what it shows
 - `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds eleven fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds twelve fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -421,6 +432,7 @@ schema.org has no field for how a list looks. Morpheme adds eleven fields of its
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
