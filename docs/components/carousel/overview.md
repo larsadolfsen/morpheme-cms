@@ -89,11 +89,11 @@ Morpheme: the stored `variant` is the layout: `multi-browse`, `uncontained`, `un
 
 ## Read more
 
-- [Carousel overview](https://m3.material.io/components/carousel/overview) in Material Design 3: what a carousel is and its six layouts.
-- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use each layout.
 - [Cards](../card/overview.md): the component for items that need a lot of text.
 - [Collections](../../develop/collections.md#views): how the `view` of an `ItemList` picks the component.
 - [Data](../../develop/data.md): the fields every item shares.
+- [Carousel overview](https://m3.material.io/components/carousel/overview) in Material Design 3: what a carousel is and its six layouts.
+- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use each layout.
 
 ## Notes
 

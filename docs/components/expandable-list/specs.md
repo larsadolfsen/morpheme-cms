@@ -124,8 +124,8 @@ None.
 
 ## Read more
 
-- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the List - Common and List - Expand token sets, measurements and states.
 - [Overview](overview.md): why an expandable list is not a Material 3 component and how it relates to the List.
 - [List specs](../list/specs.md#tokens): the text style, focus indicator and state layer tokens of the `<summary>`.
 - [Design tokens](../../foundations/design-tokens.md#names): how `--mo-` names are made.
 - Modern Web Guidance, HTML guide, "Disclosures: Details and Summary": how to wrap an accordion in a `<section>` with an accessible name, why a link or button doesn't go directly in a `<summary>`, and the list semantics of a `<ul>`.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the List - Common and List - Expand token sets, measurements and states.

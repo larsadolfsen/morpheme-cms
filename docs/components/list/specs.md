@@ -134,7 +134,7 @@ One deviation, on the key that follows a list item's link. The owner approved it
 
 ## Read more
 
-- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: anatomy, states, measurements and tokens.
-- [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: keyboard navigation for single-action lists.
 - [Token file](../../m3-tokens/md.comp.list.json): the List tokens as exported from Material 3.
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: anatomy, states, measurements and tokens.
+- [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: keyboard navigation for single-action lists.

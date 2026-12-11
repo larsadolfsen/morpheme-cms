@@ -95,7 +95,7 @@ Morpheme: the block draws a Show all button after the carousel, or an arrow icon
 
 ## Read more
 
-- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: usage, anatomy, scrolling and adaptive design.
 - [Carousel accessibility](accessibility.md#reaching-every-item): the way to reach every item.
 - [Carousel specs](specs.md#tokens): the tokens a theme fills.
 - [Collections](../../develop/collections.md): how an `ItemList` becomes a carousel or cards.
+- [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: usage, anatomy, scrolling and adaptive design.

@@ -117,5 +117,5 @@ Morpheme's choice, except the way to reach every item and the reduced-motion beh
 
 ## Read more
 
-- [Carousel accessibility](https://m3.material.io/components/carousel/accessibility) in Material Design 3: use cases, scrolling-page requirements, focus, keys, labels and reduced motion.
 - [Carousel specs](specs.md#deviations-from-material-3): the approved deviation on the key that follows an item's link.
+- [Carousel accessibility](https://m3.material.io/components/carousel/accessibility) in Material Design 3: use cases, scrolling-page requirements, focus, keys, labels and reduced motion.

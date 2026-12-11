@@ -133,8 +133,8 @@ A theme that draws this layout fills the Carousel's one token set. The page [Spe
 
 ## Read more
 
+- [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
+- [Carousel overview](overview.md#layouts): the layouts and what each is best used for.
 - [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: when to use this layout and how it scrolls.
 - [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: the measurements of this layout.
 - [Carousel](https://m3.material.io/components/carousel) in Material Design 3: the component and its layouts.
-- [Carousel specs](specs.md): the fields a carousel reads, its states and its tokens.
-- [Carousel overview](overview.md#layouts): the layouts and what each is best used for.

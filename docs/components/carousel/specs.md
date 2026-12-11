@@ -132,13 +132,13 @@ One deviation, on the key that follows a carousel item's link. The owner approve
 
 ## Read more
 
+- [Design tokens](../../foundations/design-tokens.md#names): how `md.comp` names become `--mo-` names.
+- [Collections](../../develop/collections.md#the-list-itself): the fields of the `ItemList` itself.
+- [Data](../../develop/data.md#references): media records with `width` and `height`.
 - [Carousel specs](https://m3.material.io/components/carousel/specs) in Material Design 3: measurements and token values.
 - [Carousel overview](https://m3.material.io/components/carousel/overview) in Material Design 3: what carousel items hold.
 - [Carousel guidelines](https://m3.material.io/components/carousel/guidelines) in Material Design 3: the layouts and how they scroll.
 - [Carousel accessibility](https://m3.material.io/components/carousel/accessibility) in Material Design 3: keyboard navigation and pointer states.
-- [Design tokens](../../foundations/design-tokens.md#names): how `md.comp` names become `--mo-` names.
-- [Collections](../../develop/collections.md#the-list-itself): the fields of the `ItemList` itself.
-- [Data](../../develop/data.md#references): media records with `width` and `height`.
 
 ## Notes
 

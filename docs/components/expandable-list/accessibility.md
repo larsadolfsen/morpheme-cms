@@ -74,6 +74,6 @@ These statements about the target are Morpheme's choice:
 
 ## Read more
 
-- [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: use cases, keyboard navigation, focus and labeling for list items.
 - [Guidelines](guidelines.md#for-theme-makers): how to show the open state.
 - Modern Web Guidance, HTML guide, "Disclosures: Details and Summary": how to wrap an accordion in a `<section>` with an accessible name, why a link or button doesn't go directly in a `<summary>`, and the list semantics of a `<ul>`.
+- [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: use cases, keyboard navigation, focus and labeling for list items.

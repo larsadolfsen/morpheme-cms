@@ -102,13 +102,13 @@ schema.org has no field for how a list looks. Morpheme adds two fields of its ow
 
 ## Read more
 
-- [Components](https://m3.material.io/components) in Material 3, the components and variants that `componentType` names
-- [Cards](https://m3.material.io/components/cards/specs), [Carousel](https://m3.material.io/components/carousel/overview), [Lists](https://m3.material.io/components/lists/overview), and [Button groups](https://m3.material.io/components/button-groups/overview) in Material 3, the variants in the component type table
-- [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Data](../develop/data.md), for how content is stored in files and folders
 - [Collections](../develop/collections.md), for each block and the components that show it
 - [Decisions](decisions.md), for the sources Morpheme follows
+- [Components](https://m3.material.io/components) in Material 3, the components and variants that `componentType` names
+- [Cards](https://m3.material.io/components/cards/specs), [Carousel](https://m3.material.io/components/carousel/overview), [Lists](https://m3.material.io/components/lists/overview), and [Button groups](https://m3.material.io/components/button-groups/overview) in Material 3, the variants in the component type table
+- [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
 ## Notes
 

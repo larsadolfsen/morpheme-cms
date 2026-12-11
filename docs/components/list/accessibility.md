@@ -76,6 +76,6 @@ These are Morpheme's rules.
 
 ## Read more
 
+- [Specs](specs.md): the focus indicator token and the deviation on the Space key.
 - [Lists accessibility](https://m3.material.io/components/lists/accessibility) in Material Design 3: labeling, focus and keyboard navigation for lists.
 - [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: touch target size.
-- [Specs](specs.md): the focus indicator token and the deviation on the Space key.

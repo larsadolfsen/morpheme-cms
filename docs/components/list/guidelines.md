@@ -50,7 +50,7 @@ Material 3 also covers selection lists (single-select with radio buttons, multi-
 
 ## Read more
 
+- [Collections](../../develop/collections.md): the views an `ItemList` can use.
 - [Lists guidelines](https://m3.material.io/components/lists/guidelines) in Material Design 3: what to put in a list, dividers, selection and adaptive design.
 - [Lists overview](https://m3.material.io/components/lists/overview) in Material Design 3: when to use a list and how to order its items.
 - [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: container heights, touch targets and the segmented style.
-- [Collections](../../develop/collections.md): the views an `ItemList` can use.

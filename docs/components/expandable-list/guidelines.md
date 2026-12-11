@@ -53,5 +53,5 @@ These are Morpheme's choice:
 
 ## Read more
 
-- [Lists guidelines](https://m3.material.io/components/lists/guidelines) in Material Design 3: list content, order, adapting to the window and expanding items.
 - [Specs](specs.md#tokens): the List - Expand tokens.
+- [Lists guidelines](https://m3.material.io/components/lists/guidelines) in Material Design 3: list content, order, adapting to the window and expanding items.

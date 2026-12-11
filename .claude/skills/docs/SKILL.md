@@ -22,12 +22,12 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
 - One topic per file, for example `docs/data.md` and `docs/themes.md`.
-- morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it.
+- morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
 - A component has a folder, `docs/components/<name>/`, with an overview and one page per variant:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is in one sentence with a link to Material 3, its `componentType` values, the fields it reads, its markup, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
+| `overview.md` | what it is in one sentence, its `componentType` values, the fields it reads, its markup, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
 | `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).

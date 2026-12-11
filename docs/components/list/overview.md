@@ -89,9 +89,9 @@ Morpheme draws its own markup and CSS. The `standard` and `segmented` variants a
 
 ## Read more
 
-- [Lists](https://m3.material.io/components/lists) in Material Design 3: the list variants and when to use them.
-- [Cards](https://m3.material.io/components/cards) in Material Design 3: the component for items with a large image or several actions.
 - [Specs](specs.md): anatomy, states, fields and tokens.
 - [Guidelines](guidelines.md): what to put in a list and how it adapts.
 - [Accessibility](accessibility.md): what a list keeps.
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
+- [Lists](https://m3.material.io/components/lists) in Material Design 3: the list variants and when to use them.
+- [Cards](https://m3.material.io/components/cards) in Material Design 3: the component for items with a large image or several actions.

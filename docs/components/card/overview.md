@@ -19,8 +19,6 @@ itemListElement:
     icon: shield
 ```
 
-For when to use a card and how it looks, see [Cards](https://m3.material.io/components/cards/overview) in Material 3.
-
 ## Component types
 
 | `componentType` | Page |
@@ -79,10 +77,10 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Read more
 
-- [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Collections](../../develop/collections.md), for each block and the component that shows it
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
 
 ## Notes
 

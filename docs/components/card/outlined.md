@@ -17,8 +17,6 @@ itemListElement:
     description: No database and no plugins to patch.
 ```
 
-For how it looks and when to use it, see [Cards](https://m3.material.io/components/cards/guidelines) in Material 3.
-
 ## Stored data
 
 `componentType` is `OutlinedCard`.
@@ -95,6 +93,6 @@ A theme that uses the outlined card fills these tokens. The values come from the
 
 ## Read more
 
-- [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it
 - [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
+- [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it

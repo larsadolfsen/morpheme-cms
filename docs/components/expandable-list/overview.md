@@ -161,10 +161,10 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens a
 
 ## Read more
 
-- [Lists overview](https://m3.material.io/components/lists/overview) in Material Design 3: the list part an expandable list is built from.
-- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the List - Common and List - Expand token sets.
 - [Specs](specs.md): anatomy, fields, states, measurements and tokens.
 - [Guidelines](guidelines.md): what to put in an expandable list and how it adapts.
 - [Accessibility](accessibility.md): what an expandable list keeps.
 - [Design tokens](../../foundations/design-tokens.md): how `--mo-` names are made.
 - Modern Web Guidance, HTML guide, "Disclosures: Details and Summary": how to wrap an accordion in a `<section>` with an accessible name, why a link or button doesn't go directly in a `<summary>`, and the list semantics of a `<ul>`.
+- [Lists overview](https://m3.material.io/components/lists/overview) in Material Design 3: the list part an expandable list is built from.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the List - Common and List - Expand token sets.

@@ -151,5 +151,5 @@ The segmented variant:
 
 ## Read more
 
-- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the list variants and their tokens.
 - [Specs](specs.md#tokens): every List token and its value.
+- [Lists specs](https://m3.material.io/components/lists/specs) in Material Design 3: the list variants and their tokens.
