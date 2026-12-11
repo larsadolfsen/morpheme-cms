@@ -218,7 +218,21 @@ A summary holds everything a card shows, plus what lists sort and filter by:
 | Expandable list | Leading icon | Leading media | Leading avatar | Label text | Overline | The folded-out text | - | - | In the folded-out part | In the folded-out part |
 | Card | Media | Media | Thumbnail, or full media | Headline | Subhead | Supporting text | - | - | Whole card | Action area, when the card has no `url` |
 | Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
-| Data table | Media column | Media column | Circle in the media column | Column 1 | Column 2 | Column 3 | Column 4 | Column 5 | On the `name` cell | Last column |
+| Data table | Media column | Media column | Circle in the media column | A column | A column | A column | A column | A column | On the `name` cell | Last column |
+
+### Data table columns
+
+A data table shows a column for each field its entries have, and leaves out a column that's empty in every row:
+
+1. The media, then `name`, `disambiguatingDescription`, `description`, the price, and its unit, in that order
+2. Then each `additionalProperty`, with its `name` as the column header, in the order of the first entry
+3. The buttons last
+
+```json
+"additionalProperty": [{ "@type": "PropertyValue", "name": "Storage", "value": "100 GB" }]
+```
+
+`additionalProperty` is only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, is stored in that field.
 
 ## Item types
 
@@ -482,7 +496,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
 - Material 3 has no expandable list, so `StandardExpandableList` and `SegmentedExpandableList` need the owner's approval. The owner approved `DataTable` and `Steps` on 2026-12-11
-- The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
+- The 3 December spec numbered the table's columns 1 to 5 and kept more in `cells`. Columns now follow the fields the entries have, and extra values are `additionalProperty`
+- schema.org lists `additionalProperty` on some types, like `Product` and `Place`. Check which, and whether it's a deviation on the others
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
 - The code doesn't use the globals' types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
