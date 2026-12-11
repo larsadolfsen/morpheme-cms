@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Morpheme is a CMS that is faster, safer and simpler than WordPress, built for the people who write with it and for vibe coders and the AI they build with. We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
+Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site owners and writers who use it, and for the vibe coders and the AI who build with it. Test every decision against this: does it make the CMS faster, safer or simpler for them? We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
 This file sets the foundation that every session follows. Each job has its own skill in `.claude/skills/`, and each rule is written in one place only. `AGENTS.md` points here.
 
