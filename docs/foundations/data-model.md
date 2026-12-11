@@ -45,6 +45,18 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 
 Every type shares `name`, `description`, `image`, and `url`. For files and folders, see [Data](../develop/data.md).
 
+### Tags and SEO words
+
+A post or page has tags and SEO words. They're separate, and the writer fills each in on its own:
+
+| Field | Holds | Example |
+| :--- | :--- | :--- |
+| `keywords` | The tags, which group posts and show on the site | `["recipes", "vegan"]` |
+| `focusKeyword` | The word the SEO check looks for in the title and first paragraph | `"vegan lasagne"` |
+| `relatedKeywords` | More words that link to the post from other pages | `["lasagne without cheese"]` |
+
+`keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do, not what the content is.
+
 ## Kinds of blocks
 
 | Kind | Data | Changes into another block |
@@ -288,11 +300,12 @@ The site writes schema.org JSON-LD for each page from the stored data:
 - A reference becomes the full object, so `"author": "ada"` becomes a `Person`
 - `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
 - `source` is left out. The entries the site read from it are written as `itemListElement`
+- `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
 - A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
 
 ## Deviations from schema.org
 
-schema.org has no field for how a list looks. Morpheme adds eight fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
+schema.org has no field for how a list looks. Morpheme adds ten fields of its own, named in schema.org's style, and uses `video` on more types than schema.org does:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -300,6 +313,8 @@ schema.org has no field for how a list looks. Morpheme adds eight fields of its 
 | `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
+| `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
@@ -329,3 +344,4 @@ schema.org has no field for how a list looks. Morpheme adds eight fields of its 
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
 - The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
 - The code doesn't use these types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
+- The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
