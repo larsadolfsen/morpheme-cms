@@ -57,10 +57,13 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
-- The site doesn't depend on where its content is stored. Each store has one connector, the only code that knows the store. A connector reads, writes, lists, and deletes files.
-- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every store, through its connector.
-- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. It goes through the same connector: a save writes the entry, updates its summary in the index, and clears the page from the cache.
-- Adding a store means writing its connector, and nothing else.
+- A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
+- Images and videos are in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
+- The site doesn't depend on where its content is stored. Each host has one connector, the only code that knows the host. It covers both content and media: reading, saving, listing, and deleting entries, and uploading, deleting, and listing media.
+- A connector gives each media file as an address the browser fetches directly from storage or its CDN. Only a host without public storage serves media through the site, inside its connector.
+- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every host, through its connector.
+- The editor and the MCP server save through one small interface of Morpheme's own, because Astro only reads. It goes through the same connector: a save writes the entry and its summary in one transaction, and clears the page from the cache.
+- Adding a host means writing its connector, and nothing else.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
@@ -77,6 +80,6 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - `foundations/design-tokens.md` still names tokens without `sys` and `comp`, for example `--mo-color-primary`. The decision above replaces that. A later change updates that page and `.claude/skills/material-3/SKILL.md`.
 - The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
-- Being explored, not decided: content as files in the cloud's file storage (R2, S3, Cloud Storage, Blob Storage) instead of git, git as an optional backup, and which sign-in provider works on every cloud
+- Being explored, not decided: git as an optional backup, which sign-in provider works on every cloud, which hosted SQLite serves AWS, Azure, and Firebase, and D1's size and read limits on the free plan
 - Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
 - Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the first live loader

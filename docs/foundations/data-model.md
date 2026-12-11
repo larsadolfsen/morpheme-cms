@@ -163,7 +163,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 
 ## Index
 
-Each collection, like the blog, has an index: one summary per entry. Cards, lists, feeds, and references read the index, never the entries' own files.
+Each collection, like the blog, has an index: one summary per entry, kept in the database next to the entry. Cards, lists, feeds, and references read the index, never the whole entries.
 
 A summary holds everything a card shows, plus what lists sort and filter by:
 
@@ -183,7 +183,7 @@ A summary holds everything a card shows, plus what lists sort and filter by:
 - The editor writes the summary on every save, from the entry. Nobody edits it by hand
 - `image` is the featured image the writer chose, or the first image in the entry's image blocks
 - `keywords` and `creativeWorkStatus` aren't shown on cards. They let a list find the newest posts with a tag, without drafts, without opening each post
-- The text, SEO fields, and everything else stay in the entry's own file
+- The text, SEO fields, and everything else stay in the entry itself
 
 ## Where each part shows
 
