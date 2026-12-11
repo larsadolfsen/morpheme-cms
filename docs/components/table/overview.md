@@ -25,7 +25,7 @@ itemListElement:
 Material 3 has no Table component. The components index on m3.material.io lists none, and this page was written from the Material 3 parts a table uses: [Divider](https://m3.material.io/components/divider) and [Lists](https://m3.material.io/components/lists). I read the Overview, Specs, Guidelines and Accessibility tabs of both.
 
 - Divider is the line between rows.
-- Lists give the row's text styles, height, padding and focus. Material 3 says a list is a "continuous, vertical index of text and images" (Lists, Overview tab), and a table row is the same kind of item.
+- Lists give the row's text styles, height, padding and focus. Material 3 says "lists are continuous, vertical indexes of text and images" (Lists, Overview tab), and a table row is the same kind of item.
 
 Mapping a part's value onto a table is Morpheme's own choice, and the pages say "inferred" where they do it. See [Specs](specs.md#tokens). See also [Collections](../../develop/collections.md#views).
 
