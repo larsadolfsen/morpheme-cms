@@ -103,15 +103,15 @@ Material 3's List tokens are in two sets, Common and Expand (Material 3, Specs t
 | `--mo-list-list-item-pressed-state-layer-opacity` | pressed state layer | `0.1` | token file |
 | `--mo-list-focus-indicator-color` | focus indicator | `--mo-color-secondary` | token file |
 | `--mo-list-segmented-gap` | space between segments | `2dp` | token file |
-| `--mo-list-container-shape` | container | `--mo-shape-corner-large` | Specs tab, Shape morphing |
+| `--mo-list-container-shape` | container | `--mo-shape-corner-large` | mapped from the Specs tab, Shape morphing |
 | `--mo-list-list-item-container-shape` | container, baseline | `--mo-shape-corner-none` | token file |
-| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` | Specs tab, Shape morphing |
+| `--mo-list-list-item-container-expressive-shape` | container, Expressive | `--mo-shape-corner-extra-small` | mapped from the Specs tab, Shape morphing |
 | `--mo-list-list-item-hovered-container-expressive-shape` | hovered, Expressive | `--mo-shape-corner-medium` | token file |
 | `--mo-list-list-item-focused-container-expressive-shape` | focused, Expressive | `--mo-shape-corner-large` | token file |
 | `--mo-list-list-item-pressed-container-expressive-shape` | pressed, Expressive | `--mo-shape-corner-large` | token file |
 | `--mo-list-list-item-leading-image-shape` | leading image, baseline | `--mo-shape-corner-none` | token file |
 | `--mo-list-list-item-leading-image-expressive-shape` | leading image, Expressive | `--mo-shape-corner-small` | token file |
-| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` | Specs tab, Baseline layout |
+| `--mo-list-list-item-leading-space` | leading space | `--mo-measurement-space200` | mapped from the Specs tab, Baseline layout |
 | `--mo-list-list-item-trailing-space` | trailing space | `24dp` | Specs tab, Baseline layout |
 | `--mo-list-list-item-top-space` | top space | `--mo-measurement-space125` | token file |
 | `--mo-list-list-item-bottom-space` | bottom space | `--mo-measurement-space125` | token file |

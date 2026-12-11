@@ -19,7 +19,7 @@ Material 3 has no Steps component, so steps are built from two Material 3 parts.
 | Part | What the steps take from it | Tabs |
 | :--- | :--- | :--- |
 | [Lists](https://m3.material.io/components/lists) | the leading avatar that holds the number, the label text, the supporting text and the spacing | Overview, Specs, Guidelines, Accessibility |
-| [Divider](https://m3.material.io/components/divider) | the line between one number and the next | Overview, Specs, Guidelines, Accessibility |
+| [Divider](https://m3.material.io/components/divider) | the line between one number and the next (inferred: Material 3 doesn't say a divider joins numbers) | Overview, Specs, Guidelines, Accessibility |
 
 Everything that maps a part's value onto steps is inferred, and the page says so where it does it.
 
@@ -59,10 +59,10 @@ The Lists tab prints these state groups for a list item: Enabled, Enabled - Sele
 | State | Drawn | Source |
 | :--- | :--- | :--- |
 | Enabled | yes | Lists, Specs tab |
-| Hovered, Focused, Pressed (ripple) | no state layer on the step. A heading with a `url` is a native link, and it takes the browser's link behavior. | |
-| Disabled | no, because a step has no stored disabled state | |
-| Selected states | no, because a step has no stored selection | |
-| Dragged | no, because a step can't be dragged | |
+| Hovered, Focused, Pressed (ripple) | no state layer on the step. A heading with a `url` is a native link, and it takes the browser's link behavior. | Morpheme's own |
+| Disabled | no, because a step has no stored disabled state | Morpheme's own |
+| Selected states | no, because a step has no stored selection | Morpheme's own |
+| Dragged | no, because a step can't be dragged | Morpheme's own |
 
 A link in the heading takes the focus indicator color `--mo-list-focus-indicator-color` (Lists, Specs tab). Drawing it for a link is inferred.
 

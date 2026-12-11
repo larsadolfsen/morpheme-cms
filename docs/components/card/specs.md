@@ -87,4 +87,8 @@ The groups every variant has are `container` (color, elevation, shape, shadow co
 
 ## Deviations from Material 3
 
-None.
+Awaiting the owner: one deviation, on the key that follows a card's link.
+
+- **What the tab prints:** the [Accessibility tab](https://m3.material.io/components/cards/accessibility), under **Keyboard navigation**, lists the keys **Space or Enter** with the action **Confirm action**.
+- **What Morpheme does:** a card with a `url` is a native link. Enter follows it, and Space does not.
+- **Why:** a native link keeps the browser's and the screen reader's own behavior, and Space on a link scrolls the page. Making Space follow the link would need script that replaces that behavior.
