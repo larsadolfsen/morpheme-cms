@@ -1,12 +1,12 @@
-# Baseline list
+# Standard list
 
-A baseline list is a list with `componentType: BaselineList`, and this page has its stored data, its markup, and the tokens a theme fills.
+A standard list is a list with `componentType: StandardList`, and this page has its stored data, its markup, and the tokens a theme fills.
 
 ## Stored data
 
 ```block
 "@type": ItemList
-componentType: BaselineList
+componentType: StandardList
 itemListElement:
   - "@type": ListItem
     position: 1

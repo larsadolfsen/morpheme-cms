@@ -35,7 +35,7 @@ itemListElement:
 - `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
 - Changing `componentType` never changes or drops data.
 - The variant that the code stores as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
-- A variant can have its own component in the code because people use it differently, for example the baseline list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
+- A variant can have its own component in the code because people use it differently, for example the standard list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
 - The schema.org JSON-LD that a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
 
 ## Deviations from schema.org

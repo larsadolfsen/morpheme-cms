@@ -154,9 +154,9 @@ A component without a place for the price doesn't show it, and keeps it. A card 
 | :--- | :--- |
 | Card | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
 | Carousel | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
-| List | `BaselineList`, `SegmentedList` |
+| List | `StandardList`, `SegmentedList` |
 | Button group | `StandardButtonGroup`, `ConnectedButtonGroup` |
-| Expandable list | `ExpandableList`, `SegmentedExpandableList` |
+| Expandable list | `StandardExpandableList`, `SegmentedExpandableList` |
 | Data table | `DataTable` |
 | Steps | `Steps` |
 | Image grid | `ImageGrid` |
@@ -212,6 +212,6 @@ schema.org has no field for how a list looks. Morpheme adds five fields of its o
 - The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, not `creativeWorkStatus` (`site/content.config.ts:10`)
 - [Data](../develop/data.md) and [Collections](../develop/collections.md) still name the fields `view` and `variant`. A later change updates them to `componentType`
 - The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list, data table, steps, or image grid, so `ExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
+- Material 3 has no expandable list, data table, steps, or image grid, so `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, `Steps`, and `ImageGrid` need the owner's approval
 - The table shows only five text columns from the item. The 3 December spec keeps more columns in `cells`, and schema.org has no general field for them. Where they go is open
 - The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names

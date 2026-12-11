@@ -1,10 +1,10 @@
 # List
 
-A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two variants: baseline or segmented.
+A list shows each entry of an `ItemList` as a row of a Material 3 list, in one of two styles: standard or segmented.
 
 ```block
 "@type": ItemList
-componentType: BaselineList
+componentType: StandardList
 itemListElement:
   - "@type": ListItem
     position: 1
@@ -28,10 +28,10 @@ itemListElement:
 
 | `componentType` | Page |
 | :--- | :--- |
-| `BaselineList` | [Baseline list](baseline.md) |
+| `StandardList` | [Standard list](standard.md) |
 | `SegmentedList` | [Segmented list](segmented.md) |
 
-The segmented list has its own markup, and it's still a variant of the List: changing `componentType` between the two changes only how the rows look.
+Morpheme uses Material 3's expressive list, and the two values are its two styles. The styles are a visual choice: changing `componentType` between them changes only how the rows look.
 
 ## Fields
 
@@ -95,8 +95,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Notes
 
-- The code stores the variant as `design`, where `segmented` is the segmented list and an empty value the baseline list, not as `componentType` (`src/standard/list/view.ts`, `ListView`)
+- The code stores the style as `design`, where `segmented` is the segmented list and an empty value the standard list, not as `componentType` (`src/standard/list/view.ts`, `ListView`)
 - The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item` (`ListRow` in `src/standard/list/view.ts:17`)
 - The code's rows have no overline, no trailing price, and no leading video (`ListRow` in `src/standard/list/view.ts:17`)
 - The code stores a row's buttons as `buttons`, not `potentialAction` (`ListRow` in `src/standard/list/view.ts:17`)
-- `SegmentedList` is the name the data model gives the segmented variant. Check it against the live Material 3 tabs

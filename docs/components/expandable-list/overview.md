@@ -4,7 +4,7 @@ An expandable list shows each entry of an `ItemList` as a row that opens to show
 
 ```block
 "@type": ItemList
-componentType: ExpandableList
+componentType: StandardExpandableList
 name: Questions
 itemListElement:
   - "@type": ListItem
@@ -28,7 +28,7 @@ Material 3 has no expandable list component. It's built from Material 3's Lists,
 
 | `componentType` | Page |
 | :--- | :--- |
-| `ExpandableList` | This page. The rows sit on the page with a line between them, and an open row gets a surface of its own |
+| `StandardExpandableList` | This page. The rows sit on the page with a line between them, and an open row gets a surface of its own |
 | `SegmentedExpandableList` | This page. Each row is on its own surface, and the `ul` adds `mo-block-accordion__segmented` |
 
 ## Fields
@@ -129,7 +129,7 @@ None. Material 3 has no expandable list.
 
 ## Notes
 
-- `ExpandableList` and `SegmentedExpandableList` are names of Morpheme's own. Material 3 has no expandable list, so the names need the owner's approval
+- `StandardExpandableList` and `SegmentedExpandableList` are names of Morpheme's own. Material 3 has no expandable list, so the names need the owner's approval
 - The two variants share this page, because their markup differs by one class. The docs skill asks for one page per variant
 - The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`
 - The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`)
