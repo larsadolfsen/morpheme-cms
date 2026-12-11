@@ -23,6 +23,12 @@
 
 ## Components
 
+- [Button group](components/button-group/overview.md): A button group organizes buttons and adds interactions between them, and comes in two variants: standard and connected.
+- [Button group specs](components/button-group/specs.md): A button group's specs list its anatomy, its states, its measurements, the fields it reads and the tokens a theme fills.
+- [Button group guidelines](components/button-group/guidelines.md): Use a button group for related buttons that belong together, and choose the variant by how the buttons behave when they're selected.
+- [Button group accessibility](components/button-group/accessibility.md): A button group's container is not focusable and needs no label, and each button in it is a link that has its own name and takes focus.
+- [Standard button group](components/button-group/standard.md): A standard button group adds interaction between adjacent buttons when a button is selected or activated, and hugs the width of its buttons.
+- [Connected button group](components/button-group/connected.md): A connected button group puts 2dp between its buttons and changes only the shape of the button being selected or activated.
 - [Card](components/card/overview.md): A card shows content and actions about a single subject, and comes in three variants: elevated, filled and outlined.
 - [Card specs](components/card/specs.md): A card's specs list its anatomy, its states, its measurements, the schema.org fields it reads and the tokens a theme fills.
 - [Card guidelines](components/card/guidelines.md): Use a card to display content and actions on a single topic, and choose the variant by style alone.
