@@ -7,7 +7,6 @@ A standard button group is a button group with `componentType: StandardButtonGro
 ```block
 "@type": ItemList
 componentType: StandardButtonGroup
-name: Pages
 itemListElement:
   - "@type": ListItem
     position: 1

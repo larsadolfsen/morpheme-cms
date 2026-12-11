@@ -9,7 +9,6 @@ The buttons are links, so none is a toggle and the group has no selection.
 ```block
 "@type": ItemList
 componentType: ConnectedButtonGroup
-name: Pages
 itemListElement:
   - "@type": ListItem
     position: 1

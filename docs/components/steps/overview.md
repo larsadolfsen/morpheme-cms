@@ -5,7 +5,6 @@ Steps show each entry of an `ItemList` as a numbered step of a process, in order
 ```block
 "@type": ItemList
 componentType: Steps
-name: Get started
 itemListOrder: https://schema.org/ItemListOrderAscending
 itemListElement:
   - "@type": ListItem
@@ -80,7 +79,7 @@ Steps are an `ol`. The number is drawn in the markup and hidden from screen read
 </ol>
 ```
 
-The `h3` is one level below the block's heading.
+The `h3` is one level below the heading right above the block.
 
 ## Tokens
 

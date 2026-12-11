@@ -14,7 +14,7 @@ itemListElement:
       "@type": Thing
       name: Getting started
       description: Build a first site in minutes.
-      image: /media/getting-started.webp
+      image: { "@id": m4gs }
       url: /get-started/
   - "@type": ListItem
     position: 2
@@ -22,7 +22,7 @@ itemListElement:
       "@type": Thing
       name: Writing
       description: Blocks, views and the editor.
-      image: /media/writing.webp
+      image: { "@id": m5wr }
       url: /writing/
 ```
 

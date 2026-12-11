@@ -11,8 +11,8 @@ itemListElement:
     item:
       "@type": Thing
       name: Fast
-      description: Pages are static and served from the edge.
-      image: /media/fast.webp
+      description: Pages are served from the edge.
+      image: { "@id": m1fa }
       url: /speed/
   - "@type": ListItem
     position: 2
@@ -20,7 +20,7 @@ itemListElement:
     item:
       "@type": Thing
       name: Safe
-      description: There's no database or plugin to attack.
+      description: There's no plugin to attack.
 ```
 
 ## Component types
@@ -64,7 +64,7 @@ A card with a `url` is an `a` element, and a card without one is a `div`. The ca
     <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
       <div class="mo-card__body">
         <div class="mo-card__headline">Fast</div>
-        <div class="mo-card__supporting">Pages are static and served from the edge.</div>
+        <div class="mo-card__supporting">Pages are served from the edge.</div>
       </div>
     </a>
   </li>
@@ -77,7 +77,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - A card with a `url` has the link role and is one tab stop. Enter follows the link
 - A card without a `url` has no role and isn't a tab stop. Its buttons are, in order
-- An image with a `description` in its media record has that text as its alt text. An image without one is hidden from screen readers. See [Data](../../develop/data.md)
+- An image's alt text is its `description`. An image marked `decorative` gets an empty `alt`, which screen readers skip. See [Every image is an ImageObject](../../foundations/data-model.md#every-image-is-an-imageobject)
 - The base theme meets WCAG 2.2 AA for the card's container, text, and outline colors. A theme must keep the same contrast and a visible focus indicator on every card with a `url`
 
 ## Deviations from Material 3

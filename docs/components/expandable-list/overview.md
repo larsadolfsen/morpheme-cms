@@ -5,7 +5,6 @@ An expandable list shows each entry of an `ItemList` as a row that opens to show
 ```block
 "@type": ItemList
 componentType: StandardExpandableList
-name: Questions
 itemListElement:
   - "@type": ListItem
     position: 1

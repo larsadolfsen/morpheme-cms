@@ -5,7 +5,6 @@ A data table shows each entry of an `ItemList` as a row, with one column for eac
 ```block
 "@type": ItemList
 componentType: DataTable
-name: Plans
 itemListElement:
   - "@type": ListItem
     position: 1
@@ -49,14 +48,17 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 | :--- | :--- | :--- |
 | Media | `image`, `video`, or an avatar from `image` | `item` |
 | Media | `icon`, `iconColor` | `ListItem` |
-| 1 | `name`, a link when the `item` has a `url` | `item` |
-| 2 | `disambiguatingDescription` | `item` |
-| 3 | `description` | `item` |
-| 4 | The price, from `offers` | `item` |
-| 5 | The unit, from `offers.priceSpecification.unitText` | `item` |
+| Text | `name`, a link when the `item` has a `url` | `item` |
+| Text | `disambiguatingDescription` | `item` |
+| Text | `description` | `item` |
+| Text | The price, from `offers` | `item` |
+| Text | The unit, from `offers.priceSpecification.unitText` | `item` |
+| Text | Each `additionalProperty`, with its `name` as the column header, in the order of the first entry | `item` |
 | Last | `potentialAction`, the buttons | `item` |
 
-The block stores each column's header text and alignment. The `ItemList`'s `name` is the table's accessible name.
+A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`. See [Data table columns](../../foundations/data-model.md#data-table-columns).
+
+Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`.
 
 A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/data-model.md#grid).
 
@@ -132,3 +134,4 @@ None. Material 3 has no table.
 - The code stores a table as a grid of cells with `header`, `striped`, and an alignment per column, not as the entries of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`)
 - The code draws every cell as plain text, with no link and no media column (`theme/blocks/table/View.tsx:36-38`)
 - The spec keeps columns after the fifth in `cells`. schema.org has no general field for them, and where they go is open
+- The code labels the table with `aria-label`, from the block's own setting, not with `aria-labelledby` from the heading above
