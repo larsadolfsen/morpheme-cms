@@ -12,12 +12,12 @@ itemListElement:
 ```
 
 ```html
-<div class="mo-expandable-list" role="group" aria-label="Questions">
+<section class="mo-expandable-list" aria-label="Questions">
   <details>
     <summary>Can I use my own domain?</summary>
     <p>Yes. Add it in the site's settings and point its DNS to Morpheme.</p>
   </details>
-</div>
+</section>
 ```
 
 Material 3 has no Expandable list component, so this page comes from the Accessibility tab of Lists. A claim names its tab, and everything else is Morpheme's own. See [Overview](overview.md#not-a-material-3-component).
@@ -47,7 +47,7 @@ These are Morpheme's own statements about the target:
 
 - Each item is a native `<details>` with a `<summary>`, so the browser handles the keyboard and the open state without script.
 - The `<summary>` text is the item's `name`, so a screen reader announces the name that people see.
-- The group has the accessible name from the `ItemList`'s `name`, as an `aria-label` on a `role="group"` container.
+- The group has the accessible name from the `ItemList`'s `name`, as an `aria-label` on the `<section>` that wraps the items (Modern Web Guidance, HTML guide, "Disclosures: Details and Summary").
 - The leading `icon` and `image` in the `<summary>` have an empty `alt` or `aria-hidden`, because the `name` already names the item.
 - The trailing icon is decorative and hidden from assistive technology, so it has no text for a screen reader to read.
 - A link in an open item and the "Show all" link after the group are native links.

@@ -77,7 +77,7 @@ Nothing about which items start open, or whether one open item closes another, i
 A theme draws the stored data above as native `<details>` elements.
 
 ```html
-<div class="mo-expandable-list" role="group" aria-label="Questions">
+<section class="mo-expandable-list" aria-label="Questions">
   <details>
     <summary>Can I use my own domain?</summary>
     <p>Yes. Add it in the site's settings and point its DNS to Morpheme.</p>
@@ -87,11 +87,11 @@ A theme draws the stored data above as native `<details>` elements.
     <p>Yes. One site with a Morpheme address is free.</p>
     <a href="/pricing/">Read more</a>
   </details>
-</div>
+</section>
 <a href="/faq/">Show all</a>
 ```
 
-The `role="group"` gives the container an accessible name. That the group is the container is Morpheme's own choice.
+Modern Web Guidance says to wrap the entire accordion in a `<section>` element with an accessible name from `aria-label` or `aria-labelledby` (Modern Web Guidance, HTML guide, "Disclosures: Details and Summary"). The label is the `ItemList`'s `name`. See [Collections](../../develop/collections.md#items).
 
 ## Tokens
 

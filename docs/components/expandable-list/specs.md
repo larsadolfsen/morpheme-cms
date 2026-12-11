@@ -25,7 +25,7 @@ Everything that maps a Lists value onto an expandable list is inferred, and the 
 
 | Part | HTML element | Source |
 | :--- | :--- | :--- |
-| Group | `<div class="mo-expandable-list" role="group">` | Morpheme's own |
+| Group | `<section class="mo-expandable-list" aria-label="…">` | Modern Web Guidance, HTML guide, "Disclosures: Details and Summary" |
 | Item | `<details>` | Morpheme's own |
 | Item name | `<summary>` | Morpheme's own |
 | Item text | the content of the `<details>` after the `<summary>` | Morpheme's own |
