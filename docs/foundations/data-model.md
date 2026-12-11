@@ -48,6 +48,12 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 
 Every type shares `@id`, `name`, `description`, `image`, and `url`.
 
+Pages and posts both hold blocks in their text. Each content type allows its own blocks:
+
+- The content type gives the default list. The CMS sets it for pages and posts, and an app for the content types it adds
+- The site owner can narrow the list per content type in Block settings, but can't add a block the content type doesn't allow
+- The editor offers only the allowed blocks, and the site check reports a block that isn't allowed, like one from an import
+
 ### Tags and SEO words
 
 A post or page has tags and SEO words. They're separate, and the writer fills each in on its own:
@@ -483,7 +489,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
 - The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
 - Whether the site check warns about a video without captions is open
-- A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), so a writer can't place other images in a post. Whether posts get blocks is open
+- A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), and Block settings turns blocks off for the whole site, not per content type
 - The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
 - The code copies a card's title, text, and link into the block. It has no references
 - The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
