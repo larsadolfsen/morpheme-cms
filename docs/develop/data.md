@@ -33,7 +33,7 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage interface
 
-Morpheme has one storage interface. Each service implements it in code of its own, which is the only code that knows that service. To add a service, implement the storage interface for it. Nothing else changes.
+Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS. The site, themes, apps, the editor, and the MCP server never reach a service directly. Each service implements the interface in code of its own, which is the only code that knows that service. To add a service, implement the storage interface for it. Nothing else changes.
 
 | The interface | Does |
 | :--- | :--- |
@@ -62,12 +62,12 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 ## Saving
 
-The editor and the MCP server save through one interface of Morpheme's own, because Astro only reads. A save:
+The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
 
 1. Writes the entry and its summary in the index in one transaction, so they never disagree
 2. Clears the changed pages from the cache
 
-Nothing else writes content. An app saves its own content types through the same interface.
+Nothing writes content any other way. An app saves its own content types through the storage interface too.
 
 ## Images
 
