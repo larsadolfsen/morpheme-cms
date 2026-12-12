@@ -33,7 +33,7 @@
     "@material-symbols/svg-400": "0.48.2",
     "@material/material-color-utilities": "^0.3.0",
     "@milkdown/kit": "^7.23.0",
-    "@morphemecms/cms": "0.20.0",
+    "@morphemecms/cms": "0.19.8",
     "astro": "^7.4.8",
     "beasties": "0.5.7",
     "esbuild": "^0.28.2",
