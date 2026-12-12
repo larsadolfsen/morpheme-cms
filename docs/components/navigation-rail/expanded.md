@@ -75,6 +75,6 @@ To change the expanded navigation rail in your theme, set these tokens in its `s
 
 None.
 
-## Questions
+## Open questions
 
 None.

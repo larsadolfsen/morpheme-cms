@@ -122,6 +122,6 @@ A theme that uses the filled card fills these tokens. The values come from the t
 
 None.
 
-## Questions
+## Open questions
 
 None.

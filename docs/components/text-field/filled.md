@@ -125,6 +125,6 @@ To change the filled text field in your theme, set these tokens in its `styles/g
 
 None.
 
-## Questions
+## Open questions
 
 None.

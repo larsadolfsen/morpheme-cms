@@ -220,6 +220,6 @@ None.
 
 - The markup doesn't show the class for the vibrant colors, `mo-is-vibrant`.
 
-## Questions
+## Open questions
 
 None.

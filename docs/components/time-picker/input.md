@@ -109,6 +109,6 @@ To change the input time picker in your theme, set these tokens in its `styles/g
 
 None.
 
-## Questions
+## Open questions
 
 None.

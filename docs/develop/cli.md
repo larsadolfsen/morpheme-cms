@@ -43,6 +43,6 @@ The starter's `package.json` wires these up: `npm run build` is `astro build && 
 
 - The commands for a site that renders every page on demand from its database. The commands and the starter's scripts on this page build static files, like `after-build` and the image sizes.
 
-## Questions
+## Open questions
 
 - Which commands stay once every page is rendered on demand from the site's database?

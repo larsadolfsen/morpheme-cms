@@ -112,6 +112,6 @@ To change the outlined button in your theme, set these tokens in its `styles/glo
 
 None.
 
-## Questions
+## Open questions
 
 None.

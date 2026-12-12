@@ -135,6 +135,6 @@ To change the range slider in your theme, set these tokens in its `styles/global
 
 None.
 
-## Questions
+## Open questions
 
 None.

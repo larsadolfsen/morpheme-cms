@@ -32,6 +32,6 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 
 - How to start a site on a host other than Cloudflare, like a server, Firebase, Azure, or AWS.
 
-## Questions
+## Open questions
 
 - Which sign-in provider works on every cloud?

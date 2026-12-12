@@ -154,6 +154,6 @@ A theme that draws this layout fills the carousel item tokens. The CSS writes dp
 
 None.
 
-## Questions
+## Open questions
 
 None.

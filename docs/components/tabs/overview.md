@@ -107,6 +107,6 @@ None.
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 - Does the mobile menu need a `componentType` at all, when only tabs show it?

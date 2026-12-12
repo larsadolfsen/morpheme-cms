@@ -64,6 +64,6 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 - An `AGENTS.md` in the starter, so an AI that opens a new site's folder finds these docs.
 - Recordings of the features that need one.
 
-## Questions
+## Open questions
 
-- Which features get a recording? A session to brainstorm what developers and vibe coders need to see would decide it.
+- Which features get a recording?

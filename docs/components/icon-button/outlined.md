@@ -71,6 +71,6 @@ To change the outlined icon button in your theme, set these tokens in its `style
 
 None.
 
-## Questions
+## Open questions
 
 None.

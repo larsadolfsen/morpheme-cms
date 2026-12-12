@@ -73,6 +73,6 @@ None.
 
 None.
 
-## Questions
+## Open questions
 
 - Where is an app's booking button stored, and is it a global?

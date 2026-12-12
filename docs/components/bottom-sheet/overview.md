@@ -99,6 +99,6 @@ None.
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 - What is the action bar's `componentType`? `BottomSheet` alone doesn't tell it from a modal promotion.

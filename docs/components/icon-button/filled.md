@@ -69,6 +69,6 @@ To change the filled icon button in your theme, set these tokens in its `styles/
 
 None.
 
-## Questions
+## Open questions
 
 None.

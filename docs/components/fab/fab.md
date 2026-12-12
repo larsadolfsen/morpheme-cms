@@ -58,6 +58,6 @@ To change the fAB in your theme, set these tokens in its `styles/global.css`. Th
 
 None.
 
-## Questions
+## Open questions
 
 None.

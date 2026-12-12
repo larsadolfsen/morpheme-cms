@@ -147,6 +147,6 @@ To change the modal date picker in your theme, set these tokens in its `styles/g
 
 None.
 
-## Questions
+## Open questions
 
 None.

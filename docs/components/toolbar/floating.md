@@ -90,6 +90,6 @@ To change the floating toolbar in your theme, set these tokens in its `styles/gl
 
 None.
 
-## Questions
+## Open questions
 
 None.

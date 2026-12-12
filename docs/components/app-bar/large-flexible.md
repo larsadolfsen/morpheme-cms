@@ -91,6 +91,6 @@ To change the large flexible app bar in your theme, set these tokens in its `sty
 
 None.
 
-## Questions
+## Open questions
 
 None.

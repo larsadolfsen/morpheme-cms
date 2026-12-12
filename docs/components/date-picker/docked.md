@@ -134,6 +134,6 @@ To change the docked date picker in your theme, set these tokens in its `styles/
 
 None.
 
-## Questions
+## Open questions
 
 None.

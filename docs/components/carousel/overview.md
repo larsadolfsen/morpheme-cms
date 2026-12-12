@@ -165,6 +165,6 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 - Which block field says whether a carousel shows an `image` as a thumbnail or as the full item? `cardMedia` is only for a card.

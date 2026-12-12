@@ -43,7 +43,7 @@ https://example.com/editor/
 
 - The roles, and what each role may do.
 
-## Questions
+## Open questions
 
 - Which sign-in provider does Morpheme use, and does it work on every cloud?
 - Which roles does Morpheme have?

@@ -36,13 +36,13 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 
 - Every Material 3 component, style and layout, and how Morpheme implements each one.
 - The data model as schema.org describes it.
-- Morpheme as it should be, never the code as it is today. A page never says what the code does now. The owner decided this on 2026-12-12.
-- Each page ends with What's missing, what the page doesn't specify yet, and Questions, the decisions the owner still has to make.
+- Morpheme as it should be, never the code as it is today. A page never says what the code does now.
+- Each page ends with What's missing, what the page doesn't specify yet, and Open questions, what isn't decided yet.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
 - Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
 - The notice is not a block. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer. A [banner](../components/banner/overview.md) shows it.
-- Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts. The owner approved both names on 2026-12-11.
-- Material 3 has no expandable list, data table, or steps. The owner approved `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` as Morpheme's own names.
+- Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts.
+- Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
 - Every Material 3 component the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group.
 - Promotions are shown across the site too, so they move from Content to Globals.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
@@ -83,7 +83,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The storage interface handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
 - The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the entry and its summary in one transaction, and clears the page from the cache.
 - Adding a service means implementing the storage interface for it, and nothing else.
-- The name is the storage interface, as the owner decided on 2026-12-11. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
+- The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
@@ -100,9 +100,9 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - The storage interface's operations. See [Data](../develop/data.md).
 
-## Questions
+## Open questions
 
-- Which data model is right where `CLAUDE.md` and these pages disagree? `CLAUDE.md` says a block's look is `view`, that `Thing` is never used directly, and that references are names and paths, like `"author": "lars"`. These pages use `componentType`, an `item` whose `@type` can be `Thing`, and references by `@id`.
+- Is a block's look stored as `view` or as `componentType`? Can an `item` be a plain `Thing`? Are references names and paths, like `"author": "lars"`, or `@id`s? These pages use `componentType`, `Thing`, and `@id`.
 - What is the image tile called? Material 3 has no image tile, so it has no component page.
 - Should git be an optional backup of a site's content?
 - Which sign-in provider works on every cloud?

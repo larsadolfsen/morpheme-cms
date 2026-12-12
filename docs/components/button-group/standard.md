@@ -98,6 +98,6 @@ A theme that uses the standard button group fills these tokens for the small siz
 
 None.
 
-## Questions
+## Open questions
 
 None.

@@ -118,6 +118,6 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 - Does a menu item point to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`?

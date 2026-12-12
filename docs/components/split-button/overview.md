@@ -81,6 +81,6 @@ None.
 
 - The page shows only the small split button. Material 3 gives a split button the five sizes of a button.
 
-## Questions
+## Open questions
 
 None.

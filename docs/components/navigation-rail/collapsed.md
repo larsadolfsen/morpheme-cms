@@ -69,6 +69,6 @@ To change the collapsed navigation rail in your theme, set these tokens in its `
 
 None.
 
-## Questions
+## Open questions
 
 None.

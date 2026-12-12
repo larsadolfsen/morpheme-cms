@@ -111,6 +111,6 @@ None.
 
 None.
 
-## Questions
+## Open questions
 
 - How does the header store its phone number button and the side its menu button sits on?

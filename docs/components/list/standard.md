@@ -122,6 +122,6 @@ A theme that uses the standard list fills these tokens. The values come from the
 
 None.
 
-## Questions
+## Open questions
 
 None.

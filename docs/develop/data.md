@@ -95,7 +95,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 - How drafts and earlier versions of an entry are stored.
 - How a developer runs a site on their own computer, with a SQLite file and a folder for media.
 
-## Questions
+## Open questions
 
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase?
 - Are D1's size and read limits on the free plan enough for a site?

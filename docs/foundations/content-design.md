@@ -26,6 +26,6 @@ export const texts = {
 
 None.
 
-## Questions
+## Open questions
 
 None.

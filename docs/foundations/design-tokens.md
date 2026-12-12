@@ -35,6 +35,6 @@ Components read only these tokens, so any theme works with every component and e
 
 - The Styles pages in `docs/styles/`, which this page links to. They list every token with its role and its value in the base theme.
 
-## Questions
+## Open questions
 
 None.

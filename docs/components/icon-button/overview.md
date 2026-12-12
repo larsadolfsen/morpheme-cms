@@ -74,6 +74,6 @@ None.
 
 None.
 
-## Questions
+## Open questions
 
 None.

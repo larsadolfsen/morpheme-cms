@@ -118,6 +118,6 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 - Later: whether the site check warns about a video without captions.
 - Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`.
 
-## Questions
+## Open questions
 
 None.

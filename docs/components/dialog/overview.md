@@ -112,7 +112,7 @@ None.
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 - Does a promotion's `componentType` stay `Dialog` and `BottomSheet`, the components' names, or become a variant's name, like `BasicDialog` and `ModalBottomSheet`?
 - How does a promotion store when it opens?

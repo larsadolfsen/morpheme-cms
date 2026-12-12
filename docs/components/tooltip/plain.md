@@ -52,6 +52,6 @@ To change the plain tooltip in your theme, set these tokens in its `styles/globa
 
 None.
 
-## Questions
+## Open questions
 
 None.

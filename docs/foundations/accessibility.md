@@ -37,6 +37,6 @@ Every other theme gets an accessibility rating, shown on its theme page. The rat
 
 None.
 
-## Questions
+## Open questions
 
 None.

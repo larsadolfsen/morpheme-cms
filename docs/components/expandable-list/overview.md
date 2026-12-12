@@ -185,6 +185,6 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 - The example has no `singleOpen`, but its markup gives every `details` the same `name`, which keeps one row open at a time.
 - A Deviations from Material 3 section. Material 3 has no expandable list, and `StandardExpandableList` and `SegmentedExpandableList` are Morpheme's own names.
 
-## Questions
+## Open questions
 
 - Should each variant get a page of its own, as the other components have? The two variants share this page, because their markup differs by one class.

@@ -100,6 +100,6 @@ A theme that uses the connected button group fills these tokens for the small si
 
 None.
 
-## Questions
+## Open questions
 
 None.

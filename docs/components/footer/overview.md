@@ -106,7 +106,7 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 
 ## Deviations from Material 3
 
-- Material 3 has no footer. Footer is Morpheme's own name, which the owner approved on 2026-12-11. It's built only from Material 3 parts and their tokens.
+- Material 3 has no footer. Footer is Morpheme's own name. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 
@@ -118,6 +118,6 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 
 None.
 
-## Questions
+## Open questions
 
 - Where are the business's name and contact details stored?

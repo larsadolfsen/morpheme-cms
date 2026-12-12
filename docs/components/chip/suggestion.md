@@ -86,6 +86,6 @@ To change the suggestion chip in your theme, set these tokens in its `styles/glo
 
 None.
 
-## Questions
+## Open questions
 
 None.

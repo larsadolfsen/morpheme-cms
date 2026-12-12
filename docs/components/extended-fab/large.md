@@ -66,6 +66,6 @@ To change the large extended FAB in your theme, set these tokens in its `styles/
 
 None.
 
-## Questions
+## Open questions
 
 None.

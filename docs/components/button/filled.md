@@ -111,6 +111,6 @@ To change the filled button in your theme, set these tokens in its `styles/globa
 
 None.
 
-## Questions
+## Open questions
 
 None.

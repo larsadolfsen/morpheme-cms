@@ -73,6 +73,6 @@ To change the modal side sheet in your theme, set these tokens in its `styles/gl
 
 None.
 
-## Questions
+## Open questions
 
 None.

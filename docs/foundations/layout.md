@@ -121,7 +121,7 @@ Every table is a data table block. A table the writer pastes or types, or one fr
 
 - A check of the `componentType` values against the live Material 3 tabs.
 
-## Questions
+## Open questions
 
 - Is `additionalProperty` a deviation from schema.org on the types that schema.org doesn't list it on?
 - Is 12 columns right for a wide screen? Material 3 shows 4 columns on a compact screen and 8 on a foldable or tablet in its alt text, but 12 only in a figure.

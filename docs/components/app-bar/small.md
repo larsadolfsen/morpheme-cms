@@ -94,6 +94,6 @@ To change the small app bar in your theme, set these tokens in its `styles/globa
 
 None.
 
-## Questions
+## Open questions
 
 None.

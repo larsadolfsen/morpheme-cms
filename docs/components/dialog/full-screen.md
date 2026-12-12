@@ -98,6 +98,6 @@ To change the full-screen dialog in your theme, set these tokens in its `styles/
 
 None.
 
-## Questions
+## Open questions
 
 None.

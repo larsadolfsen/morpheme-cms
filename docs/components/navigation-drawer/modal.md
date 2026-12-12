@@ -115,6 +115,6 @@ To change the modal navigation drawer in your theme, set these tokens in its `st
 
 None.
 
-## Questions
+## Open questions
 
 None.

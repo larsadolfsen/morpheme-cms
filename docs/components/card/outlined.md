@@ -128,6 +128,6 @@ A theme that uses the outlined card fills these tokens. The values come from the
 
 None.
 
-## Questions
+## Open questions
 
 None.

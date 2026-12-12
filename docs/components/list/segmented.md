@@ -123,6 +123,6 @@ A theme that uses the segmented list fills these tokens. The values come from th
 
 None.
 
-## Questions
+## Open questions
 
 None.

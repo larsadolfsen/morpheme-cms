@@ -74,6 +74,6 @@ To change the secondary tabs in your theme, set these tokens in its `styles/glob
 
 None.
 
-## Questions
+## Open questions
 
 None.

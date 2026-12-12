@@ -145,6 +145,6 @@ A component without a place for the price doesn't show it, and keeps it. A card 
 - Later: a content type, like an app's products, defines its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries store only the values, as `PropertyValue` with a `propertyID` that names the definition.
 - Later: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
-## Questions
+## Open questions
 
 None.

@@ -103,6 +103,6 @@ Some types allow one active app, because two would collide, such as two apps for
 - How an app is installed once content is in the site's database.
 - How an app's own content types are stored and saved through the storage interface.
 
-## Questions
+## Open questions
 
 - How is an app installed once content is in the site's database?

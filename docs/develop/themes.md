@@ -53,7 +53,7 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 - Where the base theme's files are. They're in the `@morphemecms/cms` package, not in a folder in `src/themes/`.
 
-## Questions
+## Open questions
 
 - Is the site's choice of theme part of its code, in `src/data/theme.json`, or a setting in its database that the editor changes?
-- Should the base theme's id be `material`, its name, instead of `saturn`?
+- Does the base theme's id become `material`, its name, instead of `saturn`?

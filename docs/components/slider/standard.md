@@ -134,6 +134,6 @@ To change the standard slider in your theme, set these tokens in its `styles/glo
 
 None.
 
-## Questions
+## Open questions
 
 None.

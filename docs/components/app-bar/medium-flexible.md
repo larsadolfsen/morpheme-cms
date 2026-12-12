@@ -91,6 +91,6 @@ To change the medium flexible app bar in your theme, set these tokens in its `st
 
 None.
 
-## Questions
+## Open questions
 
 None.

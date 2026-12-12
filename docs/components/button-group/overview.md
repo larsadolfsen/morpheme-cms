@@ -131,6 +131,6 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 
 None.
 
-## Questions
+## Open questions
 
 None.

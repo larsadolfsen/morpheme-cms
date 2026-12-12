@@ -48,6 +48,6 @@ To change the small badge in your theme, set these tokens in its `styles/global.
 
 None.
 
-## Questions
+## Open questions
 
 None.

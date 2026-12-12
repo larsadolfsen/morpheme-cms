@@ -58,6 +58,6 @@ To change the medium FAB in your theme, set these tokens in its `styles/global.c
 
 None.
 
-## Questions
+## Open questions
 
 None.

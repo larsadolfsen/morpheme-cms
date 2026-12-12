@@ -162,6 +162,6 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 
 None.
 
-## Questions
+## Open questions
 
 None.

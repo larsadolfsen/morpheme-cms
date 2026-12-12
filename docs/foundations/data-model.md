@@ -278,6 +278,6 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 None.
 
-## Questions
+## Open questions
 
 None.

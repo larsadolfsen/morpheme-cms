@@ -58,6 +58,6 @@ To change the large FAB in your theme, set these tokens in its `styles/global.cs
 
 None.
 
-## Questions
+## Open questions
 
 None.

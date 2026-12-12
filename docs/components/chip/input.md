@@ -147,6 +147,6 @@ To change the input chip in your theme, set these tokens in its `styles/global.c
 
 None.
 
-## Questions
+## Open questions
 
 None.

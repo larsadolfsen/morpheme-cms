@@ -122,6 +122,6 @@ A theme that uses the elevated card fills these tokens. The values come from the
 
 None.
 
-## Questions
+## Open questions
 
 None.

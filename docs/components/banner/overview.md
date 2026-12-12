@@ -68,7 +68,7 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 ## Deviations from Material 3
 
-- Material 3 has no banner. Banner is Morpheme's own name, which the owner approved on 2026-12-11. It's built only from Material 3 parts and their tokens.
+- Material 3 has no banner. Banner is Morpheme's own name. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 
@@ -79,6 +79,6 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 None.
 
-## Questions
+## Open questions
 
 None.

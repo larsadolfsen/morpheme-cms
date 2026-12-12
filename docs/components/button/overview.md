@@ -104,7 +104,7 @@ None.
 
 None.
 
-## Questions
+## Open questions
 
-- A button with a target is a native link, so Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. You approved this for cards and button groups on 2026-12-11. Do you approve it for the button too?
-- Should the button group offer `ElevatedButton`? It follows the pattern of the other values, but it isn't one of the group's four kinds.
+- Is a button with a target a native link too? Then Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. Cards and button groups already deviate this way.
+- Does the button group offer `ElevatedButton`? It follows the pattern of the other values, but it isn't one of the group's four kinds.

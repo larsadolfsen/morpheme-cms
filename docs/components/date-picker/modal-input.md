@@ -61,6 +61,6 @@ To change the modal date input in your theme, set these tokens in its `styles/gl
 
 None.
 
-## Questions
+## Open questions
 
 None.

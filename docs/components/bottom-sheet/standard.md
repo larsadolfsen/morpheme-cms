@@ -56,6 +56,6 @@ To change the standard bottom sheet in your theme, set these tokens in its `styl
 
 None.
 
-## Questions
+## Open questions
 
 None.

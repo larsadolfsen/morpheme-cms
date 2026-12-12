@@ -191,6 +191,6 @@ A data table has no tokens of its own. If you make a theme, fill the tokens of t
 
 - A Deviations from Material 3 section. `DataTable` is Morpheme's own name.
 
-## Questions
+## Open questions
 
 - Is `additionalProperty` a deviation from schema.org on an `item` type that schema.org doesn't list it on? schema.org lists it on some types, like `Product` and `Place`.

@@ -120,6 +120,6 @@ To change the outlined text field in your theme, set these tokens in its `styles
 
 None.
 
-## Questions
+## Open questions
 
 None.

@@ -116,6 +116,6 @@ A block can read its entries from the site instead of storing them. A `FilledCar
 
 None.
 
-## Questions
+## Open questions
 
 None.

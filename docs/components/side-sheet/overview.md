@@ -89,6 +89,6 @@ None.
 
 - The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Questions
+## Open questions
 
 None.
