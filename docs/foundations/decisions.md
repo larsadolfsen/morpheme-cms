@@ -31,6 +31,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 | Data: content, component data and stored fields | [schema.org](https://schema.org) |
 | CSS and what a person sees | [Material 3](https://m3.material.io) |
 | Code: HTML, CSS and client-side JavaScript | Google's Modern Web Guidance |
+| Voice and tone of these pages | [Material 3](https://m3.material.io), with the [Google developer documentation style guide](https://developers.google.com/style) for grammar, code formatting and links |
 
 ## What these pages describe
 
