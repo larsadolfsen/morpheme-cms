@@ -159,12 +159,14 @@ export default function MobileMenu({
           }}
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
-            <div className="mo-navigation-drawer__head">{menuButton}</div>
+            <div className="mo-navigation-drawer__head">
+              {parent && <NavigationDrawerBack label={parent.label} onClick={() => go(trail.slice(0, -1))} />}
+              {menuButton}
+            </div>
 
             <NavigationDrawerSection>
               <nav aria-label={texts.menu}>
-                {parent && <NavigationDrawerBack label={parent.label} onClick={() => go(trail.slice(0, -1))} />}
-                <ul>
+                <ul className={parent ? 'mo-navigation-drawer__sublevel' : undefined}>
                   {rows.map((item) => (
                     <li key={item.href}>
                       <NavigationDrawerRow
