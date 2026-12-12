@@ -107,9 +107,9 @@
     min-height: var(--mo-comp-navigation-drawer-item-height, 3.5rem);
     flex: 1;
     align-items: center;
-    gap: var(--mo-comp-navigation-drawer-item-gap, 0.5rem);
+    gap: var(--mo-comp-navigation-drawer-item-gap);
     border-radius: var(--mo-comp-navigation-drawer-item-radius, var(--mo-sys-shape-corner-full));
-    padding: var(--mo-comp-navigation-drawer-item-padding, 0 1rem);
+    padding: var(--mo-comp-navigation-drawer-item-padding, 0 var(--mo-comp-navigation-drawer-item-padding-inline));
     color: var(--mo-comp-navigation-drawer-item-text, var(--mo-comp-block-muted));
     text-decoration: none;
     font-size: var(--mo-comp-navigation-drawer-item-font-size, var(--mo-sys-typescale-label-large-size));
@@ -255,14 +255,14 @@
   }
   .mo-navigation-drawer__icon {
     display: grid;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--mo-comp-navigation-drawer-icon-size);
+    height: var(--mo-comp-navigation-drawer-icon-size);
     flex-shrink: 0;
     place-items: center;
   }
   .mo-navigation-drawer__icon > svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: var(--mo-comp-navigation-drawer-icon-size);
+    height: var(--mo-comp-navigation-drawer-icon-size);
   }
   /* The outlined icon, and the filled one in its place on the active item. */
   .mo-navigation-drawer__item:not([data-active]) > .mo-navigation-drawer__icon > .mo-navigation-drawer__selected-icon,
@@ -306,11 +306,11 @@
   .mo-navigation-drawer__back:dir(rtl) > .mo-navigation-drawer__icon {
     scale: -1 1;
   }
-  .mo-navigation-drawer__head > .mo-navigation-drawer__back {
-    margin-inline-start: -0.25rem;
-  }
   .mo-navigation-drawer__sublevel .mo-navigation-drawer__item {
-    padding-inline-start: calc(1rem + 1.5rem + var(--mo-comp-navigation-drawer-item-gap, 0.5rem));
+    padding-inline-start: calc(
+      var(--mo-comp-navigation-drawer-item-padding-inline) + var(--mo-comp-navigation-drawer-icon-size) +
+        var(--mo-comp-navigation-drawer-item-gap)
+    );
   }
   .mo-navigation-drawer__row {
     display: flex;

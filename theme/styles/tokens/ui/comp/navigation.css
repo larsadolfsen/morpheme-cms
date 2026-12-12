@@ -7,6 +7,10 @@
     --mo-comp-navigation-drawer-width-min-default: min(13.75rem, calc(100vw - 3.5rem));
     --mo-comp-navigation-drawer-bleed-default: 2rem;
     --mo-comp-navigation-drawer-inset-default: 0.75rem;
+    --mo-comp-navigation-drawer-item-padding-inline: 1rem;
+    --mo-comp-navigation-drawer-item-gap: 0.5rem;
+    /* md.comp.navigation-drawer.icon.size: 24dp. */
+    --mo-comp-navigation-drawer-icon-size: 1.5rem;
   }
 }
 /* Compact (under 600dp): the modal drawer still hugs its content, but is at least 320dp wide (at most the screen less 56dp), owner, 22 Nov 2026.

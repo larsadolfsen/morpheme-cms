@@ -137,10 +137,13 @@
     justify-content: flex-end;
     /* 64dp high (the top app bar's height; owner, 22 Nov 2026), the close button at its end. */
     min-block-size: 4rem;
-    padding: 0 0.25rem;
+    padding: 0 var(--mo-comp-navigation-drawer-head-padding-inline);
     margin-block-end: var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
     /* From the drawer's top edge (it takes the drawer's top padding back), so the button sits in the top app bar's place. */
     margin-block-start: -0.75rem;
+  }
+  .mo-navigation-drawer__head > .mo-navigation-drawer__back {
+    margin-inline-start: calc(-1 * var(--mo-comp-navigation-drawer-head-padding-inline));
   }
   /* Its bottom: the header's call to action (header.json), the phone number and the button in one row sharing the
      drawer's width, as in the header; when they do not fit side by side, the button over the number (wrap-reverse), each
