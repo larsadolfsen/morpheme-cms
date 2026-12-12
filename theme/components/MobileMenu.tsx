@@ -1,6 +1,6 @@
 // The menu in Material: the theme's modal navigation drawer (ui/NavigationDrawer.tsx, m3.material.io/components/navigation-drawer), opened by the
 // navigation icon in the top app bar (Header.astro). It comes in over a scrim from the edge its button is on (
-// the start, left, or the end, right; mirrored in right-to-left languages), with the site's name and, at the end of the head, the close button (as the editor's drawer), the menu's items with
+// the start, left, or the end, right; mirrored in right-to-left languages), with the close button at the top end (as the editor's drawer), the menu's items with
 // the open page in an active indicator, and at its bottom the header's call to action (header.json), each part when it
 // is on: the phone number (a tel: link on a phone, the contact page from the medium window size up) and the button after
 // it in one row, sharing the drawer's width (the button on top of the number when they do not fit side by side). An item with sub-pages
@@ -20,7 +20,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import IconButton from '@theme/ui/IconButton';
-import Divider from '@theme/ui/Divider';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import HeaderPhoneButton, { type HeaderPhone } from '@theme/components/HeaderPhoneButton';
 import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
@@ -45,8 +44,6 @@ export default function MobileMenu({
   side = 'start',
   button,
   phone,
-  name,
-  role,
   texts,
 }: {
   items: Item[];
@@ -56,8 +53,6 @@ export default function MobileMenu({
   /** The header's call to action (header.json), at the bottom: its button, and the phone number; each when it is on. */
   button?: ButtonView;
   phone?: HeaderPhone;
-  name: string;
-  role: string;
   /** Its texts in the site's language (Header.astro has them, so the editor's dictionaries stay out of the browser). */
   texts: { open: string; close: string; menu: string; drawer: string; subpages: string[] };
 }) {
@@ -166,15 +161,7 @@ export default function MobileMenu({
           }}
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
-            <div className="mo-navigation-drawer__head">
-              <span aria-hidden="true" className="mo-logo-mark mo-drawer__mark" />
-              <div className="mo-drawer__title">
-                <p className="mo-navigation-drawer__name">{name}</p>
-                <p className="mo-navigation-drawer__role">{role}</p>
-              </div>
-              {menuButton}
-            </div>
-            <Divider className="mo-navigation-drawer__head-divider" />
+            <div className="mo-navigation-drawer__head">{menuButton}</div>
 
             <NavigationDrawerSection>
               <nav aria-label={texts.menu}>

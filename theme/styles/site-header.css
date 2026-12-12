@@ -103,17 +103,7 @@
       display: block;
     }
   }
-  /* The navigation drawer's head (MobileMenu.tsx): the mark, the name and the role; the sub-items that unfold; the phone in the actions. */
-  .mo-drawer__mark {
-    inline-size: 2.25rem;
-    block-size: 2.5rem;
-    background-color: var(--mo-sys-color-primary);
-  }
-  .mo-drawer__title {
-    flex: 1;
-    min-inline-size: 0;
-    line-height: 1.25;
-  }
+  /* The navigation drawer (MobileMenu.tsx): the sub-items that unfold; the phone in the actions. */
   .mo-drawer__subitems {
     overflow: hidden;
   }
