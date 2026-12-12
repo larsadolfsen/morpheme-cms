@@ -306,6 +306,9 @@
   .mo-navigation-drawer__back:dir(rtl) > .mo-navigation-drawer__icon {
     scale: -1 1;
   }
+  .mo-navigation-drawer__back ~ ul .mo-navigation-drawer__item {
+    padding-inline-start: calc(1rem + 1.5rem + var(--mo-comp-navigation-drawer-item-gap, 0.5rem));
+  }
   .mo-navigation-drawer__row {
     display: flex;
     align-items: center;

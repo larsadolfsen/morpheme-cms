@@ -4,7 +4,7 @@
 // the open page in an active indicator, and at its bottom the header's call to action (header.json), each part when it
 // is on: the phone number (a tel: link on a phone, the contact page from the medium window size up) and the button after
 // it in one row, sharing the drawer's width (the button on top of the number when they do not fit side by side). An item with sub-pages
-// ends in an arrow and opens their list in the drawer's place, as m3.material.io's menu does: a back row with the item's name on top,
+// ends in a chevron and opens their list in the drawer's place, as m3.material.io's menu does: a back row with the item's name on top,
 // then the item's own page and its sub-pages, at any depth. The menu opens at the list that holds the open page.
 // It is a native <dialog> opened with showModal() (the theme's navigationDrawerDialogClass, as the editor's drawer): the
 // browser makes the page inert, keeps the focus in it, gives it its role and returns the focus to the menu button, and
@@ -186,7 +186,7 @@ export default function MobileMenu({
                         data-active={(parent && item.href === parent.href ? current === item.href : holdsCurrent(item)) || undefined}
                       >
                         {item.children && item !== parent ? (
-                          <NavigationDrawerItem trailing="arrow_forward" onClick={() => go([...trail, item])}>
+                          <NavigationDrawerItem trailing="chevron_right" onClick={() => go([...trail, item])}>
                             {item.label}
                           </NavigationDrawerItem>
                         ) : (
