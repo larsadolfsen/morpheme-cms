@@ -383,6 +383,8 @@ export const icons = [
 
 // A link in the menu: any page, the front page and the blog too, stored by its address.
 const menuHref: Field = { name: 'href', label: 'Page', type: 'relation', to: 'pages', fixed: true, required: true };
+const submenu: Field = { name: 'children', label: 'Submenu', singular: 'item', type: 'list', summary: 'label', fields: [] };
+submenu.fields!.push({ name: 'label', label: 'Text', type: 'string', required: true }, menuHref, submenu);
 
 export const collections: Collection[] = [
   {
@@ -799,18 +801,7 @@ export const collections: Collection[] = [
           singular: 'menu item',
           type: 'list',
           summary: 'label',
-          fields: [
-            { name: 'label', label: 'Text', type: 'string', required: true },
-            menuHref,
-            {
-              name: 'children',
-              label: 'Submenu',
-              singular: 'item',
-              type: 'list',
-              summary: 'label',
-              fields: [{ name: 'label', label: 'Text', type: 'string', required: true }, menuHref],
-            },
-          ],
+          fields: [{ name: 'label', label: 'Text', type: 'string', required: true }, menuHref, submenu],
         },
       },
     ],

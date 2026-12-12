@@ -73,7 +73,7 @@ export const site = {
 };
 
 // Primary navigation (menu.json, "Main menu"). Labels, URLs and sub-items started out as the old site's menu.
-export type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+export type NavItem = { label: string; href: string; children?: NavItem[] };
 // Sub-items in alphabetical order (Danish order: ae, oe and aa letters last), in both the desktop and the mobile menu.
 export const nav: NavItem[] = sortedNav(menu.items);
 /** Whether the header has the menu and its button ("Activated" under "Main menu"). */

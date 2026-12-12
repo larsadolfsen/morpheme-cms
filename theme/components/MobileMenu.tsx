@@ -1,10 +1,11 @@
 // The menu in Material: the theme's modal navigation drawer (ui/NavigationDrawer.tsx, m3.material.io/components/navigation-drawer), opened by the
 // navigation icon in the top app bar (Header.astro). It comes in over a scrim from the edge its button is on (
-// the start, left, or the end, right; mirrored in right-to-left languages), with the site's name and, at the end of the head, the close button (as the editor's drawer), the menu's items with
+// the start, left, or the end, right; mirrored in right-to-left languages), with the site's logo and the menu_open button in its head, the menu's items with
 // the open page in an active indicator, and at its bottom the header's call to action (header.json), each part when it
 // is on: the phone number (a tel: link on a phone, the contact page from the medium window size up) and the button after
-// it in one row, sharing the drawer's width (the button on top of the number when they do not fit side by side). Items with sub-pages unfold
-// with the caret at the end of their row (inside the active indicator); the one with the open page starts open.
+// it in one row, sharing the drawer's width (the button on top of the number when they do not fit side by side). An item with sub-pages
+// ends in a chevron and opens their list in the drawer's place, as m3.material.io's menu does: a back row with the item's name on top,
+// then the item's own page and its sub-pages, at any depth. The menu opens at the list that holds the open page.
 // It is a native <dialog> opened with showModal() (the theme's navigationDrawerDialogClass, as the editor's drawer): the
 // browser makes the page inert, keeps the focus in it, gives it its role and returns the focus to the menu button, and
 // a tap on the scrim (light dismiss, ui/lightDismiss.ts) and Escape (its cancel event) close it. Both go through close(),
@@ -19,16 +20,15 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import IconButton from '@theme/ui/IconButton';
-import Divider from '@theme/ui/Divider';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import HeaderPhoneButton, { type HeaderPhone } from '@theme/components/HeaderPhoneButton';
 import type { ButtonView } from '@morphemecms/cms/src/standard/buttons/view';
 import {
   NavigationDrawer,
+  NavigationDrawerBack,
   NavigationDrawerItem,
   NavigationDrawerRow,
   NavigationDrawerSection,
-  NavigationDrawerSubitem,
   focusNavigationDrawerItem,
   navigationDrawerBleedClass,
   navigationDrawerDialogClass,
@@ -36,7 +36,7 @@ import {
 } from '@theme/ui/NavigationDrawer';
 
 type Link = { label: string; href: string };
-type Item = Link & { children?: Link[] };
+type Item = Link & { children?: Item[] };
 
 export default function MobileMenu({
   items,
@@ -44,8 +44,6 @@ export default function MobileMenu({
   side = 'start',
   button,
   phone,
-  name,
-  role,
   texts,
 }: {
   items: Item[];
@@ -55,8 +53,6 @@ export default function MobileMenu({
   /** The header's call to action (header.json), at the bottom: its button, and the phone number; each when it is on. */
   button?: ButtonView;
   phone?: HeaderPhone;
-  name: string;
-  role: string;
   /** Its texts in the site's language (Header.astro has them, so the editor's dictionaries stay out of the browser). */
   texts: { open: string; close: string; menu: string; drawer: string; subpages: string[] };
 }) {
@@ -83,8 +79,6 @@ export default function MobileMenu({
   // languages), the end edge from the right (the left).
   const away = () => ((getComputedStyle(document.documentElement).direction === 'rtl') === (side === 'end') ? '-100%' : '100%');
 
-  // The expanded rail's menu button (M3 Navigation rail, Guidelines: "When the navigation rail is expanded, the menu icon should change to
-  // represent that it can be collapsed"): at the top, on the end edge as in the editor's drawer (owner, 22 Nov 2026), it closes the drawer.
   const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={() => void close()} />;
 
   const show = () => {
@@ -116,9 +110,23 @@ export default function MobileMenu({
     }
   }, [shown]);
 
-  const isCurrent = (href: string) => current === href || current.startsWith(href);
-  const holdsCurrent = (item: Item) => isCurrent(item.href) || !!item.children?.some((c) => c.href === current);
-  const [expanded, setExpanded] = useState<string | null>(() => items.find((i) => i.children && holdsCurrent(i))?.href ?? null);
+  const holdsCurrent = (item: Item): boolean =>
+    current === item.href || current.startsWith(item.href) || !!item.children?.some(holdsCurrent);
+  const trailTo = (list: Item[]): Item[] => {
+    const parent = list.find((i) => i.children && i.children.some(holdsCurrent));
+    return parent ? [parent, ...trailTo(parent.children!)] : [];
+  };
+  const [trail, setTrail] = useState<Item[]>(() => trailTo(items));
+  const parent = trail.at(-1);
+  const rows = parent
+    ? parent.children!.some((c) => c.href === parent.href)
+      ? parent.children!
+      : [{ label: parent.label, href: parent.href }, ...parent.children!]
+    : items;
+  const go = (next: Item[]) => {
+    setTrail(next);
+    requestAnimationFrame(() => dialog.current && focusNavigationDrawerItem(dialog.current));
+  };
 
   return (
     <>
@@ -152,30 +160,26 @@ export default function MobileMenu({
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
             <div className="mo-navigation-drawer__head">
-              <span aria-hidden="true" className="mo-logo-mark mo-drawer__mark" />
-              <div className="mo-drawer__title">
-                <p className="mo-navigation-drawer__name">{name}</p>
-                <p className="mo-navigation-drawer__role">{role}</p>
-              </div>
+              {parent ? (
+                <NavigationDrawerBack label={parent.label} onClick={() => go(trail.slice(0, -1))} />
+              ) : (
+                <span className="mo-logo__tile">
+                  <span aria-hidden="true" className="mo-logo-mark mo-logo__mark" />
+                </span>
+              )}
               {menuButton}
             </div>
-            <Divider className="mo-navigation-drawer__head-divider" />
 
             <NavigationDrawerSection>
               <nav aria-label={texts.menu}>
-                <ul>
-                  {items.map((item, i) => (
+                <ul className={parent ? 'mo-navigation-drawer__sublevel' : undefined}>
+                  {rows.map((item) => (
                     <li key={item.href}>
-                      <NavigationDrawerRow data-active={holdsCurrent(item) || undefined}>
-                        {item.children ? (
-                          // A group header is a button (a disclosure: Enter and Space both toggle it, the focus stays on it); its own page
-                          // is the first of its sub-pages below.
-                          <NavigationDrawerItem
-                            trailing="keyboard_arrow_down"
-                            aria-expanded={expanded === item.href}
-                            aria-controls={`sub-${item.href}`}
-                            onClick={() => setExpanded(expanded === item.href ? null : item.href)}
-                          >
+                      <NavigationDrawerRow
+                        data-active={(parent && item.href === parent.href ? current === item.href : holdsCurrent(item)) || undefined}
+                      >
+                        {item.children && item !== parent ? (
+                          <NavigationDrawerItem trailing="chevron_right" onClick={() => go([...trail, item])}>
                             {item.label}
                           </NavigationDrawerItem>
                         ) : (
@@ -188,33 +192,6 @@ export default function MobileMenu({
                           </NavigationDrawerItem>
                         )}
                       </NavigationDrawerRow>
-                      <AnimatePresence initial={false}>
-                        {item.children && expanded === item.href && (
-                          <motion.ul
-                            id={`sub-${item.href}`}
-                            className="mo-drawer__subitems"
-                            initial={reduce ? false : { height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1, transition: spring.enter }}
-                            exit={reduce ? undefined : { height: 0, opacity: 0, transition: spring.leave }}
-                          >
-                            {(item.children.some((c) => c.href === item.href)
-                              ? item.children
-                              : [{ label: item.label, href: item.href }, ...item.children]
-                            ).map((child) => (
-                              <li key={child.href}>
-                                <NavigationDrawerSubitem
-                                  href={child.href}
-                                  active={current === child.href}
-                                  onClick={() => void close()}
-                                  aria-current={current === child.href ? 'page' : undefined}
-                                >
-                                  {child.label}
-                                </NavigationDrawerSubitem>
-                              </li>
-                            ))}
-                          </motion.ul>
-                        )}
-                      </AnimatePresence>
                     </li>
                   ))}
                 </ul>

@@ -179,7 +179,6 @@ async function checkMenuDrawerWidth(width) {
     }));
     const phone = [...drawer.querySelectorAll('.mo-drawer__call .mo-button, .mo-button')].map(rect).find((r) => r.width > 0);
     const close = drawer.querySelector('.mo-navigation-drawer__head button');
-    const title = drawer.querySelector('.mo-drawer__title');
     return {
       left: box.left,
       right: box.right,
@@ -191,9 +190,8 @@ async function checkMenuDrawerWidth(width) {
       close: close && rect(close),
       drawerTop: box.top,
       head: rect(drawer.querySelector('.mo-navigation-drawer__head')),
-      divider: rect(drawer.querySelector('.mo-navigation-drawer__head-divider')),
+      headPadEnd: parseFloat(getComputedStyle(drawer.querySelector('.mo-navigation-drawer__head')).paddingInlineEnd),
       firstItem: items[0],
-      title: title && rect(title),
     };
   });
   // The visible width: the drawer's strip off the screen at its edge (the bleed) is not counted.
@@ -202,25 +200,16 @@ async function checkMenuDrawerWidth(width) {
     problems.push(
       `${label}: ${visible}px wide, should be ${least}px to ${most}px (it hugs its content, at least 320 dp on a compact window)`,
     );
-  // The close button is at the end of the head, after the name, as in the editor's drawer (owner, 22 Nov 2026).
-  if (!got.close || !got.title) problems.push(`${label}: no close button or name in the drawer's head`);
-  else if (got.close.left < got.title.left)
-    problems.push(`${label}: the close button is before the name, should be at the end of the head`);
-  // The head is 64 dp high with a full-width divider (100%, edge to edge) right under it and 8 dp to the first item (owner, 22 Nov 2026; Divider, Specs).
+  if (!got.close) problems.push(`${label}: no close button in the drawer's head`);
+  else if (Math.abs(got.close.right - (got.head.right - got.headPadEnd)) > 1)
+    problems.push(`${label}: the close button is not at the end of the head`);
   if (Math.abs(got.head.height - 64) > 0.5) problems.push(`${label}: the head is ${got.head.height}px high, should be 64px`);
   if (Math.abs(got.head.top - got.drawerTop) > 1)
     problems.push(`${label}: the head starts ${got.head.top - got.drawerTop}px under the drawer's top, should be 0`);
-  for (const [name, r] of [
-    ['close button', got.close],
-    ['name', got.title],
-  ])
-    if (r && Math.abs(r.top + r.height / 2 - (got.head.top + got.head.height / 2)) > 1)
-      problems.push(`${label}: the ${name} is not centred in the head`);
-  if (Math.abs(got.divider.top - got.head.bottom) > 1) problems.push(`${label}: the divider is not right under the head`);
-  if (Math.abs(got.divider.width - visible) > 1)
-    problems.push(`${label}: the divider is ${got.divider.width}px wide, should be the drawer's ${visible}px`);
-  if (got.firstItem && Math.abs(got.firstItem.top - got.divider.bottom - 8) > 1.5)
-    problems.push(`${label}: ${got.firstItem.top - got.divider.bottom}px from the divider to the first item, should be 8px`);
+  if (got.close && Math.abs(got.close.top + got.close.height / 2 - (got.head.top + got.head.height / 2)) > 1)
+    problems.push(`${label}: the close button is not centred in the head`);
+  if (got.firstItem && Math.abs(got.firstItem.top - got.head.bottom - 8) > 1.5)
+    problems.push(`${label}: ${got.firstItem.top - got.head.bottom}px from the head to the first item, should be 8px`);
   const inset = 12;
   for (const item of got.items) {
     if (Math.abs(item.left - inset) > 1)
