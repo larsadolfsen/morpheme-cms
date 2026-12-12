@@ -79,7 +79,7 @@ export default function MobileMenu({
   // languages), the end edge from the right (the left).
   const away = () => ((getComputedStyle(document.documentElement).direction === 'rtl') === (side === 'end') ? '-100%' : '100%');
 
-  const menuButton = <IconButton icon="close" label={texts.close} onClick={() => void close()} />;
+  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={() => void close()} />;
 
   const show = () => {
     setShown(true);
