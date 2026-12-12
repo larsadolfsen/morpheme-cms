@@ -1,6 +1,6 @@
 // The menu in Material: the theme's modal navigation drawer (ui/NavigationDrawer.tsx, m3.material.io/components/navigation-drawer), opened by the
 // navigation icon in the top app bar (Header.astro). It comes in over a scrim from the edge its button is on (
-// the start, left, or the end, right; mirrored in right-to-left languages), with the close button at the top end (as the editor's drawer), the menu's items with
+// the start, left, or the end, right; mirrored in right-to-left languages), with the site's logo and the menu_open button in its head, the menu's items with
 // the open page in an active indicator, and at its bottom the header's call to action (header.json), each part when it
 // is on: the phone number (a tel: link on a phone, the contact page from the medium window size up) and the button after
 // it in one row, sharing the drawer's width (the button on top of the number when they do not fit side by side). An item with sub-pages
@@ -160,7 +160,13 @@ export default function MobileMenu({
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
             <div className="mo-navigation-drawer__head">
-              {parent && <NavigationDrawerBack label={parent.label} onClick={() => go(trail.slice(0, -1))} />}
+              {parent ? (
+                <NavigationDrawerBack label={parent.label} onClick={() => go(trail.slice(0, -1))} />
+              ) : (
+                <span className="mo-logo__tile">
+                  <span aria-hidden="true" className="mo-logo-mark mo-logo__mark" />
+                </span>
+              )}
               {menuButton}
             </div>
 

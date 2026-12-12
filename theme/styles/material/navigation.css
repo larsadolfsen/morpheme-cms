@@ -134,8 +134,8 @@
   .mo-navigation-drawer__head {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    /* 64dp high (the top app bar's height; owner, 22 Nov 2026), the close button at its end. */
+    justify-content: space-between;
+    /* 64dp high (the top app bar's height; owner, 22 Nov 2026): the site's logo, or the back button, then menu_open at its end. */
     min-block-size: 4rem;
     padding: 0 var(--mo-comp-navigation-drawer-head-padding-inline);
     margin-block-end: var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
