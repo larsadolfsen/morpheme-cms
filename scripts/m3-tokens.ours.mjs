@@ -423,6 +423,21 @@ export const ours = [
   { token: '--mo-comp-navigation-drawer-bleed-default', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
   { token: '--mo-comp-navigation-drawer-inset-default', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
   {
+    token: '--mo-comp-navigation-drawer-head-padding-inline',
+    reason:
+      "The space at each end of the site menu's head (its logo or back button, and menu_open); M3 prints no head for the drawer, so no token.",
+  },
+  {
+    token: '--mo-comp-navigation-drawer-item-gap',
+    reason:
+      "The space between an item's icon and its label; M3 Navigation drawer > Specs prints it on its specs page only, not as a token.",
+  },
+  {
+    token: '--mo-comp-navigation-drawer-item-padding-inline',
+    reason:
+      'The space at the start and end of an item, inside its active indicator; M3 Navigation drawer > Specs prints it on its specs page only, not as a token.',
+  },
+  {
     token: '--mo-comp-navigation-drawer-surface',
     reason:
       "The navigation drawer, standard and modal: the Navigation drawer page prints its color role as Surface container low (https://m3.material.io/components/navigation-drawer/specs, Color); the token table prints md.comp.nav-rail.expanded.container.color as surface, the page's own colour, so the part reads this one.",
