@@ -54,6 +54,8 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - An item is a `ListItem`, or a more specific schema.org type when its content is one, for example `Question` for a question with its answer, `HowToStep` for a step or `Product` for something for sale. The type follows what the content is, never the component that shows it.
 - `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
 - Changing `componentType` never changes or drops data.
+- An `item` takes the most specific schema.org type its content is, and `Thing` when no other type fits.
+- Everything in the database has an `@id` that never changes. A reference is an object with only the `@id`, like `{ "@id": "m3q7z" }`, never a name or a path, so renaming a page never breaks it.
 - The variant that the code stores as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
 - A variant can have its own component in the code because people use it differently, for example the standard list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
 - The schema.org JSON-LD that a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
@@ -103,7 +105,6 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 ## Open questions
 
-- Is a block's look stored as `view` or as `componentType`? Can an `item` be a plain `Thing`? Are references names and paths, like `"author": "lars"`, or `@id`s? These pages use `componentType`, `Thing`, and `@id`.
 - What is the image tile called? Material 3 has no image tile, so it has no component page.
 - Should git be an optional backup of a site's content?
 - Which sign-in provider works on every cloud?
