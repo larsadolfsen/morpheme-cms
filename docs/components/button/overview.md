@@ -100,9 +100,11 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/buttons/overview), [Specs](https://m3.material.io/components/buttons/specs), [Guidelines](https://m3.material.io/components/buttons/guidelines), and [Accessibility](https://m3.material.io/components/buttons/accessibility) of buttons in Material 3
 
-## Notes
+## What's missing
 
-- A button with a target is a native link, so Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. The owner approved that deviation for cards and button groups on 2026-12-11. It isn't approved for the button yet.
-- The code stores an entry's buttons as `buttons`, each with `kind`, not as `potentialAction` with `componentType` (`src/standard/buttons/fields.ts`).
-- The code's button sizes and shapes are `buttonSizes` and `buttonShapes` in `theme/ui/Button.tsx`.
-- `ElevatedButton` follows the pattern of the other values. It isn't one of the four kinds the button group offers.
+None.
+
+## Questions
+
+- A button with a target is a native link, so Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. You approved this for cards and button groups on 2026-12-11. Do you approve it for the button too?
+- Should the button group offer `ElevatedButton`? It follows the pattern of the other values, but it isn't one of the group's four kinds.

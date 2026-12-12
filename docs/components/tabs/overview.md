@@ -103,13 +103,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/tabs/overview), [Specs](https://m3.material.io/components/tabs/specs), [Guidelines](https://m3.material.io/components/tabs/guidelines), and [Accessibility](https://m3.material.io/components/tabs/accessibility) of tabs in Material 3
 
-## Notes
+## What's missing
 
-- The code stores the mobile menu as `mobileNav` in the site's settings (`site/site.ts`), not as a `SiteNavigationElement`, and has no `componentType` for it.
-- The code draws the mobile menu with `mo-tabs__tab` links in a scrolling row (`theme/components/MobileNav.astro`, `theme/ui/Tabs.tsx`).
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- Whether the mobile menu needs `componentType` at all, because only tabs show it.
+- Does the mobile menu need a `componentType` at all, when only tabs show it?

@@ -89,6 +89,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/chips/overview), [Specs](https://m3.material.io/components/chips/specs), [Guidelines](https://m3.material.io/components/chips/guidelines), and [Accessibility](https://m3.material.io/components/chips/accessibility) of chips in Material 3
 
-## Notes
+## What's missing
 
-- The code stores tags as `categories` (`site/content.config.ts`).
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
+
+## Questions
+
+None.

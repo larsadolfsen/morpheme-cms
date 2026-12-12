@@ -187,14 +187,10 @@ A data table has no tokens of its own. If you make a theme, fill the tokens of t
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Divider](https://m3.material.io/components/divider) and [Lists](https://m3.material.io/components/lists) in Material 3, the parts a data table is built from
 
-## Notes
+## What's missing
 
-- The code stores a table as a grid of cells with `header`, `striped`, and an alignment per column, not as the entries of an `ItemList` (`src/standard/table/index.tsx:15-19`, `src/standard/table/view.ts:3-15`, `src/standard/table/rows.mjs`).
-- The code draws every cell as plain text, with no link and no media column (`theme/blocks/table/View.tsx:36-38`).
-- The code labels the table with `aria-label`, from the block's own setting, not with `aria-labelledby` from the heading above.
+- A Deviations from Material 3 section. `DataTable` is Morpheme's own name.
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- Whether `additionalProperty` on an `item` type that schema.org doesn't list it on is a deviation from schema.org. schema.org lists it on some types, like `Product` and `Place`.
+- Is `additionalProperty` a deviation from schema.org on an `item` type that schema.org doesn't list it on? schema.org lists it on some types, like `Product` and `Place`.

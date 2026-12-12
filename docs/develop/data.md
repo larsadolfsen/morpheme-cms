@@ -87,16 +87,16 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 - [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs: the SQLite database on Cloudflare
 - [schema.org](https://schema.org): every field and type name
 
-## Notes
+## What's missing
 
-- None of this is built yet. Today a site's content is Markdown and JSON files in git, built as static files (`site/content.config.ts`), and saved through GitHub by the site's Worker (`src/github.ts`)
-- Today blocks are stored inside the page's Markdown as `<div data-block="…" data-props="…">`, not as rows of their own
-- Today the site reads content with Astro's `getCollection()` when it builds, not with live collections
-- Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the live loader
-- Which hosted SQLite serves AWS, Azure, and Firebase, and D1's limits on the free plan, are still open
+- The storage interface's operations: their names, what each takes and returns, and its errors.
+- How a site chooses its content service and its media service, and where that choice is stored.
+- How the database's tables are created on each service, and how they change when Morpheme's data model changes.
+- How drafts and earlier versions of an entry are stored.
+- How a developer runs a site on their own computer, with a SQLite file and a folder for media.
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- What to call one service's implementation of the storage interface, like the code for D1 or for S3. These pages say "its implementation of the storage interface". Drizzle and Prisma call such code a driver.
+- Which hosted SQLite serves sites on AWS, Azure, and Firebase?
+- Are D1's size and read limits on the free plan enough for a site?
+- Should git be an optional backup of a site's content?

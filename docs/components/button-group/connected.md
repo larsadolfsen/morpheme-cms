@@ -95,3 +95,11 @@ A theme that uses the connected button group fills these tokens for the small si
 - [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets
+
+## What's missing
+
+None.
+
+## Questions
+
+None.

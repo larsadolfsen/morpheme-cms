@@ -65,6 +65,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-rail/overview), [Specs](https://m3.material.io/components/navigation-rail/specs), [Guidelines](https://m3.material.io/components/navigation-rail/guidelines), and [Accessibility](https://m3.material.io/components/navigation-rail/accessibility) of navigation rails in Material 3
 
-## Notes
+## What's missing
 
-- The code draws it with `mo-nav-rail`, not `mo-navigation-rail` (`theme/ui/NavigationRail.tsx`).
+None.
+
+## Questions
+
+None.

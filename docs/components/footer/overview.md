@@ -106,7 +106,7 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 
 ## Deviations from Material 3
 
-None.
+- Material 3 has no footer. Footer is Morpheme's own name, which the owner approved on 2026-12-11. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 
@@ -114,13 +114,10 @@ None.
 - [List](../list/overview.md) and [Button group](../button-group/overview.md), for the parts the footer is built from
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 
-## Notes
+## What's missing
 
-- Material 3 has no footer. The owner approved Footer as Morpheme's own name on 2026-12-11. The footer is built only from Material 3 parts and their tokens.
-- The code stores the footer's links in `src/data/footer.json` (`theme/components/Footer.astro`), not as a `WPFooter`.
+None.
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- Where the business's name and contact details are stored. They're the site's settings today, under Business › Contact.
+- Where are the business's name and contact details stored?

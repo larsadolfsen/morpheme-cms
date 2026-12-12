@@ -35,11 +35,14 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 ## What these pages describe
 
 - Every Material 3 component, style and layout, and how Morpheme implements each one.
-- The data model as schema.org describes it. Where the code still stores other names, the page says so in a note at the bottom.
+- The data model as schema.org describes it.
+- Morpheme as it should be, never the code as it is today. A page never says what the code does now. The owner decided this on 2026-12-12.
+- Each page ends with What's missing, what the page doesn't specify yet, and Questions, the decisions the owner still has to make.
 - Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
 - Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
 - The notice is not a block. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer. A [banner](../components/banner/overview.md) shows it.
 - Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts. The owner approved both names on 2026-12-11.
+- Material 3 has no expandable list, data table, or steps. The owner approved `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` as Morpheme's own names.
 - Every Material 3 component the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group.
 - Promotions are shown across the site too, so they move from Content to Globals.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
@@ -93,16 +96,14 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 | `md.sys.color.primary` | `--mo-sys-color-primary` |
 | `md.comp.elevated-card.container.color` | `--mo-comp-elevated-card-container-color` |
 
-## Notes
+## What's missing
 
-- The code still has the notice as a block (`src/standard/notice/`) and promotions under Content (`defaults/editor.ts:158`). A later change moves both to Globals.
-- Being explored, not decided: git as an optional backup, which sign-in provider works on every cloud, which hosted SQLite serves AWS, Azure, and Firebase, and D1's size and read limits on the free plan
-- Today content is in git, the site is built as static files, sign-in is through GitHub, and blocks are stored inside the page's Markdown as `data-props` (`demo/src/content/pages/blocks-cards.md`)
-- Live content collections were added in Astro 6.0 and aren't behind an experimental flag in Astro 7.4.8. Read Astro's Content Loader API reference before building the first live loader
+- The storage interface's operations. See [Data](../develop/data.md).
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- Which data model is right where the owner's `CLAUDE.md` and these pages disagree. `CLAUDE.md` says a block's look is `view`, that `Thing` is never used directly, and that references are names and paths, like `"author": "lars"`. These pages use `componentType`, an `item` whose `@type` can be `Thing`, and references by `@id`, like `"author": { "@id": "u5n2" }`.
-- The name of the image tile (`theme/ui/ImageTile.tsx`). Material 3 has no image tile, and the name isn't in `scripts/m3-names.ours.mjs`, so it has no component page yet.
+- Which data model is right where `CLAUDE.md` and these pages disagree? `CLAUDE.md` says a block's look is `view`, that `Thing` is never used directly, and that references are names and paths, like `"author": "lars"`. These pages use `componentType`, an `item` whose `@type` can be `Thing`, and references by `@id`.
+- What is the image tile called? Material 3 has no image tile, so it has no component page.
+- Should git be an optional backup of a site's content?
+- Which sign-in provider works on every cloud?
+- Which hosted SQLite serves sites on AWS, Azure, and Firebase, and are D1's size and read limits on the free plan enough?

@@ -28,7 +28,10 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 - [Schema.org](https://schema.org): the vocabulary behind the content names and the JSON-LD.
 - [Material Design 3](https://m3.material.io): the design system every component follows.
 
-## Notes
+## What's missing
 
-- Today a site's content is Markdown and JSON files in its repository, the site is built as static files, you sign in with GitHub, and each save is one commit (`starter/README.md`, `starter/wrangler.jsonc`). The database, rendering on demand and the sign-in provider aren't built yet.
-- Which sign-in provider works on every cloud is still open.
+- How to start a site on a host other than Cloudflare, like a server, Firebase, Azure, or AWS.
+
+## Questions
+
+- Which sign-in provider works on every cloud?

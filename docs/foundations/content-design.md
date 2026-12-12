@@ -22,6 +22,10 @@ export const texts = {
 - [Data](../develop/data.md): how a site's content and its JSON-LD are stored.
 - [Content design](https://m3.material.io/foundations/content-design/overview) in Material Design 3: how to write clear interface text.
 
-## Notes
+## What's missing
 
-- Today the editor's texts are a folder per language, split by the part of the editor they're in (`src/i18n/en-US/`), not one file. English is the reference, and the editor also has Danish (`src/i18n/da-DK/`), chosen per person on Account (`src/i18n/index.ts`).
+None.
+
+## Questions
+
+None.

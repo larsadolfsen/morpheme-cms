@@ -176,12 +176,10 @@ Cards sit on the grid. Without `columnSpan`, a card is 4 columns wide: 1 per row
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
 
-## Notes
+## What's missing
 
-- Today a link card draws its "Read more" text and an arrow inside the link (`mo-block-cards__card-more`), as a span, not a text button.
-- The code stores a filled card's container color as `color` on the block: `primary`, `secondary`, or `tertiary` (`src/standard/cards/index.tsx:57`).
-- The code stores the variant as `design`, where an empty value is outlined, then `filled` and `elevated`, not as `componentType` (`src/standard/cards/index.tsx:45-57`, `theme/blocks/cards/LinkCards.tsx:98`).
-- The code stores a card's buttons as `buttons`, not `potentialAction` (`src/standard/cards/index.tsx:144-159`).
-- The code's card items use `title`, `text`, and `href`, not `name`, `description`, and `url` (`LinkCardProps` in `src/standard/cards/view.ts`).
-- The code doesn't name the list of cards with the heading above it: the `ul` has no `aria-labelledby` (`theme/blocks/cards/LinkCards.tsx`).
-- The code has an Image grid block of its own, with a filter by tags and a viewer that opens an image larger (`theme/blocks/imagegrid/View.tsx`). A grid of photos is cards that show only their media. The filter and the viewer are extras for a block that extends Card.
+None.
+
+## Questions
+
+- A grid of photos is cards that show only their media. Are the filter by tags and the viewer that opens an image larger part of the CMS, or an app that extends Card?

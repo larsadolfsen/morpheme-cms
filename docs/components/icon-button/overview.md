@@ -70,7 +70,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/icon-buttons/overview), [Specs](https://m3.material.io/components/icon-buttons/specs), [Guidelines](https://m3.material.io/components/icon-buttons/guidelines), and [Accessibility](https://m3.material.io/components/icon-buttons/accessibility) of icon buttons in Material 3
 
-## Notes
+## What's missing
 
-- The share buttons under a post are links, with no tooltip (`theme/components/ShareRow.astro`).
-- The code's sizes and widths are `iconButtonSizes` and `iconButtonWidths` in `theme/ui/IconButton.tsx`.
+None.
+
+## Questions
+
+None.

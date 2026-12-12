@@ -67,6 +67,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/floating-action-button/overview), [Specs](https://m3.material.io/components/floating-action-button/specs), [Guidelines](https://m3.material.io/components/floating-action-button/guidelines), and [Accessibility](https://m3.material.io/components/floating-action-button/accessibility) of FABs in Material 3
 
-## Notes
+## What's missing
 
-- The code's colors and sizes are `fabKinds` and `fabSizes` in `theme/ui/Fab.tsx`.
+None.
+
+## Questions
+
+None.

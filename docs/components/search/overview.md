@@ -144,6 +144,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/search/overview), [Specs](https://m3.material.io/components/search/specs), [Guidelines](https://m3.material.io/components/search/guidelines), and [Accessibility](https://m3.material.io/components/search/accessibility) of search in Material 3
 
-## Notes
+## What's missing
 
-- The code has a contained and a divided style, `searchKinds` in `theme/ui/Search.tsx`.
+None.
+
+## Questions
+
+None.

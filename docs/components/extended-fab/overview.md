@@ -69,12 +69,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/extended-fab/overview), [Specs](https://m3.material.io/components/extended-fab/specs), [Guidelines](https://m3.material.io/components/extended-fab/guidelines), and [Accessibility](https://m3.material.io/components/extended-fab/accessibility) of extended FABs in Material 3
 
-## Notes
+## What's missing
 
-- The booking button and its settings come from a booking app, not from the CMS (`theme/components/BookingFab.astro`).
+None.
 
-## Open questions
+## Questions
 
-These aren't decided yet:
-
-- Where an app's booking button is stored, and whether it's a global.
+- Where is an app's booking button stored, and is it a global?

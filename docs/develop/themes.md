@@ -49,8 +49,11 @@ The editor uses the site's theme. Each person can choose another theme for the e
 - [CLI](cli.md): the `morpheme accessibility` command.
 - [Editor](editor.md): where each person can choose a theme for the editor.
 
-## Notes
+## What's missing
 
-- The base theme's id is `saturn` in the code (`STANDARD_THEME` in `site/theme.mjs`, `starter/src/data/theme.json`), and its name is Material (`theme/theme.json`). [Accessibility](../foundations/accessibility.md) calls it `material`, which isn't an id a site can name.
-- The base theme's files are the package's `theme/` folder, not a folder in `src/themes/` (`themeFolder` in `site/theme.mjs`).
-- Today each person picks only light, dark or automatic colors for the editor, not another theme (`src/theme.ts`).
+- Where the base theme's files are. They're in the `@morphemecms/cms` package, not in a folder in `src/themes/`.
+
+## Questions
+
+- Is the site's choice of theme part of its code, in `src/data/theme.json`, or a setting in its database that the editor changes?
+- Should the base theme's id be `material`, its name, instead of `saturn`?
