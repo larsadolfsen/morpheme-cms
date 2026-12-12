@@ -134,25 +134,13 @@
   .mo-navigation-drawer__head {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    /* 64dp high (the top app bar's height; owner, 22 Nov 2026), the divider right under it. */
+    justify-content: flex-end;
+    /* 64dp high (the top app bar's height; owner, 22 Nov 2026), the close button at its end. */
     min-block-size: 4rem;
     padding: 0 0.25rem;
-    /* From the drawer's top edge (it takes the drawer's top padding back), so the mark, name and button are centred between the edge and the divider. */
+    margin-block-end: var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
+    /* From the drawer's top edge (it takes the drawer's top padding back), so the button sits in the top app bar's place. */
     margin-block-start: -0.75rem;
-  }
-  /* A full-width divider between the head and the menu (Navigation drawer, Guidelines: "Use full-width dividers to separate groups of
-     destinations"; owner, 22 Nov 2026): 100% wide (Divider, Specs, Measurements: "Divider full-width 100%"), so it takes the drawer's inset
-     back, as the sections' divider does; nothing above it, 8dp below (Divider bottom margin 8dp), its colour Outline variant. */
-  .mo-navigation-drawer__head-divider {
-    margin-block: 0 var(--mo-comp-navigation-drawer-section-gap, 0.5rem);
-    margin-inline: calc(-1 * var(--mo-comp-navigation-drawer-inset, var(--mo-comp-navigation-drawer-inset-default)));
-  }
-  .mo-navigation-drawer__name {
-    font-size: var(--mo-sys-typescale-title-medium-size);
-    line-height: var(--mo-sys-typescale-title-medium-line-height);
-    font-weight: var(--mo-sys-typescale-title-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-title-medium-tracking);
   }
   /* Its bottom: the header's call to action (header.json), the phone number and the button in one row sharing the
      drawer's width, as in the header; when they do not fit side by side, the button over the number (wrap-reverse), each
@@ -167,13 +155,6 @@
   .mo-navigation-drawer__actions .mo-button {
     flex: 1 1 auto;
     white-space: nowrap;
-  }
-  .mo-navigation-drawer__role {
-    color: var(--mo-sys-color-on-surface-variant);
-    font-size: var(--mo-sys-typescale-body-medium-size);
-    line-height: var(--mo-sys-typescale-body-medium-line-height);
-    font-weight: var(--mo-sys-typescale-body-medium-weight);
-    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
   /* An item with sub-pages: its link and the caret in one row, the active indicator around both. */
   .mo-navigation-drawer__row {
