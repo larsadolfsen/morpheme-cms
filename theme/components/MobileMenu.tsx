@@ -79,9 +79,7 @@ export default function MobileMenu({
   // languages), the end edge from the right (the left).
   const away = () => ((getComputedStyle(document.documentElement).direction === 'rtl') === (side === 'end') ? '-100%' : '100%');
 
-  // The expanded rail's menu button (M3 Navigation rail, Guidelines: "When the navigation rail is expanded, the menu icon should change to
-  // represent that it can be collapsed"): at the top, on the end edge as in the editor's drawer (owner, 22 Nov 2026), it closes the drawer.
-  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={() => void close()} />;
+  const menuButton = <IconButton icon="close" label={texts.close} onClick={() => void close()} />;
 
   const show = () => {
     setShown(true);
