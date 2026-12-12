@@ -61,6 +61,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/progress-indicators/overview), [Specs](https://m3.material.io/components/progress-indicators/specs), [Guidelines](https://m3.material.io/components/progress-indicators/guidelines), and [Accessibility](https://m3.material.io/components/progress-indicators/accessibility) of progress indicators in Material 3
 
-## Notes
+## What's missing
 
-- The code draws them with `mo-linear-progress-indicator` and `mo-circular-progress-indicator` (`theme/ui/ProgressIndicator.tsx`).
+None.
+
+## Open questions
+
+None.

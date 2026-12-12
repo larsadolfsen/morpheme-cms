@@ -61,3 +61,11 @@ None.
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/sliders/overview), [Specs](https://m3.material.io/components/sliders/specs), [Guidelines](https://m3.material.io/components/sliders/guidelines), and [Accessibility](https://m3.material.io/components/sliders/accessibility) of sliders in Material 3
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

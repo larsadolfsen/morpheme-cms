@@ -58,8 +58,12 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 - [llms.txt](https://llmstxt.org): the format of the docs' index
 - [Model Context Protocol](https://modelcontextprotocol.io): the protocol behind the site's MCP server
 
-## Notes
+## What's missing
 
-- The MCP server only reads today. [Data](../develop/data.md) says it will save through the same interface as the editor. Its write tools aren't designed yet.
-- The starter has no `AGENTS.md`, so an AI that opens a new site's folder gets no pointer to these docs.
-- Which features get a recording is still to be decided together: a session to brainstorm what developers and vibe coders need to see.
+- The MCP server's write tools. It saves through the storage interface, like the editor. See [Saving](../develop/data.md#saving).
+- An `AGENTS.md` in the starter, so an AI that opens a new site's folder finds these docs.
+- Recordings of the features that need one.
+
+## Open questions
+
+- Which features get a recording?

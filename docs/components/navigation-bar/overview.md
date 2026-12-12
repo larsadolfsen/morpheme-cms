@@ -92,6 +92,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-bar/overview), [Specs](https://m3.material.io/components/navigation-bar/specs), [Guidelines](https://m3.material.io/components/navigation-bar/guidelines), and [Accessibility](https://m3.material.io/components/navigation-bar/accessibility) of navigation bars in Material 3
 
-## Notes
+## What's missing
 
-- The code draws it with `mo-nav-bar`, not `mo-navigation-bar` (`theme/ui/NavigationBar.tsx`).
+None.
+
+## Open questions
+
+None.

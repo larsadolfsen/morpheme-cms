@@ -60,3 +60,11 @@ None.
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/badges/overview), [Specs](https://m3.material.io/components/badges/specs), [Guidelines](https://m3.material.io/components/badges/guidelines), and [Accessibility](https://m3.material.io/components/badges/accessibility) of badges in Material 3
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

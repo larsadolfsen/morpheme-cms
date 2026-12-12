@@ -113,9 +113,11 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 - [Data](../develop/data.md#images), for where media files are stored and how images are resized
 - [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org
 
-## Notes
+## What's missing
 
-- The code stores a post's featured image as a path in `image`, with its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not as an `ImageObject` with `description` and `decorative`
-- The post layout skips the featured image when the text already has it (`heroImage` in `theme/layouts/PostLayout.astro:35`). The rule above replaces that
-- Later: whether the site check warns about a video without captions
-- Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`
+- Later: whether the site check warns about a video without captions.
+- Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`.
+
+## Open questions
+
+None.

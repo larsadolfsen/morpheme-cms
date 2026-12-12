@@ -31,8 +31,10 @@ Components read only these tokens, so any theme works with every component and e
 - [Apps](../develop/apps.md): how an app reads only the tokens.
 - [Design tokens](https://m3.material.io/foundations/design-tokens/overview) in Material Design 3: what a token is and how Material names its reference, system and component tokens.
 
-## Notes
+## What's missing
 
-- The system tokens in the code already have these names, like `--mo-sys-color-primary` (`theme/styles/tokens/material/sys.css`).
-- Many component tokens in the code have names of their own, not Material 3's. For example, the elevated card's container color is `--mo-comp-card-elevated-surface`, not `--mo-comp-elevated-card-container-color` (`theme/styles/ui/card.css`), and the code also has tokens Material 3 doesn't, like `--mo-comp-block-accent` (`theme/styles/tokens/base/sys.css`).
-- The Styles pages in `docs/styles/` don't exist yet.
+- The Styles pages in `docs/styles/`, which this page links to. They list every token with its role and its value in the base theme.
+
+## Open questions
+
+None.

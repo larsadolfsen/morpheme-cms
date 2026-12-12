@@ -85,7 +85,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/side-sheets/overview), [Specs](https://m3.material.io/components/side-sheets/specs), [Guidelines](https://m3.material.io/components/side-sheets/guidelines), and [Accessibility](https://m3.material.io/components/side-sheets/accessibility) of side sheets in Material 3
 
-## Notes
+## What's missing
 
-- The code stores the sidebar's block in the site's config as `config.side` (`src/SideColumn.tsx`), not as a `WPSideBar`.
-- The site's sidebar has no surface of its own today. It's a column beside the text.
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
+
+## Open questions
+
+None.

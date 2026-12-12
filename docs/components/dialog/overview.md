@@ -108,15 +108,12 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/dialogs/overview), [Specs](https://m3.material.io/components/dialogs/specs), [Guidelines](https://m3.material.io/components/dialogs/guidelines), and [Accessibility](https://m3.material.io/components/dialogs/accessibility) of dialogs in Material 3
 
-## Notes
+## What's missing
 
-- The code stores promotions as files in `popups/` under Content, with the time they open in `delay`, `scroll`, and `trigger` (`site/popups.ts`).
-- The cookie banner's texts are an app's settings, a tool without a schema.org type, per [Data model](../../foundations/data-model.md#kinds-of-blocks) (`theme/components/CookieConsent.astro`).
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
 
 ## Open questions
 
-These aren't decided yet:
-
-- Whether a promotion's `componentType` stays `Dialog` and `BottomSheet`, the components' names, or becomes a variant's name, like `BasicDialog` and `ModalBottomSheet`.
-- How a promotion stores when it opens. Today that's `delay`, `scroll`, and `trigger` in a file under `popups/`.
-- Whether a basic dialog has the `alertdialog` role, as Material 3 says for the web, or the `dialog` role, as the code has today.
+- Does a promotion's `componentType` stay `Dialog` and `BottomSheet`, the components' names, or become a variant's name, like `BasicDialog` and `ModalBottomSheet`?
+- How does a promotion store when it opens?
+- Does a basic dialog have the `alertdialog` role, as Material 3 says for the web, or the `dialog` role?

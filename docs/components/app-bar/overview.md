@@ -107,14 +107,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/app-bars/overview), [Specs](https://m3.material.io/components/app-bars/specs), [Guidelines](https://m3.material.io/components/app-bars/guidelines), and [Accessibility](https://m3.material.io/components/app-bars/accessibility) of app bars in Material 3
 
-## Notes
+## What's missing
 
-- The code stores the header in `src/data/header.json`, with `button`, `phone`, and `menuSide` (`site/header.mjs`), not as a `WPHeader`.
-- The code draws the header with `mo-top-app-bar`, Material 3's old name, not `mo-app-bar` (`theme/ui/TopAppBar.tsx`, `theme/components/Header.astro`).
-- The base theme draws only the small app bar. The other variants are Material 3's and not built yet.
+None.
 
 ## Open questions
 
-These aren't decided yet:
-
-- How the header stores its phone number button and the side its menu button sits on. Today they're `phone` and `menuSide` in `src/data/header.json`.
+- How does the header store its phone number button and the side its menu button sits on?

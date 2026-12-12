@@ -50,7 +50,7 @@
 - [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected.
 - [Connected button group](components/button-group/connected.md): A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
 - [Standard button group](components/button-group/standard.md): A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
-- [Card](components/card/overview.md): A card block shows each entry of an `ItemList` as a card, in one of three variants: elevated, filled, or outlined.
+- [Cards](components/card/overview.md): Cards show each entry of a list as a card, with its media, text, and actions
 - [Elevated card](components/card/elevated.md): An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow.
 - [Filled card](components/card/filled.md): A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
 - [Outlined card](components/card/outlined.md): An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.

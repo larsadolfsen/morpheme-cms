@@ -102,6 +102,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/snackbar/overview), [Specs](https://m3.material.io/components/snackbar/specs), [Guidelines](https://m3.material.io/components/snackbar/guidelines), and [Accessibility](https://m3.material.io/components/snackbar/accessibility) of snackbars in Material 3
 
-## Notes
+## What's missing
 
-- The site shows its snackbar with `theme/ui/snackbar.script.ts` (`theme/layouts/PageLayout.astro`).
+None.
+
+## Open questions
+
+None.

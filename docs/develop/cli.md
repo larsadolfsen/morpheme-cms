@@ -39,7 +39,10 @@ The starter's `package.json` wires these up: `npm run build` is `astro build && 
 - [Accessibility](../foundations/accessibility.md): what the base theme guarantees.
 - [Apps](apps.md): the after-build steps the build runs for each app.
 
-## Notes
+## What's missing
 
-- These are the commands in the code today (`bin/`). Several belong to today's static build and git storage: `after-build` and `ci-build` work on the built `dist/` and the live commit, `check:worker` checks what the editor asks of GitHub, and `images` writes the smaller sizes into the site's folder (`scripts/responsive-images.mjs`). Which commands stay once every page is rendered on demand from the site's database isn't decided yet. See [Data](data.md)
-- `bin/` also has `check:demo`, `compare-html`, `app-workers`, `app-screenshots`, `theme-screenshots`, and `editor-icons`, which this page doesn't list
+- The commands for a site that renders every page on demand from its database. The commands and the starter's scripts on this page build static files, like `after-build` and the image sizes.
+
+## Open questions
+
+- Which commands stay once every page is rendered on demand from the site's database?

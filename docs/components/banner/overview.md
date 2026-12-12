@@ -68,14 +68,17 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 
 ## Deviations from Material 3
 
-None.
+- Material 3 has no banner. Banner is Morpheme's own name. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 
 - [Content types](../../foundations/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 
-## Notes
+## What's missing
 
-- Material 3 has no banner. Material 2 had one, under the same name. The owner approved Banner as Morpheme's own name on 2026-12-11. It's built only from Material 3 parts and their tokens.
-- The code has the notice as a block a writer puts in a page, with the time in `until` (`src/standard/notice/`), and draws it with an accent along its left edge (`theme/blocks/notice/View.tsx`). The [decisions](../../foundations/decisions.md) move it to Globals.
+None.
+
+## Open questions
+
+None.

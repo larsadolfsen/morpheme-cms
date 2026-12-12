@@ -39,10 +39,11 @@ https://example.com/editor/
 - [Themes](themes.md): how the site's theme and the editor's theme are chosen.
 - [Apps](apps.md): how an app adds pages, widgets and settings to the editor.
 
-## Notes
+## What's missing
 
-- Which sign-in provider Morpheme uses, and which roles it has, isn't decided yet.
-- Today you sign in with GitHub, and each person who can write to the site's repository can sign in (`src/github.ts`, `worker/oauth.js`).
-- Today each save is one commit to the site's repository (`src/github.ts`), and Cloudflare builds and deploys the site after each commit.
-- Today uploaded images are stored in the site's repository, in `public/images/uploads/` (`scripts/responsive-images.mjs`).
-- Today each person picks only light, dark or automatic colors for the editor, not another theme (`src/theme.ts`).
+- The roles, and what each role may do.
+
+## Open questions
+
+- Which sign-in provider does Morpheme use, and does it work on every cloud?
+- Which roles does Morpheme have?

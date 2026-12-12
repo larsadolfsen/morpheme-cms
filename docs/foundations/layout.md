@@ -117,12 +117,11 @@ Every table is a data table block. A table the writer pastes or types, or one fr
 - [Components](https://m3.material.io/components) in Material 3, the components and variants that `componentType` names
 - [Cards](https://m3.material.io/components/cards/specs), [Carousel](https://m3.material.io/components/carousel/overview), [Lists](https://m3.material.io/components/lists/overview), and [Button groups](https://m3.material.io/components/button-groups/overview) in Material 3, the variants in the component type table
 
-## Notes
+## What's missing
 
-- The code stores the variant in fields like `design` on cards, not in `componentType` (`src/standard/cards/view.ts`)
-- The `componentType` values come from the docs' variant pages. Check them against the live Material 3 tabs
-- Material 3 has no expandable list. The owner approved `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` as Morpheme's own names
-- The 3 December spec numbered the table's columns 1 to 5 and kept more in `cells`. Columns now follow the fields the entries have, and extra values are `additionalProperty`
-- schema.org lists `additionalProperty` on some types, like `Product` and `Place`. Check which, and whether it's a deviation on the others
-- The parts and where they show come from the owner's approved spec, `docs/superpowers/specs/2026-12-03-shared-item-design.md` (branch `lightbox-a3-0-19-9`), with schema.org names
-- The grid's column counts come from Material 3's Grids & spacing figures, read 2026-12-11: 4 columns on a compact screen and 8 on a foldable or tablet in the alt text, and 12 in the browser figure, which has no alt text with the number
+- A check of the `componentType` values against the live Material 3 tabs.
+
+## Open questions
+
+- Is `additionalProperty` a deviation from schema.org on the types that schema.org doesn't list it on?
+- Is 12 columns right for a wide screen? Material 3 shows 4 columns on a compact screen and 8 on a foldable or tablet in its alt text, but 12 only in a figure.

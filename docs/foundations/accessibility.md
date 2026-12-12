@@ -33,7 +33,10 @@ Every other theme gets an accessibility rating, shown on its theme page. The rat
 - [CLI](../develop/cli.md): the `morpheme accessibility` command.
 - [Data model](media.md#every-image-is-an-imageobject): an image's `description` and `decorative`.
 
-## Notes
+## What's missing
 
-- The base theme's id in the code is `saturn` (`starter/src/data/theme.json`, `src/themes.ts`), and its name is Material (`theme/theme.json`). `BASE_THEME` in `lib/accessibility.mjs` is still `null`, so the checks don't yet treat it as the base theme.
-- Today a post's featured image stores its alt text in `imageAlt` and the setting in `imageDecorative` (`site/content.config.ts`), not in a media record.
+None.
+
+## Open questions
+
+None.

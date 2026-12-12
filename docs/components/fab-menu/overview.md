@@ -117,6 +117,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/fab-menu/overview), [Specs](https://m3.material.io/components/fab-menu/specs), [Guidelines](https://m3.material.io/components/fab-menu/guidelines), and [Accessibility](https://m3.material.io/components/fab-menu/accessibility) of FAB menus in Material 3
 
-## Notes
+## What's missing
 
-- The code's colors are `fabMenuKinds` in `theme/ui/FabMenu.tsx`: primary, secondary, and tertiary.
+None.
+
+## Open questions
+
+None.

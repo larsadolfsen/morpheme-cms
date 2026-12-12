@@ -180,14 +180,11 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Overview](https://m3.material.io/components/lists/overview) and [Accessibility](https://m3.material.io/components/lists/accessibility) of lists in Material 3, the part an expandable list is built from
 
-## Notes
+## What's missing
 
-- The code stores the variant as `design`, where `segmented` is the segmented variant, not as `componentType`.
-- The code's rows use `title`, `text`, and `href`, not `name`, `description`, and `url` in an `item`, and have no overline (`ListRow` in `src/standard/list/view.ts:17`).
-- The markup above gives every `details` the same `name`, which keeps one row open at a time, but the example has no `singleOpen`.
+- The example has no `singleOpen`, but its markup gives every `details` the same `name`, which keeps one row open at a time.
+- A Deviations from Material 3 section. Material 3 has no expandable list, and `StandardExpandableList` and `SegmentedExpandableList` are Morpheme's own names.
 
 ## Open questions
 
-These aren't decided yet:
-
-- Whether each variant gets a page of its own, as the other components have. Today the two variants share this page, because their markup differs by one class.
+- Should each variant get a page of its own, as the other components have? The two variants share this page, because their markup differs by one class.

@@ -112,8 +112,10 @@ A block can read its entries from the site instead of storing them. A `FilledCar
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org: the types behind a block and its entries
 - [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3: when to use each component and its variants
 
-## Notes
+## What's missing
 
-- The code doesn't store blocks this way yet. A block is a `<div data-block="cards" data-props="…">` in the page's Markdown (`demo/src/content/pages/blocks-cards.md`), named by its block folder in `theme/blocks/` (`cards`, `list`, `table`, `carousel`, `imagegrid`, `testimonials`, `pricecards`, `steps`, `expand`, `posts`, `buttons`), with the variant in fields like `design` and a heading of its own (`src/standard/cards/view.ts`)
-- Testimonials and price cards aren't components. Each becomes an app, per the [decisions](../foundations/decisions.md)
-- The carousel's Show all is a button, not a link to the block's `url` (`theme/blocks/carousel/View.tsx:247-251`). No other block has a Show all (`theme/blocks/`)
+None.
+
+## Open questions
+
+None.

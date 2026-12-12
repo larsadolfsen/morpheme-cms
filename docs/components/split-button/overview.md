@@ -28,7 +28,7 @@ The HTML of a split button that publishes a page:
 
 ## Where Morpheme uses it
 
-- **Editor:** Only the parts gallery shows a split button. No screen uses it yet.
+- **Editor:** Only the parts gallery shows a split button.
 - **Site:** The site doesn't use it.
 
 ## Markup
@@ -77,6 +77,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/split-button/overview), [Specs](https://m3.material.io/components/split-button/specs), [Guidelines](https://m3.material.io/components/split-button/guidelines), and [Accessibility](https://m3.material.io/components/split-button/accessibility) of split buttons in Material 3
 
-## Notes
+## What's missing
 
-- The code's colors are `splitButtonKinds` in `theme/ui/SplitButton.tsx`. Material 3 gives a split button the five sizes of a button, and this page shows the small one.
+- The page shows only the small split button. Material 3 gives a split button the five sizes of a button.
+
+## Open questions
+
+None.

@@ -161,16 +161,10 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Overview](https://m3.material.io/components/carousel/overview), [Specs](https://m3.material.io/components/carousel/specs), [Guidelines](https://m3.material.io/components/carousel/guidelines), and [Accessibility](https://m3.material.io/components/carousel/accessibility) of carousels in Material 3
 
-## Notes
+## What's missing
 
-- The code stores the layout as `layout`, with `multi-browse`, `uncontained`, `hero`, or `full-screen`, and `multiAspectRatio` and `centerAligned` as separate settings, not as `componentType` (`src/standard/carousel/index.tsx:46,62,70`, `src/standard/carousel/view.ts:23-44`).
-- The code stores the card items' variant as `design` and their color as `color` on the block (`src/standard/carousel/index.tsx:82,95`).
-- The code stores the header as a block setting, `header` (`src/standard/carousel/index.tsx:79`). In the data model, a block stores no heading: the header is the page's text right above the carousel.
-- The Show all button doesn't open the `ItemList`'s `url`. A script opens a page of all items instead (`theme/blocks/carousel/View.tsx:247-251`, `theme/blocks/carousel/script.ts:62-65`).
-- The code labels the carousel with `aria-label` from its `header`. In the data model, the carousel is named by the heading right above it, with `aria-labelledby`.
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
 
 ## Open questions
 
-These aren't decided yet:
-
-- Which block field says whether a carousel shows an `image` as a thumbnail or as the full item. `cardMedia` is only for a card.
+- Which block field says whether a carousel shows an `image` as a thumbnail or as the full item? `cardMedia` is only for a card.

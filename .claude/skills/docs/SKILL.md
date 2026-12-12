@@ -38,10 +38,27 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 ## Write
 
 - Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
-- Follow the [Google developer documentation style guide](https://developers.google.com/style).
-- Start every page with an H1, a one-sentence summary (the same sentence as in `llms.txt`), and a working example.
+- Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
+- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example.
+- Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
+
+## Voice
+
+Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a few of its real pages before you write (skill `material-3` says how). For grammar, code formatting and links, follow the [Google developer documentation style guide](https://developers.google.com/style).
+
+- Name a component in the plural, as Material 3 does: "Cards", not "Card".
+- Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
+- Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
+- Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."
+- Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
+- Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
+- Use sentence case and full words: "for example", never "e.g.".
+- Don't copy Material 3's usage advice or its Do and Don't pairs. Link to them in Read more.
+
+## Page content
+
 - Describe Morpheme in its own words, and state each fact plainly. Don't cite sources in the text ("the Specs tab says…", "Source: …"). End the page with a `## Read more` section that links the pages it builds on, each with what the reader finds there. A value Morpheme chose itself is marked "Morpheme's choice".
-- Document only what Morpheme already does: back each statement with the code or a decision recorded in the repo, and never invent a feature, a field or a class name.
+- Describe Morpheme as it should be, never the code as it is today. Back each statement with a decision recorded in the repo, and never invent a feature, a field or a class name.
 - Write for every site and every theme: never write "the theme draws" or "the theme chooses". Examples use made-up, neutral content and names, never a real person or site.
 - A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
@@ -49,4 +66,5 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
 - Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
-- When something is wrong or unclear, add a note under `## Notes` at the bottom of the page it concerns, and go on.
+- End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.
+- A deviation table has the columns Material 3, Morpheme, and Why, without who approved it.

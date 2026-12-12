@@ -88,3 +88,11 @@ None.
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/divider/overview), [Specs](https://m3.material.io/components/divider/specs), [Guidelines](https://m3.material.io/components/divider/guidelines), and [Accessibility](https://m3.material.io/components/divider/accessibility) of dividers in Material 3
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

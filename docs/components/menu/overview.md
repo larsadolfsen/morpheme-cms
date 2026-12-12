@@ -216,6 +216,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/menus/overview), [Specs](https://m3.material.io/components/menus/specs), [Guidelines](https://m3.material.io/components/menus/guidelines), and [Accessibility](https://m3.material.io/components/menus/accessibility) of menus in Material 3
 
-## Notes
+## What's missing
 
-- The vibrant colors are the token file `docs/m3-tokens/md.comp.menus.vibrant.json`, and the code turns them on with `mo-is-vibrant` (`theme/ui/Menu.tsx`).
+- The markup doesn't show the class for the vibrant colors, `mo-is-vibrant`.
+
+## Open questions
+
+None.

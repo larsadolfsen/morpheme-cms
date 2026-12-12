@@ -86,3 +86,11 @@ To change the medium flexible app bar in your theme, set these tokens in its `st
 - [App bar](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

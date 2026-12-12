@@ -274,10 +274,10 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
-## Notes
+## What's missing
 
-- The code doesn't store this model yet. A block is stored in Markdown as `<div data-block="cards" data-props="…">` (`demo/src/content/pages/blocks-cards.md`), not as an `ItemList`
-- The code's card items use `title`, `text`, and `href` directly on the entry, not `name`, `description`, and `url` in an `item` (`LinkCardProps` in `src/standard/cards/view.ts`)
-- The code stores status as `status`, with `draft`, `unlisted`, or `scheduled`, and the time in `publishAt` (`site/content.config.ts:10`), not as `creativeWorkStatus`, `datePublished`, and `unlisted`
-- The code copies a card's title, text, and link into the block. It has no references
-- The code has no index. The Posts block reads every post through Astro's content collection (`src/standard/posts/load.ts`)
+None.
+
+## Open questions
+
+None.

@@ -105,7 +105,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Deviations from Material 3
 
-None.
+- Material 3 no longer recommends the navigation drawer in the Expressive update, and points to the expanded navigation rail instead. The site keeps the modal drawer for its menu.
 
 ## Read more
 
@@ -114,13 +114,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/navigation-drawer/overview), [Specs](https://m3.material.io/components/navigation-drawer/specs), [Guidelines](https://m3.material.io/components/navigation-drawer/guidelines), and [Accessibility](https://m3.material.io/components/navigation-drawer/accessibility) of navigation drawers in Material 3
 
-## Notes
+## What's missing
 
-- Material 3 no longer recommends the navigation drawer in the Expressive update, and points to the expanded navigation rail instead ([Specs](https://m3.material.io/components/navigation-drawer/specs)). The site keeps the modal drawer for its menu.
-- The code stores the menu in the site's settings as `nav`, items with `label`, `href`, and `children` (`site/site.ts`, `site/header.mjs`), not as a `SiteNavigationElement`.
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
 
 ## Open questions
 
-These aren't decided yet:
-
-- Whether a menu item points to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`.
+- Does a menu item point to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`?

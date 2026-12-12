@@ -35,7 +35,7 @@ The HTML of an input time picker:
 
 ## Where Morpheme uses it
 
-- **Editor:** Only the parts gallery shows a time picker. No field of the editor uses it yet.
+- **Editor:** Only the parts gallery shows a time picker.
 
 ## Markup
 
@@ -66,6 +66,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/time-pickers/overview), [Specs](https://m3.material.io/components/time-pickers/specs), [Guidelines](https://m3.material.io/components/time-pickers/guidelines), and [Accessibility](https://m3.material.io/components/time-pickers/accessibility) of time pickers in Material 3
 
-## Notes
+## What's missing
 
-- The code also places the time picker inline or horizontal, with `mo-is-inline` and `mo-is-horizontal` (`theme/ui/TimePickerContainer.tsx`).
+None.
+
+## Open questions
+
+None.

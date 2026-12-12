@@ -127,9 +127,10 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/button-groups/overview), [Specs](https://m3.material.io/components/button-groups/specs), [Guidelines](https://m3.material.io/components/button-groups/guidelines), and [Accessibility](https://m3.material.io/components/button-groups/accessibility) of button groups in Material 3
 
-## Notes
+## What's missing
 
-- The code draws a buttons block as separate `mo-button` links in a row, `mo-block-buttons`, with no group around them (`theme/blocks/buttons/View.tsx`). The `mo-button-group` component exists in `theme/ui/ButtonGroup.tsx`, and the buttons block doesn't use it.
-- Today the code stores each button's kind as `kind`, `filled`, `tonal`, `outlined`, or `text` (`src/standard/buttons/fields.ts:14`), not as `componentType`.
-- The code stores a button as `label` and `to` or `href`, not `name` and `url` in an `item` (`src/standard/buttons/fields.ts:14`).
-- `ButtonGroup` names the group with `aria-label` from its `label` prop, not with `aria-labelledby` from the heading above (`theme/ui/ButtonGroup.tsx`).
+None.
+
+## Open questions
+
+None.

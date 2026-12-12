@@ -140,12 +140,11 @@ A component without a place for the price doesn't show it, and keeps it. A card 
 - [Layout](layout.md), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 
-## Notes
+## What's missing
 
-- The code doesn't use the globals' types yet. It stores the sidebar in the site's config (`config.side`, `src/SideColumn.tsx`), the notice as a block (`src/standard/notice/`), and promotions as `popups/` under Content
-- The code stores tags as `categories`, and the SEO words as `keyword` and comma-separated `keywords` (`site/content.config.ts`)
-- A post draws no blocks today (`blocks={false}` in `theme/layouts/PostLayout.astro`), and Block settings turns blocks off for the whole site, not per content type
-- Later, not now: a content type, like an app's products, will define its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries will store only the values, as `PropertyValue` with a `propertyID` that names the definition. Variants, like a size with its own price and stock, will be schema.org's `ProductGroup` with `hasVariant`, in a products app. Nothing in this model may block that
-- Later, not now: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products will use Shopify's open Standard Product Taxonomy for their categories and each category's properties, with the category in schema.org's `category` and each property's `propertyID` taken from the taxonomy. Read the taxonomy's own source before building it
-- Default pages has no About row yet
-- The code works out the page type by itself: `AboutPage` and `ContactPage` from the page's address, and `FAQPage` with its questions as `mainEntity` when the page has questions (`site/schema.ts:126-143`). The table above replaces that
+- Later: a content type, like an app's products, defines its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries store only the values, as `PropertyValue` with a `propertyID` that names the definition.
+- Later: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+
+## Open questions
+
+None.

@@ -95,12 +95,10 @@ None.
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/bottom-sheets/overview), [Specs](https://m3.material.io/components/bottom-sheets/specs), [Guidelines](https://m3.material.io/components/bottom-sheets/guidelines), and [Accessibility](https://m3.material.io/components/bottom-sheets/accessibility) of bottom sheets in Material 3
 
-## Notes
+## What's missing
 
-- The code stores the action bar as a promotion of the kind `bookingbar` (`theme/components/ActionBar.astro`, `site/popups.ts`).
+- The variant pages have no stored data: the JSON that the editor saves for each variant.
 
 ## Open questions
 
-These aren't decided yet:
-
-- The action bar's `componentType`. `BottomSheet` alone doesn't tell it from a modal promotion.
+- What is the action bar's `componentType`? `BottomSheet` alone doesn't tell it from a modal promotion.

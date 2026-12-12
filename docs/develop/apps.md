@@ -98,8 +98,11 @@ Some types allow one active app, because two would collide, such as two apps for
 - [Editor](editor.md): where an app's pages, widgets and settings appear.
 - [CLI](cli.md): the commands that build the site and run the apps' after-build steps.
 
-## Notes
+## What's missing
 
-- The `app.json` names above aren't the ones in the code yet. The check in `lib/appManifest.mjs` requires `api` (the contract version, `8`), `label`, `publisher`, `license`, `icon`, `hint`, and `version`, and takes `role` as optional
-- The code also has a `csp.allowed` scope in `reads` (`READ_SCOPES` in `lib/appManifest.mjs`), which the table above doesn't list
-- Today installing copies the app's folder into the site's repository in one commit, and the site's next build has it (`src/store.ts`). How an app is installed once content is in the site's database isn't decided yet
+- How an app is installed once content is in the site's database.
+- How an app's own content types are stored and saved through the storage interface.
+
+## Open questions
+
+- How is an app installed once content is in the site's database?

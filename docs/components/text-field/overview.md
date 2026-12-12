@@ -65,3 +65,11 @@ None.
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/text-fields/overview), [Specs](https://m3.material.io/components/text-fields/specs), [Guidelines](https://m3.material.io/components/text-fields/guidelines), and [Accessibility](https://m3.material.io/components/text-fields/accessibility) of text fields in Material 3
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.
