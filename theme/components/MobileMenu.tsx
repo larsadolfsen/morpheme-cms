@@ -182,7 +182,9 @@ export default function MobileMenu({
                 <ul>
                   {rows.map((item) => (
                     <li key={item.href}>
-                      <NavigationDrawerRow data-active={holdsCurrent(item) || undefined}>
+                      <NavigationDrawerRow
+                        data-active={(parent && item.href === parent.href ? current === item.href : holdsCurrent(item)) || undefined}
+                      >
                         {item.children && item !== parent ? (
                           <NavigationDrawerItem trailing="arrow_forward" onClick={() => go([...trail, item])}>
                             {item.label}
