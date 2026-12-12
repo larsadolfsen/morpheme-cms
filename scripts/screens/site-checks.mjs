@@ -190,6 +190,7 @@ async function checkMenuDrawerWidth(width) {
       close: close && rect(close),
       drawerTop: box.top,
       head: rect(drawer.querySelector('.mo-navigation-drawer__head')),
+      headPadEnd: parseFloat(getComputedStyle(drawer.querySelector('.mo-navigation-drawer__head')).paddingInlineEnd),
       firstItem: items[0],
     };
   });
@@ -200,7 +201,8 @@ async function checkMenuDrawerWidth(width) {
       `${label}: ${visible}px wide, should be ${least}px to ${most}px (it hugs its content, at least 320 dp on a compact window)`,
     );
   if (!got.close) problems.push(`${label}: no close button in the drawer's head`);
-  else if (Math.abs(got.close.right - got.head.right) > 1) problems.push(`${label}: the close button is not at the end of the head`);
+  else if (Math.abs(got.close.right - (got.head.right - got.headPadEnd)) > 1)
+    problems.push(`${label}: the close button is not at the end of the head`);
   if (Math.abs(got.head.height - 64) > 0.5) problems.push(`${label}: the head is ${got.head.height}px high, should be 64px`);
   if (Math.abs(got.head.top - got.drawerTop) > 1)
     problems.push(`${label}: the head starts ${got.head.top - got.drawerTop}px under the drawer's top, should be 0`);
