@@ -1,0 +1,489 @@
+{
+  "version": "0.19.8",
+  "date": "2026-12-04",
+  "notes": [
+    {
+      "id": "bottom-bar-danger",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Afsnittet Fare",
+      "text": "Nederste bjælke på en side eller et indlæg har nu kun Forhåndsvis, Gem og Udgiv, og Gem er omrids, så Udgiv står tydeligt frem. Kassér, Kassér kladde og Slet side eller Slet indlæg står samlet i et nyt afsnit, Fare, nederst i formularen. Hver knap vises kun, når den kan bruges, og spørger først."
+    },
+    {
+      "id": "carousel-image-tap",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Billeder og videoer i karrusel",
+      "text": "Besøgende kan se et billede eller en video i en karrusel på tæt hold. Tryk for at åbne i fuld skærm, og stryg til den næste; en video afspilles der med sine knapper. Et element med et link åbner stadig linket. På en telefon fylder elementerne i fuld skærm hele skærmen, også i Billedgitter."
+    },
+    {
+      "id": "dynamic-list-switch",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Dynamisk liste",
+      "text": "Det er nu tydeligt, om en liste viser skrevne rækker eller rækker fra en anden liste. Slå Dynamisk liste til i Blokindstillinger for en liste, og vælg listen under Rækker fra. Slå den fra for at se dine skrevne rækker igen."
+    },
+    {
+      "id": "editor-forms-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Formularfelter",
+      "text": "En formular, der ikke kan gemmes, viser nu fejlen lige ved feltet. Gem ruller til feltet og sætter markøren i det, og feltet viser sin fejl uden blink. På denne side er et sidepanel med den aktive sektion markeret, og sektioner, lister og billedfeltet bruger Material 3's afstande."
+    },
+    {
+      "id": "save-progress",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Gemmeforløb",
+      "text": "Du kan se, hvornår en gemt ændring er på hjemmesiden. Efter Gem viser en bjælke under topbjælken Udgiver og derefter Live. Hvis buildet fejler, står der Ikke live, at ændringerne er gemt, og et link til buildet."
+    },
+    {
+      "id": "faster-first-paint",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Hurtigere sider",
+      "text": "Dine besøgende ser siden hurtigere, fordi hver side nu kun indeholder de typografier, dens første skærmbillede skal bruge. Resten af temaet hentes én gang og huskes til alle andre sider. Din hjemmeside ser ud som før."
+    },
+    {
+      "id": "carousel-loads-faster",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Indlæsning af billeder",
+      "text": "Siderne føles hurtige fra første øjeblik. Hvert billede på hjemmesiden viser en lille udtværet forhåndsvisning, mens filen hentes. Billedet øverst hentes først, og resten venter, til besøgende scroller tæt på. Intet ændrer sig i editoren."
+    },
+    {
+      "id": "carousel-block",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Karrusel er en blok for sig",
+      "text": "En karrusel og et gitter er ikke det samme, så Karrusel er nu en blok for sig. Vælg en visning (Multibrowse, Uindrammet, Uindrammet med flere billedformater, Hero, Centreret hero eller Fuld skærm) og tilføj billeder eller videoer. I de uindrammede visninger kan et punkt også være et kort i den udgave, du valgte: Med kant, Udfyldt eller Hævet. Kort er altid et gitter, og en Kort-blok, der var en karrusel, bliver til en Karrusel-blok, når dit site opdateres. Knapper på et punkt vises kun, når punktet er et kort. I de andre visninger vises de ikke, men de er stadig gemt."
+    },
+    {
+      "id": "carousel-video-thumbnail",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Karrusellens videominiature",
+      "text": "En video i en karrusel kan vise dit eget billede, før den afspilles. Sæt Medie til Video, tryk på Skift link, og tilføj en Miniature. Uden en vises videoens egen miniature, og videoleverandøren kontaktes først, når en besøgende afspiller videoen."
+    },
+    {
+      "id": "carousels-every-size",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Kortkarruseller",
+      "text": "En karrusel af kort bliver ikke længere til et gitter på en computer. Vælg Karrusel under Visning på en Kort-blok, så kan besøgende rulle rækken på alle skærmstørrelser, med flere kort i syne på brede skærme. Alle layouts virker i alle størrelser, og Vis alle viser kortene."
+    },
+    {
+      "id": "lists-media-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Lister og filer",
+      "text": "Lister og filer ser ens ud overalt. Rækker viser adresse, status og tid på én linje, filtre er chips, og du vælger en fil med dens afkrydsningsfelt. En fils navn er et tekstfelt med endelsen, og bjælkerne under filerne bruger Material 3's værktøjslinje."
+    },
+    {
+      "id": "pages-posts-lists",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Lister over sider og indlæg",
+      "text": "Hver side og hvert indlæg viser sit billede, så du hurtigere finder det. I Sider og Blog nævner rækken sine versioner (Udgivet, Kladde, Planlagt), viser et øje, når den er skjult, og har en pil til undersider. Google-knappen bytter billedet ud med SEO-scoren."
+    },
+    {
+      "id": "media-sheet-panel",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Medieark",
+      "text": "Værktøjer til billeder, ikoner og video fylder ikke længere tekstbjælken. Tryk på mediet i et kort, en listerække eller et billede i teksten for at åbne arket. Det viser mediet og har Skift medie, Skift billede, Beskær, Alternativ tekst og Fjern."
+    },
+    {
+      "id": "menu-section-names",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Menuafsnit",
+      "text": "Stil åbner sine syv sider i en liste for sig, som Globale dele gør, så hovedmenuen er kort på en telefon. Inde i et afsnit viser øverste række dets navn, for eksempel Globale dele, ved siden af pilen, der går tilbage til hovedmenuen."
+    },
+    {
+      "id": "placeholder-thumbnails",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Miniaturer i lister",
+      "text": "Lister over sider og indlæg hopper ikke mere mellem rækker med og uden billede. En side uden billede viser titlens to første bogstaver i en farve fra din hjemmeside, så alle rækker er lige høje, og titlerne står på linje."
+    },
+    {
+      "id": "safe-cms-update",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Sikre opdateringer",
+      "text": "En dårlig opdatering stopper ikke længere din hjemmeside fra at gemme. Morpheme prøver hver ny version på en kopi først og installerer den kun, når den kan bygges, og prøver en mislykket igen efter 24 timer. Siden Morpheme viser, hvad der fejlede, og hvorfor."
+    },
+    {
+      "id": "style-menu",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Stil",
+      "text": "Hjemmesidens udseende står nu ét sted. Åbn Stil i hovedmenuen, og vælg Farve, Højde, Ikoner, Bevægelse, Form, Afstand eller Typografi for at se, hvad temaet sætter. Farve og Bevægelse har deres indstillinger som før, og Afstand er ny."
+    },
+    {
+      "id": "editor-follows-m3",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Tekstredigering",
+      "text": "Tekstbjælken og tekstfeltet i side- og indlægseditoren ser nu ud som resten af editoren, med en højere bjælke og større knapper. Et afsnit bruger den tekststil, du har valgt, også et indlægs første afsnit og forsidens første tekst, i editoren og på hjemmesiden."
+    },
+    {
+      "id": "theme-accessibility-score",
+      "kind": "paragraph",
+      "mark": "feature",
+      "title": "Tilgængelighedsscore",
+      "text": "Du kan se, hvor tilgængeligt et tema er, før du vælger det. Åbn temaets side, eller find det i butikken, så vises scoren i en ring. Tryk på ringen på temaets side for at se hvert tjek bag den."
+    },
+    {
+      "id": "expandable-list",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Udvidelig liste",
+      "text": "Liste - Udvid hedder nu Udvidelig liste, og rækkerne har kun et ikon eller billede, en titel, en tekst og knapper, uden link. Tilføj-handlinger som Tilføj listerække og Tilføj knap er tekstknapper i alle blokke. Et link gemt på en række vises stadig på din hjemmeside."
+    },
+    {
+      "id": "carousel-video-fits",
+      "kind": "paragraph",
+      "mark": "improvement",
+      "title": "Videoer i karrusel",
+      "text": "En video i en karrusel efterlader ikke længere tom plads under sig. I layoutet med flere billedformater er hvert punkt lige så bredt som sit eget billede eller sin egen video, fra 9:16 til 16:9, og hele billedet vises altid. Vælg et format, eller lad Automatisk give billedets eget format (16:9 for en video)."
+    },
+    {
+      "id": "carousel-every-item-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Alle elementer i en karrusel med flere størrelser eller et hovedelement, også de sidste, kan være det store element"
+    },
+    {
+      "id": "no-block-heading",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Blokkenes indstillinger har ikke længere Overskrift og Underoverskrift; skriv dem i sidens tekst, og en gammel bloks overskrift flyttes dertil, når du opdaterer"
+    },
+    {
+      "id": "sheets-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Dialoger, ark, gemmebjælken og beskeder i editoren følger Material 3 for tekststørrelser, hjørner og afstande"
+    },
+    {
+      "id": "shared-parts-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Editorens lister, menuer, ikoner og afstande følger Material 3"
+    },
+    {
+      "id": "chip-remove-version-links-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En chips fjernknap og pilene til den nyere og den ældre version har et 48 dp-trykområde"
+    },
+    {
+      "id": "own-app-language",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En hjemmesides egen app kan have ét standardsprog, der ikke er engelsk, uden engelske tekster"
+    },
+    {
+      "id": "carousel-fast-swipe",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusel flimrer ikke længere, når du swiper hurtigt"
+    },
+    {
+      "id": "carousel-end-inset",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusel med flere størrelser og en hero-karrusel stopper 16 px før skærmkanten til højre, ligesom de starter 16 px inde til venstre"
+    },
+    {
+      "id": "carousel-start-sliver",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusel med flere størrelser og en hero-karrusel viser ikke længere en tynd stribe af et element ved startkanten, når de hviler"
+    },
+    {
+      "id": "carousel-rest-padding",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusel på en tablet eller computer hviler 16 px fra skærmens sider og glider ud gennem kanterne"
+    },
+    {
+      "id": "carousel-rtl",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusel virker på en side, der læses fra højre mod venstre"
+    },
+    {
+      "id": "carousel-smooth-grow",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En karrusels elementer vokser jævnt, når du swiper på en telefon, afstanden mellem kortene forbliver den samme, og Vis alle står til højre under den"
+    },
+    {
+      "id": "button-menu",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En knaps link, stil og ikon indstilles i en menu direkte på knappen"
+    },
+    {
+      "id": "carousel-slide-off-edge",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En Multi-browse- eller Hero-karrusel glider ud over begge skærmkanter, slutter på sidste element og flimrer ikke mere, mens siden indlæses"
+    },
+    {
+      "id": "carousel-edge-to-edge",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En Multi-browse- eller Hero-karrusel går helt ud til kanten på en telefon"
+    },
+    {
+      "id": "items-inline-expand",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En række i Udfold har sin knap direkte på rækken"
+    },
+    {
+      "id": "items-inline-list",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En rækkes link vælges direkte fra linkknappen, og Blokindstillinger viser ikke længere rækkerne"
+    },
+    {
+      "id": "carousel-loads-fast",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En side med en Multi-browse- eller Hero-karrusel er meget hurtigere klar på en telefon"
+    },
+    {
+      "id": "in-text-carousel-rest",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "En Udtalelser-karrusel i teksten hviler 16 px fra sine kanter, ligesom Karrusel-blokken"
+    },
+    {
+      "id": "carousel-full-screen-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Et fuldskærmselement i en karrusel fylder skærmen under sidehovedet"
+    },
+    {
+      "id": "items-inline-cards",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Et korts side og knapper indstilles direkte på kortet, med samme menu som knapper, og Blokindstillinger viser ikke længere kortene"
+    },
+    {
+      "id": "items-inline-pricecards",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Et priskort fremhæves, og dets knap indstilles direkte på kortet"
+    },
+    {
+      "id": "side-sheet-keyboard-focus",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Et sidepanel, der åbnes med tastaturet, får fokus og lukkes med Escape"
+    },
+    {
+      "id": "image-grid-tap-row",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Et tryk på et billede i et billedgitter viser blokkens række sammen med billedets ark"
+    },
+    {
+      "id": "tabs-adapt",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Faner passer til deres tekst på brede skærme og flugter med indholdet, og deler rækken på en telefon"
+    },
+    {
+      "id": "carousel-keys",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "I en karrusel går Home og End til det første og det sidste element og ruller ikke længere siden"
+    },
+    {
+      "id": "multibrowse-every-item-large",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "I en Multi-browse- eller Hero-karrusel hviler hvert element som det store, når du swiper"
+    },
+    {
+      "id": "menu-header-type",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "I hovedmenuen har et afsnits navn og tilbagepil samme skrift og størrelse som sidens navn og tilbagepil"
+    },
+    {
+      "id": "expandable-list-select",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "I sideeditoren åbner eller lukker et klik på en række i en Udvidelig liste rækken og markerer blokken, og listen bliver inden for blokkens kant"
+    },
+    {
+      "id": "icon-button-target-48",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Ikonknapper og blokkens trækhåndtag har et 48 dp-trykområde også med en mus"
+    },
+    {
+      "id": "icon-button-states",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Ikonknapper viser Materials trykkede lag, og en deaktiveret ikonknap har Materials farve"
+    },
+    {
+      "id": "settings-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Indstillinger, udgivelsesnoter, opdateringer, apps og butikkerne bruger Material 3’s tekststørrelser, hjørner og afstande, og links som Læs mere og Se buildet er links og ikke knapper, og bunden har ikke længere streger mellem sine links"
+    },
+    {
+      "id": "carousel-four-layouts",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Karrusel har fire visninger, med Flere billedformater og Centreret som indstillinger"
+    },
+    {
+      "id": "carousel-editor-frames",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Karruselelementer i editoren har samme størrelse og format som på din hjemmeside"
+    },
+    {
+      "id": "carousel-slide-out",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Karruseller hviler med et helt element til venstre, og et element med flere billedformater er lige så bredt som sit billede, som udfylder det"
+    },
+    {
+      "id": "carousel-no-padding-clip",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Karruseller i Multi-browse og Hero glider elementer ud gennem skærmens kant, holder margenen på 16 px fri, når de står stille, og står altid med det sidste element ved kanten"
+    },
+    {
+      "id": "photo-credit-focus-ring",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Knappen Om billedet har samme fokusring som alle andre knapper"
+    },
+    {
+      "id": "see-all-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Knappen under en liste, der fører til en side, er et link"
+    },
+    {
+      "id": "buttons-follow-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Knapperne i dialoger, handlingen i en snackbar eller et værktøjstip, Annuller og OK i dato- og tidsvælgerne og tilføj-handlingerne i blokke er tekstknapper"
+    },
+    {
+      "id": "button-line-height",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Knaptekst har luft mellem linjerne"
+    },
+    {
+      "id": "carousel-items-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Kort i en karrusel viser billedet i fuld størrelse med teksten på, som Material 3-karruseller"
+    },
+    {
+      "id": "editor-shell-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Links i bunden er nemmere at trykke på, og øverste bjælke, log ind-skærmen og skrivebeskyttet-beskeden følger Material 3"
+    },
+    {
+      "id": "carousel-nav-buttons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "På en computer har en karrusel knapperne Forrige og Næste, som vises, når du peger på den eller giver den fokus"
+    },
+    {
+      "id": "swipe-keeps-scrolling",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "På en telefon hakker og hopper skærmen ikke længere, når du ruller lige efter, du har åbnet eller forladt en række i en liste"
+    },
+    {
+      "id": "lightbox-counter",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "På en telefon skinner bundlinjen ikke længere igennem under tælleren i fuldskærmsvisningen"
+    },
+    {
+      "id": "carousel-touch-bar",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "På en telefon viser en karrusel ikke knapperne Forrige og Næste, og titlen på siden Vis alle står midt for tilbagepilen"
+    },
+    {
+      "id": "pages-blog-segmented-lists",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Sider og Blog bruger segmenterede lister"
+    },
+    {
+      "id": "hide-guides-section-lines",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Skjul hjælpelinjer skjuler også linjen mellem afsnit"
+    },
+    {
+      "id": "error-tone-buttons",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Slet side er en rød knap, og de andre farlige knapper har rødt omrids"
+    },
+    {
+      "id": "dialog-buttons-row",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Spørgsmål som Gem ændringerne viser deres knapper side om side"
+    },
+    {
+      "id": "start-screen-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Startsidens kort og dashboardets redigering følger Material 3 for tekststørrelser, afstande og træk"
+    },
+    {
+      "id": "text-bar-icon-button-size",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tekstbjælken passer til temaer med større ikonknapper"
+    },
+    {
+      "id": "theme-page-follows-m3",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Temasiden, pointcirklerne, forhåndsvisningens bjælke og sektionsfarverne følger Material 3 tættere, ikoner i lister er 20 px og tekst i dialoger er 14 px"
+    },
+    {
+      "id": "fab-not-disabled",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Tilføj-knappen viser en indlæsningsindikator, mens den arbejder, og vises først, når den kan bruges"
+    },
+    {
+      "id": "carousel-show-all-page",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Vis alle og pilen ved en karrusels overskrift åbner en side med alle elementer, og Tilbage fører til karrusellen igen"
+    },
+    {
+      "id": "billing-link",
+      "kind": "line",
+      "mark": "improvement",
+      "text": "Åbn betaling hos Cloudflare er et link"
+    }
+  ]
+}

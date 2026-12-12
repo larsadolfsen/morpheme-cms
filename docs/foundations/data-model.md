@@ -1,0 +1,283 @@
+# Data model
+
+Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
+
+An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4m9",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "icon": "bolt",
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "disambiguatingDescription": "Built for speed",
+        "description": "Pages are served from the edge.",
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "item": {
+        "@type": "Product",
+        "name": "Pro",
+        "description": "Everything in Basic, plus a custom domain.",
+        "image": {
+          "@id": "m3q7z"
+        },
+        "offers": {
+          "price": 19,
+          "priceCurrency": "EUR",
+          "priceSpecification": {
+            "unitText": "per month"
+          }
+        },
+        "potentialAction": [
+          {
+            "name": "Buy Pro",
+            "target": "/buy/pro/"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+## Blocks
+
+A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, and steps are all an `ItemList`.
+
+| Field | Value |
+| :--- | :--- |
+| `itemListElement` | The items, in order |
+| `componentType` | The Material 3 component and variant that shows the items |
+| `columnSpan` | How many grid columns each item is wide |
+| `breakpoints` | Changes from a breakpoint upward |
+| `cardMedia` | How a card shows its entry's `image`: `Thumbnail`, a small avatar, or `Image`, the full image |
+| `listMedia` | How a list row shows its entry's `image`: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
+| `numberOfItemsShown` | How many entries a list or an expandable list shows before its **Show more** button |
+| `singleOpen` | `true` when an expandable list keeps only one row open at a time |
+| `moreText` | The label of the text button that opens each card's `url`, like "Read more". Without it, the whole card is the link |
+| `url` | A path to a page with all the items |
+| `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
+| `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | How many items the site reads from the `source` |
+
+A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule. A block with no heading right above it has no name, which a list doesn't need.
+
+[Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
+
+## Kinds of blocks
+
+| Kind | Data | Changes into another block |
+| :--- | :--- | :--- |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
+| Text | The page's own Markdown: headings, paragraphs, and lists | No |
+| Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
+| Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
+| Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
+
+Only Entries change into one another. A special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block. Forms and tools follow their own data and never change into another block either. Forms come later, through apps. Tools aren't published as JSON-LD.
+
+### Read entries
+
+A block can read its entries from the site instead of storing them, like the three newest posts. Its `source` points to where they come from, and it has no `itemListElement`.
+
+A `FilledCard` block that shows the three newest posts, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b7r2",
+  "componentType": "FilledCard",
+  "source": "/blog/",
+  "numberOfItems": 3,
+  "itemListOrder": "https://schema.org/ItemListOrderDescending"
+}
+```
+
+- It's an Entries block like the others. It changes into any Entries component, and its items' parts show as on stored entries
+- Each read item has no `ListItem` of its own, so the look is the same for all of them, set on the block
+- A block has either `source` or `itemListElement`, never both
+- Changing from stored to read entries is never silent. The editor asks first, and the stored entries stay in the data
+- What it reads is the collection itself, like the blog's posts or an app's catalog. That's schema.org's `DataFeed`, not the block
+
+## Entries
+
+Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, the blocks an app adds included, so any block can change into another without losing data. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
+
+| Part | Field | Holds |
+| :--- | :--- | :--- |
+| `ListItem` | `position` | The entry's place in the list |
+| `ListItem` | `icon` | A Material Symbols icon |
+| `ListItem` | `containerColor` | The background's Material 3 color role, like `tertiary-container` |
+| `ListItem` | `iconColor` | The icon's Material 3 color role, like `tertiary`, when the icon stands out |
+| `ListItem` | `divider` | A line above the entry's buttons |
+| `item` | `@type` | What the content is |
+| `item` | `name` | The headline |
+| `item` | `disambiguatingDescription` | The subhead, one short line |
+| `item` | `description` | The supporting text |
+| `item` | `url` | The page the entry opens |
+| `item` | `image` | An image. A card shows it as a thumbnail or a full image, as the block's `cardMedia` says |
+| `item` | `video` | A video |
+| `item` | `offers` | The price, its currency, and its unit |
+| `item` | `potentialAction` | The buttons, each with a `name`, a `target`, and a `componentType` for its kind, like `FilledButton` or `OutlinedButton` |
+
+Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
+
+[Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](layout.md#color) describes `containerColor` and `iconColor`.
+
+### References
+
+An entry about a page or post points to it instead of copying it. Its `item` holds only the page's `@id`:
+
+```json
+{ "@type": "ListItem", "@id": "e7k2", "item": { "@id": "p8x2k" }, "containerColor": "tertiary-container" }
+```
+
+- The site reads the `name`, `description`, featured `image`, and `url` from the page's summary in the index, so the entry always shows the page as it is now
+- The `ListItem` keeps its own look, like `containerColor` and `icon`
+- An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
+- When the page is deleted, the site leaves the entry out, and the site check reports it
+
+## IDs
+
+Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor gives it when the thing is created, and it never changes.
+
+| Field | Holds | Changes |
+| :--- | :--- | :--- |
+| `@id` | A short ID from the editor, like `p8x2k` | Never |
+| `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
+
+- References point to the `@id`, so renaming or moving a page never breaks them
+- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and history shows what changed in each one
+- The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
+- When a `url` changes, the old address redirects to the new one
+
+## Values
+
+- Values are plain. A name is a string, a date is an ISO 8601 date, and a price is a number
+- An address is a path, like `/pricing/`
+- A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
+- `creativeWorkStatus` is `Draft` or `Published`
+
+### Status
+
+| State | Stored as |
+| :--- | :--- |
+| Draft | `creativeWorkStatus: Draft`. Not on the site |
+| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past |
+| Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
+| Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
+
+## Rows
+
+Each page, post, block, global, and media record is one row in the site's database. A few columns hold what the site looks up, sorts, and filters by. `data` holds the whole document as JSON, so a new field needs no change to the table:
+
+| Column | Holds |
+| :--- | :--- |
+| `id` | The `@id`, which never changes |
+| `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
+| `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
+| `status` | `Draft` or `Published`, from `creativeWorkStatus` |
+| `date_published` | `datePublished`, for sorting and scheduling |
+| `date_modified` | `dateModified` |
+| `data` | The whole document as JSON, as every example on morpheme.dev shows it |
+
+The summaries in each collection's [index](#index) are in the same database, one per entry, next to these rows.
+
+## Index
+
+Each collection, like the blog, has an index: one summary per entry, kept in the same database as the entry's [row](#rows). Cards, lists, feeds, and references read the index, never the whole entries.
+
+A summary holds everything a card shows, plus what lists sort and filter by:
+
+```json
+{
+  "@type": "BlogPosting",
+  "@id": "p8x2k",
+  "url": "/blog/vegan-lasagne/",
+  "name": "Vegan lasagne",
+  "description": "A lasagne without cheese",
+  "image": { "@type": "ImageObject", "contentUrl": "/media/lasagne.jpg", "description": "A slice of vegan lasagne" },
+  "datePublished": "2026-12-01",
+  "keywords": ["recipes", "vegan"],
+  "creativeWorkStatus": "Published"
+}
+```
+
+- The editor writes the summary on every save, from the entry. Nobody edits it by hand
+- `image` is the [featured image](media.md#featured-image) the writer chose, or the first image in the entry's image blocks that isn't marked `decorative`
+- `keywords` and `creativeWorkStatus` aren't shown on cards. They let a list find the newest posts with a tag, without drafts, without opening each post
+- The text, SEO fields, and everything else stay in the entry itself
+
+## Published data
+
+The site writes schema.org JSON-LD for each page from the stored data:
+
+- Paths become full addresses, and each `@id` becomes the full address of what it names
+- A reference becomes the full object, so `"author": { "@id": "u5n2" }` becomes a `Person`, and an image reference a full `ImageObject`
+- `componentType`, `columnSpan`, `breakpoints`, `icon`, `containerColor`, `iconColor`, and `divider` are left out, because they say how a block looks, not what the content is
+- `source` is left out. The entries the site read from it are written as `itemListElement`
+- `unlisted` is left out. An unlisted page's JSON-LD is still published on the page itself
+- `shareImage` is left out. It's only for the `og:image` tag
+- `decorative` is left out. The image is still published, without a description
+- `focalPoint` is left out, because it says how an image is cropped, not what it shows
+- `focusKeyword` and `relatedKeywords` are left out, so search engines never mistake them for the tags in `keywords`
+- A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing`, is left out too. It stays stored
+- An Entries block whose items are all plain `Thing`s without a `url`, like a size chart, is left out. It says nothing a search engine can use
+
+## Deviations from schema.org
+
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds nineteen fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+
+| Field | Value | Why |
+| :--- | :--- | :--- |
+| `componentType` | Material 3's name for the component and variant | schema.org names a kind of thing with a `…Type` field, like `contactType` or `serviceType`, but `ItemList` has none |
+| `columnSpan` | On the `ItemList`: how many of Material 3's grid columns each entry is wide | schema.org has no field for how a list is laid out |
+| `cardMedia` | On the `ItemList`: whether a card shows its image as a `Thumbnail` or an `Image`, Material 3's names for the two card elements | schema.org has no field for how a list is laid out |
+| `listMedia` | On the `ItemList`: whether a list row leads with an `Avatar`, an `Image`, or a `Video` thumbnail, Material 3's names for a list's leading elements | schema.org has no field for how a list is laid out |
+| `numberOfItemsShown` | On the `ItemList`: how many entries show before **Show more** | schema.org's `numberOfItems` is how many the list has, not how many it shows |
+| `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
+| `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
+| `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
+| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |
+| `shareImage` | On a page or post: the image social media shows | schema.org lists all of a page's images in `image`, without saying which one is for sharing |
+| `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
+| `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
+| `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
+| `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
+| `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
+| `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
+
+## Read more
+
+- [Content types](content-types.md), for the type of each page, post, product, global, and `item`, and for prices
+- [Media](media.md), for images, videos, and their media records
+- [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
+- [Collections](../develop/collections.md), for each block and the components that show it
+- [Decisions](decisions.md), for the sources Morpheme follows
+- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
+- [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

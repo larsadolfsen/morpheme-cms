@@ -1,0 +1,103 @@
+# Standard button group
+
+A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
+
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `StandardButtonGroup` |
+| Class | `mo-button-group mo-is-standard` |
+| Tokens | `--mo-comp-button-group-standard-*` |
+
+## Example
+
+A `StandardButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b2g6",
+  "componentType": "StandardButtonGroup",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Get started",
+        "url": "/get-started/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Pricing",
+        "url": "/pricing/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e3f8",
+      "position": 3,
+      "componentType": "FilledTonalButton",
+      "item": {
+        "@type": "Thing",
+        "name": "Contact",
+        "url": "/contact/"
+      }
+    }
+  ]
+}
+```
+
+## Stored data
+
+- Each entry has a `name` and a `url`, so each button is a link with its `name` as the label.
+
+## HTML
+
+The group is `mo-button-group` with `mo-is-standard`, and each button is `mo-button` with the class of its entry's `componentType`, here `mo-is-tonal` for `FilledTonalButton`. The `h2` is the page's own text right above the block, and names the group with `aria-labelledby`. This markup is Morpheme's choice:
+
+```html
+<h2 id="next-steps">Next steps</h2>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard">
+  <a class="mo-button mo-is-tonal" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-tonal" href="/pricing/">Pricing</a>
+  <a class="mo-button mo-is-tonal" href="/contact/">Contact</a>
+</div>
+```
+
+## Tokens
+
+A theme that uses the standard button group fills these tokens for the small size. The values come from the token file `docs/m3-tokens/md.comp.button-group.standard.small.json`, with dp written as CSS `px`. Every size has the same five tokens with its own values.
+
+```css
+:root {
+  --mo-comp-button-group-standard-small-container-height: 40px;
+  --mo-comp-button-group-standard-small-between-space: 12px;
+  --mo-comp-button-group-standard-small-pressed-item-width-multiplier: 15%;
+  --mo-comp-button-group-standard-small-pressed-item-width-motion-spring-dampening: 0.9;
+  --mo-comp-button-group-standard-small-pressed-item-width-motion-spring-stiffness: 1400;
+}
+```
+
+## Read more
+
+- [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

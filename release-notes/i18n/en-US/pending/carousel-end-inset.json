@@ -1,6 +1,0 @@
-{
-  "id": "carousel-end-inset",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "A multi-browse and a hero carousel stop 16 px before the screen's edge on the right, as they start 16 px in on the left"
-}

@@ -82,7 +82,10 @@ export const RULES = [
   [/^(docs|\.claude|\.agents|\.changeset)\//, 'none'],
   [/^\.github\/workflows\/(publish|cache-fill|daily-full|delete-stale-branches)\.yml$/, 'none'],
   [/^\.github\/stale-branches(-unmerged)?\.txt$/, 'none'],
-  [/^(README|CLAUDE|AGENTS|SECURITY)\.md$|^LICENSE$|^\.(prettierrc\.json|prettierignore|gitignore|gitattributes)$/, 'none'],
+  [
+    /^(README|CLAUDE|AGENTS|SECURITY)\.md$|^LICENSE$|^skills-lock\.json$|^\.(prettierrc\.json|prettierignore|gitignore|gitattributes)$/,
+    'none',
+  ],
   // The site's Worker: the screens answer the editor's requests themselves (scripts/built-site.mjs workerAnswer), they never import it.
   // `static` runs its test; the demo and starter jobs run it on a site.
   [/^worker\//, 'none'],

@@ -1,0 +1,138 @@
+# Morpheme
+
+> Morpheme is a CMS for websites that is faster, safer and simpler than WordPress, built for the people who write with it and for the AI that builds with it.
+
+## Get started
+
+- [Your first site](get-started/first-site.md): Morpheme is a CMS for websites that is faster, safer and simpler than WordPress, built for the people who write with it and for the AI that builds with it.
+- [Build with AI](get-started/build-with-ai.md): Morpheme gives an AI its docs, the site's content and names it already knows, so you can build a site by telling your AI what you want.
+
+## Develop
+
+- [Data](develop/data.md): The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on.
+- [Collections](develop/collections.md): Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
+- [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
+- [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.
+- [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS.
+- [CLI](develop/cli.md): The `morpheme` command builds and checks a Morpheme site from its folder.
+
+## Foundations
+
+- [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names.
+- [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
+- [Content types](foundations/content-types.md): Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
+- [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`.
+- [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size.
+- [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page.
+- [Decisions](foundations/decisions.md): Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them.
+- [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code.
+
+## Components
+
+- [App bar](components/app-bar/overview.md): App bars are placed at the top of the screen to help people navigate through a product.
+- [Large flexible app bar](components/app-bar/large-flexible.md): A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions.
+- [Medium flexible app bar](components/app-bar/medium-flexible.md): A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions.
+- [Search app bar](components/app-bar/search.md): A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar.
+- [Small app bar](components/app-bar/small.md): A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions.
+- [Badge](components/badge/overview.md): Badges show notifications, counts, or status information on navigation items and icons.
+- [Large badge](components/badge/large.md): A large badge holds a count or a short label of up to four characters, like 999+.
+- [Small badge](components/badge/small.md): A small badge is a dot that says there's something new, without a count.
+- [Banner](components/banner/overview.md): A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday.
+- [Bottom sheet](components/bottom-sheet/overview.md): Bottom sheets show secondary content anchored to the bottom of the screen.
+- [Modal bottom sheet](components/bottom-sheet/modal.md): A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again.
+- [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet stays at the bottom of the screen and leaves the page usable.
+- [Button](components/button/overview.md): Buttons prompt most actions in a UI.
+- [Elevated button](components/button/elevated.md): An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container raised on a shadow.
+- [Filled button](components/button/filled.md): A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action.
+- [Outlined button](components/button/outlined.md): An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action.
+- [Text button](components/button/text.md): A text button, with `componentType: TextButton`, is a button with only its label, for the least important action.
+- [Tonal button](components/button/tonal.md): A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color.
+- [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected.
+- [Connected button group](components/button-group/connected.md): A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
+- [Standard button group](components/button-group/standard.md): A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
+- [Cards](components/card/overview.md): Cards show each entry of a list as a card, with its media, text, and actions
+- [Elevated card](components/card/elevated.md): An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow.
+- [Filled card](components/card/filled.md): A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
+- [Outlined card](components/card/outlined.md): An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.
+- [Carousel](components/carousel/overview.md): A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
+- [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Full-screen carousel](components/carousel/full-screen.md): A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Hero carousel](components/carousel/hero.md): A hero carousel is a carousel with `componentType: HeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Multi-browse carousel](components/carousel/multi-browse.md): A multi-browse carousel is a carousel with `componentType: MultiBrowseCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Uncontained multi-aspect ratio carousel](components/carousel/uncontained-multi-aspect-ratio.md): An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Uncontained carousel](components/carousel/uncontained.md): An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+- [Checkbox](components/checkbox/overview.md): Checkboxes let users select one or more items from a list, or turn an item on or off.
+- [Chip](components/chip/overview.md): Chips help people enter information, make selections, filter content, or trigger actions.
+- [Assist chip](components/chip/assist.md): An assist chip starts a smart or automated action, like adding an event to a calendar.
+- [Filter chip](components/chip/filter.md): A filter chip narrows what a list shows, like the posts with one tag.
+- [Input chip](components/chip/input.md): An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it.
+- [Suggestion chip](components/chip/suggestion.md): A suggestion chip offers a likely next step, like a tag to add.
+- [Date picker](components/date-picker/overview.md): Date pickers let people select a date, or a range of dates.
+- [Docked date picker](components/date-picker/docked.md): A docked date picker opens a calendar under its text field, on a screen wide enough for both.
+- [Modal date input](components/date-picker/modal-input.md): A modal date input lets people type a date in a dialog instead of picking it from a calendar.
+- [Modal date picker](components/date-picker/modal.md): A modal date picker shows a calendar in a dialog, on a phone.
+- [Dialog](components/dialog/overview.md): Dialogs provide important prompts in a user flow.
+- [Basic dialog](components/dialog/basic.md): A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions.
+- [Full-screen dialog](components/dialog/full-screen.md): A full-screen dialog fills the screen for a task with several steps, with a close button and a confirming action at the top.
+- [Divider](components/divider/overview.md): Dividers are thin lines that group content in lists or other containers.
+- [Expandable list](components/expandable-list/overview.md): An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
+- [Extended FAB](components/extended-fab/overview.md): Extended floating action buttons (extended FABs) help people take primary actions.
+- [Large extended FAB](components/extended-fab/large.md): A large extended FAB is an extended floating action button in Material 3's large size.
+- [Medium extended FAB](components/extended-fab/medium.md): A medium extended FAB is an extended floating action button in Material 3's medium size.
+- [Small extended FAB](components/extended-fab/small.md): A small extended FAB is an extended floating action button in Material 3's small size.
+- [FAB](components/fab/overview.md): Floating action buttons (FABs) help people take primary actions.
+- [FAB](components/fab/fab.md): A FAB is the default size of floating action button, 56 pixels square.
+- [Large FAB](components/fab/large.md): A large FAB is a floating action button 96 pixels square, for a screen where the action matters most.
+- [Medium FAB](components/fab/medium.md): A medium FAB is a floating action button 80 pixels square, for a screen with more room.
+- [FAB menu](components/fab-menu/overview.md): The floating action button (FAB) menu opens from a FAB to display multiple related actions.
+- [Footer](components/footer/overview.md): The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings.
+- [Icon button](components/icon-button/overview.md): Icon buttons help people take actions with a single tap.
+- [Filled icon button](components/icon-button/filled.md): A filled icon button is an icon on a container in the primary color, for the most important action in a group.
+- [Outlined icon button](components/icon-button/outlined.md): An outlined icon button is an icon with an outline and no container.
+- [Standard icon button](components/icon-button/standard.md): A standard icon button is an icon without a container, for actions beside other content.
+- [Tonal icon button](components/icon-button/tonal.md): A tonal icon button is an icon on a container in the secondary container color.
+- [List](components/list/overview.md): A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
+- [Segmented list](components/list/segmented.md): A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows.
+- [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other.
+- [Loading indicator](components/loading-indicator/overview.md): Loading indicators show the progress of a process for a short wait time.
+- [Menu](components/menu/overview.md): Menus display a list of choices on a temporary surface.
+- [Navigation bar](components/navigation-bar/overview.md): Navigation bars let people switch between UI views on smaller devices.
+- [Navigation drawer](components/navigation-drawer/overview.md): Navigation drawers let people switch between UI views on larger devices.
+- [Modal navigation drawer](components/navigation-drawer/modal.md): A modal navigation drawer opens over the content and its scrim, and closes when a destination is chosen.
+- [Standard navigation drawer](components/navigation-drawer/standard.md): A standard navigation drawer stays open beside the content, on screens wide enough for both.
+- [Navigation rail](components/navigation-rail/overview.md): Navigation rails let people switch between UI views on mid-sized devices.
+- [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column with each destination's icon over its label.
+- [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections.
+- [Progress indicator](components/progress-indicator/overview.md): Progress indicators show the status of a process in real time.
+- [Circular progress indicator](components/progress-indicator/circular.md): A circular progress indicator is a ring that fills clockwise.
+- [Linear progress indicator](components/progress-indicator/linear.md): A linear progress indicator is a line that fills from start to end.
+- [Radio button](components/radio-button/overview.md): Radio buttons let people select one option from a set of options.
+- [Search](components/search/overview.md): Search lets people enter a keyword or phrase to get relevant information.
+- [Side sheet](components/side-sheet/overview.md): Side sheets show secondary content anchored to the side of the screen.
+- [Modal side sheet](components/side-sheet/modal.md): A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again.
+- [Standard side sheet](components/side-sheet/standard.md): A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable.
+- [Slider](components/slider/overview.md): Sliders allow users to make selections from a range of values.
+- [Centered slider](components/slider/centered.md): A centered slider chooses one value on either side of a center, like a change up or down.
+- [Range slider](components/slider/range.md): A range slider chooses a start and an end value with two handles.
+- [Standard slider](components/slider/standard.md): A standard slider chooses one value from the start of its track.
+- [Snackbar](components/snackbar/overview.md): Snackbars show short updates about app processes at the bottom of the screen.
+- [Split button](components/split-button/overview.md): Split buttons open a menu to give people more options related to an action.
+- [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order.
+- [Switch](components/switch/overview.md): Switches toggle the selection of an item on and off.
+- [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have.
+- [Tabs](components/tabs/overview.md): Tabs organize content across different screens and views.
+- [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations.
+- [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen.
+- [Text field](components/text-field/overview.md): Text fields let users enter text into a UI.
+- [Filled text field](components/text-field/filled.md): A filled text field is a field on a filled container with an indicator line under it.
+- [Outlined text field](components/text-field/outlined.md): An outlined text field is a field with an outline around it and no container.
+- [Time picker](components/time-picker/overview.md): Time pickers help people select and set a specific time.
+- [Dial time picker](components/time-picker/dial.md): A dial time picker chooses the hour and minute on a clock face, in a dialog.
+- [Input time picker](components/time-picker/input.md): An input time picker lets people type the hour and minute.
+- [Scroll time picker](components/time-picker/scroll.md): A scroll time picker chooses the hour and minute from columns that scroll, inline in a form.
+- [Toolbar](components/toolbar/overview.md): Toolbars display frequently used actions relevant to the current page.
+- [Docked toolbar](components/toolbar/docked.md): A docked toolbar spans the bottom of the screen.
+- [Floating toolbar](components/toolbar/floating.md): A floating toolbar floats over the content as a rounded bar.
+- [Tooltip](components/tooltip/overview.md): Tooltips display brief labels or messages.
+- [Plain tooltip](components/tooltip/plain.md): A plain tooltip is a short label, like the name of an icon button.
+- [Rich tooltip](components/tooltip/rich.md): A rich tooltip explains more, with an optional title, a link, and buttons.
