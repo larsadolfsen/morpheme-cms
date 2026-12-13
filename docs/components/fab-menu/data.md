@@ -4,7 +4,7 @@ What a FAB menu stores and reads: its names, values, and fields
 
 ## Names and values
 
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+On the site, a FAB menu shows the `fab` global when it has 2 to 6 actions, with `componentType: FabMenu`. Its data is on the [Extended FAB data](../extended-fab/data.md) page.
 
 ## Read more
 
