@@ -53,7 +53,7 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
-| `list` | A `@type`, a filter on fields, a sort, and a limit | The fields a list shows, for each document |
+| `list` | A `@type`, a filter on fields, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
 | `publish` | An `@id` | The published document and its blocks, once the cache is cleared |
 | `archive` | An `@id` | Done. Its blocks are archived with it |
@@ -64,7 +64,8 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
-- **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service
+- **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
+- **Search:** `list` with a `query` returns the search results. Each service's implementation searches its own way, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:
 

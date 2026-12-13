@@ -42,7 +42,7 @@ The header with a Search block and a button, as JSON in the `data` column of its
 
 ## What search reads
 
-- **Pages and posts:** only published ones that are public, through the storage interface, so a visitor never finds a draft or a private document
+- **Pages and posts:** only published ones that are public. The Search block asks the storage interface, with `list` and the visitor's words in `query`, and the interface returns the results. The block never reaches the database itself, so a visitor never finds a draft or a private document
 - **Fields:** each one's `name`, `description`, and `text`
 - **Results:** each match shows its `name` and `description`, and links to its `url`
 
@@ -52,7 +52,7 @@ The header with a Search block and a button, as JSON in the `data` column of its
 
 ## What's missing
 
-- How the storage interface searches text on each service, for example with SQLite's full-text search.
+- Whether D1 and Turso support SQLite's full-text search, FTS5, for the index on each service.
 
 ## Open questions
 
