@@ -79,7 +79,7 @@ To change the radio button in your theme, set these tokens in its `styles/global
 ## Accessibility
 
 - The set has the `radiogroup` role from its `fieldset`, named by its `legend`. Each radio button is named by its label, and a click on the label chooses it.
-- Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around.
+- Tab enters the group on its chosen radio button, or on the first one when none is chosen. The arrow keys move to and choose the next or previous one, and wrap around.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button.
 
 ## Read more

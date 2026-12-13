@@ -4,7 +4,7 @@ A navigation bar holds a few destinations at the bottom of a small screen
 
 - Three to five destinations, each with an icon and a label
 - On a narrow screen, it takes the place of the [navigation rail](../navigation-rail/overview.md): always in the editor, and on the site when `mobileNavigation` is `bar`
-- Never shown at the same time as a navigation rail
+- A screen shows either a navigation bar or a navigation rail, never both
 
 ## Names and values
 

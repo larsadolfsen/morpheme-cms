@@ -3,7 +3,7 @@
 An extended FAB is a floating button with an icon and a label, like an app's booking button
 
 - Three sizes: small, medium, large
-- On the site: an app's booking button, shown at the bottom of the screen
+- On the site: an app's booking button, near the lower edge of the screen
 - While the page scrolls down, only its icon shows
 
 ## Names and values
@@ -41,7 +41,7 @@ Each size takes one of six color sets, like the [FAB](../fab/overview.md).
 
 ## Where Morpheme uses it
 
-- **Site:** A booking app shows "Book an appointment" as a small extended FAB at the bottom of the screen. While the page scrolls down, it shows only its icon.
+- **Site:** A booking app shows "Book an appointment" as a small extended FAB near the lower edge of the screen. While the page scrolls down, it shows only its icon.
 - **Editor:** The parts gallery shows every size.
 
 ## Markup

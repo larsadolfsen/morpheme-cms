@@ -57,7 +57,7 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Accessibility
 
 - A date can always be typed in the text field, without the calendar.
-- In the calendar, the arrow keys move between days, Page Up and Page Down to the same day in the month before or after, Shift with Page Up or Page Down to the year before or after, and Home and End to the first and last day of the month.
+- In the calendar, the arrow keys move between days, Page Up and Page Down to the same day in the month before or after, Shift with Page Up or Page Down to the year before or after, and Home and End to the month's first and last day.
 - Enter chooses the focused date and closes the calendar, and Escape closes it without a change.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every day and control in a date picker.
 

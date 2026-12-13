@@ -41,7 +41,7 @@
 - [Banner](components/banner/overview.md): A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday
 - [Bottom sheet](components/bottom-sheet/overview.md): A bottom sheet rises from the bottom of the screen with a promotion, the action bar, or a booking
 - [Modal bottom sheet](components/bottom-sheet/modal.md): A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again
-- [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet stays at the bottom of the screen and leaves the page usable
+- [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet sits along the lower edge, and the page behind it still works
 - [Button](components/button/overview.md): A button starts an action, like opening a page or answering the cookie banner
 - [Elevated button](components/button/elevated.md): An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container raised on a shadow
 - [Filled button](components/button/filled.md): A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action
@@ -113,7 +113,7 @@
 - [Centered slider](components/slider/centered.md): A centered slider chooses one value on either side of a center, like a change up or down
 - [Range slider](components/slider/range.md): A range slider chooses a start and an end value with two handles
 - [Standard slider](components/slider/standard.md): A standard slider chooses one value from the start of its track
-- [Snackbar](components/snackbar/overview.md): A snackbar confirms an action with a short message at the bottom of the screen, like "Link copied"
+- [Snackbar](components/snackbar/overview.md): A snackbar confirms an action with a short message near the lower edge of the screen, like "Link copied"
 - [Split button](components/split-button/overview.md): A split button has a main action, and beside it a menu of other actions for the same thing
 - [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
 - [Switch](components/switch/overview.md): A switch turns a setting on or off at once

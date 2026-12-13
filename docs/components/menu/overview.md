@@ -207,7 +207,7 @@ To change the menu in its standard colors in your theme, set these tokens in its
 ## Accessibility
 
 - Space or Enter opens a menu, and Escape closes it and puts the focus back on its button.
-- The up and down arrow keys move between items, Home and End to the first and last item, and a letter to the next item that starts with it. The left and right arrow keys open and close a submenu.
+- Up and Down step through the items, Home and End jump to the ends of the menu, and typing a letter jumps to the next item with that first letter. The left and right arrow keys open and close a submenu.
 - Each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every menu item.
 

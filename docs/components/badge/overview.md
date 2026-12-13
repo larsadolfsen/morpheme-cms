@@ -54,7 +54,7 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Accessibility
 
 - A screen reader reads a badge's count or status after the item's name, from text that's visually hidden.
-- A badge keeps at least 3:1 contrast with what's around it. If you make a theme, keep the default color roles, error and on-error.
+- A badge and its surroundings differ in contrast by 3:1 or more. If you make a theme, keep the default color roles, error and on-error.
 
 ## Read more
 

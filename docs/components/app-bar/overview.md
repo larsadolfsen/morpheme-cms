@@ -98,7 +98,7 @@ Each variant page has the full markup and the tokens a theme fills.
 - The header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu".
 - The open page's link has `aria-current="page"`.
 - The menu button's name is "Open menu", and `aria-expanded` gives the menu's state.
-- Tab moves through the title, the links, and the actions, in that order. Space or Enter activates the focused one.
+- Tab moves through the title, the links, and the actions, in that order. Space or Enter uses the one that has focus.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the header.
 
 ## Read more

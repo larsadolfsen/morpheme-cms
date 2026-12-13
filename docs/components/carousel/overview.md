@@ -135,7 +135,7 @@ A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../fo
 | `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
 | `name` | `item` | The brief text |
 | `disambiguatingDescription` | `item` | The subhead, on a card |
-| `description` | `item` | The supporting text, on a card |
+| `description` | `item` | A card's line of text under its title |
 | `url` | `item` | The whole item is a link to it |
 | `potentialAction` | `item` | The action area, on a card without a `url` |
 | `containerColor` | `ListItem` | The card's container color. The text and icons take the matching content color |
@@ -146,7 +146,7 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## Accessibility
 
-- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel.
+- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. Up and Down move focus out of the carousel.
 - An item with a `url` is a native link. Enter follows it.
 - A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. Both are native `button` elements.
 - With reduced motion on, items don't change size as they scroll and have no parallax.

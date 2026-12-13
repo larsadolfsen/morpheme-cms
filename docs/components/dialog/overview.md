@@ -96,7 +96,7 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Accessibility
 
 - A modal dialog is named by its headline. The focus moves to its first control when it opens and back where it was when it closes.
-- Tab and Shift+Tab stay inside a modal dialog. Escape closes it. Space or Enter activates the focused button.
+- Tab and Shift+Tab stay inside a modal dialog. Escape closes it. Space or Enter uses the button that has focus.
 - A promotion opens only once the page has loaded and never while the cookie banner asks or another dialog is open. A closed promotion doesn't open again by itself.
 - The cookie banner's two answers are equally easy to reach and to read.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a dialog.

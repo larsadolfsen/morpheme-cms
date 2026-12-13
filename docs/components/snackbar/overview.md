@@ -1,8 +1,8 @@
 # Snackbar
 
-A snackbar confirms an action with a short message at the bottom of the screen, like "Link copied"
+A snackbar confirms an action with a short message near the lower edge of the screen, like "Link copied"
 
-- Shows a short update at the bottom of the screen
+- A short update that goes away on its own
 - On the site: "Link copied" after the share row's copy button
 - In the editor: short messages in the text editor
 
