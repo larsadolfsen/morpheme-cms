@@ -7,11 +7,14 @@ The markup, classes, and tokens of a split button
 The HTML of a split button that publishes a page:
 
 ```html
-<div class="mo-split-button mo-is-filled">
-  <button type="button" class="mo-button">Publish</button>
-  <button type="button" class="mo-icon-button" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
+<div class="mo-split-button">
+  <button type="button" class="mo-button mo-is-filled mo-split-button__leading">Publish</button>
+  <button type="button" class="mo-button mo-is-filled mo-split-button__trailing" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
     <svg aria-hidden="true">…</svg>
   </button>
+  <ul id="publish-menu" class="mo-menu mo-split-button__menu" role="menu" aria-label="More ways to publish" hidden>
+    <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Schedule</button></li>
+  </ul>
 </div>
 ```
 
@@ -21,22 +24,21 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-split-button` |
-| Tokens | `--mo-comp-split-button-small-*` |
+| Class | `mo-split-button`, with `mo-split-button__leading` and `mo-split-button__trailing` on its two buttons |
+| Variant classes | On both buttons, the button's color and size: `mo-is-filled`, `mo-is-tonal`, `mo-is-elevated`, or `mo-is-outlined`, and `mo-is-xsmall`, `mo-is-medium`, `mo-is-large`, or `mo-is-xlarge`. Small has no size class |
+| Tokens | `--mo-comp-split-button-xsmall-*`, `--mo-comp-split-button-small-*`, `--mo-comp-split-button-medium-*`, `--mo-comp-split-button-large-*`, `--mo-comp-split-button-xlarge-*` |
 
 ## Markup
 
-The leading button is a `button`. The trailing button opens a [menu](../menu/overview.md) and has `aria-expanded`:
-
-```html
-<ul id="publish-menu" class="mo-menu" role="menu">
-  <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Schedule</button></li>
-</ul>
-```
+- **Leading button:** the main action, a `button`, or an `a` when it opens a page
+- **Trailing button:** opens a [menu](../menu/overview.md) with the other ways to do it. Its `aria-label` names the menu, and `aria-expanded` says whether it's open
+- **Size and color:** both buttons take the same classes, so they always match
 
 ## Tokens
 
-To change the small split button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.split-button.small.json`.
+Each size has its own tokens, named after the size, like `--mo-comp-split-button-large-container-height`. To change a split button in your theme, set its size's tokens in its `styles/global.css`. The values shown are the base theme's, from each size's token file in `docs/m3-tokens/`.
+
+The small split button, from `docs/m3-tokens/md.comp.split-button.small.json`:
 
 ```css
 :root {
@@ -55,6 +57,83 @@ To change the small split button in your theme, set these tokens in its `styles/
 }
 ```
 
+The extra small split button, from `docs/m3-tokens/md.comp.split-button.xsmall.json`:
+
+```css
+:root {
+  --mo-comp-split-button-xsmall-container-height: 32px;
+  --mo-comp-split-button-xsmall-between-space: var(--mo-sys-measurement-space25);
+  --mo-comp-split-button-xsmall-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-split-button-xsmall-inner-corner-corner-size: var(--mo-sys-shape-corner-value-extra-small);
+  --mo-comp-split-button-xsmall-outer-corner-corner-size: 50;
+  --mo-comp-split-button-xsmall-leading-button-leading-space: var(--mo-sys-measurement-space150);
+  --mo-comp-split-button-xsmall-leading-button-trailing-space: var(--mo-sys-measurement-space125);
+  --mo-comp-split-button-xsmall-trailing-button-icon-size: 22px;
+  --mo-comp-split-button-xsmall-trailing-button-leading-space: 13px;
+  --mo-comp-split-button-xsmall-trailing-button-trailing-space: 13px;
+  --mo-comp-split-button-xsmall-inner-corner-hovered-corner-size: var(--mo-sys-shape-corner-value-small);
+  --mo-comp-split-button-xsmall-inner-corner-pressed-corner-size: var(--mo-sys-shape-corner-value-small);
+  --mo-comp-split-button-xsmall-trailing-button-inner-corner-selected-corner-size: 50;
+}
+```
+
+The medium split button, from `docs/m3-tokens/md.comp.split-button.medium.json`:
+
+```css
+:root {
+  --mo-comp-split-button-medium-container-height: 56px;
+  --mo-comp-split-button-medium-between-space: var(--mo-sys-measurement-space25);
+  --mo-comp-split-button-medium-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-split-button-medium-inner-corner-corner-size: var(--mo-sys-shape-corner-value-extra-small);
+  --mo-comp-split-button-medium-leading-button-leading-space: var(--mo-sys-measurement-space300);
+  --mo-comp-split-button-medium-leading-button-trailing-space: var(--mo-sys-measurement-space300);
+  --mo-comp-split-button-medium-trailing-button-icon-size: 26px;
+  --mo-comp-split-button-medium-trailing-button-leading-space: 15px;
+  --mo-comp-split-button-medium-trailing-button-trailing-space: 15px;
+  --mo-comp-split-button-medium-inner-corner-hovered-corner-size: var(--mo-sys-shape-corner-value-medium);
+  --mo-comp-split-button-medium-inner-corner-pressed-corner-size: var(--mo-sys-shape-corner-value-medium);
+  --mo-comp-split-button-medium-trailing-button-inner-corner-selected-corner-size: 50;
+}
+```
+
+The large split button, from `docs/m3-tokens/md.comp.split-button.large.json`:
+
+```css
+:root {
+  --mo-comp-split-button-large-container-height: 96px;
+  --mo-comp-split-button-large-between-space: var(--mo-sys-measurement-space25);
+  --mo-comp-split-button-large-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-split-button-large-inner-corner-corner-size: var(--mo-sys-shape-corner-value-small);
+  --mo-comp-split-button-large-leading-button-leading-space: var(--mo-sys-measurement-space600);
+  --mo-comp-split-button-large-leading-button-trailing-space: var(--mo-sys-measurement-space600);
+  --mo-comp-split-button-large-trailing-button-icon-size: 38px;
+  --mo-comp-split-button-large-trailing-button-leading-space: 29px;
+  --mo-comp-split-button-large-trailing-button-trailing-space: 29px;
+  --mo-comp-split-button-large-inner-corner-hovered-corner-size: var(--mo-sys-shape-corner-value-large-increased);
+  --mo-comp-split-button-large-inner-corner-pressed-corner-size: var(--mo-sys-shape-corner-value-large-increased);
+  --mo-comp-split-button-large-trailing-button-inner-corner-selected-corner-size: 50;
+}
+```
+
+The extra large split button, from `docs/m3-tokens/md.comp.split-button.xlarge.json`:
+
+```css
+:root {
+  --mo-comp-split-button-xlarge-container-height: 136px;
+  --mo-comp-split-button-xlarge-between-space: var(--mo-sys-measurement-space25);
+  --mo-comp-split-button-xlarge-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-split-button-xlarge-inner-corner-corner-size: var(--mo-sys-shape-corner-value-medium);
+  --mo-comp-split-button-xlarge-leading-button-leading-space: var(--mo-sys-measurement-space800);
+  --mo-comp-split-button-xlarge-leading-button-trailing-space: var(--mo-sys-measurement-space800);
+  --mo-comp-split-button-xlarge-trailing-button-icon-size: 50px;
+  --mo-comp-split-button-xlarge-trailing-button-leading-space: 43px;
+  --mo-comp-split-button-xlarge-trailing-button-trailing-space: 43px;
+  --mo-comp-split-button-xlarge-inner-corner-hovered-corner-size: var(--mo-sys-shape-corner-value-large-increased);
+  --mo-comp-split-button-xlarge-inner-corner-pressed-corner-size: var(--mo-sys-shape-corner-value-large-increased);
+  --mo-comp-split-button-xlarge-trailing-button-inner-corner-selected-corner-size: 50;
+}
+```
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
@@ -63,7 +142,7 @@ To change the small split button in your theme, set these tokens in its `styles/
 
 ## What's missing
 
-- The page shows only the small split button. Material 3 gives a split button the five sizes of a button.
+None.
 
 ## Open questions
 
