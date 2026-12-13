@@ -18,6 +18,14 @@ The docs are for people and AI alike. Each page is plain Markdown on one topic, 
 
 An AI reads the index first, then only the pages it needs. In a site's folder, the installed docs always match the code the site runs.
 
+A new site has an `AGENTS.md` in its folder, and a `CLAUDE.md` that points to it, so an AI that opens the folder finds these rules without being told:
+
+- **The docs:** the installed docs' index, `node_modules/@morphemecms/cms/docs/llms.txt`
+- **Content:** saved through the editor or the MCP server, never written into files
+- **A new block or feature:** an app in `src/apps/<id>/`
+- **The site's look:** colors and tokens are settings, and anything more is the site's own theme in `src/themes/<id>/`
+- **Morpheme itself:** never edited in `node_modules`
+
 ## The site's MCP server
 
 Every site has an MCP server at `/mcp`, so an assistant such as Claude can read and change your site.
@@ -85,7 +93,6 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 
 ## What's missing
 
-- An `AGENTS.md` in the starter, so an AI that opens a new site's folder finds these docs.
 - Recordings of the features that need one.
 
 ## Open questions
