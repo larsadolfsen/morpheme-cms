@@ -11,9 +11,10 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SiteNavigationElement`, on the menu and on each item | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
 | `@id` | Always `menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `name` | The menu's name, like `Main menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
+| `name` | The menu's name, like `Main menu`. On an item: its label, when it isn't the page's name | schema.org, [Thing](https://schema.org/Thing) |
 | `icon` | On an item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `restaurant`. The collapsed rail shows it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `url` | On an item: a path, like `/menu/` | schema.org, [Thing](https://schema.org/Thing) |
+| `about` | On an item for a page on the site: the page, by reference, like `{ "@id": "p3m8q" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| `url` | On an item for an address outside the site: the full address, like `https://example.com/` | schema.org, [Thing](https://schema.org/Thing) |
 | `hasPart` | The items, in order. On an item: its sub-pages | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
 ## Example
@@ -29,24 +30,28 @@ The main menu, as JSON in the `data` column of its row:
     {
       "@type": "SiteNavigationElement",
       "@id": "n1k4",
-      "name": "Menu",
       "icon": "restaurant",
-      "url": "/menu/",
+      "about": {
+        "@id": "p3m8q"
+      },
       "hasPart": [
         {
           "@type": "SiteNavigationElement",
           "@id": "n2r7",
-          "name": "Lunch",
-          "url": "/menu/lunch/"
+          "about": {
+            "@id": "p4l2n"
+          }
         }
       ]
     },
     {
       "@type": "SiteNavigationElement",
       "@id": "n3c9",
-      "name": "Contact",
+      "name": "Call us",
       "icon": "call",
-      "url": "/contact/"
+      "about": {
+        "@id": "p7c2d"
+      }
     }
   ]
 }
@@ -60,8 +65,12 @@ The main menu is a `SiteNavigationElement` global, and each of its items is a `S
 | :--- | :--- | :--- |
 | `name` | `SiteNavigationElement` | The menu's name, read by screen readers. On an item: its label |
 | `icon` | An item | The item's icon in the collapsed rail |
-| `url` | An item | The page the item opens |
+| `about` | An item | The page the item opens, at the page's current address. Its name is the label, unless the item has a `name` of its own |
+| `url` | An item | An address outside the site |
 | `hasPart` | The menu, or an item | The menu's items, in order. On an item: its sub-pages |
+
+- **Built in Globals:** a writer builds the menu under **Globals › Menu**, picking pages. An item shows its page's name, and the writer can change the label, which stores a `name` of its own
+- **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../foundations/data-model.md#references)
 
 The mobile menu, the bar of links under the header on a phone, is a second `SiteNavigationElement` with the same fields. [Tabs](../tabs/overview.md) shows it.
 
@@ -76,4 +85,4 @@ None.
 
 ## Open questions
 
-- Does a menu item point to its page by `@id`, like an [entry](../../foundations/data-model.md#references), instead of by `url`?
+None.
