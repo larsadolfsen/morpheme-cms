@@ -21,6 +21,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `valueRequired` | On the `item`: `true` when the visitor must fill it in | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
 | `valueMaxLength` | On the `item`: the longest answer, like `2000` | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
 | `minValue`, `maxValue`, `stepValue` | On a slider's `item`: its range and step | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
+| `valueOptions` | On a radio button field's `item`: its choices, each plain text, like `["Morning", "Afternoon", "Evening"]`. The form shows one radio button for each | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 
 ## Example
 
@@ -67,6 +68,19 @@ A contact form with three fields, as JSON in the `data` column of its row:
         "@type": "PropertyValueSpecification",
         "name": "Preferred date",
         "valueName": "date"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "q4r8",
+      "position": 4,
+      "componentType": "RadioButton",
+      "item": {
+        "@type": "PropertyValueSpecification",
+        "name": "Which time suits you?",
+        "valueName": "time",
+        "valueRequired": true,
+        "valueOptions": ["Morning", "Afternoon", "Evening"]
       }
     }
   ]
@@ -116,4 +130,4 @@ None.
 
 ## Open questions
 
-- Which field holds a radio button's choices? `PropertyValueSpecification` has no field for a list of options.
+None.
