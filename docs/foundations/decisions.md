@@ -96,6 +96,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
 - Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
+- The storage interface has nine operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, and `upload`. Each takes the reader, and the only error is a conflict on `save`.
 - The storage interface decides what each reader gets. Every read says who's asking, and private documents and fields are left out for a reader who may not see them.
 - An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
@@ -115,7 +116,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 ## What's missing
 
-- The storage interface's operations. See [Data](../develop/data.md).
+None.
 
 ## Open questions
 

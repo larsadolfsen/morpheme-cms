@@ -41,6 +41,26 @@ Morpheme has one storage interface, and it handles every read and every save of 
 
 Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
 
+### Operations
+
+The storage interface has nine operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+
+| Operation | Takes | Returns |
+| :--- | :--- | :--- |
+| `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
+| `list` | A `@type`, a filter on fields, a sort, and a limit | The fields a list shows, for each document |
+| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
+| `publish` | An `@id` | The published document and its blocks, once the cache is cleared |
+| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `restore` | An archived document's `@id` | The document as it was |
+| `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
+| `history` | An `@id` | Its revisions, newest first |
+| `upload` | A media file | Its media record, with the file's address |
+
+- **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
+- **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
+- **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service
+
 A site chooses a service for its content and one for its media, independently:
 
 | Content | Media |
@@ -105,10 +125,8 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- The storage interface's operations: their names, what each takes and returns, and its errors.
 - How a site chooses its content service and its media service, and where that choice is stored.
 - How the database's tables are created on each service, and how they change when Morpheme's data model changes.
-- How drafts and earlier versions of an entry are stored.
 - How a developer runs a site on their own computer, with a SQLite file and a folder for media.
 
 ## Open questions
