@@ -109,6 +109,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The storage interface decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
 - The MCP server writes through the storage interface with five tools: `save_content`, `publish_content`, `archive_content`, `restore_content`, and `upload_media`. The assistant acts as the signed-in person, within their role. Deleting for good stays in the editor.
 - The MCP server also has `save_app` and `save_theme`. Code reaches the site only through a preview deploy that a person with the `apps` permission publishes. Colors and token values are site settings in the database, not code.
+- Code reaches a site only through the deploy interface, with the operations `preview`, `publish`, and `discard`, implemented once per host like the storage interface. A new host implements the storage interface and the deploy interface, and nothing else.
 - An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy. The base theme's id is `material`, the same as its name.
 - Adding a service means implementing the storage interface for it, and nothing else.

@@ -25,8 +25,22 @@ The app's id is its folder name, `events`.
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its own content types through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
-- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again. Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
+- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
+
+## The deploy interface
+
+Code reaches a site only through the deploy interface, the same way content reaches its service only through the storage interface. Morpheme defines its operations, and each host implements them:
+
+| Operation | Does |
+| :--- | :--- |
+| `preview` | Deploys the site's code with a change, like a new app or theme, to a preview, and returns the preview's address |
+| `publish` | Makes a preview the live site |
+| `discard` | Removes a preview that wasn't published |
+
+- **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
+- **Who may publish:** a person with the `apps` permission. A preview never changes the live site
+- **Hosts:** Cloudflare is the first implementation. Running Morpheme on another host means implementing the storage interface and the deploy interface for it, and nothing else
 
 ## app.json
 

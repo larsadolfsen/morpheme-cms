@@ -54,7 +54,7 @@ See [Saving](../develop/data.md#saving).
 An app or a theme is code, so `save_app` and `save_theme` never change the live site:
 
 1. Morpheme checks the code, like any app or theme: an app against the app contract, a theme for its accessibility rating
-2. It deploys the site with the new code to a preview, and the assistant gives you the preview's address
+2. It deploys the site with the new code to a preview through the [deploy interface](../develop/apps.md#the-deploy-interface), and the assistant gives you the preview's address
 3. A person with the `apps` permission, an Admin by default, publishes it in the editor or through the assistant, and the site is deployed again
 
 Only a role with the `apps` permission can use these two tools. The site's colors and token values aren't code: they're site settings, so `save_content` changes them, within your role. See [Apps](../develop/apps.md) and [Themes](../develop/themes.md).
