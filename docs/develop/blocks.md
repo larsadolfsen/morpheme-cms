@@ -100,7 +100,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 
 - **Insert menu:** the editor offers each component as its own choice
 - **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
-- **Images:** images are entries too. Cards that show only an image, 2 columns wide, make a grid of photos, and changing `componentType` makes them a carousel
+- **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
 
 ## Read entries
 

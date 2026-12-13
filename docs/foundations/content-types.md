@@ -43,8 +43,8 @@ Items of a content type are grouped in three ways, each its own thing:
 | Group | What it is | Stored | Example |
 | :--- | :--- | :--- | :--- |
 | Collection | A group with its own page, chosen by hand or by a filter. An item can be in many | A `CollectionPage` row | Gifts under 20 euros, Vegan recipes |
-| Category | The item's one place in a fixed tree | `category` on types schema.org lists it on, like `Product` and `Service`, and `recipeCategory` on `Recipe`. A post has none | Kitchen › Mugs |
-| Tag | A loose word on the item | `keywords` on the item | vegan, summer |
+| Category | The item's one place in a fixed tree | `category` on types schema.org lists it on, like `Product` and `Service`, and `recipeCategory` on `Recipe`. A post has none. Every filter can use it | Kitchen › Mugs |
+| Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
 - **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
@@ -57,7 +57,7 @@ Every page is editable, including the pages that show one item. A template is a 
 
 | Content type | Item template | Collection page |
 | :--- | :--- | :--- |
-| Posts, from the Blog app | Post | Blog page at `/blog/`, and each tag page |
+| Posts, from the Blog app | Post | Blog page at `/blog/` |
 | Products, from an app | Product | Shop page and its collections |
 | Recipes, from an app | Recipe | Recipes page |
 
@@ -86,7 +86,6 @@ A page is a `WebPage` unless you give it a more specific type. You choose it in 
 | Default pages | Contact page | `ContactPage` |
 | Default pages | About page | `AboutPage` |
 | The page's "Page type" setting | A page that lists other pages, like all recipes | `CollectionPage` |
-| Made by the site | Each tag page | `CollectionPage` |
 
 - **Default pages:** a site has one of each. A type a site can have many of is set on the page itself
 - **Posts:** a post is a `BlogPosting` on a plain `WebPage`, and the `BlogPosting` names its page with `mainEntityOfPage`
@@ -98,7 +97,7 @@ A post or page has tags and SEO words. They're separate, and the writer fills in
 
 | Field | Holds | Example |
 | :--- | :--- | :--- |
-| `keywords` | The tags, which group posts and show on the site | `["recipes", "vegan"]` |
+| `keywords` | The tags, which filter lists and can make collections | `["recipes", "vegan"]` |
 | `focusKeyword` | The word the SEO check looks for in the title and first paragraph | `"vegan lasagne"` |
 | `relatedKeywords` | More words that link to the post from other pages | `["lasagne without cheese"]` |
 

@@ -38,7 +38,6 @@ Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibil
 Each is built from Material 3 parts. Their pages are on morpheme.dev (`docs/develop/blocks.md`).
 
 - **Table:** one row per item.
-- **Image grid:** a grid of images.
 - **Steps:** numbered steps.
 - **Expandable list:** items that open to show their text.
 - **Footer:** the end of every page: a surface container, a list, a text button and a connected button group.
