@@ -73,6 +73,8 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 
 ## Deviations from schema.org
 
+- `additionalProperty` holds a field a type doesn't have, on every type, including types schema.org doesn't list it on, like `Thing`, `Message`, and `Recipe`. It's one recorded deviation.
+
 schema.org has no term for how content looks or how the editor treats it, so Morpheme adds fields of its own, named in schema.org's pattern, like `componentType` and `icon`. The full list is in [Deviations from schema.org](../docs/foundations/data-model.md#deviations-from-schemaorg).
 
 ## Storage

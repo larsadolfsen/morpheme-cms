@@ -117,4 +117,3 @@ None.
 ## Open questions
 
 - Which field holds a radio button's choices? `PropertyValueSpecification` has no field for a list of options.
-- Is `additionalProperty` the right field for a message's answers? schema.org doesn't list it on `Message`.
