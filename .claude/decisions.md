@@ -94,7 +94,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 ## Storage
 
 - Morpheme must be a true alternative to WordPress, for small and large sites alike.
-- Morpheme runs on Cloudflare and on a server. Other clouds, like Firebase, Azure, and AWS, come later, each as a new implementation of the storage and deploy interfaces.
+- Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
 - Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without a rebuild. Every site renders the same way.
 - A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
 - A block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too. Anything that shows on every page is a global.
@@ -104,7 +104,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - Morpheme doesn't encrypt messages. The service encrypts its data at rest, and the storage interface decides who may read a message.
 - The site setting `messagesKeptDays` sets how long messages are kept, and the editor can delete a single message for good, for GDPR.
 - Morpheme sends no email. An SMTP app sends each new message by email.
-- A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, or Turso. Other clouds wait: no more database support for now. Each page, post, and block is a row, with the same fields as in the data model.
+- A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Each page, post, and block is a row, with the same fields as in the data model.
 - Images and videos live in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
 - The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows about its service.
 - A site chooses a service for its content and one for its media, independently, like Turso for content and S3 for media.

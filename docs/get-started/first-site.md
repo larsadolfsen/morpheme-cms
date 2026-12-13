@@ -30,7 +30,7 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 
 ## What's missing
 
-- How to start a site on a server instead of Cloudflare.
+- How to start a site on a host other than Cloudflare, like a server, Firebase, Azure, or AWS.
 
 ## Open questions
 

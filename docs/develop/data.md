@@ -24,7 +24,7 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
-- **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, or Turso
+- **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
 - **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
 - **Backups:** content is backed up by its service's own backups and by [`morpheme export`](cli.md), whose files `morpheme import` reads back
@@ -46,7 +46,7 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage interface
 
-Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare or a server.
+Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One implementation per service:** each service implements the interface in code of its own, which is the only code that knows that service
@@ -155,7 +155,6 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 ## What's missing
 
 - A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which sets the default for `revisionsKept`.
-- Content services for other clouds, like AWS, Azure, and Firebase. A new service is a new implementation of the storage interface, and nothing else in the CMS changes.
 
 ## Open questions
 
