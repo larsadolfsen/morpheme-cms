@@ -5,15 +5,15 @@ A theme sets the look of a site by filling Morpheme's design tokens, so a site c
 The site's choice of theme, in its `WebSite` row:
 
 ```json
-{ "@type": "WebSite", "@id": "site", "theme": "saturn" }
+{ "@type": "WebSite", "@id": "site", "theme": "material" }
 ```
 
 ## Pick a theme
 
-The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `saturn`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
+The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `material`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
 
 - **Base theme:** ships with Morpheme, and every other theme builds on it
-- **Its id:** `saturn`, though the editor and its `theme.json` call it Material
+- **Its id:** `material`, the same as its name
 - **Its files:** in the `@morphemecms/cms` package, in `node_modules/@morphemecms/cms/theme/`, not in `src/themes/`. Read its `styles/` to see the value of every token, and change them in your own theme, never there: an update of Morpheme replaces the package
 
 ## Make a theme
@@ -58,4 +58,4 @@ None.
 
 ## Open questions
 
-- Does the base theme's id become `material`, its name, instead of `saturn`?
+None.

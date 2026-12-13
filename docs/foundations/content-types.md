@@ -125,7 +125,7 @@ The site, as JSON in the `data` column of its row:
   "inLanguage": "en",
   "url": "https://harborcafe.example",
   "publisher": { "@id": "organization" },
-  "theme": "saturn"
+  "theme": "material"
 }
 ```
 

@@ -108,7 +108,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The storage interface has nine operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, and `upload`. Each takes the reader, and the only error is a conflict on `save`.
 - The storage interface decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
 - An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
-- The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
+- The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy. The base theme's id is `material`, the same as its name.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is storage interface. A service's code is its implementation of the storage interface, never an adapter, because in Astro an adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Images are resized on upload or by the host's image service, because Astro can't resize them when a page is requested.
