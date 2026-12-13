@@ -10,60 +10,6 @@ An uncontained multi-aspect ratio carousel, with `componentType: UncontainedMult
 | Class | `mo-carousel mo-is-multi-aspect` |
 | Tokens | `--mo-comp-carousel-item-*` |
 
-## Example
-
-An `UncontainedMultiAspectRatioCarousel` block with 3 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "componentType": "UncontainedMultiAspectRatioCarousel",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Fast",
-        "description": "Pages are served from the edge.",
-        "image": {
-          "@id": "m1fa"
-        },
-        "url": "/speed/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "Safe",
-        "description": "There's no plugin to attack.",
-        "image": {
-          "@id": "m2sa"
-        },
-        "url": "/security/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "item": {
-        "@type": "Thing",
-        "name": "Simple",
-        "description": "One block, any theme.",
-        "image": {
-          "@id": "m3si"
-        },
-        "url": "/simple/"
-      }
-    }
-  ]
-}
-```
-
-Each item's width follows its image's aspect ratio, from the `width` and `height` in the image's media record. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject).
-
 ## HTML
 
 The site renders the block as this HTML. To keep the example short, it leaves out:
@@ -153,6 +99,7 @@ To change this layout in your theme, set the carousel item tokens. Material 3's 
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Carousel](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a carousel reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Specs](https://m3.material.io/components/carousel/specs) and [Guidelines](https://m3.material.io/components/carousel/guidelines) of carousels in Material 3, for the layout's measurements and when to use it

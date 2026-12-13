@@ -10,49 +10,6 @@ A segmented list block, with `componentType: SegmentedList`, shows each entry as
 | Class | `mo-list mo-list__segmented` |
 | Tokens | `--mo-comp-list-*` |
 
-## Example
-
-A `SegmentedList` block with 2 entries, each with a leading icon, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b7k3",
-  "componentType": "SegmentedList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "icon": "bolt",
-      "item": {
-        "@type": "Thing",
-        "name": "Fast",
-        "description": "Pages are served from the edge.",
-        "url": "/speed/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "icon": "shield",
-      "item": {
-        "@type": "Thing",
-        "name": "Safe",
-        "description": "There's no plugin to attack.",
-        "url": "/security/"
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- Each `icon` is on the `ListItem`, so it leads the row.
-- Each entry has a `url`, so the whole row is one link.
-
 ## HTML
 
 Each row sits on a surface of its own, and the `ul` has `mo-list__segmented`. The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
@@ -115,6 +72,7 @@ A theme that uses the segmented list fills these tokens. The values come from th
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [List](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a list reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens

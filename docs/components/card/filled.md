@@ -10,46 +10,6 @@ A filled card block, with `componentType: FilledCard`, shows each entry as a car
 | Class | `mo-card mo-is-filled` |
 | Tokens | `--mo-comp-filled-card-*` |
 
-## Example
-
-A `FilledCard` block with 2 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b4m9",
-  "componentType": "FilledCard",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Fast",
-        "description": "Pages served from the edge.",
-        "url": "/speed/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "Safe",
-        "description": "No plugins to patch."
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- **Link:** the first entry has a `url`, so the whole card is one link and shows no buttons
-- **Container:** the second entry has no `url`, so the card is a container and shows the buttons in its `item`'s `potentialAction`
-
 ## HTML
 
 The `h2` is the page's own text right above the block, and names the list with `aria-labelledby`:
@@ -112,6 +72,7 @@ To change the filled card in your theme, set these tokens. The values come from 
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Card](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a card reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it

@@ -10,57 +10,6 @@ A standard button group block, with `componentType: StandardButtonGroup`, shows 
 | Class | `mo-button-group mo-is-standard` |
 | Tokens | `--mo-comp-button-group-standard-*` |
 
-## Example
-
-A `StandardButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b2g6",
-  "componentType": "StandardButtonGroup",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Get started",
-        "url": "/get-started/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Pricing",
-        "url": "/pricing/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e3f8",
-      "position": 3,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Contact",
-        "url": "/contact/"
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- **Link:** each entry has a `name` and a `url`, so each button links to its `url` and shows its `name` as the label
-
 ## HTML
 
 This markup is Morpheme's choice:
@@ -94,6 +43,7 @@ To change the standard button group in your theme, set these tokens. They're the
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Button group](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a button group reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets

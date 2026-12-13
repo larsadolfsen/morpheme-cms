@@ -10,29 +10,6 @@ A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a lar
 | Class | `mo-app-bar` `mo-is-medium-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-medium-flexible-*` |
 
-## Example
-
-A header shown as a medium flexible app bar, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "WPHeader",
-  "@id": "g1h2",
-  "componentType": "MediumFlexibleAppBar",
-  "potentialAction": [
-    {
-      "name": "Book a table",
-      "target": "/book/",
-      "componentType": "FilledButton"
-    }
-  ]
-}
-```
-
-## Stored data
-
-- **Switching variants:** you change only `componentType`, and the header's button stays in `potentialAction`
-
 ## HTML
 
 The site renders it as this HTML:
@@ -83,6 +60,7 @@ To change the medium flexible app bar in your theme, set these tokens in its `st
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [App bar](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it
