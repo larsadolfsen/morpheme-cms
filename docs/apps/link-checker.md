@@ -1,6 +1,6 @@
 # Link checker
 
-The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed
+The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
 
 ```json
 {

@@ -29,4 +29,4 @@ Search finds pages, posts, other items, and list entries on a site from a Search
 
 ## Open questions
 
-- How are results ordered: by how well they match, or by date?
+None.

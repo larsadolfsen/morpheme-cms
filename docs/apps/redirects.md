@@ -1,6 +1,6 @@
 # Redirects
 
-The Redirects app shows a site's old addresses and where they lead, and every new site has it installed
+The Redirects app shows a site's old addresses and where they lead, and every new site has it installed, though you can remove it
 
 ```json
 {
@@ -26,7 +26,7 @@ The redirect itself is Morpheme's: a page keeps its old addresses in `previousUr
 
 ## Replace it
 
-The job is `redirects`, and one app does it at a time. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch.
+The job is `redirects`, and one app does it at a time. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch. Without any redirects app, old addresses still redirect, because that's [core](../develop/apps.md#core-and-apps).
 
 ## Read more
 

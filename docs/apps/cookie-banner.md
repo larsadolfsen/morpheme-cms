@@ -1,6 +1,6 @@
 # Cookie banner
 
-The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed
+The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
 
 ```json
 {
@@ -19,13 +19,17 @@ The Cookie banner app asks visitors about cookies and keeps the site's list of c
 ## What it adds
 
 - **The banner:** a [dialog](../components/dialog/overview.md)'s surface that doesn't block the page, with two equal answers and the cookie categories under **Advanced**
-- **The cookie list:** every installed app's `cookies`, with the setting that turns each on
+- **The cookie list:** shows every installed app's `cookies`, with the setting that turns each on. The list itself, and each visitor's consent, are [core](../develop/apps.md#core-and-apps)
 - **Cookie settings:** the footer's button that opens the banner again, shown only when there's something to ask
-- **Consent:** each visitor's answer, saved as an `AgreeAction`. See [Data model](../foundations/data-model.md)
+- **Consent:** saves each visitor's answer through the core, as an `AgreeAction`. See [Data model](../foundations/data-model.md)
+
+## What it doesn't do
+
+It shows only the cookies apps list in their `cookies`. Finding cookies no app listed, like those a script from another site sets, is a cookie scanner's job, a separate app with the job `cookie-scanner`. The core keeps room for what a scanner finds: it adds those cookies to the same list, so the banner asks about them too.
 
 ## Replace it
 
-The job is `cookie-banner`, and one app does it at a time. Another cookie banner reads the same `cookies` of each app and saves consent as the same `AgreeAction`, so earlier answers stay valid.
+The job is `cookie-banner`, and one app does it at a time. It's optional, because cookie rules depend on where a site and its visitors are. Another cookie banner reads the same `cookies` of each app and saves consent as the same `AgreeAction`, so earlier answers stay valid.
 
 ## Read more
 

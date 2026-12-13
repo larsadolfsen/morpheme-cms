@@ -39,10 +39,10 @@
 
 ## Apps
 
-- [Blog](apps/blog.md): The Blog app adds posts, the blog page, and the blog block, and every new site has it installed
-- [Redirects](apps/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed
-- [Link checker](apps/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed
-- [Cookie banner](apps/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed
+- [Blog](apps/blog.md): The Blog app adds posts, the blog page, and the blog block, and every new site has it installed, though you can remove it
+- [Redirects](apps/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed, though you can remove it
+- [Link checker](apps/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed, though you can remove it
+- [Cookie banner](apps/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed, though you can remove it
 
 ## Components
 
