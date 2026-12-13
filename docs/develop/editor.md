@@ -60,6 +60,7 @@ The **Content** menu holds everything a writer makes:
 | Blog posts | The posts |
 | One item per content type | Each [content type from an app](apps.md#content-types-from-apps), like Products or Recipes, with its items and its [collections](../foundations/content-types.md#collections-categories-and-tags) |
 | Templates | The [templates](../foundations/content-types.md#templates) |
+| Saved blocks | Blocks saved with their content, to insert again. See [Saved blocks](#saved-blocks) |
 | Promotion | The promotions |
 | Tags | The tags of posts and pages |
 | Files | Images and other files |
@@ -75,6 +76,15 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 - **New:** you add another template for a type, like one for gift cards
 - **In use:** each template shows how many items use it
 - **Who may edit:** a person with the `globals` permission, because a template changes every page that uses it. A writer can still pick a template for their own item
+
+## Saved blocks
+
+**Content › Saved blocks** holds blocks you saved with their content, like "Opening hours" or "Pricing cards".
+
+- **Save:** any block on a page can be saved under a name
+- **Insert:** a saved block is offered in the insert menu, and inserting it places a copy that you change on that page alone
+- **Stored:** a saved block is a block row of its own, with no page
+- **Where it may go:** the same templates as the block it was made from. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ## Save and publish
 
