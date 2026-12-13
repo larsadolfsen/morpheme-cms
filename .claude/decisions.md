@@ -72,6 +72,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - A radio button field stores its choices in `valueOptions`, each with an `@id` and a `name`, on its `PropertyValueSpecification`; the message stores the pick under `valueName`.
 - The mobile menu stores no `componentType`: it's always primary tabs, as Material 3 places primary tabs under the app bar for the main destinations.
 - Everything saved has an `@id`, including each item in a list inside a row: actions in `potentialAction`, choices in `valueOptions`, values in `additionalProperty`, and old addresses in `previousUrls`.
+- The menus are built under Globals. A menu item for a page stores it in `about` by `@id`; its label is the page's name unless the writer gives it a `name`. `url` is only for addresses outside the site.
 - Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
 - The storage interface's `list` takes a collection's `filter`, and its nine operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
 - A saved block is a block saved with its content under a name, in Globals › Saved blocks. Inserting one places a copy. It's a block row with no page.

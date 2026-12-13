@@ -11,8 +11,8 @@ An expandable list shows each entry of an `ItemList` as a row that opens to show
 
 | Variant | `componentType` |
 | :--- | :--- |
-| Standard. The rows sit on the page with a line between them, and an open row gets a surface of its own | `StandardExpandableList` |
-| Segmented. Each row is on its own surface, and the `ul` adds `mo-is-segmented` | `SegmentedExpandableList` |
+| [Standard expandable list](standard.md) | `StandardExpandableList` |
+| [Segmented expandable list](segmented.md) | `SegmentedExpandableList` |
 
 ## Add an expandable list
 
@@ -35,4 +35,4 @@ None.
 
 ## Open questions
 
-- Should each variant get a page of its own, as the other components have? The two variants share this page, because their markup differs by one class.
+None.
