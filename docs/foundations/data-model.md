@@ -223,7 +223,8 @@ A row keeps two versions, so you can edit a live page without changing the site:
 - **Save:** writes `data` only. The site keeps showing `published`
 - **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
 - **History:** every save also adds a row to the `revisions` table, with the `@id`, the time, who saved it, and the whole document. To restore a revision, save it again
-- **Kept:** the site setting `revisionsKept` says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
+- **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
+- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
@@ -245,7 +246,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-one fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -268,7 +269,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
-| `revisionsKept` | In the site's settings: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
+| `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 
 ## Read more

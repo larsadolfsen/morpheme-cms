@@ -10,7 +10,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- |
 | `type` column | `WPSideBar` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `WPSideBar` | schema.org, [WPSideBar](https://schema.org/WPSideBar) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `@id` | Always `sidebar`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | `StandardSideSheet` or `ModalSideSheet` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `hasPart` | One block, by reference: `{ "@id": "b4m9" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
@@ -29,7 +29,7 @@ The sidebar, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "WPSideBar",
-  "@id": "g5s3",
+  "@id": "sidebar",
   "componentType": "StandardSideSheet",
   "hasPart": {
     "@id": "b4m9"

@@ -2,15 +2,15 @@
 
 A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
 
-The site's choice of theme, in `src/data/theme.json`:
+The site's choice of theme, in its `WebSite` row:
 
 ```json
-{ "theme": "saturn" }
+{ "@type": "WebSite", "@id": "site", "theme": "saturn" }
 ```
 
 ## Pick a theme
 
-`src/data/theme.json` names the site's theme by its id. The starter names `saturn`, the base theme.
+The site's `theme` setting names its theme by its id, and you change it in the editor, without a new deploy. A new site starts with `saturn`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
 
 The base theme ships with Morpheme. Its id is `saturn`, and the editor and its `theme.json` call it Material. Every other theme builds on it.
 
@@ -55,5 +55,4 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 ## Open questions
 
-- Is the site's choice of theme part of its code, in `src/data/theme.json`, or a setting in its database that the editor changes?
 - Does the base theme's id become `material`, its name, instead of `saturn`?

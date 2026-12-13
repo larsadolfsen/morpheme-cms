@@ -75,7 +75,7 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
 
-1. Writes the document's `data`, and the rows of the blocks it places, with a revision of each, in one transaction
+1. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
 2. Leaves the live version in `published` alone, so the site doesn't change
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](../foundations/data-model.md#drafts-and-history).

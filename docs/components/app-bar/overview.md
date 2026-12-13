@@ -10,7 +10,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- |
 | `type` column | `WPHeader` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `WPHeader` | schema.org, [WPHeader](https://schema.org/WPHeader) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `@id` | Always `header`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `potentialAction` | The header's button: one action with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
 
@@ -29,7 +29,7 @@ The header, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "WPHeader",
-  "@id": "g1h2",
+  "@id": "header",
   "componentType": "SmallAppBar",
   "potentialAction": [
     {

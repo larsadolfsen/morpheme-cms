@@ -10,7 +10,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- |
 | `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SiteNavigationElement` | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `@id` | Always `mobile-menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | `PrimaryTabs` or `SecondaryTabs` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `name` | The menu's name, like `Mobile menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
 | `url` | On an item: a path, like `/book/` | schema.org, [Thing](https://schema.org/Thing) |
@@ -31,7 +31,7 @@ The mobile menu, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "SiteNavigationElement",
-  "@id": "g2t3",
+  "@id": "mobile-menu",
   "name": "Mobile menu",
   "componentType": "PrimaryTabs",
   "hasPart": [
