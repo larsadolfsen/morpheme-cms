@@ -74,9 +74,8 @@ A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../fo
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `image`, `video` | `item` | The item |
+| `image`, `video` | `item` | The item. An image always fills its item, as Material 3 shows carousel items |
 | `icon`, `iconColor` | `ListItem` | The item's media |
-| `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
 | `name` | `item` | The brief text |
 | `disambiguatingDescription` | `item` | The subhead, on a card |
 | `description` | `item` | A card's line of text under its title |
@@ -99,4 +98,4 @@ None.
 
 ## Open questions
 
-- Which block field says whether a carousel shows an `image` as a thumbnail or as the full item? `cardMedia` is only for a card.
+None.
