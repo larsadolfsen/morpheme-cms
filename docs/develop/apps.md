@@ -22,6 +22,7 @@ The app's id is its folder name, `events`.
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
+- **Build or buy:** anyone can build any app, alone or with an AI. An app from the Appstore is kept up to date for you: its author updates it when Morpheme changes, fixes it when it breaks, and the app checks test each version before it reaches your site. An app you build is yours to keep working
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
@@ -47,6 +48,9 @@ Each list's type comes from Morpheme's catalog of definitions, so a type works t
 - **Pages:** whether its items get pages, and the address they start with
 
 A new version of a definition can add fields, but never drops or renames one, so no site loses data.
+
+- **Extra fields:** a field the type's schema.org type doesn't have is defined once for the list, with a name and a type, the way Shopify defines metafields. Each item stores only its value, as a `PropertyValue` in `additionalProperty`, with a `propertyID` that names the definition
+- **Subtypes:** a type can have subtypes, like a product that's a computer, which keep its fields and add their own
 
 ### Who installs a list
 
