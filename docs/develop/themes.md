@@ -43,7 +43,7 @@ The tokens a theme changes, in its `styles/global.css`:
 
 Every icon has its Material Symbols name, like `location_on`, in the site, the editor, and the data. The site and the editor draw each icon from the theme's own icons in `src/themes/<id>/icons/`, or else from the icon pack the site uses.
 
-- **The pack has every icon Morpheme uses:** every icon the site and the editor show is in the default icon pack, and in every other pack Morpheme offers
+- **Icon sets and packs:** more sets come from the Appstore, and the site's pack decides how Material Symbols names look. See [Icons](../styles/icons.md)
 - **Your own icons:** an SVG file in `icons/` named after the Material Symbols icon it replaces, like `location_on.svg`, and `location_on-fill.svg` for its filled version
 - **An icon no pack has:** Material Symbols draws it, so an icon a writer picks always shows
 
