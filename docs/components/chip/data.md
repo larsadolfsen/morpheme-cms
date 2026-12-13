@@ -41,6 +41,7 @@ The blog page reads each post's tags:
 
 ## What's missing
 
+None.
 
 ## Open questions
 

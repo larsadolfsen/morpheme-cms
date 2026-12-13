@@ -53,6 +53,7 @@ A promotion in a bottom sheet has the same fields as one in a [dialog](../dialog
 
 ## What's missing
 
+None.
 
 ## Open questions
 

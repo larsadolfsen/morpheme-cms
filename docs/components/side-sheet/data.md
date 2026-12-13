@@ -45,6 +45,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 
 ## What's missing
 
+None.
 
 ## Open questions
 

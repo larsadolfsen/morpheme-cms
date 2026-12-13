@@ -60,6 +60,7 @@ A promotion is a `WebPageElement` global. [Content types](../../foundations/cont
 
 ## What's missing
 
+None.
 
 ## Open questions
 

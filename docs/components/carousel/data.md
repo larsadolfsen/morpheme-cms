@@ -95,6 +95,7 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## What's missing
 
+None.
 
 ## Open questions
 
