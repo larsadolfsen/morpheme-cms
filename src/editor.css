@@ -949,15 +949,8 @@ html {
   padding-inline-end: calc(3rem - var(--mo-comp-editor-frame-outset));
 }
 
-/* A button that cannot be used (a block that cannot move further): shown, in its place, with the reason; the theme's disabled look, no state layer. */
-.mo-editor-text .mo-site-block-row [data-row][aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
-  cursor: default;
-}
-
-.mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
-  background: transparent;
-}
+/* A row button that cannot be used (a block that cannot move further) is shown in its place with the reason; the theme's icon button draws it
+   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no rule of the row's own. */
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
@@ -969,9 +962,9 @@ html {
   background: transparent;
 }
 
-/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
+/* Disabled while several blocks are selected: the icon is on-surface at 38 % (M3 icon buttons, disabled), as the theme's icon button, no grab cursor. */
 .mo-editor-text .mo-site-block-handle[aria-disabled] {
-  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  color: color-mix(in srgb, var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%), transparent);
   cursor: default;
 }
 

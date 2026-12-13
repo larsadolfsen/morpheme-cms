@@ -1,5 +1,143 @@
 # @morphemecms/cms
 
+## 0.19.8
+
+### Patch Changes
+
+- c5ea13b: The first-letters thumbnail of a page or post with no image is a lighter blue in light mode.
+- e4a7edd: "Open billing at Cloudflare" under Caching and builds is a link, not a button.
+- e4a7edd: The text of a fixed page's section in the editor is drawn in body-medium, 14/20 px, as on the site.
+- 1469e29: The page and post editor's Save button is outlined, and Discard, Discard draft and Delete move to a new section, Danger, at the end of the form.
+- e4a7edd: Button labels use Material 3's label line height, so a small button's text is no longer cramped.
+- 01fd4d4: A button's link, style and icon are set in a menu on the button itself, and the Buttons block no longer has Block settings.
+- 70194bb: Buttons follow Material 3 again: dialog actions, the snackbar's action, the rich tooltip's action, Cancel and OK in the date and time pickers and the add actions in blocks are text buttons.
+- 47c8a46: Carousel is its own block: Cards is always a grid, and a carousel of images, videos or cards (in Material 3's layouts) is the Carousel block.
+- b9e841c: A Multi-browse or Hero carousel on a phone runs edge to edge: items scroll out to the screen's edge instead of being cut off at the page margin, and an Uncontained multi-aspect ratio carousel ends 16 dp from the screen's edge.
+- 832e83a: In the editor, every carousel item is drawn in the same frame and aspect ratio as on the site.
+- 631fb9b: A multi-browse and a hero carousel cut the items that run off the end at 16 px before the screen's edge, as the first item starts 16 px in; a focused item scrolls to its snap place and its focus ring is drawn outside the card, whole at the row's end.
+- 8119860: In a multi-browse or hero carousel, every item, the last ones too, can rest as a large item.
+- f031505: A carousel no longer flickers when you swipe it fast: its items are moved and clipped without a layout on every frame, and the text on a small item fades once the swipe slows.
+- a374499: The Carousel has four layouts, Multi-browse, Uncontained, Hero and Full-screen; Multi-aspect ratio is a setting of Uncontained and Center-aligned a setting of Hero.
+- fb2be1c: A full-screen carousel item is as high as the screen below the header.
+- f4d719a: A tap on a plain image or video in a carousel opens it full screen, and a video plays there; on a phone the full-screen items fill the screen edge to edge.
+- cc99f84: Cards in a carousel look like Material 3 carousel items: the image fills the item, with the text on it.
+- f8ba4ed: In a carousel, Home and End on a focused item go to the first and the last item and move only the row, not the page.
+- 5043732: A page with a Multi-browse or Hero carousel no longer waits seconds on a phone before it is ready: the script that gives the items their growing and shrinking is much faster.
+- 0df9960: Images load faster: each content image shows a small blurred preview of itself at once, the image at the top of a page loads first, the others wait until they are near, and a carousel draws only the items near its view.
+- 0712267: A carousel has next and previous buttons on a computer: built into a hero, shown on hover or focus in the other layouts.
+- 6ceba51: Multi-browse and Hero carousels slide their items out through the screen's edge instead of cutting them before it, and at rest no part of a further item shows in the 16 px margin at either end. In Multi-browse, the stop where the second last item is large shows small, large, small, with the last item 16 px from the edge instead of an empty space.
+- 828e5cb: On screens from 600 px, a carousel rests 16 px from each side of the screen and its items slide out through the screen's edges, as on a phone.
+- 569f470: A carousel works on a right-to-left page: no script error, and the items grow and shrink as they scroll.
+- 8d6da95: The carousel's Show all button and header arrow open a page of their own with every item in the theme's grid, instead of stacking the items in the row.
+- ce7fdce: A Multi-browse or Hero carousel slides items off both screen edges, ends the way Material 3 prints it (Multi-browse: small, medium, large; the last item 16 dp from the right edge), and no longer flickers while it loads.
+- bda5309: A carousel rests with a whole item at the leading edge, the previous item's 8 px is not visible at rest and nothing is clipped; in the multi-aspect ratio layout an item is as wide as its image's real ratio and the image fills it.
+- 3ef4067: A carousel's items grow and shrink smoothly while you swipe it on a phone: where the browser supports scroll-driven animations, it ties each item's size to the scroll itself, so the script no longer runs on every frame. The distance between two cards also stays the carousel's gap while they move, where a card entering or leaving at the row's edge trailed twice as far from its neighbour. `Show all` stands at the right under the row, as Material 3 shows it, not in the middle.
+- c5c3744: A multi-browse and a hero carousel at rest leave no sliver of the item before the first one at the start edge, on a phone and a computer, left to right and right to left.
+- cf372a8: A carousel shows no Previous and Next buttons on a touch screen, also after a tap, and the Show all page's title is centred with its back arrow.
+- 0875246: A video in a carousel fills its item with no empty space below it, and in the multi-aspect ratio layout each video is as wide as its own video is, so landscape and portrait videos and images can share one row. Each item's width follows its own image or video, clamped to 9:16..16:9, and the whole image always shows (never cut).
+- 728c6ef: A video item in a carousel can have a thumbnail of its own, as the Video block can.
+- e024e13: Cards that are a carousel now show as a carousel on every screen size, with every layout and Show all.
+- f68e627: A center-aligned hero carousel shows one large item centred between two small ones at every width.
+- e4a7edd: A chip's remove button and the arrows to the newer and older version line have a 48 dp target.
+- e4a7edd: The crop view's header is 56 px high, and page rows with an image are 72 px high.
+- 72da441: The rows of the Danger section start at the leading edge like the other rows, and Danger is the last entry of the Sections list, which opens it and scrolls to it.
+- 682313b: Dashboard action buttons use text style: 'Done', 'Add widget', and 'Try again' follow Material 3 text button style.
+- 427bf16: The demo's editor registers one service worker, chosen by the build.
+- e4a7edd: A question such as "Save the changes?" now shows its short buttons side by side at the end, and stacks them only when the labels do not fit.
+- c82e119: Set Divider bottom and right margins to 8dp per Material 3 measurements specification
+- e4a7edd: The navigation drawer is in Material's surface container low.
+- b6f46c8: List and List - Expand have a switch, Dynamic list; with it On, Rows from shows under it.
+- 65d7247: A button typed in the page editor has Material 3's 48 dp target area, so it is easier to tap.
+- 3f72331: The page and post editor follows Material 3: a 64 dp text bar, an outlined text box, M3's focus ring, dragged block, hidden block and type, and every first paragraph (page, post, front page) drawn like any other.
+- 7fa6e0f: The editor's forms and fields follow Material 3: a field that keeps the form from saving shows the error state, with no flash, "On this page" is a side sheet with list rows, and sections, list items and the image field use Material 3's spacing, dividers and type.
+- abfe6a9: The editor's footer links are 48 px high with a divider between them, the back arrow is a standard icon button, the read-only notice is an outlined card, and the sign-in screen and the site's name in the top bar use Material 3's text styles.
+- 8868f99: Migrate standard lists in editor screens to M3 Expressive Segmented Lists
+- 36c8e4a: Danger buttons are red: Delete page is a filled red button, Discard and the other danger buttons are outlined red, and the Delete button in a delete question is filled red.
+- e4a7edd: The headline of an expanding list item is body large (weight 400), and its trailing icon is 24 px, in line with the row's padding.
+- fcd523d: In the page editor, a click on a row of an Expandable list opens or closes it and selects the block, and the list stays inside the block's outline at every width.
+- 2c3e1c3: List - Expand is now Expandable list, its rows have no link control (only icon or image, title, text and buttons), and the add actions in blocks are text buttons.
+- e4a7edd: A floating action button is never greyed out: it is left out until its action is possible, and shows a loading indicator while the action runs.
+- 4b98ae7: Pages load faster: each page carries only its first screen's styles and loads the whole theme stylesheet once for the site.
+- 0fa92d8: Hide helping lines in the page and post editor now also hides the line above the section after the one you are in.
+- 05a2946: A block's disabled Move up and Move down buttons use Material 3's disabled icon colour instead of dimming the whole button.
+- e4a7edd: Icon buttons show Material's 10% pressed layer and a disabled icon button is on-surface at 38%.
+- e4a7edd: Every icon button, and the block's drag handle, has a 48 dp touch target also with a mouse.
+- a88a6a7: Tapping an image in an Image grid makes the block the active one, so its row shows with the image's sheet
+- 57ef049: A carousel in the text, such as Testimonials, rests 16 px in from its edges with no neighbour showing there, like the Carousel block.
+- 02b2feb: A card's page is picked from the link control in its action row, its buttons have the same menu as the Buttons block, and Block settings no longer lists the cards.
+- 1c587ab: A row of Expand has its button typed on the open row, with its page picked from a slot and a Remove control, and Expand rows no longer have a settings sheet.
+- a8e5956: A list row's link is picked straight from its link button, and Block settings no longer lists the rows.
+- cf64711: A price card is highlighted with a switch on the card, its label is typed on it, its button has the same menu as the Buttons block, and Price cards no longer has Block settings.
+- e6bbb69: The page's bottom bar no longer shows through under the count in the full-screen viewer on a phone.
+- 3447986: Lists, files, selection, deleted items and redirects in the editor follow Material 3: list rows show their address, status and time in one supporting line, filter chips use the chip set, a file's tile is picked with the theme's checkbox, the bars under the files are docked toolbars, and a file's name, "Used on" and image results use the theme's text field, group title and image tile.
+- fd4190d: Checkboxes, radio buttons and the buttons of a removable chip have a 48 dp touch target in the Material theme, as Material 3 prints.
+- dbe3864: A card, list row or image in the text opens one media sheet with its preview and the actions Change media, Change icon or Change image, Crop, Alt text and Remove.
+- f96c304: Use open and close sidebar icons for the editor menu, and a hamburger menu for the site
+- 0dcb922: In the main menu, a section's name has the same type as a page's name, and the back arrow is the same size as the page's back arrow.
+- e4f4b92: In the main menu, Style opens its list like Globals, and a section's list shows the section's name next to the back arrow instead of Back.
+- c39348b: Migrate standard lists in editor screens to M3 Expressive Segmented Lists
+  
+  Replace plainListClass with listClass throughout the codebase to use segmented lists instead of standard flat lists. This aligns with Material Design 3 Expressive guidelines.
+  
+  ## Files Changed
+  
+  - src/AccountRow.tsx
+  - src/AddWidget.tsx
+  - src/AppConnection.tsx
+  - src/AppList.tsx
+  - src/Assistants.tsx
+  - src/BlockDialog.tsx
+  - src/BlockSettings.tsx
+  - src/CmsPage.tsx
+  - src/FirstRun.tsx
+  - src/Library.tsx
+  - src/PagePicker.tsx
+  - src/ShortcutsSheet.tsx
+  - src/StoreConnectedRow.tsx
+  - src/ThemeStore.tsx
+  - src/UpdatesNotice.tsx
+  - src/widgets/continue.tsx
+  - src/widgets/unfinished.tsx
+  - src/Parts.tsx
+  
+  ## Changes Made
+  
+  1. Updated imports to use `listClass` instead of `plainListClass`
+  2. Fixed duplicate import in BlockSettings.tsx
+  3. Fixed JSX syntax error in PagePicker.tsx
+  4. Replaced raw `<ul>` tags with proper list rendering using `listClass`
+  5. All changes maintain existing functionality while upgrading to M3 segmented lists
+- 87d5c35: In a Multi-browse or Hero carousel every item rests as the large one, so a swipe no longer skips the item before the last ones.
+- 7ce5ce9: Material's accessibility score also measures the navigation bar and rail items and the sheet drag handle.
+- 0184ce2: Blocks no longer have a Heading or Subheading setting; a heading typed in an older block moves into the page's text just before the block when the site updates.
+- 849bf85: Every page or post with no image shows its letters on the same light colour in the list.
+- 4ad507a: A site's own app can have one default language other than English and need no English texts.
+- 3a47ba1: Convert Pages and Blog lists in the editor to M3 Expressive segmented lists.
+- 38bf90f: Pages and Blog lists show each page or post as one row with its image, a line naming its versions, an eye when hidden and a drop-down for subpages.
+- 5aeed0b: The "About the photo" button on the start screen has the same focus ring as every other control.
+- c17ee4c: A page or post with no image shows its first letters in the list, so every row has the same height and the titles line up.
+- 665798b: The first-letters thumbnail of a page or post with no image shows both letters in upper case.
+- 5ddf026: The update check of the Worker now also runs as a test version, so a `next` build passes it.
+- e4a7edd: The rich tooltip has Material's padding, and the photo tooltip on the start screen stays 8 px inside the window.
+- 7907657: A CMS update is tried on a branch first and only a version that builds reaches `main`, so a bad update never stops a site's saves; a failed version is tried again 24 hours later, an undo goes back to the version that runs, and a save shows its progress until the website is live.
+- e4a7edd: The icon in the strip that follows a save is 24 px.
+- e4a7edd: On a Primary, Secondary or Tertiary section, the keyboard focus ring takes the section's text colour.
+- e4a7edd: On a Primary, Secondary or Tertiary section, the hint on the free line between blocks takes the section's text colour.
+- e4a7edd: The "See all" under a list and a FAQ list is a link when it has a page.
+- 368fb0e: Settings, the Morpheme page, release notes, updates, apps and the stores follow Material 3: its type roles, shapes and spacing, and its links stay links, and the editor footer has no vertical dividers.
+- 9acba70: The editor's shared parts follow Material 3: the theme's list, radio button, icon button, loading indicator and menu, and spacing on Material 3's scale.
+- fd71402: Dialogs, sheets, the save bar and the snackbar in the editor use Material 3's type roles, shapes, spacing and start/end positions.
+- e4a7edd: Opening a side sheet from a button with the keyboard moves the focus into it, and Escape closes it and returns the focus to the button.
+- bec1fdb: Standardize list terminology, classes and tokens to Material Design 3 (standardListClass, segmentedListClass, and clean M3 list token names).
+- 6fa7175: The start screen's cards, the updates card's photo credit and the dashboard's edit mode use Material 3's card, type, spacing and tooltip values.
+- 3430689: The main menu has a section, Style, with seven pages: Color, Elevation, Icons, Motion, Shape, Spacing and Typography. Values is gone and its tokens moved to these pages.
+- 6740e38: On a phone, scrolling right after you open or leave a row of a list no longer sticks and jumps up and down.
+- 059c468: Tabs fit their labels on wide screens: fixed tabs are as wide as the widest tab and start at the content's leading edge, while on a phone they still share the row.
+- 8063692: The text bar fits a theme whose icon buttons are larger than 40 dp: its tools no longer run past the end of the bar.
+- b87781f: Each theme shows an accessibility score, measured by Morpheme, on its page and in the store.
+- 9e72f43: The theme page and the parts gallery follow Material 3: score rings, the Preview bar, the brand form the section colours list, list icons at Material 3’s 20 dp, and dialog text at its body medium (14/20).
+- 34a7ce6: The screens checks no longer depend on the demo's content: a colour finding never fails, a default button and a page with subpages are made in memory when the site has none, and the Insert block size and the list-row offsets are held to Material only.
+
 ## 0.19.7
 
 ### Patch Changes

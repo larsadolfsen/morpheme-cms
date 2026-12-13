@@ -143,7 +143,7 @@ const trail = (files, o) => run(trailing(files, o));
 
 test('trailing: docs and .claude only passes and names the commits ahead', async () => {
   const r = await trail([
-    { path: 'docs/a.md' },
+    { path: 'docs/m3-tokens/a.json' },
     { path: '.claude/skills/x/SKILL.md' },
     { path: 'AGENTS.md' },
     { path: '.agents/y' },
@@ -176,7 +176,7 @@ test('trailing: any shipped or release-relevant path blocks and is named', async
     'unknown/file',
     'docs/../src/x.ts',
   ]) {
-    const r = await trail([{ path: 'docs/a.md' }, { path }]);
+    const r = await trail([{ path: 'docs/m3-tokens/a.json' }, { path }]);
     assert.equal(r.ok, false, path);
     assert.equal(
       r.problems[0],
@@ -188,12 +188,12 @@ test('trailing: any shipped or release-relevant path blocks and is named', async
 test('trailing: a deleted shipped file and a rename from docs/ into src/ block', async () => {
   // Both names of a rename are listed, so the new name blocks; a deletion lists the old name.
   assert.equal((await trail([{ path: 'lib/gone.mjs' }])).ok, false);
-  const r = await trail([{ path: 'docs/a.md' }, { path: 'src/a.md' }]);
+  const r = await trail([{ path: 'docs/m3-tokens/a.json' }, { path: 'src/a.md' }]);
   assert.match(r.problems[0], /changed src\/a\.md since/);
 });
 
 test('trailing: next not an ancestor of main blocks, and so does a missing git', async () => {
-  const r = await trail([{ path: 'docs/a.md' }], { isAncestor: () => false });
+  const r = await trail([{ path: 'docs/m3-tokens/a.json' }], { isAncestor: () => false });
   assert.equal(r.ok, false);
   assert.match(r.problems[0], /^next is not built from this code/);
   assert.match((await run({ npmView: view({ gitHead: OTHER }) })).problems[0], /^next is not built from this code/);
@@ -219,7 +219,7 @@ test('trailing: a git error blocks with its message', async () => {
 });
 
 test('trailing: staging problems still fail a trailing next', async () => {
-  const r = await trail([{ path: 'docs/a.md' }], { fetch: route({ '/__staging/version': 500 }) });
+  const r = await trail([{ path: 'docs/m3-tokens/a.json' }], { fetch: route({ '/__staging/version': 500 }) });
   assert.equal(r.ok, false);
   assert.match(r.problems[0], /^staging does not run/);
 });
@@ -230,9 +230,13 @@ test('an equal gitHead still passes with no git inputs and gives no note', async
 });
 
 test('isUnshipped: the list', () => {
-  assert.equal(isUnshipped('docs/x/y.md'), true);
+  assert.equal(isUnshipped('docs/m3-tokens/y.json'), true);
+  assert.equal(isUnshipped('docs/superpowers/y.md'), true);
+  assert.equal(isUnshipped('docs/data.md'), false);
   assert.equal(isUnshipped('docsx/y.md'), false);
   assert.equal(isUnshipped('.changeset/README.md', '# Changesets'), false);
+  assert.equal(isUnshipped('.changeset/a.md', '---\n\n---\n\n\n'), true, 'the form Prettier writes');
+  assert.equal(isUnshipped('.changeset/a.md', "---\n'@morphemecms/cms': patch\n---\n"), false);
   assert.equal(isUnshipped('.changeset/config.json', EMPTY_CS), false);
   assert.equal(isUnshipped('.changeset/sub/a.md', EMPTY_CS), false);
   assert.equal(isUnshipped('package.json'), false);
@@ -240,9 +244,15 @@ test('isUnshipped: the list', () => {
 
 test('UNSHIPPED overlaps nothing in package.json `files` or in npm pack', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  const roots = UNSHIPPED.map((p) => p.split(/[ /*]/)[0]).filter(Boolean);
+  const roots = UNSHIPPED.map((p) =>
+    p
+      .replace(/\/\*\*$/, '')
+      .split(/[ *]/)[0]
+      .replace(/\/$/, ''),
+  ).filter(Boolean);
   for (const entry of pkg.files) {
-    const e = entry.replace(/^!/, '').replace(/^\.\//, '');
+    if (entry.startsWith('!')) continue;
+    const e = entry.replace(/^\.\//, '');
     for (const root of roots) {
       assert.ok(e !== root && !e.startsWith(`${root}/`), `package.json files names "${entry}", which UNSHIPPED says is never shipped`);
     }

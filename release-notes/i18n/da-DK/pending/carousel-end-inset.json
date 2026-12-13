@@ -1,6 +1,0 @@
-{
-  "id": "carousel-end-inset",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "En karrusel med flere størrelser og en hero-karrusel stopper 16 px før skærmkanten til højre, ligesom de starter 16 px inde til venstre"
-}

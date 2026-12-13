@@ -4,7 +4,7 @@
 // Run: npm run check:language, or node scripts/check-language.mjs; `--list-ids` prints every id and text finding as a `path:token` line and exits.
 // Depends on: lib/danish.mjs, lib/danishIds.mjs, scripts/pending-ids.mjs, Vite (loads the dictionaries), git (lists the files).
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, openSync, readFileSync, readSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import {
@@ -46,7 +46,8 @@ function isSkipped(path) {
 
 const names = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
   .split('\0')
-  .filter(Boolean);
+  .filter(Boolean)
+  .filter((path) => !path.startsWith('.agents/') && !lstatSync(`${root}${path}`, { throwIfNoEntry: false })?.isSymbolicLink());
 const paths = names.filter((path) => !isSkipped(path));
 
 const server = await createServer({

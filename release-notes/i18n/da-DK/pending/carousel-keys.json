@@ -1,6 +1,0 @@
-{
-  "id": "carousel-keys",
-  "kind": "line",
-  "mark": "improvement",
-  "text": "I en karrusel går Home og End til det første og det sidste element og ruller ikke længere siden"
-}

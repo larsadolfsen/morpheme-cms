@@ -1,0 +1,69 @@
+# Build with AI
+
+Morpheme gives an AI its docs, the site's content and names it already knows, so you can build a site by telling your AI what you want.
+
+```text
+Read https://morpheme.dev/llms.txt and the pages it links that you need.
+Then add a page to my Morpheme site that lists our three plans as cards.
+```
+
+## The docs
+
+The docs are written for people and AI alike. Each page is plain Markdown about one topic, and it starts with a one-sentence summary and a working example.
+
+| Where | What an AI finds there |
+| :--- | :--- |
+| [morpheme.dev/llms.txt](https://morpheme.dev/llms.txt) | The index: one line per page, with its link and summary, in the [llms.txt](https://llmstxt.org) format |
+| `node_modules/@morphemecms/cms/docs/` | The same docs for the version the site has installed |
+
+An AI reads the index first and then only the pages it needs. In a site's folder, the installed docs always match the code the site runs.
+
+## The site's MCP server
+
+Every site has an MCP server at `/mcp`, so an assistant such as Claude can read the site.
+
+1. In the editor, open **Settings** › **Assistants** and copy the address, such as `https://example.com/mcp`.
+2. Add it to your assistant as a custom connector.
+3. Sign in when the assistant asks. You sign in as you do in the editor, and the assistant reads the site as you. It stops working when you lose access to the site.
+
+| Tool | Gives |
+| :--- | :--- |
+| `site_info` | The site's name, language, theme and address, and how many pages, posts and apps it has |
+| `list_content` | The pages and posts, with their title, address, status and language |
+| `read_content` | One page or post: its fields, its text and its blocks |
+| `list_apps` | The installed apps, with their name, version and whether they're on |
+| `read_app_settings` | One app's settings. Secrets are left out |
+
+**Settings** › **Assistants** lists the connected assistants. **Disconnect** removes one.
+
+## Published data
+
+Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../foundations/data-model.md#published-data).
+
+## Names an AI already knows
+
+Morpheme uses the names of the standards it follows, so an AI that knows those standards writes the right names without guessing:
+
+| For | Names from |
+| :--- | :--- |
+| Content and its fields | [schema.org](https://schema.org), such as `BlogPosting`, `name` and `datePublished` |
+| Components and their variants | Material 3, such as `FilledCard` and `SegmentedList` |
+| Design tokens | Material 3's tokens, with the prefix `--mo-` |
+
+## Read more
+
+- [Your first site](first-site.md): make a site to build on
+- [Data model](../foundations/data-model.md): every type and field a site stores
+- [Data](../develop/data.md): how a site, theme, or app reads and saves content
+- [llms.txt](https://llmstxt.org): the format of the docs' index
+- [Model Context Protocol](https://modelcontextprotocol.io): the protocol behind the site's MCP server
+
+## What's missing
+
+- The MCP server's write tools. It saves through the storage interface, like the editor. See [Saving](../develop/data.md#saving).
+- An `AGENTS.md` in the starter, so an AI that opens a new site's folder finds these docs.
+- Recordings of the features that need one.
+
+## Open questions
+
+- Which features get a recording?
