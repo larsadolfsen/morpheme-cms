@@ -31,7 +31,7 @@ An image or a video is a block of its own, an `ItemList` like every other block:
 - **Image:** an entry whose `item` is an `ImageObject`
 - **Video:** an entry whose `item` is a `VideoObject`
 - **One image:** a list of one, like the example at the top of this page. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
-- **Page text:** holds only words: headings, paragraphs, and lists. Images, videos, and tables are blocks
+- **Page text:** holds only words: headings, paragraphs, lists, and simple tables. Images and videos are blocks, and so is a table that's a list of entries
 
 ### Every image is an ImageObject
 

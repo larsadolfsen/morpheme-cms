@@ -53,6 +53,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, with Data and Code in place of its Specs and Guidelines, because morpheme.dev is a developer guide.
 - A Tabs block links a few related pages as primary tabs, each with a label and an icon.
 - A page's divider is `---` in its text, drawn as Material 3's divider.
+- A table is either a simple Markdown table in a page's text, or a data table block whose rows are entries.
 - Material 3 has no form. `Form` is Morpheme's own block, built from the text field, checkbox, radio button, switch, slider, date picker, and time picker.
 - There's no Search block yet. When the header gets its own editor, a Search block goes in the header.
 

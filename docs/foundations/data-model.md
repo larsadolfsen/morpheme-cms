@@ -67,7 +67,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 }
 ```
 
-- **Text:** headings, paragraphs, lists, and tables are the page's own Markdown
+- **Text:** headings, paragraphs, lists, and simple tables are the page's own Markdown
 - **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. It's Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
 - **Owner:** a block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and a product keep their text in `text` too
@@ -104,7 +104,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown in `text`: headings, paragraphs, and lists. See [Page text](#page-text) | No |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |

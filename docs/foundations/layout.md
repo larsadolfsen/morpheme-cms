@@ -112,7 +112,7 @@ A value for the Storage column, as JSON in the entry's `item`:
 
 Use `additionalProperty` only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, goes in that field.
 
-Every table is a data table block. A table a writer pastes or types, or one from an import, becomes one automatically:
+A table is either a simple Markdown table in the page's text, or a data table block. A table a writer pastes or types stays Markdown, and the writer can turn it into a data table block, which stores it as entries:
 
 - **Row:** an entry
 - **First column:** the entry's `name`
