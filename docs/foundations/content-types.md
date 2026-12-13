@@ -111,7 +111,7 @@ The site's own settings and the business behind it are a row each too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
-| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme` and `revisionsKept` |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `revisionsKept`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
 
 The site, as JSON in the `data` column of its row:

@@ -1,6 +1,6 @@
 # Divider
 
-A divider is a thin line between parts of a list, a drawer, or a card
+A divider is a thin line between parts of a list, a navigation rail, or a card
 
 - A thin line that groups content
 - On the site: above an entry's buttons, when its `ListItem` has `divider`

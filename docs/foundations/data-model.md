@@ -308,10 +308,11 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
-| `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or a navigation bar, `bar` | It's an instruction to the theme, not a fact about the content |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 
 ## Read more
