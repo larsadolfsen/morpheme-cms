@@ -43,6 +43,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
         },
         "potentialAction": [
           {
+            "@id": "a6w9",
             "name": "Buy Pro",
             "target": "/buy/pro/"
           }
@@ -167,7 +168,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 
 ## IDs
 
-Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor assigns it on creation, and it never changes.
+Everything in the database has an `@id`: each page, post, block, global, and media file, each entry inside a block, and each item in a list inside them, like an action in `potentialAction`, a choice in `valueOptions`, an answer or extra field in `additionalProperty`, and an old address in `previousUrls`. The editor assigns it on creation, and it never changes.
 
 | Field | Holds | Changes |
 | :--- | :--- | :--- |
@@ -267,7 +268,7 @@ A row keeps two versions, so you can edit a live page without changing the site:
 - **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
-- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
+- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../develop/data.md#operations)
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
@@ -306,7 +307,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
-| `valueOptions` | On a form field: a radio button field's choices, each plain text | schema.org's `PropertyValueSpecification` has no field for a list of choices |
+| `valueOptions` | On a form field: a radio button field's choices, each with its own `@id` and its label in `name` | schema.org's `PropertyValueSpecification` has no field for a list of choices |
 | `templateFor` | On a template: what its pages show, like `BlogPosting`, `Product`, or `CollectionPage` | schema.org has no field for a page that lays out other pages |
 | `template` | On an item with a page: the template it uses, as a reference like `{ "@id": "t4k8" }`. Without it, the item uses its type's default | schema.org has no field for the layout a page uses |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |
@@ -341,8 +342,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
-None.
+- The default for `revisionsKept`. The test of a busy site in [Data](../develop/data.md#whats-missing) sets it.
 
 ## Open questions
 
-- What's the default for `revisionsKept`? Testing decides it, from how fast a busy site's history grows against the database's size limit.
+None.
