@@ -14,23 +14,16 @@ A modal navigation drawer opens over the content and its scrim, and closes when 
 The HTML of a modal navigation drawer:
 
 ```html
-<dialog id="drawer" class="mo-navigation-drawer mo-is-modal" aria-label="Main menu">
-  <nav aria-label="Main menu">
-    <ul>
-      <li><a class="mo-navigation-drawer__item" href="/menu/">Menu</a>
-        <ul>
-          <li><a class="mo-navigation-drawer__item" href="/menu/lunch/">Lunch</a></li>
-        </ul>
-      </li>
-      <li><a class="mo-navigation-drawer__item" href="/contact/" aria-current="page">Contact</a></li>
-    </ul>
+<dialog id="drawer" class="mo-navigation-drawer mo-is-modal" aria-label="Editor">
+  <nav aria-label="Editor">
+    <a class="mo-navigation-drawer__item" href="/editor/pages/" aria-current="page">Pages</a>
+    <a class="mo-navigation-drawer__item" href="/editor/posts/">Posts</a>
+    <a class="mo-navigation-drawer__item" href="/editor/media/">Media</a>
   </nav>
-  <a class="mo-button" href="/book/">Book a table</a>
 </dialog>
 ```
 
-- The drawer is a modal `dialog`, opened with `showModal()`, so the page behind it is inert and Escape closes it.
-- The header's button follows the menu at the bottom of the drawer.
+- The drawer is a modal `dialog`, opened with `showModal()`, so the editor behind it is inert and Escape closes it.
 
 ## Tokens
 

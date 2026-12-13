@@ -90,7 +90,7 @@ Globals are shown across the site, not in one page's blocks. Each one's data has
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
 | Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
-| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation drawer](../components/navigation-drawer/overview.md), and [Menu](../components/menu/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |

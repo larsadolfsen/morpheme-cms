@@ -47,7 +47,7 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 
 ## Where Morpheme uses it
 
-- **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the navigation drawer.
+- **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the site's navigation rail.
 - **Editor:** Dividers group the editor's lists, menus, and footer.
 
 ## Fields

@@ -69,7 +69,7 @@ The mobile menu, as JSON in the `data` column of its row:
 
 ## Fields
 
-The mobile menu is a `SiteNavigationElement` global, like the [main menu](../navigation-drawer/overview.md#fields):
+The mobile menu is a `SiteNavigationElement` global, like the [main menu](../navigation-rail/overview.md#fields):
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -99,7 +99,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## Read more
 
-- [Navigation drawer](../navigation-drawer/overview.md#fields), for the menus' data
+- [Navigation rail](../navigation-rail/overview.md#fields), for the menus' data
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/tabs/overview), [Specs](https://m3.material.io/components/tabs/specs), [Guidelines](https://m3.material.io/components/tabs/guidelines), and [Accessibility](https://m3.material.io/components/tabs/accessibility) of tabs in Material 3
 

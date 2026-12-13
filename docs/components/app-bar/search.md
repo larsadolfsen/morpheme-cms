@@ -39,7 +39,7 @@ The site writes this HTML for it:
 
 ```html
 <header class="mo-app-bar mo-is-search">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
     <span class="mo-icon" aria-hidden="true">menu</span>
   </button>
   <a class="mo-app-bar__title" href="/">Harbor Café</a>

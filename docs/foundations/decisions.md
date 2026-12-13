@@ -46,6 +46,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
 - Every Material 3 component the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group.
 - Promotions are shown across the site too, so they move from Content to Globals.
+- The site's main menu on a narrow screen is a modal expanded navigation rail, as Material 3 Expressive recommends instead of the navigation drawer. The editor keeps the navigation drawer for its own navigation.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 
 ## Data model
