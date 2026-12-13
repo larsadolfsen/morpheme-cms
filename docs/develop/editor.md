@@ -23,7 +23,7 @@ Three roles come with every site:
 | Editor | Write, publish, and archive all content, edit globals and promotions, and read messages |
 | Writer | Write and save drafts of their own pages and posts. An editor or an admin publishes them |
 
-You can add roles of your own, like a shop manager who edits only products, by choosing the role's permissions:
+The roles are made of permissions. Morpheme checks the permissions, not the role's name, so an app can add roles of its own, like a shop manager who edits only products:
 
 | Permission | Lets a person |
 | :--- | :--- |
@@ -38,10 +38,12 @@ You can add roles of your own, like a shop manager who edits only products, by c
 | `apps` | Install, set up, and remove apps |
 | `accounts` | Add accounts, and give them roles |
 
-- **Limited to types:** a role can be limited to some content types, like `Product`, so its permissions apply only to them
-- **Apps:** an app can add permissions for what it adds, like a booking app's `bookings`
+- **More roles:** come from an app, which can also limit a role to some content types, like `Product`
+- **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
 - **Admin:** keeps every permission, and a site always has at least one admin
 
+
+## Write
 
 - **In place:** the editor shows a page as the site does, with the site's theme, and you type right on it
 - **Insert menu:** adds a block. Each [component](collections.md#components) is its own choice, such as Filled card or Data table
@@ -79,4 +81,3 @@ You can add roles of your own, like a shop manager who edits only products, by c
 ## Open questions
 
 - Which sign-in provider does Morpheme use, and does it work on every cloud?
-- Can a role's permissions differ per page, like a writer who may edit one section of the site?

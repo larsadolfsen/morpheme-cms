@@ -81,7 +81,7 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 
 - **Public:** the JSON-LD publishes a `Person` as the post's `author`
 - **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. `role` refers to a `Role` row by its `@id`, like `{ "@id": "editor" }`. See [Public and private](data-model.md#public-and-private)
-- **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. The three that come with every site have fixed `@id`s: `admin`, `editor`, and `writer`. See [Roles](../develop/editor.md#roles)
+- **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](../develop/editor.md#roles)
 - **Guest author:** a `Person` without those fields, so they can't sign in
 
 ## Globals
