@@ -11,8 +11,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SiteNavigationElement` | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
 | `@id` | Always `mobile-menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `name` | The menu's name, like `Mobile menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
-| `url` | On an item: a path, like `/book/` | schema.org, [Thing](https://schema.org/Thing) |
+| `name` | The menu's name, like `Mobile menu`. On an item: its label, when it isn't the page's name | schema.org, [Thing](https://schema.org/Thing) |
+| `about` | On an item: its page, by reference, like `{ "@id": "p3m8q" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 | `hasPart` | The items, in order | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
 ## Example
@@ -28,14 +28,17 @@ The mobile menu, as JSON in the `data` column of its row:
     {
       "@type": "SiteNavigationElement",
       "@id": "n4m2",
-      "name": "Menu",
-      "url": "/menu/"
+      "about": {
+        "@id": "p3m8q"
+      }
     },
     {
       "@type": "SiteNavigationElement",
       "@id": "n5b8",
       "name": "Book",
-      "url": "/book/"
+      "about": {
+        "@id": "p9b4k"
+      }
     }
   ]
 }
@@ -47,9 +50,10 @@ The mobile menu is a `SiteNavigationElement` global, like the [main menu](../nav
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `name` | An item | The tab's label |
-| `url` | An item | The page the tab opens |
+| `about` | An item | The page the tab opens. Its name is the tab's label |
+| `name` | An item | The tab's label instead of the page's name |
 
+- **Built in Globals:** a writer builds it under **Globals › Mobile menu**, picking pages, as for the [main menu](../navigation-rail/data.md#fields)
 - **Always primary tabs:** the mobile menu stores no `componentType`. It sits under the header and holds the main pages, which Material 3 gives primary tabs. Secondary tabs go only below primary tabs
 
 ## Tabs block
