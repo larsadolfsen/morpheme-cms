@@ -163,4 +163,4 @@ None.
 ## Open questions
 
 - Which sign-in provider works on every cloud?
-- Which hosted SQLite serves sites on AWS, Azure, and Firebase, and are D1's size and read limits on the free plan enough?
+- Which hosted SQLite serves sites on AWS, Azure, and Firebase?

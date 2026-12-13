@@ -29,6 +29,17 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 - **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
 - **Backups:** content is backed up by its service's own backups and by [`morpheme export`](cli.md), whose files `morpheme import` reads back
 
+D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
+
+| Limit | Free | Workers Paid |
+| :--- | :--- | :--- |
+| One database | 500 MB | 10 GB |
+| Rows read | 5 million a day | 25 billion a month included |
+| Rows written | 100,000 a day | 50 million a month included |
+| Queries per request | 50 | 1,000 |
+| Restore to an earlier point | 7 days back | 30 days back |
+
+
 ## Rows
 
 Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](../foundations/data-model.md#rows) for the columns.
@@ -143,9 +154,8 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-None.
+- A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which sets the default for `revisionsKept`.
 
 ## Open questions
 
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase?
-- Are D1's size and read limits on the free plan enough for a site?

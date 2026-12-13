@@ -341,8 +341,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
-None.
+- The default for `revisionsKept`. The test of a busy site in [Data](../develop/data.md#whats-missing) sets it.
 
 ## Open questions
 
-- What's the default for `revisionsKept`? Testing decides it, from how fast a busy site's history grows against the database's size limit.
+None.
