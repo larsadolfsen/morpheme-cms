@@ -72,6 +72,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - A radio button field stores its choices in `valueOptions`, plain text, on its `PropertyValueSpecification`; the message stores the pick under `valueName`.
 - The mobile menu stores no `componentType`: it's always primary tabs, as Material 3 places primary tabs under the app bar for the main destinations.
 - The menus are built under Globals. A menu item for a page stores it in `about` by `@id`; its label is the page's name unless the writer gives it a `name`. `url` is only for addresses outside the site.
+- Sign-in goes through the sign-in interface (`start`, `finish`, `signOut`), with one implementation per provider, GitHub first. `src/site/config.ts` names it, like `signIn: 'github'`. Morpheme maps the provider's user ID to a `Person` by `identifier`.
 - Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
 - The storage interface's `list` takes a collection's `filter`, and its nine operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
 - A saved block is a block saved with its content under a name, in Globals › Saved blocks. Inserting one places a copy. It's a block row with no page.
@@ -161,5 +162,4 @@ None.
 
 ## Open questions
 
-- Which sign-in provider works on every cloud?
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase, and are D1's size and read limits on the free plan enough?

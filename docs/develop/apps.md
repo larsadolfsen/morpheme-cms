@@ -112,6 +112,21 @@ Code reaches a site only through the deploy interface, the same way content reac
 - **Hosts:** Cloudflare is the first implementation. Running Morpheme on another host means implementing the storage interface and the deploy interface for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side, on Cloudflare the site's Worker, calls the interface, and only the host's implementation knows how that host builds and publishes
 
+## The sign-in interface
+
+People sign in to the editor and the MCP server only through the sign-in interface. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and each provider implements them:
+
+| Operation | Does |
+| :--- | :--- |
+| `start` | Sends the person to the provider to sign in |
+| `finish` | Takes the provider's answer, and returns the provider's user ID and the person's email |
+| `signOut` | Ends the session |
+
+- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](editor.md#roles)
+- **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
+- **Providers:** GitHub is the first implementation. Another provider, like Google, is a new implementation, and nothing else in the CMS changes
+- **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
+
 ## app.json
 
 | Field | Required | Value |
