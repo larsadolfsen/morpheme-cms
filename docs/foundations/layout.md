@@ -135,5 +135,4 @@ Blocks are edited inline, so a writer edits it like any table.
 
 ## Open questions
 
-- Is `additionalProperty` a deviation from schema.org on the types that schema.org doesn't list it on?
 - Is 12 columns right for a wide screen?

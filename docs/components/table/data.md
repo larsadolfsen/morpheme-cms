@@ -25,7 +25,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `image` | On the `item`: a reference to a media record, like `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
 | `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `offers` | On the `item`: the price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` | schema.org, [Product](https://schema.org/Product) |
-| `additionalProperty` | On the `item`: one column each: a `PropertyValue` with the column header in `name` and the cell in `value` | schema.org, [additionalProperty](https://schema.org/additionalProperty) |
+| `additionalProperty` | On the `item`: one column each: a `PropertyValue` with the column header in `name` and the cell in `value` | schema.org, [additionalProperty](https://schema.org/additionalProperty). On a type that doesn't list it: Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `url` | On the `item`: a path, like `/products/basic/` | schema.org, [Thing](https://schema.org/Thing) |
 | `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
 
@@ -109,4 +109,4 @@ None.
 
 ## Open questions
 
-- Is `additionalProperty` a deviation from schema.org on an `item` type that schema.org doesn't list it on? schema.org lists it on some types, like `Product` and `Place`.
+None.
