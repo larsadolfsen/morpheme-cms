@@ -21,7 +21,7 @@ The HTML of a docked toolbar:
 
 ## Tokens
 
-To restyle the docked toolbar, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.toolbar.docked.json` and `docs/m3-tokens/md.comp.toolbar.standard.json`.
+To restyle the docked toolbar, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.toolbar.docked` and `md.comp.toolbar.standard`.
 
 ```css
 :root {

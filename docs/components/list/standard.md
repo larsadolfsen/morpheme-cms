@@ -52,7 +52,7 @@ The `svg` content is the icon's paths, left out here. The `alt` is empty because
 
 ## Tokens
 
-A theme that uses the standard list fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.list.json`.
+A theme that uses the standard list fills these tokens. The values come from the token set `md.comp.list`.
 
 ```css
 :root {

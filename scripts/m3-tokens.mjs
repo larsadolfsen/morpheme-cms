@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // m3-tokens.mjs: a tokens-only copy of the Material 3 design tokens published on m3.material.io.
 //
-// Usage: node scripts/m3-tokens.mjs docs/m3-tokens [--delay=1000] [--contexts] [--md]
+// Usage: node scripts/m3-tokens.mjs scripts/m3-tokens [--delay=1000] [--contexts] [--md]
 //
 // Run by hand when M3 changes, never in CI (plans/2026-11-20-0-19-5-material-3-tokens.md, The token copy).
 // By default each token keeps its reference, its public M3 value (Audience 3P) in light and dark, and its

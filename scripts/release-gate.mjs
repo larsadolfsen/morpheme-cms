@@ -8,7 +8,7 @@
 // into main, so HEAD^1 is the main commit that is about to be released; after the merge HEAD^1 is the same commit):
 //   (a) `npm view @morphemecms/cms@next gitHead` equals HEAD^1. The Release PR adds only the version and the changelog, so the `next` build
 //       of that main commit is the code that will be `latest`. It may also be an ancestor of HEAD^1 when every path changed since is
-//       on UNSHIPPED (docs/m3-tokens, docs/superpowers, agent files, an empty changeset): such commits change nothing in the package, so the bytes staging ran are
+//       on UNSHIPPED (scripts/m3-tokens, scripts/mo-names-map.json, agent files, an empty changeset): such commits change nothing in the package, so the bytes staging ran are
 //       the bytes released (plan 2026-11-22-release-gate-unshipped-commits.md). Anything else, or any git error, blocks.
 //   (b) GET <STAGING_URL>/__staging/version answers 200 with the exact installed version as plain text (trimmed; written at build time by
 //       morpheme-staging). A static file proves the build and the deploy, not that pages render, so also:
@@ -25,8 +25,8 @@ export const PAGE_PATHS = ['/', '/editor/'];
 
 /** Paths the package never ships. `package.json` `files` must not reach any of them (tested). Fails closed: a path not named blocks. */
 export const UNSHIPPED = [
-  'docs/m3-tokens/**',
-  'docs/superpowers/**',
+  'scripts/m3-tokens/**',
+  'scripts/mo-names-map.json',
   '.claude/**',
   '.agents/**',
   'AGENTS.md',
@@ -40,8 +40,8 @@ export const UNSHIPPED = [
  */
 export function isUnshipped(path, content) {
   if (
-    path.startsWith('docs/m3-tokens/') ||
-    path.startsWith('docs/superpowers/') ||
+    path.startsWith('scripts/m3-tokens/') ||
+    path === 'scripts/mo-names-map.json' ||
     path.startsWith('.claude/') ||
     path.startsWith('.agents/')
   )

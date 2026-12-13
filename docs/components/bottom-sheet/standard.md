@@ -26,7 +26,7 @@ The HTML of a standard bottom sheet:
 
 ## Tokens
 
-To change the standard bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
+To change the standard bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.sheet.bottom`.
 
 ```css
 :root {

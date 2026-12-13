@@ -33,7 +33,7 @@ This markup is Morpheme's choice:
 
 ## Tokens
 
-To change the connected button group in your theme, set these tokens. They're the small size's, with values from the token file `docs/m3-tokens/md.comp.button-group.connected.small.json` and dp written as CSS `px`. Every size has the same six tokens, each size with its own values.
+To change the connected button group in your theme, set these tokens. They're the small size's, with values from the token set `md.comp.button-group.connected.small` and dp written as CSS `px`. Every size has the same six tokens, each size with its own values.
 
 ```css
 :root {

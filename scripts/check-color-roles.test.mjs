@@ -87,7 +87,7 @@ test('section-roles: a role in a section scope is the M3 pair for that kind of s
 
 test('SECTION_ROLES names only roles of M3 and pairs of a container with its on-colour', () => {
   const m3 = new Set(
-    JSON.parse(readFileSync(new URL('../docs/m3-tokens/md.sys.color.json', import.meta.url), 'utf8')).tokens.map((t) =>
+    JSON.parse(readFileSync(new URL('./m3-tokens/md.sys.color.json', import.meta.url), 'utf8')).tokens.map((t) =>
       t.token.replace('md.sys.color.', ''),
     ),
   );

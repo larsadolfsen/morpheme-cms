@@ -33,7 +33,7 @@ Each radio button is an `input` of type `radio` inside its `label`. The set is a
 
 ## Tokens
 
-To change the radio button in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.radio-button.json`.
+To change the radio button in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.radio-button`.
 
 ```css
 :root {

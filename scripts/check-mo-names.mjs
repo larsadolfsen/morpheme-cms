@@ -33,7 +33,7 @@ export function problemsOf(counts) {
     for (const metric of METRICS)
       if (row[metric])
         out.push(
-          `${file}: ${row[metric]} ${LABEL[metric]}. A name of ours starts with mo- (docs/class-names.md); write the new one, or find the old one in docs/superpowers/plans/mo-names/map.json. Nothing is allowed to stay: not ours means a reason in NOT_RENAMED (scripts/mo-names.mjs).`,
+          `${file}: ${row[metric]} ${LABEL[metric]}. A name of ours starts with mo- (docs/class-names.md); write the new one, or find the old one in scripts/mo-names-map.json. Nothing is allowed to stay: not ours means a reason in NOT_RENAMED (scripts/mo-names.mjs).`,
         );
   return out;
 }

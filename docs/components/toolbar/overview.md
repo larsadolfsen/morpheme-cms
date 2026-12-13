@@ -13,7 +13,7 @@ A toolbar holds the actions for what's on screen, like the action bar's buttons
 | [Docked toolbar](docked.md) |
 | [Floating toolbar](floating.md) |
 
-Each variant comes in standard or vibrant colors. Vibrant is the token file `docs/m3-tokens/md.comp.toolbar.vibrant.json`.
+Each variant comes in standard or vibrant colors. Vibrant is the token file `md.comp.toolbar.vibrant`.
 
 ## Where Morpheme uses it
 
