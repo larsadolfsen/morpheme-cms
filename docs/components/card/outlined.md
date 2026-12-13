@@ -62,8 +62,6 @@ The `h2` is the page's own text right above the block, and names the list with `
       <div class="mo-card__body">
         <div class="mo-card__headline">Fast</div>
         <div class="mo-card__supporting">Pages served from the edge.</div>
-        <div class="mo-card__content">
-        </div>
       </div>
     </a>
   </li>
