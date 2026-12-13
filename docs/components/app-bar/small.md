@@ -28,7 +28,7 @@ The site renders it as this HTML:
 
 ## Tokens
 
-To change the small app bar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.small.json`.
+To change the small app bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.small.json`.
 
 ```css
 :root {

@@ -14,6 +14,7 @@ The site's `theme` setting names its theme by id. You change it in the editor, w
 
 - **Base theme:** ships with Morpheme, and every other theme builds on it
 - **Its id:** `material`, the same as its name
+- **Every token has a value:** the base theme sets every Material 3 system token, from color to spacing and elevation, and every component token with Material 3's value. A component or an app can read any token and always gets a value
 - **Its files:** in the `@morphemecms/cms` package, in `node_modules/@morphemecms/cms/theme/`, not in `src/themes/`. Read its `styles/` to see the value of every token, and change them in your own theme, never there: an update of Morpheme replaces the package
 
 ## Make a theme
@@ -36,6 +37,14 @@ The tokens a theme changes, in its `styles/global.css`:
 
 - **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
 - **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
+
+## Icons
+
+Every icon has its Material Symbols name, like `location_on`, in the site, the editor, and the data. The site and the editor draw each icon from the theme's own icons in `src/themes/<id>/icons/`, or else from the icon pack the site uses.
+
+- **The pack has every icon Morpheme uses:** every icon the site and the editor show is in the default icon pack, and in every other pack Morpheme offers
+- **Your own icons:** an SVG file in `icons/` named after the Material Symbols icon it replaces, like `location_on.svg`, and `location_on-fill.svg` for its filled version
+- **An icon no pack has:** Material Symbols draws it, so an icon a writer picks always shows
 
 ## Accessibility rating
 

@@ -20,7 +20,7 @@ The site renders it as this HTML:
 
 ## Tokens
 
-To change the text button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.button.text.json`.
+To change the text button in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.button.text.json`.
 
 ```css
 :root {

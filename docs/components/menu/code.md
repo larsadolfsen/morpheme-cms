@@ -42,7 +42,7 @@ The site's submenus are links in a list, because a site's navigation is a disclo
 
 ## Tokens
 
-To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`.
+To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`.
 
 ```css
 :root {

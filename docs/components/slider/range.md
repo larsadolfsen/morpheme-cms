@@ -23,7 +23,7 @@ The HTML of a range slider:
 
 ## Tokens
 
-To restyle the range slider, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.slider.json`.
+To restyle the range slider, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.slider.json`.
 
 ```css
 :root {

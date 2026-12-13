@@ -19,7 +19,7 @@ The HTML of a plain tooltip:
 
 ## Tokens
 
-To restyle the plain tooltip, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.plain-tooltip.json`.
+To restyle the plain tooltip, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.plain-tooltip.json`.
 
 ```css
 :root {

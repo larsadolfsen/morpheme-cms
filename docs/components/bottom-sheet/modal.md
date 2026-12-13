@@ -26,7 +26,7 @@ The HTML of a modal bottom sheet:
 
 ## Tokens
 
-To change the modal bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
+To change the modal bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
 
 ```css
 :root {

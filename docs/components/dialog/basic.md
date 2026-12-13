@@ -32,7 +32,7 @@ The HTML of a basic dialog:
 
 ## Tokens
 
-To change the basic dialog in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.dialog.json`.
+To change the basic dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.dialog.json`.
 
 ```css
 :root {

@@ -36,7 +36,7 @@ A checkbox is an `input` of type `checkbox` inside its `label`, so a click on th
 
 ## Tokens
 
-To change the checkbox in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.checkbox.json`.
+To change the checkbox in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.checkbox.json`.
 
 ```css
 :root {
