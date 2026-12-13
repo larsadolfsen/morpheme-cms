@@ -23,7 +23,7 @@ A post's fields, as JSON in the `data` column of its row. Its Markdown is in `te
 
 ## Pages, posts, and products
 
-Each page, post, and product has a schema.org type. Its fields use that type's names.
+Each page, post, and product has a schema.org type, and its fields use that type's names.
 
 | Content | Type | Fields it adds |
 | :--- | :--- | :--- |
@@ -35,7 +35,7 @@ Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 ### Page types
 
-A page is a `WebPage` unless the user gives it a more specific type. The user decides it in one of two places, and the CMS never guesses:
+A page is a `WebPage` unless you give it a more specific type. You choose it in one of two places, and the CMS never guesses:
 
 | Where | Page | `@type` |
 | :--- | :--- | :--- |
@@ -48,13 +48,13 @@ A page is a `WebPage` unless the user gives it a more specific type. The user de
 | The page's "Page type" setting | A page that lists other pages, like a product overview | `CollectionPage` |
 | Made by the site | Each tag page | `CollectionPage` |
 
-- A site has one of each Default page. A type a site can have many of is set on the page itself
-- A post is a `BlogPosting` on a plain `WebPage`. The `BlogPosting` names its page with `mainEntityOfPage`
-- An FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A product page with questions stays a product page
+- **Default pages:** a site has one of each. A type a site can have many of is set on the page itself
+- **Posts:** a post is a `BlogPosting` on a plain `WebPage`, and the `BlogPosting` names its page with `mainEntityOfPage`
+- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A product page with questions stays a product page
 
 ### Tags and SEO words
 
-A post or page has tags and SEO words. They're separate, and the writer fills each in on its own:
+A post or page has tags and SEO words. They're separate, and the writer fills in each one on its own:
 
 | Field | Holds | Example |
 | :--- | :--- | :--- |
@@ -62,7 +62,7 @@ A post or page has tags and SEO words. They're separate, and the writer fills ea
 | `focusKeyword` | The word the SEO check looks for in the title and first paragraph | `"vegan lasagne"` |
 | `relatedKeywords` | More words that link to the post from other pages | `["lasagne without cheese"]` |
 
-`keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do, not what the content is.
+`keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do rather than say what the content is.
 
 ### People
 
@@ -79,13 +79,13 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 }
 ```
 
-- A `Person` is public: the JSON-LD publishes it as the post's `author`
+- **Public:** the JSON-LD publishes a `Person` as the post's `author`
 - **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. See [Public and private](data-model.md#public-and-private)
-- A guest author is a `Person` without those fields, so they can't sign in
+- **Guest author:** a `Person` without those fields, so they can't sign in
 
 ## Globals
 
-Globals are shown across the site, not in one page's blocks. Each one's data has a schema.org type in `@type`:
+Globals show across the site, not in one page's blocks. Each global's data has a schema.org type in `@type`:
 
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
@@ -99,15 +99,15 @@ Globals are shown across the site, not in one page's blocks. Each one's data has
 
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
-- WP in `WPHeader`, `WPFooter`, and `WPSideBar` means web page, not WordPress. They're schema.org's own names
-- The editor shows the plain names. Only the data uses the schema.org types
-- A notice's text is in `description`, and the time it stops showing is in `expires`
-- A promotion's `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
-- Each component page has the global's fields, its stored JSON, and the markup the site writes
+- **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
+- **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
+- **Notice:** its text is in `description`, and the time it stops showing is in `expires`
+- **Promotion:** its `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+- **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
 
 ### The site and the business
 
-The site's own settings and the business behind it are a row each too:
+The site's own settings and the business behind it are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
@@ -128,13 +128,13 @@ The site, as JSON in the `data` column of its row:
 }
 ```
 
-- **The theme** is chosen in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
-- **The business** is read by the footer, the header's phone button, and the JSON-LD, so its details are stored once
-- `theme` and `revisionsKept` are Morpheme's own fields, and the JSON-LD leaves them out
+- **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
+- **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
+- **Morpheme's own fields:** `theme`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
 
 ## Item types
 
-`item` can be any schema.org type. Use the most specific type the content is:
+`item` can be any schema.org type. Use the most specific type that fits the content:
 
 | Type | Use it when the content is | Fields it adds |
 | :--- | :--- | :--- |
@@ -151,7 +151,7 @@ The site, as JSON in the `data` column of its row:
 
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
-The type says what the content is, not how it looks. A list of questions stays a list of `Question` items when you show it as cards.
+The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
 
 ## Price
 
@@ -175,12 +175,12 @@ A price is in the `offers` of an `item` whose type takes them, like `Product`, `
 }
 ```
 
-- `price` is a number, like `19`, never text like `€19`
-- `priceCurrency` is a three-letter ISO 4217 code, like `EUR`, `USD`, or `DKK`
-- `priceSpecification.unitText` is the unit, like `per month`
-- The site formats the price for the reader
+- **`price`:** a number, like `19`, never text like `€19`
+- **`priceCurrency`:** a three-letter ISO 4217 code, like `EUR`, `USD`, or `DKK`
+- **`priceSpecification.unitText`:** the unit, like `per month`
+- **Format:** the site formats the price for the reader
 
-A component without a place for the price doesn't show it, and keeps it. A card never shows a price.
+A component without a place for the price keeps it but doesn't show it. A card never shows a price.
 
 ## Read more
 

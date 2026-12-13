@@ -37,20 +37,20 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 
 - Every Material 3 component, style and layout, and how Morpheme implements each one.
 - The data model as schema.org describes it.
-- Morpheme as it should be, never the code as it is today. A page never says what the code does now.
+- Morpheme as it should be, never the code as it is today. No page says what the code does now.
 - Each page ends with What's missing, what the page doesn't specify yet, and Open questions, what isn't decided yet.
-- Only features that Material 3 or Morpheme has. Nothing is invented. There is no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
-- Price cards and testimonials are not Material 3 components. Each becomes an app, so the CMS has no pages for them.
-- The notice is not a block. It's shown across the site, so it becomes its own page under Globals in the editor, beside the header and the footer. A [banner](../components/banner/overview.md) shows it.
+- Only features that Material 3 or Morpheme has, and nothing invented. There's no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
+- Price cards and testimonials aren't Material 3 components. Each becomes an app, so the CMS has no pages for them.
+- The notice isn't a block. It shows across the site, so it's its own page under Globals in the editor, beside the header and the footer. A [banner](../components/banner/overview.md) shows it.
 - Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts.
 - Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
-- Every Material 3 component the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group.
-- Promotions are shown across the site too, so they move from Content to Globals.
+- Every Material 3 component that the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group instead.
+- Promotions show across the site too, so they move from Content to Globals.
 - The site's main menu on a narrow screen is a modal expanded navigation rail, as Material 3 Expressive recommends instead of the navigation drawer. The site setting `mobileNavigation` can show it in a navigation bar instead.
 - The editor uses the navigation rail on medium and wide screens, and a navigation bar on a narrow one, as Material 3 recommends for compact windows.
 - Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it.
-- A grid is a layout in Material 3, not a component, so it is described under layouts.
-- Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, and Data and Code replace its Specs and Guidelines, because morpheme.dev is a developer guide.
+- In Material 3, a grid is a layout, not a component, so it's described under layouts.
+- Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, with Data and Code in place of its Specs and Guidelines, because morpheme.dev is a developer guide.
 - A Tabs block links a few related pages as primary tabs, each with a label and an icon.
 - A page's divider is `---` in its text, drawn as Material 3's divider.
 - Material 3 has no form. `Form` is Morpheme's own block, built from the text field, checkbox, radio button, switch, slider, date picker, and time picker.
@@ -64,13 +64,13 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Changing `componentType` never changes or drops data.
 - An `item` takes the most specific schema.org type its content is, and `Thing` when no other type fits.
 - Everything in the database has an `@id` that never changes. A reference is an object with only the `@id`, like `{ "@id": "m3q7z" }`, never a name or a path, so renaming a page never breaks it.
-- The variant that the code stores as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
+- The variant stored as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
 - A variant can have its own component in the code because people use it differently, for example the standard list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
-- The schema.org JSON-LD that a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
+- The schema.org JSON-LD a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
 
 ## Deviations from schema.org
 
-schema.org has no term for how a list looks. Morpheme adds two fields of its own, named in schema.org's pattern:
+schema.org has no term for how a list looks, so Morpheme adds two fields of its own, named in schema.org's pattern:
 
 | Field | Value |
 | :--- | :--- |
@@ -81,23 +81,23 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 - Morpheme must be a true alternative to WordPress, for small and large sites alike.
 - Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
-- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site. There's one way to render, on every site.
+- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without a rebuild. Every site renders the same way.
 - A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
-- A block belongs to the page that places it, and is archived with the page. A block whose line a save leaves out is archived too. Anything that shows on every page is a global.
+- A block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too. Anything that shows on every page is a global.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
-- What visitors create, like the cookie banner's consent log, stays in a database.
+- What visitors create, like the cookie banner's consent log, is stored in a database.
 - A sent form is a private `Message` row, which only signed-in people with the right role can read. It's left out of exports and backups unless the site owner asks.
-- Messages aren't encrypted by Morpheme. The service encrypts its data at rest, and the storage interface decides who may read a message.
-- The site setting `messagesKeptDays` says how long messages are kept, and the editor can delete one message for good, for GDPR.
+- Morpheme doesn't encrypt messages. The service encrypts its data at rest, and the storage interface decides who may read a message.
+- The site setting `messagesKeptDays` sets how long messages are kept, and the editor can delete a single message for good, for GDPR.
 - Morpheme sends no email. An SMTP app sends each new message by email.
 - A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
-- Images and videos are in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
-- The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows its service.
+- Images and videos live in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
+- The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows about its service.
 - A site chooses a service for its content and one for its media, independently, like Turso for content and S3 for media.
-- The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It gives each media file as an address the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
+- The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It returns each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 - The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 - The storage interface handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
-- The storage interface returns each document as it's stored, without what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
+- The storage interface returns each document as it's stored, minus what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
 - There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
 - The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
 - A page's `image` always holds its featured image, so reading it takes no extra query. The writer chooses it in the page's settings or on an image block, and a page saved without one gets its first image that isn't marked `decorative`.
@@ -106,16 +106,16 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Planned after 1.0: live teamwork. A live session per page shows who's editing where and locks the block or paragraph each person is editing, so changes never clash. Blocks lock by their `@id`, and paragraphs of the text by their place. Each host implements one live interface, and a host without it falls back to save-and-merge.
 - Deleting archives a document, with its blocks, revisions, and old addresses, so it can be restored. Its address answers 410 Gone. Permanent delete is only for archived documents, and it's how personal data is erased.
 - History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
-- The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
+- The site setting `revisionsKept` sets how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
 - Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
 - The storage interface has nine operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, and `upload`. Each takes the reader, and the only error is a conflict on `save`.
-- The storage interface decides what each reader gets. Every read says who's asking, and private documents and fields are left out for a reader who may not see them.
+- The storage interface decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
 - An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
 - Adding a service means implementing the storage interface for it, and nothing else.
-- The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
-- Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
+- The name is storage interface. A service's code is its implementation of the storage interface, never an adapter, because in Astro an adapter already means a site's hosting target, like `@astrojs/cloudflare`.
+- Images are resized on upload or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names
 

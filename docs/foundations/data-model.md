@@ -1,6 +1,6 @@
 # Data model
 
-Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries
+Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
 
 An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
@@ -55,7 +55,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Page text
 
-A page's text is Markdown, in schema.org's `text`. A block sits on a line of its own, as `::block{#b4m9}`, so you can see where it goes and still read the text as plain Markdown:
+A page's text is Markdown, in schema.org's `text`. Each block sits on a line of its own, as `::block{#b4m9}`, so you can see where it goes and still read the text as plain Markdown:
 
 ```json
 {
@@ -92,7 +92,10 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | How many items the site reads from the `source` |
 
-A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule. A block with no heading right above it has no name, which a list doesn't need.
+A block stores no heading or intro. They're the page's own text, written right above the block:
+
+- **Accessible name:** the site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule
+- **No heading:** a block with no heading right above it has no name, which a list doesn't need
 
 [Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
 
@@ -106,7 +109,10 @@ A block stores no heading or intro. They're the page's own text, written right a
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
 
-Only Entries change into one another. A special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block. Forms and tools follow their own data and never change into another block either. Forms come later, through apps. Tools aren't published as JSON-LD.
+Only Entries blocks change into one another:
+
+- **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
+- **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
 
 ### Read entries
 
@@ -125,15 +131,18 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 }
 ```
 
-- It's an Entries block like the others. It changes into any Entries component, and its items' parts show as on stored entries
-- Each read item has no `ListItem` of its own, so the look is the same for all of them, set on the block
-- A block has either `source` or `itemListElement`, never both
-- Changing from stored to read entries is never silent. The editor asks first, and the stored entries stay in the data
-- What it reads is the collection itself, like the blog's posts or an app's catalog. That's schema.org's `DataFeed`, not the block
+- **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
+- **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
+- **One or the other:** a block has either `source` or `itemListElement`, never both
+- **Never silent:** before you change from stored to read entries, the editor asks, and the stored entries stay in the data
+- **The collection:** what the block reads, like the blog's posts or an app's catalog, is schema.org's `DataFeed`, not the block
 
 ## Entries
 
-Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, the blocks an app adds included, so any block can change into another without losing data. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
+Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, including the blocks an app adds, so any block can change into another without losing data. An entry has two parts:
+
+- **`ListItem`:** how the entry looks in the list
+- **`item`:** what the content is
 
 | Part | Field | Holds |
 | :--- | :--- | :--- |
@@ -152,7 +161,7 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `offers` | The price, its currency, and its unit |
 | `item` | `potentialAction` | The buttons, each with a `name`, a `target`, and a `componentType` for its kind, like `FilledButton` or `OutlinedButton` |
 
-Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
+Every component reads these same fields. A field a component doesn't know is kept and published, but not shown.
 
 [Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](layout.md#color) describes `containerColor` and `iconColor`.
 
@@ -164,24 +173,24 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 { "@type": "ListItem", "@id": "e7k2", "item": { "@id": "p8x2k" }, "containerColor": "tertiary-container" }
 ```
 
-- The site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
-- The `ListItem` keeps its own look, like `containerColor` and `icon`
-- An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
-- When the page is deleted, the site leaves the entry out, and the site check reports it
+- **Always current:** the site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
+- **Own look:** the `ListItem` keeps its own look, like `containerColor` and `icon`
+- **Not about a page:** an entry like "Free delivery" keeps its own `name` and `description`
+- **Deleted page:** the site leaves the entry out, and the site check reports it
 
 ## IDs
 
-Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor gives it when the thing is created, and it never changes.
+Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor assigns it on creation, and it never changes.
 
 | Field | Holds | Changes |
 | :--- | :--- | :--- |
 | `@id` | A short ID from the editor, like `p8x2k` | Never |
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
-- References point to the `@id`, so renaming or moving a page never breaks them
-- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
-- The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
-- When a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so it can be removed or handed to another page on its own:
+- **References:** they point to the `@id`, so renaming or moving a page never breaks them
+- **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
+- **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
+- **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
 
 ```json
 "previousUrls": [
@@ -196,10 +205,10 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 
 ## Values
 
-- Values are plain. A name is a string, a date is an ISO 8601 date, and a price is a number
-- An address is a path, like `/pricing/`
-- A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
-- `creativeWorkStatus` is `Draft`, `Published`, or `Archived`
+- **Plain values:** a name is a string, a date is an ISO 8601 date, and a price is a number
+- **Addresses:** a path, like `/pricing/`
+- **References:** an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
+- **Status:** `creativeWorkStatus` is `Draft`, `Published`, or `Archived`
 
 ### Status
 
@@ -220,7 +229,7 @@ Deleting a document archives it, so nothing is lost by mistake:
 
 ## Rows
 
-Each page, post, block, global, and media record is one row in the site's database. A few columns hold what the site looks up, sorts, and filters by. `data` holds the whole document as JSON, so a new field needs no change to the table:
+Each page, post, block, global, and media record is one row in the site's database. A few columns hold what the site looks up, sorts, and filters by, and `data` holds the whole document as JSON, so a new field needs no change to the table:
 
 | Column | Holds |
 | :--- | :--- |
@@ -233,11 +242,11 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `data` | The whole document as JSON, as every example on morpheme.dev shows it. The latest saved version, which the editor shows |
 | `published` | The version that's live on the site, as JSON. Empty until the first publish |
 
-Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
+Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters by the columns, so there's no separate index to keep in step.
 
 ### Public and private
 
-Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents, and some fields, are private. The storage interface decides what each reader gets:
+Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents and some fields are private, and the storage interface decides what each reader gets:
 
 | Reader | Gets |
 | :--- | :--- |
@@ -245,7 +254,7 @@ Everything is a document with an `@id`, saved and read through the storage inter
 | A signed-in account | What its `role` allows, private documents and fields included |
 | An app | What its access in `app.json` allows |
 
-What's private is set by `@type`:
+The `@type` sets what's private:
 
 | `@type` | Private |
 | :--- | :--- |
@@ -286,7 +295,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-two fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds twenty-four fields of its own, named in schema.org's style, uses `additionalProperty` on a `Message`, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |

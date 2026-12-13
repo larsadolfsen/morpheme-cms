@@ -11,16 +11,16 @@ export const texts = {
 
 ## Rules
 
-- The editor, the site's standard texts and the CLI are in English.
-- Every text a person sees comes from the language file, never from code.
-- Interface text follows the content design guidelines linked in [Read more](#read-more).
-- A site's own content is in any language. `inLanguage` on the `WebSite` names it.
+- **Interface language:** the editor, the site's standard texts, and the CLI are in English
+- **One language file:** every text a person sees comes from the language file, never from code
+- **Writing style:** interface text follows the content design guidelines linked in [Read more](#read-more)
+- **Site content:** a site's own content can be in any language, and `inLanguage` on the `WebSite` names it
 
 ## Read more
 
-- [inLanguage](https://schema.org/inLanguage) on schema.org: the property that names a content's language.
-- [Data](../develop/data.md): how a site's content and its JSON-LD are stored.
-- [Content design](https://m3.material.io/foundations/content-design/overview) in Material Design 3: how to write clear interface text.
+- [inLanguage](https://schema.org/inLanguage) on schema.org, for the property that names a content's language
+- [Data](../develop/data.md), for how a site's content and its JSON-LD are stored
+- [Content design](https://m3.material.io/foundations/content-design/overview) in Material 3, for how to write clear interface text
 
 ## What's missing
 
