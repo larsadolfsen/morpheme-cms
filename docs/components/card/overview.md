@@ -31,7 +31,7 @@ To add cards from code or with AI, save a block with one of the `componentType` 
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
-- [Collections](../../develop/collections.md), for each block and the component that shows it
+- [Blocks](../../develop/blocks.md), for each block and the component that shows it
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
 

@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, dynamic list item, global, and entry's `item` has a schema.org type, and its fields use that type's names
+Each page, post, collection item, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -32,9 +32,9 @@ Each page and post has a schema.org type, and its fields use that type's names.
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
-### Dynamic lists
+### Collections
 
-Everything else with fields of its own, like recipes, events, or products, is a dynamic list: a collection of items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Dynamic lists](../develop/apps.md#dynamic-lists).
+Everything else with fields of its own, like recipes, events, or products, is a collection: all the items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Collections](../develop/apps.md#collections).
 
 ### Page types
 
@@ -198,7 +198,7 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 ## What's missing
 
-- Later: a dynamic list's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+- Later: a collection's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions
 

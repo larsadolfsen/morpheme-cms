@@ -28,19 +28,19 @@ The app's id is its folder name, `events`.
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
 
-## Dynamic lists
+## Collections
 
-A dynamic list is a collection of items of one schema.org type, like recipes, events, or products, each with the same fields. The CMS has no products of its own: a list of them comes from an app, like any other dynamic list.
+A collection is all the items of one schema.org type, like recipes, events, or products, each with the same fields. The CMS has no products of its own: they come from an app, like any other collection.
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
-- **Pages:** optional. A list with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. A list of team members can have no pages
-- **Showing it:** any Entries block shows the list by [reading its entries](../foundations/data-model.md#read-entries) from it, as cards, a list, a carousel, or a table. An entry in any list can also [refer to](../foundations/data-model.md#references) one item by `@id`
-- **Editor:** each list has its own screen, where a person makes, edits, and archives its items
-- **Stored entries:** a block's own entries, typed in on the page, need no dynamic list
+- **Pages:** optional. A collection with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. A collection of team members can have no pages
+- **Showing it:** any entries block [reads its entries](blocks.md#read-entries) from the collection, as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](../foundations/data-model.md#references) one item by `@id`
+- **Editor:** each collection has its own screen, where a person makes, edits, and archives its items
+- **Stored entries:** a block's own entries, typed in on the page, need no collection
 
 ### Types come from the catalog
 
-Each list's type comes from Morpheme's catalog of definitions, so a type works the same way on every site and in every app. A definition is built from schema.org and holds:
+Each collection's type comes from Morpheme's catalog of definitions, so a type works the same way on every site and in every app. A definition is built from schema.org and holds:
 
 - **The type:** like `Recipe`
 - **The fields the form shows:** like `name`, `image`, `recipeIngredient`, and `cookTime`, with schema.org's names
@@ -48,23 +48,23 @@ Each list's type comes from Morpheme's catalog of definitions, so a type works t
 
 A new version of a definition can add fields, but never drops or renames one, so no site loses data.
 
-- **Extra fields:** a field the type's schema.org type doesn't have is defined once for the list, with a name and a type, the way Shopify defines metafields. Each item stores only its value, as a `PropertyValue` in `additionalProperty`, with a `propertyID` that names the definition
+- **Extra fields:** a field the type's schema.org type doesn't have is defined once for the collection, with a name and a type, the way Shopify defines metafields. Each item stores only its value, as a `PropertyValue` in `additionalProperty`, with a `propertyID` that names the definition
 - **Subtypes:** a type can have subtypes, like a product that's a computer, which keep its fields and add their own
 
-### Who installs a list
+### Who installs a collection
 
-- **An app:** names the lists it needs in `dynamicLists` in its `app.json`, like `[{ "type": "Event", "path": "/events/" }]`. Installing the app installs the list
-- **The owner:** the Dynamic lists app, from the Appstore, lets a person with the `apps` permission install any type from the catalog, and add more of the type's schema.org fields
-- **Once per type:** a list is installed once. When a second app names the same type, it uses the list that's there, so two apps never hold two versions of products
-- **Removing:** a list stays while an installed app or the Dynamic lists app still names it. Then its items are archived, not deleted, so installing it again brings them back
+- **An app:** names the collections it needs in `collections` in its `app.json`, like `[{ "type": "Event", "path": "/events/" }]`. Installing the app installs the collection
+- **The owner:** the Collections app, from the Appstore, lets a person with the `apps` permission install any type from the catalog, and add more of the type's schema.org fields
+- **Once per type:** a collection is installed once. When a second app names the same type, it uses the collection that's there, so two apps never hold two versions of products
+- **Removing:** a collection stays while an installed app or the Collections app still names it. Then its items are archived, not deleted, so installing it again brings them back
 
-An app adds what's special to a list, like an ingredients block or a checkout, and never a version of the type of its own.
+An app adds what's special to a collection, like an ingredients block or a checkout, and never a version of the type of its own.
 
 ## Small apps
 
 Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small app is easy to keep up to date, to check, and to replace.
 
-- **Through lists, not each other:** apps work together through the dynamic lists they share. A cart and a checkout both read the products list, so neither needs the other's code
+- **Through collections, not each other:** apps work together through the collections they share. A cart and a checkout both read the products collection, so neither needs the other's code
 - **Needs:** an app that can't work without another names it in `requires`, like a checkout that needs a payment app, and the Appstore installs both
 - **Bundles:** the Appstore offers a bundle, like a shop, that installs a set of apps in one step. Each app in it is installed on its own, so you can turn one off or replace it, and the rest keep working
 - **Jobs:** an app names its job in `job`, like `checkout`. Morpheme's list of jobs says how many apps may do each one at a time:
@@ -113,7 +113,7 @@ Code reaches a site only through the deploy interface, the same way content reac
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
-| `dynamicLists` | no | The dynamic lists it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Dynamic lists](#dynamic-lists) |
+| `collections` | no | The collections it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Collections](#collections) |
 | `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
@@ -122,7 +122,7 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 | Folder or file | Adds |
 | :--- | :--- |
-| `blocks/<type>/` | A block, with its markup and its editor form. Its data follows the [kinds of blocks](../foundations/data-model.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
+| `blocks/<type>/` | A block, with its markup and its editor form. Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
 | `pages/` | Pages on the site, such as `/events/` |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
@@ -164,7 +164,7 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 ## Read more
 
 - [Data](data.md), for how the content a block shows is stored and saved
-- [Collections](collections.md), for the blocks and the components that show their entries
+- [Blocks](blocks.md), for the kinds of blocks and the components that show their entries
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
 - [Editor](editor.md), for where an app's pages, widgets and settings appear
 - [CLI](cli.md), for the commands that build the site and run the apps' after-build steps

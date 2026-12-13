@@ -99,20 +99,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 
 [Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
 
-## Kinds of blocks
-
-| Kind | Data | Changes into another block |
-| :--- | :--- | :--- |
-| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](#page-text) | No |
-| Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
-| Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
-| Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
-
-Only Entries blocks change into one another:
-
-- **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
-- **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
+[Blocks](../develop/blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
 
 ### Read entries
 
@@ -135,7 +122,7 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
 - **One or the other:** a block has either `source` or `itemListElement`, never both
 - **Never silent:** before you change from stored to read entries, the editor asks, and the stored entries stay in the data
-- **The collection:** what the block reads, like the blog's posts or a [dynamic list](../develop/apps.md#dynamic-lists), is schema.org's `DataFeed`, not the block
+- **The collection:** what the block reads, like the blog's posts or an app's recipes, is a [collection](../develop/apps.md#collections), schema.org's `DataFeed`, not the block. A block that reads one is a dynamic list
 
 ## Entries
 
@@ -236,7 +223,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | :--- | :--- |
 | `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page, post, dynamic list item with a page, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
+| `url` | The address of a page, post, collection item with a page, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
@@ -337,10 +324,10 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Read more
 
-- [Content types](content-types.md), for the type of each page, post, dynamic list item, global, and `item`, and for prices
+- [Content types](content-types.md), for the type of each page, post, collection item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
-- [Collections](../develop/collections.md), for each block and the components that show it
+- [Blocks](../develop/blocks.md), for each kind of block and the components that show it
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
