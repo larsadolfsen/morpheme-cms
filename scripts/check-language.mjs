@@ -69,6 +69,7 @@ try {
   }
   const english = [(await server.ssrLoadModule('/src/i18n/en-US/index.ts')).enUS];
   danishValues = danishValuesOf(danish, english);
+  danishValues.delete('Form');
 } finally {
   await server.close();
 }
