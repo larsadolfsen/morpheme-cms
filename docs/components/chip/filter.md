@@ -21,6 +21,7 @@ The HTML of a filter chip:
 ```
 
 - **Core:** filtering by tag and category is core, so a block on the [grid](../../foundations/layout.md#grid) offers filter chips of its entries' tags or categories, like a blog's posts or a block of images
+- **Turned on:** the block's `filterBy` is `keywords` for tags or `category` for categories. Without it, the block shows no filter chips
 - **Same page:** each chip is a button that narrows the block where it stands, and `aria-pressed` marks the chosen chip. Tags have no pages of their own
 
 ## Tokens
