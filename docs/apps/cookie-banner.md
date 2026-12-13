@@ -23,6 +23,10 @@ The Cookie banner app asks visitors about cookies and keeps the site's list of c
 - **Cookie settings:** the footer's button that opens the banner again, shown only when there's something to ask
 - **Consent:** saves each visitor's answer through the core, as an `AgreeAction`. See [Data model](../foundations/data-model.md)
 
+## What it doesn't do
+
+It shows only the cookies apps list in their `cookies`. Finding cookies no app listed, like those a script from another site sets, is a cookie scanner's job, a separate app with the job `cookie-scanner`.
+
 ## Replace it
 
 The job is `cookie-banner`, and one app does it at a time. It's optional, because cookie rules depend on where a site and its visitors are. Another cookie banner reads the same `cookies` of each app and saves consent as the same `AgreeAction`, so earlier answers stay valid.
