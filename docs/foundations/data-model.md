@@ -289,7 +289,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds thirty-one fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds thirty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -304,6 +304,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
+| `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
+| `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
 | `templateFor` | On a template: what its pages show, like `BlogPosting`, `Product`, or `CollectionPage` | schema.org has no field for a page that lays out other pages |
 | `template` | On an item with a page: the template it uses, as a reference like `{ "@id": "t4k8" }`. Without it, the item uses its type's default | schema.org has no field for the layout a page uses |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |

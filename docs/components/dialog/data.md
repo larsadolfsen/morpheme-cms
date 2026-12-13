@@ -16,6 +16,8 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `description` | The supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
 | `image` | A reference to a media record: `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
 | `potentialAction` | The buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| `openOn` | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `openAt` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 
 ## Example
 
@@ -26,6 +28,8 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
   "@type": "WebPageElement",
   "@id": "g6p1",
   "componentType": "BasicDialog",
+  "openOn": "time",
+  "openAt": 5,
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "image": {
@@ -53,6 +57,7 @@ A promotion is a `WebPageElement` global. [Content types](../../foundations/cont
 | `image` | `WebPageElement` | An image above the headline |
 | `potentialAction` | `WebPageElement` | The buttons |
 
+- **Opening:** a visitor who closes a promotion doesn't see it again by itself, but a button that opens it still does. It never opens while the cookie banner or another dialog is open, and a scroll made with the keyboard doesn't count
 - **Only buttons:** a promotion needs only `potentialAction`. `name`, `description`, and `image` are optional, so a standard bottom sheet with one button is a promotion too
 
 ## Read more
@@ -66,4 +71,4 @@ None.
 
 ## Open questions
 
-- How does a promotion store when it opens?
+None.
