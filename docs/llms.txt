@@ -35,7 +35,7 @@
 - [App bar: Accessibility](components/app-bar/accessibility.md): What an app bar's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large flexible app bar](components/app-bar/large-flexible.md): A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
 - [Medium flexible app bar](components/app-bar/medium-flexible.md): A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions
-- [Search app bar](components/app-bar/search.md): A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar
+- [Search app bar](components/app-bar/search.md): A search app bar, with `componentType: SearchAppBar`, is a header that's one wide search bar, and selecting it opens the search view
 - [Small app bar](components/app-bar/small.md): A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions
 - [Badge](components/badge/overview.md): A badge marks something in the editor with a count or a dot, like new updates
 - [Badge: Data](components/badge/data.md): What a badge stores and reads: its names, values, and fields

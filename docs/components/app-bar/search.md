@@ -1,6 +1,6 @@
 # Search app bar
 
-A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar
+A search app bar, with `componentType: SearchAppBar`, is a header that's one wide search bar, and selecting it opens the search view
 
 ## Names and values
 
@@ -10,44 +10,12 @@ A search app bar, with `componentType: SearchAppBar`, puts a search bar in the m
 | Class | `mo-app-bar` `mo-is-search` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*` |
 
-## Example
+## How it works
 
-A header shown as a search app bar, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "WPHeader",
-  "@id": "g1h2",
-  "componentType": "SearchAppBar",
-  "potentialAction": [
-    {
-      "name": "Book a table",
-      "target": "/book/",
-      "componentType": "FilledButton"
-    }
-  ]
-}
-```
-
-## Stored data
-
-- **Switching variants:** you change only `componentType`, and the header's button stays in `potentialAction`
-
-## HTML
-
-The site renders it as this HTML:
-
-```html
-<header class="mo-app-bar mo-is-search">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <span class="mo-icon" aria-hidden="true">menu</span>
-  </button>
-  <a class="mo-app-bar__title" href="/">Harbor Café</a>
-  <div class="mo-app-bar__trailing">
-    <a class="mo-button" href="/book/">Book a table</a>
-  </div>
-</header>
-```
+- **The bar:** a search bar fills the app bar, with its hint text centered
+- **Icons:** the menu button and other icon buttons can sit inside the search bar or beside it
+- **Search view:** selecting the bar opens the search view, where a visitor types and sees results
+- **Colors and sizes:** the app bar's search tokens and the Search component's tokens
 
 ## Tokens
 
@@ -132,7 +100,8 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
 
 ## What's missing
 
-None.
+- The stored JSON and the full HTML. Both wait for site search, which comes with the header's own editor and its Search block.
+- What the search view finds: pages, posts, or both.
 
 ## Open questions
 
