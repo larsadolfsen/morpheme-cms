@@ -76,6 +76,13 @@ A site chooses a service for its content and one for its media, each on its own:
 
 The interface gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 
+## Setup
+
+- **Choosing services:** the site's `src/site/config.ts` names its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`. The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
+- **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in the `site` row, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
+- **Changes to the data model:** `morpheme setup` changes the tables, and `morpheme migrate` rewrites the documents that use an older form of a block. Both run before the new version of the site goes live
+- **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
+
 ## Reading
 
 Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
@@ -129,9 +136,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- How a site chooses its content service and its media service, and where that choice is stored.
-- How the database's tables are created on each service, and how they change when Morpheme's data model changes.
-- How a developer runs a site on their own computer, with a SQLite file and a folder for media.
+- The columns, keys, and database indexes of `rows` and `revisions`.
 
 ## Open questions
 
