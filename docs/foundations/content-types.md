@@ -43,7 +43,7 @@ Items of a content type are grouped in three ways, each its own thing:
 | Group | What it is | Stored | Example |
 | :--- | :--- | :--- | :--- |
 | Collection | A group with its own page, chosen by hand or by a filter. An item can be in many | A `CollectionPage` row | Gifts under 20 euros, Vegan recipes |
-| Category | The item's one place in a fixed tree | `category` on the item, on types schema.org lists it on, like `Product` and `Service` | Kitchen › Mugs |
+| Category | The item's one place in a fixed tree | `category` on types schema.org lists it on, like `Product` and `Service`, and `recipeCategory` on `Recipe`. A post has none | Kitchen › Mugs |
 | Tag | A loose word on the item | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items

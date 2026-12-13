@@ -52,24 +52,28 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Content
 
-The **Content** menu holds everything a writer makes:
+The **Content** menu holds everything a writer makes. Each content type opens a level of its own, with its items and what belongs to them:
 
-| Item | Holds |
+| Item | Opens |
 | :--- | :--- |
-| Pages | The site's pages |
-| Blog posts | The posts |
-| One item per content type | Each [content type from an app](apps.md#content-types-from-apps), like Products or Recipes, with its items and its [collections](../foundations/content-types.md#collections-categories-and-tags) |
-| Templates | The [templates](../foundations/content-types.md#templates) |
-| Saved blocks | Blocks saved with their content, to insert again. See [Saved blocks](#saved-blocks) |
+| Pages | All pages, Templates |
+| Blog posts | All posts, Templates, Collections |
+| One item per [content type from an app](apps.md#content-types-from-apps), like Recipes or Products | All its items, Templates, Collections, and Categories when its type has them |
 | Promotion | The promotions |
-| Tags | The tags of posts and pages |
+| Tags | The tags of every content type |
 | Files | Images and other files |
+| Saved blocks | Blocks saved with their content, to insert again. See [Saved blocks](#saved-blocks) |
+
+- **Templates:** a type's [templates](../foundations/content-types.md#templates), and the pages an app adds once, like a checkout under Products
+- **Collections:** a type's [collections](../foundations/content-types.md#collections-categories-and-tags), each with its own page
+- **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
+- **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, each with its own page in the editor: a redirects app shows the old addresses in `previousUrls` and where they lead, and a link checker app shows the links between pages and the broken ones.
 
 ## Templates
 
-**Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each content type, like Products, and the pages apps add, like a checkout.
+Each content type's **Templates** lists its [templates](../foundations/content-types.md#templates), like **Content › Recipes › Templates**.
 
 - **Edit:** a template opens like a page, with one of its items filled in
 - **Default:** you choose one template per type as the default
