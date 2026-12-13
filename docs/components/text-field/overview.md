@@ -1,6 +1,10 @@
 # Text field
 
-Text fields let users enter text into a UI.
+A text field is where you type a value, like a page's title
+
+- Two variants: filled, outlined
+- Used in the editor, for every field you type in
+- A text field menu opens a menu of choices from a field
 
 ## Names and values
 
@@ -56,10 +60,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Supporting text comes before error text in what a screen reader reads. An error message has the `alert` role.
 - Tab moves to the field.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every text field.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

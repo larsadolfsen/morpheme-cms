@@ -1,6 +1,6 @@
 # Apps
 
-An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS.
+An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS
 
 An app's `app.json`, in its folder `src/apps/events/`:
 

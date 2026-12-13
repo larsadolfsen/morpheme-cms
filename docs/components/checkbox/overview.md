@@ -1,6 +1,10 @@
 # Checkbox
 
-Checkboxes let users select one or more items from a list, or turn an item on or off.
+A checkbox turns one choice on or off, like a cookie category
+
+- On the site: the cookie categories in the cookie banner
+- In the editor: choosing several rows, and settings in forms
+- Not stored: a checkbox is part of a form or a setting
 
 ## Names and values
 
@@ -137,10 +141,6 @@ To change the checkbox in your theme, set these tokens in its `styles/global.css
 - Tab moves to the checkbox, and Space ticks or clears it.
 - A checkbox with an error has `aria-invalid` and points to its message with `aria-describedby`.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every checkbox.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

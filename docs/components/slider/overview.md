@@ -1,6 +1,10 @@
 # Slider
 
-Sliders allow users to make selections from a range of values.
+A slider sets a value by dragging, like the zoom when you crop an image
+
+- Three variants: standard, centered, range
+- Used in the editor, like the zoom when you crop an image
+- Not stored: it sets the value of a field
 
 ## Names and values
 
@@ -52,10 +56,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A slider has the `slider` role, named by its label.
 - The arrow keys change the value by one step, and Home and End go to the minimum and the maximum.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every slider handle.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

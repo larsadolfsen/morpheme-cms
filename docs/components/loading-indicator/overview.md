@@ -1,6 +1,10 @@
 # Loading indicator
 
-Loading indicators show the progress of a process for a short wait time.
+A loading indicator shows that the editor is busy for a moment
+
+- Shows a short wait
+- Used in the editor, like while a busy button works
+- Not stored: it shows the state of an action
 
 ## Names and values
 
@@ -55,10 +59,6 @@ To change the loading indicator in your theme, set these tokens in its `styles/g
 - A loading indicator has the `progressbar` role and a name that says what loads, like "Loading colors".
 - It isn't a tab stop.
 - It only moves while something loads, and stops for people who ask for reduced motion.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

@@ -1,10 +1,14 @@
 # Data table
 
-A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have.
+A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have
+
+- A block of entries as rows, with one column for each part the entries have
+- Every row reads the same entry data, so a table can become any other entry block without losing content
+- Extra values are `additionalProperty`
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -189,7 +193,7 @@ A data table has no tokens of its own. If you make a theme, fill the tokens of t
 
 ## What's missing
 
-- A Deviations from Material 3 section. `DataTable` is Morpheme's own name.
+None.
 
 ## Open questions
 

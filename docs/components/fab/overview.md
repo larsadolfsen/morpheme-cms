@@ -1,6 +1,10 @@
 # FAB
 
-Floating action buttons (FABs) help people take primary actions.
+A FAB is the editor's floating button for the main action on a screen, like making something new
+
+- Three sizes: FAB, medium, large
+- Used in the editor, to open the FAB menu on a list screen
+- The site uses the extended FAB instead, because its action needs a label
 
 ## Names and values
 
@@ -57,10 +61,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - On the web, a FAB shows its name in a [plain tooltip](../tooltip/plain.md) on hover and on focus.
 - A FAB is one tab stop. Space or Enter activates it. It comes after the screen's content in the source, so the keyboard reaches it after the content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every FAB.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

@@ -1,10 +1,15 @@
 # Expandable list
 
-An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented.
+An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented
+
+- A block of rows that open to show their text
+- Two variants: standard, segmented
+- Every row reads the same entry data, so you can switch variants without losing content
+- `singleOpen` keeps one row open at a time
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -183,7 +188,6 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 ## What's missing
 
 - The example has no `singleOpen`, but its markup gives every `details` the same `name`, which keeps one row open at a time.
-- A Deviations from Material 3 section. Material 3 has no expandable list, and `StandardExpandableList` and `SegmentedExpandableList` are Morpheme's own names.
 
 ## Open questions
 

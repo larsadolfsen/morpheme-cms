@@ -1,6 +1,10 @@
 # Badge
 
-Badges show notifications, counts, or status information on navigation items and icons.
+A badge marks something in the editor with a count or a dot, like new updates
+
+- Two variants: small, large
+- Used in the editor, for counts and status
+- Not stored: the editor draws badges from its own data
 
 ## Names and values
 
@@ -50,11 +54,7 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Accessibility
 
 - A screen reader reads a badge's count or status after the item's name, from text that's visually hidden.
-- A badge keeps at least 3:1 contrast with what's around it. If you make a theme, keep the default color roles, error and on-error.
-
-## Deviations from Material 3
-
-None.
+- A badge and its surroundings differ in contrast by 3:1 or more. If you make a theme, keep the default color roles, error and on-error.
 
 ## Read more
 

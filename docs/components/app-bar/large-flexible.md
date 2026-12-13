@@ -1,6 +1,6 @@
 # Large flexible app bar
 
-A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions.
+A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
 
 ## Names and values
 
@@ -39,7 +39,7 @@ The site writes this HTML for it:
 
 ```html
 <header class="mo-app-bar mo-is-large-flexible">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
     <span class="mo-icon" aria-hidden="true">menu</span>
   </button>
   <a class="mo-app-bar__title" href="/">Harbor Café</a>
@@ -83,7 +83,7 @@ To change the large flexible app bar in your theme, set these tokens in its `sty
 
 ## Read more
 
-- [App bar](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [App bar](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it
 

@@ -1,6 +1,10 @@
 # Progress indicator
 
-Progress indicators show the status of a process in real time.
+A progress indicator shows how far a task has come, like an upload
+
+- Two variants: linear, circular
+- Used in the editor, for publishing and uploads
+- Not stored: it shows the state of a process
 
 ## Names and values
 
@@ -50,11 +54,7 @@ Each variant page has the full markup and the tokens a theme fills.
 - A progress indicator's name says what's in progress, like "Uploading lasagne.jpg".
 - A determinate indicator has its value in `aria-valuenow`, from 0 to 100.
 - It isn't a tab stop.
-- Its active indicator keeps at least 3:1 contrast with its track.
-
-## Deviations from Material 3
-
-None.
+- The active indicator and its track differ in contrast by 3:1 or more.
 
 ## Read more
 

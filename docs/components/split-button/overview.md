@@ -1,6 +1,10 @@
 # Split button
 
-Split buttons open a menu to give people more options related to an action.
+A split button has a main action, and beside it a menu of other actions for the same thing
+
+- One main action, plus a menu of other actions like it
+- Only the editor's parts gallery shows it
+- The site doesn't use it
 
 ## Names and values
 
@@ -65,12 +69,8 @@ To change the small split button in your theme, set these tokens in its `styles/
 ## Accessibility
 
 - The leading button's name is its label. The trailing button's name says that it opens more choices, like "More ways to publish", and `aria-expanded` gives its state.
-- Tab moves between the two buttons. Space or Enter activates the focused one.
+- Tab moves between the two buttons. Space or Enter uses the one that has focus.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every split button.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

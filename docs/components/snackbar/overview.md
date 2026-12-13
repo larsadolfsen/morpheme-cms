@@ -1,6 +1,10 @@
 # Snackbar
 
-Snackbars show short updates about app processes at the bottom of the screen.
+A snackbar confirms an action with a short message near the lower edge of the screen, like "Link copied"
+
+- A short update that goes away on its own
+- On the site: "Link copied" after the share row's copy button
+- In the editor: short messages in the text editor
 
 ## Names and values
 
@@ -92,10 +96,6 @@ To change the snackbar in your theme, set these tokens in its `styles/global.css
 - A snackbar with an action stays until it's dismissed or the action is used, so there's time to reach it. Escape dismisses a focused snackbar.
 - The site's snackbar gives enough time to read its links before it closes.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every snackbar action.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

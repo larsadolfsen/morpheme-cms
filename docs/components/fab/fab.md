@@ -1,6 +1,6 @@
 # FAB
 
-A FAB is the default size of floating action button, 56 pixels square.
+A FAB is the default size of floating action button, 56 pixels square
 
 ## Names and values
 
@@ -50,7 +50,7 @@ To change the fAB in your theme, set these tokens in its `styles/global.css`. Th
 
 ## Read more
 
-- [FAB](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [FAB](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/floating-action-button/specs) and [Guidelines](https://m3.material.io/components/floating-action-button/guidelines) of FABs in Material 3, for the variant's color roles, measurements, and when to use it
 

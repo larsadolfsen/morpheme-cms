@@ -1,6 +1,10 @@
 # Toolbar
 
-Toolbars display frequently used actions relevant to the current page.
+A toolbar holds the actions for what's on screen, like the action bar's buttons
+
+- Two variants: docked, floating
+- On the site: the action bar's buttons, in a standard bottom sheet
+- In the editor: actions on an image and on the preview screen
 
 ## Names and values
 
@@ -54,10 +58,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A toolbar has the `toolbar` role and a name.
 - Tab or the arrow keys move between its controls, and Space or Enter activates one.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a toolbar.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

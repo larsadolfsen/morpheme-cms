@@ -1,6 +1,10 @@
 # Icon button
 
-Icon buttons help people take actions with a single tap.
+An icon button is a button with only an icon, like share or close
+
+- Four variants: standard, filled, tonal, outlined
+- On the site: share, move a carousel, close a promotion, and open the menu
+- In the editor: actions in app bars, toolbars, list rows, and sheets
 
 ## Names and values
 
@@ -59,10 +63,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A toggle icon button has `aria-pressed`. Its icon is outlined when off and filled when on.
 - Each icon button is one tab stop. Space or Enter activates it.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every icon button.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

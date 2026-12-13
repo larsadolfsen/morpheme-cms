@@ -1,6 +1,6 @@
 # Docked date picker
 
-A docked date picker opens a calendar under its text field, on a screen wide enough for both.
+A docked date picker opens a calendar under its text field, on a screen wide enough for both
 
 ## Names and values
 
@@ -126,7 +126,7 @@ To change the docked date picker in your theme, set these tokens in its `styles/
 
 ## Read more
 
-- [Date picker](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Date picker](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/date-pickers/specs) and [Guidelines](https://m3.material.io/components/date-pickers/guidelines) of date pickers in Material 3, for the variant's color roles, measurements, and when to use it
 

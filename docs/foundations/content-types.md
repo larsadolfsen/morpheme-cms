@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
+Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -90,7 +90,7 @@ Globals are shown across the site, not in one page's blocks. Each one's data has
 | Editor name | `@type` | `@id` | Shown by |
 | :--- | :--- | :--- | :--- |
 | Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
-| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation drawer](../components/navigation-drawer/overview.md), and [Menu](../components/menu/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
@@ -111,7 +111,7 @@ The site's own settings and the business behind it are a row each too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
-| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme` and `revisionsKept` |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `revisionsKept`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
 
 The site, as JSON in the `data` column of its row:

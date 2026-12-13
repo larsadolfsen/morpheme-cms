@@ -1,10 +1,14 @@
 # Tabs
 
-Tabs organize content across different screens and views.
+Tabs switch between pages or views, like the mobile menu under the header
+
+- Two variants: primary, secondary
+- On the site: the mobile menu, stored once as the `mobile-menu` global
+- In the editor: switching between the views of a screen
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -65,7 +69,7 @@ The mobile menu, as JSON in the `data` column of its row:
 
 ## Fields
 
-The mobile menu is a `SiteNavigationElement` global, like the [main menu](../navigation-drawer/overview.md#fields):
+The mobile menu is a `SiteNavigationElement` global, like the [main menu](../navigation-rail/overview.md#fields):
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -93,13 +97,9 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tabs that scroll sideways keep each label whole, so a larger text size never cuts a label.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every tab.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
-- [Navigation drawer](../navigation-drawer/overview.md#fields), for the menus' data
+- [Navigation rail](../navigation-rail/overview.md#fields), for the menus' data
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/tabs/overview), [Specs](https://m3.material.io/components/tabs/specs), [Guidelines](https://m3.material.io/components/tabs/guidelines), and [Accessibility](https://m3.material.io/components/tabs/accessibility) of tabs in Material 3
 

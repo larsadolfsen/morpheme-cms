@@ -1,6 +1,10 @@
 # FAB menu
 
-The floating action button (FAB) menu opens from a FAB to display multiple related actions.
+In the editor, a FAB menu lists what you can make on a screen, like a page or a post
+
+- Opens from a FAB with several related actions
+- Used in the editor, to make something new on a list screen and the start screen
+- Not stored: the editor builds it from the actions of the screen
 
 ## Names and values
 
@@ -107,10 +111,6 @@ To change the FAB menu in its primary colors in your theme, set these tokens in 
 - Each item is a tab stop, named by its label. Space or Enter activates it.
 - Escape closes the menu and puts the focus back on the FAB.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every item.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

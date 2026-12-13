@@ -1,10 +1,14 @@
 # Divider
 
-Dividers are thin lines that group content in lists or other containers.
+A divider is a thin line between parts of a list, a navigation rail, or a card
+
+- A thin line that groups content
+- On the site: above an entry's buttons, when its `ListItem` has `divider`
+- In the editor: in lists, menus, and the footer
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -43,7 +47,7 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 
 ## Where Morpheme uses it
 
-- **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the navigation drawer.
+- **Site:** A divider draws a line above an entry's buttons when its `ListItem` has `divider`, and between the parts of the site's navigation rail.
 - **Editor:** Dividers group the editor's lists, menus, and footer.
 
 ## Fields
@@ -79,10 +83,6 @@ To change the divider in your theme, set these tokens in its `styles/global.css`
 - A divider between groups has the `separator` role, from the `hr` element.
 - A divider never takes the focus.
 - A divider only shows a grouping that the markup already gives, like separate lists, so it never carries meaning by itself.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

@@ -1,10 +1,14 @@
 # Button group
 
-A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected.
+A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
+
+- A block of buttons that link to pages
+- Two variants: standard, connected
+- Every button reads the same entry data, so you can switch variants without losing content
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -114,12 +118,6 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 - A button's name is its label, from the `item`'s `name`.
 - A button's target grows to 48 by 48 CSS pixels where there's room, and never overlaps the next button's target.
 - The base theme meets WCAG 2.2 AA for each button's text, container, and outline colors. If you make a theme, keep that contrast and a visible focus indicator on every button.
-
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| Space or Enter activates a focused button ([Accessibility](https://m3.material.io/components/button-groups/accessibility), Keyboard navigation) | Enter follows a button's link, and Space scrolls the page | Each button is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 

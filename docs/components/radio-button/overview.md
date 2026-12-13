@@ -1,6 +1,10 @@
 # Radio button
 
-Radio buttons let people select one option from a set of options.
+A radio button picks one option from a few, like an image's size
+
+- Chooses one option from a few
+- Used in the editor, like an image's size in the media panel
+- Not stored: it sets the value of a field
 
 ## Names and values
 
@@ -75,12 +79,8 @@ To change the radio button in your theme, set these tokens in its `styles/global
 ## Accessibility
 
 - The set has the `radiogroup` role from its `fieldset`, named by its `legend`. Each radio button is named by its label, and a click on the label chooses it.
-- Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around.
+- Tab enters the group on its chosen radio button, or on the first one when none is chosen. The arrow keys move to and choose the next or previous one, and wrap around.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

@@ -1,10 +1,14 @@
 # Steps
 
-Steps show each entry of an `ItemList` as a numbered step of a process, in order.
+Steps show each entry of an `ItemList` as a numbered step of a process, in order
+
+- A block of numbered steps, in order
+- Each step is an entry, so steps share the data of every other entry block
+- Its number comes from the step's place in the list
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -161,7 +165,6 @@ Steps have no tokens of their own. If you make a theme, fill the tokens of the p
 ## What's missing
 
 - How steps use `columnSpan`, so they can sit on the grid, like side by side on a wide screen. That needs a redesign of the component first.
-- A Deviations from Material 3 section. Material 3 has no steps component, and `Steps` is Morpheme's own name.
 
 ## Open questions
 

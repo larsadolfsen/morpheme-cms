@@ -1,10 +1,15 @@
 # App bar
 
-App bars are placed at the top of the screen to help people navigate through a product.
+The app bar is the header of every page, with the site's name, its main menu, and a button
+
+- The header on every page of the site
+- Four variants: small, medium flexible, large flexible, search
+- Stored once, as the `header` global
+- On a narrow screen, a menu button opens the main menu in a modal navigation rail
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -54,7 +59,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 ## Where Morpheme uses it
 
-- **Site:** The app bar is the header on every page. On a wide screen it shows the [main menu](../navigation-drawer/overview.md#fields) as links, and an item with sub-pages opens them in a [menu](../menu/overview.md). On a narrow screen, or when the links don't fit, a menu button opens the menu in a modal navigation drawer.
+- **Site:** The app bar is the header on every page. On a wide screen it shows the [main menu](../navigation-rail/overview.md#fields) as links, and an item with sub-pages opens them in a [menu](../menu/overview.md). On a narrow screen, or when the links don't fit, a menu button opens the menu in a modal expanded [navigation rail](../navigation-rail/overview.md), unless the site shows it in a [navigation bar](../navigation-bar/overview.md).
 - **Editor:** An app bar holds each screen's title and actions.
 
 ## Fields
@@ -64,7 +69,7 @@ The header is a `WPHeader` global. [Content types](../../foundations/content-typ
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `componentType` | `WPHeader` | The app bar variant |
-| `potentialAction` | `WPHeader` | The header's button, at the end of the bar and at the bottom of the navigation drawer |
+| `potentialAction` | `WPHeader` | The header's button, at the end of the bar and at the bottom of the navigation rail |
 | `name` | The site | The title, a link to the home page, beside the site's logo |
 
 ## Markup
@@ -92,17 +97,13 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - The header is the page's `banner` landmark, and the main menu is a `navigation` landmark named "Main menu".
 - The open page's link has `aria-current="page"`.
-- The menu button's name is "Open menu", and `aria-expanded` gives the drawer's state.
-- Tab moves through the title, the links, and the actions, in that order. Space or Enter activates the focused one.
+- The menu button's name is "Open menu", and `aria-expanded` gives the menu's state.
+- Tab moves through the title, the links, and the actions, in that order. Space or Enter uses the one that has focus.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the header.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 
-- [Navigation drawer](../navigation-drawer/overview.md), for the main menu's data
+- [Navigation rail](../navigation-rail/overview.md), for the main menu's data
 - [Content types](../../foundations/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/app-bars/overview), [Specs](https://m3.material.io/components/app-bars/specs), [Guidelines](https://m3.material.io/components/app-bars/guidelines), and [Accessibility](https://m3.material.io/components/app-bars/accessibility) of app bars in Material 3

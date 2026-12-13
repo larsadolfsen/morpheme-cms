@@ -1,6 +1,10 @@
 # Extended FAB
 
-Extended floating action buttons (extended FABs) help people take primary actions.
+An extended FAB is a floating button with an icon and a label, like an app's booking button
+
+- Three sizes: small, medium, large
+- On the site: an app's booking button, near the lower edge of the screen
+- While the page scrolls down, only its icon shows
 
 ## Names and values
 
@@ -37,7 +41,7 @@ Each size takes one of six color sets, like the [FAB](../fab/overview.md).
 
 ## Where Morpheme uses it
 
-- **Site:** A booking app shows "Book an appointment" as a small extended FAB at the bottom of the screen. While the page scrolls down, it shows only its icon.
+- **Site:** A booking app shows "Book an appointment" as a small extended FAB near the lower edge of the screen. While the page scrolls down, it shows only its icon.
 - **Editor:** The parts gallery shows every size.
 
 ## Markup
@@ -59,10 +63,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - While it shows only its icon, it keeps its name, so a screen reader still reads the label.
 - It comes after the page's content and before the footer in the source, so the keyboard reaches it after the content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every extended FAB.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

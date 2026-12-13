@@ -1,10 +1,14 @@
 # Banner
 
-A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday.
+A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday
+
+- Shows the site's notice at the top of every page, until its `expires` time
+- Stored once, as the `notice` global, a `SpecialAnnouncement`
+- Built only from Material 3 parts and their tokens
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -65,10 +69,6 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 - The banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open.
 - The base theme meets WCAG 2.2 AA contrast for the banner's text on its container. If you make a theme, keep that contrast.
 - A banner past its `expires` time isn't written to the page at all.
-
-## Deviations from Material 3
-
-- Material 3 has no banner. Banner is Morpheme's own name. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 

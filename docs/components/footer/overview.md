@@ -1,10 +1,15 @@
 # Footer
 
-The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings.
+The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
+
+- Ends every page of the site
+- Stored once, as the `footer` global, with its links in `hasPart`
+- Reads the business's name and contact details from the `organization` row
+- Built only from Material 3 parts and their tokens
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -103,10 +108,6 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 - The color scheme buttons are one radio group named "Color scheme". The arrow keys move between them.
 - "Cookie settings" shows only when the cookie banner is on and has something to ask.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the footer.
-
-## Deviations from Material 3
-
-- Material 3 has no footer. Footer is Morpheme's own name. It's built only from Material 3 parts and their tokens.
 
 ## Read more
 

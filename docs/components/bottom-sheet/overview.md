@@ -1,10 +1,14 @@
 # Bottom sheet
 
-Bottom sheets show secondary content anchored to the bottom of the screen.
+A bottom sheet rises from the bottom of the screen with a promotion, the action bar, or a booking
+
+- Two variants: standard, modal
+- On the site: promotions, the action bar on a phone, and an app's booking sheet
+- In the editor: settings and choices on a phone
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -83,10 +87,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - The drag handle is the only labeled part of the sheet's frame. Its role is `button`, and Space or Enter changes the sheet's height.
 - The action bar is a standard bottom sheet. It doesn't take the focus, and the keyboard reaches it after the page's content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a bottom sheet.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

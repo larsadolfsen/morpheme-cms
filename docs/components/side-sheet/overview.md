@@ -1,10 +1,14 @@
 # Side sheet
 
-Side sheets show secondary content anchored to the side of the screen.
+A side sheet holds extra content at the side of the screen, like the sidebar beside a page's text
+
+- Two variants: standard, modal
+- On the site: the sidebar beside the text on a wide screen, stored once as the `sidebar` global
+- In the editor: panes and notifications
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -72,12 +76,8 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - A standard side sheet is a `complementary` landmark named by its heading.
 - A modal side sheet has the `dialog` role, named by its title. The focus moves into it when it opens and back when it closes.
-- Tab moves through its content. Space or Enter activates the focused element.
+- Tab moves through its content, and Space or Enter presses the button or link that has focus.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every element in a side sheet.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

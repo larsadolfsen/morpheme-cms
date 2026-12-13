@@ -1,6 +1,6 @@
 # Outlined card
 
-An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.
+An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow
 
 ## Names and values
 
@@ -120,7 +120,7 @@ A theme that uses the outlined card fills these tokens. The values come from the
 
 ## Read more
 
-- [Card](overview.md), for the fields a card reads, its accessibility, and its deviations from Material 3
+- [Card](overview.md), for the fields a card reads and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it
 

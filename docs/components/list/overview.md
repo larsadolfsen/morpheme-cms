@@ -1,10 +1,15 @@
 # List
 
-A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
+A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
+
+- A block of entries as rows
+- Two variants: standard, segmented
+- Every row reads the same entry data, so you can switch variants without losing content
+- `numberOfItemsShown` sets how many rows show before **Show more**
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -144,12 +149,6 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 - A row's label and supporting text sit inside its link, so together they name the link. Rows that link to different pages need different names.
 - Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`.
 - The focus indicator uses `--mo-comp-list-focus-indicator-color`. If you make a theme, keep it visible.
-
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| All list items can be activated with Space or Enter ([Accessibility](https://m3.material.io/components/lists/accessibility), Focus) | Enter follows a row's link, and Space scrolls the page | A row with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 

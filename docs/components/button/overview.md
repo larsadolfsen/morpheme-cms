@@ -1,10 +1,14 @@
 # Button
 
-Buttons prompt most actions in a UI.
+A button starts an action, like opening a page or answering the cookie banner
+
+- Five variants: elevated, filled, tonal, outlined, text
+- Stored as an entry's `potentialAction`, with the variant in `componentType`
+- On the site: entries' actions, the header's button, and the cookie banner's answers
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -89,10 +93,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every button.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `potentialAction` and `componentType`
@@ -106,5 +106,5 @@ None.
 
 ## Open questions
 
-- Is a button with a target a native link too? Then Enter follows it and Space scrolls the page, where Material 3 says Space or Enter activates it. Cards and button groups already deviate this way.
+- Is a button with a target a native link, as a card and a button group are? Then Enter follows it, and Space scrolls the page.
 - Does the button group offer `ElevatedButton`? It follows the pattern of the other values, but it isn't one of the group's four kinds.

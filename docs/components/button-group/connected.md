@@ -1,6 +1,6 @@
 # Connected button group
 
-A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
+A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them
 
 ## Names and values
 
@@ -92,7 +92,7 @@ A theme that uses the connected button group fills these tokens for the small si
 
 ## Read more
 
-- [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
+- [Button group](overview.md), for the fields a button group reads and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets
 

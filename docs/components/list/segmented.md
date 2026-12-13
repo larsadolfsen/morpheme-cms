@@ -1,6 +1,6 @@
 # Segmented list
 
-A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows.
+A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows
 
 ## Names and values
 
@@ -115,7 +115,7 @@ A theme that uses the segmented list fills these tokens. The values come from th
 
 ## Read more
 
-- [List](overview.md), for the fields a list reads, its accessibility, and its deviations from Material 3
+- [List](overview.md), for the fields a list reads and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens
 

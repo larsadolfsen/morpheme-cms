@@ -1,6 +1,10 @@
 # Time picker
 
-Time pickers help people select and set a specific time.
+A time picker sets a time in a field, on a dial or by typing
+
+- Three variants: dial, input, scroll
+- Only the editor's parts gallery shows it
+- Not stored: it sets the value of a field
 
 ## Names and values
 
@@ -53,13 +57,9 @@ Each variant page has the full markup and the tokens a theme fills.
 ## Accessibility
 
 - Tab and Shift+Tab move through the hour, the minute, and AM or PM.
-- The up and down arrow keys change the value in a scroll field, and Space or Enter chooses it.
+- In a scroll field, Up and Down step through the values, and Space or Enter picks one.
 - The dial reads its value with the hour out of 12 or 24, in `aria-valuetext`.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every field in a time picker.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

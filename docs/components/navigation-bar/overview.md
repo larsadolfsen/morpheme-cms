@@ -1,10 +1,18 @@
 # Navigation bar
 
-Navigation bars let people switch between UI views on smaller devices.
+A navigation bar holds a few destinations at the bottom of a small screen
+
+- Three to five destinations, each with an icon and a label
+- On a narrow screen, it takes the place of the [navigation rail](../navigation-rail/overview.md): always in the editor, and on the site when `mobileNavigation` is `bar`
+- A screen shows either a navigation bar or a navigation rail, never both
 
 ## Names and values
 
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+It shows the main menu, the `menu` global, whose names are on the [navigation rail](../navigation-rail/overview.md#names-and-values) page. The site setting that chooses it:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `mobileNavigation` | On the `WebSite`: `rail`, the default, or `bar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 
 Its names in the markup and the theme:
 
@@ -27,7 +35,8 @@ The HTML of a navigation bar with three destinations:
 
 ## Where Morpheme uses it
 
-- **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md).
+- **Site:** When the site setting `mobileNavigation` is `bar`, a navigation bar at the bottom of a narrow screen shows the main menu's items, each with its `icon` and `name`. Their sub-pages aren't in the bar. The menu button in the [app bar](../app-bar/overview.md) is hidden.
+- **Editor:** On a narrow screen, a navigation bar holds the editor's main navigation in place of the [navigation rail](../navigation-rail/overview.md).
 
 ## Markup
 
@@ -83,10 +92,6 @@ To change the navigation bar in your theme, set these tokens in its `styles/glob
 - Labels stay whole at up to twice the text size, and the bar grows taller to fit them.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
@@ -98,4 +103,5 @@ None.
 
 ## Open questions
 
-None.
+- What does the site show when `mobileNavigation` is `bar` but the main menu has fewer than three or more than five items: the modal navigation rail, or an error in the editor?
+- How does a visitor reach an item's sub-pages from the bar?

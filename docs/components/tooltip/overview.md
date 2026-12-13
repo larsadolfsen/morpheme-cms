@@ -1,6 +1,10 @@
 # Tooltip
 
-Tooltips display brief labels or messages.
+A tooltip names an icon button or adds a short note when you point at it
+
+- Two variants: plain, rich
+- Used in the editor, to name icon buttons and tell more about a notice
+- Not stored: the editor writes it from its own texts
 
 ## Names and values
 
@@ -51,10 +55,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A tooltip has the `tooltip` role. It shows on hover and on focus, and Escape hides it.
 - A plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs.
 - A rich tooltip with a link or buttons stays open while the pointer or the focus is on it.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

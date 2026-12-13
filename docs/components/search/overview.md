@@ -1,6 +1,10 @@
 # Search
 
-Search lets people enter a keyword or phrase to get relevant information.
+Search opens the editor's command palette, and finds images in a media provider, like a stock photo library
+
+- Used in the editor: the search bar opens the command palette, as Ctrl+K does
+- A media provider, like a stock photo library, searches with it too
+- Not stored: it searches what's already stored
 
 ## Names and values
 
@@ -26,7 +30,7 @@ The HTML of a search bar:
 
 ## Where Morpheme uses it
 
-- **Editor:** A search bar at the top of a screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.
+- **Editor:** A search bar above each editor screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.
 
 ## Markup
 
@@ -132,12 +136,8 @@ To change the search bar and search view in your theme, set these tokens in its 
 
 - The field's name is its hint text, like "Search pages".
 - The arrow keys move through the results, Enter opens one, and Escape closes the search view.
-- The search bar keeps at least 3:1 contrast with what's around it, and its hint text with its container.
+- The search bar and its surroundings differ in contrast by 3:1 or more, and so do its hint text and its container.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every result and control in search.
-
-## Deviations from Material 3
-
-None.
 
 ## Read more
 

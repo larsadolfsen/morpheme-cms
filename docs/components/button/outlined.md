@@ -1,6 +1,6 @@
 # Outlined button
 
-An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action.
+An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action
 
 ## Names and values
 
@@ -104,7 +104,7 @@ To change the outlined button in your theme, set these tokens in its `styles/glo
 
 ## Read more
 
-- [Button](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Button](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/buttons/specs) and [Guidelines](https://m3.material.io/components/buttons/guidelines) of buttons in Material 3, for the variant's color roles, measurements, and when to use it
 

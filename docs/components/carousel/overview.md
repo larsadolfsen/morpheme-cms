@@ -1,10 +1,14 @@
 # Carousel
 
-A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
+A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
+
+- A block of entries in one scrolling row
+- Six variants: multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero, full-screen
+- Every carousel reads the same entry data, so you can switch variants without losing content
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -131,7 +135,7 @@ A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../fo
 | `image` as an avatar | `item` | A thumbnail, or the full item, as the block says |
 | `name` | `item` | The brief text |
 | `disambiguatingDescription` | `item` | The subhead, on a card |
-| `description` | `item` | The supporting text, on a card |
+| `description` | `item` | A card's line of text under its title |
 | `url` | `item` | The whole item is a link to it |
 | `potentialAction` | `item` | The action area, on a card without a `url` |
 | `containerColor` | `ListItem` | The card's container color. The text and icons take the matching content color |
@@ -142,17 +146,11 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## Accessibility
 
-- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. The up and down arrow keys leave the carousel.
+- The carousel is a region with the `carousel` role description and a name. Tab places focus on the first item, then Tab or the arrow keys move between items. Up and Down move focus out of the carousel.
 - An item with a `url` is a native link. Enter follows it.
 - A Show all button after the carousel opens a page with every item in a grid, so people reach every item without scrolling sideways. Both are native `button` elements.
 - With reduced motion on, items don't change size as they scroll and have no parallax.
 - The base theme meets WCAG 2.2 AA for the item text and the focus indicator. If you make a theme, keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order.
-
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| Space or Enter activates the focused carousel item ([Accessibility](https://m3.material.io/components/carousel/accessibility), Keyboard navigation) | Enter follows an item's link, and Space scrolls the page | An item with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
 
 ## Read more
 
