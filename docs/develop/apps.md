@@ -22,7 +22,8 @@ The app's id is its folder name, `events`.
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
+- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
+- **Preinstalled:** every new site has the [Blog](../apps/blog.md), [Redirects](../apps/redirects.md), [Link checker](../apps/link-checker.md), and [Cookie banner](../apps/cookie-banner.md) apps. They're apps like any other, so you can replace or remove each one
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
@@ -30,7 +31,7 @@ The app's id is its folder name, `events`.
 
 ## Content types from apps
 
-Pages and posts are built in. Every other content type, like recipes, events, or products, comes from an app: all the items of one schema.org type, each with the same fields. The CMS has no products of its own.
+Pages are built in. Every other content type comes from an app, like posts from the [Blog](../apps/blog.md) app, or recipes, events, or products: all the items of one schema.org type, each with the same fields. The CMS has no products of its own.
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
 - **Pages:** optional. A content type with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. Team members can be a content type with no pages

@@ -52,28 +52,31 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Content
 
-The **Content** menu holds everything a writer makes. Each content type opens a level of its own, with its items and what belongs to them:
+The editor's main menu:
 
-| Item | Opens |
+| Menu | Opens |
 | :--- | :--- |
-| Pages | All pages, Templates |
-| Blog posts | All posts, Templates, Collections |
-| One item per [content type from an app](apps.md#content-types-from-apps), like Recipes or Products | All its items, Templates, Collections, and Categories when its type has them |
-| Promotion | The promotions |
-| Tags | The tags of every content type |
-| Files | Images and other files |
-| Saved blocks | Blocks saved with their content, to insert again. See [Saved blocks](#saved-blocks) |
+| Dashboard | The start screen |
+| Content | Pages (All pages, Templates), Promotion, Tags, Files |
+| One menu per [content type from an app](apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Templates, Collections, and Categories when its type has them |
+| Business | The business's details |
+| Style | The theme, colors, and icons |
+| Globals | Header, Footer, Sidebar, [Saved blocks](#saved-blocks) |
+| Apps | Store, Connectors, Plugins, Themes |
+| Settings | The site's settings |
+
+- **Content types:** each one, like Blog from the [Blog](../apps/blog.md) app, has its own menu, which comes and goes with its app
 
 - **Templates:** a type's [templates](../foundations/content-types.md#templates), and the pages an app adds once, like a checkout under Products
 - **Collections:** a type's [collections](../foundations/content-types.md#collections-categories-and-tags), each with its own page
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 
-A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, each with its own page in the editor: a redirects app shows the old addresses in `previousUrls` and where they lead, and a link checker app shows the links between pages and the broken ones.
+A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../apps/redirects.md) and [Link checker](../apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
 ## Templates
 
-Each content type's **Templates** lists its [templates](../foundations/content-types.md#templates), like **Content › Recipes › Templates**.
+Each content type's **Templates** lists its [templates](../foundations/content-types.md#templates), like **Recipes › Templates**.
 
 - **Edit:** a template opens like a page, with one of its items filled in
 - **Default:** you choose one template per type as the default
@@ -83,7 +86,7 @@ Each content type's **Templates** lists its [templates](../foundations/content-t
 
 ## Saved blocks
 
-**Content › Saved blocks** holds blocks you saved with their content, like "Opening hours" or "Pricing cards".
+**Globals › Saved blocks** holds blocks you saved with their content, like "Opening hours" or "Pricing cards".
 
 - **Save:** any block on a page can be saved under a name
 - **Insert:** a saved block is offered in the insert menu, and inserting it places a copy that you change on that page alone
