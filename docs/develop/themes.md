@@ -37,6 +37,7 @@ The tokens a theme changes, in its `styles/global.css`:
 
 - **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
 - **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
+- **A site's own values:** a site can change its colors and tokens without a theme of its own, with `colorSource` and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](../foundations/content-types.md#the-site-and-the-business)
 
 ## Icons
 
