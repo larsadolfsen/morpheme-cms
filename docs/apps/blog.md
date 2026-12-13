@@ -1,6 +1,6 @@
 # Blog
 
-The Blog app adds posts, the blog page, and the blog block, and every new site has it installed
+The Blog app adds posts, the blog page, and the blog block, and every new site has it installed, though you can remove it
 
 ```json
 {

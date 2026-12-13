@@ -1,6 +1,6 @@
 # Cookie banner
 
-The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed
+The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every site has it, because it's required
 
 ```json
 {
@@ -25,7 +25,9 @@ The Cookie banner app asks visitors about cookies and keeps the site's list of c
 
 ## Replace it
 
-The job is `cookie-banner`, and one app does it at a time. Another cookie banner reads the same `cookies` of each app and saves consent as the same `AgreeAction`, so earlier answers stay valid.
+The job is `cookie-banner`, and it's required: a site always has an app doing it.
+
+The app can't be removed. When another app does its job, this one is turned off, and when that app fails or is removed, it takes over again. Another cookie banner reads the same `cookies` of each app and saves consent as the same `AgreeAction`, so earlier answers stay valid.
 
 ## Read more
 

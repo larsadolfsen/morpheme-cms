@@ -1,6 +1,6 @@
 # Redirects
 
-The Redirects app shows a site's old addresses and where they lead, and every new site has it installed
+The Redirects app shows a site's old addresses and where they lead, and every site has it, because it's required
 
 ```json
 {
@@ -26,7 +26,9 @@ The redirect itself is Morpheme's: a page keeps its old addresses in `previousUr
 
 ## Replace it
 
-The job is `redirects`, and one app does it at a time. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch.
+The job is `redirects`, and it's required: a site always has an app doing it. Another redirects app reads and saves the same `previousUrls`, so no redirect is lost when you switch.
+
+The app can't be removed. When another app does its job, this one is turned off, and when that app fails or is removed, it takes over again.
 
 ## Read more
 
