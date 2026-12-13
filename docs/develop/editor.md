@@ -32,7 +32,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `publish` | Publish and schedule content |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, and promotions |
+| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
@@ -49,6 +49,16 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 - **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
 - **Block settings:** a block's text is typed in place, and its other fields, such as an image, a link or a date, are in its settings
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
+
+## Templates
+
+**Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each collection, like Products, and the pages apps add, like a checkout.
+
+- **Edit:** a template opens like a page, with one of its items filled in
+- **Default:** you choose one template per type as the default
+- **New:** you add another template for a type, like one for gift cards
+- **In use:** each template shows how many items use it
+- **Who may edit:** a person with the `globals` permission, because a template changes every page that uses it. A writer can still pick a template for their own item
 
 ## Save and publish
 

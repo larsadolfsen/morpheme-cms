@@ -50,6 +50,11 @@ Every page is editable, including the pages that show one item of a collection. 
 - **From a collection:** a collection with a `path` adds an item template and a collection page
 - **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
 - **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
+- **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
+- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that uses it at once
+- **Preview:** the editor shows a template with one of its items filled in, so you see a real page while you edit
+- **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
+- **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
 - **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
 - **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
 
