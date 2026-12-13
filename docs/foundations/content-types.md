@@ -2,7 +2,7 @@
 
 Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
 
-A post's fields, as JSON in the `data` column of its row, with its text left out:
+A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
 ```json
 {
@@ -16,7 +16,8 @@ A post's fields, as JSON in the `data` column of its row, with its text left out
   "keywords": ["recipes", "vegan"],
   "focusKeyword": "vegan lasagne",
   "relatedKeywords": ["lasagne without cheese"],
-  "creativeWorkStatus": "Published"
+  "creativeWorkStatus": "Published",
+  "text": "Layer the sauce, the pasta, and the vegetables.\n\n::block{#b2v6}"
 }
 ```
 
@@ -30,7 +31,7 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 | Post | `BlogPosting` | `datePublished`, `author` |
 | Product | `Product` | `offers` |
 
-Every type shares `@id`, `name`, `description`, `image`, and `url`.
+Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 ### Page types
 
