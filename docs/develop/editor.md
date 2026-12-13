@@ -20,7 +20,7 @@ https://example.com/editor/
 
 ## Save and publish
 
-- A save writes the entry and its summary in the collection's index in one transaction, then clears the changed pages from the cache. The change shows on the site within seconds. See [Saving](data.md#saving).
+- A save writes the page's row and the rows of its blocks in one transaction, then clears the changed pages from the cache. The change shows on the site within seconds. See [Saving](data.md#saving).
 - A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
 - Publish puts it on the site.
 - A published page with a future `datePublished` appears at that time.

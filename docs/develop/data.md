@@ -21,7 +21,6 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 | What | Where | Example |
 | :--- | :--- | :--- |
 | Pages, posts, blocks, globals, and media records | One SQLite database per site, one row per document | A post, with its fields as in the [data model](../foundations/data-model.md) |
-| Each collection's index | The same database, one summary per entry | The blog's posts, with what a card shows |
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
@@ -54,7 +53,7 @@ The interface gives a media file as an address that the browser fetches directly
 
 Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 
-- `getLiveCollection()` reads the collection's index, never each entry. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters the summaries
+- `getLiveCollection()` reads the entries' rows with SQL, and only the fields a list shows. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters them in the database
 - `getLiveEntry()` reads one whole entry, like a post for its own page
 - Each result has a `cacheHint`, which the page passes to `Astro.cache.set()`, so the page is cached at the edge
 
@@ -63,13 +62,12 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 | Layer | Returns |
 | :--- | :--- |
 | Storage interface | Each document exactly as it's stored, with references like `{ "@id": "m1fa" }` |
-| Live loader | The entry with every reference filled in from the index, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
-| Index | Summaries that are already filled in, written when an entry is saved |
+| Live loader | The entry with every reference filled in from the rows it points to, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
 
 - **Themes and apps** get entries with their references filled in, and never look one up themselves
 - **The editor and the MCP server** read through the storage interface, so they see and save references, never copies
 - **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
-- **One query:** the loader fills in every reference on a page with one query to the index
+- **One query:** the loader fills in every reference on a page with one query to the rows
 
 Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds.
 
@@ -77,7 +75,7 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
 
-1. Writes the entry and its summary in the index in one transaction, so they never disagree
+1. Writes the document's row, and the rows of the blocks it places, in one transaction
 2. Clears the changed pages from the cache
 
 Nothing writes content any other way. An app saves its own content types through the storage interface too.

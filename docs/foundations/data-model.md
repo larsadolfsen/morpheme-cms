@@ -164,7 +164,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 { "@type": "ListItem", "@id": "e7k2", "item": { "@id": "p8x2k" }, "containerColor": "tertiary-container" }
 ```
 
-- The site reads the `name`, `description`, featured `image`, and `url` from the page's summary in the index, so the entry always shows the page as it is now
+- The site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
 - The `ListItem` keeps its own look, like `containerColor` and `icon`
 - An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
 - When the page is deleted, the site leaves the entry out, and the site check reports it
@@ -213,32 +213,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `date_modified` | `dateModified` |
 | `data` | The whole document as JSON, as every example on morpheme.dev shows it |
 
-The summaries in each collection's [index](#index) are in the same database, one per entry, next to these rows.
-
-## Index
-
-Each collection, like the blog, has an index: one summary per entry, kept in the same database as the entry's [row](#rows). Cards, lists, feeds, and references read the index, never the whole entries.
-
-A summary holds everything a card shows, plus what lists sort and filter by:
-
-```json
-{
-  "@type": "BlogPosting",
-  "@id": "p8x2k",
-  "url": "/blog/vegan-lasagne/",
-  "name": "Vegan lasagne",
-  "description": "A lasagne without cheese",
-  "image": { "@type": "ImageObject", "contentUrl": "/media/lasagne.jpg", "description": "A slice of vegan lasagne" },
-  "datePublished": "2026-12-01",
-  "keywords": ["recipes", "vegan"],
-  "creativeWorkStatus": "Published"
-}
-```
-
-- The editor writes the summary on every save, from the entry. Nobody edits it by hand
-- `image` is the [featured image](media.md#featured-image) the writer chose, or the first image in the entry's image blocks that isn't marked `decorative`
-- `keywords` and `creativeWorkStatus` aren't shown on cards. They let a list find the newest posts with a tag, without drafts, without opening each post
-- The text, SEO fields, and everything else stay in the entry itself
+Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
 
 ## Published data
 
@@ -295,6 +270,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
+- Which fields get database indexes as a site grows, so lists stay fast.
 - What happens to a block when a writer removes its line from the text: whether it's deleted at once, or kept until the page is saved.
 
 ## Open questions

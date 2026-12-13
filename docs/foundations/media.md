@@ -50,7 +50,7 @@ An image use with its own crop, as JSON in the `item` that shows it:
 
 - The same image can be cropped and described differently in each place it's used. Alt text describes an image's purpose where it is
 - Changing the file or the default alt text in the media library changes every use that doesn't have its own
-- The [index](data-model.md#index) and the [published JSON-LD](data-model.md#published-data) hold the full `ImageObject`, filled in from the record and the use
+- The live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
 
 The `description` is the alt text. Whether an image is decorative is a setting of its own, `decorative`:
 
@@ -88,7 +88,7 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - When the writer chooses an image, `image` holds it
-- When the writer hasn't, the featured image is the first image in the page's image blocks that isn't marked `decorative`. That holds on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page. The editor works out the image on every save and puts it in the [index](data-model.md#index), so it follows the content
+- When the writer hasn't, the featured image is the first image in the page's image blocks that isn't marked `decorative`. That holds on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page. The editor works out the image on every save, so it follows the content
 - A page with no images has no featured image
 
 ### Share image
@@ -115,6 +115,7 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 ## What's missing
 
+- Where the featured image the editor works out is stored, now that there's no index, while `image` holds only the writer's choice.
 - Later: whether the site check warns about a video without captions.
 - Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`.
 
