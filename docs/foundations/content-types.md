@@ -134,6 +134,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
 | Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
 | Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
+| FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 

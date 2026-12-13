@@ -8,6 +8,7 @@ In the editor, a FAB menu lists what you can make on a screen, like a page or a 
 
 ## Where Morpheme uses it
 
+- **Site:** The `fab` global with 2 to 6 actions shows them in a FAB menu. See [Extended FAB data](../extended-fab/data.md).
 - **Editor:** A FAB menu makes something new on a list screen and on the start screen.
 
 ## Read more

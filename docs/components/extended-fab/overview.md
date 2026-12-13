@@ -8,17 +8,17 @@ An extended FAB is a floating button with an icon and a label, like an app's boo
 
 ## Variants
 
-| Variant |
-| :--- |
-| [Small extended FAB](small.md) |
-| [Medium extended FAB](medium.md) |
-| [Large extended FAB](large.md) |
+| Variant | `componentType` |
+| :--- | :--- |
+| [Small extended FAB](small.md) | `SmallExtendedFab` |
+| [Medium extended FAB](medium.md) | `MediumExtendedFab` |
+| [Large extended FAB](large.md) | `LargeExtendedFab` |
 
 Each size takes one of six color sets, like the [FAB](../fab/overview.md).
 
 ## Where Morpheme uses it
 
-- **Site:** A booking app shows "Book an appointment" as a small extended FAB near the lower edge of the screen. While the page scrolls down, it shows only its icon.
+- **Site:** The `fab` global shows its one action as an extended FAB near the lower edge of the screen, like a booking app's "Book an appointment". While the page scrolls down, it shows only its icon. With 2 to 6 actions, it's a [FAB menu](../fab-menu/overview.md) instead.
 - **Editor:** The parts gallery shows every size.
 
 ## Read more
