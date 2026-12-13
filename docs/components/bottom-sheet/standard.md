@@ -6,7 +6,7 @@ A standard bottom sheet sits along the lower edge, and the page behind it still 
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-bottom-sheet` `mo-is-standard` |
+| Class | `mo-sheet` `mo-is-bottom` `mo-is-standard` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
 ## Example
@@ -14,19 +14,19 @@ A standard bottom sheet sits along the lower edge, and the page behind it still 
 The HTML of a standard bottom sheet:
 
 ```html
-<div class="mo-bottom-sheet mo-is-standard mo-action-bar" role="region" aria-label="Book">
+<div class="mo-sheet mo-is-bottom mo-is-standard mo-action-bar" role="region" aria-label="Book">
   <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
     <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
   </div>
 </div>
 ```
 
-- This is the action bar, a promotion with its buttons in a [docked toolbar](../toolbar/docked.md) on a phone.
+- **Action bar:** this example is the action bar, a promotion that shows its buttons in a [docked toolbar](../toolbar/docked.md) on a phone
 
 ## Tokens
 
-To change the standard bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
+To change the standard bottom sheet in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.sheet.bottom.json`.
 
 ```css
 :root {

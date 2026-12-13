@@ -9,11 +9,11 @@ The HTML of a FAB menu that makes a page or a post:
 ```html
 <div class="mo-fab-menu mo-is-primary">
   <button type="button" class="mo-fab mo-is-primary-container" aria-expanded="false" aria-controls="create" aria-label="New">
-    <span class="mo-icon" aria-hidden="true">add</span>
+    <svg aria-hidden="true">…</svg>
   </button>
   <ul id="create" class="mo-fab-menu__list" hidden>
-    <li><a class="mo-fab-menu__item" href="/editor/new/page/"><span class="mo-icon" aria-hidden="true">article</span>Page</a></li>
-    <li><a class="mo-fab-menu__item" href="/editor/new/post/"><span class="mo-icon" aria-hidden="true">edit</span>Post</a></li>
+    <li><a class="mo-fab-menu__item" href="/editor/new/page/"><svg aria-hidden="true">…</svg>Page</a></li>
+    <li><a class="mo-fab-menu__item" href="/editor/new/post/"><svg aria-hidden="true">…</svg>Post</a></li>
   </ul>
 </div>
 ```
@@ -33,13 +33,13 @@ The FAB is a `button` with `aria-expanded`. Its items are links or buttons in a 
 
 ```html
 <button type="button" class="mo-fab mo-is-primary" aria-expanded="true" aria-controls="create" aria-label="Close menu">
-  <span class="mo-icon" aria-hidden="true">close</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
 ## Tokens
 
-To change the FAB menu in its primary colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`.
+To change the FAB menu in its primary colors in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`.
 
 ```css
 :root {

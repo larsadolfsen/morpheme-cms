@@ -6,7 +6,7 @@ A plain tooltip is a short label, like the name of an icon button
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-tooltip` `mo-is-plain` |
+| Class | `mo-plain-tooltip` |
 | Tokens | `--mo-comp-plain-tooltip-*` |
 
 ## Example
@@ -14,12 +14,12 @@ A plain tooltip is a short label, like the name of an icon button
 The HTML of a plain tooltip:
 
 ```html
-<span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
+<span id="tip-copy" class="mo-plain-tooltip" role="tooltip" popover="hint">Copy link</span>
 ```
 
 ## Tokens
 
-To change the plain tooltip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.plain-tooltip.json`.
+To restyle the plain tooltip, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.plain-tooltip.json`.
 
 ```css
 :root {

@@ -102,7 +102,7 @@ The tab whose page is the page you're on is chosen.
 
 ## What's missing
 
-- The variant pages have no stored data: the JSON that the editor saves for each variant.
+None.
 
 ## Open questions
 

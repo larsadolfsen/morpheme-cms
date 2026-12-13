@@ -26,14 +26,16 @@ An image block with 1 image, as JSON in the `data` column of its row:
 
 ## Images and videos
 
-An image or a video is a block of its own, an `ItemList` like every other block. Each image is an entry whose `item` is an `ImageObject`. Each video is an entry whose `item` is a `VideoObject`.
+An image or a video is a block of its own, an `ItemList` like every other block:
 
-- One image is a list of one, like the example at the top of this page. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
-- The page's text holds only words: headings, paragraphs, and lists. Images, videos, and tables are blocks
+- **Image:** an entry whose `item` is an `ImageObject`
+- **Video:** an entry whose `item` is a `VideoObject`
+- **One image:** a list of one, like the example at the top of this page. More images in the same block make a grid of photos, and changing `componentType` makes them a carousel
+- **Page text:** holds only words: headings, paragraphs, lists, and simple tables. Images and videos are blocks, and so is a table that's a list of entries
 
 ### Every image is an ImageObject
 
-An image is always an `ImageObject`. Each image file has one media record, and every use of the image points to it by `@id`:
+An image is always an `ImageObject`. Each image file has one media record, and every use of the image points to that record by `@id`:
 
 | In the media record | In each use |
 | :--- | :--- |
@@ -48,11 +50,11 @@ An image use with its own crop, as JSON in the `item` that shows it:
 { "image": { "@id": "m3q7z", "focalPoint": [0.5, 0.2] } }
 ```
 
-- The same image can be cropped and described differently in each place it's used. Alt text describes an image's purpose where it is
-- Changing the file or the default alt text in the media library changes every use that doesn't have its own
-- The live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
+- **Each use:** you can crop and describe the same image differently in each place you use it, because alt text describes what an image is for where it appears
+- **Media library:** changing the file or the default alt text changes every use that doesn't have its own
+- **Reading:** the live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
 
-The `description` is the alt text. Whether an image is decorative is a setting of its own, `decorative`:
+The `description` is the alt text. Whether an image is decorative is a separate setting, `decorative`:
 
 | `decorative` | `description` | The site draws |
 | :--- | :--- | :--- |
@@ -62,9 +64,14 @@ The `description` is the alt text. Whether an image is decorative is a setting o
 
 Like the alt text, `decorative` has a default in the media record, which a use can change.
 
-`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints). It writes them as the image's `srcset` and `sizes`. Nothing about those sizes is stored, so they follow when the block changes.
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
 
-When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`. That's a position from the left and from the top, each between 0 and 1. The writer sets it by clicking on the image in the editor. Without one, the site crops around the center. Small images, like avatars and list thumbnails, are always cropped around the center.
+When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`:
+
+- **Value:** a position from the left and from the top, each between 0 and 1
+- **Setting it:** in the editor, the writer clicks the point on the image
+- **Without one:** the site crops around the center
+- **Small images:** avatars and list thumbnails are always cropped around the center
 
 ### Every video is a VideoObject
 
@@ -79,33 +86,33 @@ A video is always a `VideoObject`:
 | `caption` | The captions file, a `MediaObject` with `encodingFormat` `text/vtt` |
 | `transcript` | The spoken text |
 
-Captions aren't required. A writer can publish a video without them.
+Captions aren't required, so a writer can publish a video without them.
 
 ### Featured image
 
-A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is part of the design. The template for posts or pages shows it or leaves it out. Other images are in image blocks.
+A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is part of the design: the template for posts or pages shows it or leaves it out. Other images are in image blocks.
 
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
-- `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
+- **One field:** `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
 - **Choose it:** in the page's settings, from the media library, or with **Use as featured image** on an image block. Each one writes the image's reference to the page's `image`
 - **First save:** when a page has no `image`, the editor sets it to the first image in the page's image blocks that isn't marked `decorative`
-- **After that** it stays until you change it, so the image you see in the page's settings is always the one the site uses
-- When the image it points to is deleted for good, `image` is cleared, and the next save fills it again
-- A page with no images has no featured image
+- **After that:** it stays until you change it, so the image you see in the page's settings is always the one the site uses
+- **Deleted image:** when the image it points to is deleted for good, `image` is cleared, and the next save fills it again
+- **No images:** a page with no images has no featured image
 
 ### Share image
 
-The image social media shows when a page is shared is its `shareImage`, a use of a media record like any other image. Each image falls back to the next one:
+When a page is shared on social media, the image shown is its `shareImage`, a use of a media record like any other image. Each image in this list falls back to the next one:
 
 1. `shareImage`, when the writer chose one
 2. The featured image in `image`
 
-`shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
+The site uses `shareImage` only for the page's `og:image` tag, and leaves it out of the JSON-LD.
 
 ## Media in an entry
 
-An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or carousel shows an image as an avatar is a setting of the block.
+An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or a carousel shows an image as an avatar is a setting of the block.
 
 ## Read more
 

@@ -8,7 +8,7 @@ The HTML of the snackbar that confirms a copied link:
 
 ```html
 <div class="mo-snackbar" role="status">
-  <p class="mo-snackbar__text">Link copied</p>
+  <p class="mo-snackbar__supporting-text">Link copied</p>
 </div>
 ```
 
@@ -27,14 +27,14 @@ A snackbar is a live region with the `status` role, so a screen reader reads it 
 
 ```html
 <div class="mo-snackbar" role="status">
-  <p class="mo-snackbar__text">Page published</p>
+  <p class="mo-snackbar__supporting-text">Page published</p>
   <button type="button" class="mo-button mo-is-text">View</button>
 </div>
 ```
 
 ## Tokens
 
-To change the snackbar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.snackbar.json`.
+To change the snackbar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.snackbar.json`.
 
 ```css
 :root {

@@ -1,20 +1,20 @@
 # Input time picker
 
-An input time picker lets people type the hour and minute
+An input time picker sets the hour and minute as numbers you type
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-time-picker` `mo-is-input` |
+| Class | `mo-time-input` |
 | Tokens | `--mo-comp-time-input-*` |
 
 ## Example
 
-The HTML of a input time picker:
+The HTML of an input time picker:
 
 ```html
-<div class="mo-time-picker mo-is-input" role="group" aria-label="Publish at">
+<div class="mo-time-input" role="group" aria-label="Publish at">
   <input inputmode="numeric" aria-label="Hour" value="09">
   <input inputmode="numeric" aria-label="Minute" value="30">
 </div>
@@ -22,7 +22,7 @@ The HTML of a input time picker:
 
 ## Tokens
 
-To change the input time picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.time-input.json`.
+To restyle the input time picker, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.time-input.json`.
 
 ```css
 :root {

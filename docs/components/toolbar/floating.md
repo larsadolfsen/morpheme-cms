@@ -1,6 +1,6 @@
 # Floating toolbar
 
-A floating toolbar floats over the content as a rounded bar
+A floating toolbar is a rounded bar that floats over the content
 
 ## Names and values
 
@@ -15,14 +15,14 @@ The HTML of a floating toolbar:
 
 ```html
 <div class="mo-toolbar mo-is-floating" role="toolbar" aria-label="Image">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Crop"><span class="mo-icon" aria-hidden="true">crop</span></button>
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Alt text"><span class="mo-icon" aria-hidden="true">description</span></button>
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Crop"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Alt text"><svg aria-hidden="true">…</svg></button>
 </div>
 ```
 
 ## Tokens
 
-To change the floating toolbar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.toolbar.floating.json` and `docs/m3-tokens/md.comp.toolbar.standard.json`.
+To restyle the floating toolbar, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.toolbar.floating.json` and `docs/m3-tokens/md.comp.toolbar.standard.json`.
 
 ```css
 :root {

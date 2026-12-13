@@ -1,6 +1,6 @@
 # Filled icon button
 
-A filled icon button is an icon on a container in the primary color, for the most important action in a group
+A filled icon button sets its icon on a primary-color container, so it stands out most in a group of actions
 
 ## Names and values
 
@@ -15,13 +15,13 @@ The HTML of a filled icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-filled" aria-label="Next">
-  <span class="mo-icon" aria-hidden="true">arrow_forward</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
 ## Tokens
 
-To change the filled icon button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.icon-button.filled.json`.
+To restyle the filled icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.icon-button.filled.json`.
 
 ```css
 :root {

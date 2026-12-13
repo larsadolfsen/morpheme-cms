@@ -1,13 +1,13 @@
 # Standard side sheet
 
-A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable
+A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content, so you can still use the content
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `StandardSideSheet` |
-| Class | `mo-side-sheet` `mo-is-standard` |
+| Class | `mo-sheet` `mo-is-side` `mo-is-standard` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
 ## Example
@@ -15,7 +15,7 @@ A standard side sheet, with `componentType: StandardSideSheet`, sits beside the 
 The HTML of a standard side sheet:
 
 ```html
-<aside class="mo-side-sheet mo-is-standard" aria-labelledby="side-heading">
+<aside class="mo-sheet mo-is-side mo-is-standard" aria-labelledby="side-heading">
   <h2 id="side-heading">Opening hours</h2>
   <ul class="mo-list">…</ul>
 </aside>
@@ -23,7 +23,7 @@ The HTML of a standard side sheet:
 
 ## Tokens
 
-To change the standard side sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the standard side sheet, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {
@@ -33,7 +33,7 @@ To change the standard side sheet in your theme, set these tokens in its `styles
   --mo-comp-sheet-side-docked-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
   --mo-comp-sheet-side-docked-modal-container-elevation: var(--mo-sys-elevation-level1);
   --mo-comp-sheet-side-docked-standard-container-elevation: var(--mo-sys-elevation-level0);
-  --mo-comp-sheet-side-docked-container-height: 100;
+  --mo-comp-sheet-side-docked-container-height: 100%;
   --mo-comp-sheet-side-detached-container-shape: var(--mo-sys-shape-corner-large);
   --mo-comp-sheet-side-docked-container-width: 256px;
   --mo-comp-sheet-side-docked-modal-container-shape: var(--mo-sys-shape-corner-large-start);

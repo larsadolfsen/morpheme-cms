@@ -1,6 +1,6 @@
 # Standard icon button
 
-A standard icon button is an icon without a container, for actions beside other content
+A standard icon button shows only its icon, with no container, for actions that sit beside other content
 
 ## Names and values
 
@@ -15,13 +15,13 @@ The HTML of a standard icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Share on LinkedIn">
-  <span class="mo-icon" aria-hidden="true">share</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
 ## Tokens
 
-To change the standard icon button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.icon-button.standard.json`.
+To restyle the standard icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.icon-button.standard.json`.
 
 ```css
 :root {

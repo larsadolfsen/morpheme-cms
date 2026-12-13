@@ -9,13 +9,11 @@ The HTML of the menu that opens a page's sub-pages in the header:
 ```html
 <a href="/menu/">Menu</a>
 <button type="button" aria-expanded="false" aria-controls="menu-0" aria-label="Pages under Menu">
-  <span class="mo-icon" aria-hidden="true">keyboard_arrow_down</span>
+  <svg aria-hidden="true">…</svg>
 </button>
-<div id="menu-0" class="mo-menu-surface">
-  <ul class="mo-menu">
-    <li><a class="mo-menu__item" href="/menu/lunch/">Lunch</a></li>
-  </ul>
-</div>
+<ul id="menu-0" class="mo-menu">
+  <li><a class="mo-menu__item" href="/menu/lunch/">Lunch</a></li>
+</ul>
 ```
 
 ## Names
@@ -25,6 +23,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-menu` |
+| Variant classes | Standard colors: none<br>Vibrant colors: `mo-is-vibrant`, which fills the menu with the tertiary container color |
 | Tokens | `--mo-comp-menus-*`, `--mo-comp-menus-standard-*` |
 
 ## Markup
@@ -33,7 +32,7 @@ The site's submenus are links in a list, because a site's navigation is a disclo
 
 ```html
 <button type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="row-actions" aria-label="More">
-  <span class="mo-icon" aria-hidden="true">more_vert</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 <ul id="row-actions" class="mo-menu" role="menu" popover>
   <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Duplicate</button></li>
@@ -43,7 +42,7 @@ The site's submenus are links in a list, because a site's navigation is a disclo
 
 ## Tokens
 
-To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`.
+To change the menu in its standard colors in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.menus.json` and `docs/m3-tokens/md.comp.menus.standard.json`.
 
 ```css
 :root {
@@ -201,7 +200,7 @@ To change the menu in its standard colors in your theme, set these tokens in its
 
 ## What's missing
 
-- The markup doesn't show the class for the vibrant colors, `mo-is-vibrant`.
+None.
 
 ## Open questions
 

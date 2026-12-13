@@ -6,7 +6,7 @@ A filter chip narrows what a list shows, like the posts with one tag
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` |
+| Class | `mo-filter-chip` |
 | Tokens | `--mo-comp-filter-chip-*` |
 
 ## Example
@@ -15,17 +15,17 @@ The HTML of a filter chip:
 
 ```html
 <nav class="mo-chip-set" aria-label="Tags">
-  <a class="mo-chip mo-is-filter" href="/blog/" aria-current="page">All posts</a>
-  <a class="mo-chip mo-is-filter" href="/blog/recipes/">recipes</a>
-  <a class="mo-chip mo-is-filter" href="/blog/vegan/">vegan</a>
+  <a class="mo-filter-chip" href="/blog/" aria-current="page">All posts</a>
+  <a class="mo-filter-chip" href="/blog/recipes/">recipes</a>
+  <a class="mo-filter-chip" href="/blog/vegan/">vegan</a>
 </nav>
 ```
 
-- On the blog page, each filter chip is a link to a tag page, and the open page's chip is chosen with `aria-current`.
+- **Blog page:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
 
 ## Tokens
 
-To change the filter chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.filter-chip.json`.
+To change the filter chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.filter-chip.json`.
 
 ```css
 :root {

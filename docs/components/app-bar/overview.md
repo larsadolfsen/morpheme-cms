@@ -33,7 +33,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 ## What's missing
 
-None.
+- A Search block for the header, once the header has an editor of its own.
 
 ## Open questions
 

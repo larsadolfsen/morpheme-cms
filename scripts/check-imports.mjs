@@ -3,8 +3,8 @@
 // with esbuild's parser (TypeScript 7 has no JavaScript API; `import` and `export … from`, `import()`, `require()`, `import.meta.glob`; an `.astro` file's frontmatter and `<script>`), and says
 //   outside   a `@morphemecms/cms` specifier the list does not allow, with its file, line and the nearest allowed one,
 //   virtual   a `virtual:*` import,
-//   sandbox   a hook or after-build step that imports anything but its own folder, `@app/self` and the three modules of docs/app-contract.md, "Imports",
-//   docs      the "Public imports" section of docs/app-contract.md differing from the lib file.
+//   sandbox   a hook or after-build step that imports anything but its own folder, `@app/self` and the three modules of lib/app-contract.md, "Imports",
+//   docs      the "Public imports" section of lib/app-contract.md differing from the lib file.
 // `--report` prints it and never fails; without it the run fails on any of them (contract 8).
 // Run: npm run check:imports [-- --report] [--site <folder>]… (default: the working directory, then the demo and the starter). Tested in scripts/check-imports.test.mjs.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -139,7 +139,7 @@ export function siteProblems(sites) {
   return found;
 }
 
-/** The lines of the "Public imports" section of docs/app-contract.md: each a bullet with one specifier in backticks. @param {string} md */
+/** The lines of the "Public imports" section of lib/app-contract.md: each a bullet with one specifier in backticks. @param {string} md */
 export function docList(md) {
   const m = /^#{2,3} Public imports\s*$([\s\S]*?)(?=^#{1,3} |(?![\s\S]))/m.exec(md);
   if (!m) return null;
@@ -149,13 +149,13 @@ export function docList(md) {
 /** The docs problems: the section is missing, or lists other specifiers than the lib file. @param {string} md */
 export function docProblems(md) {
   const listed = docList(md);
-  if (!listed) return ['docs/app-contract.md has no "Public imports" section.'];
+  if (!listed) return ['lib/app-contract.md has no "Public imports" section.'];
   const out = [];
   for (const e of PUBLIC_IMPORTS)
-    if (!listed.includes(e)) out.push(`docs/app-contract.md, "Public imports": ${e} is in lib/public-imports.mjs but not in the section.`);
+    if (!listed.includes(e)) out.push(`lib/app-contract.md, "Public imports": ${e} is in lib/public-imports.mjs but not in the section.`);
   for (const e of listed)
     if (!PUBLIC_IMPORTS.includes(e))
-      out.push(`docs/app-contract.md, "Public imports": ${e} is in the section but not in lib/public-imports.mjs.`);
+      out.push(`lib/app-contract.md, "Public imports": ${e} is in the section but not in lib/public-imports.mjs.`);
   return out;
 }
 
@@ -163,8 +163,8 @@ const describe = (p) => {
   const at = `${p.file}:${p.line}`;
   if (p.kind === 'virtual') return `${at}: ${p.spec} (a virtual module is not in the import map)`;
   if (p.kind === 'sandbox')
-    return `${at}: ${p.spec} (a hook or after-build step imports only its own folder, @app/self and ${SANDBOX_IMPORTS.join(', ')}; docs/app-contract.md, "Imports")`;
-  return `${at}: ${p.spec} is not a public import${p.near ? `; nearest allowed: ${p.near}` : ''} (lib/public-imports.mjs, docs/app-contract.md, "Public imports")`;
+    return `${at}: ${p.spec} (a hook or after-build step imports only its own folder, @app/self and ${SANDBOX_IMPORTS.join(', ')}; lib/app-contract.md, "Imports")`;
+  return `${at}: ${p.spec} is not a public import${p.near ? `; nearest allowed: ${p.near}` : ''} (lib/public-imports.mjs, lib/app-contract.md, "Public imports")`;
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -172,7 +172,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const sites = args.flatMap((a, i) => (args[i - 1] === '--site' ? [a] : []));
   const roots = sites.length ? sites : [process.cwd(), join(here, 'demo'), join(here, 'starter')];
   const found = siteProblems(roots);
-  const docs = docProblems(readFileSync(join(here, 'docs/app-contract.md'), 'utf8'));
+  const docs = docProblems(readFileSync(join(here, 'lib/app-contract.md'), 'utf8'));
   for (const p of found) console.log(describe(p));
   for (const d of docs) console.log(d);
   const total = found.length + docs.length;

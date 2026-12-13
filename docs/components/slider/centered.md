@@ -1,6 +1,6 @@
 # Centered slider
 
-A centered slider chooses one value on either side of a center, like a change up or down
+A centered slider sets one value on either side of a center point, like a change up or down
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a centered slider:
 
 ## Tokens
 
-To change the centered slider in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.slider.json`.
+To restyle the centered slider, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.slider.json`.
 
 ```css
 :root {

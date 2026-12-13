@@ -16,7 +16,7 @@ The banner is a `section` named "Notice":
 
 ```html
 <section class="mo-banner" aria-label="Notice">
-  <span class="mo-icon" aria-hidden="true">info</span>
+  <svg aria-hidden="true">…</svg>
   <p class="mo-banner__text">We're closed on 24 December.</p>
 </section>
 ```

@@ -5,14 +5,17 @@ A theme sets the look of a site by filling Morpheme's design tokens, so a site c
 The site's choice of theme, in its `WebSite` row:
 
 ```json
-{ "@type": "WebSite", "@id": "site", "theme": "saturn" }
+{ "@type": "WebSite", "@id": "site", "theme": "material" }
 ```
 
 ## Pick a theme
 
-The site's `theme` setting names its theme by its id, and you change it in the editor, without a new deploy. A new site starts with `saturn`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
+The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `material`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
 
-The base theme ships with Morpheme. Its id is `saturn`, and the editor and its `theme.json` call it Material. Every other theme builds on it.
+- **Base theme:** ships with Morpheme, and every other theme builds on it
+- **Its id:** `material`, the same as its name
+- **Every token it reads has a value:** the base theme gives a value to every token that the theme or anything in it reads, from color to spacing and elevation. A component token takes Material 3's value
+- **Its files:** in the `@morphemecms/cms` package, in `node_modules/@morphemecms/cms/theme/`, not in `src/themes/`. Read its `styles/` to see the value of every token, and change them in your own theme, never there: an update of Morpheme replaces the package
 
 ## Make a theme
 
@@ -32,7 +35,16 @@ The tokens a theme changes, in its `styles/global.css`:
 }
 ```
 
-A token is Material 3's token name with only the prefix changed: `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`. A token the theme leaves out keeps the base theme's value, and so does every other file the theme doesn't have.
+- **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
+- **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
+
+## Icons
+
+Every icon has its Material Symbols name, like `location_on`, in the site, the editor, and the data. The site and the editor draw each icon from the theme's own icons in `src/themes/<id>/icons/`, or else from the icon pack the site uses.
+
+- **The pack has every icon Morpheme uses:** every icon the site and the editor show is in the default icon pack, and in every other pack Morpheme offers
+- **Your own icons:** an SVG file in `icons/` named after the Material Symbols icon it replaces, like `location_on.svg`, and `location_on-fill.svg` for its filled version
+- **An icon no pack has:** Material Symbols draws it, so an icon a writer picks always shows
 
 ## Accessibility rating
 
@@ -44,15 +56,15 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 ## Read more
 
-- [Design tokens](../foundations/design-tokens.md): the names a theme fills.
-- [Accessibility](../foundations/accessibility.md): what the base theme guarantees and what a theme's rating says.
-- [CLI](cli.md): the `morpheme accessibility` command.
-- [Editor](editor.md): where each person can choose a theme for the editor.
+- [Design tokens](../foundations/design-tokens.md), for the names a theme fills
+- [Accessibility](../foundations/accessibility.md), for what the base theme guarantees and what a theme's rating says
+- [CLI](cli.md), for the `morpheme accessibility` command
+- [Editor](editor.md), for where each person can choose a theme for the editor
 
 ## What's missing
 
-- Where the base theme's files are. They're in the `@morphemecms/cms` package, not in a folder in `src/themes/`.
+None.
 
 ## Open questions
 
-- Does the base theme's id become `material`, its name, instead of `saturn`?
+None.

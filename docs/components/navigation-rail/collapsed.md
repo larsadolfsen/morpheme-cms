@@ -1,12 +1,12 @@
 # Collapsed navigation rail
 
-A collapsed navigation rail is a narrow column with each destination's icon over its label
+A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-rail` `mo-is-collapsed` |
+| Class | `mo-nav-rail` `mo-is-collapsed` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
@@ -14,14 +14,14 @@ A collapsed navigation rail is a narrow column with each destination's icon over
 The HTML of a collapsed navigation rail:
 
 ```html
-<nav class="mo-navigation-rail mo-is-collapsed" aria-label="Editor">
-  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
+<nav class="mo-nav-rail mo-is-collapsed" aria-label="Editor">
+  <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
 </nav>
 ```
 
 ## Tokens
 
-To change the collapsed navigation rail in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.collapsed.json` and `docs/m3-tokens/md.comp.nav-rail.item.json`.
+To restyle the collapsed navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.collapsed.json`, and `docs/m3-tokens/md.comp.nav-rail.item.json`.
 
 ```css
 :root {

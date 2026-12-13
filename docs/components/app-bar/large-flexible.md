@@ -10,48 +10,25 @@ A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the lar
 | Class | `mo-app-bar` `mo-is-large-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-large-flexible-*` |
 
-## Example
-
-A header shown as a large flexible app bar, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "WPHeader",
-  "@id": "g1h2",
-  "componentType": "LargeFlexibleAppBar",
-  "potentialAction": [
-    {
-      "name": "Book a table",
-      "target": "/book/",
-      "componentType": "FilledButton"
-    }
-  ]
-}
-```
-
-## Stored data
-
-- `componentType` is the only field that changes between the app bar variants. The header's button stays in `potentialAction`.
-
 ## HTML
 
-The site writes this HTML for it:
+The site renders it as this HTML:
 
 ```html
 <header class="mo-app-bar mo-is-large-flexible">
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <span class="mo-icon" aria-hidden="true">menu</span>
+    <svg aria-hidden="true">…</svg>
   </button>
-  <a class="mo-app-bar__title" href="/">Harbor Café</a>
+  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```
 
 ## Tokens
 
-To change the large flexible app bar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.large-flexible.json`.
+To change the large flexible app bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.app-bar.large-flexible.json`.
 
 ```css
 :root {
@@ -83,6 +60,7 @@ To change the large flexible app bar in your theme, set these tokens in its `sty
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [App bar](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it

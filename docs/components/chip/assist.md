@@ -1,27 +1,27 @@
 # Assist chip
 
-An assist chip starts a smart or automated action, like adding an event to a calendar
+An assist chip runs a quick action on the content, like adding an event to a calendar
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` `mo-is-assist` |
+| Class | `mo-assist-chip` |
 | Tokens | `--mo-comp-assist-chip-*` |
 
 ## Example
 
-The HTML of a assist chip:
+The HTML of an assist chip:
 
 ```html
-<button type="button" class="mo-chip mo-is-assist">
-  <span class="mo-icon" aria-hidden="true">event</span>Add to calendar
+<button type="button" class="mo-assist-chip">
+  <svg aria-hidden="true">…</svg>Add to calendar
 </button>
 ```
 
 ## Tokens
 
-To change the assist chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.assist-chip.json`.
+To change the assist chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.assist-chip.json`.
 
 ```css
 :root {

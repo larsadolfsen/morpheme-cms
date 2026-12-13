@@ -1,6 +1,6 @@
 # Medium extended FAB
 
-A medium extended FAB is an extended floating action button in Material 3's medium size
+A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a 28-pixel icon
 
 ## Names and values
 
@@ -15,14 +15,14 @@ The HTML of a medium extended FAB:
 
 ```html
 <a class="mo-extended-fab mo-is-medium mo-is-primary-container" href="/book/">
-  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
 ```
 
 ## Tokens
 
-To change the medium extended FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.extended-fab.medium.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
+To restyle the medium extended FAB, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.extended-fab.medium.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
 
 ```css
 :root {

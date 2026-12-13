@@ -7,7 +7,7 @@ The markup, classes, and tokens of a time picker
 The HTML of an input time picker:
 
 ```html
-<div class="mo-time-picker mo-is-input" role="group" aria-label="Publish at">
+<div class="mo-time-input" role="group" aria-label="Publish at">
   <input inputmode="numeric" aria-label="Hour" value="09">
   <input inputmode="numeric" aria-label="Minute" value="30">
 </div>
@@ -19,8 +19,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-time-picker` |
-| Variant classes | Scroll time picker: `mo-is-scroll`<br>Input time picker: `mo-is-input`<br>Dial time picker: `mo-is-dial` |
+| Class | Dial time picker: `mo-time-picker`<br>Input time picker: `mo-time-input`<br>Scroll time picker: `mo-time-picker` |
+| Variant classes | Scroll time picker: `mo-is-scroll` |
 | Tokens | `--mo-comp-scroll-field-*`, `--mo-comp-time-input-*`, `--mo-comp-time-picker-*` |
 
 ## Markup

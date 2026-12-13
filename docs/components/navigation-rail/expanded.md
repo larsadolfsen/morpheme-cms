@@ -1,29 +1,29 @@
 # Expanded navigation rail
 
-An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections
+An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-rail` `mo-is-expanded` |
+| Class | `mo-nav-rail` `mo-is-expanded` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
 
-The HTML of a expanded navigation rail:
+The HTML of an expanded navigation rail:
 
 ```html
-<nav class="mo-navigation-rail mo-is-expanded" aria-label="Editor">
-  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
-  <p class="mo-navigation-rail__section">Site</p>
-  <a class="mo-navigation-rail__item" href="/editor/settings/"><span class="mo-icon" aria-hidden="true">settings</span>Settings</a>
+<nav class="mo-nav-rail mo-is-expanded" aria-label="Editor">
+  <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <p class="mo-nav-rail__section">Site</p>
+  <a class="mo-nav-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
 </nav>
 ```
 
 ## Tokens
 
-To change the expanded navigation rail in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.expanded.json` and `docs/m3-tokens/md.comp.nav-rail.item.json`.
+To restyle the expanded navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.expanded.json`, and `docs/m3-tokens/md.comp.nav-rail.item.json`.
 
 ```css
 :root {

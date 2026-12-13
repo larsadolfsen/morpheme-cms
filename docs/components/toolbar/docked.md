@@ -1,6 +1,6 @@
 # Docked toolbar
 
-A docked toolbar spans the bottom of the screen
+A docked toolbar runs along the bottom edge of the screen, from side to side
 
 ## Names and values
 
@@ -15,13 +15,13 @@ The HTML of a docked toolbar:
 
 ```html
 <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-  <a class="mo-button" href="/book/">Book a table</a>
+  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
 </div>
 ```
 
 ## Tokens
 
-To change the docked toolbar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.toolbar.docked.json` and `docs/m3-tokens/md.comp.toolbar.standard.json`.
+To restyle the docked toolbar, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.toolbar.docked.json` and `docs/m3-tokens/md.comp.toolbar.standard.json`.
 
 ```css
 :root {

@@ -6,7 +6,7 @@ A basic dialog is a small surface in the middle of the screen, over a scrim, wit
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-dialog` `mo-is-basic` |
+| Class | `mo-dialog` |
 | Tokens | `--mo-comp-dialog-*` |
 
 ## Example
@@ -14,25 +14,25 @@ A basic dialog is a small surface in the middle of the screen, over a scrim, wit
 The HTML of a basic dialog:
 
 ```html
-<dialog class="mo-dialog mo-is-basic" aria-labelledby="promo-title">
+<dialog class="mo-dialog" aria-labelledby="promo-title">
   <button type="button" class="mo-icon-button mo-is-standard mo-dialog__close" aria-label="Close">
-    <span class="mo-icon" aria-hidden="true">close</span>
+    <svg aria-hidden="true">…</svg>
   </button>
   <img src="/media/coffee.webp" alt="A cup of coffee on the harbor wall" width="560" height="315">
   <h2 id="promo-title" class="mo-dialog__headline">10% off your first order</h2>
-  <p class="mo-dialog__supporting">Sign up and save on your first order.</p>
+  <p class="mo-dialog__supporting-text">Sign up and save on your first order.</p>
   <div class="mo-dialog__actions">
-    <a class="mo-button" href="/shop/">Shop now</a>
+    <a class="mo-button mo-is-filled" href="/shop/">Shop now</a>
   </div>
 </dialog>
 ```
 
-- A promotion's `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons.
-- The dialog opens with `showModal()`, so the page behind it is inert.
+- **Promotion:** its `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons
+- **Opening:** the dialog opens with `showModal()`, so the page behind it is inert
 
 ## Tokens
 
-To change the basic dialog in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.dialog.json`.
+To change the basic dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.dialog.json`.
 
 ```css
 :root {

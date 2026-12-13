@@ -53,7 +53,7 @@ A promotion in a bottom sheet has the same fields as one in a [dialog](../dialog
 
 ## What's missing
 
-- The variant pages have no stored data: the JSON that the editor saves for each variant.
+None.
 
 ## Open questions
 

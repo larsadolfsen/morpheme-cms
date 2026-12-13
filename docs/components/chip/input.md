@@ -1,30 +1,30 @@
 # Input chip
 
-An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it
+An input chip holds a value a person typed, like a tag on a post, with a button that removes it
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` `mo-is-input` |
+| Class | `mo-input-chip` |
 | Tokens | `--mo-comp-input-chip-*` |
 
 ## Example
 
-The HTML of a input chip:
+The HTML of an input chip:
 
 ```html
-<span class="mo-chip mo-is-input">
+<span class="mo-input-chip">
   vegan
   <button type="button" class="mo-icon-button" aria-label="Remove vegan">
-    <span class="mo-icon" aria-hidden="true">close</span>
+    <svg aria-hidden="true">…</svg>
   </button>
 </span>
 ```
 
 ## Tokens
 
-To change the input chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.input-chip.json`.
+To change the input chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.input-chip.json`.
 
 ```css
 :root {

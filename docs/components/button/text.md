@@ -10,32 +10,9 @@ A text button, with `componentType: TextButton`, is a button with only its label
 | Class | `mo-button` `mo-is-text` |
 | Tokens | `--mo-comp-button-text-*` |
 
-## Example
-
-A text button in an `item`'s `potentialAction`, as JSON:
-
-```json
-{
-  "@type": "Thing",
-  "name": "Pro",
-  "potentialAction": [
-    {
-      "name": "Buy Pro",
-      "target": "/buy/pro/",
-      "componentType": "TextButton"
-    }
-  ]
-}
-```
-
-## Stored data
-
-- A button is one action in `potentialAction`: its label in `name`, where it goes in `target`, and its kind in `componentType`.
-- The same `componentType` on a `ListItem` makes that entry a button in a [button group](../button-group/overview.md).
-
 ## HTML
 
-The site writes this HTML for it:
+The site renders it as this HTML:
 
 ```html
 <a class="mo-button mo-is-text" href="/buy/pro/">Buy Pro</a>
@@ -43,7 +20,7 @@ The site writes this HTML for it:
 
 ## Tokens
 
-To change the text button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.button.text.json`.
+To change the text button in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.button.text.json`.
 
 ```css
 :root {
@@ -72,6 +49,7 @@ To change the text button in your theme, set these tokens in its `styles/global.
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Button](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/buttons/specs) and [Guidelines](https://m3.material.io/components/buttons/guidelines) of buttons in Material 3, for the variant's color roles, measurements, and when to use it

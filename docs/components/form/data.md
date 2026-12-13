@@ -75,7 +75,7 @@ A contact form with three fields, as JSON in the `data` column of its row:
 
 ## Messages
 
-Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it.
+Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -103,7 +103,7 @@ A message, as JSON in the `data` column of its row:
 }
 ```
 
-The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
+The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
 
 ## Read more
 
@@ -112,7 +112,7 @@ The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/conten
 
 ## What's missing
 
-- The default of `messagesKeptDays`.
+None.
 
 ## Open questions
 

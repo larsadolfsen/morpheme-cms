@@ -7,48 +7,8 @@ An outlined card block, with `componentType: OutlinedCard`, shows each entry as 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `OutlinedCard` |
-| Class | `mo-card mo-is-outlined` |
+| Class | `mo-outlined-card` |
 | Tokens | `--mo-comp-outlined-card-*` |
-
-## Example
-
-An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b4m9",
-  "componentType": "OutlinedCard",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Fast",
-        "description": "Pages served from the edge.",
-        "url": "/speed/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "Safe",
-        "description": "No plugins to patch."
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- The first entry has a `url`, so the whole card is one link and shows no buttons.
-- The second has no `url`, so the card is a container. A container card shows the buttons in its `item`'s `potentialAction`.
 
 ## HTML
 
@@ -58,20 +18,18 @@ The `h2` is the page's own text right above the block, and names the list with `
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Fast</div>
-        <div class="mo-card__supporting">Pages served from the edge.</div>
-        <div class="mo-card__content">
-        </div>
+    <a class="mo-outlined-card mo-block-cards__card" href="/speed/">
+      <div class="mo-outlined-card__body">
+        <div class="mo-outlined-card__headline">Fast</div>
+        <div class="mo-outlined-card__supporting">Pages served from the edge.</div>
       </div>
     </a>
   </li>
   <li>
-    <div class="mo-card mo-is-outlined mo-block-cards__card">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Safe</div>
-        <div class="mo-card__supporting">No plugins to patch.</div>
+    <div class="mo-outlined-card mo-block-cards__card">
+      <div class="mo-outlined-card__body">
+        <div class="mo-outlined-card__headline">Safe</div>
+        <div class="mo-outlined-card__supporting">No plugins to patch.</div>
       </div>
     </div>
   </li>
@@ -80,7 +38,7 @@ The `h2` is the page's own text right above the block, and names the list with `
 
 ## Tokens
 
-A theme that uses the outlined card fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.outlined-card.json`, which resolves every token to a value.
+To change the outlined card in your theme, set these tokens. The values come from the token file `docs/m3-tokens/md.comp.outlined-card.json`, which resolves every token to a value.
 
 ```css
 :root {
@@ -120,6 +78,7 @@ A theme that uses the outlined card fills these tokens. The values come from the
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Card](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a card reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) and [Guidelines](https://m3.material.io/components/cards/guidelines) of cards in Material 3, for the variant's color roles, measurements, and when to use it

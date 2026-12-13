@@ -7,10 +7,10 @@ The markup, classes, and tokens of a navigation bar
 The HTML of a navigation bar with three destinations:
 
 ```html
-<nav class="mo-navigation-bar" aria-label="Editor">
-  <a class="mo-navigation-bar__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
-  <a class="mo-navigation-bar__item" href="/editor/posts/"><span class="mo-icon" aria-hidden="true">edit</span>Posts</a>
-  <a class="mo-navigation-bar__item" href="/editor/media/"><span class="mo-icon" aria-hidden="true">image</span>Media</a>
+<nav class="mo-nav-bar" aria-label="Editor">
+  <a class="mo-nav-bar__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <a class="mo-nav-bar__item" href="/editor/posts/"><svg aria-hidden="true">…</svg>Posts</a>
+  <a class="mo-nav-bar__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
 </nav>
 ```
 
@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-bar` |
+| Class | `mo-nav-bar` |
 | Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-vertical-*` |
 
 ## Markup
@@ -28,14 +28,14 @@ Its names in the markup and the theme:
 A navigation bar is a `nav` element with a link for each destination. The open destination has `aria-current`, a filled icon, and a bold label:
 
 ```html
-<a class="mo-navigation-bar__item" href="/editor/media/">
-  <span class="mo-icon" aria-hidden="true">image</span>Media
+<a class="mo-nav-bar__item" href="/editor/media/">
+  <svg aria-hidden="true">…</svg>Media
 </a>
 ```
 
 ## Tokens
 
-To change the navigation bar in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-bar.json` and `docs/m3-tokens/md.comp.nav-bar.item.vertical.json`.
+To change the navigation bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.nav-bar.json` and `docs/m3-tokens/md.comp.nav-bar.item.vertical.json`.
 
 ```css
 :root {

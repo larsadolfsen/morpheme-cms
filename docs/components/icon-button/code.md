@@ -8,7 +8,7 @@ The HTML of a standard icon button that copies a post's address:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link">
-  <span class="mo-icon" aria-hidden="true">link</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
@@ -28,7 +28,7 @@ An icon button is a `button` element, or an `a` element when it opens a page. It
 
 ```html
 <a class="mo-icon-button mo-is-standard" href="https://www.linkedin.com/sharing/share-offsite/?url=…" aria-label="Share on LinkedIn">
-  <span class="mo-icon" aria-hidden="true">share</span>
+  <svg aria-hidden="true">…</svg>
 </a>
 ```
 

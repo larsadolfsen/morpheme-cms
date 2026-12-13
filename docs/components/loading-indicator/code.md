@@ -29,7 +29,7 @@ A loading indicator has the `progressbar` role with no value, so a screen reader
 
 ## Tokens
 
-To change the loading indicator in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.loading-indicator.json`.
+To change the loading indicator in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.loading-indicator.json`.
 
 ```css
 :root {

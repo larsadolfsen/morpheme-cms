@@ -10,60 +10,13 @@ A standard button group block, with `componentType: StandardButtonGroup`, shows 
 | Class | `mo-button-group mo-is-standard` |
 | Tokens | `--mo-comp-button-group-standard-*` |
 
-## Example
-
-A `StandardButtonGroup` block with 3 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b2g6",
-  "componentType": "StandardButtonGroup",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Get started",
-        "url": "/get-started/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Pricing",
-        "url": "/pricing/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e3f8",
-      "position": 3,
-      "componentType": "FilledTonalButton",
-      "item": {
-        "@type": "Thing",
-        "name": "Contact",
-        "url": "/contact/"
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- Each entry has a `name` and a `url`, so each button is a link with its `name` as the label.
-
 ## HTML
 
-The group is `mo-button-group` with `mo-is-standard`, and each button is `mo-button` with the class of its entry's `componentType`, here `mo-is-tonal` for `FilledTonalButton`. The `h2` is the page's own text right above the block, and names the group with `aria-labelledby`. This markup is Morpheme's choice:
+This markup is Morpheme's choice:
+
+- **Group:** `mo-button-group` with `mo-is-standard`
+- **Button:** `mo-button` with the class of its entry's `componentType`, here `mo-is-tonal` for `FilledTonalButton`
+- **Name:** the `h2` is the page's own text right above the block, and names the group through `aria-labelledby`
 
 ```html
 <h2 id="next-steps">Next steps</h2>
@@ -76,7 +29,7 @@ The group is `mo-button-group` with `mo-is-standard`, and each button is `mo-but
 
 ## Tokens
 
-A theme that uses the standard button group fills these tokens for the small size. The values come from the token file `docs/m3-tokens/md.comp.button-group.standard.small.json`, with dp written as CSS `px`. Every size has the same five tokens with its own values.
+To change the standard button group in your theme, set these tokens. They're the small size's, with values from the token file `docs/m3-tokens/md.comp.button-group.standard.small.json` and dp written as CSS `px`. Every size has the same five tokens, each size with its own values.
 
 ```css
 :root {
@@ -90,6 +43,7 @@ A theme that uses the standard button group fills these tokens for the small siz
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Button group](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a button group reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets

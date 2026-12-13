@@ -8,9 +8,9 @@ The HTML of a plain tooltip on an icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link" aria-describedby="tip-copy">
-  <span class="mo-icon" aria-hidden="true">link</span>
+  <svg aria-hidden="true">…</svg>
 </button>
-<span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
+<span id="tip-copy" class="mo-plain-tooltip" role="tooltip" popover="hint">Copy link</span>
 ```
 
 ## Names
@@ -19,8 +19,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-tooltip` |
-| Variant classes | Plain tooltip: `mo-is-plain`<br>Rich tooltip: `mo-is-rich` |
+| Class | Plain tooltip: `mo-plain-tooltip`<br>Rich tooltip: `mo-rich-tooltip` |
+| Variant classes | None |
 | Tokens | `--mo-comp-plain-tooltip-*`, `--mo-comp-rich-tooltip-*` |
 
 ## Markup

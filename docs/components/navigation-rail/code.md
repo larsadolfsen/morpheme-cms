@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-rail` |
+| Class | `mo-nav-rail` |
 | Variant classes | Collapsed navigation rail: `mo-is-collapsed`<br>Expanded navigation rail: `mo-is-expanded`<br>Modal, over the page: `mo-is-modal` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-collapsed-*`, `--mo-comp-nav-rail-item-*`, `--mo-comp-nav-rail-expanded-*` |
 
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A navigation rail is a `nav` element. Its menu button has `aria-expanded`, and each destination is a link:
 
 ```html
-<a class="mo-navigation-rail__item" href="/editor/media/"><span class="mo-icon" aria-hidden="true">image</span>Media</a>
+<a class="mo-nav-rail__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.

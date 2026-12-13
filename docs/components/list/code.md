@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-list`, with `mo-block-list` on the block |
-| Variant classes | Standard list: none<br>Segmented list: `mo-list__segmented` |
+| Variant classes | Standard list: none<br>Segmented list: `mo-is-segmented` |
 | Tokens | `--mo-comp-list-*` |
 
 ## Markup

@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-bottom-sheet` |
+| Class | `mo-sheet` `mo-is-bottom` |
 | Variant classes | Standard bottom sheet: `mo-is-standard`<br>Modal bottom sheet: `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A modal bottom sheet is a `dialog` element, named by its headline. A standard one is a `region`. The drag handle is a `button`:
 
 ```html
-<button type="button" class="mo-bottom-sheet__handle" aria-label="Resize"></button>
+<button type="button" class="mo-sheet__drag-handle" aria-label="Resize"></button>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.

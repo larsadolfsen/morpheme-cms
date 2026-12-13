@@ -16,7 +16,7 @@ A form lets visitors send you a message, with the fields you choose
 ## Where Morpheme uses it
 
 - **Site:** A form block in a page, like a contact form or a sign-up form. A notice under the fields says what happens to the visitor's data, with a link to the privacy policy.
-- **Editor:** The site's messages are listed newest first. You can open one, and delete it when a visitor asks you to.
+- **Editor:** The **Messages** screen lists the site's messages newest first, each with its date, its page, its first answer, and a mark if it's unread. Open one to see all its answers, and delete it when a visitor asks you to.
 
 ## Add a form
 
@@ -34,7 +34,7 @@ To add one from code or AI, save a block with `componentType` set to `Form`. See
 
 ## What's missing
 
-- The editor's list of messages: its columns and how it's opened.
+None.
 
 ## Open questions
 

@@ -31,7 +31,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | `data.md` | Data tab: the stored JSON, the names and values it stores, and the fields it reads |
 | `code.md` | Code tab: its class, variant classes and token names, its markup, and its tokens |
 | `accessibility.md` | Accessibility tab: what its markup and keys guarantee |
-| `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
+| `<variant>.md` | one variant: how it looks and when to use it, its `componentType` value, its full markup, and the tokens a theme fills. No stored JSON: every variant stores the same data, which the Data tab shows once. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
 - The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files, never written by hand, so they can't drift from the code.
@@ -40,7 +40,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 ## Write
 
-- Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
+- Follow the owner's decisions on [.claude/decisions.md](../../decisions.md). They replace any rule in this skill that they contradict.
 - Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
 - Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
 - Start each tab's Read more with links to the other three tabs.
@@ -64,7 +64,7 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Describe Morpheme in its own words, and state each fact plainly. Don't cite sources in the text ("the Specs tab says…", "Source: …"). End the page with a `## Read more` section that links the pages it builds on, each with what the reader finds there. A value Morpheme chose itself is marked "Morpheme's choice".
 - Describe Morpheme as it should be, never the code as it is today. Back each statement with a decision recorded in the repo, and never invent a feature, a field or a class name.
 - Write for every site and every theme: never write "the theme draws" or "the theme chooses". Examples use made-up, neutral content and names, never a real person or site.
-- A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
+- A variant file has a complete example of its own: the HTML it renders and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.

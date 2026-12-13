@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-table`, in an outlined card, `mo-card mo-is-outlined` |
+| Class | `mo-block-table`, in an outlined card, `mo-outlined-card` |
 | Variant classes | None |
 | Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, and `--mo-comp-list-focus-indicator-color` |
 
@@ -18,7 +18,7 @@ The table is a native `table` in an outlined card that scrolls sideways on a nar
 
 ```html
 <div
-  class="mo-card mo-is-outlined mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
+  class="mo-outlined-card mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
   role="region"
   aria-label="Plans"
   tabindex="0"

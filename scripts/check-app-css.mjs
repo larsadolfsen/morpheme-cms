@@ -108,7 +108,7 @@ export function siteProblems(root = process.cwd(), cmsNames = cmsDeclared([join(
   return scopedApps(root).flatMap((id) =>
     reportApp(join(root, 'src/apps', id), id, cmsNames).refused.map(
       (line) =>
-        `src/apps/${id}/${line}. An app's CSS reaches only its own blocks (docs/app-contract.md, "Scoped CSS"): style the app's own elements, never the page, and keep a private custom property in CSS.`,
+        `src/apps/${id}/${line}. An app's CSS reaches only its own blocks (lib/app-contract.md, "Scoped CSS"): style the app's own elements, never the page, and keep a private custom property in CSS.`,
     ),
   );
 }

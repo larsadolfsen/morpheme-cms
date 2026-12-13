@@ -1,6 +1,6 @@
 # Data model
 
-Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries
+Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
 
 An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
@@ -55,7 +55,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Page text
 
-A page's text is Markdown, in schema.org's `text`. A block sits on a line of its own, as `::block{#b4m9}`, so you can see where it goes and still read the text as plain Markdown:
+A page's text is Markdown, in schema.org's `text`. Each block sits on a line of its own, as `::block{#b4m9}`, so you can see where it goes and still read the text as plain Markdown:
 
 ```json
 {
@@ -67,7 +67,7 @@ A page's text is Markdown, in schema.org's `text`. A block sits on a line of its
 }
 ```
 
-- **Text:** headings, paragraphs, lists, and tables are the page's own Markdown
+- **Text:** headings, paragraphs, lists, and simple tables are the page's own Markdown
 - **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. It's Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
 - **Owner:** a block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and a product keep their text in `text` too
@@ -92,7 +92,10 @@ A block is an `ItemList`, a list of data. Cards, a carousel, a list, a table, an
 | `source` | Where the site reads the items from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | How many items the site reads from the `source` |
 
-A block stores no heading or intro. They're the page's own text, written right above the block. The site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule. A block with no heading right above it has no name, which a list doesn't need.
+A block stores no heading or intro. They're the page's own text, written right above the block:
+
+- **Accessible name:** the site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule
+- **No heading:** a block with no heading right above it has no name, which a list doesn't need
 
 [Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
 
@@ -101,12 +104,15 @@ A block stores no heading or intro. They're the page's own text, written right a
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown in `text`: headings, paragraphs, and lists. See [Page text](#page-text) | No |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
 
-Only Entries change into one another. A special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block. Forms and tools follow their own data and never change into another block either. Forms come later, through apps. Tools aren't published as JSON-LD.
+Only Entries blocks change into one another:
+
+- **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
+- **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
 
 ### Read entries
 
@@ -125,15 +131,18 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 }
 ```
 
-- It's an Entries block like the others. It changes into any Entries component, and its items' parts show as on stored entries
-- Each read item has no `ListItem` of its own, so the look is the same for all of them, set on the block
-- A block has either `source` or `itemListElement`, never both
-- Changing from stored to read entries is never silent. The editor asks first, and the stored entries stay in the data
-- What it reads is the collection itself, like the blog's posts or an app's catalog. That's schema.org's `DataFeed`, not the block
+- **An Entries block:** it changes into any Entries component, and its items' parts show as they do on stored entries
+- **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
+- **One or the other:** a block has either `source` or `itemListElement`, never both
+- **Never silent:** before you change from stored to read entries, the editor asks, and the stored entries stay in the data
+- **The collection:** what the block reads, like the blog's posts or an app's catalog, is schema.org's `DataFeed`, not the block
 
 ## Entries
 
-Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, the blocks an app adds included, so any block can change into another without losing data. An entry has two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is.
+Every entry in a list is a `ListItem`, whatever component shows it. That holds for every block, including the blocks an app adds, so any block can change into another without losing data. An entry has two parts:
+
+- **`ListItem`:** how the entry looks in the list
+- **`item`:** what the content is
 
 | Part | Field | Holds |
 | :--- | :--- | :--- |
@@ -152,7 +161,7 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 | `item` | `offers` | The price, its currency, and its unit |
 | `item` | `potentialAction` | The buttons, each with a `name`, a `target`, and a `componentType` for its kind, like `FilledButton` or `OutlinedButton` |
 
-Every component reads these same fields. A field a component doesn't know is kept and published, and isn't shown.
+Every component reads these same fields. A field a component doesn't know is kept and published, but not shown.
 
 [Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](layout.md#color) describes `containerColor` and `iconColor`.
 
@@ -164,24 +173,24 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 { "@type": "ListItem", "@id": "e7k2", "item": { "@id": "p8x2k" }, "containerColor": "tertiary-container" }
 ```
 
-- The site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
-- The `ListItem` keeps its own look, like `containerColor` and `icon`
-- An entry that isn't about a page, like "Free delivery", keeps its own `name` and `description`
-- When the page is deleted, the site leaves the entry out, and the site check reports it
+- **Always current:** the site reads the `name`, `description`, featured `image`, and `url` from the page's own row, so the entry always shows the page as it is now
+- **Own look:** the `ListItem` keeps its own look, like `containerColor` and `icon`
+- **Not about a page:** an entry like "Free delivery" keeps its own `name` and `description`
+- **Deleted page:** the site leaves the entry out, and the site check reports it
 
 ## IDs
 
-Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor gives it when the thing is created, and it never changes.
+Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor assigns it on creation, and it never changes.
 
 | Field | Holds | Changes |
 | :--- | :--- | :--- |
 | `@id` | A short ID from the editor, like `p8x2k` | Never |
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
-- References point to the `@id`, so renaming or moving a page never breaks them
-- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
-- The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
-- When a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so it can be removed or handed to another page on its own:
+- **References:** they point to the `@id`, so renaming or moving a page never breaks them
+- **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
+- **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
+- **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
 
 ```json
 "previousUrls": [
@@ -196,10 +205,10 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 
 ## Values
 
-- Values are plain. A name is a string, a date is an ISO 8601 date, and a price is a number
-- An address is a path, like `/pricing/`
-- A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
-- `creativeWorkStatus` is `Draft`, `Published`, or `Archived`
+- **Plain values:** a name is a string, a date is an ISO 8601 date, and a price is a number
+- **Addresses:** a path, like `/pricing/`
+- **References:** an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
+- **Status:** `creativeWorkStatus` is `Draft`, `Published`, or `Archived`
 
 ### Status
 
@@ -217,27 +226,33 @@ Deleting a document archives it, so nothing is lost by mistake:
 - **A new page** can take an archived page's address, as it can an old address
 - **Permanent delete** removes an archived document, its blocks, and its revisions for good. Only an archived document can be deleted, and this is how personal data, like an account or a booking, is erased
 - **Media** works the same way: archiving keeps the file, and a permanent delete removes it from file storage
+- **No time limit:** an archived document stays until someone deletes it for good. Archived pages are the site's own content, so no setting deletes them after a time
 
 ## Rows
 
-Each page, post, block, global, and media record is one row in the site's database. A few columns hold what the site looks up, sorts, and filters by. `data` holds the whole document as JSON, so a new field needs no change to the table:
+Each page, post, block, global, and media record is one row in the site's database. A few columns hold what the site looks up, sorts, and filters by, and `data` holds the whole document as JSON, so a new field needs no change to the table:
 
 | Column | Holds |
 | :--- | :--- |
-| `id` | The `@id`, which never changes |
+| `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
+| `url` | The address of a page, post, product, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
 | `data` | The whole document as JSON, as every example on morpheme.dev shows it. The latest saved version, which the editor shows |
 | `published` | The version that's live on the site, as JSON. Empty until the first publish |
 
-Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
+Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters by the columns, so there's no separate index to keep in step.
+
+- **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
+- **Fields inside the JSON:** a field like a tag gets an index of its own only when a site's lists are measured as slow
+- **Drafts:** a page that was never published has `status` `Draft` and an empty `published`, so no visitor sees it. While you edit a live page, the draft changes in `data`, and the live version stays in `published`
+- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and clears the cache of the pages whose time has just come
 
 ### Public and private
 
-Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents, and some fields, are private. The storage interface decides what each reader gets:
+Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents and some fields are private, and the storage interface decides what each reader gets:
 
 | Reader | Gets |
 | :--- | :--- |
@@ -245,7 +260,7 @@ Everything is a document with an `@id`, saved and read through the storage inter
 | A signed-in account | What its `role` allows, private documents and fields included |
 | An app | What its access in `app.json` allows |
 
-What's private is set by `@type`:
+The `@type` sets what's private:
 
 | `@type` | Private |
 | :--- | :--- |
@@ -262,7 +277,7 @@ A row keeps two versions, so you can edit a live page without changing the site:
 
 - **Save:** writes `data` only. The site keeps showing `published`
 - **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
-- **History:** every save also adds a row to the `revisions` table, with the `@id`, the time, who saved it, and the whole document. To restore a revision, save it again
+- **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, and the whole document in `data`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
 
@@ -286,7 +301,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-two fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds twenty-five fields of its own, named in schema.org's style, uses `additionalProperty` on a `Message`, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -309,9 +324,10 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
-| `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
+| `theme` | On the `WebSite`: the id of the site's theme, like `material` | It's an instruction to the CMS, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on a `Message` | A sent form's answers, each a `PropertyValue` | schema.org has `additionalProperty` on types like `Product` and `Place`, not on `Message` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or a navigation bar, `bar` | It's an instruction to the theme, not a fact about the content |
@@ -323,15 +339,14 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
 - [Collections](../develop/collections.md), for each block and the components that show it
-- [Decisions](decisions.md), for the sources Morpheme follows
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
 ## What's missing
 
-- Whether archived documents are deleted for good after a time, as a site setting like `revisionsKept`.
-- Which fields get database indexes as a site grows, so lists stay fast.
+None.
 
 ## Open questions
 
+- How do you schedule a change to a page that's already live, like new prices from a date? A row holds one waiting version, in `data`, with no time of its own.
 - What's the default for `revisionsKept`? Testing decides it, from how fast a busy site's history grows against the database's size limit.

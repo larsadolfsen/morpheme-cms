@@ -41,7 +41,7 @@ The blog page reads each post's tags:
 
 ## What's missing
 
-- The variant pages have no stored data: the JSON that the editor saves for each variant.
+None.
 
 ## Open questions
 

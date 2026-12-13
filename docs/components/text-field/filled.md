@@ -1,12 +1,12 @@
 # Filled text field
 
-A filled text field is a field on a filled container with an indicator line under it
+A filled text field has a filled container, with an indicator line along its bottom edge
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-text-field` `mo-is-filled` |
+| Class | `mo-filled-text-field` |
 | Tokens | `--mo-comp-filled-text-field-*` |
 
 ## Example
@@ -14,15 +14,15 @@ A filled text field is a field on a filled container with an indicator line unde
 The HTML of a filled text field:
 
 ```html
-<label class="mo-text-field mo-is-filled">
-  <span class="mo-text-field__label">Title</span>
-  <input class="mo-text-field__input" name="name">
+<label class="mo-filled-text-field">
+  <span class="mo-filled-text-field__label">Title</span>
+  <input class="mo-filled-text-field__input" name="name">
 </label>
 ```
 
 ## Tokens
 
-To change the filled text field in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.filled-text-field.json`.
+To restyle the filled text field, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.filled-text-field.json`.
 
 ```css
 :root {

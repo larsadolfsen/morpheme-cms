@@ -6,7 +6,7 @@ A modal date input lets people type a date in a dialog instead of picking it fro
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-date-picker` `mo-is-modal` `mo-is-input` |
+| Class | `mo-date-input` `mo-is-modal` |
 | Tokens | `--mo-comp-date-input-modal-*` |
 
 ## Example
@@ -14,17 +14,17 @@ A modal date input lets people type a date in a dialog instead of picking it fro
 The HTML of a modal date input:
 
 ```html
-<dialog class="mo-date-picker mo-is-modal mo-is-input" aria-label="Publish on">
-  <label class="mo-text-field mo-is-outlined">
-    <span class="mo-text-field__label">Date</span>
-    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026">
+<dialog class="mo-date-input mo-is-modal" aria-label="Publish on">
+  <label class="mo-outlined-text-field">
+    <span class="mo-outlined-text-field__label">Date</span>
+    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026">
   </label>
 </dialog>
 ```
 
 ## Tokens
 
-To change the modal date input in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.date-input.modal.json`.
+To change the modal date input in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.date-input.modal.json`.
 
 ```css
 :root {

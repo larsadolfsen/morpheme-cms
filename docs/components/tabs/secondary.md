@@ -1,6 +1,6 @@
 # Secondary tabs
 
-Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen
+Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen
 
 ## Names and values
 
@@ -12,7 +12,7 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside
 
 ## Example
 
-The HTML of a secondary tabs:
+The HTML of secondary tabs:
 
 ```html
 <div class="mo-tabs mo-is-secondary" role="tablist" aria-label="Media">
@@ -23,7 +23,7 @@ The HTML of a secondary tabs:
 
 ## Tokens
 
-To change the secondary tabs in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.secondary-navigation-tab.json`.
+To restyle secondary tabs, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.secondary-navigation-tab.json`.
 
 ```css
 :root {

@@ -595,7 +595,7 @@ async function checkInsertBlock(width, height = 800) {
 }
 
 /**
- * Each installed app's blocks, on a test page of the app's own (its check-page.md, docs/app-contract.md, "The app's test page"; without
+ * Each installed app's blocks, on a test page of the app's own (its check-page.md, lib/app-contract.md, "The app's test page"; without
  * one, its blocks at their default values and a warning that names the app). The page lives only in memory (the texts the editor is
  * given, never a file in the site's folder), never saved or published; the editor opens it on a computer and every failure is reported under the app's name.
  */

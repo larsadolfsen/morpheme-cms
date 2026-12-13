@@ -8,7 +8,7 @@ The HTML of the booking button, a small extended FAB:
 
 ```html
 <a class="mo-extended-fab mo-is-small mo-is-primary-container" href="/book/">
-  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
 ```
@@ -29,7 +29,7 @@ An extended FAB is an `a` element when it opens a page, and a `button` element w
 
 ```html
 <button type="button" class="mo-extended-fab mo-is-small mo-is-primary-container" data-open="booking">
-  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </button>
 ```

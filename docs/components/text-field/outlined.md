@@ -1,28 +1,28 @@
 # Outlined text field
 
-An outlined text field is a field with an outline around it and no container
+An outlined text field has an outline all around it, with no container
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-text-field` `mo-is-outlined` |
+| Class | `mo-outlined-text-field` |
 | Tokens | `--mo-comp-outlined-text-field-*` |
 
 ## Example
 
-The HTML of a outlined text field:
+The HTML of an outlined text field:
 
 ```html
-<label class="mo-text-field mo-is-outlined">
-  <span class="mo-text-field__label">Title</span>
-  <input class="mo-text-field__input" name="name">
+<label class="mo-outlined-text-field">
+  <span class="mo-outlined-text-field__label">Title</span>
+  <input class="mo-outlined-text-field__input" name="name">
 </label>
 ```
 
 ## Tokens
 
-To change the outlined text field in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.outlined-text-field.json`.
+To restyle the outlined text field, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.outlined-text-field.json`.
 
 ```css
 :root {

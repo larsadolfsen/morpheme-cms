@@ -1,12 +1,12 @@
 # Full-screen dialog
 
-A full-screen dialog fills the screen for a task with several steps, with a close button and a confirming action at the top
+A full-screen dialog covers the screen for a longer form, with a close button and a confirming action at the top
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-dialog` `mo-is-full-screen` |
+| Class | `mo-full-screen-dialog` |
 | Tokens | `--mo-comp-full-screen-dialog-*` |
 
 ## Example
@@ -14,10 +14,10 @@ A full-screen dialog fills the screen for a task with several steps, with a clos
 The HTML of a full-screen dialog:
 
 ```html
-<dialog class="mo-dialog mo-is-full-screen" aria-labelledby="new-event-title">
+<dialog class="mo-full-screen-dialog" aria-labelledby="new-event-title">
   <header class="mo-dialog__header">
     <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
-      <span class="mo-icon" aria-hidden="true">close</span>
+      <svg aria-hidden="true">…</svg>
     </button>
     <h2 id="new-event-title" class="mo-dialog__headline">New event</h2>
     <button type="button" class="mo-button mo-is-text">Save</button>
@@ -28,7 +28,7 @@ The HTML of a full-screen dialog:
 
 ## Tokens
 
-To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.full-screen-dialog.json`.
+To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.full-screen-dialog.json`.
 
 ```css
 :root {

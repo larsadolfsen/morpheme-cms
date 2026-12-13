@@ -1,13 +1,13 @@
 # Modal side sheet
 
-A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again
+A modal side sheet, with `componentType: ModalSideSheet`, opens over the content with a scrim, and you close it to use the content again
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `ModalSideSheet` |
-| Class | `mo-side-sheet` `mo-is-modal` |
+| Class | `mo-sheet` `mo-is-side` `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
 ## Example
@@ -15,10 +15,10 @@ A modal side sheet, with `componentType: ModalSideSheet`, opens over the content
 The HTML of a modal side sheet:
 
 ```html
-<dialog class="mo-side-sheet mo-is-modal" aria-labelledby="notifications-title">
+<dialog class="mo-sheet mo-is-side mo-is-modal" aria-labelledby="notifications-title">
   <h2 id="notifications-title">Notifications</h2>
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
-    <span class="mo-icon" aria-hidden="true">close</span>
+    <svg aria-hidden="true">…</svg>
   </button>
 </dialog>
 ```
@@ -27,7 +27,7 @@ The HTML of a modal side sheet:
 
 ## Tokens
 
-To change the modal side sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the modal side sheet, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {
@@ -37,7 +37,7 @@ To change the modal side sheet in your theme, set these tokens in its `styles/gl
   --mo-comp-sheet-side-docked-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
   --mo-comp-sheet-side-docked-modal-container-elevation: var(--mo-sys-elevation-level1);
   --mo-comp-sheet-side-docked-standard-container-elevation: var(--mo-sys-elevation-level0);
-  --mo-comp-sheet-side-docked-container-height: 100;
+  --mo-comp-sheet-side-docked-container-height: 100%;
   --mo-comp-sheet-side-detached-container-shape: var(--mo-sys-shape-corner-large);
   --mo-comp-sheet-side-docked-container-width: 256px;
   --mo-comp-sheet-side-docked-modal-container-shape: var(--mo-sys-shape-corner-large-start);

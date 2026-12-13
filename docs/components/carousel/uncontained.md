@@ -1,6 +1,6 @@
 # Uncontained carousel
 
-An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
+An uncontained carousel, with `componentType: UncontainedCarousel`, shows every item at the same width in one scrolling row
 
 ## Names and values
 
@@ -10,61 +10,16 @@ An uncontained carousel is a carousel with `componentType: UncontainedCarousel`,
 | Class | `mo-carousel` |
 | Tokens | `--mo-comp-carousel-item-*` |
 
-## Example
-
-A `UncontainedCarousel` block with 3 entries, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "componentType": "UncontainedCarousel",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Fast",
-        "description": "Pages are served from the edge.",
-        "image": {
-          "@id": "m1fa"
-        },
-        "url": "/speed/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "Safe",
-        "description": "There's no plugin to attack.",
-        "image": {
-          "@id": "m2sa"
-        },
-        "url": "/security/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "item": {
-        "@type": "Thing",
-        "name": "Simple",
-        "description": "One block, any theme.",
-        "image": {
-          "@id": "m3si"
-        },
-        "url": "/simple/"
-      }
-    }
-  ]
-}
-```
-
 ## HTML
 
-A carousel draws the stored data as this markup. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
+The site renders the block as this HTML. To keep the example short, it leaves out:
+
+- Each item's image
+- The visually hidden "more" text in each link item
+- The `data-carousel-*` attributes
+- The previous and next buttons, and the page indicator
+
+The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
 <div class="mo-carousel" role="region" aria-roledescription="carousel" aria-label="Features">
@@ -99,7 +54,7 @@ A carousel draws the stored data as this markup. The markup leaves out each item
 
 ## Tokens
 
-A theme that draws this layout fills the carousel item tokens. The CSS writes dp values as CSS `px`.
+To change this layout in your theme, set the carousel item tokens. Material 3's dp values are written as CSS `px`.
 
 ```css
 :root {
@@ -135,6 +90,7 @@ A theme that draws this layout fills the carousel item tokens. The CSS writes dp
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [Carousel](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a carousel reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Specs](https://m3.material.io/components/carousel/specs) and [Guidelines](https://m3.material.io/components/carousel/guidelines) of carousels in Material 3, for the layout's measurements and when to use it

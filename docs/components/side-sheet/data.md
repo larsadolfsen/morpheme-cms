@@ -45,7 +45,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 
 ## What's missing
 
-- The variant pages have no stored data: the JSON that the editor saves for each variant.
+None.
 
 ## Open questions
 

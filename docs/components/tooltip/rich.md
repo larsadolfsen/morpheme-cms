@@ -1,12 +1,12 @@
 # Rich tooltip
 
-A rich tooltip explains more, with an optional title, a link, and buttons
+A rich tooltip tells more, with an optional subhead, links, and text buttons
 
 ## Names and values
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-tooltip` `mo-is-rich` |
+| Class | `mo-rich-tooltip` |
 | Tokens | `--mo-comp-rich-tooltip-*` |
 
 ## Example
@@ -14,16 +14,18 @@ A rich tooltip explains more, with an optional title, a link, and buttons
 The HTML of a rich tooltip:
 
 ```html
-<div id="tip-updates" class="mo-tooltip mo-is-rich" role="tooltip" popover>
-  <p class="mo-tooltip__title">Updates</p>
-  <p class="mo-tooltip__text">A new version of Morpheme is ready.</p>
-  <a class="mo-button mo-is-text" href="/editor/updates/">See what's new</a>
+<div id="tip-updates" class="mo-rich-tooltip" popover>
+  <p class="mo-rich-tooltip__subhead">Updates</p>
+  <p class="mo-rich-tooltip__supporting-text">A new version is ready. <a href="/editor/updates/">See what's new</a></p>
+  <div class="mo-rich-tooltip__actions">
+    <button type="button" class="mo-button mo-is-text">Update now</button>
+  </div>
 </div>
 ```
 
 ## Tokens
 
-To change the rich tooltip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.rich-tooltip.json`.
+To restyle the rich tooltip, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.rich-tooltip.json`.
 
 ```css
 :root {

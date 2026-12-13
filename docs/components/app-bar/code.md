@@ -18,7 +18,7 @@ The header is a `header` element, so it's the page's banner landmark. The main m
 
 ```html
 <header class="mo-app-bar mo-is-small">
-  <a class="mo-app-bar__title" href="/">Harbor Café</a>
+  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <nav aria-label="Main menu">
     <ul>
       <li><a href="/menu/" aria-current="page">Menu</a></li>
@@ -26,7 +26,7 @@ The header is a `header` element, so it's the page's banner landmark. The main m
     </ul>
   </nav>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```

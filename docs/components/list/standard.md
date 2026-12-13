@@ -1,6 +1,6 @@
 # Standard list
 
-A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other
+A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 
 ## Names and values
 
@@ -9,53 +9,6 @@ A standard list block, with `componentType: StandardList`, shows each entry as a
 | `componentType` | `StandardList` |
 | Class | `mo-list` |
 | Tokens | `--mo-comp-list-*` |
-
-## Example
-
-A `StandardList` block with 2 entries, each with a square leading image, as JSON in the `data` column of its row:
-
-```json
-{
-  "@type": "ItemList",
-  "@id": "b7k3",
-  "componentType": "StandardList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "@id": "e1a7",
-      "position": 1,
-      "item": {
-        "@type": "Thing",
-        "name": "Getting started",
-        "description": "Build a first site in minutes.",
-        "image": {
-          "@id": "m4gs"
-        },
-        "url": "/get-started/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "@id": "e2c4",
-      "position": 2,
-      "item": {
-        "@type": "Thing",
-        "name": "Writing",
-        "description": "Blocks, components and the editor.",
-        "image": {
-          "@id": "m5wr"
-        },
-        "url": "/writing/"
-      }
-    }
-  ]
-}
-```
-
-## Stored data
-
-- Each `image` is a reference to a media record by its `@id`. The block shows it as a square leading image.
-- Each entry has a `url`, so the whole row is one link.
 
 ## HTML
 
@@ -114,6 +67,7 @@ A theme that uses the standard list fills these tokens. The values come from the
 
 ## Read more
 
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
 - [List](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a list reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens

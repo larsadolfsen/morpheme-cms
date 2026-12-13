@@ -6,7 +6,7 @@ A suggestion chip offers a likely next step, like a tag to add
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` `mo-is-suggestion` |
+| Class | `mo-suggestion-chip` |
 | Tokens | `--mo-comp-suggestion-chip-*` |
 
 ## Example
@@ -14,12 +14,12 @@ A suggestion chip offers a likely next step, like a tag to add
 The HTML of a suggestion chip:
 
 ```html
-<button type="button" class="mo-chip mo-is-suggestion">recipes</button>
+<button type="button" class="mo-suggestion-chip">recipes</button>
 ```
 
 ## Tokens
 
-To change the suggestion chip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.suggestion-chip.json`.
+To change the suggestion chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.suggestion-chip.json`.
 
 ```css
 :root {

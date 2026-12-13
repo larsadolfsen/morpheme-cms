@@ -1,6 +1,6 @@
 # Outlined icon button
 
-An outlined icon button is an icon with an outline and no container
+An outlined icon button draws an outline around its icon, with no container
 
 ## Names and values
 
@@ -11,17 +11,17 @@ An outlined icon button is an icon with an outline and no container
 
 ## Example
 
-The HTML of a outlined icon button:
+The HTML of an outlined icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-outlined" aria-label="Next">
-  <span class="mo-icon" aria-hidden="true">arrow_forward</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
 ## Tokens
 
-To change the outlined icon button in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.icon-button.outlined.json`.
+To restyle the outlined icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.icon-button.outlined.json`.
 
 ```css
 :root {

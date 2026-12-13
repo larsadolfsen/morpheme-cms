@@ -15,9 +15,9 @@ The HTML of a docked date picker:
 
 ```html
 <div class="mo-date-picker mo-is-docked">
-  <label class="mo-text-field mo-is-outlined">
-    <span class="mo-text-field__label">Publish on</span>
-    <input class="mo-text-field__input" inputmode="numeric" value="12/24/2026">
+  <label class="mo-outlined-text-field">
+    <span class="mo-outlined-text-field__label">Publish on</span>
+    <input class="mo-outlined-text-field__input" inputmode="numeric" value="12/24/2026">
   </label>
   <div class="mo-date-picker__menu" role="grid" aria-label="December 2026">…</div>
 </div>
@@ -25,7 +25,7 @@ The HTML of a docked date picker:
 
 ## Tokens
 
-To change the docked date picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.date-picker.docked.json`.
+To change the docked date picker in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.date-picker.docked.json`.
 
 ```css
 :root {

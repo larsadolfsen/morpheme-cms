@@ -8,16 +8,16 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-list mo-list__expand`, with `mo-block-accordion` on the block |
-| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-block-accordion__segmented` |
+| Class | `mo-list mo-is-expand`, with `mo-block-accordion` on the block |
+| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-is-segmented` |
 | Tokens | `--mo-comp-list-expand-*` |
 
 ## Markup
 
-Each row is a native `details` with a `summary`, in a `ul`. Every `details` has the same `name`, so the browser keeps one row open at a time:
+Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is `true`, every `details` in the list has the same `name`, so the browser keeps one row open at a time. When it's `false`, the `details` have no `name`, and any number of rows can be open. This example has `singleOpen` set to `true`:
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-list__expand mo-block-accordion">
+<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
@@ -80,7 +80,7 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 
 ## What's missing
 
-- The example has no `singleOpen`, but its markup gives every `details` the same `name`, which keeps one row open at a time.
+None.
 
 ## Open questions
 
