@@ -223,7 +223,7 @@ A row keeps two versions, so you can edit a live page without changing the site:
 - **Save:** writes `data` only. The site keeps showing `published`
 - **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
 - **History:** every save also adds a row to the `revisions` table, with the `@id`, the time, who saved it, and the whole document. To restore a revision, save it again
-- **Kept:** the last 50 revisions of each document. A save deletes older ones, so history never outgrows the database
+- **Kept:** a fixed number of revisions of each document. A save deletes older ones, so history never outgrows the database
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
@@ -287,4 +287,4 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Open questions
 
-None.
+- How many revisions of each document are kept? Testing decides it, from how fast a busy site's history grows against the database's size limit.
