@@ -114,6 +114,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy. The base theme's id is `material`, the same as its name.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is storage interface. A service's code is its implementation of the storage interface, never an adapter, because in Astro an adapter already means a site's hosting target, like `@astrojs/cloudflare`.
+- Icon sets come from the Appstore. Each has a prefix, like `fa`, and pairs its icons with Material Symbols names, so the picker shows no duplicates: a paired icon is shown once by its Material Symbols name, and an unpaired one with its prefix, like `fa:dragon`. The site's pack redraws Material Symbols names. A set can be SVG files or an icon font, and the site loads only the icons in use.
 - Images are resized on upload or by the host's image service, because Astro can't resize them when a page is requested.
 
 ## Names

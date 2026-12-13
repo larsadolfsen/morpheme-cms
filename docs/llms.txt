@@ -31,6 +31,7 @@
 
 - [Color](styles/color.md): The color tokens: each of Material 3's color roles, with the color a new site has in light and dark mode
 - [Elevation](styles/elevation.md): The elevation tokens: the levels a surface can lift above the page, with their values in the base theme
+- [Icons](styles/icons.md): Every icon has its Material Symbols name, and icon sets from the Appstore add more icons without duplicates
 - [Motion](styles/motion.md): The motion tokens: the springs that time every movement, with their values in the base theme
 - [Shape](styles/shape.md): The shape tokens: the corner sizes of every component, with their values in the base theme
 - [Spacing](styles/spacing.md): The spacing tokens: the steps of space between and inside components, with their values in the base theme

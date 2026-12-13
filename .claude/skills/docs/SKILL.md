@@ -34,7 +34,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | `<variant>.md` | one variant: how it looks and when to use it, its `componentType` value, its full markup, and the tokens a theme fills. No stored JSON: every variant stores the same data, which the Data tab shows once. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
-- The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files, never written by hand, so they can't drift from the code.
+- The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files (`scripts/gen-styles-pages.mjs`), never written by hand, so they can't drift from the code. `icons.md` is the exception: Material 3 has no icon tokens, so it's written by hand.
 - `docs/` holds only morpheme.dev pages. Data that checks or scripts read lives next to that code.
 - `docs/` ships inside the npm package (`files` in `package.json`), so an AI finds the docs for the installed version in `node_modules/@morphemecms/cms/docs/`.
 
