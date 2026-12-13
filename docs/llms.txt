@@ -196,7 +196,7 @@
 - [Radio button: Data](components/radio-button/data.md): What a radio button stores and reads: its names, values, and fields
 - [Radio button: Code](components/radio-button/code.md): The markup, classes, and tokens of a radio button
 - [Radio button: Accessibility](components/radio-button/accessibility.md): What a radio button's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Search](components/search/overview.md): Search finds pages and posts on a site from a Search block in the header, and opens the editor's command palette
+- [Search](components/search/overview.md): Search finds pages, posts, dynamic lists, and list entries on a site from a Search block in the header, and opens the editor's command palette
 - [Search: Data](components/search/data.md): What the Search block stores, and what search reads
 - [Search: Code](components/search/code.md): The markup, classes, and tokens of a search
 - [Search: Accessibility](components/search/accessibility.md): What a search's markup and keys do for people who use a screen reader, a keyboard, or larger text
