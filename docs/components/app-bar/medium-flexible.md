@@ -17,9 +17,9 @@ The site renders it as this HTML:
 ```html
 <header class="mo-app-bar mo-is-medium-flexible">
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <span class="mo-icon" aria-hidden="true">menu</span>
+    <svg aria-hidden="true">…</svg>
   </button>
-  <a class="mo-app-bar__title" href="/">Harbor Café</a>
+  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <div class="mo-app-bar__trailing">
     <a class="mo-button" href="/book/">Book a table</a>
   </div>

@@ -15,8 +15,8 @@ The HTML of a floating toolbar:
 
 ```html
 <div class="mo-toolbar mo-is-floating" role="toolbar" aria-label="Image">
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Crop"><span class="mo-icon" aria-hidden="true">crop</span></button>
-  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Alt text"><span class="mo-icon" aria-hidden="true">description</span></button>
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Crop"><svg aria-hidden="true">…</svg></button>
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Alt text"><svg aria-hidden="true">…</svg></button>
 </div>
 ```
 

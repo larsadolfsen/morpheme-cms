@@ -15,7 +15,7 @@ The HTML of an assist chip:
 
 ```html
 <button type="button" class="mo-chip mo-is-assist">
-  <span class="mo-icon" aria-hidden="true">event</span>Add to calendar
+  <svg aria-hidden="true">…</svg>Add to calendar
 </button>
 ```
 

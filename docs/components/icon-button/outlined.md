@@ -15,7 +15,7 @@ The HTML of an outlined icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-outlined" aria-label="Next">
-  <span class="mo-icon" aria-hidden="true">arrow_forward</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 

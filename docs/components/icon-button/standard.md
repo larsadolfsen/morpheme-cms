@@ -15,7 +15,7 @@ The HTML of a standard icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Share on LinkedIn">
-  <span class="mo-icon" aria-hidden="true">share</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 

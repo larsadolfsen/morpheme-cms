@@ -17,7 +17,7 @@ The HTML of an input chip:
 <span class="mo-chip mo-is-input">
   vegan
   <button type="button" class="mo-icon-button" aria-label="Remove vegan">
-    <span class="mo-icon" aria-hidden="true">close</span>
+    <svg aria-hidden="true">…</svg>
   </button>
 </span>
 ```

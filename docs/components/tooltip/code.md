@@ -8,7 +8,7 @@ The HTML of a plain tooltip on an icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link" aria-describedby="tip-copy">
-  <span class="mo-icon" aria-hidden="true">link</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 <span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
 ```

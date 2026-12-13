@@ -15,7 +15,7 @@ The HTML of a tonal icon button:
 
 ```html
 <button type="button" class="mo-icon-button mo-is-tonal" aria-label="Next">
-  <span class="mo-icon" aria-hidden="true">arrow_forward</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 

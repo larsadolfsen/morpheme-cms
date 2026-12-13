@@ -18,7 +18,7 @@ The HTML of a modal side sheet:
 <dialog class="mo-side-sheet mo-is-modal" aria-labelledby="notifications-title">
   <h2 id="notifications-title">Notifications</h2>
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
-    <span class="mo-icon" aria-hidden="true">close</span>
+    <svg aria-hidden="true">…</svg>
   </button>
 </dialog>
 ```

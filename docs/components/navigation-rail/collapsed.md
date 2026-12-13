@@ -15,7 +15,7 @@ The HTML of a collapsed navigation rail:
 
 ```html
 <nav class="mo-navigation-rail mo-is-collapsed" aria-label="Editor">
-  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
+  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
 </nav>
 ```
 

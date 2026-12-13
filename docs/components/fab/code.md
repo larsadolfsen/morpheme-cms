@@ -8,7 +8,7 @@ The HTML of a FAB that makes a new page:
 
 ```html
 <button type="button" class="mo-fab mo-is-primary-container" aria-label="New page">
-  <span class="mo-icon" aria-hidden="true">add</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 
@@ -28,7 +28,7 @@ A FAB is a `button` element, or an `a` element when it opens a page, with its na
 
 ```html
 <a class="mo-fab mo-is-primary-container" href="/editor/new/" aria-label="New page">
-  <span class="mo-icon" aria-hidden="true">add</span>
+  <svg aria-hidden="true">…</svg>
 </a>
 ```
 

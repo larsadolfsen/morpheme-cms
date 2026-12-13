@@ -15,7 +15,7 @@ The HTML of a large FAB:
 
 ```html
 <button type="button" class="mo-fab mo-is-large mo-is-primary-container" aria-label="New page">
-  <span class="mo-icon" aria-hidden="true">add</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 ```
 

@@ -8,9 +8,9 @@ The HTML of a navigation bar with three destinations:
 
 ```html
 <nav class="mo-navigation-bar" aria-label="Editor">
-  <a class="mo-navigation-bar__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
-  <a class="mo-navigation-bar__item" href="/editor/posts/"><span class="mo-icon" aria-hidden="true">edit</span>Posts</a>
-  <a class="mo-navigation-bar__item" href="/editor/media/"><span class="mo-icon" aria-hidden="true">image</span>Media</a>
+  <a class="mo-navigation-bar__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <a class="mo-navigation-bar__item" href="/editor/posts/"><svg aria-hidden="true">…</svg>Posts</a>
+  <a class="mo-navigation-bar__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
 </nav>
 ```
 
@@ -29,7 +29,7 @@ A navigation bar is a `nav` element with a link for each destination. The open d
 
 ```html
 <a class="mo-navigation-bar__item" href="/editor/media/">
-  <span class="mo-icon" aria-hidden="true">image</span>Media
+  <svg aria-hidden="true">…</svg>Media
 </a>
 ```
 

@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A modal bottom sheet is a `dialog` element, named by its headline. A standard one is a `region`. The drag handle is a `button`:
 
 ```html
-<button type="button" class="mo-bottom-sheet__handle" aria-label="Resize"></button>
+<button type="button" class="mo-bottom-sheet__drag-handle" aria-label="Resize"></button>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.

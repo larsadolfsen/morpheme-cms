@@ -15,7 +15,7 @@ The HTML of a medium extended FAB:
 
 ```html
 <a class="mo-extended-fab mo-is-medium mo-is-primary-container" href="/book/">
-  <span class="mo-icon" aria-hidden="true">calendar_month</span>
+  <svg aria-hidden="true">…</svg>
   <span class="mo-extended-fab__label">Book an appointment</span>
 </a>
 ```

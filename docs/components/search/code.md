@@ -8,7 +8,7 @@ The HTML of a search bar:
 
 ```html
 <div class="mo-search-bar" role="search">
-  <span class="mo-icon" aria-hidden="true">search</span>
+  <svg aria-hidden="true">…</svg>
   <input type="search" aria-label="Search pages" placeholder="Search pages" role="combobox" aria-expanded="false" aria-controls="search-results">
 </div>
 ```

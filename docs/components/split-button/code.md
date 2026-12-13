@@ -10,7 +10,7 @@ The HTML of a split button that publishes a page:
 <div class="mo-split-button mo-is-filled">
   <button type="button" class="mo-button">Publish</button>
   <button type="button" class="mo-icon-button" aria-label="More ways to publish" aria-expanded="false" aria-controls="publish-menu">
-    <span class="mo-icon" aria-hidden="true">keyboard_arrow_down</span>
+    <svg aria-hidden="true">…</svg>
   </button>
 </div>
 ```

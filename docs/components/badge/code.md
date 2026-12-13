@@ -8,7 +8,7 @@ The HTML of a large badge with a count on a navigation item:
 
 ```html
 <a class="mo-navigation-rail__item" href="/editor/comments/">
-  <span class="mo-icon" aria-hidden="true">chat</span>
+  <svg aria-hidden="true">…</svg>
   <span class="mo-badge mo-is-large" aria-hidden="true">3</span>
   Comments<span class="mo-visually-hidden">, 3 new</span>
 </a>

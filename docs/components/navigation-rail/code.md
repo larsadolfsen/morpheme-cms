@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A navigation rail is a `nav` element. Its menu button has `aria-expanded`, and each destination is a link:
 
 ```html
-<a class="mo-navigation-rail__item" href="/editor/media/"><span class="mo-icon" aria-hidden="true">image</span>Media</a>
+<a class="mo-navigation-rail__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.

@@ -8,7 +8,7 @@ The HTML of the snackbar that confirms a copied link:
 
 ```html
 <div class="mo-snackbar" role="status">
-  <p class="mo-snackbar__text">Link copied</p>
+  <p class="mo-snackbar__supporting-text">Link copied</p>
 </div>
 ```
 
@@ -27,7 +27,7 @@ A snackbar is a live region with the `status` role, so a screen reader reads it 
 
 ```html
 <div class="mo-snackbar" role="status">
-  <p class="mo-snackbar__text">Page published</p>
+  <p class="mo-snackbar__supporting-text">Page published</p>
   <button type="button" class="mo-button mo-is-text">View</button>
 </div>
 ```

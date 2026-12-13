@@ -17,7 +17,7 @@ The HTML of a full-screen dialog:
 <dialog class="mo-dialog mo-is-full-screen" aria-labelledby="new-event-title">
   <header class="mo-dialog__header">
     <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
-      <span class="mo-icon" aria-hidden="true">close</span>
+      <svg aria-hidden="true">…</svg>
     </button>
     <h2 id="new-event-title" class="mo-dialog__headline">New event</h2>
     <button type="button" class="mo-button mo-is-text">Save</button>

@@ -19,7 +19,7 @@ The footer is a `footer` element, so it's the page's `contentinfo` landmark. Eac
   <p class="mo-footer__name">Harbor Café</p>
   <p class="mo-footer__text">Coffee and lunch by the old harbor since 1998.</p>
   <ul class="mo-list">
-    <li><a class="mo-list__item" href="tel:+4512345678"><span class="mo-icon" aria-hidden="true">call</span>+45 12 34 56 78</a></li>
+    <li><a class="mo-list__item" href="tel:+4512345678"><svg aria-hidden="true">…</svg>+45 12 34 56 78</a></li>
   </ul>
   <nav aria-labelledby="footer-links">
     <p id="footer-links" class="mo-footer__heading">Practical information</p>

@@ -9,13 +9,11 @@ The HTML of the menu that opens a page's sub-pages in the header:
 ```html
 <a href="/menu/">Menu</a>
 <button type="button" aria-expanded="false" aria-controls="menu-0" aria-label="Pages under Menu">
-  <span class="mo-icon" aria-hidden="true">keyboard_arrow_down</span>
+  <svg aria-hidden="true">…</svg>
 </button>
-<div id="menu-0" class="mo-menu-surface">
-  <ul class="mo-menu">
-    <li><a class="mo-menu__item" href="/menu/lunch/">Lunch</a></li>
-  </ul>
-</div>
+<ul id="menu-0" class="mo-menu">
+  <li><a class="mo-menu__item" href="/menu/lunch/">Lunch</a></li>
+</ul>
 ```
 
 ## Names
@@ -34,7 +32,7 @@ The site's submenus are links in a list, because a site's navigation is a disclo
 
 ```html
 <button type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="row-actions" aria-label="More">
-  <span class="mo-icon" aria-hidden="true">more_vert</span>
+  <svg aria-hidden="true">…</svg>
 </button>
 <ul id="row-actions" class="mo-menu" role="menu" popover>
   <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Duplicate</button></li>

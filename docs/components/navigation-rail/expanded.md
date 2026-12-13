@@ -15,9 +15,9 @@ The HTML of an expanded navigation rail:
 
 ```html
 <nav class="mo-navigation-rail mo-is-expanded" aria-label="Editor">
-  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><span class="mo-icon" aria-hidden="true">article</span>Pages</a>
+  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
   <p class="mo-navigation-rail__section">Site</p>
-  <a class="mo-navigation-rail__item" href="/editor/settings/"><span class="mo-icon" aria-hidden="true">settings</span>Settings</a>
+  <a class="mo-navigation-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
 </nav>
 ```
 

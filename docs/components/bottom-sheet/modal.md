@@ -15,7 +15,7 @@ The HTML of a modal bottom sheet:
 
 ```html
 <dialog class="mo-bottom-sheet mo-is-modal" aria-labelledby="promo-title">
-  <button type="button" class="mo-bottom-sheet__handle" aria-label="Resize"></button>
+  <button type="button" class="mo-bottom-sheet__drag-handle" aria-label="Resize"></button>
   <h2 id="promo-title">10% off your first order</h2>
   <p>Sign up and save on your first order.</p>
   <a class="mo-button" href="/shop/">Shop now</a>
