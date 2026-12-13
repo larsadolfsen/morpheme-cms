@@ -1,6 +1,6 @@
 # Search
 
-Search finds pages and posts on a site from a Search block in the header, and opens the editor's command palette
+Search finds pages, posts, products, and list entries on a site from a Search block in the header, and opens the editor's command palette
 
 - On the site: a Search block in the header, once the header has its own editor
 - In the editor: the search bar opens the command palette, as Ctrl+K does, and a media provider, like a stock photo library, searches with it too
@@ -8,7 +8,7 @@ Search finds pages and posts on a site from a Search block in the header, and op
 
 ## Where Morpheme uses it
 
-- **Site:** A Search block in the header shows a search bar. Selecting it opens the search view, where a visitor types and sees the published pages and posts that match. In a [search app bar](../app-bar/search.md), the search bar fills the header.
+- **Site:** A Search block in the header shows a search bar. Selecting it opens the search view, where a visitor types and sees the published pages, posts, products, and list entries with an address of their own that match. In a [search app bar](../app-bar/search.md), the search bar fills the header.
 - **Editor:** A search bar above each editor screen opens the command palette, as Ctrl+K does. The search in a media provider, like a stock photo library, uses a search bar too.
 
 ## Add search to the header
@@ -29,5 +29,4 @@ Search finds pages and posts on a site from a Search block in the header, and op
 
 ## Open questions
 
-- Does search find only pages and posts, or entries of lists too, like products?
 - How are results ordered: by how well they match, or by date?

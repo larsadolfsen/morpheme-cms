@@ -101,7 +101,6 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
 ## What's missing
 
 - The full HTML. It waits for site search, which comes with the header's own editor. The Search block's data is on the [Search data](../search/data.md) page.
-- What the search view finds: pages, posts, or both.
 
 ## Open questions
 
