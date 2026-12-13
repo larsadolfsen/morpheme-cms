@@ -12,7 +12,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `@type` | `SiteNavigationElement`, on the menu and on each item | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
 | `@id` | Always `menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `name` | The menu's name, like `Main menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
-| `icon` | On an item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `restaurant`. The collapsed rail and the navigation bar show it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `icon` | On an item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `restaurant`. The collapsed rail shows it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `url` | On an item: a path, like `/menu/` | schema.org, [Thing](https://schema.org/Thing) |
 | `hasPart` | The items, in order. On an item: its sub-pages | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
@@ -59,7 +59,7 @@ The main menu is a `SiteNavigationElement` global, and each of its items is a `S
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `name` | `SiteNavigationElement` | The menu's name, read by screen readers. On an item: its label |
-| `icon` | An item | The item's icon in the collapsed rail and the navigation bar |
+| `icon` | An item | The item's icon in the collapsed rail |
 | `url` | An item | The page the item opens |
 | `hasPart` | The menu, or an item | The menu's items, in order. On an item: its sub-pages |
 

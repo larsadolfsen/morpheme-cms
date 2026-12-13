@@ -17,7 +17,7 @@ Tabs switch between pages or views, like the mobile menu under the header
 ## Where Morpheme uses it
 
 - **Page:** A tabs block shows primary tabs, each a link to a page with its label and an icon. The tab of the page you're on is chosen. Put the same block on each of the pages so the tabs stay in place as you move between them.
-- **Site:** Tabs show the mobile menu, a row of links under the header on a phone and a tablet. The row scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view.
+- **Site:** When the site setting `mobileNavigation` is `tabs`, tabs show the mobile menu, a row of links under the header on a phone and a tablet. The row scrolls sideways when the links don't fit, and the open page's tab is chosen and scrolled into view.
 - **Editor:** Tabs switch between the views of a screen.
 
 ## Add tabs
