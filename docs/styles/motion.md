@@ -12,7 +12,7 @@ A component reads the tokens by name, so it fits every theme:
 
 ## Tokens
 
-A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own, and "Not set" means the base theme gives it no value.
+A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own.
 
 | Token                                             | Role              | Base theme                         |
 | :------------------------------------------------ | :---------------- | :--------------------------------- |
@@ -23,9 +23,9 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 | `--mo-sys-motion-spring-fast-effects`             | Morpheme's choice | `150ms cubic-bezier(0.2, 0, 0, 1)` |
 | `--mo-sys-motion-spring-fast-effects-duration`    | Morpheme's choice | `150ms`                            |
 | `--mo-sys-motion-spring-fast-spatial`             | Morpheme's choice | `230ms cubic-bezier(0.2, 0, 0, 1)` |
-| `--mo-sys-motion-spring-fast-spatial-damping`     | Motion            | Not set                            |
+| `--mo-sys-motion-spring-fast-spatial-damping`     | Motion            | Missing                            |
 | `--mo-sys-motion-spring-fast-spatial-duration`    | Morpheme's choice | `230ms`                            |
-| `--mo-sys-motion-spring-fast-spatial-stiffness`   | Motion            | Not set                            |
+| `--mo-sys-motion-spring-fast-spatial-stiffness`   | Motion            | Missing                            |
 | `--mo-sys-motion-spring-slow-effects`             | Morpheme's choice | `330ms cubic-bezier(0.2, 0, 0, 1)` |
 | `--mo-sys-motion-spring-slow-effects-duration`    | Morpheme's choice | `330ms`                            |
 | `--mo-sys-motion-spring-slow-spatial`             | Morpheme's choice | `490ms cubic-bezier(0.2, 0, 0, 1)` |
@@ -39,7 +39,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## What's missing
 
-None.
+- A value in the base theme for the 2 tokens marked Missing. The base theme gives every token a value.
 
 ## Open questions
 

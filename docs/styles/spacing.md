@@ -12,7 +12,7 @@ A component reads the tokens by name, so it fits every theme:
 
 ## Tokens
 
-A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own, and "Not set" means the base theme gives it no value.
+A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own.
 
 | Token                           | Role              | Base theme |
 | :------------------------------ | :---------------- | :--------- |
@@ -34,24 +34,24 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 | `--mo-ref-space-700`            | Morpheme's choice | `56px`     |
 | `--mo-ref-space-800`            | Morpheme's choice | `64px`     |
 | `--mo-ref-space-900`            | Morpheme's choice | `72px`     |
-| `--mo-sys-measurement-space0`   | Spacing           | Not set    |
-| `--mo-sys-measurement-space25`  | Spacing           | Not set    |
-| `--mo-sys-measurement-space50`  | Spacing           | Not set    |
-| `--mo-sys-measurement-space75`  | Spacing           | Not set    |
-| `--mo-sys-measurement-space100` | Spacing           | Not set    |
-| `--mo-sys-measurement-space125` | Spacing           | Not set    |
-| `--mo-sys-measurement-space150` | Spacing           | Not set    |
-| `--mo-sys-measurement-space175` | Spacing           | Not set    |
-| `--mo-sys-measurement-space200` | Spacing           | Not set    |
-| `--mo-sys-measurement-space250` | Spacing           | Not set    |
-| `--mo-sys-measurement-space300` | Spacing           | Not set    |
-| `--mo-sys-measurement-space400` | Spacing           | Not set    |
-| `--mo-sys-measurement-space450` | Spacing           | Not set    |
-| `--mo-sys-measurement-space500` | Spacing           | Not set    |
-| `--mo-sys-measurement-space600` | Spacing           | Not set    |
-| `--mo-sys-measurement-space700` | Spacing           | Not set    |
-| `--mo-sys-measurement-space800` | Spacing           | Not set    |
-| `--mo-sys-measurement-space900` | Spacing           | Not set    |
+| `--mo-sys-measurement-space0`   | Spacing           | Missing    |
+| `--mo-sys-measurement-space25`  | Spacing           | Missing    |
+| `--mo-sys-measurement-space50`  | Spacing           | Missing    |
+| `--mo-sys-measurement-space75`  | Spacing           | Missing    |
+| `--mo-sys-measurement-space100` | Spacing           | Missing    |
+| `--mo-sys-measurement-space125` | Spacing           | Missing    |
+| `--mo-sys-measurement-space150` | Spacing           | Missing    |
+| `--mo-sys-measurement-space175` | Spacing           | Missing    |
+| `--mo-sys-measurement-space200` | Spacing           | Missing    |
+| `--mo-sys-measurement-space250` | Spacing           | Missing    |
+| `--mo-sys-measurement-space300` | Spacing           | Missing    |
+| `--mo-sys-measurement-space400` | Spacing           | Missing    |
+| `--mo-sys-measurement-space450` | Spacing           | Missing    |
+| `--mo-sys-measurement-space500` | Spacing           | Missing    |
+| `--mo-sys-measurement-space600` | Spacing           | Missing    |
+| `--mo-sys-measurement-space700` | Spacing           | Missing    |
+| `--mo-sys-measurement-space800` | Spacing           | Missing    |
+| `--mo-sys-measurement-space900` | Spacing           | Missing    |
 
 ## Read more
 
@@ -61,7 +61,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## What's missing
 
-None.
+- A value in the base theme for the 18 tokens marked Missing. The base theme gives every token a value.
 
 ## Open questions
 

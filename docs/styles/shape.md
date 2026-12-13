@@ -12,30 +12,30 @@ A component reads the tokens by name, so it fits every theme:
 
 ## Tokens
 
-A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own, and "Not set" means the base theme gives it no value.
+A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own.
 
 | Token                                         | Role              | Base theme |
 | :-------------------------------------------- | :---------------- | :--------- |
 | `--mo-sys-shape-corner-extra-extra-large`     | Morpheme's choice | `3rem`     |
 | `--mo-sys-shape-corner-extra-large`           | Shape             | `1.75rem`  |
 | `--mo-sys-shape-corner-extra-large-increased` | Morpheme's choice | `2rem`     |
-| `--mo-sys-shape-corner-extra-large-top`       | Shape             | Not set    |
+| `--mo-sys-shape-corner-extra-large-top`       | Shape             | Missing    |
 | `--mo-sys-shape-corner-extra-small`           | Shape             | `0.25rem`  |
-| `--mo-sys-shape-corner-extra-small-top`       | Shape             | Not set    |
+| `--mo-sys-shape-corner-extra-small-top`       | Shape             | Missing    |
 | `--mo-sys-shape-corner-full`                  | Shape             | `9999px`   |
 | `--mo-sys-shape-corner-large`                 | Shape             | `1rem`     |
-| `--mo-sys-shape-corner-large-end`             | Shape             | Not set    |
+| `--mo-sys-shape-corner-large-end`             | Shape             | Missing    |
 | `--mo-sys-shape-corner-large-increased`       | Shape             | `1.25rem`  |
-| `--mo-sys-shape-corner-large-start`           | Shape             | Not set    |
-| `--mo-sys-shape-corner-large-top`             | Shape             | Not set    |
+| `--mo-sys-shape-corner-large-start`           | Shape             | Missing    |
+| `--mo-sys-shape-corner-large-top`             | Shape             | Missing    |
 | `--mo-sys-shape-corner-medium`                | Shape             | `0.75rem`  |
 | `--mo-sys-shape-corner-none`                  | Shape             | `0rem`     |
 | `--mo-sys-shape-corner-small`                 | Shape             | `0.5rem`   |
-| `--mo-sys-shape-corner-value-extra-small`     | Shape             | Not set    |
-| `--mo-sys-shape-corner-value-large`           | Shape             | Not set    |
-| `--mo-sys-shape-corner-value-large-increased` | Shape             | Not set    |
-| `--mo-sys-shape-corner-value-medium`          | Shape             | Not set    |
-| `--mo-sys-shape-corner-value-small`           | Shape             | Not set    |
+| `--mo-sys-shape-corner-value-extra-small`     | Shape             | Missing    |
+| `--mo-sys-shape-corner-value-large`           | Shape             | Missing    |
+| `--mo-sys-shape-corner-value-large-increased` | Shape             | Missing    |
+| `--mo-sys-shape-corner-value-medium`          | Shape             | Missing    |
+| `--mo-sys-shape-corner-value-small`           | Shape             | Missing    |
 
 ## Read more
 
@@ -45,7 +45,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## What's missing
 
-None.
+- A value in the base theme for the 10 tokens marked Missing. The base theme gives every token a value.
 
 ## Open questions
 

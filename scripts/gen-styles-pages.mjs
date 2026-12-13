@@ -91,7 +91,7 @@ function baseValue(found, name) {
   return origin && byOrigin[origin].find((d) => d.rootRule).value;
 }
 
-const cell = (v) => (v === undefined ? 'Not set' : `\`${v.replaceAll('|', '\\|').replace(/\s+/g, ' ')}\``);
+const cell = (v) => (v === undefined ? 'Missing' : `\`${v.replaceAll('|', '\\|').replace(/\s+/g, ' ')}\``);
 
 /** The Markdown of one Styles page. */
 function page(style, found, colors) {
@@ -117,6 +117,7 @@ function page(style, found, colors) {
   const where = color
     ? "A site's colors come from one source color, chosen in the editor. The values below are the colors a new site has."
     : "A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below.";
+  const missing = rows.filter((r) => r.includes('| Missing |')).length;
   return `# ${style.title}
 
 ${style.summary}
@@ -129,7 +130,7 @@ ${style.example}
 
 ## Tokens
 
-${where} A token marked "Morpheme's choice" is one of Morpheme's own, and "Not set" means the base theme gives it no value.
+${where} A token marked "Morpheme's choice" is one of Morpheme's own.
 
 ${head}
 ${rows.join('\n')}
@@ -142,7 +143,7 @@ ${rows.join('\n')}
 
 ## What's missing
 
-None.
+${missing ? `- A value in the base theme for the ${missing} tokens marked Missing. The base theme gives every token a value.` : 'None.'}
 
 ## Open questions
 
