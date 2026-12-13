@@ -20,9 +20,10 @@ https://example.com/editor/
 
 ## Save and publish
 
-- A save writes the page's row and the rows of its blocks in one transaction, then clears the changed pages from the cache. The change shows on the site within seconds. See [Saving](data.md#saving).
+- A save keeps your changes, and a revision of them, without changing the live page. See [Saving](data.md#saving).
 - A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
-- Publish puts it on the site.
+- Publish puts your latest version on the site, and the change shows within seconds.
+- History lists the last 50 saves of a page, and you can restore any of them.
 - A published page with a future `datePublished` appears at that time.
 
 ## Make it yours

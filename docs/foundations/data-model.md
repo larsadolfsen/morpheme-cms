@@ -179,7 +179,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - References point to the `@id`, so renaming or moving a page never breaks them
-- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and history shows what changed in each one
+- An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
 - When a `url` changes, the old address redirects to the new one
 
@@ -194,8 +194,8 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 
 | State | Stored as |
 | :--- | :--- |
-| Draft | `creativeWorkStatus: Draft`. Not on the site |
-| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past |
+| Draft | `creativeWorkStatus: Draft`, and the row's `published` column is empty. Not on the site |
+| Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past, and the live version in `published` |
 | Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
 | Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
 
@@ -208,12 +208,24 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `id` | The `@id`, which never changes |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
 | `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
-| `status` | `Draft` or `Published`, from `creativeWorkStatus` |
+| `status` | `Draft` or `Published`, from `creativeWorkStatus` in `published` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
-| `data` | The whole document as JSON, as every example on morpheme.dev shows it |
+| `data` | The whole document as JSON, as every example on morpheme.dev shows it. The latest saved version, which the editor shows |
+| `published` | The version that's live on the site, as JSON. Empty until the first publish |
 
 Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
+
+### Drafts and history
+
+A row keeps two versions, so you can edit a live page without changing the site:
+
+- **Save:** writes `data` only. The site keeps showing `published`
+- **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
+- **History:** every save also adds a row to the `revisions` table, with the `@id`, the time, who saved it, and the whole document. To restore a revision, save it again
+- **Kept:** the last 50 revisions of each document. A save deletes older ones, so history never outgrows the database
+
+`revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
 ## Published data
 
