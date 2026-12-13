@@ -1,4 +1,4 @@
-# Side sheets
+# Side sheet
 
 Side sheets show secondary content anchored to the side of the screen
 

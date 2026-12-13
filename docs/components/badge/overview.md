@@ -1,4 +1,4 @@
-# Badges
+# Badge
 
 Badges show notifications, counts, or status information on navigation items and icons
 

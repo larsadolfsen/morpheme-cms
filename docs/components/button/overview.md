@@ -1,4 +1,4 @@
-# Buttons
+# Button
 
 Buttons prompt most actions in a UI
 

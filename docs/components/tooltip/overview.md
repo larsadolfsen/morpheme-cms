@@ -1,4 +1,4 @@
-# Tooltips
+# Tooltip
 
 Tooltips display brief labels or messages
 

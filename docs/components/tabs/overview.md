@@ -1,4 +1,4 @@
-# Tabs
+# Tab
 
 Tabs organize content across different screens and views
 

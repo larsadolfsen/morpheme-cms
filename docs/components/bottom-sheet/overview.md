@@ -1,4 +1,4 @@
-# Bottom sheets
+# Bottom sheet
 
 Bottom sheets show secondary content anchored to the bottom of the screen
 

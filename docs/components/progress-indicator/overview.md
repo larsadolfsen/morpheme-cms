@@ -1,4 +1,4 @@
-# Progress indicators
+# Progress indicator
 
 Progress indicators show the status of a process in real time
 

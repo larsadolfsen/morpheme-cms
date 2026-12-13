@@ -1,4 +1,4 @@
-# Time pickers
+# Time picker
 
 Time pickers help people select and set a specific time
 

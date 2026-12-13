@@ -1,4 +1,4 @@
-# App bars
+# App bar
 
 App bars are placed at the top of the screen to help people navigate through a product
 

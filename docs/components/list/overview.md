@@ -1,4 +1,4 @@
-# Lists
+# List
 
 A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
 

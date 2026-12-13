@@ -1,4 +1,4 @@
-# Icon buttons
+# Icon button
 
 Icon buttons help people take actions with a single tap
 

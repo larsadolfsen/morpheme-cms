@@ -1,4 +1,4 @@
-# Menus
+# Menu
 
 Menus display a list of choices on a temporary surface
 

@@ -1,4 +1,4 @@
-# Cards
+# Card
 
 Cards show each entry of a list as a card, with its media, text, and actions
 

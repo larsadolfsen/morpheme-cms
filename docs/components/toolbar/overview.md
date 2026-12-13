@@ -1,4 +1,4 @@
-# Toolbars
+# Toolbar
 
 Toolbars display frequently used actions relevant to the current page
 

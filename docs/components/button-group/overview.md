@@ -1,4 +1,4 @@
-# Button groups
+# Button group
 
 A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
 

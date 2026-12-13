@@ -1,4 +1,4 @@
-# Floating action buttons (FABs)
+# FAB
 
 Floating action buttons (FABs) help people take primary actions
 

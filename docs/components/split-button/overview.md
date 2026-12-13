@@ -1,4 +1,4 @@
-# Split buttons
+# Split button
 
 Split buttons open a menu to give people more options related to an action
 
