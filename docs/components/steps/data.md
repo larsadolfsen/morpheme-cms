@@ -1,6 +1,6 @@
 # Steps
 
-What steps store and read: its names, values, and fields
+What steps store and read: their names, values, and fields
 
 ## Names and values
 

@@ -382,6 +382,8 @@ export const iconNames = [
   'accessible',
   'info',
   'mail',
+  'code',
+  'data_object',
 ] as const;
 
 /** The icons to pick from as the options of a field, with their names (t.blocks.icons). */

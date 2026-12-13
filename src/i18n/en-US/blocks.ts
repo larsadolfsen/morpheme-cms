@@ -191,6 +191,16 @@ export const blocks = {
     cellOf: (row: number, column: number) => `Row ${row}, column ${column}`,
     settings: 'Table',
   },
+  tabs: {
+    label: 'Tabs',
+    hint: 'Link related pages as tabs.',
+    items: 'Tabs',
+    item: 'tab',
+    text: 'Label',
+    labelHint: 'Without a label, the tab shows the page’s name.',
+    href: 'Page',
+    icon: 'Icon',
+  },
   steps: {
     label: 'Steps',
     hint: 'Show the steps in order.',
@@ -555,6 +565,8 @@ export const blocks = {
     accessible: 'Wheelchair',
     info: 'Information',
     mail: 'Letter',
+    code: 'Code',
+    data_object: 'Braces',
   },
   video: {
     label: 'Video',

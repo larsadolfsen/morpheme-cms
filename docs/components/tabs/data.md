@@ -1,6 +1,6 @@
 # Tabs
 
-What tabs store and read: its names, values, and fields
+What tabs store and read: their names, values, and fields
 
 ## Names and values
 
@@ -52,6 +52,49 @@ The mobile menu is a `SiteNavigationElement` global, like the [main menu](../nav
 | `componentType` | The mobile menu | The tabs variant |
 | `name` | An item | The tab's label |
 | `url` | An item | The page the tab opens |
+
+## Tabs block
+
+A tabs block in a page is an `ItemList`, like the other blocks. Each tab is a `ListItem` whose `item` refers to its page by `@id`:
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
+| `componentType` | `PrimaryTabs` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `itemListElement` | The tabs, in order | schema.org, [ItemList](https://schema.org/ItemList) |
+| `name` | On the `ListItem`: the tab's label. Without it, the tab shows the page's name | schema.org, [Thing](https://schema.org/Thing) |
+| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `info` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `item` | On the `ListItem`: the page, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
+
+A tabs block with two tabs, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b7t3",
+  "componentType": "PrimaryTabs",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "t1q8",
+      "position": 1,
+      "name": "Overview",
+      "icon": "info",
+      "item": { "@id": "p8x2k" }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "t2w5",
+      "position": 2,
+      "name": "Code",
+      "icon": "code",
+      "item": { "@id": "p3m7d" }
+    }
+  ]
+}
+```
+
+The tab whose page is the page you're on is chosen.
 
 ## Read more
 

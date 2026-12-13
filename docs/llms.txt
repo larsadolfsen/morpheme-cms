@@ -209,7 +209,7 @@
 - [Split button: Code](components/split-button/code.md): The markup, classes, and tokens of a split button
 - [Split button: Accessibility](components/split-button/accessibility.md): What a split button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
-- [Steps: Data](components/steps/data.md): What steps store and read: its names, values, and fields
+- [Steps: Data](components/steps/data.md): What steps store and read: their names, values, and fields
 - [Steps: Code](components/steps/code.md): The markup, classes, and tokens of steps
 - [Steps: Accessibility](components/steps/accessibility.md): What steps' markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Switch](components/switch/overview.md): A switch turns a setting on or off at once
@@ -221,7 +221,7 @@
 - [Data table: Code](components/table/code.md): The markup, classes, and tokens of a data table
 - [Data table: Accessibility](components/table/accessibility.md): What a data table's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Tabs](components/tabs/overview.md): Tabs switch between pages or views, like the mobile menu under the header
-- [Tabs: Data](components/tabs/data.md): What tabs store and read: its names, values, and fields
+- [Tabs: Data](components/tabs/data.md): What tabs store and read: their names, values, and fields
 - [Tabs: Code](components/tabs/code.md): The markup, classes, and tokens of tabs
 - [Tabs: Accessibility](components/tabs/accessibility.md): What tabs' markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations
