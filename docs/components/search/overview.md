@@ -139,10 +139,6 @@ To change the search bar and search view in your theme, set these tokens in its 
 - The search bar keeps at least 3:1 contrast with what's around it, and its hint text with its container.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every result and control in search.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

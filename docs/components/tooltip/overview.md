@@ -56,10 +56,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs.
 - A rich tooltip with a link or buttons stays open while the pointer or the focus is on it.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

@@ -82,10 +82,6 @@ To change the radio button in your theme, set these tokens in its `styles/global
 - Tab moves into the set, to the chosen radio button or the first one. The arrow keys move to and choose the next or previous one, and wrap around.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every radio button.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

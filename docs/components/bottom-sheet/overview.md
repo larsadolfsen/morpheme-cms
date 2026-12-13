@@ -88,10 +88,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - The action bar is a standard bottom sheet. It doesn't take the focus, and the keyboard reaches it after the page's content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a bottom sheet.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Dialog](../dialog/overview.md), the other way a promotion opens

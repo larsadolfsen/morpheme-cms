@@ -59,10 +59,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tab or the arrow keys move between its controls, and Space or Enter activates one.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a toolbar.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

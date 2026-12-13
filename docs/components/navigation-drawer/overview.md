@@ -107,10 +107,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - In the modal drawer, the focus starts on the first destination, stays in the drawer, and goes back to the menu button when it closes.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
 
-## Deviations from Material 3
-
-- Material 3 no longer recommends the navigation drawer in the Expressive update, and points to the expanded navigation rail instead. The site keeps the modal drawer for its menu.
-
 ## Read more
 
 - [App bar](../app-bar/overview.md), for the header that opens the drawer

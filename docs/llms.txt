@@ -18,6 +18,7 @@
 
 ## Foundations
 
+- [Material 3](foundations/material-3.md): Morpheme's components, names, and tokens build on Material 3, and Morpheme's design is its own
 - [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names
 - [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries
 - [Content types](foundations/content-types.md): Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names

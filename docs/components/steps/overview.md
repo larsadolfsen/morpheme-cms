@@ -165,7 +165,6 @@ Steps have no tokens of their own. If you make a theme, fill the tokens of the p
 ## What's missing
 
 - How steps use `columnSpan`, so they can sit on the grid, like side by side on a wide screen. That needs a redesign of the component first.
-- A Deviations from Material 3 section. Material 3 has no steps component, and `Steps` is Morpheme's own name.
 
 ## Open questions
 

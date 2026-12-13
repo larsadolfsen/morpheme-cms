@@ -193,7 +193,7 @@ A data table has no tokens of its own. If you make a theme, fill the tokens of t
 
 ## What's missing
 
-- A Deviations from Material 3 section. `DataTable` is Morpheme's own name.
+None.
 
 ## Open questions
 

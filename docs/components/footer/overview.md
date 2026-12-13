@@ -109,10 +109,6 @@ The footer is built from Material 3 parts: a surface container with extra-large 
 - "Cookie settings" shows only when the cookie banner is on and has something to ask.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the footer.
 
-## Deviations from Material 3
-
-- Material 3 has no footer. Footer is Morpheme's own name. It's built only from Material 3 parts and their tokens.
-
 ## Read more
 
 - [Content types](../../foundations/content-types.md#globals), for the globals

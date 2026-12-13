@@ -61,10 +61,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - The dial reads its value with the hour out of 12 or 24, in `aria-valuetext`.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every field in a time picker.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

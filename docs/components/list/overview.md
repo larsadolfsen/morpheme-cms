@@ -150,12 +150,6 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 - Icons are hidden from screen readers. A leading image's alt text is its `description`, and an image marked `decorative` gets an empty `alt`.
 - The focus indicator uses `--mo-comp-list-focus-indicator-color`. If you make a theme, keep it visible.
 
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| All list items can be activated with Space or Enter ([Accessibility](https://m3.material.io/components/lists/accessibility), Focus) | Enter follows a row's link, and Space scrolls the page | A row with a `url` is a native link, which keeps the browser's and the screen reader's own behavior |
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`

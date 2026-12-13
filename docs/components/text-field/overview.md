@@ -61,10 +61,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tab moves to the field.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every text field.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

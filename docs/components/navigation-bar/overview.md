@@ -87,10 +87,6 @@ To change the navigation bar in your theme, set these tokens in its `styles/glob
 - Labels stay whole at up to twice the text size, and the bar grows taller to fit them.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

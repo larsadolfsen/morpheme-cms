@@ -79,10 +79,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tab moves through its content. Space or Enter activates the focused element.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every element in a side sheet.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Content types](../../foundations/content-types.md#globals), for the globals

@@ -48,7 +48,7 @@ To change the modal bottom sheet in your theme, set these tokens in its `styles/
 
 ## Read more
 
-- [Bottom sheet](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Bottom sheet](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/bottom-sheets/specs) and [Guidelines](https://m3.material.io/components/bottom-sheets/guidelines) of bottom sheets in Material 3, for the variant's color roles, measurements, and when to use it
 

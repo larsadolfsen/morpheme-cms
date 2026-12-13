@@ -133,10 +133,6 @@ To change the switch in your theme, set these tokens in its `styles/global.css`.
 - Tab moves to the switch, and Space or Enter turns it on or off.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every switch.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

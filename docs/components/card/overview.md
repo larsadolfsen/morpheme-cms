@@ -185,12 +185,6 @@ A card whose `item` has only an `image` or a `video` shows only its media. Set `
 - **Images:** an image's alt text is its `description`. An image marked `decorative` gets an empty `alt`, which screen readers skip. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
 - **Contrast:** the base theme meets WCAG 2.2 AA for the card's container, text, and outline colors. If you make a theme, keep the same contrast, and a visible focus indicator on every card with a `url`
 
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| Space or Enter confirms the action of a card ([Accessibility](https://m3.material.io/components/cards/accessibility), Keyboard navigation) | Enter follows a card's link, and Space scrolls the page | A card with a `url` is a native link, which keeps the browser's and the screen reader's own behavior |
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`

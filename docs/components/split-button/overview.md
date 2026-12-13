@@ -72,10 +72,6 @@ To change the small split button in your theme, set these tokens in its `styles/
 - Tab moves between the two buttons. Space or Enter activates the focused one.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every split button.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

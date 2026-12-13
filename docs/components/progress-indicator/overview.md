@@ -56,10 +56,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - It isn't a tab stop.
 - Its active indicator keeps at least 3:1 contrast with its track.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

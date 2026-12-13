@@ -64,10 +64,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - It comes after the page's content and before the footer in the source, so the keyboard reaches it after the content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every extended FAB.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

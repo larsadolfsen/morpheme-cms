@@ -84,10 +84,6 @@ To change the divider in your theme, set these tokens in its `styles/global.css`
 - A divider never takes the focus.
 - A divider only shows a grouping that the markup already gives, like separate lists, so it never carries meaning by itself.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

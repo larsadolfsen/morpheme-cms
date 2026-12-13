@@ -83,10 +83,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A chip's label and outline keep at least 3:1 contrast with the background, so the base theme uses the outline color role, not outline variant.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every chip.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Content types](../../foundations/content-types.md#tags-and-seo-words), for `keywords`

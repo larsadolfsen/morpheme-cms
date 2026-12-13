@@ -114,7 +114,7 @@ A theme that uses the standard list fills these tokens. The values come from the
 
 ## Read more
 
-- [List](overview.md), for the fields a list reads, its accessibility, and its deviations from Material 3
+- [List](overview.md), for the fields a list reads and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens
 

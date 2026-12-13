@@ -70,10 +70,6 @@ The banner is built from Material 3 parts: a surface in the secondary container 
 - The base theme meets WCAG 2.2 AA contrast for the banner's text on its container. If you make a theme, keep that contrast.
 - A banner past its `expires` time isn't written to the page at all.
 
-## Deviations from Material 3
-
-- Material 3 has no banner. Banner is Morpheme's own name. It's built only from Material 3 parts and their tokens.
-
 ## Read more
 
 - [Content types](../../foundations/content-types.md#globals), for the globals

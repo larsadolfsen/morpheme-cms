@@ -97,7 +97,7 @@ To change the standard navigation drawer in your theme, set these tokens in its 
 
 ## Read more
 
-- [Navigation drawer](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Navigation drawer](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/navigation-drawer/specs) and [Guidelines](https://m3.material.io/components/navigation-drawer/guidelines) of navigation drawers in Material 3, for the variant's color roles, measurements, and when to use it
 

@@ -211,10 +211,6 @@ To change the menu in its standard colors in your theme, set these tokens in its
 - Each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every menu item.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

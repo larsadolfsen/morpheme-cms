@@ -60,10 +60,6 @@ To change the loading indicator in your theme, set these tokens in its `styles/g
 - It isn't a tab stop.
 - It only moves while something loads, and stops for people who ask for reduced motion.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

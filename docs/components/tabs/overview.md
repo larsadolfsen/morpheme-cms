@@ -97,10 +97,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tabs that scroll sideways keep each label whole, so a larger text size never cuts a label.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every tab.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Navigation drawer](../navigation-drawer/overview.md#fields), for the menus' data

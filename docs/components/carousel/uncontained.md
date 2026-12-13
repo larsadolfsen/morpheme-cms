@@ -135,7 +135,7 @@ A theme that draws this layout fills the carousel item tokens. The CSS writes dp
 
 ## Read more
 
-- [Carousel](overview.md), for the fields a carousel reads, its accessibility, and its deviations from Material 3
+- [Carousel](overview.md), for the fields a carousel reads and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Specs](https://m3.material.io/components/carousel/specs) and [Guidelines](https://m3.material.io/components/carousel/guidelines) of carousels in Material 3, for the layout's measurements and when to use it
 

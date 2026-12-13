@@ -112,10 +112,6 @@ To change the FAB menu in its primary colors in your theme, set these tokens in 
 - Escape closes the menu and puts the focus back on the FAB.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every item.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

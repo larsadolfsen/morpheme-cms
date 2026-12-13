@@ -101,10 +101,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Tab moves through the title, the links, and the actions, in that order. Space or Enter activates the focused one.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every link and button in the header.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Navigation drawer](../navigation-drawer/overview.md), for the main menu's data

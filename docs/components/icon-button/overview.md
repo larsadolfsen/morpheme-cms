@@ -64,10 +64,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Each icon button is one tab stop. Space or Enter activates it.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every icon button.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Tooltip](../tooltip/overview.md), for the name an icon button shows on hover

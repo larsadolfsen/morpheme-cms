@@ -101,10 +101,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - The cookie banner's two answers are equally easy to reach and to read.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every control in a dialog.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Bottom sheet](../bottom-sheet/overview.md), the other way a promotion opens

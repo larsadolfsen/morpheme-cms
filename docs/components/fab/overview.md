@@ -62,10 +62,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - A FAB is one tab stop. Space or Enter activates it. It comes after the screen's content in the source, so the keyboard reaches it after the content.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every FAB.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

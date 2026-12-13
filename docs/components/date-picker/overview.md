@@ -61,10 +61,6 @@ Each variant page has the full markup and the tokens a theme fills.
 - Enter chooses the focused date and closes the calendar, and Escape closes it without a change.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every day and control in a date picker.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

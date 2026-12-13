@@ -97,10 +97,6 @@ To change the snackbar in your theme, set these tokens in its `styles/global.css
 - The site's snackbar gives enough time to read its links before it closes.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every snackbar action.
 
-## Deviations from Material 3
-
-None.
-
 ## Read more
 
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named

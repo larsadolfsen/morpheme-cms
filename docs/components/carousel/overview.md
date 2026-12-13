@@ -152,12 +152,6 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 - With reduced motion on, items don't change size as they scroll and have no parallax.
 - The base theme meets WCAG 2.2 AA for the item text and the focus indicator. If you make a theme, keep that contrast, a visible focus indicator on every item with a `url`, and the DOM order as the reading order.
 
-## Deviations from Material 3
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| Space or Enter activates the focused carousel item ([Accessibility](https://m3.material.io/components/carousel/accessibility), Keyboard navigation) | Enter follows an item's link, and Space scrolls the page | An item with a `url` is a native link, which keeps the browser's and the screen reader's own behavior |
-
 ## Read more
 
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`

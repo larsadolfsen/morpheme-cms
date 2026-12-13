@@ -140,7 +140,7 @@ To change the filter chip in your theme, set these tokens in its `styles/global.
 
 ## Read more
 
-- [Chip](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Chip](overview.md), for where Morpheme uses it and its accessibility
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/chips/specs) and [Guidelines](https://m3.material.io/components/chips/guidelines) of chips in Material 3, for the variant's color roles, measurements, and when to use it
 

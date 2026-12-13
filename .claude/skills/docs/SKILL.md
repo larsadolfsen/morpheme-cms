@@ -27,7 +27,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is in one sentence and an example, its variants with their `componentType` values, how to add it, its markup, the fields it reads, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
+| `overview.md` | what it is in one sentence and an example, its variants with their `componentType` values, how to add it, its markup, the fields it reads, what its code guarantees for accessibility, What's missing, and Open questions |
 | `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
@@ -64,7 +64,6 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Describe how the CMS works or should work, never one site's content.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
-- Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
+- Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
 - End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.
-- A deviation table has the columns Material 3, Morpheme, and Why, without who approved it.
