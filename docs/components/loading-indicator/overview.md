@@ -2,6 +2,10 @@
 
 Loading indicators show the progress of a process for a short wait time
 
+- Shows a short wait
+- Used in the editor, like while a busy button works
+- Not stored: it shows the state of an action
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

@@ -2,6 +2,10 @@
 
 Extended floating action buttons (extended FABs) help people take primary actions
 
+- Three sizes: small, medium, large
+- On the site: an app's booking button, shown at the bottom of the screen
+- While the page scrolls down, only its icon shows
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

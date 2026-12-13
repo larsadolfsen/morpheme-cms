@@ -2,6 +2,10 @@
 
 A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
 
+- A block of entries in one scrolling row
+- Six variants: multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero, full-screen
+- Every carousel reads the same entry data, so you can switch variants without losing content
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

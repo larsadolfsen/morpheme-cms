@@ -2,6 +2,10 @@
 
 Time pickers help people select and set a specific time
 
+- Three variants: dial, input, scroll
+- Only the editor's parts gallery shows it
+- Not stored: it sets the value of a field
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

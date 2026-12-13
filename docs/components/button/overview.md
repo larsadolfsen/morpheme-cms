@@ -2,6 +2,10 @@
 
 Buttons prompt most actions in a UI
 
+- Five variants: elevated, filled, tonal, outlined, text
+- Stored as an entry's `potentialAction`, with the variant in `componentType`
+- On the site: entries' actions, the header's button, and the cookie banner's answers
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

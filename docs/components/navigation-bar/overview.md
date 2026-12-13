@@ -2,6 +2,10 @@
 
 Navigation bars let people switch between UI views on smaller devices
 
+- Navigation at the bottom of a small screen
+- Only the editor's parts gallery shows it
+- The editor uses the navigation rail and the navigation drawer instead
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

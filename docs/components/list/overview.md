@@ -2,6 +2,11 @@
 
 A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
 
+- A block of entries as rows
+- Two variants: standard, segmented
+- Every row reads the same entry data, so you can switch variants without losing content
+- `numberOfItemsShown` sets how many rows show before **Show more**
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

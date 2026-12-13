@@ -2,6 +2,10 @@
 
 Navigation drawers let people switch between UI views on larger devices
 
+- Two variants: standard, modal
+- On the site: the main menu on a narrow screen, stored once as the `menu` global
+- In the editor: the main navigation
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

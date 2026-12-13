@@ -2,6 +2,10 @@
 
 Checkboxes let users select one or more items from a list, or turn an item on or off
 
+- On the site: the cookie categories in the cookie banner
+- In the editor: choosing several rows, and settings in forms
+- Not stored: a checkbox is part of a form or a setting
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

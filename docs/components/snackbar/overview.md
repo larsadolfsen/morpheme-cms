@@ -2,6 +2,10 @@
 
 Snackbars show short updates about app processes at the bottom of the screen
 
+- Shows a short update at the bottom of the screen
+- On the site: "Link copied" after the share row's copy button
+- In the editor: short messages in the text editor
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

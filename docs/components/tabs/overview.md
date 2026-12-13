@@ -2,6 +2,10 @@
 
 Tabs organize content across different screens and views
 
+- Two variants: primary, secondary
+- On the site: the mobile menu, stored once as the `mobile-menu` global
+- In the editor: switching between the views of a screen
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

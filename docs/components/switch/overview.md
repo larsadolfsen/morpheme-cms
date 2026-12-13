@@ -2,6 +2,10 @@
 
 Switches toggle the selection of an item on and off
 
+- Turns a setting on or off at once
+- Used in the editor, like the main menu or an app
+- Not stored: it sets the value of a setting
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

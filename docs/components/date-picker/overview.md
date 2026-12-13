@@ -2,6 +2,10 @@
 
 Date pickers let people select a date, or a range of dates
 
+- Three variants: docked, modal, modal input
+- Used in the editor, for every date field
+- Stores dates as ISO 8601, like `2026-12-01`
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

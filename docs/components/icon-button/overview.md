@@ -2,6 +2,10 @@
 
 Icon buttons help people take actions with a single tap
 
+- Four variants: standard, filled, tonal, outlined
+- On the site: share, move a carousel, close a promotion, and open the menu
+- In the editor: actions in app bars, toolbars, list rows, and sheets
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

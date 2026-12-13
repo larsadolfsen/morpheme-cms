@@ -2,6 +2,11 @@
 
 App bars are placed at the top of the screen to help people navigate through a product
 
+- The header on every page of the site
+- Four variants: small, medium flexible, large flexible, search
+- Stored once, as the `header` global
+- On a narrow screen, a menu button opens the main menu in a navigation drawer
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

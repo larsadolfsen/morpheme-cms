@@ -2,6 +2,11 @@
 
 An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented
 
+- A block of rows that open to show their text
+- Two variants: standard, segmented
+- Every row reads the same entry data, so you can switch variants without losing content
+- `singleOpen` keeps one row open at a time
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

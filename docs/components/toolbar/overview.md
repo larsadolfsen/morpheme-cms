@@ -2,6 +2,10 @@
 
 Toolbars display frequently used actions relevant to the current page
 
+- Two variants: docked, floating
+- On the site: the action bar's buttons, in a standard bottom sheet
+- In the editor: actions on an image and on the preview screen
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

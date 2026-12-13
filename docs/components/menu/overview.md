@@ -2,6 +2,10 @@
 
 Menus display a list of choices on a temporary surface
 
+- On the site: a main menu item's sub-pages in the header, on a wide screen
+- In the editor: a row's or a block's actions, and a text field's choices
+- Opens on hover and with the button beside the item
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

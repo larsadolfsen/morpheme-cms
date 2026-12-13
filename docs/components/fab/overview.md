@@ -2,6 +2,10 @@
 
 Floating action buttons (FABs) help people take primary actions
 
+- Three sizes: FAB, medium, large
+- Used in the editor, to open the FAB menu on a list screen
+- The site uses the extended FAB instead, because its action needs a label
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

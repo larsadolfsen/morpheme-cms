@@ -2,6 +2,10 @@
 
 A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have
 
+- A block of entries as rows, with one column for each part the entries have
+- Every row reads the same entry data, so a table can become any other entry block without losing content
+- Extra values are `additionalProperty`
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

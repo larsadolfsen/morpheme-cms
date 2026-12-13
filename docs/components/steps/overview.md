@@ -2,6 +2,10 @@
 
 Steps show each entry of an `ItemList` as a numbered step of a process, in order
 
+- A block of numbered steps, in order
+- Each step is an entry, so steps share the data of every other entry block
+- Its number comes from the step's place in the list
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

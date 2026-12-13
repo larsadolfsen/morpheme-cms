@@ -2,6 +2,10 @@
 
 Radio buttons let people select one option from a set of options
 
+- Chooses one option from a few
+- Used in the editor, like an image's size in the media panel
+- Not stored: it sets the value of a field
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

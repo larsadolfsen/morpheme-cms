@@ -2,6 +2,10 @@
 
 A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
 
+- A block of buttons that link to pages
+- Two variants: standard, connected
+- Every button reads the same entry data, so you can switch variants without losing content
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

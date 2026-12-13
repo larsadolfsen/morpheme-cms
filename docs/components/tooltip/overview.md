@@ -2,6 +2,10 @@
 
 Tooltips display brief labels or messages
 
+- Two variants: plain, rich
+- Used in the editor, to name icon buttons and tell more about a notice
+- Not stored: the editor writes it from its own texts
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

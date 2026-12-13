@@ -2,6 +2,10 @@
 
 Badges show notifications, counts, or status information on navigation items and icons
 
+- Two variants: small, large
+- Used in the editor, for counts and status
+- Not stored: the editor draws badges from its own data
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

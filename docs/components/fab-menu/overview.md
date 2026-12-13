@@ -2,6 +2,10 @@
 
 The floating action button (FAB) menu opens from a FAB to display multiple related actions
 
+- Opens from a FAB with several related actions
+- Used in the editor, to make something new on a list screen and the start screen
+- Not stored: the editor builds it from the actions of the screen
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

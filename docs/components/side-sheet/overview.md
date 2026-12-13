@@ -2,6 +2,10 @@
 
 Side sheets show secondary content anchored to the side of the screen
 
+- Two variants: standard, modal
+- On the site: the sidebar beside the text on a wide screen, stored once as the `sidebar` global
+- In the editor: panes and notifications
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

@@ -2,6 +2,10 @@
 
 Navigation rails let people switch between UI views on mid-sized devices
 
+- Two variants: collapsed, expanded
+- Used in the editor, for the main navigation on a medium screen
+- Its menu button expands it
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

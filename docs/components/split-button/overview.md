@@ -2,6 +2,10 @@
 
 Split buttons open a menu to give people more options related to an action
 
+- A button with a menu of related actions
+- Only the editor's parts gallery shows it
+- The site doesn't use it
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

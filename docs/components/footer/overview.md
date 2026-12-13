@@ -2,6 +2,11 @@
 
 The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 
+- Ends every page of the site
+- Stored once, as the `footer` global, with its links in `hasPart`
+- Reads the business's name and contact details from the `organization` row
+- Built only from Material 3 parts and their tokens
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.

@@ -2,6 +2,10 @@
 
 Text fields let users enter text into a UI
 
+- Two variants: filled, outlined
+- Used in the editor, for every field you type in
+- A text field menu opens a menu of choices from a field
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

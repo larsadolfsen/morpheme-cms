@@ -2,6 +2,10 @@
 
 Sliders allow users to make selections from a range of values
 
+- Three variants: standard, centered, range
+- Used in the editor, like the zoom when you crop an image
+- Not stored: it sets the value of a field
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

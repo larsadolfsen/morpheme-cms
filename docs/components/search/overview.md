@@ -2,6 +2,10 @@
 
 Search lets people enter a keyword or phrase to get relevant information
 
+- Used in the editor: the search bar opens the command palette, as Ctrl+K does
+- A media provider, like a stock photo library, searches with it too
+- Not stored: it searches what's already stored
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

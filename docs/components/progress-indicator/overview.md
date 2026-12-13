@@ -2,6 +2,10 @@
 
 Progress indicators show the status of a process in real time
 
+- Two variants: linear, circular
+- Used in the editor, for publishing and uploads
+- Not stored: it shows the state of a process
+
 ## Names and values
 
 The site stores no data for it. Only its names in the markup and the theme are fixed.

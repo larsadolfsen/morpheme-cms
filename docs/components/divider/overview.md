@@ -2,6 +2,10 @@
 
 Dividers are thin lines that group content in lists or other containers
 
+- A thin line that groups content
+- On the site: above an entry's buttons, when its `ListItem` has `divider`
+- In the editor: in lists, menus, and the footer
+
 ## Names and values
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
