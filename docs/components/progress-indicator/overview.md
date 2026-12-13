@@ -1,6 +1,6 @@
 # Progress indicator
 
-Progress indicators show the status of a process in real time
+A progress indicator shows how far a task has come, like an upload
 
 - Two variants: linear, circular
 - Used in the editor, for publishing and uploads

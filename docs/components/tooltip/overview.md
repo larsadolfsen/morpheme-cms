@@ -1,6 +1,6 @@
 # Tooltip
 
-Tooltips display brief labels or messages
+A tooltip names an icon button or adds a short note when you point at it
 
 - Two variants: plain, rich
 - Used in the editor, to name icon buttons and tell more about a notice

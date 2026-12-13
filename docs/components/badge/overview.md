@@ -1,6 +1,6 @@
 # Badge
 
-Badges show notifications, counts, or status information on navigation items and icons
+A badge marks something in the editor with a count or a dot, like new updates
 
 - Two variants: small, large
 - Used in the editor, for counts and status

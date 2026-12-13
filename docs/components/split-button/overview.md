@@ -1,6 +1,6 @@
 # Split button
 
-Split buttons open a menu to give people more options related to an action
+A split button pairs an action with a menu of related actions
 
 - A button with a menu of related actions
 - Only the editor's parts gallery shows it

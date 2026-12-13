@@ -1,6 +1,6 @@
 # Chip
 
-Chips help people enter information, make selections, filter content, or trigger actions
+A chip is a small, rounded label for a tag, a filter, or a choice
 
 - Four variants: assist, filter, input, suggestion
 - On the site: filter chips show a blog's tags

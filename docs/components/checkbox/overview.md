@@ -1,6 +1,6 @@
 # Checkbox
 
-Checkboxes let users select one or more items from a list, or turn an item on or off
+A checkbox turns one choice on or off, like a cookie category
 
 - On the site: the cookie categories in the cookie banner
 - In the editor: choosing several rows, and settings in forms

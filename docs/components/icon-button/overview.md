@@ -1,6 +1,6 @@
 # Icon button
 
-Icon buttons help people take actions with a single tap
+An icon button is a button with only an icon, like share or close
 
 - Four variants: standard, filled, tonal, outlined
 - On the site: share, move a carousel, close a promotion, and open the menu

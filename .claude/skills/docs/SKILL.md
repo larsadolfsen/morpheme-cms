@@ -53,7 +53,7 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
 - Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
 - Use sentence case and full words: "for example", never "e.g.".
-- Don't copy Material 3's usage advice or its Do and Don't pairs. Link to them in Read more.
+- Never copy Material 3's text, not even one sentence: Google holds its copyright. Write every summary, takeaway, and explanation in your own words, and link to Material 3 in Read more for its usage advice and its Do and Don't pairs.
 
 ## Page content
 

@@ -1,6 +1,6 @@
 # Extended FAB
 
-Extended floating action buttons (extended FABs) help people take primary actions
+An extended FAB is a floating button with an icon and a label, like an app's booking button
 
 - Three sizes: small, medium, large
 - On the site: an app's booking button, shown at the bottom of the screen

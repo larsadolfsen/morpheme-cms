@@ -1,6 +1,6 @@
 # Tabs
 
-Tabs organize content across different screens and views
+Tabs switch between pages or views, like the mobile menu under the header
 
 - Two variants: primary, secondary
 - On the site: the mobile menu, stored once as the `mobile-menu` global

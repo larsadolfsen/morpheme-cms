@@ -1,6 +1,6 @@
 # App bar
 
-App bars are placed at the top of the screen to help people navigate through a product
+The app bar is the header of every page, with the site's name, its main menu, and a button
 
 - The header on every page of the site
 - Four variants: small, medium flexible, large flexible, search

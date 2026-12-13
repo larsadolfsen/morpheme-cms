@@ -1,6 +1,6 @@
 # Radio button
 
-Radio buttons let people select one option from a set of options
+A radio button picks one option from a few, like an image's size
 
 - Chooses one option from a few
 - Used in the editor, like an image's size in the media panel

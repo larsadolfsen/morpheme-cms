@@ -1,6 +1,6 @@
 # Text field
 
-Text fields let users enter text into a UI
+A text field is where you type a value, like a page's title
 
 - Two variants: filled, outlined
 - Used in the editor, for every field you type in

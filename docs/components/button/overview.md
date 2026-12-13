@@ -1,6 +1,6 @@
 # Button
 
-Buttons prompt most actions in a UI
+A button starts an action, like opening a page or answering the cookie banner
 
 - Five variants: elevated, filled, tonal, outlined, text
 - Stored as an entry's `potentialAction`, with the variant in `componentType`

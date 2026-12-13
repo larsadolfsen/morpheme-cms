@@ -1,6 +1,6 @@
 # FAB menu
 
-The floating action button (FAB) menu opens from a FAB to display multiple related actions
+A FAB menu opens from a FAB in the editor with the things you can make, like a page or a post
 
 - Opens from a FAB with several related actions
 - Used in the editor, to make something new on a list screen and the start screen

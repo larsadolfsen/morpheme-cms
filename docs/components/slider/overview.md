@@ -1,6 +1,6 @@
 # Slider
 
-Sliders allow users to make selections from a range of values
+A slider sets a value by dragging, like the zoom when you crop an image
 
 - Three variants: standard, centered, range
 - Used in the editor, like the zoom when you crop an image

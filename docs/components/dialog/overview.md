@@ -1,6 +1,6 @@
 # Dialog
 
-Dialogs provide important prompts in a user flow
+A dialog asks for a decision or shows a promotion on a surface over the page
 
 - Two variants: basic, full-screen
 - On the site: promotions, stored with `componentType` `Dialog`

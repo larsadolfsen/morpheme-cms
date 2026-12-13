@@ -1,6 +1,6 @@
 # Search
 
-Search lets people enter a keyword or phrase to get relevant information
+Search opens the editor's command palette, and finds images in a media provider, like a stock photo library
 
 - Used in the editor: the search bar opens the command palette, as Ctrl+K does
 - A media provider, like a stock photo library, searches with it too

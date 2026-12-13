@@ -1,6 +1,6 @@
 # Switch
 
-Switches toggle the selection of an item on and off
+A switch turns a setting on or off at once
 
 - Turns a setting on or off at once
 - Used in the editor, like the main menu or an app

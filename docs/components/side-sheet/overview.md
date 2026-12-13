@@ -1,6 +1,6 @@
 # Side sheet
 
-Side sheets show secondary content anchored to the side of the screen
+A side sheet holds extra content at the side of the screen, like the sidebar beside a page's text
 
 - Two variants: standard, modal
 - On the site: the sidebar beside the text on a wide screen, stored once as the `sidebar` global

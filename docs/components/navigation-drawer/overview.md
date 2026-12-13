@@ -1,6 +1,6 @@
 # Navigation drawer
 
-Navigation drawers let people switch between UI views on larger devices
+A navigation drawer holds the main menu in a panel at the side of the screen
 
 - Two variants: standard, modal
 - On the site: the main menu on a narrow screen, stored once as the `menu` global

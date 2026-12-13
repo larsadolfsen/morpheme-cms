@@ -1,6 +1,6 @@
 # Snackbar
 
-Snackbars show short updates about app processes at the bottom of the screen
+A snackbar confirms an action with a short message at the bottom of the screen, like "Link copied"
 
 - Shows a short update at the bottom of the screen
 - On the site: "Link copied" after the share row's copy button

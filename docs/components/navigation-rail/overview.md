@@ -1,6 +1,6 @@
 # Navigation rail
 
-Navigation rails let people switch between UI views on mid-sized devices
+A navigation rail holds the editor's main destinations in a narrow column on a medium screen
 
 - Two variants: collapsed, expanded
 - Used in the editor, for the main navigation on a medium screen

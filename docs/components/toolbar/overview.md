@@ -1,6 +1,6 @@
 # Toolbar
 
-Toolbars display frequently used actions relevant to the current page
+A toolbar holds the actions for what's on screen, like the action bar's buttons
 
 - Two variants: docked, floating
 - On the site: the action bar's buttons, in a standard bottom sheet

@@ -1,6 +1,6 @@
 # Loading indicator
 
-Loading indicators show the progress of a process for a short wait time
+A loading indicator shows that the editor is busy for a moment
 
 - Shows a short wait
 - Used in the editor, like while a busy button works

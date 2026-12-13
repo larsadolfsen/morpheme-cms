@@ -1,6 +1,6 @@
 # Navigation bar
 
-Navigation bars let people switch between UI views on smaller devices
+A navigation bar holds a few destinations at the bottom of a small screen
 
 - Navigation at the bottom of a small screen
 - Only the editor's parts gallery shows it

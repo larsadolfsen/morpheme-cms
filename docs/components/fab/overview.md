@@ -1,6 +1,6 @@
 # FAB
 
-Floating action buttons (FABs) help people take primary actions
+A FAB is the editor's floating button for the main action on a screen, like making something new
 
 - Three sizes: FAB, medium, large
 - Used in the editor, to open the FAB menu on a list screen

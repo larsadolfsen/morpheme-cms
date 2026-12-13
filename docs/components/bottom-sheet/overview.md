@@ -1,6 +1,6 @@
 # Bottom sheet
 
-Bottom sheets show secondary content anchored to the bottom of the screen
+A bottom sheet rises from the bottom of the screen with a promotion, the action bar, or a booking
 
 - Two variants: standard, modal
 - On the site: promotions, the action bar on a phone, and an app's booking sheet

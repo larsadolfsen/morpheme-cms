@@ -1,6 +1,6 @@
 # Time picker
 
-Time pickers help people select and set a specific time
+A time picker sets a time in a field, on a dial or by typing
 
 - Three variants: dial, input, scroll
 - Only the editor's parts gallery shows it

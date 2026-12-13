@@ -1,6 +1,6 @@
 # Menu
 
-Menus display a list of choices on a temporary surface
+A menu opens a short list of pages or actions next to the thing that opened it
 
 - On the site: a main menu item's sub-pages in the header, on a wide screen
 - In the editor: a row's or a block's actions, and a text field's choices

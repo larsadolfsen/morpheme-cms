@@ -1,6 +1,6 @@
 # Date picker
 
-Date pickers let people select a date, or a range of dates
+A date picker fills a date field in the editor from a calendar or by typing
 
 - Three variants: docked, modal, modal input
 - Used in the editor, for every date field

@@ -87,7 +87,7 @@ An outlined card block with two entries, as JSON in the `data` column of its row
 
 ## Variants
 
-There are three card variants. Each reads the same data, so the variant you choose depends on style alone.
+There are three card variants. They read the same data, so switching between them changes only how the cards look.
 
 | Variant | `componentType` |
 | :--- | :--- |
