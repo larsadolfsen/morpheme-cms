@@ -19,7 +19,7 @@ The HTML of a large badge:
 
 ## Tokens
 
-To change the large badge in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.badge.json`.
+To change the large badge in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.badge.json`.
 
 ```css
 :root {

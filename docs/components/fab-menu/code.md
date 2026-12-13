@@ -39,7 +39,7 @@ The FAB is a `button` with `aria-expanded`. Its items are links or buttons in a 
 
 ## Tokens
 
-To change the FAB menu in its primary colors in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`.
+To change the FAB menu in its primary colors in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.fab-menu.json`, `docs/m3-tokens/md.comp.fab-menu.primary-container.json` and `docs/m3-tokens/md.comp.fab-menu.primary.close-button.json`.
 
 ```css
 :root {

@@ -28,7 +28,7 @@ The HTML of a full-screen dialog:
 
 ## Tokens
 
-To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.full-screen-dialog.json`.
+To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.full-screen-dialog.json`.
 
 ```css
 :root {

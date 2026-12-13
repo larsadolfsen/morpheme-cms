@@ -34,7 +34,7 @@ The search bar's field is a `combobox`. The search view is a `listbox` of result
 
 ## Tokens
 
-To change the search bar and search view in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.search-bar.json` and `docs/m3-tokens/md.comp.search-view.json`.
+To change the search bar and search view in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.search-bar.json` and `docs/m3-tokens/md.comp.search-view.json`.
 
 ```css
 :root {

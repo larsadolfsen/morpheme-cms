@@ -21,7 +21,7 @@ The HTML of a standard icon button:
 
 ## Tokens
 
-To restyle the standard icon button, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.icon-button.standard.json`.
+To restyle the standard icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.icon-button.standard.json`.
 
 ```css
 :root {

@@ -22,7 +22,7 @@ The HTML of an outlined text field:
 
 ## Tokens
 
-To restyle the outlined text field, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.outlined-text-field.json`.
+To restyle the outlined text field, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.outlined-text-field.json`.
 
 ```css
 :root {

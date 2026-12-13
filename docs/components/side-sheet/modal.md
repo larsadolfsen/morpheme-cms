@@ -27,7 +27,7 @@ The HTML of a modal side sheet:
 
 ## Tokens
 
-To restyle the modal side sheet, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the modal side sheet, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {
@@ -37,7 +37,7 @@ To restyle the modal side sheet, set these tokens in your theme's `styles/global
   --mo-comp-sheet-side-docked-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
   --mo-comp-sheet-side-docked-modal-container-elevation: var(--mo-sys-elevation-level1);
   --mo-comp-sheet-side-docked-standard-container-elevation: var(--mo-sys-elevation-level0);
-  --mo-comp-sheet-side-docked-container-height: 100;
+  --mo-comp-sheet-side-docked-container-height: 100%;
   --mo-comp-sheet-side-detached-container-shape: var(--mo-sys-shape-corner-large);
   --mo-comp-sheet-side-docked-container-width: 256px;
   --mo-comp-sheet-side-docked-modal-container-shape: var(--mo-sys-shape-corner-large-start);

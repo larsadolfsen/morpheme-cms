@@ -22,7 +22,7 @@ The HTML of a scroll time picker:
 
 ## Tokens
 
-To restyle the scroll time picker, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.scroll-field.json`.
+To restyle the scroll time picker, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.scroll-field.json`.
 
 ```css
 :root {

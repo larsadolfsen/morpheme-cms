@@ -22,7 +22,7 @@ The HTML of an input time picker:
 
 ## Tokens
 
-To restyle the input time picker, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.time-input.json`.
+To restyle the input time picker, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.time-input.json`.
 
 ```css
 :root {

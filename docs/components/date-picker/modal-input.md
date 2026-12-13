@@ -24,7 +24,7 @@ The HTML of a modal date input:
 
 ## Tokens
 
-To change the modal date input in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.date-input.modal.json`.
+To change the modal date input in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.date-input.modal.json`.
 
 ```css
 :root {

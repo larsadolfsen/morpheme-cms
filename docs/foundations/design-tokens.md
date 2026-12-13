@@ -27,7 +27,7 @@ To get a token's CSS name, take its Material 3 name, change the prefix from `md.
 | `md.comp.elevated-card.container.color` | `--mo-comp-elevated-card-container-color` |
 | `md.comp.button.filled.container.color` | `--mo-comp-button-filled-container-color` |
 
-Components read only these tokens, so any theme works with every component and every app. The Styles pages, in `docs/styles/`, list every token with its role and its value in the base theme.
+Components read only these tokens, so any theme works with every component and every app. The base theme gives every token a value, so a component can read any of them. The Styles pages, in `docs/styles/`, list every token with its role and its value in the base theme.
 
 ## Read more
 
