@@ -21,6 +21,7 @@ https://example.com/editor/
 ## Save and publish
 
 - A save keeps your changes, and a revision of them, without changing the live page. See [Saving](data.md#saving).
+- When someone else saved the same page while you worked on it, the editor shows both versions and merges what it can, entry by entry. You only choose when you both changed the same entry.
 - A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
 - Publish puts your latest version on the site, and the change shows within seconds.
 - History lists a page's recent saves, and you can restore any of them. How many it keeps is a site setting.

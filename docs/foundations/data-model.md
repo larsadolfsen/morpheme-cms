@@ -181,7 +181,10 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 - References point to the `@id`, so renaming or moving a page never breaks them
 - An entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - The published JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
-- When a `url` changes, the old address redirects to the new one
+- When a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one
+- **Always the final address:** a redirect goes straight to the page's current `url`, with one 301, never through another redirect. When a page moves twice, both old addresses point to where it is now
+- **A new page wins:** when a new page takes an old address, that address shows the new page, and the old page drops it from `previousUrls`
+- **Deleting a page** removes its redirects too, because they're part of its document
 
 ## Values
 
@@ -267,7 +270,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-one fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-two fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -291,6 +294,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
+| `previousUrls` | On a page or post: its old addresses, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 
