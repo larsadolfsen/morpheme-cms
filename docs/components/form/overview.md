@@ -6,7 +6,7 @@ A form lets visitors send you a message, with the fields you choose
 - You choose the fields, so the form asks only for what the site needs
 - Each sent form is saved as a private message, which only signed-in people with the right role can read
 - Email is an app's job: with an SMTP app installed, each new message is sent by email too
-- File upload is an app's job too: a form upload app adds a file field, and the files go to the [Files](../../apps/files.md) app as private media
+- File upload is an app's job too: a form upload app adds a file field, and the files go to the site's [files](../../foundations/media.md) as private media
 
 ## Variants
 
@@ -23,7 +23,7 @@ A form lets visitors send you a message, with the fields you choose
 
 An app with the job `form-upload` adds a file field to the form:
 
-- **Where files go:** to the [Files](../../apps/files.md) app, through the storage interface's `upload`, as private media that only people with the `messages` permission can open
+- **Where files go:** to the site's [files](../../foundations/media.md), through the storage interface's `upload`, as private media that only people with the `messages` permission can open
 - **Linked:** each file belongs to its `Message`, and is deleted with it after the site's `messagesKeptDays`
 - **Limits:** the largest file size and the file types allowed are the app's settings
 

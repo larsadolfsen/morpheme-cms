@@ -22,8 +22,8 @@ The app's id is its folder name, `events`.
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the five preinstalled apps, `{ "installed": ["files", "redirects", "cookie-banner", "blog", "link-checker"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
-- **Preinstalled:** every new site has the [Files](../apps/files.md), [Redirects](../apps/redirects.md), [Cookie banner](../apps/cookie-banner.md), [Blog](../apps/blog.md), and [Link checker](../apps/link-checker.md) apps. Files and Redirects do [required jobs](#small-apps), so you can replace them but never remove them. Cookie banner, Blog, and Link checker are optional, because not every site needs them, like a site in a country without cookie rules
+- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
+- **Preinstalled:** every new site has the [Blog](../apps/blog.md), [Redirects](../apps/redirects.md), [Link checker](../apps/link-checker.md), and [Cookie banner](../apps/cookie-banner.md) apps. Like every app, each can be replaced or removed. What they build on is [core](#core-and-apps)
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
@@ -76,12 +76,22 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 | Several apps | Any number | Payment methods, like a card and a bank transfer |
 
 - **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
-- **Required jobs:** the list also says whether a site must always have the job done, and which preinstalled app does it when nothing else does:
+## Core and apps
 
-| Kind | Jobs | Removed | Replaced |
-| :--- | :--- | :--- | :--- |
-| Required | `files`, `redirects` | Never | Yes. The preinstalled app is turned off and takes over again when the other app fails or is removed |
-| Optional | `blog`, `link-checker`, `cookie-banner`, and every other job | Yes | Yes |
+What other apps build on is Morpheme's core, and everything else is an app:
+
+| Core | Apps build on it, like |
+| :--- | :--- |
+| Files and media records | A stock photo library, a form upload, a digital asset manager |
+| Forms and messages | Email for new messages, a form upload |
+| Content types, templates, collections, and tags | Blog, a recipe app, a shop |
+| Cookies: each app's `cookies` and the visitor's consent | A cookie banner |
+| Search | Every content type, whose items it finds |
+| The sitemap | Every content type with pages, whose pages it lists |
+| Redirects from `previousUrls` | A redirects app that shows and edits them |
+
+- **Core can't be removed,** because apps depend on it. Where it stores or sends something, it does so through an interface with one implementation per service, like files on R2 or S3
+- **Every app can be removed,** the preinstalled ones too
 
 ## The deploy interface
 
