@@ -118,14 +118,14 @@ test('nearest names an allowed specifier of the same folder', () => {
 });
 
 test('the docs section equals the lib file; a section that differs fails', () => {
-  const md = readFileSync(join(root, 'docs/app-contract.md'), 'utf8');
+  const md = readFileSync(join(root, 'lib/app-contract.md'), 'utf8');
   assert.deepEqual(docProblems(md), []);
   assert.deepEqual([...docList(md)].sort(), [...PUBLIC_IMPORTS].sort());
   const first = PUBLIC_IMPORTS[0];
   const missing = docProblems(md.replace(`- \`${first}\``, '- `@morphemecms/cms/src/extra`'));
   assert.equal(missing.length, 2);
   assert.ok(missing.some((m) => m.includes(first)));
-  assert.deepEqual(docProblems('# nothing'), ['docs/app-contract.md has no "Public imports" section.']);
+  assert.deepEqual(docProblems('# nothing'), ['lib/app-contract.md has no "Public imports" section.']);
 });
 
 test('the repository passes check:imports, the demo, the starter and the theme with no exception', async () => {

@@ -1,4 +1,4 @@
-// A contract-8 app uses only `mo-` classes the CMS has (docs/app-contract.md, "Contract 8: scoped CSS"): the app's own elements get plain class names,
+// A contract-8 app uses only `mo-` classes the CMS has (lib/app-contract.md, "Contract 8: scoped CSS"): the app's own elements get plain class names,
 // which the build scopes to the app, so a `mo-` class an app made up (`mo-mailchimp`) is refused with its class and file. An app written to an older contract is not checked.
 // The classes the CMS has are every `mo-` name written in the CMS's own CSS and code (theme/, src/, defaults/, lib/); a name that ends in `-` is a prefix its code builds on.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -67,7 +67,7 @@ export function siteProblems(root = process.cwd(), cms = cmsClasses()) {
         if (seen.has(key)) return [];
         seen.add(key);
         return [
-          `src/apps/${e.name}/${file}:${line}: the class ${name} is not one the CMS has. An app's own elements take plain class names (the build scopes them to the app); only the CMS's classes keep mo- (docs/app-contract.md, "Contract 8").`,
+          `src/apps/${e.name}/${file}:${line}: the class ${name} is not one the CMS has. An app's own elements take plain class names (the build scopes them to the app); only the CMS's classes keep mo- (lib/app-contract.md, "Contract 8").`,
         ];
       });
     });

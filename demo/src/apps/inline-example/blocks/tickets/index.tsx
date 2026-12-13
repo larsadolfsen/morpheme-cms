@@ -1,5 +1,5 @@
 // "Tickets", the demo's block of an app that is typed in place: a heading and a text per row, drawn by Inline.tsx where it stands in the
-// text (`inline` and its view, docs/app-contract.md, "Blocks typed in place"); a block with `inline` and no Inline.tsx keeps its sheet.
+// text (`inline` and its view, lib/app-contract.md, "Blocks typed in place"); a block with `inline` and no Inline.tsx keeps its sheet.
 import { defineBlock } from '@morphemecms/cms/src/blocks';
 import { materialIcon } from '@morphemecms/cms/src/icon';
 
