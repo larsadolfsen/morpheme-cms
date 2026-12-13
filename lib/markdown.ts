@@ -10,6 +10,7 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
 import { rehypeEmphasize } from './rehype-emphasize.mjs';
+import { rehypeDivider } from './rehype-divider.mjs';
 import { rehypeAlign } from './text-align.mjs';
 import { rehypeChecklistNames } from './rehype-checklist-names.mjs';
 import { remarkChecklists } from './remark-checklist.mjs';
@@ -27,6 +28,7 @@ export const processor = unified()
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)
   .use(rehypeEmphasize)
+  .use(rehypeDivider)
   .use(rehypeChecklistNames)
   .use(rehypeAlign)
   .use(rehypeStringify, { allowDangerousHtml: true });
