@@ -4,11 +4,13 @@ What the Search block stores, and what search reads
 
 ## Names and values
 
-The Search block is a schema.org `SearchAction` in the header's `potentialAction`, beside its buttons. Search engines read the same action, so they can offer the site's search too.
+The Search block is a row of its own, a schema.org `SearchAction`, which the [header](../app-bar/data.md) lists in its `hasPart`. The site also publishes it as the `WebSite`'s `potentialAction`, so search engines can offer the site's search too.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
+| `type` column | `SearchAction` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SearchAction` | schema.org, [SearchAction](https://schema.org/SearchAction) |
+| `@id` | A short ID from the editor, like `s2q8`. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | `SearchBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `name` | The search bar's hint text, like `Search the menu` | schema.org, [Thing](https://schema.org/Thing) |
 | `target` | The address of the results, with the search words in `{q}`, like `/search/?q={q}` | schema.org, [Action](https://schema.org/Action) |
@@ -16,27 +18,16 @@ The Search block is a schema.org `SearchAction` in the header's `potentialAction
 
 ## Example
 
-The header with a Search block and a button, as JSON in the `data` column of its row:
+The Search block, as JSON in the `data` column of its row:
 
 ```json
 {
-  "@type": "WPHeader",
-  "@id": "header",
-  "componentType": "SmallAppBar",
-  "potentialAction": [
-    {
-      "@type": "SearchAction",
-      "componentType": "SearchBar",
-      "name": "Search the menu",
-      "target": "/search/?q={q}",
-      "query-input": "required name=q"
-    },
-    {
-      "name": "Book a table",
-      "target": "/book/",
-      "componentType": "FilledButton"
-    }
-  ]
+  "@type": "SearchAction",
+  "@id": "s2q8",
+  "componentType": "SearchBar",
+  "name": "Search the menu",
+  "target": "/search/?q={q}",
+  "query-input": "required name=q"
 }
 ```
 

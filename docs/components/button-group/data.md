@@ -11,15 +11,15 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
 | `@id` | A short ID from the editor, like `b2g6`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `StandardButtonGroup` or `ConnectedButtonGroup` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `componentType` | With two or more entries, `StandardButtonGroup` or `ConnectedButtonGroup`. With one entry, that entry's own `componentType`, like `FilledButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
 | `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `componentType` | On the `ListItem`: the button's kind, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `componentType` | On the `ListItem`: the button's kind, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `icon` | On the `ListItem`: the name of a Material Symbols icon, like `arrow_forward` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
 | `name` | On the `item`: the button's label, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `url` | On the `item`: a path, like `/pricing/` | schema.org, [Thing](https://schema.org/Thing) |
+| `url` | On the `item`: a path, like `/pricing/`, or a `tel:` or `mailto:` address | schema.org, [Thing](https://schema.org/Thing) |
 
 ## Example
 
@@ -57,6 +57,9 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
 }
 ```
 
+- **One button:** a block with one entry is a single button, and its `componentType` is that entry's. Adding a second entry makes it a `StandardButtonGroup`, and removing all but one makes it a single button again
+- **In the header:** a Buttons block may go in the [header](../app-bar/data.md#fields)
+
 ## Fields
 
 A button group reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
@@ -66,7 +69,7 @@ A button group reads the entry's `ListItem` and its `item`, as [Data model](../.
 | `name` | `item` | The button's label |
 | `url` | `item` | The button is a link to it |
 | `icon` | `ListItem` | An icon before the label, or after it when it's `arrow_forward` |
-| `componentType` | `ListItem` | The button's kind: `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
+| `componentType` | `ListItem` | The button's kind: `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton`. An icon button shows only its `icon`, and its `name` is its accessible name |
 
 A button group keeps every other field and doesn't show it. The block stores no name of its own: the heading right above it names the group. Every button is small and round, and none is a toggle.
 
