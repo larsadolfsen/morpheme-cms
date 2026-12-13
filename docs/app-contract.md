@@ -1,25 +1,26 @@
 # App contract
 
-The contract is the set of rules between the editor and an app. `APP_API` in `lib/contracts.mjs` holds its version. An app in the store says which version it is written to in its `api` field. `APP_API` is 7.
+The app contract is the set of rules between the editor and an app, numbered by version
+
+The contract's version is `APP_API` in `lib/contracts.mjs`, and an app in the store says which version it's written to in its `api` field. `APP_API` is 7.
 
 ## App types with one active app
 
-- The `subcategory` of an app is its type: `redirects` and `links`, both under the category `seo`. An app written before still has the category `redirects` or `links`; the editor reads that as the same subcategory of `seo` (`categoryOf` in `lib/storeCategories.mjs`).
-- A type allows one active app when two apps of that type collide in code or data.
-- `ONE_APP_TYPES` in `lib/appTypes.mjs` lists those types. Today: the subcategories `redirects` and `links` of `seo`.
-- When an owner activates an app of such a type, the editor shows a warning and deactivates the other app of that type.
-- Activate means install, or turn on the Enabled switch.
-- The deactivated app keeps its folder, settings and data.
-- The other types allow many active apps.
+- **Type:** an app's `subcategory` is its type, like `redirects` and `links`, both under the category `seo`. An older app still has the category `redirects` or `links`, and the editor reads that as the same subcategory of `seo` (`categoryOf` in `lib/storeCategories.mjs`).
+- **One active app:** a type allows only one active app when two apps of that type collide in code or data.
+- **The list:** `ONE_APP_TYPES` in `lib/appTypes.mjs` lists those types. Today: the subcategories `redirects` and `links` of `seo`.
+- **Activating a second one:** when you activate an app of such a type, the editor shows a warning and deactivates the other app of that type. Activate means install, or turn on the Enabled switch.
+- **What it keeps:** the deactivated app keeps its folder, settings and data.
+- **Every other type:** allows many active apps.
 
 ## Contract 4: app.json and the build sandbox
 
-Contract 4 lets an app describe itself as data. Its build code runs in a sandbox. The app's id is the name of its folder
-under `src/apps/`. The id is not in `app.json`.
+Contract 4 lets an app describe itself as data, and runs its build code in a sandbox. The app's id is the name of its folder
+under `src/apps/`, so the id isn't in `app.json`.
 
 ### app.json
 
-One `app.json` sits in each app folder.
+Each app folder has one `app.json`.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
@@ -54,13 +55,13 @@ Rules:
 
 ### editor.ts and texts.json
 
-- `editor.ts` holds the app's code for the editor. It has full access.
-- `texts.json` holds the app's texts in the other languages, under the keys of today's `texts.ts`.
-- **Default language.** A store app needs en-US for every text; other languages, da-DK included, are optional and never warned or failed. A site's own app (in `src/apps/`, no store record) may set `defaultLanguage` in `defineApp` (`"da-DK"`) and may have no en-US at all: the untranslated-texts warning and `check:content` list a text only when it lacks the app's default language (en-US when it sets none).
+- **`editor.ts`:** the app's code for the editor, with full access.
+- **`texts.json`:** the app's texts in the other languages, under the keys of today's `texts.ts`.
+- **Default language:** a store app needs en-US for every text. Other languages, da-DK included, are optional, and a missing one never warns or fails. A site's own app (in `src/apps/`, with no store record) may set `defaultLanguage` in `defineApp` (`"da-DK"`) and may have no en-US at all. The untranslated-texts warning and `check:content` list a text only when it lacks the app's default language, which is en-US when the app sets none.
 
 ### Screenshot keywords
 
-Each entry of `screenshots` in an app's `index.ts` says what the image shows with `shows`:
+Each entry of `screenshots` in an app's `index.ts` says what its image shows, in `shows`:
 
 | Keyword | Shows | Image file |
 | :--- | :--- | :--- |
@@ -70,7 +71,7 @@ Each entry of `screenshots` in an app's `index.ts` says what the image shows wit
 | `settings` | its settings, with made-up `values` | `<n>-settings.jpg` |
 | `page` | its own page | `<n>-page.jpg` |
 
-The file `<n>` is the entry's place in the list, from 1. An unknown keyword is a build problem.
+In the file name, `<n>` is the entry's place in the list, counting from 1. An unknown keyword is a build problem.
 
 The old keywords `blok:<type>`, `slags:<list>:<n>`, `liste:<id>`, `indstillinger` and `side` still work for one release <!-- language-ok: the deprecated words -->
 (`DEPRECATED_SHOT_WORDS` in `lib/appShots.mjs`): they give the same image as the new ones. An image is found under
@@ -80,7 +81,7 @@ keywords and file names are removed in the release after the apps are changed.
 
 ### Places
 
-An app has four places. The editor gives each place one access level.
+An app has four places, and the editor gives each place one access level.
 
 | Place | `sandboxed` when | `full` when | `none` when |
 |---|---|---|---|
@@ -89,9 +90,9 @@ An app has four places. The editor gives each place one access level.
 | `worker` | not used yet | `worker.js` | no `worker.js` |
 | `pages` | not used yet | a `script.ts` or a slot script | no such file |
 
-- `sandboxed` code runs in the sandbox, with the limits below.
-- `full` code runs without the sandbox. The store gives `full` only to first-party publishers.
-- `none` means the place has no code.
+- **`sandboxed`:** the code runs in the sandbox, with the limits below.
+- **`full`:** the code runs without the sandbox. The store gives `full` only to first-party publishers.
+- **`none`:** the place has no code.
 
 ### Reads
 
@@ -103,28 +104,28 @@ An app gets only the scopes it lists in `reads`.
 | `pages.text` | the same, and `text` (Markdown) for each entry |
 | `cookies` | `{ banner: boolean, list: { name, provider, category, file }[] }` |
 | `apps` | `{ id, version, settings, cookies, csp }[]` of the active apps |
-| `csp.allowed` | `string[]`: the hosts the owner allowed |
+| `csp.allowed` | `string[]`: the hosts the site owner allowed |
 
 ### Hooks
 
-A hook is a file `hooks/<place>.ts`. `page-colors` is the only hook today.
+A hook is a file, `hooks/<place>.ts`. `page-colors` is the only hook today.
 
-- Input: the page's address, images, settings, roles and the colors so far.
-- Helpers: `pixels(image)` and `readable(colors)`.
-- Output: `Colors` or `undefined`. The output is checked as today.
+- **Input:** the page's address, images, settings, roles and the colors so far.
+- **Helpers:** `pixels(image)` and `readable(colors)`.
+- **Output:** `Colors` or `undefined`, checked as today.
 
 ### After-build
 
 `after-build.ts` runs once for each build.
 
-- Input: `{ settings, reads, build }`. `build` is `{ commit, committed }`, the commit and its ISO time.
-- Helper: `hash(text)` gives the SHA-256 of the text, in hex.
-- Output: `{ files }`. Each name in `files` matches `^[a-z0-9-]+\.json$`, and there are at most 20 files.
-- Core writes each file to `dist/_apps/<id>/<name>`. The Worker serves these files to no one.
+- **Input:** `{ settings, reads, build }`, where `build` is `{ commit, committed }`, the commit and its ISO time.
+- **Helper:** `hash(text)` gives the SHA-256 of the text, in hex.
+- **Output:** `{ files }`. Each name in `files` matches `^[a-z0-9-]+\.json$`, and there are at most 20 files.
+- **Where the files go:** core writes each file to `dist/_apps/<id>/<name>`. The Worker serves these files to no one.
 
 ### Imports
 
-An app file imports from its own folder, from `@app/self`, and from these three core modules. Nothing else.
+An app file imports from its own folder, from `@app/self`, and from these three core modules, and nothing else:
 
 - `@morphemecms/cms/lib/colors`
 - `@morphemecms/cms/lib/dynamic-colors`
@@ -132,7 +133,7 @@ An app file imports from its own folder, from `@app/self`, and from these three 
 
 The generator's `dynamic` choice in `lib/dynamic-colors` is `source`, `variant` (one of M3's schemes, default `tonalSpot`) and `contrast`. A site that chose Custom (Primary, Secondary and Tertiary set itself) has `harmony: 'custom'`, `secondary` and `tertiary` instead of `variant`. `dynamicColors(dynamic, roles)` keeps its signature. A file of the older generator has a `harmony` (`analogous` and the others) and is read as Tonal spot from its `source`; `sourceLocked` and `kept` of older files are still read and ignored. A hook that reads `dynamic` must accept a `harmony` it does not know.
 
-The version functions (`publish`, `schedule`, `unpublish`, `discard` and `saveDraft`, with a version id) are in `@morphemecms/cms/lib/versions.mjs`. An app's `editor.ts` and Worker part have full access and import them like any module; a hook or after-build step may not, as it is not one of the three above.
+The version functions (`publish`, `schedule`, `unpublish`, `discard` and `saveDraft`, with a version id) are in `@morphemecms/cms/lib/versions.mjs`. An app's `editor.ts` and Worker part have full access, so they import them like any module. A hook or after-build step may not, because that module isn't one of the three above.
 
 ### Public imports
 
@@ -255,10 +256,10 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 
 ### Problems
 
-- A failed result is dropped. Core lists it in `dist/_apps/_problems.json`.
-- The route `GET /api/apps/problems` gives that list to the signed-in editor.
-- The app's page in the editor shows the app's problems from the last build.
-- The build never fails because of an app.
+- **A failed result:** is dropped, and core lists it in `dist/_apps/_problems.json`.
+- **The route:** `GET /api/apps/problems` gives that list to the signed-in editor.
+- **In the editor:** the app's page shows the app's problems from the last build.
+- **The build:** never fails because of an app.
 
 Apps written to contract 2 or 3 build and run as before, and the editor shows each of their places as full access.
 
@@ -287,9 +288,9 @@ Rules:
 
 ### Media providers
 
-A connector may add a source of images to the editor's image picker with the optional key `mediaProviders` (contract 5). It is
-data only: a request template and a mapping. The Worker makes the requests, to the hosts the app lists in `csp` only, and keeps the
-owner's key sealed in D1. The app has no code for it. The shape, the host rules, the credit saved with an image and the
+A connector may add a source of images to the editor's image picker with the optional key `mediaProviders` (contract 5). It's
+data only: a request template and a mapping. The Worker makes the requests, only to the hosts the app lists in `csp`, and keeps the
+site owner's key sealed in D1. The app has no code for it. The shape, the host rules, the credit saved with an image and the
 checks are in `docs/superpowers/specs/2026-11-11-media-providers.md`.
 
 ## Contract 7: no Tailwind
@@ -335,7 +336,7 @@ An app written to an older contract keeps its global CSS. `npm run check:app-css
 
 ### Contract 8: an app's promotion kind
 
-An app adds a kind of promotion (`kinds.popups` in its `index.ts` or `editor.ts`; its part is `src/apps/<app>/popups/View.tsx`, taken on the site by `theme/components/Popup.astro` and drawn in the editor by the app's `part` or `draw`). Owner, 24 Nov 2026: the kind is a promotion block like the others, drawn with the CMS's own classes.
+An app adds a kind of promotion (`kinds.popups` in its `index.ts` or `editor.ts`; its part is `src/apps/<app>/popups/View.tsx`, taken on the site by `theme/components/Popup.astro` and drawn in the editor by the app's `part` or `draw`). The kind is a promotion block like the others, drawn with the CMS's own classes.
 
 - **In the app's scope.** The CMS draws the part inside `data-mo-app="<id>"` on its outer element, on the site (`PopupView.tsx`, `PopupSheet.tsx`) and in the editor (`scopedKinds` in `src/apps.ts`: the part's `View` and the kind's `draw`), so the build's scoped CSS applies to it, as it does to an app's blocks, and reaches nothing else.
 - **The surface.** A kind opens as the pop-up's dialog (the default) or as the theme's modal bottom sheet (Material 3, `theme/ui/BottomSheet.tsx`). The part says which: `export const surface = 'bottom-sheet'` in `popups/View.tsx` (`'dialog'` is the default); the app passes the same in `part: { View, viewOf, surface }` for the editor's drawing. No key or file of `app.json` changes. The CMS draws the sheet, its handle, its close button and its closing (`bottomSheet()` in `theme/ui/bottomSheetControl.ts`: the scrim, Escape and the drag close it); the app gives only what is inside. A sheet opens only when a button opens it: a button's *Open promotion*, or a button that books (`data-open="booking"`), which opens the first sheet of the page; never by itself, so it has no trigger.
@@ -358,7 +359,7 @@ ever, so it is not rewritten.
 
 ## Contract 3: `@app/self`
 
-Contract 3 adds one module. An app file can import the id of its own folder.
+Contract 3 adds one module, so an app file can import the id of its own folder.
 
 ```ts
 import self from '@app/self';
@@ -367,7 +368,7 @@ self.id; // 'app_a030dfba69793996'
 ```
 
 - `self.id` is the folder name under `src/apps/`. Apps from the store have a store id such as `app_a030dfba69793996`. An app a site made itself, and an older store copy, keep a plain name such as `cookiescanner` or `mobilepay`.
-- Use `self.id` where the app needs its own id. Do not write the folder name in the code.
+- Use `self.id` where the app needs its own id. Don't write the folder name in the code.
 - Only files under `src/apps/<id>/` can import `@app/self`. Any other file fails the build with `@app/self is only for app files: <path>`.
 - The Vite plugin is `appSelf` in `site/appSelf.mjs`. The types are in `src/virtual.d.ts`.
 
@@ -416,7 +417,7 @@ export default defineApp({
 
 An app may add widgets to the editor's start screen. `widgets` is an optional field of the app (`AppDefinition` in `src/apps.ts`). It does not change the contract number: `APP_API` stays as it is, and an app without `widgets` works as before.
 
-- A widget answers one question about the site in a card. Each person places, orders and sets up their own widgets.
+- A widget answers one question about the site, in a card. Each person places, orders and sets up their own widgets.
 - The key in `widgets` is the part after the app id. The full id of a widget is `<appId>:<key>`, such as `booking:today`.
 - A widget is a `WidgetDefinition` (`src/widgets.ts`): `label`, `hint`, `icon`, an optional `settings` (made with `defineSettings`, per placed widget), an optional `span` and a `component`.
 - `span` is the width of the widget's card on the start screen's grid (the theme grid, `docs/theme-grid.md`). It is optional and an app can set it; the CMS's own widgets leave it out. There is no setting for it in edit mode and nothing is stored for it.
@@ -441,7 +442,7 @@ export default defineApp({
 
 ## The app's test page
 
-An app with blocks can bring a test page: `check-page.md` in the app's folder, next to `app.json`. It is a page in the site's own format (front matter with a `title`, then the app's blocks as the editor writes them, `<div data-block="<type>" data-props="…"></div>`) that holds each block of the app with valid props, so the checks draw the blocks as the author intends. I chose a page over a key in `app.json` because the block markup is the one the editor and the site already read and write (`lib/blocks.mjs`), so the author can copy it from a page saved in the editor; a key would need a second schema, and `app.json` fails on unknown keys.
+An app with blocks can bring a test page: `check-page.md` in the app's folder, next to `app.json`. It is a page in the site's own format (front matter with a `title`, then the app's blocks as the editor writes them, `<div data-block="<type>" data-props="…"></div>`) that holds each block of the app with valid props, so the checks draw the blocks as the author intends. It's a page, not a key in `app.json`, because the block markup is the one the editor and the site already read and write (`lib/blocks.mjs`), so the author can copy it from a page saved in the editor. A key would need a second schema, and `app.json` fails on unknown keys.
 
 - `check:screens` and `check:themes` (which runs the screens with each theme) load each installed app's test page as a temporary page that exists only in the run's memory (the texts the editor is given). It is never a file in the site's folder, never saved to the site's repository and never published. Every failure is reported under the app's name (`app <id> (check-page.md): …`). Core blocks keep the system's own test page; a theme has none.
 - The page may hold only the app's own blocks (the folders in `blocks/` with an `index.tsx`). A block of another type, a missing front matter or a page with no block fails the check under the app's name. A block of the app that the page leaves out only gets a warning.
@@ -450,7 +451,7 @@ An app with blocks can bring a test page: `check-page.md` in the app's folder, n
 
 ## Blocks typed in place (`inline`)
 
-A block can be typed where it stands in the text, with no sheet, instead of being filled in a sheet. The editor's standard blocks List and Cards are the first. A block opts in with `inline` in its `defineBlock` (`InlineSpec`, `src/blocks.ts`); an app's block (`src/apps/<app>/blocks/<type>/index.tsx`) is defined with the same `defineBlock`, so the definition is the same. The plan is in `docs/superpowers/specs/2026-11-12-inline-block-editing-design.md` (row *An app's blocks*) and `docs/superpowers/plans/2026-11-12-inline-block-editing.md`.
+You can type a block where it stands in the text, instead of filling it in a sheet. The editor's standard blocks List and Cards are the first. A block opts in with `inline` in its `defineBlock` (`InlineSpec`, `src/blocks.ts`); an app's block (`src/apps/<app>/blocks/<type>/index.tsx`) is defined with the same `defineBlock`, so the definition is the same. The plan is in `docs/superpowers/specs/2026-11-12-inline-block-editing-design.md` (row *An app's blocks*) and `docs/superpowers/plans/2026-11-12-inline-block-editing.md`.
 
 An app's block opts in with two things: `inline` in its `index.tsx` and an `Inline.tsx` next to its `View.tsx`, which draws it. The editor types the block in place only when it has both.
 
@@ -502,3 +503,11 @@ So the heading and text of each row are typed in place, the icon and the link ar
 - Only the active item shows its empty fields; the others show their live look.
 - `Add` (for example `Add list row`) is a text button below the last item, shown only while the block is active.
 - Words follow the word-choice rules (short, active verbs), in English first with the Danish in `i18n/da-DK/`.
+
+## What's missing
+
+- Sandboxed code in the `editor`, `worker` and `pages` places, which is not used yet.
+
+## Open questions
+
+None.

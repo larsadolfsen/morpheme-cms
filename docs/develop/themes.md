@@ -10,9 +10,10 @@ The site's choice of theme, in its `WebSite` row:
 
 ## Pick a theme
 
-The site's `theme` setting names its theme by its id, and you change it in the editor, without a new deploy. A new site starts with `saturn`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
+The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `saturn`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
 
-The base theme ships with Morpheme. Its id is `saturn`, and the editor and its `theme.json` call it Material. Every other theme builds on it.
+- **Base theme:** ships with Morpheme, and every other theme builds on it
+- **Its id:** `saturn`, though the editor and its `theme.json` call it Material
 
 ## Make a theme
 
@@ -32,7 +33,8 @@ The tokens a theme changes, in its `styles/global.css`:
 }
 ```
 
-A token is Material 3's token name with only the prefix changed: `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`. A token the theme leaves out keeps the base theme's value, and so does every other file the theme doesn't have.
+- **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
+- **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
 
 ## Accessibility rating
 
@@ -44,10 +46,10 @@ The editor uses the site's theme. Each person can choose another theme for the e
 
 ## Read more
 
-- [Design tokens](../foundations/design-tokens.md): the names a theme fills.
-- [Accessibility](../foundations/accessibility.md): what the base theme guarantees and what a theme's rating says.
-- [CLI](cli.md): the `morpheme accessibility` command.
-- [Editor](editor.md): where each person can choose a theme for the editor.
+- [Design tokens](../foundations/design-tokens.md), for the names a theme fills
+- [Accessibility](../foundations/accessibility.md), for what the base theme guarantees and what a theme's rating says
+- [CLI](cli.md), for the `morpheme accessibility` command
+- [Editor](editor.md), for where each person can choose a theme for the editor
 
 ## What's missing
 

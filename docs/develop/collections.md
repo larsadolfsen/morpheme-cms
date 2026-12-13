@@ -52,26 +52,26 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 | `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Read entries](#read-entries) |
 | `numberOfItems` | How many entries the site reads from the `source` |
 
-A block stores no heading or intro of its own. They're the page's own text, written right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
+A block stores no heading or intro of its own. You write them as the page's own text, right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
 
 ## Entries
 
-Every entry is a `ListItem` with two parts. The `ListItem` says how the entry looks in the list, and its `item` says what the content is:
+Every entry is a `ListItem` with two parts: the `ListItem` says how the entry looks in the list, and its `item` says what the content is.
 
 | Part | Fields |
 | :--- | :--- |
 | `ListItem` | `position`, `icon`, `containerColor`, `iconColor`, `divider` |
 | `item` | `@type`, `name`, `disambiguatingDescription`, `description`, `url`, `image`, `video`, `offers`, `potentialAction` |
 
-- An image is a reference to its media record, like `{ "@id": "m3q7z" }`. The record holds the file and its alt text in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
-- An entry about a page or post holds only the page's `@id` in its `item`, so it always shows the page as it is now
-- `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
+- **Image:** a reference to its media record, like `{ "@id": "m3q7z" }`. The record holds the file, and its alt text in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
+- **Page or post:** an entry about one holds only the page's `@id` in its `item`, so it always shows the page as it is now
+- **Type:** `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
 
 Every component reads these same fields. The [data model](../foundations/data-model.md#entries) describes each one and where each component shows it.
 
 ## Components
 
-`componentType` is the component's name for the variant, written like a schema.org type name:
+`componentType` is the component's name for the variant, written like a schema.org type name.
 
 | Component | `componentType` |
 | :--- | :--- |
@@ -83,9 +83,9 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 | [Data table](../components/table/overview.md) | `DataTable` |
 | [Steps](../components/steps/overview.md) | `Steps` |
 
-- The editor's insert menu offers each component as its own choice
-- Changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
-- Images are entries too. Cards that show only an image, 2 columns wide, make a grid of photos, and changing `componentType` makes them a carousel
+- **Insert menu:** the editor offers each component as its own choice
+- **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
+- **Images:** images are entries too. Cards that show only an image, 2 columns wide, make a grid of photos, and changing `componentType` makes them a carousel
 
 ## Read entries
 
@@ -102,15 +102,15 @@ A block can read its entries from the site instead of storing them. A `FilledCar
 ```
 
 - A block has either `source` or `itemListElement`, never both
-- It changes into any other component like a block with stored entries
+- It switches to any other component, just like a block with stored entries
 - The site reads only the fields a list shows from the entries' rows, with SQL
 
 ## Read more
 
-- [Data model](../foundations/data-model.md): every field of a block and an entry, the item types, and where each component shows each part
-- [Data](data.md): how each block is stored as a row and how a site reads it
-- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org: the types behind a block and its entries
-- [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3: when to use each component and its variants
+- [Data model](../foundations/data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
+- [Data](data.md), for how each block is stored as a row and how a site reads it
+- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
+- [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3, for when to use each component and its variants
 
 ## What's missing
 

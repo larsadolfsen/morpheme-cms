@@ -14,7 +14,7 @@ const { entries } = await getLiveCollection('blog', { keywords: 'recipes', limit
 </ul>
 ```
 
-This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage interface, so the code is the same on every host and never knows where the content is stored.
+This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage interface, so your code is the same on every host and never needs to know where the content is stored.
 
 ## Where content lives
 
@@ -24,7 +24,8 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
-The SQLite database is D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Images and videos are never in the database. Their media record holds the address, size, and alt text.
+- **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk
+- **Images and videos:** never in the database. Their media record holds the address, size, and alt text
 
 ## Rows
 
@@ -32,14 +33,18 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage interface
 
-Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS. The site, themes, apps, the editor, and the MCP server never reach a service directly. Each service implements the interface in code of its own, which is the only code that knows that service. To add a service, implement the storage interface for it. Nothing else changes.
+Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
+
+- **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
+- **One implementation per service:** each service implements the interface in code of its own, which is the only code that knows that service
+- **A new service:** implement the storage interface for it, and nothing else changes
 
 | The interface | Does |
 | :--- | :--- |
 | Content | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
 
-Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
+Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
 
 ### Operations
 
@@ -61,7 +66,7 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service
 
-A site chooses a service for its content and one for its media, independently:
+A site chooses a service for its content and one for its media, each on its own:
 
 | Content | Media |
 | :--- | :--- |
@@ -69,7 +74,7 @@ A site chooses a service for its content and one for its media, independently:
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
 
-The interface gives a media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
+The interface gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 
 ## Reading
 
@@ -86,8 +91,8 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 | Storage interface | Each document as it's stored, with references like `{ "@id": "m1fa" }`, without what the reader may not see |
 | Live loader | The entry with every reference filled in from the rows it points to, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
 
-- **Themes and apps** get entries with their references filled in, and never look one up themselves
-- **The editor and the MCP server** read through the storage interface, so they see and save references, never copies
+- **Themes and apps:** get entries with their references filled in, and never look one up themselves
+- **The editor and the MCP server:** read through the storage interface, so they see and save references, never copies
 - **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
 - **One query:** the loader fills in every reference on a page with one query to the rows
 
@@ -95,7 +100,7 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 ## Saving
 
-The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
+The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save does three things, in order:
 
 1. Checks that the document hasn't changed since the writer opened it. Every save names the `dateModified` it started from, and when someone else saved in between, the storage interface refuses the save and nothing is lost
 2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
@@ -103,11 +108,11 @@ The editor, the MCP server, and apps save through the storage interface. Astro o
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](../foundations/data-model.md#drafts-and-history).
 
-Nothing writes content any other way. An app saves its own content types through the storage interface too.
+Nothing writes content any other way, and an app saves its own content types through the storage interface too.
 
 ## Images
 
-Images are resized when they're uploaded, or by the host's image service, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
+Images are resized when you upload them, or by the host's image service, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
 
 ## JSON-LD
 
@@ -115,13 +120,13 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## Read more
 
-- [Data model](../foundations/data-model.md): every field, type, and block that's stored
-- [Decisions](../foundations/decisions.md): the storage decisions this page follows
-- [Collections](collections.md): how a block shows its entries
-- [Editor](editor.md): how writers make and publish pages, posts, and products
-- [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs: `getLiveCollection()`, `getLiveEntry()`, and live loaders
-- [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs: the SQLite database on Cloudflare
-- [schema.org](https://schema.org): every field and type name
+- [Data model](../foundations/data-model.md), for every field, type, and block that's stored
+- [Decisions](../foundations/decisions.md), for the storage decisions this page follows
+- [Collections](collections.md), for how a block shows its entries
+- [Editor](editor.md), for how writers make and publish pages, posts, and products
+- [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs, for `getLiveCollection()`, `getLiveEntry()`, and live loaders
+- [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs, for the SQLite database on Cloudflare
+- [schema.org](https://schema.org), for every field and type name
 
 ## What's missing
 
