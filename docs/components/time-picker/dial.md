@@ -124,7 +124,7 @@ To change the dial time picker in your theme, set these tokens in its `styles/gl
 
 ## Read more
 
-- [Time picker](overview.md), for where Morpheme uses it and its accessibility
+- [Time picker](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/time-pickers/specs) and [Guidelines](https://m3.material.io/components/time-pickers/guidelines) of time pickers in Material 3, for the variant's color roles, measurements, and when to use it
 

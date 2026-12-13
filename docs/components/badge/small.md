@@ -40,7 +40,7 @@ To change the small badge in your theme, set these tokens in its `styles/global.
 
 ## Read more
 
-- [Badge](overview.md), for where Morpheme uses it and its accessibility
+- [Badge](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/badges/specs) and [Guidelines](https://m3.material.io/components/badges/guidelines) of badges in Material 3, for the variant's color roles, measurements, and when to use it
 

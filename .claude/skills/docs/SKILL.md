@@ -23,11 +23,14 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
 - One topic per file, for example `docs/data.md` and `docs/themes.md`.
 - morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
-- A component has a folder, `docs/components/<name>/`, with an overview and one page per variant:
+- A component has a folder, `docs/components/<name>/`, with four tabs, like a component on m3.material.io, and one page per variant. Each tab is a file, so an AI reads only the tab it needs:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is in one sentence and an example, its variants with their `componentType` values, how to add it, its markup, the fields it reads, what its code guarantees for accessibility, What's missing, and Open questions |
+| `overview.md` | Overview tab: what it is in one sentence, takeaways, its variants, where Morpheme uses it, and how to add it |
+| `data.md` | Data tab: the stored JSON, the names and values it stores, and the fields it reads |
+| `code.md` | Code tab: its class, variant classes and token names, its markup, and its tokens |
+| `accessibility.md` | Accessibility tab: what its markup and keys guarantee |
 | `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
@@ -39,7 +42,8 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 - Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
 - Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
-- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example.
+- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
+- Start each tab's Read more with links to the other three tabs.
 - Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
 
 ## Voice
