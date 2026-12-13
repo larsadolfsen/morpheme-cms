@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, collection item, global, and entry's `item` has a schema.org type, and its fields use that type's names
+Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -32,9 +32,46 @@ Each page and post has a schema.org type, and its fields use that type's names.
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
-### Collections
+### More content types
 
-Everything else with fields of its own, like recipes, events, or products, is a collection: all the items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Collections](../develop/apps.md#collections).
+Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](../develop/apps.md#content-types-from-apps).
+
+### Collections, categories, and tags
+
+Items of a content type are grouped in three ways, each its own thing:
+
+| Group | What it is | Stored | Example |
+| :--- | :--- | :--- | :--- |
+| Collection | A group with its own page, chosen by hand or by a filter. An item can be in many | A `CollectionPage` row | Gifts under 20 euros, Vegan recipes |
+| Category | The item's one place in a fixed tree | `category` on the item, on types schema.org lists it on, like `Product` and `Service` | Kitchen › Mugs |
+| Tag | A loose word on the item | `keywords` on the item | vegan, summer |
+
+- **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
+- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
+- **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
+
+
+### Templates
+
+Every page is editable, including the pages that show one item. A template is a page you build from blocks in the editor, like any page, and every page of its kind uses it:
+
+| Content type | Item template | Collection page |
+| :--- | :--- | :--- |
+| Posts, built in | Post | Blog page at `/blog/`, and each tag page |
+| Products, from an app | Product | Shop page and its collections |
+| Recipes, from an app | Recipe | Recipes page |
+
+- **Built in:** the page, the post, and the blog's collection page. Posts are the first content type with pages, and every other one follows the same rules
+- **From an app's content type:** a content type with a `path` adds an item template and a collection page, which every collection of it uses
+- **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
+- **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
+- **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
+- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that uses it at once
+- **Preview:** the editor shows a template with one of its items filled in, so you see a real page while you edit
+- **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
+- **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
+- **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
+- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
 
 ### Page types
 
@@ -198,7 +235,7 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 ## What's missing
 
-- Later: a collection's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+- Later: a content type's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions
 

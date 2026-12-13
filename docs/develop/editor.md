@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts, and collections, at `/editor/` on the site itself
+The editor is where a site's writers make and publish pages, posts, and the content types apps add, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/
@@ -32,7 +32,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `publish` | Publish and schedule content |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, and promotions |
+| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
@@ -49,6 +49,42 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 - **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
 - **Block settings:** a block's text is typed in place, and its other fields, such as an image, a link or a date, are in its settings
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
+
+## Content
+
+The **Content** menu holds everything a writer makes:
+
+| Item | Holds |
+| :--- | :--- |
+| Pages | The site's pages |
+| Blog posts | The posts |
+| One item per content type | Each [content type from an app](apps.md#content-types-from-apps), like Products or Recipes, with its items and its [collections](../foundations/content-types.md#collections-categories-and-tags) |
+| Templates | The [templates](../foundations/content-types.md#templates) |
+| Saved blocks | Blocks saved with their content, to insert again. See [Saved blocks](#saved-blocks) |
+| Promotion | The promotions |
+| Tags | The tags of posts and pages |
+| Files | Images and other files |
+
+A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, each with its own page in the editor: a redirects app shows the old addresses in `previousUrls` and where they lead, and a link checker app shows the links between pages and the broken ones.
+
+## Templates
+
+**Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each content type, like Products, and the pages apps add, like a checkout.
+
+- **Edit:** a template opens like a page, with one of its items filled in
+- **Default:** you choose one template per type as the default
+- **New:** you add another template for a type, like one for gift cards
+- **In use:** each template shows how many items use it
+- **Who may edit:** a person with the `globals` permission, because a template changes every page that uses it. A writer can still pick a template for their own item
+
+## Saved blocks
+
+**Content › Saved blocks** holds blocks you saved with their content, like "Opening hours" or "Pricing cards".
+
+- **Save:** any block on a page can be saved under a name
+- **Insert:** a saved block is offered in the insert menu, and inserting it places a copy that you change on that page alone
+- **Stored:** a saved block is a block row of its own, with no page
+- **Where it may go:** the same templates as the block it was made from. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ## Save and publish
 
@@ -68,7 +104,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Read more
 
-- [Data](data.md), for how pages, posts, and collections are stored and saved
+- [Data](data.md), for how pages, posts, and other content types are stored and saved
 - [Data model](../foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Blocks](blocks.md), for the components the insert menu offers
 - [Themes](themes.md), for how the site's theme and the editor's theme are chosen

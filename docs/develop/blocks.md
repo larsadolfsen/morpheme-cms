@@ -104,7 +104,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 
 ## Read entries
 
-A block can read its entries from a [collection](apps.md#collections), like the blog's posts or an app's recipes, instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](../foundations/content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -119,6 +119,21 @@ A block can read its entries from a [collection](apps.md#collections), like the 
 - A block has either `source` or `itemListElement`, never both
 - It switches to any other component, just like a block with stored entries
 - The site reads only the fields a list shows from the entries' rows, with SQL
+
+## Where a block may go
+
+Each block names the templates it may be placed on, and a template can require a block:
+
+| Block | May go on | Required on |
+| :--- | :--- | :--- |
+| Filled card, list, table, and every other entries block | Every page and template | |
+| The blog block | The blog's collection page | The blog's collection page |
+| An app's "Add to cart" block | The product template | |
+| An app's checkout block | The checkout page | The checkout page |
+
+- **No list:** a block that names no template may go on every page
+- **Insert menu:** offers only the blocks that may go on the template you edit
+- **Required:** the editor never removes a required block, so you can change everything around a checkout without breaking it
 
 ## Read more
 
