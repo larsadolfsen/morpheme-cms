@@ -19,7 +19,7 @@ A search app bar, with `componentType: SearchAppBar`, is a header that's one wid
 
 ## Tokens
 
-To change the search app bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token files `docs/m3-tokens/md.comp.app-bar.json` and `docs/m3-tokens/md.comp.search-bar.json`.
+To change the search app bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token sets `md.comp.app-bar` and `md.comp.search-bar`.
 
 ```css
 :root {

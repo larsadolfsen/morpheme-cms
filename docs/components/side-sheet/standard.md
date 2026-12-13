@@ -23,7 +23,7 @@ The HTML of a standard side sheet:
 
 ## Tokens
 
-To restyle the standard side sheet, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the standard side sheet, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token set `md.comp.sheet.side`.
 
 ```css
 :root {

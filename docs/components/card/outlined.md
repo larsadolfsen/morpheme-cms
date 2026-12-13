@@ -38,7 +38,7 @@ The `h2` is the page's own text right above the block, and names the list with `
 
 ## Tokens
 
-To change the outlined card in your theme, set these tokens. The values come from the token file `docs/m3-tokens/md.comp.outlined-card.json`, which resolves every token to a value.
+To change the outlined card in your theme, set these tokens. The values come from the token set `md.comp.outlined-card`, which resolves every token to a value.
 
 ```css
 :root {

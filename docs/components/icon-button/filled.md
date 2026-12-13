@@ -21,7 +21,7 @@ The HTML of a filled icon button:
 
 ## Tokens
 
-To restyle the filled icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.icon-button.filled.json`.
+To restyle the filled icon button, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token set `md.comp.icon-button.filled`.
 
 ```css
 :root {

@@ -19,7 +19,7 @@ The HTML of a suggestion chip:
 
 ## Tokens
 
-To change the suggestion chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.suggestion-chip.json`.
+To change the suggestion chip in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.suggestion-chip`.
 
 ```css
 :root {

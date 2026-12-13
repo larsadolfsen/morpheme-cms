@@ -21,7 +21,7 @@ The HTML of a collapsed navigation rail:
 
 ## Tokens
 
-To restyle the collapsed navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.collapsed.json`, and `docs/m3-tokens/md.comp.nav-rail.item.json`.
+To restyle the collapsed navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.nav-rail`, `md.comp.nav-rail.collapsed`, and `md.comp.nav-rail.item`.
 
 ```css
 :root {

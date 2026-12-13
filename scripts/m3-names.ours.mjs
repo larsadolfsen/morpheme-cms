@@ -43,7 +43,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-nav-rail-expanded-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-nav-rail-indicator-hover',
@@ -80,7 +80,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-sheet-side-icon-inset',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-sheet-side-scrim',
@@ -118,7 +118,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-avatar-size',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-badge-major',
@@ -200,23 +200,23 @@ export const ours = {
     },
     {
       token: '--mo-comp-card-action-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-card-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-card-media-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-card-subhead-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-card-text-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-carousel-height',
@@ -245,11 +245,11 @@ export const ours = {
     { token: '--mo-comp-carousel-bleed', reason: 'How far a part reaches past the page margin; M3 prints no token for it.' },
     {
       token: '--mo-comp-carousel-dot-colour',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-carousel-dot-selected-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-carousel-full-screen-radius',
@@ -257,20 +257,20 @@ export const ours = {
     },
     {
       token: '--mo-comp-carousel-large-item-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-carousel-small-item-max-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-carousel-small-item-min-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     { token: '--mo-comp-center-measure', reason: 'A layout part of the CMS (docs/theme-grid.md); M3 has no component for it.' },
     {
       token: '--mo-comp-checkbox-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-chip-hover-line',
@@ -310,7 +310,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-circular-progress-indicator-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-date-picker-day-hover',
@@ -329,7 +329,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-date-picker-supporting-color',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-dialog-line',
@@ -384,7 +384,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-list-item-focus-indicator-color',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-list-item-focus-surface',
@@ -398,11 +398,11 @@ export const ours = {
     },
     {
       token: '--mo-comp-list-item-icon-size',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-list-item-leading-icon-selected-color',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-list-item-pressed-surface',
@@ -476,15 +476,15 @@ export const ours = {
     },
     {
       token: '--mo-comp-menu-max-height',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-menu-max-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-menu-min-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-menu-padding',
@@ -493,7 +493,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-menu-width',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-navigation-rail-surface',
@@ -510,7 +510,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-navigation-drawer-row-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-navigation-drawer-toggle-hover',
@@ -519,7 +519,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-navigation-drawer-toggle-size',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-navigation-drawer-width-min-default',
@@ -527,7 +527,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-radio-button-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-radio-group-label-weight',
@@ -571,11 +571,11 @@ export const ours = {
     },
     {
       token: '--mo-comp-slider-active-track',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-slider-handle-inset',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-slider-handle-line-width',
@@ -584,11 +584,11 @@ export const ours = {
     },
     {
       token: '--mo-comp-slider-height',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-slider-inactive-track',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-slider-large-track-radius',
@@ -600,7 +600,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-slider-track-gap',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-slider-value-radius',
@@ -608,7 +608,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-slider-value-room',
-      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to docs/m3-tokens/printed.json in batch B.',
+      reason: 'A size or spacing M3 prints only on its specs page, not as a token; it goes to scripts/m3-tokens/printed.json in batch B.',
     },
     {
       token: '--mo-comp-slider-xlarge-track-radius',
@@ -633,7 +633,7 @@ export const ours = {
     },
     {
       token: '--mo-comp-text-field-error',
-      reason: 'No M3 token of this name or role found in docs/m3-tokens/; to review in the component batch.',
+      reason: 'No M3 token of this name or role found in scripts/m3-tokens/; to review in the component batch.',
     },
     {
       token: '--mo-comp-text-field-filled-focus-line',

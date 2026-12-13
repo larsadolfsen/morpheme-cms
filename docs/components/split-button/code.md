@@ -36,9 +36,9 @@ Its names in the markup and the theme:
 
 ## Tokens
 
-Each size has its own tokens, named after the size, like `--mo-comp-split-button-large-container-height`. To change a split button in your theme, set its size's tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from each size's token file in `docs/m3-tokens/`.
+Each size has its own tokens, named after the size, like `--mo-comp-split-button-large-container-height`. To change a split button in your theme, set its size's tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from each size's Material 3 token set, like `md.comp.split-button.large`.
 
-The small split button, from `docs/m3-tokens/md.comp.split-button.small.json`:
+The small split button, from `md.comp.split-button.small`:
 
 ```css
 :root {
@@ -57,7 +57,7 @@ The small split button, from `docs/m3-tokens/md.comp.split-button.small.json`:
 }
 ```
 
-The extra small split button, from `docs/m3-tokens/md.comp.split-button.xsmall.json`:
+The extra small split button, from `md.comp.split-button.xsmall`:
 
 ```css
 :root {
@@ -77,7 +77,7 @@ The extra small split button, from `docs/m3-tokens/md.comp.split-button.xsmall.j
 }
 ```
 
-The medium split button, from `docs/m3-tokens/md.comp.split-button.medium.json`:
+The medium split button, from `md.comp.split-button.medium`:
 
 ```css
 :root {
@@ -96,7 +96,7 @@ The medium split button, from `docs/m3-tokens/md.comp.split-button.medium.json`:
 }
 ```
 
-The large split button, from `docs/m3-tokens/md.comp.split-button.large.json`:
+The large split button, from `md.comp.split-button.large`:
 
 ```css
 :root {
@@ -115,7 +115,7 @@ The large split button, from `docs/m3-tokens/md.comp.split-button.large.json`:
 }
 ```
 
-The extra large split button, from `docs/m3-tokens/md.comp.split-button.xlarge.json`:
+The extra large split button, from `md.comp.split-button.xlarge`:
 
 ```css
 :root {

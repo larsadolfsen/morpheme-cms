@@ -21,7 +21,7 @@ The HTML of a FAB:
 
 ## Tokens
 
-To restyle the FAB, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from `docs/m3-tokens/md.comp.fab.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
+To restyle the FAB, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.fab` and `md.comp.fab.primary-container`.
 
 ```css
 :root {

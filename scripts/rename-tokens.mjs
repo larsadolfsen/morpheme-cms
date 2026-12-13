@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SKIP =
-  /^(node_modules|docs\/superpowers|release-notes|\.changeset|package-lock\.json|CHANGELOG\.md|scripts\/m3-names\.json|scripts\/renamed-tokens\.json|scripts\/rename-tokens\.(test\.)?mjs|scripts\/check-token-names\.test\.mjs)/;
+  /^(node_modules|scripts\/mo-names-map\.json|release-notes|\.changeset|package-lock\.json|CHANGELOG\.md|scripts\/m3-names\.json|scripts\/renamed-tokens\.json|scripts\/rename-tokens\.(test\.)?mjs|scripts\/check-token-names\.test\.mjs)/;
 const TEXT = /\.(css|ts|tsx|mjs|js|cjs|astro|md|json|html|svg|yml|yaml|txt|toml|jsonc)$/;
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

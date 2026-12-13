@@ -37,7 +37,7 @@ Ask one question per message, with your recommendation.
    - Remove the Danish translations and the release notes in `release-notes/`, with their checks.
    - Remove explanatory comments from code (`CLAUDE.md`, "Code").
    - Remove the version-at-feature-start rule (`scripts/version-rule.mjs`); Changesets computes the version.
-   - Make `docs/` hold only morpheme.dev pages: delete the mo-names map with its migration, and move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them. `docs/superpowers/` then goes.
+   - Delete the mo-names map, `scripts/mo-names-map.json`, with its migration. (`docs/` holds only morpheme.dev pages since 2026-12-13: the M3 tokens are in `scripts/m3-tokens/` and the color-scheme fixture in `lib/fixtures/m3-color-schemes/`.)
    - Replace `lib/app-contract.md` (moved out of `docs/` on 2026-12-13) with `docs/develop/apps.md`: move its public imports list there, point `check:imports` at it, and delete the old file.
 4. The Docs app: the CMS lets any app add pages to a site, and a Docs app uses that to publish morpheme.dev as a Morpheme site in its own repository. It reads `docs/` from the installed package.
 

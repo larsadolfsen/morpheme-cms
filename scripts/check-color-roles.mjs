@@ -61,7 +61,7 @@ function propertyAt(text, pos) {
 }
 
 const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
-/** The pairs of a section's roles (design 2021-11-21): the role a part reads → the M3 role it takes, per kind of section. Tested against docs/m3-tokens. */
+/** The pairs of a section's roles (design 2021-11-21): the role a part reads → the M3 role it takes, per kind of section. Tested against scripts/m3-tokens. */
 export const SECTION_ROLES = {
   ...Object.fromEntries(
     ['primary', 'secondary', 'tertiary'].map((c) => [

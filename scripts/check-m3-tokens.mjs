@@ -1,5 +1,5 @@
 // Owner goal (20 Nov 2026): "I want us to match md both in appearance and in naming". This check compares the Material theme's own tokens with
-// Material 3's own (docs/m3-tokens/, the tokens-only copy made by scripts/m3-tokens.mjs), so a difference cannot come in unseen
+// Material 3's own (scripts/m3-tokens/, the tokens-only copy made by scripts/m3-tokens.mjs), so a difference cannot come in unseen
 // (plans/2026-11-20-0-19-5-material-3-tokens.md, The check).
 //
 // What it compares: every `--mo-sys-*` and `--mo-comp-*` token that the token files of the theme (theme/styles/tokens/) declare on `:root` (a rule whose
@@ -25,7 +25,7 @@ import { RENAMES } from './m3-tokens.renames.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const TOKENS = join(root, 'theme/styles/tokens');
-const COPY = join(root, 'docs/m3-tokens');
+const COPY = join(root, 'scripts/m3-tokens');
 
 // The folders in the order the theme imports them: Material's own (global.css) last, so its value wins where two files declare the same name.
 const FOLDER_ORDER = ['base', 'ui', 'lists', 'cards', 'layout', 'blocks', 'type', 'material'];
@@ -410,7 +410,7 @@ export function judgeOurs(map, m3, ours, renames = RENAMES) {
         `${n}: maps to no M3 token. Name it in scripts/m3-tokens.renames.mjs (its M3 token) or in scripts/m3-tokens.ours.mjs (with the reason M3 has none)`,
       );
   for (const [theme, targets] of Object.entries(renames))
-    for (const t of targets) if (!m3.has(t)) problems.push(`rename ${theme} -> ${t}: no such token in docs/m3-tokens/`);
+    for (const t of targets) if (!m3.has(t)) problems.push(`rename ${theme} -> ${t}: no such token in scripts/m3-tokens/`);
   return problems;
 }
 
@@ -464,7 +464,7 @@ export function judge(found, allow) {
 async function main() {
   const args = process.argv.slice(2);
   if (!existsSync(COPY)) {
-    console.error('check:m3-tokens: docs/m3-tokens/ is missing (node scripts/m3-tokens.mjs docs/m3-tokens makes it).');
+    console.error('check:m3-tokens: scripts/m3-tokens/ is missing (node scripts/m3-tokens.mjs scripts/m3-tokens makes it).');
     process.exit(1);
   }
   const map = declaredOnRoot(tokenFiles().map((f) => readFileSync(f, 'utf8')));

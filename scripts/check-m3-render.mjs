@@ -1,5 +1,5 @@
 // check:m3-render: each marked sample of the UI components page (/ui/, the editor's Parts > UI components) is measured in a real browser, in light and dark, and
-// compared with Material 3's tokens (docs/m3-tokens/) and the values M3 prints only on a page (docs/m3-tokens/printed.json). A difference not in
+// compared with Material 3's tokens (scripts/m3-tokens/) and the values M3 prints only on a page (scripts/m3-tokens/printed.json). A difference not in
 // scripts/m3-render.allow.mjs fails, and so does an entry that no longer differs. Run on the built site (npm run build first):
 //   `cd .morpheme/demo/site && node ../../../scripts/check-m3-render.mjs [--report] [dist]`   (--report prints every difference as an allowlist entry)
 // Not part of `npm run check`; CI runs it as its own job. Logic: scripts/m3-render.mjs.
@@ -161,7 +161,7 @@ for (const mode of ['light', 'dark']) {
   await context.close();
 }
 
-// Values printed only on a page (docs/m3-tokens/printed.json): each is read from the elements it names, in both modes.
+// Values printed only on a page (scripts/m3-tokens/printed.json): each is read from the elements it names, in both modes.
 for (const mode of ['light']) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: mode });
   const page = await context.newPage();

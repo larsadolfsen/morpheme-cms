@@ -25,7 +25,7 @@ The HTML of a docked date picker:
 
 ## Tokens
 
-To change the docked date picker in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token file `docs/m3-tokens/md.comp.date-picker.docked.json`.
+To change the docked date picker in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.date-picker.docked`.
 
 ```css
 :root {

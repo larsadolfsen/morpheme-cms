@@ -52,7 +52,7 @@ The `svg` content is the icon's paths, left out here. An item without a `url` is
 
 ## Tokens
 
-A theme that uses the segmented list fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.list.json`.
+A theme that uses the segmented list fills these tokens. The values come from the token set `md.comp.list`.
 
 ```css
 :root {
