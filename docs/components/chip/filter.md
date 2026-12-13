@@ -1,6 +1,6 @@
 # Filter chip
 
-A filter chip narrows what a list shows, like the posts with one tag
+A filter chip narrows what a list shows, like the entries with one tag
 
 ## Names and values
 
@@ -21,6 +21,7 @@ The HTML of a filter chip:
 </nav>
 ```
 
+- **Core:** filtering by tag is core, so any list of entries can show filter chips, like a blog's posts or a block of images
 - **Blog page:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
 
 ## Tokens

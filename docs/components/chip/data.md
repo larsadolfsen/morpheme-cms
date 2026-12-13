@@ -28,11 +28,11 @@ A post's tags, which the blog page shows as filter chips, as JSON in the `data` 
 
 ## Fields
 
-The blog page reads each post's tags:
+A list of entries, like the blog page, reads each entry's tags:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `keywords` | A post or page | One chip for each tag |
+| `keywords` | Any entry, like a post, a page, or an image | One chip for each tag |
 
 ## Read more
 

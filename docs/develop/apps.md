@@ -84,7 +84,7 @@ What other apps build on is Morpheme's core, and everything else is an app:
 | :--- | :--- |
 | Files and media records | A stock photo library, a form upload, a digital asset manager |
 | Forms and messages | Email for new messages, a form upload |
-| Content types, templates, collections, and tags | Blog, a recipe app, a shop |
+| Content types, templates, collections, tags, and filtering by tag | Blog, a recipe app, a shop |
 | Cookies: the list of each app's `cookies`, the cookies a scanner adds to it, and the visitor's consent | A cookie banner, a cookie scanner that finds cookies no app listed |
 | Search | Every content type, whose items it finds |
 | The sitemap | Every content type with pages, whose pages it lists |
