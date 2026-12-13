@@ -226,6 +226,7 @@ Deleting a document archives it, so nothing is lost by mistake:
 - **A new page** can take an archived page's address, as it can an old address
 - **Permanent delete** removes an archived document, its blocks, and its revisions for good. Only an archived document can be deleted, and this is how personal data, like an account or a booking, is erased
 - **Media** works the same way: archiving keeps the file, and a permanent delete removes it from file storage
+- **No time limit:** an archived document stays until someone deletes it for good. Archived pages are the site's own content, so no setting deletes them after a time
 
 ## Rows
 
@@ -343,7 +344,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
-- Whether archived documents are deleted for good after a time, as a site setting like `revisionsKept`.
+None.
 
 ## Open questions
 

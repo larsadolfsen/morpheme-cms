@@ -103,7 +103,7 @@ A message, as JSON in the `data` column of its row:
 }
 ```
 
-The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
+The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
 
 ## Read more
 
@@ -112,7 +112,7 @@ The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/conten
 
 ## What's missing
 
-- The default of `messagesKeptDays`.
+None.
 
 ## Open questions
 
