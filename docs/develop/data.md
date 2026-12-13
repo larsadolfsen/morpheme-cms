@@ -50,7 +50,7 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The int
 
 ### Operations
 
-The storage interface has nine operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage interface has ten operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -63,12 +63,14 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
+| `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and each service's implementation turns it into its own query
 - **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
+- **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. Each service's implementation searches its own way, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:
