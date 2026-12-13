@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts, and dynamic lists, at `/editor/` on the site itself
+The editor is where a site's writers make and publish pages, posts, and collections, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/
@@ -46,7 +46,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 ## Write
 
 - **In place:** the editor shows a page as the site does, with the site's theme, and you type right on it
-- **Insert menu:** adds a block. Each [component](collections.md#components) is its own choice, such as Filled card or Data table
+- **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
 - **Block settings:** a block's text is typed in place, and its other fields, such as an image, a link or a date, are in its settings
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
 
@@ -68,9 +68,9 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Read more
 
-- [Data](data.md), for how pages, posts, and dynamic lists are stored and saved
+- [Data](data.md), for how pages, posts, and collections are stored and saved
 - [Data model](../foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
-- [Collections](collections.md), for the components the insert menu offers
+- [Blocks](blocks.md), for the components the insert menu offers
 - [Themes](themes.md), for how the site's theme and the editor's theme are chosen
 - [Apps](apps.md), for how an app adds pages, widgets and settings to the editor
 

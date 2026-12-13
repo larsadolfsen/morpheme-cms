@@ -1,6 +1,6 @@
-# Collections
+# Blocks
 
-Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
+A block is one part of a page, and every list of entries, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
 
 A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
 
@@ -39,7 +39,22 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 }
 ```
 
-## The block
+## Kinds of blocks
+
+| Kind | Data | Changes into another block |
+| :--- | :--- | :--- |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](../foundations/data-model.md#page-text) | No |
+| Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
+| Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
+| Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
+
+Only Entries blocks change into one another:
+
+- **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
+- **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
+
+## An entries block
 
 | Field | Value |
 | :--- | :--- |
@@ -89,7 +104,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 
 ## Read entries
 
-A block can read its entries from the site instead of storing them. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+A block can read its entries from a [collection](apps.md#collections), like the blog's posts or an app's recipes, instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {

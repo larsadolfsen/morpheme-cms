@@ -125,7 +125,7 @@ Blocks are edited inline, so a writer edits it like any table.
 - [Data model](data-model.md), for blocks, entries, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `componentType`, `columnSpan`, and `containerColor`
 - [Media](media.md), for the images and videos a component shows
 - [Content types](content-types.md), for the `item` types and the price
-- [Collections](../develop/collections.md), for each block and the components that show it
+- [Blocks](../develop/blocks.md), for each block and the components that show it
 - [Components](https://m3.material.io/components) in Material 3, the components and variants that `componentType` names
 - [Cards](https://m3.material.io/components/cards/specs), [Carousel](https://m3.material.io/components/carousel/overview), [Lists](https://m3.material.io/components/lists/overview), and [Button groups](https://m3.material.io/components/button-groups/overview) in Material 3, the variants in the component type table
 

@@ -34,7 +34,7 @@ Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibil
 
 ## Components Material 3 doesn't have
 
-Each is built from Material 3 parts. Their pages are on morpheme.dev (`docs/develop/collections.md`).
+Each is built from Material 3 parts. Their pages are on morpheme.dev (`docs/develop/blocks.md`).
 
 - **Table:** one row per item.
 - **Image grid:** a grid of images.
