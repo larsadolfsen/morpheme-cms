@@ -136,7 +136,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- The columns, keys, and database indexes of `rows` and `revisions`.
+None.
 
 ## Open questions
 

@@ -233,9 +233,9 @@ Each page, post, block, global, and media record is one row in the site's databa
 
 | Column | Holds |
 | :--- | :--- |
-| `id` | The `@id`, which never changes |
+| `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
+| `url` | The address of a page, post, product, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
@@ -243,6 +243,11 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `published` | The version that's live on the site, as JSON. Empty until the first publish |
 
 Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters by the columns, so there's no separate index to keep in step.
+
+- **Indexes:** on `type`, `status`, `date_published`, and `url`, the columns that lists, scheduling, and redirects filter by
+- **Fields inside the JSON:** a field like a tag gets an index of its own only when a site's lists are measured as slow
+- **Drafts:** a page that was never published has `status` `Draft` and an empty `published`, so no visitor sees it. While you edit a live page, the draft changes in `data`, and the live version stays in `published`
+- **Scheduled:** a public read asks for `date_published` up to now. A task on the site runs every few minutes and clears the cache of the pages whose time has just come
 
 ### Public and private
 
@@ -271,7 +276,7 @@ A row keeps two versions, so you can edit a live page without changing the site:
 
 - **Save:** writes `data` only. The site keeps showing `published`
 - **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
-- **History:** every save also adds a row to the `revisions` table, with the `@id`, the time, who saved it, and the whole document. To restore a revision, save it again
+- **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, and the whole document in `data`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
 
@@ -338,8 +343,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 ## What's missing
 
 - Whether archived documents are deleted for good after a time, as a site setting like `revisionsKept`.
-- Which fields get database indexes as a site grows, so lists stay fast.
 
 ## Open questions
 
+- How do you schedule a change to a page that's already live, like new prices from a date? A row holds one waiting version, in `data`, with no time of its own.
 - What's the default for `revisionsKept`? Testing decides it, from how fast a busy site's history grows against the database's size limit.
