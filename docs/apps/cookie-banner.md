@@ -25,7 +25,7 @@ The Cookie banner app asks visitors about cookies and keeps the site's list of c
 
 ## What it doesn't do
 
-It shows only the cookies apps list in their `cookies`. Finding cookies no app listed, like those a script from another site sets, is a cookie scanner's job, a separate app with the job `cookie-scanner`.
+It shows only the cookies apps list in their `cookies`. Finding cookies no app listed, like those a script from another site sets, is a cookie scanner's job, a separate app with the job `cookie-scanner`. The core keeps room for what a scanner finds: it adds those cookies to the same list, so the banner asks about them too.
 
 ## Replace it
 
