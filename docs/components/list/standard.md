@@ -114,7 +114,7 @@ A theme that uses the standard list fills these tokens. The values come from the
 
 ## Read more
 
-- [List](overview.md), for the fields a list reads and its accessibility
+- [List](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a list reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens
 

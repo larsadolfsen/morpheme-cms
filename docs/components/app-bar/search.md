@@ -126,7 +126,7 @@ To change the search app bar in your theme, set these tokens in its `styles/glob
 
 ## Read more
 
-- [App bar](overview.md), for where Morpheme uses it and its accessibility
+- [App bar](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it
 

@@ -50,6 +50,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - The editor uses the navigation rail on medium and wide screens, and a navigation bar on a narrow one, as Material 3 recommends for compact windows.
 - Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
+- Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, and Data and Code replace its Specs and Guidelines, because morpheme.dev is a developer guide.
 
 ## Data model
 

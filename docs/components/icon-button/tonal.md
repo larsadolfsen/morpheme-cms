@@ -61,7 +61,7 @@ To change the tonal icon button in your theme, set these tokens in its `styles/g
 
 ## Read more
 
-- [Icon button](overview.md), for where Morpheme uses it and its accessibility
+- [Icon button](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/icon-buttons/specs) and [Guidelines](https://m3.material.io/components/icon-buttons/guidelines) of icon buttons in Material 3, for the variant's color roles, measurements, and when to use it
 
