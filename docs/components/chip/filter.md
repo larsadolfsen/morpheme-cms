@@ -14,16 +14,14 @@ A filter chip narrows what a list shows, like the entries with one tag
 The HTML of a filter chip:
 
 ```html
-<nav class="mo-chip-set" aria-label="Tags">
-  <a class="mo-filter-chip" href="/blog/" aria-current="page">All posts</a>
-  <a class="mo-filter-chip" href="/blog/recipes/">recipes</a>
-  <a class="mo-filter-chip" href="/blog/vegan/">vegan</a>
-</nav>
+<div class="mo-chip-set" role="group" aria-label="Tags">
+  <button class="mo-filter-chip" type="button" aria-pressed="true">recipes</button>
+  <button class="mo-filter-chip" type="button" aria-pressed="false">vegan</button>
+</div>
 ```
 
-- **Core:** filtering by tag is core, so any list of entries can show filter chips, like a blog's posts or a block of images
-- **Tag pages:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
-- **Grid layout:** a block on the [grid](../../foundations/layout.md#grid) offers filter chips of its entries' tags. Each chip is a button that narrows the block on the same page, and `aria-pressed` marks the chosen chip
+- **Core:** filtering by tag is core, so a block on the [grid](../../foundations/layout.md#grid) offers filter chips of its entries' tags, like a blog's posts or a block of images
+- **Same page:** each chip is a button that narrows the block where it stands, and `aria-pressed` marks the chosen chip. Tags have no pages of their own
 
 ## Tokens
 
