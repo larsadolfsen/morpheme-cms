@@ -11,7 +11,6 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SiteNavigationElement` | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
 | `@id` | Always `mobile-menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `PrimaryTabs` or `SecondaryTabs` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `name` | The menu's name, like `Mobile menu`. On an item: its label | schema.org, [Thing](https://schema.org/Thing) |
 | `url` | On an item: a path, like `/book/` | schema.org, [Thing](https://schema.org/Thing) |
 | `hasPart` | The items, in order | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
@@ -25,7 +24,6 @@ The mobile menu, as JSON in the `data` column of its row:
   "@type": "SiteNavigationElement",
   "@id": "mobile-menu",
   "name": "Mobile menu",
-  "componentType": "PrimaryTabs",
   "hasPart": [
     {
       "@type": "SiteNavigationElement",
@@ -49,9 +47,10 @@ The mobile menu is a `SiteNavigationElement` global, like the [main menu](../nav
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `componentType` | The mobile menu | The tabs variant |
 | `name` | An item | The tab's label |
 | `url` | An item | The page the tab opens |
+
+- **Always primary tabs:** the mobile menu stores no `componentType`. It sits under the header and holds the main pages, which Material 3 gives primary tabs. Secondary tabs go only below primary tabs
 
 ## Tabs block
 
@@ -106,4 +105,4 @@ None.
 
 ## Open questions
 
-- Does the mobile menu need a `componentType` at all, when only tabs show it?
+None.
