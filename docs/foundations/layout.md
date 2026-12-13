@@ -53,7 +53,7 @@ Most components place their entries on the column grid, which has 4 columns at c
 - **Vertical list:** one entry per row, at full width
 - **Not used:** a carousel, a data table, steps, and a button group ignore `columnSpan`. A carousel scrolls its entries in one row, a button group sizes its buttons to their labels, and a data table and steps keep their own structure. They keep the value, so it comes back when you change back. Steps will use it after a redesign
 - **In the editor:** a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
-- **Filter chips:** a block on the grid can show its entries' tags as [filter chips](../components/chip/filter.md) above the entries. Choosing one narrows the block to the entries with that tag, on the same page. Filtering by tag is core
+- **Filter chips:** a block on the grid can show its entries' tags or categories as [filter chips](../components/chip/filter.md) above the entries. Choosing one narrows the block to the entries with that tag or category, on the same page. Filtering by tag and category is core
 
 ## Breakpoints
 
