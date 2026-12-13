@@ -4,7 +4,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 
 - Two variants: collapsed, expanded
 - On the site: the main menu on a narrow screen, as a modal expanded rail, stored once as the `menu` global
-- In the editor: the main navigation on a medium screen
+- In the editor: the main navigation on every screen size
 - Its menu button expands it
 
 ## Names and values
@@ -72,7 +72,7 @@ The main menu, as JSON in the `data` column of its row:
 ## Where Morpheme uses it
 
 - **Site:** A modal expanded navigation rail shows the main menu on a narrow screen, or when the menu doesn't fit in the [app bar](../app-bar/overview.md). It opens over the page from the side the menu button is on.
-- **Editor:** A navigation rail holds the editor's main navigation on a medium screen. Its menu button expands it.
+- **Editor:** A navigation rail holds the editor's main navigation: collapsed on a medium screen, expanded on a wide one, and a modal expanded rail on a narrow one. Its menu button expands it.
 
 ## Fields
 

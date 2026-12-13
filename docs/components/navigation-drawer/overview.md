@@ -1,10 +1,10 @@
 # Navigation drawer
 
-A navigation drawer holds the editor's main navigation in a panel at the side of the screen
+A navigation drawer holds navigation in a panel at the side of the screen, and Morpheme uses the navigation rail instead
 
 - Two variants: standard, modal
-- Used in the editor, for the main navigation: standard on a wide screen, and modal on a narrow one
-- The site shows its main menu in a [navigation rail](../navigation-rail/overview.md) instead
+- Not used: the site and the editor use the [navigation rail](../navigation-rail/overview.md), as Material 3 Expressive recommends
+- The base theme still draws it, so it's documented here
 
 ## Names and values
 
@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 
 ## Example
 
-The HTML of the editor's navigation drawer:
+The HTML of a standard navigation drawer:
 
 ```html
 <nav class="mo-navigation-drawer mo-is-standard" aria-label="Editor">
@@ -38,7 +38,7 @@ The HTML of the editor's navigation drawer:
 
 ## Where Morpheme uses it
 
-- **Editor:** A navigation drawer holds the editor's main navigation: standard on a wide screen, and modal on a narrow one.
+Nowhere. The site's main menu and the editor's navigation use the [navigation rail](../navigation-rail/overview.md).
 
 ## Markup
 
@@ -70,4 +70,4 @@ None.
 
 ## Open questions
 
-None.
+- Should the base theme drop the navigation drawer, now that nothing uses it?

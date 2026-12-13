@@ -4,7 +4,7 @@ A navigation bar holds a few destinations at the bottom of a small screen
 
 - Navigation at the bottom of a small screen
 - Only the editor's parts gallery shows it
-- The editor uses the navigation rail and the navigation drawer instead
+- The editor uses the navigation rail instead
 
 ## Names and values
 
@@ -31,7 +31,7 @@ The HTML of a navigation bar with three destinations:
 
 ## Where Morpheme uses it
 
-- **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md) and the [navigation drawer](../navigation-drawer/overview.md).
+- **Editor:** Only the parts gallery shows a navigation bar. The editor's navigation uses the [navigation rail](../navigation-rail/overview.md).
 
 ## Markup
 
