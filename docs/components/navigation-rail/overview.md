@@ -18,7 +18,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 
 ## Where Morpheme uses it
 
-- **Site:** A modal expanded navigation rail shows the main menu on a narrow screen, or when the menu doesn't fit in the [app bar](../app-bar/overview.md). It opens over the page from the side the menu button is on. The site setting `mobileNavigation` can show the menu in a [navigation bar](../navigation-bar/overview.md) on a narrow screen instead.
+- **Site:** A modal expanded navigation rail shows the main menu on a narrow screen, or when the menu doesn't fit in the [app bar](../app-bar/overview.md). It opens over the page from the side the menu button is on, and shows one level of the menu at a time: a page with sub-pages opens its own level, with a back arrow and the page's name. The site setting `mobileNavigation` can show the menu in a [navigation bar](../navigation-bar/overview.md) on a narrow screen instead.
 - **Editor:** A navigation rail holds the editor's main navigation: collapsed on a medium screen and expanded on a wide one. Its menu button expands it. On a narrow screen, the rail becomes a [navigation bar](../navigation-bar/overview.md).
 
 ## Read more

@@ -30,7 +30,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 ## What's missing
 
-- The full markup and tokens of the modal expanded rail, on the [expanded navigation rail](expanded.md) page.
+None.
 
 ## Open questions
 

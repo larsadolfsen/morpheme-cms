@@ -21,6 +21,37 @@ The HTML of an expanded navigation rail:
 </nav>
 ```
 
+## Modal
+
+On a narrow screen, the site's menu is a modal expanded rail. It opens over the page from the side the menu button is on, with a scrim behind it, and it shows one level of the menu at a time:
+
+- **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
+- **Divider:** under the header
+- **Destinations:** each with its icon and its label. A page with sub-pages opens its own level in the rail, with an arrow at the end of its row
+- **A level's name:** links to its page, so the page itself is one tap away
+
+The HTML of the level of a page with sub-pages:
+
+```html
+<div class="mo-nav-rail__scrim"></div>
+<nav id="site-menu" class="mo-nav-rail mo-is-expanded mo-is-modal" aria-label="Main menu">
+  <div class="mo-nav-rail__header">
+    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
+    <a class="mo-nav-rail__headline" href="/menu/">Menu</a>
+    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close menu" aria-controls="site-menu" aria-expanded="true">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </div>
+  <hr class="mo-divider" />
+  <div class="mo-nav-rail__items">
+    <a class="mo-nav-rail__item" href="/menu/lunch/"><svg aria-hidden="true">…</svg>Lunch</a>
+    <button type="button" class="mo-nav-rail__item" aria-label="Dinner, with sub-pages">
+      <svg aria-hidden="true">…</svg>Dinner<svg aria-hidden="true">…</svg>
+    </button>
+  </div>
+</nav>
+```
+
 ## Tokens
 
 To restyle the expanded navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.nav-rail`, `md.comp.nav-rail.expanded`, and `md.comp.nav-rail.item`.
