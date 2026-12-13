@@ -1,6 +1,6 @@
 # Primary tabs
 
-Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations
+Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the mobile menu under the header
 
 ## Names and values
 
@@ -12,7 +12,7 @@ Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switc
 
 ## Example
 
-The HTML of a primary tabs:
+The HTML of primary tabs:
 
 ```html
 <nav class="mo-tabs mo-is-primary" aria-label="Mobile menu">
@@ -25,7 +25,7 @@ The HTML of a primary tabs:
 
 ## Tokens
 
-To change the primary tabs in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.primary-navigation-tab.json`.
+To restyle primary tabs, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.primary-navigation-tab.json`.
 
 ```css
 :root {

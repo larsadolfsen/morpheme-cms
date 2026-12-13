@@ -1,6 +1,6 @@
 # Scroll time picker
 
-A scroll time picker chooses the hour and minute from columns that scroll, inline in a form
+A scroll time picker sets the hour and minute in columns you scroll, inline in a form
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a scroll time picker:
 
 ## Tokens
 
-To change the scroll time picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.scroll-field.json`.
+To restyle the scroll time picker, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.scroll-field.json`.
 
 ```css
 :root {

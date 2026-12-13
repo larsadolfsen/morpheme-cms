@@ -1,6 +1,6 @@
 # Linear progress indicator
 
-A linear progress indicator is a line that fills from start to end
+A linear progress indicator shows progress as a line that fills from start to end
 
 ## Names and values
 
@@ -19,7 +19,7 @@ The HTML of a linear progress indicator:
 
 ## Tokens
 
-To change the linear progress indicator in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.progress-indicator.json` and `docs/m3-tokens/md.comp.progress-indicator.linear.json`.
+To restyle the linear progress indicator, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.progress-indicator.json` and `docs/m3-tokens/md.comp.progress-indicator.linear.json`.
 
 ```css
 :root {

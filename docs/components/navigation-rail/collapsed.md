@@ -1,6 +1,6 @@
 # Collapsed navigation rail
 
-A collapsed navigation rail is a narrow column with each destination's icon over its label
+A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 
 ## Names and values
 
@@ -21,7 +21,7 @@ The HTML of a collapsed navigation rail:
 
 ## Tokens
 
-To change the collapsed navigation rail in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.collapsed.json` and `docs/m3-tokens/md.comp.nav-rail.item.json`.
+To restyle the collapsed navigation rail, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.collapsed.json`, and `docs/m3-tokens/md.comp.nav-rail.item.json`.
 
 ```css
 :root {

@@ -1,6 +1,6 @@
 # Segmented list
 
-A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows
+A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on its own rounded surface, with a small gap between rows
 
 ## Names and values
 

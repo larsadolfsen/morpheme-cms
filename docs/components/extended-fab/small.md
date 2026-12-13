@@ -1,6 +1,6 @@
 # Small extended FAB
 
-A small extended FAB is an extended floating action button in Material 3's small size
+A small extended FAB is the shortest extended FAB, 56 pixels high, with a 24-pixel icon
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a small extended FAB:
 
 ## Tokens
 
-To change the small extended FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.extended-fab.small.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
+To restyle the small extended FAB, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.extended-fab.small.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
 
 ```css
 :root {

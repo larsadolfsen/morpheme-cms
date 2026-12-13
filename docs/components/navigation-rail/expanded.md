@@ -1,6 +1,6 @@
 # Expanded navigation rail
 
-An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections
+An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 
 ## Names and values
 
@@ -11,7 +11,7 @@ An expanded navigation rail is a wider column with each destination's icon besid
 
 ## Example
 
-The HTML of a expanded navigation rail:
+The HTML of an expanded navigation rail:
 
 ```html
 <nav class="mo-navigation-rail mo-is-expanded" aria-label="Editor">
@@ -23,7 +23,7 @@ The HTML of a expanded navigation rail:
 
 ## Tokens
 
-To change the expanded navigation rail in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.expanded.json` and `docs/m3-tokens/md.comp.nav-rail.item.json`.
+To restyle the expanded navigation rail, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.nav-rail.json`, `docs/m3-tokens/md.comp.nav-rail.expanded.json`, and `docs/m3-tokens/md.comp.nav-rail.item.json`.
 
 ```css
 :root {

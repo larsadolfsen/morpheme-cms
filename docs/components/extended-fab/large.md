@@ -1,6 +1,6 @@
 # Large extended FAB
 
-A large extended FAB is an extended floating action button in Material 3's large size
+A large extended FAB is the tallest extended FAB, 96 pixels high, with a 36-pixel icon
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a large extended FAB:
 
 ## Tokens
 
-To change the large extended FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.extended-fab.large.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
+To restyle the large extended FAB, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.extended-fab.large.json` and `docs/m3-tokens/md.comp.extended-fab.primary-container.json`.
 
 ```css
 :root {

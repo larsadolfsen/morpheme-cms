@@ -1,6 +1,6 @@
 # Standard side sheet
 
-A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable
+A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content, so you can still use the content
 
 ## Names and values
 
@@ -23,7 +23,7 @@ The HTML of a standard side sheet:
 
 ## Tokens
 
-To change the standard side sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the standard side sheet, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {

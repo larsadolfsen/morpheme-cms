@@ -1,6 +1,6 @@
 # Dial time picker
 
-A dial time picker chooses the hour and minute on a clock face, in a dialog
+A dial time picker sets the hour and minute on a clock face, in a dialog
 
 ## Names and values
 
@@ -21,7 +21,7 @@ The HTML of a dial time picker:
 
 ## Tokens
 
-To change the dial time picker in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.time-picker.json`.
+To restyle the dial time picker, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.time-picker.json`.
 
 ```css
 :root {

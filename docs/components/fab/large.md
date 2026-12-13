@@ -1,6 +1,6 @@
 # Large FAB
 
-A large FAB is a floating action button 96 pixels square, for a screen where the action matters most
+A large FAB is a floating action button 96 pixels square, with a 36-pixel icon
 
 ## Names and values
 
@@ -21,7 +21,7 @@ The HTML of a large FAB:
 
 ## Tokens
 
-To change the large FAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab.large.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
+To restyle the large FAB, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.fab.large.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
 
 ```css
 :root {

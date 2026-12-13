@@ -1,6 +1,6 @@
 # Modal side sheet
 
-A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again
+A modal side sheet, with `componentType: ModalSideSheet`, opens over the content with a scrim, and you close it to use the content again
 
 ## Names and values
 
@@ -27,7 +27,7 @@ The HTML of a modal side sheet:
 
 ## Tokens
 
-To change the modal side sheet in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.sheet.side.json`.
+To restyle the modal side sheet, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.sheet.side.json`.
 
 ```css
 :root {

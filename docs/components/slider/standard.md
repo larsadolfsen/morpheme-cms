@@ -1,6 +1,6 @@
 # Standard slider
 
-A standard slider chooses one value from the start of its track
+A standard slider sets one value, measured from the start of its track
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a standard slider:
 
 ## Tokens
 
-To change the standard slider in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.slider.json`.
+To restyle the standard slider, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.slider.json`.
 
 ```css
 :root {

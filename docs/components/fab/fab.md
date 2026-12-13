@@ -1,6 +1,6 @@
 # FAB
 
-A FAB is the default size of floating action button, 56 pixels square
+A FAB is the base size of floating action button, 56 pixels square, with a 24-pixel icon
 
 ## Names and values
 
@@ -21,7 +21,7 @@ The HTML of a FAB:
 
 ## Tokens
 
-To change the fAB in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token files `docs/m3-tokens/md.comp.fab.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
+To restyle the FAB, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.fab.json` and `docs/m3-tokens/md.comp.fab.primary-container.json`.
 
 ```css
 :root {

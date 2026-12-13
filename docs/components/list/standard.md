@@ -1,6 +1,6 @@
 # Standard list
 
-A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other
+A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 
 ## Names and values
 

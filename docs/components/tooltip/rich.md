@@ -1,6 +1,6 @@
 # Rich tooltip
 
-A rich tooltip explains more, with an optional title, a link, and buttons
+A rich tooltip tells more, with an optional title, a link, and buttons
 
 ## Names and values
 
@@ -23,7 +23,7 @@ The HTML of a rich tooltip:
 
 ## Tokens
 
-To change the rich tooltip in your theme, set these tokens in its `styles/global.css`. The values shown are the base theme's, from the token file `docs/m3-tokens/md.comp.rich-tooltip.json`.
+To restyle the rich tooltip, set these tokens in your theme's `styles/global.css`. The values below are the base theme's, from `docs/m3-tokens/md.comp.rich-tooltip.json`.
 
 ```css
 :root {

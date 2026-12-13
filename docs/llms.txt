@@ -123,16 +123,16 @@
 - [Extended FAB: Data](components/extended-fab/data.md): What a Extended FAB stores and reads: its names, values, and fields
 - [Extended FAB: Code](components/extended-fab/code.md): The markup, classes, and tokens of a Extended FAB
 - [Extended FAB: Accessibility](components/extended-fab/accessibility.md): What a Extended FAB's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Large extended FAB](components/extended-fab/large.md): A large extended FAB is an extended floating action button in Material 3's large size
-- [Medium extended FAB](components/extended-fab/medium.md): A medium extended FAB is an extended floating action button in Material 3's medium size
-- [Small extended FAB](components/extended-fab/small.md): A small extended FAB is an extended floating action button in Material 3's small size
+- [Large extended FAB](components/extended-fab/large.md): A large extended FAB is the tallest extended FAB, 96 pixels high, with a 36-pixel icon
+- [Medium extended FAB](components/extended-fab/medium.md): A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a 28-pixel icon
+- [Small extended FAB](components/extended-fab/small.md): A small extended FAB is the shortest extended FAB, 56 pixels high, with a 24-pixel icon
 - [FAB](components/fab/overview.md): A FAB is the editor's floating button for the main action on a screen, like making something new
 - [FAB: Data](components/fab/data.md): What a FAB stores and reads: its names, values, and fields
 - [FAB: Code](components/fab/code.md): The markup, classes, and tokens of a FAB
 - [FAB: Accessibility](components/fab/accessibility.md): What a FAB's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [FAB](components/fab/fab.md): A FAB is the default size of floating action button, 56 pixels square
-- [Large FAB](components/fab/large.md): A large FAB is a floating action button 96 pixels square, for a screen where the action matters most
-- [Medium FAB](components/fab/medium.md): A medium FAB is a floating action button 80 pixels square, for a screen with more room
+- [FAB](components/fab/fab.md): A FAB is the base size of floating action button, 56 pixels square, with a 24-pixel icon
+- [Large FAB](components/fab/large.md): A large FAB is a floating action button 96 pixels square, with a 36-pixel icon
+- [Medium FAB](components/fab/medium.md): A medium FAB is a floating action button 80 pixels square, with a 28-pixel icon
 - [FAB menu](components/fab-menu/overview.md): In the editor, a FAB menu lists what you can make on a screen, like a page or a post
 - [FAB menu: Data](components/fab-menu/data.md): What a FAB menu stores and reads: its names, values, and fields
 - [FAB menu: Code](components/fab-menu/code.md): The markup, classes, and tokens of a FAB menu
@@ -149,16 +149,16 @@
 - [Icon button: Data](components/icon-button/data.md): What an icon button stores and reads: its names, values, and fields
 - [Icon button: Code](components/icon-button/code.md): The markup, classes, and tokens of an icon button
 - [Icon button: Accessibility](components/icon-button/accessibility.md): What an icon button's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Filled icon button](components/icon-button/filled.md): A filled icon button is an icon on a container in the primary color, for the most important action in a group
-- [Outlined icon button](components/icon-button/outlined.md): An outlined icon button is an icon with an outline and no container
-- [Standard icon button](components/icon-button/standard.md): A standard icon button is an icon without a container, for actions beside other content
-- [Tonal icon button](components/icon-button/tonal.md): A tonal icon button is an icon on a container in the secondary container color
+- [Filled icon button](components/icon-button/filled.md): A filled icon button sets its icon on a primary-color container, so it stands out most in a group of actions
+- [Outlined icon button](components/icon-button/outlined.md): An outlined icon button draws an outline around its icon, with no container
+- [Standard icon button](components/icon-button/standard.md): A standard icon button shows only its icon, with no container, for actions that sit beside other content
+- [Tonal icon button](components/icon-button/tonal.md): A tonal icon button sets its icon on a container in the secondary container color
 - [List](components/list/overview.md): A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
 - [List: Data](components/list/data.md): What a list stores and reads: its names, values, and fields
 - [List: Code](components/list/code.md): The markup, classes, and tokens of a list
 - [List: Accessibility](components/list/accessibility.md): What a list's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Segmented list](components/list/segmented.md): A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on a rounded surface of its own, with a small gap between rows
-- [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one under the other
+- [Segmented list](components/list/segmented.md): A segmented list block, with `componentType: SegmentedList`, shows each entry as a row on its own rounded surface, with a small gap between rows
+- [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 - [Loading indicator](components/loading-indicator/overview.md): A loading indicator shows that the editor is busy for a moment
 - [Loading indicator: Data](components/loading-indicator/data.md): What a loading indicator stores and reads: its names, values, and fields
 - [Loading indicator: Code](components/loading-indicator/code.md): The markup, classes, and tokens of a loading indicator
@@ -175,14 +175,14 @@
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
 - [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail
 - [Navigation rail: Accessibility](components/navigation-rail/accessibility.md): What a navigation rail's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column with each destination's icon over its label
-- [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections
+- [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
+- [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
 - [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator
 - [Progress indicator: Accessibility](components/progress-indicator/accessibility.md): What a progress indicator's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Circular progress indicator](components/progress-indicator/circular.md): A circular progress indicator is a ring that fills clockwise
-- [Linear progress indicator](components/progress-indicator/linear.md): A linear progress indicator is a line that fills from start to end
+- [Circular progress indicator](components/progress-indicator/circular.md): A circular progress indicator shows progress as a ring that fills clockwise
+- [Linear progress indicator](components/progress-indicator/linear.md): A linear progress indicator shows progress as a line that fills from start to end
 - [Radio button](components/radio-button/overview.md): A radio button picks one option from a few, like an image's size
 - [Radio button: Data](components/radio-button/data.md): What a radio button stores and reads: its names, values, and fields
 - [Radio button: Code](components/radio-button/code.md): The markup, classes, and tokens of a radio button
@@ -195,15 +195,15 @@
 - [Side sheet: Data](components/side-sheet/data.md): What a side sheet stores and reads: its names, values, and fields
 - [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet
 - [Side sheet: Accessibility](components/side-sheet/accessibility.md): What a side sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Modal side sheet](components/side-sheet/modal.md): A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again
-- [Standard side sheet](components/side-sheet/standard.md): A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable
+- [Modal side sheet](components/side-sheet/modal.md): A modal side sheet, with `componentType: ModalSideSheet`, opens over the content with a scrim, and you close it to use the content again
+- [Standard side sheet](components/side-sheet/standard.md): A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content, so you can still use the content
 - [Slider](components/slider/overview.md): A slider sets a value by dragging, like the zoom when you crop an image
 - [Slider: Data](components/slider/data.md): What a slider stores and reads: its names, values, and fields
 - [Slider: Code](components/slider/code.md): The markup, classes, and tokens of a slider
 - [Slider: Accessibility](components/slider/accessibility.md): What a slider's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Centered slider](components/slider/centered.md): A centered slider chooses one value on either side of a center, like a change up or down
-- [Range slider](components/slider/range.md): A range slider chooses a start and an end value with two handles
-- [Standard slider](components/slider/standard.md): A standard slider chooses one value from the start of its track
+- [Centered slider](components/slider/centered.md): A centered slider sets one value on either side of a center point, like a change up or down
+- [Range slider](components/slider/range.md): A range slider sets a start value and an end value, with a handle for each
+- [Standard slider](components/slider/standard.md): A standard slider sets one value, measured from the start of its track
 - [Snackbar](components/snackbar/overview.md): A snackbar confirms an action with a short message near the lower edge of the screen, like "Link copied"
 - [Snackbar: Data](components/snackbar/data.md): What a snackbar stores and reads: its names, values, and fields
 - [Snackbar: Code](components/snackbar/code.md): The markup, classes, and tokens of a snackbar
@@ -228,30 +228,30 @@
 - [Tabs: Data](components/tabs/data.md): What tabs store and read: their names, values, and fields
 - [Tabs: Code](components/tabs/code.md): The markup, classes, and tokens of tabs
 - [Tabs: Accessibility](components/tabs/accessibility.md): What tabs' markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations
-- [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen
+- [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the mobile menu under the header
+- [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen
 - [Text field](components/text-field/overview.md): A text field is where you type a value, like a page's title
 - [Text field: Data](components/text-field/data.md): What a text field stores and reads: its names, values, and fields
 - [Text field: Code](components/text-field/code.md): The markup, classes, and tokens of a text field
 - [Text field: Accessibility](components/text-field/accessibility.md): What a text field's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Filled text field](components/text-field/filled.md): A filled text field is a field on a filled container with an indicator line under it
-- [Outlined text field](components/text-field/outlined.md): An outlined text field is a field with an outline around it and no container
+- [Filled text field](components/text-field/filled.md): A filled text field has a filled container, with an indicator line along its bottom edge
+- [Outlined text field](components/text-field/outlined.md): An outlined text field has an outline all around it, with no container
 - [Time picker](components/time-picker/overview.md): A time picker sets a time in a field, on a dial or by typing
 - [Time picker: Data](components/time-picker/data.md): What a time picker stores and reads: its names, values, and fields
 - [Time picker: Code](components/time-picker/code.md): The markup, classes, and tokens of a time picker
 - [Time picker: Accessibility](components/time-picker/accessibility.md): What a time picker's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Dial time picker](components/time-picker/dial.md): A dial time picker chooses the hour and minute on a clock face, in a dialog
-- [Input time picker](components/time-picker/input.md): An input time picker lets people type the hour and minute
-- [Scroll time picker](components/time-picker/scroll.md): A scroll time picker chooses the hour and minute from columns that scroll, inline in a form
+- [Dial time picker](components/time-picker/dial.md): A dial time picker sets the hour and minute on a clock face, in a dialog
+- [Input time picker](components/time-picker/input.md): An input time picker sets the hour and minute as numbers you type
+- [Scroll time picker](components/time-picker/scroll.md): A scroll time picker sets the hour and minute in columns you scroll, inline in a form
 - [Toolbar](components/toolbar/overview.md): A toolbar holds the actions for what's on screen, like the action bar's buttons
 - [Toolbar: Data](components/toolbar/data.md): What a toolbar stores and reads: its names, values, and fields
 - [Toolbar: Code](components/toolbar/code.md): The markup, classes, and tokens of a toolbar
 - [Toolbar: Accessibility](components/toolbar/accessibility.md): What a toolbar's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Docked toolbar](components/toolbar/docked.md): A docked toolbar spans the bottom of the screen
-- [Floating toolbar](components/toolbar/floating.md): A floating toolbar floats over the content as a rounded bar
+- [Docked toolbar](components/toolbar/docked.md): A docked toolbar runs along the bottom edge of the screen, from side to side
+- [Floating toolbar](components/toolbar/floating.md): A floating toolbar is a rounded bar that floats over the content
 - [Tooltip](components/tooltip/overview.md): A tooltip names an icon button or adds a short note when you point at it
 - [Tooltip: Data](components/tooltip/data.md): What a tooltip stores and reads: its names, values, and fields
 - [Tooltip: Code](components/tooltip/code.md): The markup, classes, and tokens of a tooltip
 - [Tooltip: Accessibility](components/tooltip/accessibility.md): What a tooltip's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Plain tooltip](components/tooltip/plain.md): A plain tooltip is a short label, like the name of an icon button
-- [Rich tooltip](components/tooltip/rich.md): A rich tooltip explains more, with an optional title, a link, and buttons
+- [Rich tooltip](components/tooltip/rich.md): A rich tooltip tells more, with an optional title, a link, and buttons
