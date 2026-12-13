@@ -73,8 +73,9 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - The mobile menu stores no `componentType`: it's always primary tabs, as Material 3 places primary tabs under the app bar for the main destinations.
 - The site's FAB is the `fab` global (`WebPageElement`): one action is an extended FAB (`SmallExtendedFab`, `MediumExtendedFab`, `LargeExtendedFab`), and 2 to 6 related actions make it a FAB that opens a FAB menu (`FabMenu`). An app fills it in; a writer changes it under Globals.
 - The menus are built under Globals. A menu item for a page stores it in `about` by `@id`; its label is the page's name unless the writer gives it a `name`. `url` is only for addresses outside the site.
+- History never fills the database unnoticed: the storage interface's `usage` reports the database's size and limit. Past 80%, the editor tells the people with the `settings` permission and offers a lower `revisionsKept` that brings it to 50%; nothing is deleted until one of them accepts.
 - Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
-- The storage interface's `list` takes a collection's `filter`, and its nine operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
+- The storage interface's `list` takes a collection's `filter`, and its ten operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
 - A saved block is a block saved with its content under a name, in Globals › Saved blocks. Inserting one places a copy. It's a block row with no page.
 - The CMS has pages. Posts come from the Blog app. Core is what other apps build on: files and media records, forms and messages, content types, templates, collections and tags, filtering by tag and category, the cookie list and consent (a cookie scanner is an app), search, the sitemap, and redirects from `previousUrls`. Core can't be removed. Everything else is an app, and every app can be removed. Every new site has four preinstalled apps, each with a page in `docs/apps/`: Blog, Redirects, Link checker, and Cookie banner. A form's file upload is an app; its files go to the site's files as private media, deleted with their message.
 - Apps are small: one app, one job, named in `job` from Morpheme's list of jobs, which says whether a job takes one active app, like a checkout, or several, like payment methods. Apps work together through shared content types, name a hard need in `requires`, and a bundle installs each app on its own.
@@ -122,7 +123,7 @@ schema.org has no term for how content looks or how the editor treats it, so Mor
 - The site setting `revisionsKept` sets how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
 - Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
-- The storage interface has nine operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, and `upload`. Each takes the reader, and the only error is a conflict on `save`.
+- The storage interface has ten operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `upload`, and `usage`. Each takes the reader, and the only error is a conflict on `save`.
 - The storage interface decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
 - The MCP server writes through the storage interface with five tools: `save_content`, `publish_content`, `archive_content`, `restore_content`, and `upload_media`. The assistant acts as the signed-in person, within their role. Deleting for good stays in the editor.
 - The MCP server also has `save_app` and `save_theme`. Code reaches the site only through a preview deploy that a person with the `apps` permission publishes. Colors and token values are site settings in the database, not code: `colorSource` and `tokenValues` on the `WebSite` row.
@@ -163,4 +164,4 @@ None.
 ## Open questions
 
 - Which sign-in provider works on every cloud?
-- Which hosted SQLite serves sites on AWS, Azure, and Firebase, and are D1's size and read limits on the free plan enough?
+- Which hosted SQLite serves sites on AWS, Azure, and Firebase?

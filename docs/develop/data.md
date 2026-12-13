@@ -29,6 +29,17 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 - **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
 - **Backups:** content is backed up by its service's own backups and by [`morpheme export`](cli.md), whose files `morpheme import` reads back
 
+D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
+
+| Limit | Free | Workers Paid |
+| :--- | :--- | :--- |
+| One database | 500 MB | 10 GB |
+| Rows read | 5 million a day | 25 billion a month included |
+| Rows written | 100,000 a day | 50 million a month included |
+| Queries per request | 50 | 1,000 |
+| Restore to an earlier point | 7 days back | 30 days back |
+
+
 ## Rows
 
 Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](../foundations/data-model.md#rows) for the columns.
@@ -50,7 +61,7 @@ Every read says who's asking: a visitor, a signed-in account, or an app. The int
 
 ### Operations
 
-The storage interface has nine operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage interface has ten operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -63,12 +74,14 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
 | `history` | An `@id` | Its revisions, newest first |
 | `upload` | A media file | Its media record, with the file's address |
+| `usage` | Nothing | The content database's size and its service's size limit, in bytes. On D1, the size is the `size_after` every query reports |
 
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
 - **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and each service's implementation turns it into its own query
 - **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
+- **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. Each service's implementation searches its own way, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:
@@ -141,9 +154,8 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-None.
+- A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which sets the default for `revisionsKept`.
 
 ## Open questions
 
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase?
-- Are D1's size and read limits on the free plan enough for a site?
