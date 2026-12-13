@@ -75,7 +75,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
 - Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site. There's one way to render, on every site.
 - A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
-- A block belongs to the page that places it. When the page is deleted, its blocks are deleted too. Anything that shows on every page is a global.
+- A block belongs to the page that places it, and is archived with the page. A block whose line a save leaves out is archived too. Anything that shows on every page is a global.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
 - A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.

@@ -69,7 +69,7 @@ A page's text is Markdown, in schema.org's `text`. A block sits on a line of its
 
 - **Text:** headings, paragraphs, lists, and tables are the page's own Markdown
 - **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. It's Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
-- **Owner:** a block belongs to the page that places it, and is deleted with the page. Anything that shows on every page is a [global](content-types.md#globals)
+- **Owner:** a block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and a product keep their text in `text` too
 
 ## Blocks
@@ -328,7 +328,6 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 - Whether archived documents are deleted for good after a time, as a site setting like `revisionsKept`.
 - Which fields get database indexes as a site grows, so lists stay fast.
-- What happens to a block when a writer removes its line from the text: whether it's deleted at once, or kept until the page is saved.
 
 ## Open questions
 
