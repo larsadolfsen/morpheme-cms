@@ -27,7 +27,7 @@ Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibil
 ## Decide
 
 - **Expressive first:** when a component has a Material 3 Expressive version, use it.
-- **Names:** components, variants and CSS classes use Material 3's names: `segmented-button`, `list-item`, "Basic list". CSS custom properties are Material 3's token names with `md.` changed to `--mo-` and each dot changed to a hyphen: `--mo-sys-color-primary`, `--mo-sys-typescale-body-large`, `--mo-sys-shape-corner-medium`, `--mo-comp-elevated-card-container-color`.
+- **Names:** components and variants use Material 3's names: `segmented-button`, `list-item`, "Basic list". A CSS class is built from the component token name, as [.claude/decisions.md](../../decisions.md#names) shows: `md.comp.nav-rail` → `mo-nav-rail`, `md.comp.sheet.side` → `mo-sheet mo-is-side`, `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead`. CSS custom properties are Material 3's token names with `md.` changed to `--mo-` and each dot changed to a hyphen: `--mo-sys-color-primary`, `--mo-sys-typescale-body-large`, `--mo-sys-shape-corner-medium`, `--mo-comp-elevated-card-container-color`.
 - **Interface text** follows Material 3's content design (`/foundations/content-design/`).
 - **Missing components:** a component Material 3 doesn't have is built from Material 3 parts and named after them. The PL approves the name and adds it to the list below.
 - **Deviations:** anything that differs from what the page prints needs the owner's yes. Record it, with its reason, in [deviations.md](deviations.md) in this folder. morpheme.dev never lists deviations: Morpheme builds on Material 3, but its design is its own.
