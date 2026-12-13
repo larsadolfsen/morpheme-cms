@@ -135,7 +135,7 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
 - **One or the other:** a block has either `source` or `itemListElement`, never both
 - **Never silent:** before you change from stored to read entries, the editor asks, and the stored entries stay in the data
-- **The collection:** what the block reads, like the blog's posts or an app's catalog, is schema.org's `DataFeed`, not the block
+- **The collection:** what the block reads, like the blog's posts or a [dynamic list](../develop/apps.md#dynamic-lists), is schema.org's `DataFeed`, not the block
 
 ## Entries
 
@@ -236,7 +236,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | :--- | :--- |
 | `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page, post, app content type's document, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
+| `url` | The address of a page, post, dynamic list item with a page, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
@@ -337,7 +337,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Read more
 
-- [Content types](content-types.md), for the type of each page, post, app content type, global, and `item`, and for prices
+- [Content types](content-types.md), for the type of each page, post, dynamic list item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
 - [Collections](../develop/collections.md), for each block and the components that show it

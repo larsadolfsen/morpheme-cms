@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts, and the content types apps add, at `/editor/` on the site itself
+The editor is where a site's writers make and publish pages, posts, and dynamic lists, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/
@@ -68,7 +68,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Read more
 
-- [Data](data.md), for how pages, posts, and the content types apps add are stored and saved
+- [Data](data.md), for how pages, posts, and dynamic lists are stored and saved
 - [Data model](../foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Collections](collections.md), for the components the insert menu offers
 - [Themes](themes.md), for how the site's theme and the editor's theme are chosen

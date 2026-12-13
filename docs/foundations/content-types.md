@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, app content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
+Each page, post, dynamic list item, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -32,9 +32,9 @@ Each page and post has a schema.org type, and its fields use that type's names.
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
-### App content types
+### Dynamic lists
 
-An app can add a content type of its own, like `Recipe` from a recipe app or `Product` from a store app. Each of its documents has a page at its own address, like `/recipes/vegan-lasagne/`, and works like a post: it has drafts, publishing, tags, search, archiving, and old addresses that redirect. The CMS itself has no products. See [App content types](../develop/apps.md#app-content-types).
+Everything else with fields of its own, like recipes, events, or products, is a dynamic list: a collection of items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Dynamic lists](../develop/apps.md#dynamic-lists).
 
 ### Page types
 

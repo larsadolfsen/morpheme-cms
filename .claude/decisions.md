@@ -63,7 +63,8 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - An item is a `ListItem`, or a more specific schema.org type when its content is one, for example `Question` for a question with its answer, `HowToStep` for a step or `Product` for something for sale. The type follows what the content is, never the component that shows it.
 - `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
 - Changing `componentType` never changes or drops data.
-- The CMS has pages and posts. Every other content type with pages of its own, like `Product` or `Recipe`, comes from an app, which names it in `contentTypes` in `app.json`. The CMS gives it the editor list, drafts and publishing, tags, search, and redirects.
+- The CMS has pages and posts. Everything else with fields of its own, like products, recipes, or events, is a dynamic list of one schema.org type from Morpheme's catalog of definitions, so each type has one shape on every site. An app names the lists it needs in `dynamicLists`; an owner installs their own with the paid Dynamic lists app. A block's own stored entries stay free.
+- Apps are small: one app, one job, named in `job`, with one active app per job. Apps work together through shared dynamic lists, name a hard need in `requires`, and a bundle installs each app on its own.
 - An `item` takes the most specific schema.org type its content is, and `Thing` when no other type fits.
 - Everything in the database has an `@id` that never changes. A reference is an object with only the `@id`, like `{ "@id": "m3q7z" }`, never a name or a path, so renaming a page never breaks it.
 - The variant stored as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
