@@ -3,7 +3,7 @@
 A dialog asks for a decision or shows a promotion on a surface over the page
 
 - Two variants: basic, full-screen
-- On the site: promotions, stored with `componentType` `Dialog`
+- On the site: promotions, stored with `componentType` `BasicDialog`
 - In the editor: confirming risky actions, like deleting a page, and short forms
 
 ## Variants
@@ -15,7 +15,7 @@ A dialog asks for a decision or shows a promotion on a surface over the page
 
 ## Where Morpheme uses it
 
-- **Site:** A basic dialog shows a promotion whose `componentType` is `Dialog`. The cookie banner uses a basic dialog's surface without blocking the page.
+- **Site:** A basic dialog shows a promotion whose `componentType` is `BasicDialog`. The cookie banner uses a basic dialog's surface without blocking the page.
 - **Editor:** Dialogs confirm risky actions, like deleting a page, and hold short forms. A full-screen dialog holds a longer form on a phone.
 
 ## Read more

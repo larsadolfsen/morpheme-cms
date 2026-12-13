@@ -11,7 +11,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
 | `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `BottomSheet` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `componentType` | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 | `name`, `description`, `image`, `potentialAction` | As in a [dialog](../dialog/data.md#names-and-values) | schema.org, [Thing](https://schema.org/Thing) |
 
 ## Example
@@ -22,7 +22,7 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
 {
   "@type": "WebPageElement",
   "@id": "g6p1",
-  "componentType": "BottomSheet",
+  "componentType": "ModalBottomSheet",
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "image": {
@@ -44,8 +44,10 @@ A promotion in a bottom sheet has the same fields as one in a [dialog](../dialog
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `componentType` | `WebPageElement` | `BottomSheet` |
+| `componentType` | `WebPageElement` | The standard or modal bottom sheet |
 | `name`, `description`, `image`, `potentialAction` | `WebPageElement` | As in a dialog |
+
+- **Only buttons:** a promotion in a standard bottom sheet can hold only its buttons, like **Book a table** and **Call** along the bottom of a phone's screen
 
 ## Read more
 
@@ -57,4 +59,4 @@ None.
 
 ## Open questions
 
-- What is the action bar's `componentType`? `BottomSheet` alone doesn't tell it from a modal promotion.
+None.

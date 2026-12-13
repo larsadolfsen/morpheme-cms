@@ -4,7 +4,7 @@ The markup, classes, and tokens of a toolbar
 
 ## Example
 
-The HTML of the action bar's docked toolbar:
+The HTML of a docked toolbar:
 
 ```html
 <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
