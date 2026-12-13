@@ -130,7 +130,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 - [Data model](../foundations/data-model.md), for every field, type, and block that's stored
 - [Collections](collections.md), for how a block shows its entries
-- [Editor](editor.md), for how writers make and publish pages, posts, and products
+- [Editor](editor.md), for how writers make and publish pages, posts, and the content types apps add
 - [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs, for `getLiveCollection()`, `getLiveEntry()`, and live loaders
 - [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs, for the SQLite database on Cloudflare
 - [schema.org](https://schema.org), for every field and type name

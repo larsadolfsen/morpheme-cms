@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself
+The editor is where a site's writers make and publish pages, posts, and the content types apps add, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/
@@ -23,7 +23,7 @@ Three roles come with every site:
 | Editor | Write, publish, and archive all content, edit globals and promotions, and read messages |
 | Writer | Write and save drafts of their own pages and posts. An editor or an admin publishes them |
 
-The roles are made of permissions. Morpheme checks the permissions, not the role's name, so an app can add roles of its own, like a shop manager who edits only products:
+The roles are made of permissions. Morpheme checks the permissions, not the role's name, so an app can add roles of its own, like a store app's shop manager who edits only products:
 
 | Permission | Lets a person |
 | :--- | :--- |
@@ -38,7 +38,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `apps` | Install, set up, and remove apps |
 | `accounts` | Add accounts, and give them roles |
 
-- **More roles:** come from an app, which can also limit a role to some content types, like `Product`
+- **More roles:** come from an app, which can also limit a role to some content types, like a store app's `Product`
 - **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
 - **Admin:** keeps every permission, and a site always has at least one admin
 
@@ -68,7 +68,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Read more
 
-- [Data](data.md), for how pages, posts and products are stored and saved
+- [Data](data.md), for how pages, posts, and the content types apps add are stored and saved
 - [Data model](../foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Collections](collections.md), for the components the insert menu offers
 - [Themes](themes.md), for how the site's theme and the editor's theme are chosen

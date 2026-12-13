@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
+Each page, post, app content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -21,17 +21,20 @@ A post's fields, as JSON in the `data` column of its row. Its Markdown is in `te
 }
 ```
 
-## Pages, posts, and products
+## Pages and posts
 
-Each page, post, and product has a schema.org type, and its fields use that type's names.
+Each page and post has a schema.org type, and its fields use that type's names.
 
 | Content | Type | Fields it adds |
 | :--- | :--- | :--- |
 | Page | `WebPage` | |
 | Post | `BlogPosting` | `datePublished`, `author` |
-| Product | `Product` | `offers` |
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
+
+### App content types
+
+An app can add a content type of its own, like `Recipe` from a recipe app or `Product` from a store app. Each of its documents has a page at its own address, like `/recipes/vegan-lasagne/`, and works like a post: it has drafts, publishing, tags, search, archiving, and old addresses that redirect. The CMS itself has no products. See [App content types](../develop/apps.md#app-content-types).
 
 ### Page types
 
@@ -45,12 +48,12 @@ A page is a `WebPage` unless you give it a more specific type. You choose it in 
 | Default pages | 404 page | `WebPage` |
 | Default pages | Contact page | `ContactPage` |
 | Default pages | About page | `AboutPage` |
-| The page's "Page type" setting | A page that lists other pages, like a product overview | `CollectionPage` |
+| The page's "Page type" setting | A page that lists other pages, like all recipes | `CollectionPage` |
 | Made by the site | Each tag page | `CollectionPage` |
 
 - **Default pages:** a site has one of each. A type a site can have many of is set on the page itself
 - **Posts:** a post is a `BlogPosting` on a plain `WebPage`, and the `BlogPosting` names its page with `mainEntityOfPage`
-- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A product page with questions stays a product page
+- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A recipe's page with questions stays a recipe
 
 ### Tags and SEO words
 

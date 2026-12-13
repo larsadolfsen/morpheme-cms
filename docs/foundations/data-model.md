@@ -70,7 +70,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Text:** headings, paragraphs, lists, and simple tables are the page's own Markdown
 - **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. It's Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
 - **Owner:** a block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
-- **Same on every type:** a post and a product keep their text in `text` too
+- **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
 
 ## Blocks
 
@@ -236,7 +236,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | :--- | :--- |
 | `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page, post, product, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
+| `url` | The address of a page, post, app content type's document, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
@@ -337,7 +337,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Read more
 
-- [Content types](content-types.md), for the type of each page, post, product, global, and `item`, and for prices
+- [Content types](content-types.md), for the type of each page, post, app content type, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
 - [Collections](../develop/collections.md), for each block and the components that show it

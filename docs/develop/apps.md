@@ -28,6 +28,19 @@ The app's id is its folder name, `events`.
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
 
+## App content types
+
+An app adds a content type, like `Recipe` or `Product`, by naming it in `contentTypes`. The CMS has no products of its own: a store app adds them, the way a recipe app adds recipes. Each document of the type is a row of its own, with a page at an address under the type's `path`, and the CMS gives it what a post has:
+
+- **Editor:** a list of the type's documents, where a person makes, edits, and archives them
+- **Drafts and publishing:** `Draft`, `Published`, and `Archived`, and scheduling, as for a post
+- **Tags:** `keywords`, and the tag pages that list them
+- **Search:** visitors find its published documents
+- **Addresses:** a changed address keeps the old one in `previousUrls`, which redirects
+- **Entries:** an entry in any list can [refer to](../foundations/data-model.md#references) one of its documents by `@id`
+
+The app adds what's special to the type: its fields, like `recipeIngredient`, its blocks, like an ingredients list, and the page that shows a document, in `pages/`. Its fields use the schema.org type's names. Removing the app archives its documents, so installing it again brings them back.
+
 ## The deploy interface
 
 Code reaches a site only through the deploy interface, the same way content reaches its service only through the storage interface. Morpheme defines its operations, and each host implements them:
@@ -63,6 +76,7 @@ Code reaches a site only through the deploy interface, the same way content reac
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
+| `contentTypes` | no | The content types the app adds, each a schema.org type with the address its pages start with, like `[{ "type": "Recipe", "path": "/recipes/" }]`. See [App content types](#app-content-types) |
 | `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
