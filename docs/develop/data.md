@@ -26,6 +26,8 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 
 - **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
+- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
+- **Backups:** content is backed up by its service's own backups and by [`morpheme export`](cli.md), whose files `morpheme import` reads back
 
 ## Rows
 
@@ -145,4 +147,3 @@ None.
 
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase?
 - Are D1's size and read limits on the free plan enough for a site?
-- Should git be an optional backup of a site's content?

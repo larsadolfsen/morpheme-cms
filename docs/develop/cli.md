@@ -66,7 +66,8 @@ The starter's `package.json` runs these commands:
 
 ## What's missing
 
+None.
 
 ## Open questions
 
-- Should `morpheme export` also write a git repository, as the optional backup of a site's content?
+None.
