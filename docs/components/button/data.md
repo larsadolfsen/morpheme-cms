@@ -57,4 +57,4 @@ None.
 
 ## Open questions
 
-- Does the button group offer `ElevatedButton`? It follows the pattern of the other values, but it isn't one of the group's four kinds.
+None.
