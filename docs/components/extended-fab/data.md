@@ -12,7 +12,7 @@ The site's FAB is a global. Store these names and values exactly. The site, them
 | `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
 | `@id` | Always `fab`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | With one action: `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`. With 2 to 6: `FabMenu` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `potentialAction` | The actions, in order, each with `name`, `target`, and `icon`, the name of a Material Symbols icon | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| `potentialAction` | The actions, in order, each with its own `@id`, `name`, `target`, and `icon`, the name of a Material Symbols icon | schema.org, [potentialAction](https://schema.org/potentialAction) |
 
 ## Example
 
@@ -25,6 +25,7 @@ A booking app's FAB, as JSON in the `data` column of its row:
   "componentType": "SmallExtendedFab",
   "potentialAction": [
     {
+      "@id": "a9f3",
       "name": "Book an appointment",
       "target": "/book/",
       "icon": "calendar_today"
