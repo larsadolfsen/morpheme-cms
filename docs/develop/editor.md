@@ -37,7 +37,7 @@ https://example.com/editor/
 ## Read more
 
 - [Data](data.md): how pages, posts and products are stored and saved.
-- [Data model](../foundations/data-model.md): every field, and what `Draft` and `Published` mean.
+- [Data model](../foundations/data-model.md): every field, and what `Draft`, `Published`, and `Archived` mean.
 - [Collections](collections.md): the components the insert menu offers.
 - [Themes](themes.md): how the site's theme and the editor's theme are chosen.
 - [Apps](apps.md): how an app adds pages, widgets and settings to the editor.
