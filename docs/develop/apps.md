@@ -25,6 +25,8 @@ The app's id is its folder name, `events`.
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its own content types through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
+- **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again. Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
+- **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
 
 ## app.json
 
@@ -42,6 +44,7 @@ The app's id is its folder name, `events`.
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
+| `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
 
@@ -102,9 +105,8 @@ Some types allow only one active app, because two would collide, such as two app
 
 ## What's missing
 
-- The `app.json` field that lists the private types and fields an app adds. See [Public and private](../foundations/data-model.md#public-and-private).
-- How an app is installed once content is in the site's database.
+None.
 
 ## Open questions
 
-- How is an app installed once content is in the site's database?
+None.
