@@ -12,7 +12,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `@type` | `WPHeader` | schema.org, [WPHeader](https://schema.org/WPHeader) |
 | `@id` | Always `header`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `componentType` | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `potentialAction` | The header's button: one action with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| `hasPart` | The blocks at the end of the bar, in order, each by reference, like `{ "@id": "b2k5" }`. Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
 ## Example
 
@@ -23,11 +23,9 @@ The header, as JSON in the `data` column of its row:
   "@type": "WPHeader",
   "@id": "header",
   "componentType": "SmallAppBar",
-  "potentialAction": [
+  "hasPart": [
     {
-      "name": "Book a table",
-      "target": "/book/",
-      "componentType": "FilledButton"
+      "@id": "b2k5"
     }
   ]
 }
@@ -40,8 +38,12 @@ The header is a `WPHeader` global. [Content types](../../foundations/content-typ
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `componentType` | `WPHeader` | The app bar variant |
-| `potentialAction` | `WPHeader` | The header's button, at the end of the bar and at the bottom of the navigation rail |
+| `hasPart` | `WPHeader` | The header's blocks, at the end of the bar and at the bottom of the navigation rail |
 | `name` | The site | The title, a link to the home page, beside the site's logo |
+
+- **Made by the site:** the menu button at the start of the bar and the site's name. Material 3's app bar leads with its navigation button, so neither is a block
+- **At most two actions:** the header's blocks hold one action, two if necessary, as Material 3's app bar does. A Buttons block with two buttons counts as two
+- **A phone button:** a Buttons block with one icon button whose `url` is a `tel:` address. See [Icon button](../icon-button/data.md)
 
 ## Read more
 
@@ -54,4 +56,4 @@ None.
 
 ## Open questions
 
-- How does the header store its phone number button and the side its menu button sits on?
+None.
