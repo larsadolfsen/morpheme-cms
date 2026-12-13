@@ -41,4 +41,4 @@ None.
 
 ## Open questions
 
-- Is a photo grid's filter by tags, and its viewer that opens an image larger, part of the CMS or an app that extends cards?
+None.

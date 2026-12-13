@@ -65,6 +65,7 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Changing `componentType` never changes or drops data.
 - The CMS has pages. Everything else with fields of its own, like products, recipes, or events, is a content type from an app: all the items of one schema.org type from Morpheme's catalog of definitions, so each type has one shape on every site. An app names the content types it needs in `contentTypes`; an owner installs their own with the paid Content types app. As in e-commerce, a collection is a group with its own `CollectionPage`, by hand or by a `filter`, a category is an item's one place in a tree in `category`, and a tag is a word in `keywords`. An entries block that reads a content type or a collection is a dynamic list. A block's own stored entries stay free.
 - Every page is editable. A template is a page built from blocks: page, post, and the blog's collection page are built in, each content type with a `path` adds an item template and a collection page, and an app adds the pages it needs once, like a checkout. A template is a `WebPage` row with `templateFor`, with no address or JSON-LD of its own; publishing it changes every page that uses it. A type can have several templates, one the default, and an item picks one with `template`. In the editor, each content type from an app, Blog included, has its own top-level menu, with its items, Templates, Collections, and Categories when its type has them, and editing one needs the `globals` permission. Each block names the templates it may go on and those it's required on.
+- There's no photo grid component. Images go in the layout grid as cards that show only their media, with `columnSpan`.
 - Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
 - The storage interface's `list` takes a collection's `filter`, and its nine operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
 - A saved block is a block saved with its content under a name, in Globals › Saved blocks. Inserting one places a copy. It's a block row with no page.
@@ -154,6 +155,5 @@ None.
 
 ## Open questions
 
-- What is the image tile called? Material 3 has no image tile, so it has no component page.
 - Which sign-in provider works on every cloud?
 - Which hosted SQLite serves sites on AWS, Azure, and Firebase, and are D1's size and read limits on the free plan enough?

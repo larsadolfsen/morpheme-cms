@@ -99,7 +99,7 @@ A card never drops data it doesn't show:
 
 Cards sit on the grid. By default a card spans 4 columns: one card per row on a compact window, two on a medium window, and three on an expanded window or wider.
 
-A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to `2` to make a grid of photos. See [Grid](../../foundations/layout.md#grid).
+A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout.md#grid).
 
 ## Read more
 
