@@ -16,7 +16,7 @@ The HTML of a standard bottom sheet:
 ```html
 <div class="mo-sheet mo-is-bottom mo-is-standard mo-action-bar" role="region" aria-label="Book">
   <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
     <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
   </div>
 </div>

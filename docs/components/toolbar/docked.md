@@ -15,7 +15,7 @@ The HTML of a docked toolbar:
 
 ```html
 <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-  <a class="mo-button" href="/book/">Book a table</a>
+  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
 </div>
 ```
 

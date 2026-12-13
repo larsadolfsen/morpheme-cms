@@ -18,7 +18,7 @@ The HTML of a modal bottom sheet:
   <button type="button" class="mo-sheet__drag-handle" aria-label="Resize"></button>
   <h2 id="promo-title">10% off your first order</h2>
   <p>Sign up and save on your first order.</p>
-  <a class="mo-button" href="/shop/">Shop now</a>
+  <a class="mo-button mo-is-filled" href="/shop/">Shop now</a>
 </dialog>
 ```
 

@@ -22,7 +22,7 @@ The HTML of a basic dialog:
   <h2 id="promo-title" class="mo-dialog__headline">10% off your first order</h2>
   <p class="mo-dialog__supporting-text">Sign up and save on your first order.</p>
   <div class="mo-dialog__actions">
-    <a class="mo-button" href="/shop/">Shop now</a>
+    <a class="mo-button mo-is-filled" href="/shop/">Shop now</a>
   </div>
 </dialog>
 ```

@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-button` |
-| Variant classes | Elevated button: `mo-is-elevated`<br>Filled button: none, the default<br>Tonal button: `mo-is-tonal`<br>Outlined button: `mo-is-outlined`<br>Text button: `mo-is-text` |
+| Variant classes | Elevated button: `mo-is-elevated`<br>Filled button: `mo-is-filled`<br>Tonal button: `mo-is-tonal`<br>Outlined button: `mo-is-outlined`<br>Text button: `mo-is-text` |
 | Tokens | `--mo-comp-button-elevated-*`, `--mo-comp-button-filled-*`, `--mo-comp-button-tonal-*`, `--mo-comp-button-outlined-*`, `--mo-comp-button-text-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A button with a `target` is an `a` element. A button that does something on the page, like a cookie banner's answer, is a `button` element:
 
 ```html
-<a class="mo-button" href="/buy/pro/">Buy Pro</a>
+<a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
 <button type="button" class="mo-button mo-is-outlined">No, thanks</button>
 ```
 

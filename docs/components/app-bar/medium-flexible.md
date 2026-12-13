@@ -21,7 +21,7 @@ The site renders it as this HTML:
   </button>
   <a class="mo-app-bar__headline" href="/">Harbor Café</a>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```

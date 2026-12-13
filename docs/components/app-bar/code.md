@@ -26,7 +26,7 @@ The header is a `header` element, so it's the page's banner landmark. The main m
     </ul>
   </nav>
   <div class="mo-app-bar__trailing">
-    <a class="mo-button" href="/book/">Book a table</a>
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>
 ```

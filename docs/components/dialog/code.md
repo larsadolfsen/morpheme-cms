@@ -21,7 +21,7 @@ A dialog is a `dialog` element, named by its headline. A modal dialog opens with
   <p class="mo-dialog__headline">We use cookies</p>
   <div class="mo-dialog__actions">
     <button type="button" class="mo-button mo-is-outlined">No, thanks</button>
-    <button type="button" class="mo-button">Yes, thanks</button>
+    <button type="button" class="mo-button mo-is-filled">Yes, thanks</button>
   </div>
 </div>
 ```
