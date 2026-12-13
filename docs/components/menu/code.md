@@ -25,6 +25,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-menu` |
+| Variant classes | Standard colors: none<br>Vibrant colors: `mo-is-vibrant`, which fills the menu with the tertiary container color |
 | Tokens | `--mo-comp-menus-*`, `--mo-comp-menus-standard-*` |
 
 ## Markup
@@ -201,7 +202,7 @@ To change the menu in its standard colors in your theme, set these tokens in its
 
 ## What's missing
 
-- The markup doesn't show the class for the vibrant colors, `mo-is-vibrant`.
+None.
 
 ## Open questions
 
