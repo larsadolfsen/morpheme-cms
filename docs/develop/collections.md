@@ -103,7 +103,7 @@ A block can read its entries from the site instead of storing them. A `FilledCar
 
 - A block has either `source` or `itemListElement`, never both
 - It changes into any other component like a block with stored entries
-- The site reads the entries from the collection's index, so it never opens each post
+- The site reads only the fields a list shows from the entries' rows, with SQL
 
 ## Read more
 

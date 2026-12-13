@@ -10,7 +10,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- |
 | `type` column | `WPFooter` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `WPFooter` | schema.org, [WPFooter](https://schema.org/WPFooter) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `@id` | Always `footer`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `description` | A short text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
 | `hasPart` | The link columns, each a `SiteNavigationElement` with `name` and `hasPart` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
@@ -27,7 +27,7 @@ The footer, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "WPFooter",
-  "@id": "g3f8",
+  "@id": "footer",
   "description": "Coffee and lunch by the old harbor since 1998.",
   "hasPart": [
     {
@@ -60,14 +60,14 @@ The footer, as JSON in the `data` column of its row:
 
 ## Fields
 
-The footer is a `WPFooter` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are the site's own, not the footer's:
+The footer is a `WPFooter` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are on the [business's row](../../foundations/content-types.md#the-site-and-the-business), `organization`, not the footer's:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `description` | `WPFooter` | A short text under the business's name |
 | `hasPart` | `WPFooter` | The link columns, each a `SiteNavigationElement` with a heading in `name` and its links in `hasPart` |
-| `name` | The site | The business's name, as a headline |
-| `address`, `telephone`, `email` | The site | How to reach the business, as a list with leading icons |
+| `name` | `organization` | The business's name, as a headline |
+| `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 
 A page can put its own column in place of the links, like a post's related posts.
 
@@ -120,4 +120,4 @@ None.
 
 ## Open questions
 
-- Where are the business's name and contact details stored?
+None.

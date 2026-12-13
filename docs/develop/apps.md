@@ -100,8 +100,8 @@ Some types allow one active app, because two would collide, such as two apps for
 
 ## What's missing
 
+- The `app.json` field that lists the private types and fields an app adds. See [Public and private](../foundations/data-model.md#public-and-private).
 - How an app is installed once content is in the site's database.
-- How an app's own content types are stored and saved through the storage interface.
 
 ## Open questions
 

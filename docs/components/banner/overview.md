@@ -10,7 +10,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | :--- | :--- | :--- |
 | `type` column | `SpecialAnnouncement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
 | `@type` | `SpecialAnnouncement` | schema.org, [SpecialAnnouncement](https://schema.org/SpecialAnnouncement) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
+| `@id` | Always `notice`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
 | `description` | The notice, as plain text | schema.org, [Thing](https://schema.org/Thing) |
 | `expires` | An ISO 8601 date and time, like `2026-12-25T00:00:00+01:00` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
 
@@ -27,7 +27,7 @@ The notice, as JSON in the `data` column of its row:
 ```json
 {
   "@type": "SpecialAnnouncement",
-  "@id": "g4n2",
+  "@id": "notice",
   "description": "We're closed on 24 December.",
   "expires": "2026-12-25T00:00:00+01:00"
 }

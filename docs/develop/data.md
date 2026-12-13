@@ -21,7 +21,6 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 | What | Where | Example |
 | :--- | :--- | :--- |
 | Pages, posts, blocks, globals, and media records | One SQLite database per site, one row per document | A post, with its fields as in the [data model](../foundations/data-model.md) |
-| Each collection's index | The same database, one summary per entry | The blog's posts, with what a card shows |
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
@@ -37,8 +36,30 @@ Morpheme has one storage interface, and it handles every read and every save of 
 
 | The interface | Does |
 | :--- | :--- |
-| Content | Reads, saves, lists, and deletes documents |
+| Content | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
+
+Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
+
+### Operations
+
+The storage interface has nine operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+
+| Operation | Takes | Returns |
+| :--- | :--- | :--- |
+| `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
+| `list` | A `@type`, a filter on fields, a sort, and a limit | The fields a list shows, for each document |
+| `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
+| `publish` | An `@id` | The published document and its blocks, once the cache is cleared |
+| `archive` | An `@id` | Done. Its blocks are archived with it |
+| `restore` | An archived document's `@id` | The document as it was |
+| `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
+| `history` | An `@id` | Its revisions, newest first |
+| `upload` | A media file | Its media record, with the file's address |
+
+- **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
+- **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
+- **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service
 
 A site chooses a service for its content and one for its media, independently:
 
@@ -54,9 +75,21 @@ The interface gives a media file as an address that the browser fetches directly
 
 Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 
-- `getLiveCollection()` reads the collection's index, never each entry. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters the summaries
+- `getLiveCollection()` reads the entries' rows with SQL, and only the fields a list shows. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters them in the database
 - `getLiveEntry()` reads one whole entry, like a post for its own page
 - Each result has a `cacheHint`, which the page passes to `Astro.cache.set()`, so the page is cached at the edge
+
+Each layer has one job, so a reference is filled in once, the same way on every service:
+
+| Layer | Returns |
+| :--- | :--- |
+| Storage interface | Each document as it's stored, with references like `{ "@id": "m1fa" }`, without what the reader may not see |
+| Live loader | The entry with every reference filled in from the rows it points to, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
+
+- **Themes and apps** get entries with their references filled in, and never look one up themselves
+- **The editor and the MCP server** read through the storage interface, so they see and save references, never copies
+- **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
+- **One query:** the loader fills in every reference on a page with one query to the rows
 
 Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds.
 
@@ -64,8 +97,11 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save:
 
-1. Writes the entry and its summary in the index in one transaction, so they never disagree
-2. Clears the changed pages from the cache
+1. Checks that the document hasn't changed since the writer opened it. Every save names the `dateModified` it started from, and when someone else saved in between, the storage interface refuses the save and nothing is lost
+2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
+3. Leaves the live version in `published` alone, so the site doesn't change
+
+Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](../foundations/data-model.md#drafts-and-history).
 
 Nothing writes content any other way. An app saves its own content types through the storage interface too.
 
@@ -89,10 +125,8 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- The storage interface's operations: their names, what each takes and returns, and its errors.
 - How a site chooses its content service and its media service, and where that choice is stored.
 - How the database's tables are created on each service, and how they change when Morpheme's data model changes.
-- How drafts and earlier versions of an entry are stored.
 - How a developer runs a site on their own computer, with a SQLite file and a folder for media.
 
 ## Open questions

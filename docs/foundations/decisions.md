@@ -74,7 +74,8 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - Morpheme must be a true alternative to WordPress, for small and large sites alike.
 - Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
 - Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without rebuilding the site. There's one way to render, on every site.
-- Each block is a document of its own, in a `blocks` collection. A page's Markdown only calls it by name.
+- A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
+- A block belongs to the page that places it, and is archived with the page. A block whose line a save leaves out is archived too. Anything that shows on every page is a global.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
 - A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
@@ -84,7 +85,22 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It gives each media file as an address the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 - The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 - The storage interface handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
-- The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the entry and its summary in one transaction, and clears the page from the cache.
+- The storage interface returns each document as it's stored, without what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
+- There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
+- The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
+- A page's `image` always holds its featured image, so reading it takes no extra query. The writer chooses it in the page's settings or on an image block, and a page saved without one gets its first image that isn't marked `decorative`.
+- A page keeps its old addresses in `previousUrls`, each with its own `@id`. A redirect always goes straight to the current address, never through another redirect.
+- A save names the version the writer started from. When the document changed since, the storage interface refuses the save, and the editor merges the two by each entry's `@id`.
+- Planned after 1.0: live teamwork. A live session per page shows who's editing where and locks the block or paragraph each person is editing, so changes never clash. Blocks lock by their `@id`, and paragraphs of the text by their place. Each host implements one live interface, and a host without it falls back to save-and-merge.
+- Deleting archives a document, with its blocks, revisions, and old addresses, so it can be restored. Its address answers 410 Gone. Permanent delete is only for archived documents, and it's how personal data is erased.
+- History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
+- The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
+- Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
+- Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
+- The storage interface has nine operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, and `upload`. Each takes the reader, and the only error is a conflict on `save`.
+- The storage interface decides what each reader gets. Every read says who's asking, and private documents and fields are left out for a reader who may not see them.
+- An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
+- The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.
@@ -101,7 +117,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 
 ## What's missing
 
-- The storage interface's operations. See [Data](../develop/data.md).
+None.
 
 ## Open questions
 
