@@ -12,7 +12,7 @@
 - [Data](develop/data.md): The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on
 - [Collections](develop/collections.md): Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content
-- [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself
+- [Editor](develop/editor.md): The editor is where a site's writers make and publish pages, posts, and dynamic lists, at `/editor/` on the site itself
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 
@@ -21,7 +21,7 @@
 - [Material 3](foundations/material-3.md): Morpheme's components, names, and tokens build on Material 3, and Morpheme's design is its own
 - [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names
 - [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
-- [Content types](foundations/content-types.md): Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
+- [Content types](foundations/content-types.md): Each page, post, dynamic list item, global, and entry's `item` has a schema.org type, and its fields use that type's names
 - [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page

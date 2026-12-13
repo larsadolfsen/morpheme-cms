@@ -24,9 +24,57 @@ The app's id is its folder name, `events`.
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
-- **Saving:** an app saves its own content types through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
+- **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
 - **Removing:** takes the app's folder out of the site's code and deploys again. The app's content is archived, not deleted, so installing the app again brings it back
+
+## Dynamic lists
+
+A dynamic list is a collection of items of one schema.org type, like recipes, events, or products, each with the same fields. The CMS has no products of its own: a list of them comes from an app, like any other dynamic list.
+
+- **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
+- **Pages:** optional. A list with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. A list of team members can have no pages
+- **Showing it:** any Entries block shows the list by [reading its entries](../foundations/data-model.md#read-entries) from it, as cards, a list, a carousel, or a table. An entry in any list can also [refer to](../foundations/data-model.md#references) one item by `@id`
+- **Editor:** each list has its own screen, where a person makes, edits, and archives its items
+- **Stored entries:** a block's own entries, typed in on the page, need no dynamic list
+
+### Types come from the catalog
+
+Each list's type comes from Morpheme's catalog of definitions, so a type works the same way on every site and in every app. A definition is built from schema.org and holds:
+
+- **The type:** like `Recipe`
+- **The fields the form shows:** like `name`, `image`, `recipeIngredient`, and `cookTime`, with schema.org's names
+- **Pages:** whether its items get pages, and the address they start with
+
+A new version of a definition can add fields, but never drops or renames one, so no site loses data.
+
+- **Extra fields:** a field the type's schema.org type doesn't have is defined once for the list, with a name and a type, the way Shopify defines metafields. Each item stores only its value, as a `PropertyValue` in `additionalProperty`, with a `propertyID` that names the definition
+- **Subtypes:** a type can have subtypes, like a product that's a computer, which keep its fields and add their own
+
+### Who installs a list
+
+- **An app:** names the lists it needs in `dynamicLists` in its `app.json`, like `[{ "type": "Event", "path": "/events/" }]`. Installing the app installs the list
+- **The owner:** the Dynamic lists app, from the Appstore, lets a person with the `apps` permission install any type from the catalog, and add more of the type's schema.org fields
+- **Once per type:** a list is installed once. When a second app names the same type, it uses the list that's there, so two apps never hold two versions of products
+- **Removing:** a list stays while an installed app or the Dynamic lists app still names it. Then its items are archived, not deleted, so installing it again brings them back
+
+An app adds what's special to a list, like an ingredients block or a checkout, and never a version of the type of its own.
+
+## Small apps
+
+Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small app is easy to keep up to date, to check, and to replace.
+
+- **Through lists, not each other:** apps work together through the dynamic lists they share. A cart and a checkout both read the products list, so neither needs the other's code
+- **Needs:** an app that can't work without another names it in `requires`, like a checkout that needs a payment app, and the Appstore installs both
+- **Bundles:** the Appstore offers a bundle, like a shop, that installs a set of apps in one step. Each app in it is installed on its own, so you can turn one off or replace it, and the rest keep working
+- **Jobs:** an app names its job in `job`, like `checkout`. Morpheme's list of jobs says how many apps may do each one at a time:
+
+| Job | Active apps | Example |
+| :--- | :--- | :--- |
+| One app | One | A checkout, redirects, a sitemap |
+| Several apps | Any number | Payment methods, like a card and a bank transfer |
+
+- **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
 
 ## The deploy interface
 
@@ -63,6 +111,9 @@ Code reaches a site only through the deploy interface, the same way content reac
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
+| `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
+| `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
+| `dynamicLists` | no | The dynamic lists it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Dynamic lists](#dynamic-lists) |
 | `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
@@ -109,10 +160,6 @@ Sandboxed code gets only the data it lists in `reads`:
 - **Connector:** sends data to, or loads code from, an outside service. It lists every host in `csp`, and may call an MCP server and add an image source to the editor's image picker
 
 The site's Content Security Policy is built from the active apps' `csp`, so the browser refuses any host an app didn't list.
-
-## One app of a type
-
-Some types allow only one active app, because two would collide, such as two apps for redirects. When you activate a second one, the first is turned off and keeps its folder, settings and data.
 
 ## Read more
 

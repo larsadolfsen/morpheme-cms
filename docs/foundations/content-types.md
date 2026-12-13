@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
+Each page, post, dynamic list item, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
@@ -21,17 +21,20 @@ A post's fields, as JSON in the `data` column of its row. Its Markdown is in `te
 }
 ```
 
-## Pages, posts, and products
+## Pages and posts
 
-Each page, post, and product has a schema.org type, and its fields use that type's names.
+Each page and post has a schema.org type, and its fields use that type's names.
 
 | Content | Type | Fields it adds |
 | :--- | :--- | :--- |
 | Page | `WebPage` | |
 | Post | `BlogPosting` | `datePublished`, `author` |
-| Product | `Product` | `offers` |
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
+
+### Dynamic lists
+
+Everything else with fields of its own, like recipes, events, or products, is a dynamic list: a collection of items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Dynamic lists](../develop/apps.md#dynamic-lists).
 
 ### Page types
 
@@ -45,12 +48,12 @@ A page is a `WebPage` unless you give it a more specific type. You choose it in 
 | Default pages | 404 page | `WebPage` |
 | Default pages | Contact page | `ContactPage` |
 | Default pages | About page | `AboutPage` |
-| The page's "Page type" setting | A page that lists other pages, like a product overview | `CollectionPage` |
+| The page's "Page type" setting | A page that lists other pages, like all recipes | `CollectionPage` |
 | Made by the site | Each tag page | `CollectionPage` |
 
 - **Default pages:** a site has one of each. A type a site can have many of is set on the page itself
 - **Posts:** a post is a `BlogPosting` on a plain `WebPage`, and the `BlogPosting` names its page with `mainEntityOfPage`
-- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A product page with questions stays a product page
+- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A recipe's page with questions stays a recipe
 
 ### Tags and SEO words
 
@@ -195,8 +198,7 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 ## What's missing
 
-- Later: a content type, like an app's products, defines its extra properties once, each with a name and a type, the way Shopify defines metafields. Entries store only the values, as `PropertyValue` with a `propertyID` that names the definition.
-- Later: a content type can have subtypes, like a product that's a computer, which inherit its properties and add their own. Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+- Later: a dynamic list's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions
 
