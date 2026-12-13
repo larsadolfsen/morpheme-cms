@@ -21,7 +21,7 @@ The HTML of a filter chip:
 </nav>
 ```
 
-- On the blog page, each filter chip is a link to a tag page, and the open page's chip is chosen with `aria-current`.
+- **Blog page:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
 
 ## Tokens
 

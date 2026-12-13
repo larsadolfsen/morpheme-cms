@@ -22,7 +22,7 @@ The HTML of a standard bottom sheet:
 </div>
 ```
 
-- This is the action bar, a promotion with its buttons in a [docked toolbar](../toolbar/docked.md) on a phone.
+- **Action bar:** this example is the action bar, a promotion that shows its buttons in a [docked toolbar](../toolbar/docked.md) on a phone
 
 ## Tokens
 

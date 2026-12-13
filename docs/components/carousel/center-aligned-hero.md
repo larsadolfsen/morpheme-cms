@@ -1,6 +1,6 @@
 # Center-aligned hero carousel
 
-A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
+A center-aligned hero carousel, with `componentType: CenterAlignedHeroCarousel`, shows one large item centered between two small ones
 
 ## Names and values
 
@@ -64,7 +64,14 @@ A `CenterAlignedHeroCarousel` block with 3 entries, as JSON in the `data` column
 
 ## HTML
 
-A carousel draws the stored data as this markup. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
+The site renders the block as this HTML. To keep the example short, it leaves out:
+
+- Each item's image
+- The visually hidden "more" text in each link item
+- The `data-carousel-*` attributes
+- The previous and next buttons, and the page indicator
+
+The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
 <div class="mo-carousel mo-is-contained mo-is-hero mo-carousel__center" role="region" aria-roledescription="carousel" aria-label="Features">
@@ -108,7 +115,7 @@ A carousel draws the stored data as this markup. The markup leaves out each item
 
 ## Tokens
 
-A theme that draws this layout fills the carousel item tokens. The CSS writes dp values as CSS `px`.
+To change this layout in your theme, set the carousel item tokens. Material 3's dp values are written as CSS `px`.
 
 ```css
 :root {

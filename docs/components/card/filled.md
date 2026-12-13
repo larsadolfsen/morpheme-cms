@@ -47,8 +47,8 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Stored data
 
-- The first entry has a `url`, so the whole card is one link and shows no buttons.
-- The second has no `url`, so the card is a container. A container card shows the buttons in its `item`'s `potentialAction`.
+- **Link:** the first entry has a `url`, so the whole card is one link and shows no buttons
+- **Container:** the second entry has no `url`, so the card is a container and shows the buttons in its `item`'s `potentialAction`
 
 ## HTML
 
@@ -80,7 +80,7 @@ The `h2` is the page's own text right above the block, and names the list with `
 
 ## Tokens
 
-A theme that uses the filled card fills these tokens. The values come from the token file `docs/m3-tokens/md.comp.filled-card.json`, which resolves every token to a value.
+To change the filled card in your theme, set these tokens. The values come from the token file `docs/m3-tokens/md.comp.filled-card.json`, which resolves every token to a value.
 
 ```css
 :root {

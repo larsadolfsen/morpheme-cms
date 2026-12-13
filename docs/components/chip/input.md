@@ -1,6 +1,6 @@
 # Input chip
 
-An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it
+An input chip holds a value a person typed, like a tag on a post, with a button that removes it
 
 ## Names and values
 
@@ -11,7 +11,7 @@ An input chip is a piece of information a person entered, like a tag on a post, 
 
 ## Example
 
-The HTML of a input chip:
+The HTML of an input chip:
 
 ```html
 <span class="mo-chip mo-is-input">

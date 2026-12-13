@@ -12,7 +12,7 @@ An outlined button, with `componentType: OutlinedButton`, is a button with an ou
 
 ## Example
 
-A outlined button in an `item`'s `potentialAction`, as JSON:
+An outlined button in an `item`'s `potentialAction`, as JSON:
 
 ```json
 {
@@ -30,12 +30,12 @@ A outlined button in an `item`'s `potentialAction`, as JSON:
 
 ## Stored data
 
-- A button is one action in `potentialAction`: its label in `name`, where it goes in `target`, and its kind in `componentType`.
-- The same `componentType` on a `ListItem` makes that entry a button in a [button group](../button-group/overview.md).
+- **Action:** each button is one action in `potentialAction`, with its label in `name`, the address it links to in `target`, and its variant in `componentType`
+- **Button group:** the same `componentType` on a `ListItem` shows that entry as a button in a [button group](../button-group/overview.md)
 
 ## HTML
 
-The site writes this HTML for it:
+The site renders it as this HTML:
 
 ```html
 <a class="mo-button mo-is-outlined" href="/buy/pro/">Buy Pro</a>

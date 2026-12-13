@@ -31,11 +31,11 @@ A header shown as a large flexible app bar, as JSON in the `data` column of its 
 
 ## Stored data
 
-- `componentType` is the only field that changes between the app bar variants. The header's button stays in `potentialAction`.
+- **Switching variants:** you change only `componentType`, and the header's button stays in `potentialAction`
 
 ## HTML
 
-The site writes this HTML for it:
+The site renders it as this HTML:
 
 ```html
 <header class="mo-app-bar mo-is-large-flexible">

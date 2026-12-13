@@ -1,6 +1,6 @@
 # Uncontained multi-aspect ratio carousel
 
-An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
+An uncontained multi-aspect ratio carousel, with `componentType: UncontainedMultiAspectRatioCarousel`, sizes each item's width to its image's aspect ratio
 
 ## Names and values
 
@@ -12,7 +12,7 @@ An uncontained multi-aspect ratio carousel is a carousel with `componentType: Un
 
 ## Example
 
-A `UncontainedMultiAspectRatioCarousel` block with 3 entries, as JSON in the `data` column of its row:
+An `UncontainedMultiAspectRatioCarousel` block with 3 entries, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -66,7 +66,14 @@ Each item's width follows its image's aspect ratio, from the `width` and `height
 
 ## HTML
 
-A carousel draws the stored data as this markup. The markup leaves out each item's image, the visually hidden "more" text in each link item, the `data-carousel-*` attributes, the previous and next buttons, and the page indicator. The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
+The site renders the block as this HTML. To keep the example short, it leaves out:
+
+- Each item's image
+- The visually hidden "more" text in each link item
+- The `data-carousel-*` attributes
+- The previous and next buttons, and the page indicator
+
+The `ul` has `tabindex="0"` only when no item holds anything that takes focus.
 
 ```html
 <div class="mo-carousel mo-is-multi-aspect" role="region" aria-roledescription="carousel" aria-label="Features">
@@ -110,7 +117,7 @@ A carousel draws the stored data as this markup. The markup leaves out each item
 
 ## Tokens
 
-A theme that draws this layout fills the carousel item tokens. The CSS writes dp values as CSS `px`.
+To change this layout in your theme, set the carousel item tokens. Material 3's dp values are written as CSS `px`.
 
 ```css
 :root {

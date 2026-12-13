@@ -1,6 +1,6 @@
 # Assist chip
 
-An assist chip starts a smart or automated action, like adding an event to a calendar
+An assist chip runs a quick action on the content, like adding an event to a calendar
 
 ## Names and values
 
@@ -11,7 +11,7 @@ An assist chip starts a smart or automated action, like adding an event to a cal
 
 ## Example
 
-The HTML of a assist chip:
+The HTML of an assist chip:
 
 ```html
 <button type="button" class="mo-chip mo-is-assist">

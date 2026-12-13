@@ -27,8 +27,8 @@ The HTML of a basic dialog:
 </dialog>
 ```
 
-- A promotion's `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons.
-- The dialog opens with `showModal()`, so the page behind it is inert.
+- **Promotion:** its `name` is the headline, its `description` the supporting text, its `image` the image at the top, and its `potentialAction` the buttons
+- **Opening:** the dialog opens with `showModal()`, so the page behind it is inert
 
 ## Tokens
 

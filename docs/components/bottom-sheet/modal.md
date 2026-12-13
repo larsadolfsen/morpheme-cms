@@ -1,6 +1,6 @@
 # Modal bottom sheet
 
-A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again
+A modal bottom sheet opens over a scrim, and you close it before you can use the page again
 
 ## Names and values
 
@@ -22,7 +22,7 @@ The HTML of a modal bottom sheet:
 </dialog>
 ```
 
-- The sheet opens with `showModal()`, so Escape closes it and the page behind it is inert.
+- **Opening:** the sheet opens with `showModal()`, so Escape closes it and the page behind it is inert
 
 ## Tokens
 
