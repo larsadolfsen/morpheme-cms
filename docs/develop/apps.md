@@ -23,7 +23,7 @@ The app's id is its folder name, `events`.
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the five preinstalled apps, `{ "installed": ["files", "redirects", "cookie-banner", "blog", "link-checker"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
-- **Preinstalled:** every new site has the [Files](../apps/files.md), [Redirects](../apps/redirects.md), [Cookie banner](../apps/cookie-banner.md), [Blog](../apps/blog.md), and [Link checker](../apps/link-checker.md) apps. Files, Redirects, and Cookie banner do [required jobs](#small-apps), so you can replace them but never remove them. Blog and Link checker are optional
+- **Preinstalled:** every new site has the [Files](../apps/files.md), [Redirects](../apps/redirects.md), [Cookie banner](../apps/cookie-banner.md), [Blog](../apps/blog.md), and [Link checker](../apps/link-checker.md) apps. Files and Redirects do [required jobs](#small-apps), so you can replace them but never remove them. Cookie banner, Blog, and Link checker are optional, because not every site needs them, like a site in a country without cookie rules
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
 - **Installing:** a person with the `apps` permission installs an app from the Appstore in the editor. An app is code, so installing it adds its folder to the site's code and deploys the site again through the [deploy interface](#the-deploy-interface). Then `morpheme setup` adds the app's settings row and any rows with fixed `@id`s that the app needs. See [CLI](cli.md)
@@ -80,8 +80,8 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 
 | Kind | Jobs | Removed | Replaced |
 | :--- | :--- | :--- | :--- |
-| Required | `files`, `redirects`, `cookie-banner` | Never | Yes. The preinstalled app is turned off and takes over again when the other app fails or is removed |
-| Optional | `blog`, `link-checker`, and every other job | Yes | Yes |
+| Required | `files`, `redirects` | Never | Yes. The preinstalled app is turned off and takes over again when the other app fails or is removed |
+| Optional | `blog`, `link-checker`, `cookie-banner`, and every other job | Yes | Yes |
 
 ## The deploy interface
 
