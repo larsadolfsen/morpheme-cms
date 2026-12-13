@@ -6,7 +6,7 @@ A filter chip narrows what a list shows, like the posts with one tag
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` |
+| Class | `mo-chip mo-is-filter` |
 | Tokens | `--mo-comp-filter-chip-*` |
 
 ## Example

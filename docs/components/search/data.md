@@ -1,10 +1,50 @@
 # Search
 
-What a search stores and reads: its names, values, and fields
+What the Search block stores, and what search reads
 
 ## Names and values
 
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+The Search block is a schema.org `SearchAction` in the header's `potentialAction`, beside its buttons. Search engines read the same action, so they can offer the site's search too.
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `@type` | `SearchAction` | schema.org, [SearchAction](https://schema.org/SearchAction) |
+| `componentType` | `SearchBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `name` | The search bar's hint text, like `Search the menu` | schema.org, [Thing](https://schema.org/Thing) |
+| `target` | The address of the results, with the search words in `{q}`, like `/search/?q={q}` | schema.org, [Action](https://schema.org/Action) |
+| `query-input` | `required name=q` | schema.org, [SearchAction](https://schema.org/SearchAction) |
+
+## Example
+
+The header with a Search block and a button, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "WPHeader",
+  "@id": "header",
+  "componentType": "SmallAppBar",
+  "potentialAction": [
+    {
+      "@type": "SearchAction",
+      "componentType": "SearchBar",
+      "name": "Search the menu",
+      "target": "/search/?q={q}",
+      "query-input": "required name=q"
+    },
+    {
+      "name": "Book a table",
+      "target": "/book/",
+      "componentType": "FilledButton"
+    }
+  ]
+}
+```
+
+## What search reads
+
+- **Pages and posts:** only published ones that are public, through the storage interface, so a visitor never finds a draft or a private document
+- **Fields:** each one's `name`, `description`, and `text`
+- **Results:** each match shows its `name` and `description`, and links to its `url`
 
 ## Read more
 
@@ -12,7 +52,7 @@ The site stores no data for it. Only its names in the markup and the theme are f
 
 ## What's missing
 
-None.
+- How the storage interface searches text on each service, for example with SQLite's full-text search.
 
 ## Open questions
 

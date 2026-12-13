@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-chip` |
-| Variant classes | Assist chip: `mo-is-assist`<br>Filter chip: none, the default<br>Input chip: `mo-is-input`<br>Suggestion chip: `mo-is-suggestion` |
+| Variant classes | Assist chip: `mo-is-assist`<br>Filter chip: `mo-is-filter`<br>Input chip: `mo-is-input`<br>Suggestion chip: `mo-is-suggestion` |
 | Tokens | `--mo-comp-assist-chip-*`, `--mo-comp-filter-chip-*`, `--mo-comp-input-chip-*`, `--mo-comp-suggestion-chip-*` |
 
 ## Markup
