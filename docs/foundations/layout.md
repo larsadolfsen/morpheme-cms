@@ -41,9 +41,9 @@ A block that shows a list at compact, filled cards from medium, and a data table
 
 ## Grid
 
-Most components place their entries on the column grid, which has 4 columns at compact, 8 at medium, and 12 at expanded and wider. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it:
+Most components place their entries on the column grid, which has 4 columns at compact, 8 at medium and expanded, and 12 at large and extra-large, as Material 3's layout grid shows. `columnSpan` sets how many grid columns each entry is wide, and the number of entries in a row follows from it:
 
-| `columnSpan` | Compact (4) | Medium (8) | Expanded and wider (12) |
+| `columnSpan` | Compact (4) | Medium and expanded (8) | Large and extra-large (12) |
 | :--- | :--- | :--- | :--- |
 | 4 | 1 per row | 2 per row | 3 per row |
 | 2 | 2 per row | 4 per row | 6 per row |
@@ -136,4 +136,4 @@ Blocks are edited inline, so a writer edits it like any table.
 
 ## Open questions
 
-- Is 12 columns right for a wide screen?
+None.

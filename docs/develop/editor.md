@@ -61,7 +61,7 @@ The editor's main menu:
 | One menu per [content type from an app](apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Templates, Collections, and Categories when its type has them |
 | Business | The business's details |
 | Style | The theme, colors, and icons |
-| Globals | Header, Footer, Sidebar, FAB, [Saved blocks](#saved-blocks) |
+| Globals | Header, Menu, Mobile menu, Footer, Sidebar, FAB, [Saved blocks](#saved-blocks) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings |
 
