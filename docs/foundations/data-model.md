@@ -300,7 +300,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds twenty-four fields of its own, named in schema.org's style, uses `additionalProperty` on a `Message`, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds twenty-five fields of its own, named in schema.org's style, uses `additionalProperty` on a `Message`, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -326,6 +326,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on a `Message` | A sent form's answers, each a `PropertyValue` | schema.org has `additionalProperty` on types like `Product` and `Place`, not on `Message` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or a navigation bar, `bar` | It's an instruction to the theme, not a fact about the content |

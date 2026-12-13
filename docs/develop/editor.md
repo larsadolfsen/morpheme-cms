@@ -11,7 +11,37 @@ https://example.com/editor/
 - **Sign-in:** a proven sign-in provider handles it, and Morpheme never keeps passwords of its own
 - **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../foundations/content-types.md#people), and your email and role are private. See [Public and private](../foundations/data-model.md#public-and-private)
 
-## Write
+## Roles
+
+Each account has one role, and the role decides what the person may do. The storage interface checks it on every operation, so no part of the site, the editor, or an app can go around it.
+
+Three roles come with every site:
+
+| Role | May |
+| :--- | :--- |
+| Admin | Everything: settings, the theme, apps, accounts, roles, and deleting for good |
+| Editor | Write, publish, and archive all content, edit globals and promotions, and read messages |
+| Writer | Write and save drafts of their own pages and posts. An editor or an admin publishes them |
+
+You can add roles of your own, like a shop manager who edits only products, by choosing the role's permissions:
+
+| Permission | Lets a person |
+| :--- | :--- |
+| `writeOwn` | Write and save their own pages and posts |
+| `writeAll` | Write and save any content |
+| `publish` | Publish and schedule content |
+| `archive` | Archive and restore content |
+| `delete` | Delete archived content for good |
+| `globals` | Edit the header, menus, footer, notice, and promotions |
+| `messages` | Read and delete messages from forms |
+| `settings` | Change the site's settings and theme |
+| `apps` | Install, set up, and remove apps |
+| `accounts` | Add accounts, and give them roles |
+
+- **Limited to types:** a role can be limited to some content types, like `Product`, so its permissions apply only to them
+- **Apps:** an app can add permissions for what it adds, like a booking app's `bookings`
+- **Admin:** keeps every permission, and a site always has at least one admin
+
 
 - **In place:** the editor shows a page as the site does, with the site's theme, and you type right on it
 - **Insert menu:** adds a block. Each [component](collections.md#components) is its own choice, such as Filled card or Data table
@@ -45,9 +75,8 @@ https://example.com/editor/
 ## What's missing
 
 - Live teamwork, planned after 1.0: you see who's editing the page, and the block or paragraph someone is editing is locked with their name until they leave it.
-- The roles, and what each role may do.
 
 ## Open questions
 
 - Which sign-in provider does Morpheme use, and does it work on every cloud?
-- Which roles does Morpheme have?
+- Can a role's permissions differ per page, like a writer who may edit one section of the site?
