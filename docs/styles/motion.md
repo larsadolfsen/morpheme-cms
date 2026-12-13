@@ -16,6 +16,8 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 | Token                                             | Role              | Base theme                         |
 | :------------------------------------------------ | :---------------- | :--------------------------------- |
+| `--mo-sys-motion-ease`                            | Morpheme's choice | Its fallback where it is read      |
+| `--mo-sys-motion-ease-quick`                      | Morpheme's choice | Its fallback where it is read      |
 | `--mo-sys-motion-spring-default-effects`          | Morpheme's choice | `240ms cubic-bezier(0.2, 0, 0, 1)` |
 | `--mo-sys-motion-spring-default-effects-duration` | Morpheme's choice | `240ms`                            |
 | `--mo-sys-motion-spring-default-spatial`          | Morpheme's choice | `320ms cubic-bezier(0.2, 0, 0, 1)` |
@@ -23,9 +25,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 | `--mo-sys-motion-spring-fast-effects`             | Morpheme's choice | `150ms cubic-bezier(0.2, 0, 0, 1)` |
 | `--mo-sys-motion-spring-fast-effects-duration`    | Morpheme's choice | `150ms`                            |
 | `--mo-sys-motion-spring-fast-spatial`             | Morpheme's choice | `230ms cubic-bezier(0.2, 0, 0, 1)` |
-| `--mo-sys-motion-spring-fast-spatial-damping`     | Motion            | Missing                            |
 | `--mo-sys-motion-spring-fast-spatial-duration`    | Morpheme's choice | `230ms`                            |
-| `--mo-sys-motion-spring-fast-spatial-stiffness`   | Motion            | Missing                            |
 | `--mo-sys-motion-spring-slow-effects`             | Morpheme's choice | `330ms cubic-bezier(0.2, 0, 0, 1)` |
 | `--mo-sys-motion-spring-slow-effects-duration`    | Morpheme's choice | `330ms`                            |
 | `--mo-sys-motion-spring-slow-spatial`             | Morpheme's choice | `490ms cubic-bezier(0.2, 0, 0, 1)` |
@@ -39,7 +39,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## What's missing
 
-- A value in the base theme for the 2 tokens marked Missing. The base theme gives every token a value.
+None.
 
 ## Open questions
 

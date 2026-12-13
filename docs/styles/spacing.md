@@ -14,44 +14,26 @@ A component reads the tokens by name, so it fits every theme:
 
 A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below. A token marked "Morpheme's choice" is one of Morpheme's own.
 
-| Token                           | Role              | Base theme |
-| :------------------------------ | :---------------- | :--------- |
-| `--mo-ref-space-0`              | Morpheme's choice | `0px`      |
-| `--mo-ref-space-25`             | Morpheme's choice | `2px`      |
-| `--mo-ref-space-50`             | Morpheme's choice | `4px`      |
-| `--mo-ref-space-75`             | Morpheme's choice | `6px`      |
-| `--mo-ref-space-100`            | Morpheme's choice | `8px`      |
-| `--mo-ref-space-125`            | Morpheme's choice | `10px`     |
-| `--mo-ref-space-150`            | Morpheme's choice | `12px`     |
-| `--mo-ref-space-175`            | Morpheme's choice | `14px`     |
-| `--mo-ref-space-200`            | Morpheme's choice | `16px`     |
-| `--mo-ref-space-250`            | Morpheme's choice | `20px`     |
-| `--mo-ref-space-300`            | Morpheme's choice | `24px`     |
-| `--mo-ref-space-400`            | Morpheme's choice | `32px`     |
-| `--mo-ref-space-450`            | Morpheme's choice | `36px`     |
-| `--mo-ref-space-500`            | Morpheme's choice | `40px`     |
-| `--mo-ref-space-600`            | Morpheme's choice | `48px`     |
-| `--mo-ref-space-700`            | Morpheme's choice | `56px`     |
-| `--mo-ref-space-800`            | Morpheme's choice | `64px`     |
-| `--mo-ref-space-900`            | Morpheme's choice | `72px`     |
-| `--mo-sys-measurement-space0`   | Spacing           | Missing    |
-| `--mo-sys-measurement-space25`  | Spacing           | Missing    |
-| `--mo-sys-measurement-space50`  | Spacing           | Missing    |
-| `--mo-sys-measurement-space75`  | Spacing           | Missing    |
-| `--mo-sys-measurement-space100` | Spacing           | Missing    |
-| `--mo-sys-measurement-space125` | Spacing           | Missing    |
-| `--mo-sys-measurement-space150` | Spacing           | Missing    |
-| `--mo-sys-measurement-space175` | Spacing           | Missing    |
-| `--mo-sys-measurement-space200` | Spacing           | Missing    |
-| `--mo-sys-measurement-space250` | Spacing           | Missing    |
-| `--mo-sys-measurement-space300` | Spacing           | Missing    |
-| `--mo-sys-measurement-space400` | Spacing           | Missing    |
-| `--mo-sys-measurement-space450` | Spacing           | Missing    |
-| `--mo-sys-measurement-space500` | Spacing           | Missing    |
-| `--mo-sys-measurement-space600` | Spacing           | Missing    |
-| `--mo-sys-measurement-space700` | Spacing           | Missing    |
-| `--mo-sys-measurement-space800` | Spacing           | Missing    |
-| `--mo-sys-measurement-space900` | Spacing           | Missing    |
+| Token                | Role              | Base theme |
+| :------------------- | :---------------- | :--------- |
+| `--mo-ref-space-0`   | Morpheme's choice | `0px`      |
+| `--mo-ref-space-25`  | Morpheme's choice | `2px`      |
+| `--mo-ref-space-50`  | Morpheme's choice | `4px`      |
+| `--mo-ref-space-75`  | Morpheme's choice | `6px`      |
+| `--mo-ref-space-100` | Morpheme's choice | `8px`      |
+| `--mo-ref-space-125` | Morpheme's choice | `10px`     |
+| `--mo-ref-space-150` | Morpheme's choice | `12px`     |
+| `--mo-ref-space-175` | Morpheme's choice | `14px`     |
+| `--mo-ref-space-200` | Morpheme's choice | `16px`     |
+| `--mo-ref-space-250` | Morpheme's choice | `20px`     |
+| `--mo-ref-space-300` | Morpheme's choice | `24px`     |
+| `--mo-ref-space-400` | Morpheme's choice | `32px`     |
+| `--mo-ref-space-450` | Morpheme's choice | `36px`     |
+| `--mo-ref-space-500` | Morpheme's choice | `40px`     |
+| `--mo-ref-space-600` | Morpheme's choice | `48px`     |
+| `--mo-ref-space-700` | Morpheme's choice | `56px`     |
+| `--mo-ref-space-800` | Morpheme's choice | `64px`     |
+| `--mo-ref-space-900` | Morpheme's choice | `72px`     |
 
 ## Read more
 
@@ -61,7 +43,7 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 
 ## What's missing
 
-- A value in the base theme for the 18 tokens marked Missing. The base theme gives every token a value.
+None.
 
 ## Open questions
 

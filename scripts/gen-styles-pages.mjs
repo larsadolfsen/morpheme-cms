@@ -1,8 +1,9 @@
-// Writes docs/styles/<style>.md: every --mo-sys- token of one style, with its Material 3 role and its value in the base theme, so the
-// Styles pages on morpheme.dev can't drift from the theme (skill `docs`). A token comes from Material 3's token file (docs/m3-tokens/)
-// or from the theme's token folders; its value is the base theme's default, as gen-token-registry.mjs finds it, and the colors are the
+// Writes docs/styles/<style>.md: every --mo-sys- token of one style that the base theme sets or that the package reads, with its Material 3
+// role and its value in the base theme, so the Styles pages on morpheme.dev can't drift from the theme (skill `docs`). A token read but not
+// set is marked Missing. Its value is the base theme's default, as gen-token-registry.mjs finds it, and the colors are the
 // standard colors a new site has, in light and dark mode.
 // Run: node scripts/gen-styles-pages.mjs (writes the pages); `--check` fails if they are out of date (npm run check:styles-pages).
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,25 +92,40 @@ function baseValue(found, name) {
   return origin && byOrigin[origin].find((d) => d.rootRule).value;
 }
 
-const cell = (v) => (v === undefined ? 'Missing' : `\`${v.replaceAll('|', '\\|').replace(/\s+/g, ' ')}\``);
+const cell = (v) =>
+  v === undefined ? 'Missing' : v === null ? 'Its fallback where it is read' : `\`${v.replaceAll('|', '\\|').replace(/\s+/g, ' ')}\``;
+
+/** Every token the package's code reads with `var()`, outside its tests: `true` when one reading has no fallback. */
+function readTokens() {
+  const files = execFileSync('git', ['ls-files', 'theme', 'src', 'lib', 'defaults'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => /\.(css|tsx?|mjs|astro)$/.test(f) && !/\.test\./.test(f));
+  const out = new Map();
+  for (const f of files)
+    for (const m of readFileSync(join(root, f), 'utf8').matchAll(/var\((--mo-[a-z0-9-]*[a-z0-9])\s*([,)])/g))
+      out.set(m[1], out.get(m[1]) || m[2] === ')');
+  return out;
+}
+
+/** A token's value: the base theme's, else null when every reading has a fallback, else undefined (missing). */
+const valueOf = (found, read, name) => baseValue(found, name) ?? (read.get(name) === false ? null : undefined);
 
 /** The Markdown of one Styles page. */
-function page(style, found, colors) {
+function page(style, found, colors, read) {
   const m3 = m3Tokens(style.sets);
-  const names = new Set([
-    ...m3.keys(),
-    ...Object.keys(found).filter((n) => n.startsWith(style.prefix) || (style.own && n.startsWith(style.own))),
-  ]);
+  const ours = (n) => n.startsWith(style.prefix) || (style.own && n.startsWith(style.own));
   const color = style.file === 'color';
+  const set = (n) => n in found || (color && n.slice(style.prefix.length) in colors.light);
+  const names = new Set([...m3.keys(), ...Object.keys(found), ...read.keys()].filter((n) => ours(n) && (set(n) || read.has(n))));
   const rows = [...names]
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .map((name) => {
       const role = m3.has(name) ? m3.get(name) || style.title : "Morpheme's choice";
       if (color) {
         const r = name.slice(style.prefix.length);
-        return `| \`${name}\` | ${role} | ${cell(colors.light[r] ?? baseValue(found, name))} | ${cell(colors.dark[r] ?? baseValue(found, name))} |`;
+        return `| \`${name}\` | ${role} | ${cell(colors.light[r] ?? valueOf(found, read, name))} | ${cell(colors.dark[r] ?? valueOf(found, read, name))} |`;
       }
-      return `| \`${name}\` | ${role} | ${cell(baseValue(found, name))} |`;
+      return `| \`${name}\` | ${role} | ${cell(valueOf(found, read, name))} |`;
     });
   const head = color
     ? '| Token | Role | Light | Dark |\n| :--- | :--- | :--- | :--- |'
@@ -143,7 +159,7 @@ ${rows.join('\n')}
 
 ## What's missing
 
-${missing ? `- A value in the base theme for the ${missing} tokens marked Missing. The base theme gives every token a value.` : 'None.'}
+${missing ? `- A value in the base theme for ${missing === 1 ? 'the token' : `the ${missing} tokens`} marked Missing. The base theme gives a value to every token it reads.` : 'None.'}
 
 ## Open questions
 
@@ -156,12 +172,13 @@ None.
 const check = process.argv.includes('--check');
 const found = declarations();
 const colors = await standardColors();
+const read = readTokens();
 const options = { ...(await prettier.resolveConfig(join(root, 'docs/styles/color.md'))), parser: 'markdown' };
 const stale = [];
 mkdirSync(join(root, 'docs/styles'), { recursive: true });
 for (const style of STYLES) {
   const file = join(root, 'docs/styles', `${style.file}.md`);
-  const text = await prettier.format(page(style, found, colors), options);
+  const text = await prettier.format(page(style, found, colors, read), options);
   if (check) {
     if (!existsSync(file) || readFileSync(file, 'utf8') !== text) stale.push(`docs/styles/${style.file}.md is out of date`);
   } else writeFileSync(file, text);
