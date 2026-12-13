@@ -4,7 +4,7 @@ What a radio button stores and reads: its names, values, and fields
 
 ## Names and values
 
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+A radio button is one choice of a form field with `componentType: RadioButton`. The field stores its choices in `valueOptions`, and the sent message stores the one the visitor picked under the field's `valueName`. See [Form](../form/data.md).
 
 ## Read more
 

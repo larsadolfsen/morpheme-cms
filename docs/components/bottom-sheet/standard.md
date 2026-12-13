@@ -14,15 +14,13 @@ A standard bottom sheet sits along the lower edge, and the page behind it still 
 The HTML of a standard bottom sheet:
 
 ```html
-<div class="mo-sheet mo-is-bottom mo-is-standard mo-action-bar" role="region" aria-label="Book">
-  <div class="mo-toolbar mo-is-docked" role="toolbar" aria-label="Book">
-    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
-    <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
-  </div>
+<div class="mo-sheet mo-is-bottom mo-is-standard" role="region" aria-label="Book">
+  <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
+  <a class="mo-button mo-is-outlined" href="tel:+4512345678">Call</a>
 </div>
 ```
 
-- **Action bar:** this example is the action bar, a promotion that shows its buttons in a [docked toolbar](../toolbar/docked.md) on a phone
+- **Only buttons:** this example is a promotion with only its buttons, `componentType: StandardBottomSheet`, along the bottom of a phone's screen
 
 ## Tokens
 

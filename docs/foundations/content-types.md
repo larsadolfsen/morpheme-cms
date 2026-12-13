@@ -142,7 +142,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
 - **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
 - **Notice:** its text is in `description`, and the time it stops showing is in `expires`
-- **Promotion:** its `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+- **Promotion:** its `componentType` says how it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. It needs only its buttons in `potentialAction`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
 - **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
 
 ### The site and the business
