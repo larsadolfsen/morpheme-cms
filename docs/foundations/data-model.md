@@ -286,7 +286,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-three fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. Morpheme adds twenty-two fields of its own for that, named in schema.org's style, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -310,7 +310,6 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem`: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
-| `imageChosen` | On a page or post: `true` when the writer chose the featured image in `image`, so the editor keeps it | It's an instruction to the editor, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |

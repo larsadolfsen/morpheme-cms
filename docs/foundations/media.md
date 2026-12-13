@@ -88,8 +88,10 @@ A page or post has one featured image, in its own `image`. It represents the pag
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
 - `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
-- **Chosen:** when the writer chooses an image, `image` holds it, and `imageChosen` is `true`
-- **Worked out:** when the writer hasn't, the editor puts the first image in the page's image blocks that isn't marked `decorative` in `image` on every save, so it follows the content without an extra query
+- **Choose it:** in the page's settings, from the media library, or with **Use as featured image** on an image block. Each one writes the image's reference to the page's `image`
+- **First save:** when a page has no `image`, the editor sets it to the first image in the page's image blocks that isn't marked `decorative`
+- **After that** it stays until you change it, so the image you see in the page's settings is always the one the site uses
+- When the image it points to is deleted for good, `image` is cleared, and the next save fills it again
 - A page with no images has no featured image
 
 ### Share image
