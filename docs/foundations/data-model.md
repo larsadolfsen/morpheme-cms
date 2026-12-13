@@ -122,7 +122,7 @@ A `FilledCard` block that shows the three newest posts, as JSON in the `data` co
 - **One look:** a read item has no `ListItem` of its own, so the look is set on the block and is the same for all of them
 - **One or the other:** a block has either `source` or `itemListElement`, never both
 - **Never silent:** before you change from stored to read entries, the editor asks, and the stored entries stay in the data
-- **The collection:** what the block reads, like the blog's posts or an app's recipes, is a [collection](../develop/apps.md#collections), schema.org's `DataFeed`, not the block. A block that reads one is a dynamic list
+- **What it reads:** a content type, like the blog's posts or an app's recipes, or one of its [collections](content-types.md#collections-categories-and-tags). A block that reads one is a dynamic list
 
 ## Entries
 
@@ -223,7 +223,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | :--- | :--- |
 | `id` | The `@id`, which never changes. The primary key |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
-| `url` | The address of a page, post, collection item with a page, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
+| `url` | The address of a page, post, item with a page, or collection page, and unique. Empty for every other row: blocks, globals, settings, people, and messages. A block is reached through its page's address and its `@id`, like `/menu/#b4m9`. A block's own `url` field, like a list's page with all its items, stays in `data` |
 | `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
@@ -288,7 +288,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds twenty-nine fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds thirty fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -300,7 +300,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `singleOpen` | On the `ItemList`: an expandable list keeps only one row open at a time | schema.org has no field for how a list behaves |
 | `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
 | `breakpoints` | On the `ItemList`: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
-| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from a collection |
+| `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
+| `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |
 | `templateFor` | On a template: what its pages show, like `BlogPosting`, `Product`, or `CollectionPage` | schema.org has no field for a page that lays out other pages |
 | `template` | On an item with a page: the template it uses, as a reference like `{ "@id": "t4k8" }`. Without it, the item uses its type's default | schema.org has no field for the layout a page uses |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |
@@ -318,7 +319,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
-| `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a collection's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
+| `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or a navigation bar, `bar` | It's an instruction to the theme, not a fact about the content |
 | `colorSource` | On the `WebSite`: the source color the site's color scheme is made from, like `#1a73e8` | It's an instruction to the theme, not a fact about the content |
 | `tokenValues` | On the `WebSite`: design tokens the site changes, by name, like `{ "--mo-sys-shape-corner-large": "24px" }`. Only Material 3 token names are accepted, and each value must fit the token's type | It's an instruction to the theme, not a fact about the content |
@@ -326,7 +327,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## Read more
 
-- [Content types](content-types.md), for the type of each page, post, collection item, global, and `item`, and for prices
+- [Content types](content-types.md), for the type of each page, post, item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
 - [Blocks](../develop/blocks.md), for each kind of block and the components that show it

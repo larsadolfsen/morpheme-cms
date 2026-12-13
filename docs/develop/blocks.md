@@ -104,7 +104,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 
 ## Read entries
 
-A block can read its entries from a [collection](apps.md#collections), like the blog's posts or an app's recipes, instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](../foundations/content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {

@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts, and collections, at `/editor/` on the site itself
+The editor is where a site's writers make and publish pages, posts, and the content types apps add, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/
@@ -58,7 +58,7 @@ The **Content** menu holds everything a writer makes:
 | :--- | :--- |
 | Pages | The site's pages |
 | Blog posts | The posts |
-| One item per collection | Each [collection](apps.md#collections) with its own item, like Products or Recipes |
+| One item per content type | Each [content type from an app](apps.md#content-types-from-apps), like Products or Recipes, with its items and its [collections](../foundations/content-types.md#collections-categories-and-tags) |
 | Templates | The [templates](../foundations/content-types.md#templates) |
 | Promotion | The promotions |
 | Tags | The tags of posts and pages |
@@ -68,7 +68,7 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 
 ## Templates
 
-**Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each collection, like Products, and the pages apps add, like a checkout.
+**Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each content type, like Products, and the pages apps add, like a checkout.
 
 - **Edit:** a template opens like a page, with one of its items filled in
 - **Default:** you choose one template per type as the default
@@ -94,7 +94,7 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 
 ## Read more
 
-- [Data](data.md), for how pages, posts, and collections are stored and saved
+- [Data](data.md), for how pages, posts, and other content types are stored and saved
 - [Data model](../foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Blocks](blocks.md), for the components the insert menu offers
 - [Themes](themes.md), for how the site's theme and the editor's theme are chosen
