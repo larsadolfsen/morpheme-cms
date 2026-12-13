@@ -22,7 +22,6 @@ The app's id is its folder name, `events`.
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **Build or buy:** anyone can build any app, alone or with an AI. An app from the Appstore is kept up to date for you: its author updates it when Morpheme changes, fixes it when it breaks, and the app checks test each version before it reaches your site. An app you build is yours to keep working
 - **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has `{ "installed": [] }`, and a site with Events installed and turned off has `{ "installed": ["events"], "off": ["events"] }`
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
@@ -37,7 +36,7 @@ A dynamic list is a collection of items of one schema.org type, like recipes, ev
 - **Pages:** optional. A list with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. A list of team members can have no pages
 - **Showing it:** any Entries block shows the list by [reading its entries](../foundations/data-model.md#read-entries) from it, as cards, a list, a carousel, or a table. An entry in any list can also [refer to](../foundations/data-model.md#references) one item by `@id`
 - **Editor:** each list has its own screen, where a person makes, edits, and archives its items
-- **Stored entries stay free:** a block's own entries, typed in on the page, need no dynamic list
+- **Stored entries:** a block's own entries, typed in on the page, need no dynamic list
 
 ### Types come from the catalog
 
