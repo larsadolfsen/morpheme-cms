@@ -64,7 +64,14 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 - **Through lists, not each other:** apps work together through the dynamic lists they share. A cart and a checkout both read the products list, so neither needs the other's code
 - **Needs:** an app that can't work without another names it in `requires`, like a checkout that needs a payment app, and the Appstore installs both
 - **Bundles:** the Appstore offers a bundle, like a shop, that installs a set of apps in one step. Each app in it is installed on its own, so you can turn one off or replace it, and the rest keep working
-- **One app per job:** an app names its job in `job`, like `checkout`. Only one app per job is active. When you activate another checkout, the one before is turned off and keeps its folder, settings, and data
+- **Jobs:** an app names its job in `job`, like `checkout`. Morpheme's list of jobs says how many apps may do each one at a time:
+
+| Job | Active apps | Example |
+| :--- | :--- | :--- |
+| One app | One | A checkout, redirects, a sitemap |
+| Several apps | Any number | Payment methods, like a card and a bank transfer |
+
+- **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
 
 ## The deploy interface
 
@@ -101,7 +108,7 @@ Code reaches a site only through the deploy interface, the same way content reac
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
-| `job` | no | The one job the app does, like `checkout` or `redirects`. Only one active app has each job. See [Small apps](#small-apps) |
+| `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
 | `dynamicLists` | no | The dynamic lists it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Dynamic lists](#dynamic-lists) |
 | `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
