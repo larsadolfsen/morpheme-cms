@@ -87,8 +87,9 @@ A page or post has one featured image, in its own `image`. It represents the pag
 
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
-- When the writer chooses an image, `image` holds it
-- When the writer hasn't, the featured image is the first image in the page's image blocks that isn't marked `decorative`. That holds on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page. The editor works out the image on every save, so it follows the content
+- `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
+- **Chosen:** when the writer chooses an image, `image` holds it, and `imageChosen` is `true`
+- **Worked out:** when the writer hasn't, the editor puts the first image in the page's image blocks that isn't marked `decorative` in `image` on every save, so it follows the content without an extra query
 - A page with no images has no featured image
 
 ### Share image
@@ -97,7 +98,6 @@ The image social media shows when a page is shared is its `shareImage`, a use of
 
 1. `shareImage`, when the writer chose one
 2. The featured image in `image`
-3. The first image in the page's image blocks that isn't marked `decorative`
 
 `shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
 
@@ -115,7 +115,6 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 ## What's missing
 
-- Where the featured image the editor works out is stored, now that there's no index, while `image` holds only the writer's choice.
 - Later: whether the site check warns about a video without captions.
 - Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`.
 
