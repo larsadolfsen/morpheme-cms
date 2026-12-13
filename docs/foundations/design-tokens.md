@@ -1,6 +1,6 @@
 # Design tokens
 
-Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names.
+Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names
 
 ```css
 :root {

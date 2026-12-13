@@ -1,6 +1,6 @@
 # Layout
 
-A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size.
+A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size
 
 A block that shows a list at compact, filled cards from medium, and a data table from expanded, as JSON in the `data` column of its row, with its entries left out:
 

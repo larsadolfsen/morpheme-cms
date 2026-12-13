@@ -1,6 +1,6 @@
 # Accessibility
 
-The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page.
+The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
 
 ```html
 <img src="/media/pro.webp" alt="The Pro plan's dashboard on a laptop.">

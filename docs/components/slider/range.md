@@ -1,6 +1,6 @@
 # Range slider
 
-A range slider chooses a start and an end value with two handles.
+A range slider chooses a start and an end value with two handles
 
 ## Names and values
 
@@ -127,7 +127,7 @@ To change the range slider in your theme, set these tokens in its `styles/global
 
 ## Read more
 
-- [Slider](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Slider](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/sliders/specs) and [Guidelines](https://m3.material.io/components/sliders/guidelines) of sliders in Material 3, for the variant's color roles, measurements, and when to use it
 

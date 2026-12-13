@@ -1,6 +1,6 @@
 # Standard button group
 
-A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
+A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons
 
 ## Names and values
 
@@ -90,7 +90,7 @@ A theme that uses the standard button group fills these tokens for the small siz
 
 ## Read more
 
-- [Button group](overview.md), for the fields a button group reads, its accessibility, and its deviations from Material 3
+- [Button group](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a button group reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets
 

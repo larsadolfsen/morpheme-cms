@@ -1,6 +1,6 @@
 # Expanded navigation rail
 
-An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections.
+An expanded navigation rail is a wider column with each destination's icon beside its label, and room for sections
 
 ## Names and values
 
@@ -67,7 +67,7 @@ To change the expanded navigation rail in your theme, set these tokens in its `s
 
 ## Read more
 
-- [Navigation rail](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Navigation rail](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/navigation-rail/specs) and [Guidelines](https://m3.material.io/components/navigation-rail/guidelines) of navigation rails in Material 3, for the variant's color roles, measurements, and when to use it
 

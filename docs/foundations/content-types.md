@@ -1,8 +1,8 @@
 # Content types
 
-Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
+Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
-A post's fields, as JSON in the `data` column of its row, with its text left out:
+A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 
 ```json
 {
@@ -16,7 +16,8 @@ A post's fields, as JSON in the `data` column of its row, with its text left out
   "keywords": ["recipes", "vegan"],
   "focusKeyword": "vegan lasagne",
   "relatedKeywords": ["lasagne without cheese"],
-  "creativeWorkStatus": "Published"
+  "creativeWorkStatus": "Published",
+  "text": "Layer the sauce, the pasta, and the vegetables.\n\n::block{#b2v6}"
 }
 ```
 
@@ -30,7 +31,7 @@ Each page, post, and product has a schema.org type. Its fields use that type's n
 | Post | `BlogPosting` | `datePublished`, `author` |
 | Product | `Product` | `offers` |
 
-Every type shares `@id`, `name`, `description`, `image`, and `url`.
+Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 ### Page types
 
@@ -63,25 +64,73 @@ A post or page has tags and SEO words. They're separate, and the writer fills ea
 
 `keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do, not what the content is.
 
+### People
+
+An author is a `Person` row, with a short `@id`. A post names its author by that `@id`, like `"author": { "@id": "u5n2" }`:
+
+```json
+{
+  "@type": "Person",
+  "@id": "u5n2",
+  "name": "Sam Rivera",
+  "description": "Writes about food and the harbor.",
+  "image": { "@id": "m8k4" },
+  "url": "/authors/sam-rivera/"
+}
+```
+
+- A `Person` is public: the JSON-LD publishes it as the post's `author`
+- **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. See [Public and private](data-model.md#public-and-private)
+- A guest author is a `Person` without those fields, so they can't sign in
+
 ## Globals
 
 Globals are shown across the site, not in one page's blocks. Each one's data has a schema.org type in `@type`:
 
-| Editor name | `@type` | Shown by |
-| :--- | :--- | :--- |
-| Header | `WPHeader` | [App bar](../components/app-bar/overview.md) |
-| Menu | `SiteNavigationElement` | [App bar](../components/app-bar/overview.md), [Navigation drawer](../components/navigation-drawer/overview.md), and [Menu](../components/menu/overview.md) |
-| Mobile menu | `SiteNavigationElement` | [Tabs](../components/tabs/overview.md) |
-| Footer | `WPFooter` | [Footer](../components/footer/overview.md) |
-| Sidebar | `WPSideBar` | [Side sheet](../components/side-sheet/overview.md) |
-| Notice | `SpecialAnnouncement` | [Banner](../components/banner/overview.md) |
-| Promotions | `WebPageElement` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
+| Editor name | `@type` | `@id` | Shown by |
+| :--- | :--- | :--- | :--- |
+| Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
+| Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
+| Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
+| Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
+| Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
+| Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
+- **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
+- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
 - WP in `WPHeader`, `WPFooter`, and `WPSideBar` means web page, not WordPress. They're schema.org's own names
 - The editor shows the plain names. Only the data uses the schema.org types
 - A notice's text is in `description`, and the time it stops showing is in `expires`
 - A promotion's `componentType` says how it opens: `Dialog` or `BottomSheet`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
 - Each component page has the global's fields, its stored JSON, and the markup the site writes
+
+### The site and the business
+
+The site's own settings and the business behind it are a row each too:
+
+| What | `@type` | `@id` | Holds |
+| :--- | :--- | :--- | :--- |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `revisionsKept`, and `mobileNavigation` |
+| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
+
+The site, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "WebSite",
+  "@id": "site",
+  "name": "Harbor Café",
+  "inLanguage": "en",
+  "url": "https://harborcafe.example",
+  "publisher": { "@id": "organization" },
+  "theme": "saturn"
+}
+```
+
+- **The theme** is chosen in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
+- **The business** is read by the footer, the header's phone button, and the JSON-LD, so its details are stored once
+- `theme` and `revisionsKept` are Morpheme's own fields, and the JSON-LD leaves them out
 
 ## Item types
 

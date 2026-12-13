@@ -1,6 +1,6 @@
 # Collections
 
-Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
+Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
 
 A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
 
@@ -103,7 +103,7 @@ A block can read its entries from the site instead of storing them. A `FilledCar
 
 - A block has either `source` or `itemListElement`, never both
 - It changes into any other component like a block with stored entries
-- The site reads the entries from the collection's index, so it never opens each post
+- The site reads only the fields a list shows from the entries' rows, with SQL
 
 ## Read more
 

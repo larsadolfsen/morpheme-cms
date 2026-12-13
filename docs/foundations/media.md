@@ -1,6 +1,6 @@
 # Media
 
-Images and videos are blocks of their own, and each use of an image points to its media record by `@id`.
+Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 
 An image block with 1 image, as JSON in the `data` column of its row:
 
@@ -50,7 +50,7 @@ An image use with its own crop, as JSON in the `item` that shows it:
 
 - The same image can be cropped and described differently in each place it's used. Alt text describes an image's purpose where it is
 - Changing the file or the default alt text in the media library changes every use that doesn't have its own
-- The [index](data-model.md#index) and the [published JSON-LD](data-model.md#published-data) hold the full `ImageObject`, filled in from the record and the use
+- The live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
 
 The `description` is the alt text. Whether an image is decorative is a setting of its own, `decorative`:
 
@@ -87,8 +87,11 @@ A page or post has one featured image, in its own `image`. It represents the pag
 
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 
-- When the writer chooses an image, `image` holds it
-- When the writer hasn't, the featured image is the first image in the page's image blocks that isn't marked `decorative`. That holds on cards, in the template, in the share image's fallback, and in the JSON-LD. `image` is left out of the stored page. The editor works out the image on every save and puts it in the [index](data-model.md#index), so it follows the content
+- `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
+- **Choose it:** in the page's settings, from the media library, or with **Use as featured image** on an image block. Each one writes the image's reference to the page's `image`
+- **First save:** when a page has no `image`, the editor sets it to the first image in the page's image blocks that isn't marked `decorative`
+- **After that** it stays until you change it, so the image you see in the page's settings is always the one the site uses
+- When the image it points to is deleted for good, `image` is cleared, and the next save fills it again
 - A page with no images has no featured image
 
 ### Share image
@@ -97,7 +100,6 @@ The image social media shows when a page is shared is its `shareImage`, a use of
 
 1. `shareImage`, when the writer chose one
 2. The featured image in `image`
-3. The first image in the page's image blocks that isn't marked `decorative`
 
 `shareImage` is used only for the page's `og:image` tag and is left out of the JSON-LD.
 

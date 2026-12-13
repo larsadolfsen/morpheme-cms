@@ -1,6 +1,6 @@
 # Modal side sheet
 
-A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again.
+A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again
 
 ## Names and values
 
@@ -65,7 +65,7 @@ To change the modal side sheet in your theme, set these tokens in its `styles/gl
 
 ## Read more
 
-- [Side sheet](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Side sheet](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/side-sheets/specs) and [Guidelines](https://m3.material.io/components/side-sheets/guidelines) of side sheets in Material 3, for the variant's color roles, measurements, and when to use it
 

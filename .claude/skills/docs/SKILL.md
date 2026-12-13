@@ -23,11 +23,14 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
 - One topic per file, for example `docs/data.md` and `docs/themes.md`.
 - morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
-- A component has a folder, `docs/components/<name>/`, with an overview and one page per variant:
+- A component has a folder, `docs/components/<name>/`, with four tabs, like a component on m3.material.io, and one page per variant. Each tab is a file, so an AI reads only the tab it needs:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is in one sentence and an example, its variants with their `componentType` values, how to add it, its markup, the fields it reads, what its code guarantees for accessibility, its deviations from Material 3, and Notes |
+| `overview.md` | Overview tab: what it is in one sentence, takeaways, its variants, where Morpheme uses it, and how to add it |
+| `data.md` | Data tab: the stored JSON, the names and values it stores, and the fields it reads |
+| `code.md` | Code tab: its class, variant classes and token names, its markup, and its tokens |
+| `accessibility.md` | Accessibility tab: what its markup and keys guarantee |
 | `<variant>.md` | one variant: its stored data, its full markup, and the tokens a theme fills. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
@@ -39,21 +42,22 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 - Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
 - Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
-- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example.
+- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
+- Start each tab's Read more with links to the other three tabs.
 - Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
 
 ## Voice
 
 Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a few of its real pages before you write (skill `material-3` says how). For grammar, code formatting and links, follow the [Google developer documentation style guide](https://developers.google.com/style).
 
-- Name a component in the plural, as Material 3 does: "Cards", not "Card".
+- Title a component page in the singular when you add one of it, like "Card" or "Button", and in the plural when you always get more than one, like "Tabs" or "Steps".
 - Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
 - Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
 - Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."
 - Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
 - Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
 - Use sentence case and full words: "for example", never "e.g.".
-- Don't copy Material 3's usage advice or its Do and Don't pairs. Link to them in Read more.
+- Never copy Material 3's text, not even one sentence: Google holds its copyright. Write every summary, takeaway, and explanation in your own words, and link to Material 3 in Read more for its usage advice and its Do and Don't pairs.
 
 ## Page content
 
@@ -64,7 +68,6 @@ Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a 
 - Describe how the CMS works or should work, never one site's content.
 - A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
-- Check every page against the live m3.material.io tabs, and list each departure in its "Deviations from Material 3" section.
+- Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
 - Morpheme follows Material 3 only. Never compare a component with Material 2.
 - End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.
-- A deviation table has the columns Material 3, Morpheme, and Why, without who approved it.

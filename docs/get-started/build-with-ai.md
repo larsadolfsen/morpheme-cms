@@ -1,6 +1,6 @@
 # Build with AI
 
-Morpheme gives an AI its docs, the site's content and names it already knows, so you can build a site by telling your AI what you want.
+Morpheme gives an AI its docs, the site's content and names it already knows, so you can build a site by telling your AI what you want
 
 ```text
 Read https://morpheme.dev/llms.txt and the pages it links that you need.

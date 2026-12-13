@@ -1,6 +1,6 @@
 # Secondary tabs
 
-Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen.
+Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen
 
 ## Names and values
 
@@ -66,7 +66,7 @@ To change the secondary tabs in your theme, set these tokens in its `styles/glob
 
 ## Read more
 
-- [Tabs](overview.md), for where Morpheme uses it, its accessibility, and its deviations from Material 3
+- [Tabs](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/tabs/specs) and [Guidelines](https://m3.material.io/components/tabs/guidelines) of tabs in Material 3, for the variant's color roles, measurements, and when to use it
 
