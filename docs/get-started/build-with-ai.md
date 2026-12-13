@@ -38,22 +38,22 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 
 | Tool | Gives |
 | :--- | :--- |
-| `site_info` | The site's name, language, theme and address, and how many pages, posts and apps it has |
-| `list_content` | The pages and posts, with their title, address, status and language |
-| `read_content` | One page or post: its fields, its text and its blocks |
+| `site_info` | The site's name, language, theme and address, its content types, and how many pages, posts, items of each content type, and apps it has |
+| `list_content` | The documents of one content type, like pages, posts, or recipes, with their title, address, status and language. It also lists templates, collections, and saved blocks, and takes a collection's `filter` |
+| `read_content` | One document, like a page, post, recipe, template, collection, or saved block: its fields, its text and its blocks |
 | `list_apps` | The installed apps, with their name, version and whether they're on |
 | `read_app_settings` | One app's settings, without its secrets |
-| `save_content` | Saves a page, post, or block as a draft, so the live site doesn't change |
+| `save_content` | Saves a document or a block as a draft, so the live site doesn't change: a page, a post, an item of any content type, a template, a collection, or a saved block |
 | `publish_content` | Publishes a draft, so the site shows it |
-| `archive_content` | Archives a page or post, so the site no longer shows it |
-| `restore_content` | Brings back an archived page or post |
+| `archive_content` | Archives a document, so the site no longer shows it |
+| `restore_content` | Brings back an archived document |
 | `upload_media` | Uploads an image or a video, and gives back its media record |
 | `save_app` | Sends an app, like one with a new kind of block, and deploys it to a preview of the site |
 | `save_theme` | Sends a theme, or changes to the site's own theme, and deploys it to a preview of the site |
 
 The write tools save through the storage interface, like the editor:
 
-- **Your role decides:** a Writer's assistant saves drafts of its own pages, and only a role that may publish can publish
+- **Your role decides:** a Writer's assistant saves drafts of its own pages, only a role that may publish can publish, and only a role with the `globals` permission changes a template
 - **Nothing is lost:** every save is a revision, so you can undo any change in the editor's history
 - **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good
 

@@ -37,6 +37,13 @@
 - [Spacing](styles/spacing.md): The spacing tokens: the steps of space between and inside components, with their values in the base theme
 - [Typography](styles/typography.md): The typography tokens: each style of Material 3's type scale, with its font, size, and weight in the base theme
 
+## Apps
+
+- [Blog](apps/blog.md): The Blog app adds posts, the blog page, and the blog block, and every new site has it installed
+- [Redirects](apps/redirects.md): The Redirects app shows a site's old addresses and where they lead, and every new site has it installed
+- [Link checker](apps/link-checker.md): The Link checker app shows the links between a site's pages and the ones that are broken, and every new site has it installed
+- [Cookie banner](apps/cookie-banner.md): The Cookie banner app asks visitors about cookies and keeps the site's list of cookies, and every new site has it installed
+
 ## Components
 
 - [App bar](components/app-bar/overview.md): The app bar is the header of every page, with the site's name, its main menu, and a button

@@ -53,9 +53,9 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
 | `get` | An `@id`, or a `url`, old addresses in `previousUrls` included | One document, or nothing |
-| `list` | A `@type`, a filter on fields, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
+| `list` | A `@type`, a `filter`, a sort, and a limit, or a search's words in `query` | The fields a list shows, for each document. With `query`, the documents that match, best match first |
 | `save` | Documents, like a page and its blocks, each with the `dateModified` it was opened at | The saved documents, or a conflict that names the documents someone else saved in between |
-| `publish` | An `@id` | The published document and its blocks, once the cache is cleared |
+| `publish` | An `@id` | The published document and its blocks, once the cache is cleared. Publishing a template changes every page that uses it |
 | `archive` | An `@id` | Done. Its blocks are archived with it |
 | `restore` | An archived document's `@id` | The document as it was |
 | `delete` | An archived document's `@id` | Done. The document, its blocks, and its revisions are gone for good, and for media, the file too |
@@ -65,6 +65,8 @@ The storage interface has nine operations. Each one takes `reader`, who's asking
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
+- **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and each service's implementation turns it into its own query
+- **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
 - **Search:** `list` with a `query` returns the search results. Each service's implementation searches its own way, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:

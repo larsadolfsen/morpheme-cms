@@ -127,7 +127,7 @@ Each block names the templates it may be placed on, and a template can require a
 | Block | May go on | Required on |
 | :--- | :--- | :--- |
 | Filled card, list, table, and every other entries block | Every page and template | |
-| The blog block | The blog's collection page | The blog's collection page |
+| The [Blog](../apps/blog.md) app's blog block | The blog's collection page | The blog's collection page |
 | An app's "Add to cart" block | The product template | |
 | An app's checkout block | The checkout page | The checkout page |
 

@@ -23,12 +23,12 @@ A post's fields, as JSON in the `data` column of its row. Its Markdown is in `te
 
 ## Pages and posts
 
-Each page and post has a schema.org type, and its fields use that type's names.
+Pages are built in, and posts come from the preinstalled [Blog](../apps/blog.md) app. Each has a schema.org type, and its fields use that type's names.
 
-| Content | Type | Fields it adds |
-| :--- | :--- | :--- |
-| Page | `WebPage` | |
-| Post | `BlogPosting` | `datePublished`, `author` |
+| Content | Type | Fields it adds | From |
+| :--- | :--- | :--- | :--- |
+| Page | `WebPage` | | The CMS |
+| Post | `BlogPosting` | `datePublished`, `author` | The Blog app |
 
 Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
@@ -43,7 +43,7 @@ Items of a content type are grouped in three ways, each its own thing:
 | Group | What it is | Stored | Example |
 | :--- | :--- | :--- | :--- |
 | Collection | A group with its own page, chosen by hand or by a filter. An item can be in many | A `CollectionPage` row | Gifts under 20 euros, Vegan recipes |
-| Category | The item's one place in a fixed tree | `category` on the item, on types schema.org lists it on, like `Product` and `Service` | Kitchen › Mugs |
+| Category | The item's one place in a fixed tree | `category` on types schema.org lists it on, like `Product` and `Service`, and `recipeCategory` on `Recipe`. A post has none | Kitchen › Mugs |
 | Tag | A loose word on the item | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
@@ -57,11 +57,11 @@ Every page is editable, including the pages that show one item. A template is a 
 
 | Content type | Item template | Collection page |
 | :--- | :--- | :--- |
-| Posts, built in | Post | Blog page at `/blog/`, and each tag page |
+| Posts, from the Blog app | Post | Blog page at `/blog/`, and each tag page |
 | Products, from an app | Product | Shop page and its collections |
 | Recipes, from an app | Recipe | Recipes page |
 
-- **Built in:** the page, the post, and the blog's collection page. Posts are the first content type with pages, and every other one follows the same rules
+- **Built in:** the page template. Posts, from the Blog app, follow the same rules as every other content type
 - **From an app's content type:** a content type with a `path` adds an item template and a collection page, which every collection of it uses
 - **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
 - **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
@@ -81,7 +81,7 @@ A page is a `WebPage` unless you give it a more specific type. You choose it in 
 | :--- | :--- | :--- |
 | No choice | Any page, and a post's page | `WebPage` |
 | Default pages | Home page | `WebPage` |
-| Default pages | Blog page | `CollectionPage`, with the `Blog` as its `mainEntity` |
+| The Blog app | Blog page | `CollectionPage`, with the `Blog` as its `mainEntity` |
 | Default pages | 404 page | `WebPage` |
 | Default pages | Contact page | `ContactPage` |
 | Default pages | About page | `AboutPage` |
