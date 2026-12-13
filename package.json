@@ -38,6 +38,7 @@
     "release-notes",
     "scripts",
     "!scripts/starter.mjs",
+    "!scripts/gen-styles-pages.mjs",
     "!scripts/check-starter.mjs",
     "!scripts/demo-build.mjs",
     "site",
