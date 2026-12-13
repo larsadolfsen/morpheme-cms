@@ -40,6 +40,8 @@ You sign in as you do in the editor, and the assistant works as you: it can do o
 | `archive_content` | Archives a page or post, so the site no longer shows it |
 | `restore_content` | Brings back an archived page or post |
 | `upload_media` | Uploads an image or a video, and gives back its media record |
+| `save_app` | Sends an app, like one with a new kind of block, and deploys it to a preview of the site |
+| `save_theme` | Sends a theme, or changes to the site's own theme, and deploys it to a preview of the site |
 
 The write tools save through the storage interface, like the editor:
 
@@ -48,6 +50,14 @@ The write tools save through the storage interface, like the editor:
 - **No deleting for good:** an assistant can archive, but only a person in the editor deletes for good
 
 See [Saving](../develop/data.md#saving).
+
+An app or a theme is code, so `save_app` and `save_theme` never change the live site:
+
+1. Morpheme checks the code, like any app or theme: an app against the app contract, a theme for its accessibility rating
+2. It deploys the site with the new code to a preview, and the assistant gives you the preview's address
+3. A person with the `apps` permission, an Admin by default, publishes it in the editor or through the assistant, and the site is deployed again
+
+Only a role with the `apps` permission can use these two tools. The site's colors and token values aren't code: they're site settings, so `save_content` changes them, within your role. See [Apps](../develop/apps.md) and [Themes](../develop/themes.md).
 
 **Settings** › **Assistants** lists the connected assistants, and **Disconnect** removes one.
 
