@@ -27,6 +27,15 @@
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
+## Styles
+
+- [Color](styles/color.md): The color tokens: each of Material 3's color roles, with the color a new site has in light and dark mode
+- [Elevation](styles/elevation.md): The elevation tokens: the levels a surface can lift above the page, with their values in the base theme
+- [Motion](styles/motion.md): The motion tokens: the springs that time every movement, with their values in the base theme
+- [Shape](styles/shape.md): The shape tokens: the corner sizes of every component, with their values in the base theme
+- [Spacing](styles/spacing.md): The spacing tokens: the steps of space between and inside components, with their values in the base theme
+- [Typography](styles/typography.md): The typography tokens: each style of Material 3's type scale, with its font, size, and weight in the base theme
+
 ## Components
 
 - [App bar](components/app-bar/overview.md): The app bar is the header of every page, with the site's name, its main menu, and a button

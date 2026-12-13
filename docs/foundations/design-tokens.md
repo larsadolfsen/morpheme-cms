@@ -27,7 +27,7 @@ To get a token's CSS name, take its Material 3 name, change the prefix from `md.
 | `md.comp.elevated-card.container.color` | `--mo-comp-elevated-card-container-color` |
 | `md.comp.button.filled.container.color` | `--mo-comp-button-filled-container-color` |
 
-Components read only these tokens, so any theme works with every component and every app. The base theme gives a value to every token that it or anything in it reads, so no component reads a token without one. The Styles pages, in `docs/styles/`, list every token with its role and its value in the base theme.
+Components read only these tokens, so any theme works with every component and every app. The base theme gives a value to every token that it or anything in it reads, so no component reads a token without one. The Styles pages list every token with its role and its value in the base theme: [Color](../styles/color.md), [Elevation](../styles/elevation.md), [Motion](../styles/motion.md), [Shape](../styles/shape.md), [Spacing](../styles/spacing.md), and [Typography](../styles/typography.md).
 
 ## Read more
 
@@ -37,7 +37,7 @@ Components read only these tokens, so any theme works with every component and e
 
 ## What's missing
 
-- The Styles pages in `docs/styles/`, which this page links to. They list every token with its role and its value in the base theme.
+- An Icons page in `docs/styles/`. Material 3 has no icon tokens, so it isn't generated with the others.
 
 ## Open questions
 
