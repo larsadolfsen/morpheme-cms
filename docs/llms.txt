@@ -135,6 +135,8 @@
 - [Expandable list: Data](components/expandable-list/data.md): What an expandable list stores and reads: its names, values, and fields
 - [Expandable list: Code](components/expandable-list/code.md): The markup, classes, and tokens of an expandable list
 - [Expandable list: Accessibility](components/expandable-list/accessibility.md): What an expandable list's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Segmented expandable list](components/expandable-list/segmented.md): A segmented expandable list block, with `componentType: SegmentedExpandableList`, shows each entry as a row on its own rounded surface, with a small gap between rows
+- [Standard expandable list](components/expandable-list/standard.md): A standard expandable list block, with `componentType: StandardExpandableList`, shows each entry as a row on the page, with a line between rows, and an open row gets a surface of its own
 - [Extended FAB](components/extended-fab/overview.md): An extended FAB is a floating button with an icon and a label, like an app's booking button
 - [Extended FAB: Data](components/extended-fab/data.md): What a Extended FAB stores and reads: its names, values, and fields
 - [Extended FAB: Code](components/extended-fab/code.md): The markup, classes, and tokens of a Extended FAB
