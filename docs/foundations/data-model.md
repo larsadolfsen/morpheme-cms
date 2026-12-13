@@ -216,19 +216,26 @@ Each page, post, block, global, and media record is one row in the site's databa
 
 Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
 
-### Accounts
+### Public and private
 
-Who can sign in is kept apart from the content, in an `accounts` table:
+Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents, and some fields, are private. The storage interface decides what each reader gets:
 
-| Column | Holds |
+| Reader | Gets |
 | :--- | :--- |
-| `id` | The sign-in provider's user ID |
-| `email` | The address the person signs in with |
-| `role` | What the person may do in the editor |
-| `person` | The `@id` of their [`Person`](content-types.md#people), when they write as an author |
+| A visitor, through the site | Published, public documents, without their private fields |
+| A signed-in account | What its `role` allows, private documents and fields included |
+| An app | What its access in `app.json` allows |
 
-- An account is never a document, so its email and role can't end up in the JSON-LD or an export
-- The storage interface reads and saves accounts apart from documents
+What's private is set by `@type`:
+
+| `@type` | Private |
+| :--- | :--- |
+| `Person` | `email`, `role`, and `identifier`, the sign-in provider's user ID |
+| `SoftwareApplication` | The whole document: an app's settings |
+| An action a visitor creates, like `AgreeAction` for a cookie consent or `ReserveAction` for a booking | The whole document |
+
+- **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the storage interface, so a private field never reaches the JSON-LD or a page
+- **Apps:** an app's `app.json` lists the private types and fields it adds
 
 ### Drafts and history
 

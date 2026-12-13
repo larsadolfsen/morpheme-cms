@@ -9,7 +9,7 @@ https://example.com/editor/
 ## Sign in
 
 - A proven sign-in provider handles sign-in. Morpheme never keeps passwords of its own.
-- Morpheme has its own accounts and roles, which decide who can write on the site. An account is private, and the author people see is a [`Person`](../foundations/content-types.md#people). See [Accounts](../foundations/data-model.md#accounts).
+- Morpheme has its own accounts and roles, which decide who can write on the site. Your account is your [`Person`](../foundations/content-types.md#people), and your email and role are private. See [Public and private](../foundations/data-model.md#public-and-private).
 
 ## Write
 

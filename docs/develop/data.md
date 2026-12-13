@@ -36,8 +36,10 @@ Morpheme has one storage interface, and it handles every read and every save of 
 
 | The interface | Does |
 | :--- | :--- |
-| Content | Reads, saves, lists, and deletes documents |
+| Content | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
+
+Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
 
 A site chooses a service for its content and one for its media, independently:
 
@@ -61,7 +63,7 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 
 | Layer | Returns |
 | :--- | :--- |
-| Storage interface | Each document exactly as it's stored, with references like `{ "@id": "m1fa" }` |
+| Storage interface | Each document as it's stored, with references like `{ "@id": "m1fa" }`, without what the reader may not see |
 | Live loader | The entry with every reference filled in from the rows it points to, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
 
 - **Themes and apps** get entries with their references filled in, and never look one up themselves

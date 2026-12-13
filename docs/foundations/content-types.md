@@ -80,8 +80,8 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 ```
 
 - A `Person` is public: the JSON-LD publishes it as the post's `author`
-- Who can sign in is an account, not a `Person`. See [Rows](data-model.md#rows)
-- A guest author is only a `Person`, without an account
+- **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. See [Public and private](data-model.md#public-and-private)
+- A guest author is a `Person` without those fields, so they can't sign in
 
 ## Globals
 

@@ -85,13 +85,15 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It gives each media file as an address the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 - The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
 - The storage interface handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
-- The storage interface returns each document exactly as it's stored. The live loader fills in references from the rows they point to, so themes and apps never look one up.
+- The storage interface returns each document as it's stored, without what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
 - There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
 - The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
 - History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
 - The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
-- An author is a public `Person` row. An account, who can sign in, is a row in a private `accounts` table with the sign-in provider's user ID, `email`, `role`, and the `@id` of its `Person`. An account is never a document.
+- Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
+- The storage interface decides what each reader gets. Every read says who's asking, and private documents and fields are left out for a reader who may not see them.
+- An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
