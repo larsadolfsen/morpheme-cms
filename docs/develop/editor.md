@@ -63,10 +63,8 @@ The **Content** menu holds everything a writer makes:
 | Promotion | The promotions |
 | Tags | The tags of posts and pages |
 | Files | Images and other files |
-| Internal links | Links between the site's pages |
-| Redirects | Old addresses and where they lead |
 
-A list of entries belongs to its block, so the menu has no item for lists.
+A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, each with its own page in the editor: a redirects app shows the old addresses in `previousUrls` and where they lead, and a link checker app shows the links between pages and the broken ones.
 
 ## Templates
 
