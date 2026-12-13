@@ -90,6 +90,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
 - A page keeps its old addresses in `previousUrls`. A redirect always goes straight to the current address, never through another redirect.
 - A save names the version the writer started from. When the document changed since, the storage interface refuses the save, and the editor merges the two by each entry's `@id`.
+- Planned after 1.0: live teamwork. A live session per page shows who's editing where and locks the block or paragraph each person is editing, so changes never clash. Blocks lock by their `@id`, and paragraphs of the text by their place. Each host implements one live interface, and a host without it falls back to save-and-merge.
 - History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
 - The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.

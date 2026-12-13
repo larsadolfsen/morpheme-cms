@@ -43,6 +43,7 @@ https://example.com/editor/
 
 ## What's missing
 
+- Live teamwork, planned after 1.0: you see who's editing the page, and the block or paragraph someone is editing is locked with their name until they leave it.
 - The roles, and what each role may do.
 
 ## Open questions
