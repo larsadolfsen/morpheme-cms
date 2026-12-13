@@ -90,7 +90,7 @@ Captions aren't required, so a writer can publish a video without them.
 
 ### Featured image
 
-A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is part of the design: the template for posts or pages shows it or leaves it out. Other images are in image blocks.
+A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is up to the [template](content-types.md#templates) for posts or pages, which shows it or leaves it out. Other images are in image blocks.
 
 The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
 

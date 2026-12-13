@@ -36,6 +36,23 @@ Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 Everything else with fields of its own, like recipes, events, or products, is a collection: all the items of one schema.org type, from Morpheme's catalog of definitions. An app or the owner installs it, and its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Collections](../develop/apps.md#collections).
 
+### Templates
+
+Every page is editable, including the pages that show one item of a collection. A template is a page you build from blocks in the editor, like any page, and every page of its kind uses it:
+
+| Collection | Item template | Collection page |
+| :--- | :--- | :--- |
+| Posts, built in | Post | Blog page at `/blog/`, and each tag page |
+| Products, from an app | Product | Shop and category pages |
+| Recipes, from an app | Recipe | Recipes page |
+
+- **Built in:** the page, the post, and the blog's collection page. Posts are the first collection, and every other collection follows the same rules
+- **From a collection:** a collection with a `path` adds an item template and a collection page
+- **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
+- **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
+- **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
+- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
+
 ### Page types
 
 A page is a `WebPage` unless you give it a more specific type. You choose it in one of two places, and the CMS never guesses:

@@ -122,8 +122,8 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 | Folder or file | Adds |
 | :--- | :--- |
-| `blocks/<type>/` | A block, with its markup and its editor form. Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
-| `pages/` | Pages on the site, such as `/events/` |
+| `blocks/<type>/` | A block, with its markup, its editor form, and the templates it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
+| `pages/` | The [templates](../foundations/content-types.md#templates) it adds: an item template and a collection page for each collection with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
 | `worker.js` | Routes under `/api/<id>/` on the site's Worker, and tasks it runs each hour |
