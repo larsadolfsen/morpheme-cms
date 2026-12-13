@@ -22,7 +22,8 @@ The HTML of a filter chip:
 ```
 
 - **Core:** filtering by tag is core, so any list of entries can show filter chips, like a blog's posts or a block of images
-- **Blog page:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
+- **Tag pages:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
+- **Grid layout:** a block on the [grid](../../foundations/layout.md#grid) offers filter chips of its entries' tags. Each chip is a button that narrows the block on the same page, and `aria-pressed` marks the chosen chip
 
 ## Tokens
 
