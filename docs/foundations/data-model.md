@@ -199,7 +199,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 - Values are plain. A name is a string, a date is an ISO 8601 date, and a price is a number
 - An address is a path, like `/pricing/`
 - A reference is an object with only the `@id` of what it points to, like `"author": { "@id": "u5n2" }` for a person or `"image": { "@id": "m3q7z" }` for an image
-- `creativeWorkStatus` is `Draft` or `Published`
+- `creativeWorkStatus` is `Draft`, `Published`, or `Archived`
 
 ### Status
 
@@ -209,6 +209,14 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | Published | `creativeWorkStatus: Published`, with `datePublished` now or in the past, and the live version in `published` |
 | Scheduled | `creativeWorkStatus: Published`, with `datePublished` in the future. The site shows it from that moment |
 | Unlisted | Published, with `unlisted: true`. Open at its address, but left out of lists, the sitemap, and the blog |
+| Archived | `creativeWorkStatus: Archived`. Off the site and out of every list. Its address answers 410 Gone |
+
+Deleting a document archives it, so nothing is lost by mistake:
+
+- **Archive:** the document, its blocks, its revisions, and its old addresses stay, and **Restore** brings it all back as it was
+- **A new page** can take an archived page's address, as it can an old address
+- **Permanent delete** removes an archived document, its blocks, and its revisions for good. Only an archived document can be deleted, and this is how personal data, like an account or a booking, is erased
+- **Media** works the same way: archiving keeps the file, and a permanent delete removes it from file storage
 
 ## Rows
 
@@ -219,7 +227,7 @@ Each page, post, block, global, and media record is one row in the site's databa
 | `id` | The `@id`, which never changes |
 | `type` | The `@type`, like `WebPage`, `BlogPosting`, or `ItemList` |
 | `url` | The address of a page or post. A block's `url`, the page with all its items, stays in `data` |
-| `status` | `Draft` or `Published`, from `creativeWorkStatus` in `published` |
+| `status` | `Draft`, `Published`, or `Archived`, from `creativeWorkStatus` |
 | `date_published` | `datePublished`, for sorting and scheduling |
 | `date_modified` | `dateModified` |
 | `data` | The whole document as JSON, as every example on morpheme.dev shows it. The latest saved version, which the editor shows |
@@ -318,6 +326,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
+- Whether archived documents are deleted for good after a time, as a site setting like `revisionsKept`.
 - Which fields get database indexes as a site grows, so lists stay fast.
 - What happens to a block when a writer removes its line from the text: whether it's deleted at once, or kept until the page is saved.
 
