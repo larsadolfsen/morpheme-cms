@@ -1,6 +1,6 @@
 # Modal date input
 
-A modal date input lets people type a date in a dialog instead of picking it from a calendar.
+A modal date input lets people type a date in a dialog instead of picking it from a calendar
 
 ## Names and values
 

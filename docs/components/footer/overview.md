@@ -1,10 +1,10 @@
 # Footer
 
-The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings.
+The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |

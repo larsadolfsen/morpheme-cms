@@ -1,6 +1,6 @@
 # Modal navigation drawer
 
-A modal navigation drawer opens over the content and its scrim, and closes when a destination is chosen.
+A modal navigation drawer opens over the content and its scrim, and closes when a destination is chosen
 
 ## Names and values
 

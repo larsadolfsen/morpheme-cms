@@ -1,6 +1,6 @@
 # Scroll time picker
 
-A scroll time picker chooses the hour and minute from columns that scroll, inline in a form.
+A scroll time picker chooses the hour and minute from columns that scroll, inline in a form
 
 ## Names and values
 

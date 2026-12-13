@@ -1,6 +1,6 @@
 # Hero carousel
 
-A hero carousel is a carousel with `componentType: HeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+A hero carousel is a carousel with `componentType: HeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

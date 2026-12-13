@@ -1,6 +1,6 @@
 # Floating toolbar
 
-A floating toolbar floats over the content as a rounded bar.
+A floating toolbar floats over the content as a rounded bar
 
 ## Names and values
 

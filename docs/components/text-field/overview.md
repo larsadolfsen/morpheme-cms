@@ -1,6 +1,6 @@
-# Text field
+# Text fields
 
-Text fields let users enter text into a UI.
+Text fields let users enter text into a UI
 
 ## Names and values
 

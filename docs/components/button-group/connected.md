@@ -1,6 +1,6 @@
 # Connected button group
 
-A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them.
+A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them
 
 ## Names and values
 

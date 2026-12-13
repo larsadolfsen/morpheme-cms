@@ -1,6 +1,6 @@
 # Decisions
 
-Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them.
+Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them
 
 A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 

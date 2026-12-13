@@ -1,6 +1,6 @@
 # Large badge
 
-A large badge holds a count or a short label of up to four characters, like 999+.
+A large badge holds a count or a short label of up to four characters, like 999+
 
 ## Names and values
 

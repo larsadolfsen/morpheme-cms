@@ -1,6 +1,6 @@
 # Filled button
 
-A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action.
+A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action
 
 ## Names and values
 

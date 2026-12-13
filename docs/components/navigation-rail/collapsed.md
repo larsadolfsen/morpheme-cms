@@ -1,6 +1,6 @@
 # Collapsed navigation rail
 
-A collapsed navigation rail is a narrow column with each destination's icon over its label.
+A collapsed navigation rail is a narrow column with each destination's icon over its label
 
 ## Names and values
 

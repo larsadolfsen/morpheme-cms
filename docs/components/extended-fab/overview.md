@@ -1,6 +1,6 @@
-# Extended FAB
+# Extended FABs
 
-Extended floating action buttons (extended FABs) help people take primary actions.
+Extended floating action buttons (extended FABs) help people take primary actions
 
 ## Names and values
 

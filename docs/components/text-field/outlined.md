@@ -1,6 +1,6 @@
 # Outlined text field
 
-An outlined text field is a field with an outline around it and no container.
+An outlined text field is a field with an outline around it and no container
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Search
 
-Search lets people enter a keyword or phrase to get relevant information.
+Search lets people enter a keyword or phrase to get relevant information
 
 ## Names and values
 

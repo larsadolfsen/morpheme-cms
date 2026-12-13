@@ -1,6 +1,6 @@
 # Elevated card
 
-An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow.
+An elevated card block, with `componentType: ElevatedCard`, shows each entry as a card raised on a shadow
 
 ## Names and values
 

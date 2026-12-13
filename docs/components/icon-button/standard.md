@@ -1,6 +1,6 @@
 # Standard icon button
 
-A standard icon button is an icon without a container, for actions beside other content.
+A standard icon button is an icon without a container, for actions beside other content
 
 ## Names and values
 

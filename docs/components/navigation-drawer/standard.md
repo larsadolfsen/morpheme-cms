@@ -1,6 +1,6 @@
 # Standard navigation drawer
 
-A standard navigation drawer stays open beside the content, on screens wide enough for both.
+A standard navigation drawer stays open beside the content, on screens wide enough for both
 
 ## Names and values
 

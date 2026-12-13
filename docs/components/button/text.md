@@ -1,6 +1,6 @@
 # Text button
 
-A text button, with `componentType: TextButton`, is a button with only its label, for the least important action.
+A text button, with `componentType: TextButton`, is a button with only its label, for the least important action
 
 ## Names and values
 

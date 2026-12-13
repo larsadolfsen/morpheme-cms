@@ -1,10 +1,10 @@
-# List
+# Lists
 
-A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented.
+A list block shows each entry of an `ItemList` as a row, in one of two styles: standard or segmented
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -147,9 +147,9 @@ Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](
 
 ## Deviations from Material 3
 
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| All list items can be activated with Space or Enter ([Accessibility](https://m3.material.io/components/lists/accessibility), Focus) | Enter follows a row's link, and Space scrolls the page | A row with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| All list items can be activated with Space or Enter ([Accessibility](https://m3.material.io/components/lists/accessibility), Focus) | Enter follows a row's link, and Space scrolls the page | A row with a `url` is a native link, which keeps the browser's and the screen reader's own behavior |
 
 ## Read more
 

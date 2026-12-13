@@ -1,6 +1,6 @@
 # Assist chip
 
-An assist chip starts a smart or automated action, like adding an event to a calendar.
+An assist chip starts a smart or automated action, like adding an event to a calendar
 
 ## Names and values
 

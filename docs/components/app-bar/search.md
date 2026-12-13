@@ -1,6 +1,6 @@
 # Search app bar
 
-A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar.
+A search app bar, with `componentType: SearchAppBar`, puts a search bar in the middle of the app bar
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Content design
 
-Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code.
+Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
 ```ts
 export const texts = {

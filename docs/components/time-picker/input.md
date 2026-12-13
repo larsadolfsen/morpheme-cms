@@ -1,6 +1,6 @@
 # Input time picker
 
-An input time picker lets people type the hour and minute.
+An input time picker lets people type the hour and minute
 
 ## Names and values
 

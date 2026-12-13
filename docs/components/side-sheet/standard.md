@@ -1,6 +1,6 @@
 # Standard side sheet
 
-A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable.
+A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content and leaves it usable
 
 ## Names and values
 

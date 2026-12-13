@@ -1,6 +1,6 @@
 # Checkbox
 
-Checkboxes let users select one or more items from a list, or turn an item on or off.
+Checkboxes let users select one or more items from a list, or turn an item on or off
 
 ## Names and values
 

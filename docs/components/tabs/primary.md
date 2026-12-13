@@ -1,6 +1,6 @@
 # Primary tabs
 
-Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations.
+Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations
 
 ## Names and values
 

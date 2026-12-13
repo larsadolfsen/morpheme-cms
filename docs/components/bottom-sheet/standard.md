@@ -1,6 +1,6 @@
 # Standard bottom sheet
 
-A standard bottom sheet stays at the bottom of the screen and leaves the page usable.
+A standard bottom sheet stays at the bottom of the screen and leaves the page usable
 
 ## Names and values
 

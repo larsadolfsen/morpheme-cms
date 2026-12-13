@@ -1,6 +1,6 @@
 # Dial time picker
 
-A dial time picker chooses the hour and minute on a clock face, in a dialog.
+A dial time picker chooses the hour and minute on a clock face, in a dialog
 
 ## Names and values
 

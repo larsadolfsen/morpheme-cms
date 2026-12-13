@@ -1,10 +1,10 @@
-# Dialog
+# Dialogs
 
-Dialogs provide important prompts in a user flow.
+Dialogs provide important prompts in a user flow
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |

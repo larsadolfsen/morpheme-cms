@@ -1,6 +1,6 @@
 # Data
 
-The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on.
+The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on
 
 ```astro
 ---

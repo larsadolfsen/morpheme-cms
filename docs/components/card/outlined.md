@@ -1,6 +1,6 @@
 # Outlined card
 
-An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow.
+An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Themes
 
-A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content.
+A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content
 
 The site's choice of theme, in its `WebSite` row:
 

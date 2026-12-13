@@ -1,6 +1,6 @@
 # Centered slider
 
-A centered slider chooses one value on either side of a center, like a change up or down.
+A centered slider chooses one value on either side of a center, like a change up or down
 
 ## Names and values
 

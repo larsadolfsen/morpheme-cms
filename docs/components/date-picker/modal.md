@@ -1,6 +1,6 @@
 # Modal date picker
 
-A modal date picker shows a calendar in a dialog, on a phone.
+A modal date picker shows a calendar in a dialog, on a phone
 
 ## Names and values
 

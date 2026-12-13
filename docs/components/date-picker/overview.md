@@ -1,6 +1,6 @@
-# Date picker
+# Date pickers
 
-Date pickers let people select a date, or a range of dates.
+Date pickers let people select a date, or a range of dates
 
 ## Names and values
 

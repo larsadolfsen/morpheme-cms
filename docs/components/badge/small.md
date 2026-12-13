@@ -1,6 +1,6 @@
 # Small badge
 
-A small badge is a dot that says there's something new, without a count.
+A small badge is a dot that says there's something new, without a count
 
 ## Names and values
 

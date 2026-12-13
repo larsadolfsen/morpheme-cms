@@ -1,6 +1,6 @@
 # Filter chip
 
-A filter chip narrows what a list shows, like the posts with one tag.
+A filter chip narrows what a list shows, like the posts with one tag
 
 ## Names and values
 

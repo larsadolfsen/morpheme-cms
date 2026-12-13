@@ -1,6 +1,6 @@
 # Small extended FAB
 
-A small extended FAB is an extended floating action button in Material 3's small size.
+A small extended FAB is an extended floating action button in Material 3's small size
 
 ## Names and values
 

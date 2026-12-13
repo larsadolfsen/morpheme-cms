@@ -1,6 +1,6 @@
-# Badge
+# Badges
 
-Badges show notifications, counts, or status information on navigation items and icons.
+Badges show notifications, counts, or status information on navigation items and icons
 
 ## Names and values
 

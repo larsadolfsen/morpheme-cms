@@ -1,6 +1,6 @@
 # Secondary tabs
 
-Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen.
+Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen
 
 ## Names and values
 

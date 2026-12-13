@@ -1,6 +1,6 @@
 # Uncontained carousel
 
-An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+An uncontained carousel is a carousel with `componentType: UncontainedCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

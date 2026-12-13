@@ -1,6 +1,6 @@
 # CLI
 
-The `morpheme` command builds and checks a Morpheme site from its folder.
+The `morpheme` command builds and checks a Morpheme site from its folder
 
 ```sh
 npx morpheme check:content

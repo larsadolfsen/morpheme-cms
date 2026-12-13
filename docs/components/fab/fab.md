@@ -1,6 +1,6 @@
 # FAB
 
-A FAB is the default size of floating action button, 56 pixels square.
+A FAB is the default size of floating action button, 56 pixels square
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Uncontained multi-aspect ratio carousel
 
-An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+An uncontained multi-aspect ratio carousel is a carousel with `componentType: UncontainedMultiAspectRatioCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

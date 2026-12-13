@@ -1,6 +1,6 @@
 # Navigation rail
 
-Navigation rails let people switch between UI views on mid-sized devices.
+Navigation rails let people switch between UI views on mid-sized devices
 
 ## Names and values
 

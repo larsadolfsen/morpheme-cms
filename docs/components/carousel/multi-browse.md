@@ -1,6 +1,6 @@
 # Multi-browse carousel
 
-A multi-browse carousel is a carousel with `componentType: MultiBrowseCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+A multi-browse carousel is a carousel with `componentType: MultiBrowseCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

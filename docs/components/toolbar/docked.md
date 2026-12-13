@@ -1,6 +1,6 @@
 # Docked toolbar
 
-A docked toolbar spans the bottom of the screen.
+A docked toolbar spans the bottom of the screen
 
 ## Names and values
 

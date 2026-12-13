@@ -1,6 +1,6 @@
 # Modal side sheet
 
-A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again.
+A modal side sheet, with `componentType: ModalSideSheet`, opens over the content and its scrim, and must be closed before the content is usable again
 
 ## Names and values
 

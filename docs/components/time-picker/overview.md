@@ -1,6 +1,6 @@
-# Time picker
+# Time pickers
 
-Time pickers help people select and set a specific time.
+Time pickers help people select and set a specific time
 
 ## Names and values
 

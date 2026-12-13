@@ -1,10 +1,10 @@
 # Carousel
 
-A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts.
+A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -150,9 +150,9 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 
 ## Deviations from Material 3
 
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| Space or Enter activates the focused carousel item ([Accessibility](https://m3.material.io/components/carousel/accessibility), Keyboard navigation) | Enter follows an item's link, and Space scrolls the page | An item with a `url` is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| Space or Enter activates the focused carousel item ([Accessibility](https://m3.material.io/components/carousel/accessibility), Keyboard navigation) | Enter follows an item's link, and Space scrolls the page | An item with a `url` is a native link, which keeps the browser's and the screen reader's own behavior |
 
 ## Read more
 

@@ -1,6 +1,6 @@
 # Elevated button
 
-An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container raised on a shadow.
+An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container raised on a shadow
 
 ## Names and values
 

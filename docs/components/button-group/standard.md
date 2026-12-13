@@ -1,6 +1,6 @@
 # Standard button group
 
-A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons.
+A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons
 
 ## Names and values
 

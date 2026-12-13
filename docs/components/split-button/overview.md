@@ -1,6 +1,6 @@
-# Split button
+# Split buttons
 
-Split buttons open a menu to give people more options related to an action.
+Split buttons open a menu to give people more options related to an action
 
 ## Names and values
 

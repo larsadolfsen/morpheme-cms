@@ -1,6 +1,6 @@
 # Outlined icon button
 
-An outlined icon button is an icon with an outline and no container.
+An outlined icon button is an icon with an outline and no container
 
 ## Names and values
 

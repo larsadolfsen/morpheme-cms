@@ -1,6 +1,6 @@
 # Snackbar
 
-Snackbars show short updates about app processes at the bottom of the screen.
+Snackbars show short updates about app processes at the bottom of the screen
 
 ## Names and values
 

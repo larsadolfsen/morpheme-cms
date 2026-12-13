@@ -1,10 +1,10 @@
-# Button group
+# Button groups
 
-A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected.
+A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
 
 ## Names and values
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service:
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |
@@ -117,9 +117,9 @@ A button group sizes its buttons to their labels and doesn't use `columnSpan`. I
 
 ## Deviations from Material 3
 
-| Material 3 | Morpheme | Why | Approved |
-| :--- | :--- | :--- | :--- |
-| Space or Enter activates a focused button ([Accessibility](https://m3.material.io/components/button-groups/accessibility), Keyboard navigation) | Enter follows a button's link, and Space scrolls the page | Each button is a native link, which keeps the browser's and the screen reader's own behavior | Owner, 2026-12-11 |
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| Space or Enter activates a focused button ([Accessibility](https://m3.material.io/components/button-groups/accessibility), Keyboard navigation) | Enter follows a button's link, and Space scrolls the page | Each button is a native link, which keeps the browser's and the screen reader's own behavior |
 
 ## Read more
 

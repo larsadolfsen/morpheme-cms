@@ -1,6 +1,6 @@
 # Navigation bar
 
-Navigation bars let people switch between UI views on smaller devices.
+Navigation bars let people switch between UI views on smaller devices
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Media
 
-Images and videos are blocks of their own, and each use of an image points to its media record by `@id`.
+Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 
 An image block with 1 image, as JSON in the `data` column of its row:
 

@@ -1,6 +1,6 @@
 # Collections
 
-Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks.
+Every list of entries on a page, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
 
 A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
 

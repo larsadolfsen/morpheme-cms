@@ -1,6 +1,6 @@
 # Data model
 
-Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries.
+Morpheme stores all content as schema.org data. Most blocks on a page are a list of entries
 
 An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
 

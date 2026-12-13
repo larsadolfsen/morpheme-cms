@@ -1,6 +1,6 @@
 # Plain tooltip
 
-A plain tooltip is a short label, like the name of an icon button.
+A plain tooltip is a short label, like the name of an icon button
 
 ## Names and values
 

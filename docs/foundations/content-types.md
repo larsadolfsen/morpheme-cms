@@ -1,6 +1,6 @@
 # Content types
 
-Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names.
+Each page, post, product, global, and entry's `item` has a schema.org type, and its fields use that type's names
 
 A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
 

@@ -1,6 +1,6 @@
 # Tonal icon button
 
-A tonal icon button is an icon on a container in the secondary container color.
+A tonal icon button is an icon on a container in the secondary container color
 
 ## Names and values
 

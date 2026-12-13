@@ -1,6 +1,6 @@
 # Circular progress indicator
 
-A circular progress indicator is a ring that fills clockwise.
+A circular progress indicator is a ring that fills clockwise
 
 ## Names and values
 

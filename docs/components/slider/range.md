@@ -1,6 +1,6 @@
 # Range slider
 
-A range slider chooses a start and an end value with two handles.
+A range slider chooses a start and an end value with two handles
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Outlined button
 
-An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action.
+An outlined button, with `componentType: OutlinedButton`, is a button with an outline and no container, for a secondary action
 
 ## Names and values
 

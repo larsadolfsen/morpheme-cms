@@ -1,6 +1,6 @@
 # Loading indicator
 
-Loading indicators show the progress of a process for a short wait time.
+Loading indicators show the progress of a process for a short wait time
 
 ## Names and values
 

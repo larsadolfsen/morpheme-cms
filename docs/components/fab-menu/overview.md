@@ -1,6 +1,6 @@
 # FAB menu
 
-The floating action button (FAB) menu opens from a FAB to display multiple related actions.
+The floating action button (FAB) menu opens from a FAB to display multiple related actions
 
 ## Names and values
 

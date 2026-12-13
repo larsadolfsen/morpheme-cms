@@ -1,6 +1,6 @@
 # Input chip
 
-An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it.
+An input chip is a piece of information a person entered, like a tag on a post, with a button that removes it
 
 ## Names and values
 

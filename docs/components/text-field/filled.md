@@ -1,6 +1,6 @@
 # Filled text field
 
-A filled text field is a field on a filled container with an indicator line under it.
+A filled text field is a field on a filled container with an indicator line under it
 
 ## Names and values
 

@@ -1,6 +1,6 @@
 # Editor
 
-The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself.
+The editor is where a site's writers make and publish pages, posts and products, at `/editor/` on the site itself
 
 ```text
 https://example.com/editor/

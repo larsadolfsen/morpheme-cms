@@ -1,6 +1,6 @@
 # Tonal button
 
-A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color.
+A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color
 
 ## Names and values
 

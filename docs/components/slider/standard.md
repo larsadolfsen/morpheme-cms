@@ -1,6 +1,6 @@
 # Standard slider
 
-A standard slider chooses one value from the start of its track.
+A standard slider chooses one value from the start of its track
 
 ## Names and values
 

@@ -1,6 +1,6 @@
-# Icon button
+# Icon buttons
 
-Icon buttons help people take actions with a single tap.
+Icon buttons help people take actions with a single tap
 
 ## Names and values
 

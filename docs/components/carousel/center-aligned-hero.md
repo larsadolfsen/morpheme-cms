@@ -1,6 +1,6 @@
 # Center-aligned hero carousel
 
-A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+A center-aligned hero carousel is a carousel with `componentType: CenterAlignedHeroCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

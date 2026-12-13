@@ -1,6 +1,6 @@
 # Full-screen dialog
 
-A full-screen dialog fills the screen for a task with several steps, with a close button and a confirming action at the top.
+A full-screen dialog fills the screen for a task with several steps, with a close button and a confirming action at the top
 
 ## Names and values
 

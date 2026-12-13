@@ -1,6 +1,6 @@
 # Modal bottom sheet
 
-A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again.
+A modal bottom sheet opens over the page and its scrim, and must be closed before the page is usable again
 
 ## Names and values
 

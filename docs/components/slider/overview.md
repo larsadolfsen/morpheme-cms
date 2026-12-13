@@ -1,6 +1,6 @@
-# Slider
+# Sliders
 
-Sliders allow users to make selections from a range of values.
+Sliders allow users to make selections from a range of values
 
 ## Names and values
 

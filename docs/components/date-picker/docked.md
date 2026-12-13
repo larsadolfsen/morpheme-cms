@@ -1,6 +1,6 @@
 # Docked date picker
 
-A docked date picker opens a calendar under its text field, on a screen wide enough for both.
+A docked date picker opens a calendar under its text field, on a screen wide enough for both
 
 ## Names and values
 

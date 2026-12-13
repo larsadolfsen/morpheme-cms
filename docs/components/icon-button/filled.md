@@ -1,6 +1,6 @@
 # Filled icon button
 
-A filled icon button is an icon on a container in the primary color, for the most important action in a group.
+A filled icon button is an icon on a container in the primary color, for the most important action in a group
 
 ## Names and values
 

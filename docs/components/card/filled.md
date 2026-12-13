@@ -1,6 +1,6 @@
 # Filled card
 
-A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow.
+A filled card block, with `componentType: FilledCard`, shows each entry as a card on a filled container, without a shadow
 
 ## Names and values
 

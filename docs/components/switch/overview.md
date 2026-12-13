@@ -1,6 +1,6 @@
 # Switch
 
-Switches toggle the selection of an item on and off.
+Switches toggle the selection of an item on and off
 
 ## Names and values
 

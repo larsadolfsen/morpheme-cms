@@ -1,6 +1,6 @@
 # Large FAB
 
-A large FAB is a floating action button 96 pixels square, for a screen where the action matters most.
+A large FAB is a floating action button 96 pixels square, for a screen where the action matters most
 
 ## Names and values
 

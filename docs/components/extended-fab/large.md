@@ -1,6 +1,6 @@
 # Large extended FAB
 
-A large extended FAB is an extended floating action button in Material 3's large size.
+A large extended FAB is an extended floating action button in Material 3's large size
 
 ## Names and values
 

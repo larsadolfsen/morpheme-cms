@@ -1,6 +1,6 @@
-# Progress indicator
+# Progress indicators
 
-Progress indicators show the status of a process in real time.
+Progress indicators show the status of a process in real time
 
 ## Names and values
 

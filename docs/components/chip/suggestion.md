@@ -1,6 +1,6 @@
 # Suggestion chip
 
-A suggestion chip offers a likely next step, like a tag to add.
+A suggestion chip offers a likely next step, like a tag to add
 
 ## Names and values
 

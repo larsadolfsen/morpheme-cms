@@ -1,6 +1,6 @@
-# Tooltip
+# Tooltips
 
-Tooltips display brief labels or messages.
+Tooltips display brief labels or messages
 
 ## Names and values
 

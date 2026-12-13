@@ -1,6 +1,6 @@
-# Toolbar
+# Toolbars
 
-Toolbars display frequently used actions relevant to the current page.
+Toolbars display frequently used actions relevant to the current page
 
 ## Names and values
 

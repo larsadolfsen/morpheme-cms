@@ -1,6 +1,6 @@
 # Linear progress indicator
 
-A linear progress indicator is a line that fills from start to end.
+A linear progress indicator is a line that fills from start to end
 
 ## Names and values
 

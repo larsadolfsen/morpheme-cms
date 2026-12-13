@@ -1,6 +1,6 @@
 # Basic dialog
 
-A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions.
+A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions
 
 ## Names and values
 

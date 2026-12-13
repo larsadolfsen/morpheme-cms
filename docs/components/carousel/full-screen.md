@@ -1,6 +1,6 @@
 # Full-screen carousel
 
-A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills.
+A full-screen carousel is a carousel with `componentType: FullScreenCarousel`, and this page has its stored data, its markup, and the tokens a theme fills
 
 ## Names and values
 

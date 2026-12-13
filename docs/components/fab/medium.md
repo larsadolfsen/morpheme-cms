@@ -1,6 +1,6 @@
 # Medium FAB
 
-A medium FAB is a floating action button 80 pixels square, for a screen with more room.
+A medium FAB is a floating action button 80 pixels square, for a screen with more room
 
 ## Names and values
 
