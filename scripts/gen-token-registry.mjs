@@ -67,7 +67,7 @@ function cssFiles(dir) {
 }
 
 /** Every token's declarations in the token folders: `{ name: { origin: [{ value, rootRule }] } }`. */
-function declarations() {
+export function declarations() {
   const found = {};
   for (const o of ORIGINS) {
     for (const file of cssFiles(join(root, TOKENS, o))) {
@@ -100,8 +100,8 @@ function written(names) {
   return all;
 }
 
-/** The standard colours' light values by role name. */
-async function standardColors() {
+/** The standard colours by mode and role name: `{ light, dark }`. */
+export async function standardColors() {
   const out = join(tmpdir(), `morpheme-colors-${process.pid}.mjs`);
   const { build } = await import('esbuild');
   await build({
@@ -112,14 +112,14 @@ async function standardColors() {
     outfile: out,
     logLevel: 'error',
   });
-  return (await import(pathToFileURL(out).href)).defaultColors.light;
+  return (await import(pathToFileURL(out).href)).defaultColors;
 }
 
 /** The registry of every origin: `{ origin: [{ name, syntax, value }] }`. */
 export async function registry() {
   const found = declarations();
   const written_ = written(new Set(Object.keys(found)));
-  const colors = await standardColors();
+  const colors = (await standardColors()).light;
   const byOrigin = Object.fromEntries(ORIGINS.map((o) => [o, []]));
   for (const [name, byO] of Object.entries(found)) {
     if (PLAIN.test(name)) continue;
