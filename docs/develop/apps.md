@@ -40,6 +40,7 @@ Code reaches a site only through the deploy interface, the same way content reac
 
 - **Only for code:** only a change to the site's code, like an app or a theme, is deployed. Content, settings, colors, and token values are saved through the storage interface and show within seconds, with no deploy
 - **Who calls it:** the editor when you install or remove an app, and the MCP server's `save_app` and `save_theme`. None of them knows the host
+- **A failed deploy:** when the code doesn't build or the host refuses it, `preview` says why, and the live site stays as it was
 - **Who may publish:** a person with the `apps` permission. A preview never changes the live site
 - **Hosts:** Cloudflare is the first implementation. Running Morpheme on another host means implementing the storage interface and the deploy interface for it, and nothing else
 
