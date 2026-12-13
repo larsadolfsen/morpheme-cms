@@ -312,6 +312,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `theme` | On the `WebSite`: the id of the site's theme, like `saturn` | It's an instruction to the CMS, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
+| `additionalProperty` on a `Message` | A sent form's answers, each a `PropertyValue` | schema.org has `additionalProperty` on types like `Product` and `Place`, not on `Message` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or a navigation bar, `bar` | It's an instruction to the theme, not a fact about the content |
 | `video` on any `item` | A `VideoObject` | schema.org has `video` only on creative works like `BlogPosting`, not on `Thing` or `Product` |
 

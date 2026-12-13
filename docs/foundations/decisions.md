@@ -51,6 +51,10 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it.
 - A grid is a layout in Material 3, not a component, so it is described under layouts.
 - Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, and Data and Code replace its Specs and Guidelines, because morpheme.dev is a developer guide.
+- A Tabs block links a few related pages as primary tabs, each with a label and an icon.
+- A page's divider is `---` in its text, drawn as Material 3's divider.
+- Material 3 has no form. `Form` is Morpheme's own block, built from the text field, checkbox, radio button, switch, slider, date picker, and time picker.
+- There's no Search block yet. When the header gets its own editor, a Search block goes in the header.
 
 ## Data model
 
@@ -82,6 +86,10 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - A block belongs to the page that places it, and is archived with the page. A block whose line a save leaves out is archived too. Anything that shows on every page is a global.
 - Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
 - What visitors create, like the cookie banner's consent log, stays in a database.
+- A sent form is a private `Message` row, which only signed-in people with the right role can read. It's left out of exports and backups unless the site owner asks.
+- Messages aren't encrypted by Morpheme. The service encrypts its data at rest, and the storage interface decides who may read a message.
+- The site setting `messagesKeptDays` says how long messages are kept, and the editor can delete one message for good, for GDPR.
+- Morpheme sends no email. An SMTP app sends each new message by email.
 - A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and a hosted SQLite on clouds without a disk. Each page, post, and block is a row, with the same fields as in the data model.
 - Images and videos are in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
 - The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows its service.
