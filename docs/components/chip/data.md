@@ -28,16 +28,17 @@ A post's tags, which the blog page shows as filter chips, as JSON in the `data` 
 
 ## Fields
 
-The blog page reads each post's tags:
+A list of entries, like the blog page, reads each entry's tags or categories:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `keywords` | A post or page | One chip for each tag |
+| `keywords` | Any entry, like a post, a page, or an image | One chip for each tag |
+| `category`, or `recipeCategory` on a `Recipe` | An entry whose type has a category, like a product | One chip for each category |
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#tags-and-seo-words), for `keywords`
+- [Content types](../../foundations/content-types.md#tags-and-seo-words), for `keywords`, and [Collections, categories, and tags](../../foundations/content-types.md#collections-categories-and-tags), for `category`
 
 ## What's missing
 

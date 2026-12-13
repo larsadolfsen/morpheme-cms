@@ -1,6 +1,6 @@
 # Filter chip
 
-A filter chip narrows what a list shows, like the posts with one tag
+A filter chip narrows what a list shows, like the entries with one tag
 
 ## Names and values
 
@@ -14,14 +14,15 @@ A filter chip narrows what a list shows, like the posts with one tag
 The HTML of a filter chip:
 
 ```html
-<nav class="mo-chip-set" aria-label="Tags">
-  <a class="mo-filter-chip" href="/blog/" aria-current="page">All posts</a>
-  <a class="mo-filter-chip" href="/blog/recipes/">recipes</a>
-  <a class="mo-filter-chip" href="/blog/vegan/">vegan</a>
-</nav>
+<div class="mo-chip-set" role="group" aria-label="Tags">
+  <button class="mo-filter-chip" type="button" aria-pressed="true">recipes</button>
+  <button class="mo-filter-chip" type="button" aria-pressed="false">vegan</button>
+</div>
 ```
 
-- **Blog page:** each filter chip links to a tag page, and `aria-current` marks the open page's chip as chosen
+- **Core:** filtering by tag and category is core, so a block on the [grid](../../foundations/layout.md#grid) offers filter chips of its entries' tags or categories, like a blog's posts or a block of images
+- **Turned on:** the block's `filterBy` is `keywords` for tags or `category` for categories. Without it, the block shows no filter chips
+- **Same page:** each chip is a button that narrows the block where it stands, and `aria-pressed` marks the chosen chip. Tags have no pages of their own
 
 ## Tokens
 
