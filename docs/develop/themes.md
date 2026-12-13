@@ -14,7 +14,7 @@ The site's `theme` setting names its theme by id. You change it in the editor, w
 
 - **Base theme:** ships with Morpheme, and every other theme builds on it
 - **Its id:** `material`, the same as its name
-- **Every token has a value:** the base theme sets every Material 3 system token, from color to spacing and elevation, and every component token with Material 3's value. A component or an app can read any token and always gets a value
+- **Every token it reads has a value:** the base theme gives a value to every token that the theme or anything in it reads, from color to spacing and elevation. A component token takes Material 3's value
 - **Its files:** in the `@morphemecms/cms` package, in `node_modules/@morphemecms/cms/theme/`, not in `src/themes/`. Read its `styles/` to see the value of every token, and change them in your own theme, never there: an update of Morpheme replaces the package
 
 ## Make a theme
