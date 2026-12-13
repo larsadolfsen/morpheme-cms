@@ -88,7 +88,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - The storage interface returns each document exactly as it's stored. The live loader fills in references from the rows they point to, so themes and apps never look one up.
 - There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
 - The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
-- History is a `revisions` table in the same database, with a fixed number of revisions of each document. Testing decides the number.
+- History is a `revisions` table in the same database, The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
 - Images are resized when they're uploaded or by the host's image service, because Astro can't resize them when a page is requested.

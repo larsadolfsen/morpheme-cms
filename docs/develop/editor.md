@@ -23,7 +23,7 @@ https://example.com/editor/
 - A save keeps your changes, and a revision of them, without changing the live page. See [Saving](data.md#saving).
 - A new page is a `Draft` until you publish it. See [Status](../foundations/data-model.md#status).
 - Publish puts your latest version on the site, and the change shows within seconds.
-- History lists a page's recent saves, and you can restore any of them.
+- History lists a page's recent saves, and you can restore any of them. How many it keeps is a site setting.
 - A published page with a future `datePublished` appears at that time.
 
 ## Make it yours
