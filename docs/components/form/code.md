@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-form` on the form |
-| Fields | Each field uses its component's class, like `mo-text-field` for a text field |
+| Class | `mo-form` on the form |
+| Fields | Each field uses its component's class, like `mo-outlined-text-field` for an outlined text field |
 | Tokens | Each field's component tokens, like `--mo-comp-outlined-text-field-*` |
 
 ## Markup
@@ -17,10 +17,10 @@ Its names in the markup and the theme:
 A form is a `form` element that sends to `/api/forms/<@id>`, where `<@id>` is the form block's `@id`. Each field is its component's markup, with the field's `valueName` as the input's `name`, and its `name` as the label. A required field has `required`. The privacy notice and the send button come last.
 
 ```html
-<form class="mo-block-form" method="post" action="/api/forms/f6k2">
-  <label class="mo-text-field mo-is-outlined">
-    <span class="mo-text-field__label">Name</span>
-    <input class="mo-text-field__input" name="name" required>
+<form class="mo-form" method="post" action="/api/forms/f6k2">
+  <label class="mo-outlined-text-field">
+    <span class="mo-outlined-text-field__label">Name</span>
+    <input class="mo-outlined-text-field__input" name="name" required>
   </label>
   <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
   <p>We use your answers only to reply to you. <a href="/privacy/">Privacy policy</a></p>

@@ -6,7 +6,7 @@ A filled text field has a filled container, with an indicator line along its bot
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-text-field` `mo-is-filled` |
+| Class | `mo-filled-text-field` |
 | Tokens | `--mo-comp-filled-text-field-*` |
 
 ## Example
@@ -14,9 +14,9 @@ A filled text field has a filled container, with an indicator line along its bot
 The HTML of a filled text field:
 
 ```html
-<label class="mo-text-field mo-is-filled">
-  <span class="mo-text-field__label">Title</span>
-  <input class="mo-text-field__input" name="name">
+<label class="mo-filled-text-field">
+  <span class="mo-filled-text-field__label">Title</span>
+  <input class="mo-filled-text-field__input" name="name">
 </label>
 ```
 

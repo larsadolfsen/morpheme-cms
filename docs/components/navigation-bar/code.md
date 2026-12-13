@@ -7,10 +7,10 @@ The markup, classes, and tokens of a navigation bar
 The HTML of a navigation bar with three destinations:
 
 ```html
-<nav class="mo-navigation-bar" aria-label="Editor">
-  <a class="mo-navigation-bar__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
-  <a class="mo-navigation-bar__item" href="/editor/posts/"><svg aria-hidden="true">…</svg>Posts</a>
-  <a class="mo-navigation-bar__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
+<nav class="mo-nav-bar" aria-label="Editor">
+  <a class="mo-nav-bar__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <a class="mo-nav-bar__item" href="/editor/posts/"><svg aria-hidden="true">…</svg>Posts</a>
+  <a class="mo-nav-bar__item" href="/editor/media/"><svg aria-hidden="true">…</svg>Media</a>
 </nav>
 ```
 
@@ -20,7 +20,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-bar` |
+| Class | `mo-nav-bar` |
 | Tokens | `--mo-comp-nav-bar-*`, `--mo-comp-nav-bar-item-vertical-*` |
 
 ## Markup
@@ -28,7 +28,7 @@ Its names in the markup and the theme:
 A navigation bar is a `nav` element with a link for each destination. The open destination has `aria-current`, a filled icon, and a bold label:
 
 ```html
-<a class="mo-navigation-bar__item" href="/editor/media/">
+<a class="mo-nav-bar__item" href="/editor/media/">
   <svg aria-hidden="true">…</svg>Media
 </a>
 ```

@@ -7,7 +7,7 @@ An elevated card block, with `componentType: ElevatedCard`, shows each entry as 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `ElevatedCard` |
-| Class | `mo-card mo-is-elevated` |
+| Class | `mo-elevated-card` |
 | Tokens | `--mo-comp-elevated-card-*` |
 
 ## HTML
@@ -18,18 +18,18 @@ The `h2` is the page's own text right above the block, and names the list with `
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-card mo-is-elevated mo-block-cards__card" href="/speed/">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Fast</div>
-        <div class="mo-card__supporting">Pages served from the edge.</div>
+    <a class="mo-elevated-card mo-block-cards__card" href="/speed/">
+      <div class="mo-elevated-card__body">
+        <div class="mo-elevated-card__headline">Fast</div>
+        <div class="mo-elevated-card__supporting">Pages served from the edge.</div>
       </div>
     </a>
   </li>
   <li>
-    <div class="mo-card mo-is-elevated mo-block-cards__card">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Safe</div>
-        <div class="mo-card__supporting">No plugins to patch.</div>
+    <div class="mo-elevated-card mo-block-cards__card">
+      <div class="mo-elevated-card__body">
+        <div class="mo-elevated-card__headline">Safe</div>
+        <div class="mo-elevated-card__supporting">No plugins to patch.</div>
       </div>
     </div>
   </li>

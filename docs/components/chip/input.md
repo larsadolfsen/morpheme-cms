@@ -6,7 +6,7 @@ An input chip holds a value a person typed, like a tag on a post, with a button 
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` `mo-is-input` |
+| Class | `mo-input-chip` |
 | Tokens | `--mo-comp-input-chip-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An input chip holds a value a person typed, like a tag on a post, with a button 
 The HTML of an input chip:
 
 ```html
-<span class="mo-chip mo-is-input">
+<span class="mo-input-chip">
   vegan
   <button type="button" class="mo-icon-button" aria-label="Remove vegan">
     <svg aria-hidden="true">…</svg>

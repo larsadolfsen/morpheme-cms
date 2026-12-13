@@ -6,7 +6,7 @@ A dial time picker sets the hour and minute on a clock face, in a dialog
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-time-picker` `mo-is-dial` |
+| Class | `mo-time-picker` |
 | Tokens | `--mo-comp-time-picker-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A dial time picker sets the hour and minute on a clock face, in a dialog
 The HTML of a dial time picker:
 
 ```html
-<dialog class="mo-time-picker mo-is-dial" aria-label="Publish at">
+<dialog class="mo-time-picker" aria-label="Publish at">
   <div role="slider" aria-label="Hour" aria-valuenow="9" aria-valuemin="0" aria-valuemax="23" aria-valuetext="9 o'clock" tabindex="0"></div>
 </dialog>
 ```

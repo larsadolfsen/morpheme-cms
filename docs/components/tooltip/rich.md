@@ -6,7 +6,7 @@ A rich tooltip tells more, with an optional title, a link, and buttons
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-tooltip` `mo-is-rich` |
+| Class | `mo-rich-tooltip` |
 | Tokens | `--mo-comp-rich-tooltip-*` |
 
 ## Example
@@ -14,9 +14,9 @@ A rich tooltip tells more, with an optional title, a link, and buttons
 The HTML of a rich tooltip:
 
 ```html
-<div id="tip-updates" class="mo-tooltip mo-is-rich" role="tooltip" popover>
-  <p class="mo-tooltip__subhead">Updates</p>
-  <p class="mo-tooltip__supporting-text">A new version of Morpheme is ready.</p>
+<div id="tip-updates" class="mo-rich-tooltip" role="tooltip" popover>
+  <p class="mo-rich-tooltip__subhead">Updates</p>
+  <p class="mo-rich-tooltip__supporting-text">A new version of Morpheme is ready.</p>
   <a class="mo-button mo-is-text" href="/editor/updates/">See what's new</a>
 </div>
 ```

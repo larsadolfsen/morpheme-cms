@@ -7,7 +7,7 @@ A standard side sheet, with `componentType: StandardSideSheet`, sits beside the 
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `StandardSideSheet` |
-| Class | `mo-side-sheet` `mo-is-standard` |
+| Class | `mo-sheet` `mo-is-side` `mo-is-standard` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
 ## Example
@@ -15,7 +15,7 @@ A standard side sheet, with `componentType: StandardSideSheet`, sits beside the 
 The HTML of a standard side sheet:
 
 ```html
-<aside class="mo-side-sheet mo-is-standard" aria-labelledby="side-heading">
+<aside class="mo-sheet mo-is-side mo-is-standard" aria-labelledby="side-heading">
   <h2 id="side-heading">Opening hours</h2>
   <ul class="mo-list">…</ul>
 </aside>

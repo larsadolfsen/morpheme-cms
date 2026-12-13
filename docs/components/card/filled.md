@@ -7,7 +7,7 @@ A filled card block, with `componentType: FilledCard`, shows each entry as a car
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `FilledCard` |
-| Class | `mo-card mo-is-filled` |
+| Class | `mo-filled-card` |
 | Tokens | `--mo-comp-filled-card-*` |
 
 ## HTML
@@ -18,18 +18,18 @@ The `h2` is the page's own text right above the block, and names the list with `
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-card mo-is-filled mo-block-cards__card" href="/speed/">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Fast</div>
-        <div class="mo-card__supporting">Pages served from the edge.</div>
+    <a class="mo-filled-card mo-block-cards__card" href="/speed/">
+      <div class="mo-filled-card__body">
+        <div class="mo-filled-card__headline">Fast</div>
+        <div class="mo-filled-card__supporting">Pages served from the edge.</div>
       </div>
     </a>
   </li>
   <li>
-    <div class="mo-card mo-is-filled mo-block-cards__card">
-      <div class="mo-card__body">
-        <div class="mo-card__headline">Safe</div>
-        <div class="mo-card__supporting">No plugins to patch.</div>
+    <div class="mo-filled-card mo-block-cards__card">
+      <div class="mo-filled-card__body">
+        <div class="mo-filled-card__headline">Safe</div>
+        <div class="mo-filled-card__supporting">No plugins to patch.</div>
       </div>
     </div>
   </li>

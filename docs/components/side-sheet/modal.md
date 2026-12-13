@@ -7,7 +7,7 @@ A modal side sheet, with `componentType: ModalSideSheet`, opens over the content
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `ModalSideSheet` |
-| Class | `mo-side-sheet` `mo-is-modal` |
+| Class | `mo-sheet` `mo-is-side` `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
 ## Example
@@ -15,7 +15,7 @@ A modal side sheet, with `componentType: ModalSideSheet`, opens over the content
 The HTML of a modal side sheet:
 
 ```html
-<dialog class="mo-side-sheet mo-is-modal" aria-labelledby="notifications-title">
+<dialog class="mo-sheet mo-is-side mo-is-modal" aria-labelledby="notifications-title">
   <h2 id="notifications-title">Notifications</h2>
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
     <svg aria-hidden="true">…</svg>

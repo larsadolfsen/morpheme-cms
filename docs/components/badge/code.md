@@ -7,7 +7,7 @@ The markup, classes, and tokens of a badge
 The HTML of a large badge with a count on a navigation item:
 
 ```html
-<a class="mo-navigation-rail__item" href="/editor/comments/">
+<a class="mo-nav-rail__item" href="/editor/comments/">
   <svg aria-hidden="true">…</svg>
   <span class="mo-badge mo-is-large" aria-hidden="true">3</span>
   Comments<span class="mo-visually-hidden">, 3 new</span>

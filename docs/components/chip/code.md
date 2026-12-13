@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` |
-| Variant classes | Assist chip: `mo-is-assist`<br>Filter chip: `mo-is-filter`<br>Input chip: `mo-is-input`<br>Suggestion chip: `mo-is-suggestion` |
+| Class | Assist chip: `mo-assist-chip`<br>Filter chip: `mo-filter-chip`<br>Input chip: `mo-input-chip`<br>Suggestion chip: `mo-suggestion-chip` |
+| Variant classes | None |
 | Tokens | `--mo-comp-assist-chip-*`, `--mo-comp-filter-chip-*`, `--mo-comp-input-chip-*`, `--mo-comp-suggestion-chip-*` |
 
 ## Markup
@@ -18,8 +18,8 @@ A chip that opens a page is an `a` element. A chip that does something on the pa
 
 ```html
 <div class="mo-chip-set" role="group" aria-label="Filter images">
-  <button type="button" class="mo-chip mo-is-filter" aria-pressed="true">Food</button>
-  <button type="button" class="mo-chip mo-is-filter" aria-pressed="false">Harbor</button>
+  <button type="button" class="mo-filter-chip" aria-pressed="true">Food</button>
+  <button type="button" class="mo-filter-chip" aria-pressed="false">Harbor</button>
 </div>
 ```
 

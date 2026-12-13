@@ -6,7 +6,7 @@ A modal bottom sheet opens over a scrim, and you close it before you can use the
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-bottom-sheet` `mo-is-modal` |
+| Class | `mo-sheet` `mo-is-bottom` `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-bottom-*` |
 
 ## Example
@@ -14,8 +14,8 @@ A modal bottom sheet opens over a scrim, and you close it before you can use the
 The HTML of a modal bottom sheet:
 
 ```html
-<dialog class="mo-bottom-sheet mo-is-modal" aria-labelledby="promo-title">
-  <button type="button" class="mo-bottom-sheet__drag-handle" aria-label="Resize"></button>
+<dialog class="mo-sheet mo-is-bottom mo-is-modal" aria-labelledby="promo-title">
+  <button type="button" class="mo-sheet__drag-handle" aria-label="Resize"></button>
   <h2 id="promo-title">10% off your first order</h2>
   <p>Sign up and save on your first order.</p>
   <a class="mo-button" href="/shop/">Shop now</a>

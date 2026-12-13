@@ -6,7 +6,7 @@ An outlined text field has an outline all around it, with no container
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-text-field` `mo-is-outlined` |
+| Class | `mo-outlined-text-field` |
 | Tokens | `--mo-comp-outlined-text-field-*` |
 
 ## Example
@@ -14,9 +14,9 @@ An outlined text field has an outline all around it, with no container
 The HTML of an outlined text field:
 
 ```html
-<label class="mo-text-field mo-is-outlined">
-  <span class="mo-text-field__label">Title</span>
-  <input class="mo-text-field__input" name="name">
+<label class="mo-outlined-text-field">
+  <span class="mo-outlined-text-field__label">Title</span>
+  <input class="mo-outlined-text-field__input" name="name">
 </label>
 ```
 

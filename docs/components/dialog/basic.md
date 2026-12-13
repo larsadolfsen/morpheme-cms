@@ -6,7 +6,7 @@ A basic dialog is a small surface in the middle of the screen, over a scrim, wit
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-dialog` `mo-is-basic` |
+| Class | `mo-dialog` |
 | Tokens | `--mo-comp-dialog-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A basic dialog is a small surface in the middle of the screen, over a scrim, wit
 The HTML of a basic dialog:
 
 ```html
-<dialog class="mo-dialog mo-is-basic" aria-labelledby="promo-title">
+<dialog class="mo-dialog" aria-labelledby="promo-title">
   <button type="button" class="mo-icon-button mo-is-standard mo-dialog__close" aria-label="Close">
     <svg aria-hidden="true">…</svg>
   </button>

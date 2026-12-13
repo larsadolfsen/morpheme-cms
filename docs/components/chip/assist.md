@@ -6,7 +6,7 @@ An assist chip runs a quick action on the content, like adding an event to a cal
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-chip` `mo-is-assist` |
+| Class | `mo-assist-chip` |
 | Tokens | `--mo-comp-assist-chip-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An assist chip runs a quick action on the content, like adding an event to a cal
 The HTML of an assist chip:
 
 ```html
-<button type="button" class="mo-chip mo-is-assist">
+<button type="button" class="mo-assist-chip">
   <svg aria-hidden="true">…</svg>Add to calendar
 </button>
 ```

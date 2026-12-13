@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-side-sheet` |
+| Class | `mo-sheet` `mo-is-side` |
 | Variant classes | Standard side sheet: `mo-is-standard`<br>Modal side sheet: `mo-is-modal` |
 | Tokens | `--mo-comp-sheet-side-*` |
 
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 A standard side sheet is an `aside` element, so it's a `complementary` landmark. A modal side sheet is a `dialog`:
 
 ```html
-<aside class="mo-side-sheet mo-is-standard" aria-labelledby="side-heading">…</aside>
+<aside class="mo-sheet mo-is-side mo-is-standard" aria-labelledby="side-heading">…</aside>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.

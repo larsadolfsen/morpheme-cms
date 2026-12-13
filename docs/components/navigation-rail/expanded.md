@@ -6,7 +6,7 @@ An expanded navigation rail is a wider column that shows each destination's icon
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-navigation-rail` `mo-is-expanded` |
+| Class | `mo-nav-rail` `mo-is-expanded` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
@@ -14,10 +14,10 @@ An expanded navigation rail is a wider column that shows each destination's icon
 The HTML of an expanded navigation rail:
 
 ```html
-<nav class="mo-navigation-rail mo-is-expanded" aria-label="Editor">
-  <a class="mo-navigation-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
-  <p class="mo-navigation-rail__section">Site</p>
-  <a class="mo-navigation-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
+<nav class="mo-nav-rail mo-is-expanded" aria-label="Editor">
+  <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <p class="mo-nav-rail__section">Site</p>
+  <a class="mo-nav-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
 </nav>
 ```
 

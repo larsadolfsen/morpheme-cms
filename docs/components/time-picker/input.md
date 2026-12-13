@@ -6,7 +6,7 @@ An input time picker sets the hour and minute as numbers you type
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-time-picker` `mo-is-input` |
+| Class | `mo-time-input` |
 | Tokens | `--mo-comp-time-input-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An input time picker sets the hour and minute as numbers you type
 The HTML of an input time picker:
 
 ```html
-<div class="mo-time-picker mo-is-input" role="group" aria-label="Publish at">
+<div class="mo-time-input" role="group" aria-label="Publish at">
   <input inputmode="numeric" aria-label="Hour" value="09">
   <input inputmode="numeric" aria-label="Minute" value="30">
 </div>
