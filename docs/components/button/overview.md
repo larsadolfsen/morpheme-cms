@@ -20,7 +20,7 @@ Changing `componentType` changes only how the button looks. Material 3 also give
 
 ## Where Morpheme uses it
 
-- **Site:** Buttons show the actions in an entry's `potentialAction`, each entry of a [button group](../button-group/overview.md), the header's button, and the cookie banner's answers.
+- **Site:** Buttons show the actions in an entry's `potentialAction`, each entry of a [button group](../button-group/overview.md), a Buttons block with one button, like the header's, and the cookie banner's answers.
 - **Editor:** Buttons start every action on the editor's screens, sheets, and dialogs.
 
 ## Read more

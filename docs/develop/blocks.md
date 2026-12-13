@@ -93,7 +93,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 | [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
 | [Carousel](../components/carousel/overview.md) | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
 | [List](../components/list/overview.md) | `StandardList`, `SegmentedList` |
-| [Button group](../components/button-group/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup` |
+| [Button group](../components/button-group/overview.md), or one [button](../components/button/overview.md) or [icon button](../components/icon-button/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup`, or with one entry the entry's own, like `FilledButton` or `StandardIconButton` |
 | [Expandable list](../components/expandable-list/overview.md) | `StandardExpandableList`, `SegmentedExpandableList` |
 | [Data table](../components/table/overview.md) | `DataTable` |
 | [Steps](../components/steps/overview.md) | `Steps` |
@@ -130,9 +130,12 @@ Each block names the templates it may be placed on, and a template can require a
 | The [Blog](../apps/blog.md) app's blog block | The blog's collection page | The blog's collection page |
 | An app's "Add to cart" block | The product template | |
 | An app's checkout block | The checkout page | The checkout page |
+| Buttons and Search | Every page and template, and the [header](../components/app-bar/data.md#fields) | |
+| Buttons | The [toolbar](../components/toolbar/data.md) too | |
 
 - **No list:** a block that names no template may go on every page
 - **Insert menu:** offers only the blocks that may go on the template you edit
+- **Header and toolbar:** only the blocks that name the header or the toolbar may go there
 - **Required:** the editor never removes a required block, so you can change everything around a checkout without breaking it
 
 ## Read more

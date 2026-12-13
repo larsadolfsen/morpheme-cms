@@ -8,18 +8,18 @@ An icon button is a button with only an icon, like share or close
 
 ## Variants
 
-| Variant |
-| :--- |
-| [Standard icon button](standard.md) |
-| [Filled icon button](filled.md) |
-| [Tonal icon button](tonal.md) |
-| [Outlined icon button](outlined.md) |
+| Variant | `componentType` |
+| :--- | :--- |
+| [Standard icon button](standard.md) | `StandardIconButton` |
+| [Filled icon button](filled.md) | `FilledIconButton` |
+| [Tonal icon button](tonal.md) | `FilledTonalIconButton` |
+| [Outlined icon button](outlined.md) | `OutlinedIconButton` |
 
 Material 3 also gives an icon button a size, from extra small to extra large, a width (narrow, default, or wide), and a toggle option. The editor uses them all.
 
 ## Where Morpheme uses it
 
-- **Site:** Icon buttons share a post, move a carousel, close a promotion, and open the menu from the header.
+- **Site:** Icon buttons share a post, move a carousel, close a promotion, and open the menu from the header. A writer adds one as a Buttons block, like a phone button in the header.
 - **Editor:** Icon buttons hold the actions in the editor's app bars, toolbars, list rows, and sheets.
 
 ## Read more

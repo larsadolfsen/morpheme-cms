@@ -5,6 +5,7 @@ A button group block shows each entry of an `ItemList` as a button that links to
 - A block of buttons that link to pages
 - Two variants: standard, connected
 - Every button reads the same entry data, so you can switch variants without losing content
+- One button isn't a group: a **Buttons** block with one entry is a single button, which can be an icon button
 
 ## Variants
 
@@ -15,8 +16,9 @@ A button group block shows each entry of an `ItemList` as a button that links to
 
 ## Add a button group
 
-1. In the editor, open the insert menu and choose **Buttons**.
-2. In the block's settings, choose a variant.
+1. In the editor, open the insert menu and choose **Buttons**. The block starts with one button.
+2. Add a second button. The block becomes a button group.
+3. In the block's settings, choose a variant.
 
 To add one from code or AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
