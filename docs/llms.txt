@@ -253,4 +253,4 @@
 - [Tooltip: Code](components/tooltip/code.md): The markup, classes, and tokens of a tooltip
 - [Tooltip: Accessibility](components/tooltip/accessibility.md): What a tooltip's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Plain tooltip](components/tooltip/plain.md): A plain tooltip is a short label, like the name of an icon button
-- [Rich tooltip](components/tooltip/rich.md): A rich tooltip tells more, with an optional title, a link, and buttons
+- [Rich tooltip](components/tooltip/rich.md): A rich tooltip tells more, with an optional subhead, links, and text buttons
