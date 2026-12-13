@@ -216,6 +216,20 @@ Each page, post, block, global, and media record is one row in the site's databa
 
 Lists and references read these rows with SQL. A list reads only the fields it shows, like `json_extract(data, '$.name')`, and filters with the columns, so there's no separate index to keep in step.
 
+### Accounts
+
+Who can sign in is kept apart from the content, in an `accounts` table:
+
+| Column | Holds |
+| :--- | :--- |
+| `id` | The sign-in provider's user ID |
+| `email` | The address the person signs in with |
+| `role` | What the person may do in the editor |
+| `person` | The `@id` of their [`Person`](content-types.md#people), when they write as an author |
+
+- An account is never a document, so its email and role can't end up in the JSON-LD or an export
+- The storage interface reads and saves accounts apart from documents
+
 ### Drafts and history
 
 A row keeps two versions, so you can edit a live page without changing the site:

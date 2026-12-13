@@ -64,6 +64,25 @@ A post or page has tags and SEO words. They're separate, and the writer fills ea
 
 `keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do, not what the content is.
 
+### People
+
+An author is a `Person` row, with a short `@id`. A post names its author by that `@id`, like `"author": { "@id": "u5n2" }`:
+
+```json
+{
+  "@type": "Person",
+  "@id": "u5n2",
+  "name": "Sam Rivera",
+  "description": "Writes about food and the harbor.",
+  "image": { "@id": "m8k4" },
+  "url": "/authors/sam-rivera/"
+}
+```
+
+- A `Person` is public: the JSON-LD publishes it as the post's `author`
+- Who can sign in is an account, not a `Person`. See [Rows](data-model.md#rows)
+- A guest author is only a `Person`, without an account
+
 ## Globals
 
 Globals are shown across the site, not in one page's blocks. Each one's data has a schema.org type in `@type`:

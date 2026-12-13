@@ -91,6 +91,7 @@ schema.org has no term for how a list looks. Morpheme adds two fields of its own
 - History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
 - The site setting `revisionsKept` says how many revisions of each document are kept. Testing decides its default.
 - Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
+- An author is a public `Person` row. An account, who can sign in, is a row in a private `accounts` table with the sign-in provider's user ID, `email`, `role`, and the `@id` of its `Person`. An account is never a document.
 - The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy.
 - Adding a service means implementing the storage interface for it, and nothing else.
 - The name is the storage interface. A service's code is its implementation of the storage interface, never an adapter. In Astro, adapter already means a site's hosting target, like `@astrojs/cloudflare`.
