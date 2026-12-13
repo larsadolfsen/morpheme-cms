@@ -122,6 +122,7 @@ export const blockPages = {
   carousel: { title: 'Carousel', kind: 'basic', types: ['carousel'], via: '@theme/ui/Carousel' },
   lists: { title: 'Lists', kind: 'basic', types: ['list', 'expand'], via: '@theme/ui/List' },
   steps: { title: 'Steps', kind: 'basic', types: ['steps'], via: '<ol' },
+  tabs: { title: 'Tabs', kind: 'basic', types: ['tabs'], via: '@theme/ui/Tabs' },
   tables: { title: 'Tables', kind: 'basic', types: ['table', 'cookies'], via: '<table' },
   testimonials: { title: 'Testimonials', kind: 'special', types: ['testimonials'] },
   'price-cards': { title: 'Price cards', kind: 'special', types: ['pricecards'] },
