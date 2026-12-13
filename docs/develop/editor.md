@@ -50,6 +50,24 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 - **Block settings:** a block's text is typed in place, and its other fields, such as an image, a link or a date, are in its settings
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
 
+## Content
+
+The **Content** menu holds everything a writer makes:
+
+| Item | Holds |
+| :--- | :--- |
+| Pages | The site's pages |
+| Blog posts | The posts |
+| One item per collection | Each [collection](apps.md#collections) with its own item, like Products or Recipes |
+| Templates | The [templates](../foundations/content-types.md#templates) |
+| Promotion | The promotions |
+| Tags | The tags of posts and pages |
+| Files | Images and other files |
+| Internal links | Links between the site's pages |
+| Redirects | Old addresses and where they lead |
+
+A list of entries belongs to its block, so the menu has no item for lists.
+
 ## Templates
 
 **Content › Templates** lists every [template](../foundations/content-types.md#templates), grouped by what it shows: pages and posts, each collection, like Products, and the pages apps add, like a checkout.
