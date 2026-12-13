@@ -32,7 +32,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `publish` | Publish and schedule content |
 | `archive` | Archive and restore content |
 | `delete` | Delete archived content for good |
-| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
+| `globals` | Edit the header, toolbar, menus, footer, notice, promotions, and templates |
 | `messages` | Read and delete messages from forms |
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
@@ -61,7 +61,7 @@ The editor's main menu:
 | One menu per [content type from an app](apps.md#content-types-from-apps), like Blog, Recipes, or Products | All its items, Templates, Collections, and Categories when its type has them |
 | Business | The business's details |
 | Style | The theme, colors, and icons |
-| Globals | Header, Footer, Sidebar, [Saved blocks](#saved-blocks) |
+| Globals | Header, Toolbar, Footer, Sidebar, [Saved blocks](#saved-blocks) |
 | Apps | Store, Connectors, Plugins, Themes |
 | Settings | The site's settings |
 

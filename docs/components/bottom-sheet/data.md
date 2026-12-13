@@ -57,4 +57,4 @@ None.
 
 ## Open questions
 
-- What is the action bar's `componentType`? `BottomSheet` alone doesn't tell it from a modal promotion.
+None.

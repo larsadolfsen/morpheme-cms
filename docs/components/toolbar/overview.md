@@ -1,23 +1,23 @@
 # Toolbar
 
-A toolbar holds the actions for what's on screen, like the action bar's buttons
+A toolbar holds the actions for what's on screen, like the buttons along the bottom of a phone's screen
 
 - Two variants: docked, floating
-- On the site: the action bar's buttons, in a standard bottom sheet
+- On the site: a docked toolbar along the bottom of a phone's screen, stored as the `toolbar` global
 - In the editor: actions on an image and on the preview screen
 
 ## Variants
 
-| Variant |
-| :--- |
-| [Docked toolbar](docked.md) |
-| [Floating toolbar](floating.md) |
+| Variant | `componentType` |
+| :--- | :--- |
+| [Docked toolbar](docked.md) | `DockedToolbar` |
+| [Floating toolbar](floating.md) | `FloatingToolbar` |
 
 Each variant comes in standard or vibrant colors. Vibrant is the token file `md.comp.toolbar.vibrant`.
 
 ## Where Morpheme uses it
 
-- **Site:** A docked toolbar holds the buttons of the action bar, in a [standard bottom sheet](../bottom-sheet/standard.md).
+- **Site:** A docked toolbar runs along the bottom of a phone's screen with the site's actions, like booking or calling. It's the `toolbar` global, so it's the same on every page, as Material 3 advises for a docked toolbar. Material 3 no longer recommends the bottom app bar, so Morpheme has none.
 - **Editor:** Toolbars hold the actions on an image in the media library and on the preview screen.
 
 ## Read more
