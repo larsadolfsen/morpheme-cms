@@ -85,7 +85,7 @@
 - [FAB](components/fab/fab.md): A FAB is the default size of floating action button, 56 pixels square
 - [Large FAB](components/fab/large.md): A large FAB is a floating action button 96 pixels square, for a screen where the action matters most
 - [Medium FAB](components/fab/medium.md): A medium FAB is a floating action button 80 pixels square, for a screen with more room
-- [FAB menu](components/fab-menu/overview.md): A FAB menu opens from a FAB in the editor with the things you can make, like a page or a post
+- [FAB menu](components/fab-menu/overview.md): In the editor, a FAB menu lists what you can make on a screen, like a page or a post
 - [Footer](components/footer/overview.md): The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 - [Icon button](components/icon-button/overview.md): An icon button is a button with only an icon, like share or close
 - [Filled icon button](components/icon-button/filled.md): A filled icon button is an icon on a container in the primary color, for the most important action in a group
@@ -117,7 +117,7 @@
 - [Range slider](components/slider/range.md): A range slider chooses a start and an end value with two handles
 - [Standard slider](components/slider/standard.md): A standard slider chooses one value from the start of its track
 - [Snackbar](components/snackbar/overview.md): A snackbar confirms an action with a short message at the bottom of the screen, like "Link copied"
-- [Split button](components/split-button/overview.md): A split button pairs an action with a menu of related actions
+- [Split button](components/split-button/overview.md): A split button has a main action, and beside it a menu of other actions for the same thing
 - [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
 - [Switch](components/switch/overview.md): A switch turns a setting on or off at once
 - [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have

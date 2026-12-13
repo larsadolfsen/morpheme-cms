@@ -76,7 +76,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 - A standard side sheet is a `complementary` landmark named by its heading.
 - A modal side sheet has the `dialog` role, named by its title. The focus moves into it when it opens and back when it closes.
-- Tab moves through its content. Space or Enter activates the focused element.
+- Tab moves through its content, and Space or Enter presses the button or link that has focus.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every element in a side sheet.
 
 ## Read more

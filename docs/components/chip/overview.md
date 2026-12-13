@@ -80,7 +80,7 @@ Each variant page has the full markup and the tokens a theme fills.
 - A chip's name is its label. A remove button has its own name, like "Remove vegan".
 - Chips have the `button` role, and a set where only one can be chosen uses the radio role. A link chip keeps the link role.
 - Tab moves to the chips, and Space or Enter activates or chooses one.
-- A chip's label and outline keep at least 3:1 contrast with the background, so the base theme uses the outline color role, not outline variant.
+- The base theme draws a chip's outline in the outline color role, not outline variant, so the label and the outline stand out from the page by a contrast of 3:1 or more.
 - If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every chip.
 
 ## Read more
