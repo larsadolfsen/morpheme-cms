@@ -264,8 +264,9 @@ A row keeps two versions, so you can edit a live page without changing the site:
 
 - **Save:** writes `data` only. The site keeps showing `published`
 - **Publish:** copies `data` into `published`, with the page's blocks in the same transaction, and clears the page from the cache
-- **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, and the whole document in `data`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
+- **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
+- **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
 - **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the site owner decides how much space history takes
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
@@ -340,5 +341,4 @@ None.
 
 ## Open questions
 
-- How do you schedule a change to a page that's already live, like new prices from a date? A row holds one waiting version, in `data`, with no time of its own.
 - What's the default for `revisionsKept`? Testing decides it, from how fast a busy site's history grows against the database's size limit.

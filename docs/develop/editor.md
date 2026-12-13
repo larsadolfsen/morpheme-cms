@@ -102,6 +102,7 @@ Each content type's **Templates** lists its [templates](../foundations/content-t
 - **Publish:** puts your latest version on the site, and the change shows within seconds
 - **History:** lists a page's recent saves, and you can restore any of them. How many it keeps is a site setting
 - **Scheduled:** a published page with a future `datePublished` appears at that time
+- **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../foundations/data-model.md#drafts-and-history)
 
 ## Make it yours
 
