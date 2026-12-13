@@ -7,6 +7,7 @@ A navigation rail holds the main destinations in a column at the side of the scr
 - In the editor: the main navigation on medium and wide screens
 - On a narrow screen it can become a [navigation bar](../navigation-bar/overview.md)
 - Its menu button expands it
+- Morpheme has no navigation drawer: the expanded navigation rail takes its place
 
 ## Variants
 

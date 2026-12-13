@@ -121,7 +121,6 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 ## Read more
 
 - [Data model](../foundations/data-model.md), for every field, type, and block that's stored
-- [Decisions](../foundations/decisions.md), for the storage decisions this page follows
 - [Collections](collections.md), for how a block shows its entries
 - [Editor](editor.md), for how writers make and publish pages, posts, and products
 - [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs, for `getLiveCollection()`, `getLiveEntry()`, and live loaders

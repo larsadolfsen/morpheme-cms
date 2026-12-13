@@ -59,6 +59,8 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 An app draws with the theme's components, like `FilledCard`, and reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks.
 
+Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. Price cards and testimonials are two of them.
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:

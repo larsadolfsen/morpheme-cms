@@ -75,7 +75,7 @@ A contact form with three fields, as JSON in the `data` column of its row:
 
 ## Messages
 
-Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it.
+Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
 
 | Name | Value | Source |
 | :--- | :--- | :--- |

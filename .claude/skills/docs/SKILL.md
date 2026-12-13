@@ -40,7 +40,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 ## Write
 
-- Follow the owner's decisions on [docs/foundations/decisions.md](../../../docs/foundations/decisions.md). They replace any rule in this skill that they contradict.
+- Follow the owner's decisions on [.claude/decisions.md](../../decisions.md). They replace any rule in this skill that they contradict.
 - Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
 - Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
 - Start each tab's Read more with links to the other three tabs.

@@ -25,7 +25,6 @@
 - [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
-- [Decisions](foundations/decisions.md): Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
 ## Components

@@ -332,7 +332,6 @@ schema.org describes what content is, not how it looks or how the editor treats 
 - [Media](media.md), for images, videos, and their media records
 - [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
 - [Collections](../develop/collections.md), for each block and the components that show it
-- [Decisions](decisions.md), for the sources Morpheme follows
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
