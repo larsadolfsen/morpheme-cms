@@ -25,6 +25,7 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
     "name": "Pro",
     "potentialAction": [
       {
+        "@id": "a5t2",
         "name": "Buy Pro",
         "target": "/buy/pro/",
         "componentType": "FilledButton"

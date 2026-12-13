@@ -21,7 +21,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `valueRequired` | On the `item`: `true` when the visitor must fill it in | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
 | `valueMaxLength` | On the `item`: the longest answer, like `2000` | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
 | `minValue`, `maxValue`, `stepValue` | On a slider's `item`: its range and step | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `valueOptions` | On a radio button field's `item`: its choices, each plain text, like `["Morning", "Afternoon", "Evening"]`. The form shows one radio button for each | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| `valueOptions` | On a radio button field's `item`: its choices, each with its own `@id` and its label in `name`, like `{ "@id": "o1m4", "name": "Morning" }`. The form shows one radio button for each | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
 
 ## Example
 
@@ -80,7 +80,11 @@ A contact form with three fields, as JSON in the `data` column of its row:
         "name": "Which time suits you?",
         "valueName": "time",
         "valueRequired": true,
-        "valueOptions": ["Morning", "Afternoon", "Evening"]
+        "valueOptions": [
+          { "@id": "o1m4", "name": "Morning" },
+          { "@id": "o2a7", "name": "Afternoon" },
+          { "@id": "o3e2", "name": "Evening" }
+        ]
       }
     }
   ]
@@ -110,9 +114,9 @@ A message, as JSON in the `data` column of its row:
   "isPartOf": { "@id": "p8x2k" },
   "about": { "@id": "f6k2" },
   "additionalProperty": [
-    { "@type": "PropertyValue", "name": "email", "value": "visitor@example.com" },
-    { "@type": "PropertyValue", "name": "message", "value": "Do you have a table for four on Friday?" },
-    { "@type": "PropertyValue", "name": "date", "value": "2026-12-18" }
+    { "@type": "PropertyValue", "@id": "v1e8", "name": "email", "value": "visitor@example.com" },
+    { "@type": "PropertyValue", "@id": "v2m3", "name": "message", "value": "Do you have a table for four on Friday?" },
+    { "@type": "PropertyValue", "@id": "v3d6", "name": "date", "value": "2026-12-18" }
   ]
 }
 ```

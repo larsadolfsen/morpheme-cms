@@ -43,6 +43,7 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
         },
         "potentialAction": [
           {
+            "@id": "a6w9",
             "name": "Buy Pro",
             "target": "/buy/pro/"
           }
@@ -167,7 +168,7 @@ An entry about a page or post points to it instead of copying it. Its `item` hol
 
 ## IDs
 
-Everything in the database has an `@id`: each page, post, block, global, and media file, and each entry inside a block. The editor assigns it on creation, and it never changes.
+Everything in the database has an `@id`: each page, post, block, global, and media file, each entry inside a block, and each item in a list inside them, like an action in `potentialAction`, a choice in `valueOptions`, an answer or extra field in `additionalProperty`, and an old address in `previousUrls`. The editor assigns it on creation, and it never changes.
 
 | Field | Holds | Changes |
 | :--- | :--- | :--- |
@@ -306,7 +307,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `filterBy` | On the `ItemList`: which field its filter chips show, `keywords` or `category`. Without it, the block shows no filter chips | schema.org has no field for filtering a list on the page |
 | `openOn` | On a promotion: when it opens, `time`, `scroll`, `exit`, or `button` | schema.org has no field for when an element shows |
 | `openAt` | On a promotion: the seconds for `time`, or the percent scrolled for `scroll` | schema.org has no field for when an element shows |
-| `valueOptions` | On a form field: a radio button field's choices, each plain text | schema.org's `PropertyValueSpecification` has no field for a list of choices |
+| `valueOptions` | On a form field: a radio button field's choices, each with its own `@id` and its label in `name` | schema.org's `PropertyValueSpecification` has no field for a list of choices |
 | `templateFor` | On a template: what its pages show, like `BlogPosting`, `Product`, or `CollectionPage` | schema.org has no field for a page that lays out other pages |
 | `template` | On an item with a page: the template it uses, as a reference like `{ "@id": "t4k8" }`. Without it, the item uses its type's default | schema.org has no field for the layout a page uses |
 | `unlisted` | On a page or post: open at its address, but left out of lists and the sitemap | schema.org has no field for hiding a page from lists |

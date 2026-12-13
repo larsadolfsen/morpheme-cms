@@ -108,7 +108,7 @@ A data table shows a column for each field its entries have, in this order, and 
 A value for the Storage column, as JSON in the entry's `item`:
 
 ```json
-{ "additionalProperty": [{ "@type": "PropertyValue", "name": "Storage", "value": "100 GB" }] }
+{ "additionalProperty": [{ "@type": "PropertyValue", "@id": "x4s9", "name": "Storage", "value": "100 GB" }] }
 ```
 
 Use `additionalProperty` only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, goes in that field.
