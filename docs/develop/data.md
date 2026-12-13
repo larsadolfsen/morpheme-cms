@@ -58,6 +58,19 @@ Sites, themes, and apps read content with Astro's `getLiveCollection()` and `get
 - `getLiveEntry()` reads one whole entry, like a post for its own page
 - Each result has a `cacheHint`, which the page passes to `Astro.cache.set()`, so the page is cached at the edge
 
+Each layer has one job, so a reference is filled in once, the same way on every service:
+
+| Layer | Returns |
+| :--- | :--- |
+| Storage interface | Each document exactly as it's stored, with references like `{ "@id": "m1fa" }` |
+| Live loader | The entry with every reference filled in from the index, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
+| Index | Summaries that are already filled in, written when an entry is saved |
+
+- **Themes and apps** get entries with their references filled in, and never look one up themselves
+- **The editor and the MCP server** read through the storage interface, so they see and save references, never copies
+- **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
+- **One query:** the loader fills in every reference on a page with one query to the index
+
 Every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so a change shows within seconds.
 
 ## Saving
