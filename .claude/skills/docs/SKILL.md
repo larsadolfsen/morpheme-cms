@@ -46,7 +46,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a few of its real pages before you write (skill `material-3` says how). For grammar, code formatting and links, follow the [Google developer documentation style guide](https://developers.google.com/style).
 
-- Title a component page in the singular: "Card", "Button", "Tab".
+- Title a component page in the singular when you add one of it, like "Card" or "Button", and in the plural when you always get more than one, like "Tabs" or "Steps".
 - Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
 - Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
 - Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."

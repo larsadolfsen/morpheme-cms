@@ -1,4 +1,4 @@
-# Step
+# Steps
 
 Steps show each entry of an `ItemList` as a numbered step of a process, in order
 

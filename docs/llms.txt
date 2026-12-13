@@ -117,10 +117,10 @@
 - [Standard slider](components/slider/standard.md): A standard slider chooses one value from the start of its track
 - [Snackbar](components/snackbar/overview.md): Snackbars show short updates about app processes at the bottom of the screen
 - [Split button](components/split-button/overview.md): Split buttons open a menu to give people more options related to an action
-- [Step](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
+- [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
 - [Switch](components/switch/overview.md): Switches toggle the selection of an item on and off
 - [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have
-- [Tab](components/tabs/overview.md): Tabs organize content across different screens and views
+- [Tabs](components/tabs/overview.md): Tabs organize content across different screens and views
 - [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, sit under the app bar and switch between the main destinations
 - [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between views inside one part of a screen
 - [Text field](components/text-field/overview.md): Text fields let users enter text into a UI
