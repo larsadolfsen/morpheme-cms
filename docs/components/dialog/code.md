@@ -14,7 +14,7 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A dialog is a `dialog` element, named by its headline. A modal dialog opens with `showModal()`. The cookie banner is a `region` with the dialog's surface, and opens without blocking the page:
+A dialog is a `dialog` element, named by its headline. A basic dialog has the `alertdialog` role and is described by its supporting text, and a full-screen dialog keeps the `dialog` role. A modal dialog opens with `showModal()`. The cookie banner is a `region` with the dialog's surface, and opens without blocking the page:
 
 ```html
 <div class="mo-dialog" role="region" aria-label="Cookies">

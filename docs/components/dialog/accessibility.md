@@ -4,6 +4,7 @@ What a dialog's markup and keys do for people who use a screen reader, a keyboar
 
 ## Guarantees
 
+- A basic dialog has the `alertdialog` role and is described by its supporting text, so assistive technology can treat it as an alert. A full-screen dialog has the `dialog` role.
 - A modal dialog is named by its headline. The focus moves to its first control when it opens and back where it was when it closes.
 - Tab and Shift+Tab stay inside a modal dialog. Escape closes it. Space or Enter uses the button that has focus.
 - A promotion opens only once the page has loaded and never while the cookie banner asks or another dialog is open. A closed promotion doesn't open again by itself.
@@ -21,4 +22,4 @@ None.
 
 ## Open questions
 
-- Does a basic dialog have the `alertdialog` role, as Material 3 says for the web, or the `dialog` role?
+None.
