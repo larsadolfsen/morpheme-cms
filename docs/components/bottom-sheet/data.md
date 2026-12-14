@@ -30,6 +30,7 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
   },
   "potentialAction": [
     {
+      "@id": "a2m7",
       "name": "Shop now",
       "target": "/shop/",
       "componentType": "FilledButton"

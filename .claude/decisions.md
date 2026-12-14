@@ -69,10 +69,12 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - A change to a live page is scheduled as a revision with a `publish_at` time. At that time the site publishes it. A page can have several scheduled changes.
 - The header is made of blocks: its `hasPart` lists Buttons and Search blocks, at most two actions as Material 3's app bar has. The menu button and the site's name are the site's own. A Buttons block starts as one button, which can be an icon button, and becomes a button group when a second is added. A phone button is an icon button with a `tel:` address. A Buttons block accepts every button kind, `ElevatedButton` included.
 - There's no action bar, and the site uses no toolbar: Material 3 uses a toolbar for a page's own actions. A promotion's `componentType` is `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`, and a promotion needs only its buttons, so a row of buttons along the bottom of a phone's screen is a promotion in a standard bottom sheet. The toolbar is there for developers, for a page's own actions in an app or a block. A promotion stores when it opens in `openOn` (`time`, `scroll`, `exit`, or `button`) and `openAt` (seconds or percent).
-- A radio button field stores its choices in `valueOptions`, plain text, on its `PropertyValueSpecification`; the message stores the pick under `valueName`.
+- A radio button field stores its choices in `valueOptions`, each with an `@id` and a `name`, on its `PropertyValueSpecification`; the message stores the pick under `valueName`.
 - The mobile menu stores no `componentType`: it's always primary tabs, as Material 3 places primary tabs under the app bar for the main destinations.
+- Everything saved has an `@id`, including each item in a list inside a row: actions in `potentialAction`, choices in `valueOptions`, values in `additionalProperty`, and old addresses in `previousUrls`.
 - The site's FAB is the `fab` global (`WebPageElement`): one action is an extended FAB (`SmallExtendedFab`, `MediumExtendedFab`, `LargeExtendedFab`), and 2 to 6 related actions make it a FAB that opens a FAB menu (`FabMenu`). An app fills it in; a writer changes it under Globals.
 - The menus are built under Globals. A menu item for a page stores it in `about` by `@id`; its label is the page's name unless the writer gives it a `name`. `url` is only for addresses outside the site.
+- Sign-in goes through the sign-in interface (`start`, `finish`, `signOut`), with one implementation per provider, GitHub first. `src/site/config.ts` names it, like `signIn: 'github'`. Morpheme maps the provider's user ID to a `Person` by `identifier`.
 - History never fills the database unnoticed: the storage interface's `usage` reports the database's size and limit. Past 80%, the editor tells the people with the `settings` permission and offers a lower `revisionsKept` that brings it to 50%; nothing is deleted until one of them accepts.
 - Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
 - The storage interface's `list` takes a collection's `filter`, and its ten operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
@@ -163,4 +165,4 @@ None.
 
 ## Open questions
 
-- Which sign-in provider works on every cloud?
+None.
