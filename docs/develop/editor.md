@@ -8,7 +8,7 @@ https://example.com/editor/
 
 ## Sign in
 
-- **Sign-in:** a proven sign-in provider handles it, and Morpheme never keeps passwords of its own
+- **Sign-in:** a proven sign-in provider handles it, through the [sign-in interface](apps.md#the-sign-in-interface), and Morpheme never keeps passwords of its own
 - **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../foundations/content-types.md#people), and your email and role are private. See [Public and private](../foundations/data-model.md#public-and-private)
 
 ## Roles
@@ -124,4 +124,4 @@ Each content type's **Templates** lists its [templates](../foundations/content-t
 
 ## Open questions
 
-- Which sign-in provider does Morpheme use, and does it work on every cloud?
+None.
