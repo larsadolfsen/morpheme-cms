@@ -26,34 +26,30 @@ test('the two counts add up to the notes the card counted before', () => {
   assert.equal(features + improvements, notes.length);
 });
 
-test('for every real version, features + improvements is its number of release notes, once, and the languages agree', () => {
+test('for every real version, features + improvements is its number of release notes, once', () => {
   const dir = new URL('../release-notes/i18n/', import.meta.url);
   const read = (locale, name) => JSON.parse(readFileSync(new URL(`${locale}/${name}`, dir), 'utf8'));
   const names = readdirSync(new URL('en-US/', dir)).filter((n) => /^\d+\.\d+\.\d+\.json$/.test(n));
   assert.ok(names.length > 0);
   for (const name of names) {
     const en = read('en-US', name).notes;
-    const da = read('da-DK', name).notes;
     const ids = en.map((n) => n.id);
     assert.equal(new Set(ids).size, ids.length, `${name}: an id is twice in the file`);
     assert.ok(
       en.every((n) => n.text.trim()),
       `${name}: an empty note`,
     );
-    for (const notes of [en, da]) {
-      const { features, improvements } = markCounts(notes);
-      assert.equal(features + improvements, notes.length, name);
-    }
-    assert.deepEqual(markCounts(en), markCounts(da), `${name}: the languages count differently`);
+    const { features, improvements } = markCounts(en);
+    assert.equal(features + improvements, en.length, name);
   }
-  // The card counts one language of each version since the one seen: each note once.
+  // The card counts the notes of each version since the one seen: each note once, in English also for a Danish site.
   const entries = names.map((name) => ({
     version: name.replace('.json', ''),
-    notes: { 'en-US': read('en-US', name).notes, 'da-DK': read('da-DK', name).notes },
+    notes: { 'en-US': read('en-US', name).notes },
   }));
   // Every version file newer than the one seen, whichever versions exist (a Release PR adds the next one).
   const since = notesSince(entries, '0.15.0', 'da-DK');
-  const want = entries.filter((e) => compareVersions(e.version, '0.15.0') > 0).flatMap((e) => e.notes['da-DK']);
+  const want = entries.filter((e) => compareVersions(e.version, '0.15.0') > 0).flatMap((e) => e.notes['en-US']);
   assert.equal(since.length, want.length);
   const { features, improvements } = markCounts(since);
   assert.equal(features + improvements, want.length);
