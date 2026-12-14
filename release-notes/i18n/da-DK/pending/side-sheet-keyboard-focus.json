@@ -1,0 +1,6 @@
+{
+  "id": "side-sheet-keyboard-focus",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Et sidepanel, der åbnes med tastaturet, får fokus og lukkes med Escape"
+}

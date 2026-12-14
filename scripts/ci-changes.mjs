@@ -15,7 +15,7 @@ export const RELEASE_BRANCH = 'changeset-release/main';
 /**
  * What a docs-only pull request may touch. Each entry was checked against what the heavy jobs read (screens, screens-extra,
  * demo, starter): none of them reads these. `static` runs on every pull request, so it still reads them (check:language
- * scans docs/, .claude/ and the root notes; npm test reads docs/app-contract.md; Prettier ignores *.md).
+ * scans docs/, .claude/ and the root notes; npm test reads lib/app-contract.md; Prettier ignores *.md).
  * Left out on purpose: release-notes/ (check:release-notes, the notes tests and the editor's bundled notes read it) and
  * CHANGELOG.md (src/bundledNotes.ts imports it into the editor build). Root notes are listed by name, so no new one is skipped by accident.
  */

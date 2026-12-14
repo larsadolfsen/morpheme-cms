@@ -1,0 +1,168 @@
+# Decisions
+
+Morpheme follows schema.org for data, Material 3 for everything a person sees, and Google's Modern Web Guidance for code, and this page lists the decisions that apply them
+
+A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b1f3",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge."
+      }
+    }
+  ]
+}
+```
+
+## Sources
+
+| Area | Source |
+| :--- | :--- |
+| Data: content, component data and stored fields | [schema.org](https://schema.org) |
+| CSS and what a person sees | [Material 3](https://m3.material.io) |
+| Code: HTML, CSS and client-side JavaScript | Google's Modern Web Guidance |
+| Voice and tone of these pages | [Material 3](https://m3.material.io), with the [Google developer documentation style guide](https://developers.google.com/style) for grammar, code formatting and links |
+
+## What these pages describe
+
+- Every Material 3 component, style and layout, and how Morpheme implements each one.
+- The data model as schema.org describes it.
+- Morpheme as it should be, never the code as it is today. No page says what the code does now.
+- Each page ends with What's missing, what the page doesn't specify yet, and Open questions, what isn't decided yet.
+- Only features that Material 3 or Morpheme has, and nothing invented. There's no Expressive list page, because Material 3 doesn't offer the Expressive list on the web.
+- Price cards and testimonials aren't Material 3 components. Each becomes an app, so the CMS has no pages for them.
+- The notice isn't a block. It shows across the site, so it's its own page under Globals in the editor, beside the header and the footer. A [banner](../docs/components/banner/overview.md) shows it.
+- Material 3 has no footer and no banner. Morpheme's own Footer and Banner are built only from Material 3 parts.
+- Material 3 has no expandable list, data table, or steps. `StandardExpandableList`, `SegmentedExpandableList`, `DataTable`, and `Steps` are Morpheme's own names.
+- Every Material 3 component that the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group instead.
+- Promotions show across the site too, so they move from Content to Globals.
+- The site's main menu on a narrow screen is a modal expanded navigation rail, as Material 3 Expressive recommends instead of the navigation drawer. The site setting `mobileNavigation` can show the mobile menu as tabs under the header instead. Tabs scroll only when they don't fit.
+- The editor uses the navigation rail on medium and wide screens, and the modal expanded rail on a narrow one. Morpheme doesn't use the navigation bar, on the site or in the editor.
+- Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it.
+- In Material 3, a grid is a layout, not a component, so it's described under layouts.
+- Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, with Data and Code in place of its Specs and Guidelines, because morpheme.dev is a developer guide.
+- A Tabs block links a few related pages as primary tabs, each with a label and an icon.
+- A page's divider is `---` in its text, drawn as Material 3's divider.
+- A table is either a simple Markdown table in a page's text, or a data table block whose rows are entries.
+- Material 3 has no form. `Form` is Morpheme's own block, built from the text field, checkbox, radio button, switch, slider, date picker, and time picker.
+- There's no Search block yet. When the header gets its own editor, a Search block goes in the header.
+
+## Data model
+
+- Every block is a list of data: a schema.org `ItemList`, with its items in `itemListElement`.
+- An item is a `ListItem`, or a more specific schema.org type when its content is one, for example `Question` for a question with its answer, `HowToStep` for a step or `Product` for something for sale. The type follows what the content is, never the component that shows it.
+- `componentType` says which Material 3 component and variant shows the block. Its value is Material 3's name for the variant, written as a schema.org type name: `FilledCard`, `OutlinedCard`, `HeroCarousel`, `SegmentedList`.
+- Changing `componentType` never changes or drops data.
+- The CMS has pages. Everything else with fields of its own, like products, recipes, or events, is a content type from an app: all the items of one schema.org type from Morpheme's catalog of definitions, so each type has one shape on every site. An app names the content types it needs in `contentTypes`; an owner installs their own with the paid Content types app. As in e-commerce, a collection is a group with its own `CollectionPage`, by hand or by a `filter`, a category is an item's one place in a tree in `category`, and a tag is a word in `keywords`. An entries block that reads a content type or a collection is a dynamic list. A block's own stored entries stay free.
+- Every page is editable. A template is a page built from blocks: page, post, and the blog's collection page are built in, each content type with a `path` adds an item template and a collection page, and an app adds the pages it needs once, like a checkout. A template is a `WebPage` row with `templateFor`, with no address or JSON-LD of its own; publishing it changes every page that uses it. A type can have several templates, one the default, and an item picks one with `template`. In the editor, each content type from an app, Blog included, has its own top-level menu, with its items, Templates, Collections, and Categories when its type has them, and editing one needs the `globals` permission. Each block names the templates it may go on and those it's required on.
+- There's no photo grid component. Images go in the layout grid as cards that show only their media, with `columnSpan`. A block on the grid offers filter chips of its entries' tags, which narrow the block on the same page. Tags have no pages. Every filter, filter chips and a collection's filter alike, can use tags and categories. A block's `filterBy`, `keywords` or `category`, turns on its filter chips.
+- A change to a live page is scheduled as a revision with a `publish_at` time. At that time the site publishes it. A page can have several scheduled changes.
+- The header is made of blocks: its `hasPart` lists Buttons and Search blocks, at most two actions as Material 3's app bar has. The menu button and the site's name are the site's own. A Buttons block starts as one button, which can be an icon button, and becomes a button group when a second is added. A phone button is an icon button with a `tel:` address. A Buttons block accepts every button kind, `ElevatedButton` included.
+- There's no action bar, and the site uses no toolbar: Material 3 uses a toolbar for a page's own actions. A promotion's `componentType` is `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`, and a promotion needs only its buttons, so a row of buttons along the bottom of a phone's screen is a promotion in a standard bottom sheet. The toolbar is there for developers, for a page's own actions in an app or a block. A promotion stores when it opens in `openOn` (`time`, `scroll`, `exit`, or `button`) and `openAt` (seconds or percent).
+- A radio button field stores its choices in `valueOptions`, each with an `@id` and a `name`, on its `PropertyValueSpecification`; the message stores the pick under `valueName`.
+- The mobile menu stores no `componentType`: it's always primary tabs, as Material 3 places primary tabs under the app bar for the main destinations.
+- Everything saved has an `@id`, including each item in a list inside a row: actions in `potentialAction`, choices in `valueOptions`, values in `additionalProperty`, and old addresses in `previousUrls`.
+- The site's FAB is the `fab` global (`WebPageElement`): one action is an extended FAB (`SmallExtendedFab`, `MediumExtendedFab`, `LargeExtendedFab`), and 2 to 6 related actions make it a FAB that opens a FAB menu (`FabMenu`). An app fills it in; a writer changes it under Globals.
+- The menus are built under Globals. A menu item for a page stores it in `about` by `@id`; its label is the page's name unless the writer gives it a `name`. `url` is only for addresses outside the site.
+- Sign-in goes through the sign-in interface (`start`, `finish`, `signOut`), with one implementation per provider, GitHub first. `src/site/config.ts` names it, like `signIn: 'github'`. Morpheme maps the provider's user ID to a `Person` by `identifier`.
+- History never fills the database unnoticed: the storage interface's `usage` reports the database's size and limit. Past 80%, the editor tells the people with the `settings` permission and offers a lower `revisionsKept` that brings it to 50%; nothing is deleted until one of them accepts.
+- Git holds the site's code, never its content. A vibe coder can add an app straight to `src/apps/` in git, and it reaches the site through the deploy interface and its checks. Content is backed up by its service and by `morpheme export`.
+- The storage interface's `list` takes a collection's `filter`, and its ten operations serve every content type, template, collection, and saved block. The MCP tools read and save all of them, within the person's role.
+- A saved block is a block saved with its content under a name, in Globals › Saved blocks. Inserting one places a copy. It's a block row with no page.
+- The CMS has pages. Posts come from the Blog app. Core is what other apps build on: files and media records, forms and messages, content types, templates, collections and tags, filtering by tag and category, the cookie list and consent (a cookie scanner is an app), search, the sitemap, and redirects from `previousUrls`. Core can't be removed. Everything else is an app, and every app can be removed. Every new site has four preinstalled apps, each with a page in `docs/apps/`: Blog, Redirects, Link checker, and Cookie banner. A form's file upload is an app; its files go to the site's files as private media, deleted with their message.
+- Apps are small: one app, one job, named in `job` from Morpheme's list of jobs, which says whether a job takes one active app, like a checkout, or several, like payment methods. Apps work together through shared content types, name a hard need in `requires`, and a bundle installs each app on its own.
+- An `item` takes the most specific schema.org type its content is, and `Thing` when no other type fits.
+- Everything in the database has an `@id` that never changes. A reference is an object with only the `@id`, like `{ "@id": "m3q7z" }`, never a name or a path, so renaming a page never breaks it.
+- The variant stored as an empty value is called outlined in `componentType`, for example `OutlinedCard`.
+- A variant can have its own component in the code because people use it differently, for example the standard list and the segmented list. It is still a variant of the same component, with one value of `componentType` and one page.
+- The schema.org JSON-LD a site publishes leaves out `componentType`, because it says how the block looks, not what the content is.
+
+## Deviations from schema.org
+
+- `additionalProperty` holds a field a type doesn't have, on every type, including types schema.org doesn't list it on, like `Thing`, `Message`, and `Recipe`. It's one recorded deviation.
+
+schema.org has no term for how content looks or how the editor treats it, so Morpheme adds fields of its own, named in schema.org's pattern, like `componentType` and `icon`. The full list is in [Deviations from schema.org](../docs/foundations/data-model.md#deviations-from-schemaorg).
+
+## Storage
+
+- Morpheme must be a true alternative to WordPress, for small and large sites alike.
+- Morpheme runs on more clouds than Cloudflare, like Firebase, Azure, and AWS.
+- Every site renders each page on demand and caches it at the edge. Saving a page clears only that page from the cache, so a change shows within seconds without a rebuild. Every site renders the same way.
+- A page's text is Markdown, in schema.org's `text`. Each block is a document of its own, and the text places it on a line of its own as `::block{#b4m9}`, by its `@id`.
+- A block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too. Anything that shows on every page is a global.
+- Morpheme has its own accounts and roles. A proven provider handles sign-in, never Morpheme's own passwords.
+- What visitors create, like the cookie banner's consent log, is stored in a database.
+- A sent form is a private `Message` row, which only signed-in people with the right role can read. It's left out of exports and backups unless the site owner asks.
+- Morpheme doesn't encrypt messages. The service encrypts its data at rest, and the storage interface decides who may read a message.
+- The site setting `messagesKeptDays` sets how long messages are kept, and the editor can delete a single message for good, for GDPR.
+- Morpheme sends no email. An SMTP app sends each new message by email.
+- A site's content is one SQLite database: D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Each page, post, and block is a row, with the same fields as in the data model.
+- Images and videos live in the host's file storage, like R2 or S3, never in the database. The database holds their address, size, and alt text.
+- The site doesn't depend on where its content is stored. Morpheme has one storage interface, and each service, like D1, a SQLite file, Turso, R2, or S3, implements it. That implementation is the only code that knows about its service.
+- A site chooses a service for its content and one for its media, independently, like Turso for content and S3 for media.
+- The interface reads, saves, lists, and deletes entries, and uploads, deletes, and lists media. It returns each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
+- The site, themes, and apps read content through Astro's live content collections, with `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
+- The storage interface handles every read and every save of content and media, wherever the site is hosted. Nothing reaches a service directly.
+- The storage interface returns each document as it's stored, minus what the reader may not see. The live loader fills in references from the rows they point to, so themes and apps never look one up.
+- There's no separate index of summaries. Lists and references read the entries' own rows with SQL, so each fact is stored once.
+- The editor, the MCP server, and apps save through the storage interface, because Astro only reads. A save writes the working version in `data`, with a revision, and leaves the live version in `published` alone. Publishing copies `data` into `published` and clears the page from the cache.
+- A page's `image` always holds its featured image, so reading it takes no extra query. The writer chooses it in the page's settings or on an image block, and a page saved without one gets its first image that isn't marked `decorative`.
+- A page keeps its old addresses in `previousUrls`, each with its own `@id`. A redirect always goes straight to the current address, never through another redirect.
+- A save names the version the writer started from. When the document changed since, the storage interface refuses the save, and the editor merges the two by each entry's `@id`.
+- Planned after 1.0: live teamwork. A live session per page shows who's editing where and locks the block or paragraph each person is editing, so changes never clash. Blocks lock by their `@id`, and paragraphs of the text by their place. Each host implements one live interface, and a host without it falls back to save-and-merge.
+- Deleting archives a document, with its blocks, revisions, and old addresses, so it can be restored. Its address answers 410 Gone. Permanent delete is only for archived documents, and it's how personal data is erased.
+- History is a `revisions` table in the same database. A save adds a revision only for the rows that changed.
+- The site setting `revisionsKept` sets how many revisions of each document are kept. Testing decides its default.
+- Every global is a row with a fixed `@id`, like `header` or `footer`, because a site has one of each. Promotions each have a short ID, because a site can have several.
+- Everything is an `@id` + JSON document through the storage interface: content, globals, settings, app settings, accounts, and what visitors create.
+- The storage interface has ten operations: `get`, `list`, `save`, `publish`, `archive`, `restore`, `delete`, `history`, `upload`, and `usage`. Each takes the reader, and the only error is a conflict on `save`.
+- The storage interface decides what each reader gets. Every read names who's asking, and private documents and fields are left out for a reader who may not see them.
+- The MCP server writes through the storage interface with five tools: `save_content`, `publish_content`, `archive_content`, `restore_content`, and `upload_media`. The assistant acts as the signed-in person, within their role. Deleting for good stays in the editor.
+- The MCP server also has `save_app` and `save_theme`. Code reaches the site only through a preview deploy that a person with the `apps` permission publishes. Colors and token values are site settings in the database, not code: `colorSource` and `tokenValues` on the `WebSite` row.
+- Code reaches a site only through the deploy interface, with the operations `preview`, `publish`, and `discard`, implemented once per host like the storage interface. A new host implements the storage interface and the deploy interface, and nothing else.
+- An app's checks run in the deploy interface's `preview` on every code change, Morpheme's own updates included, and in the Appstore when an author publishes. They're automatic, and whoever made the change sees a failure.
+- An account is a `Person`, with `email`, `role`, and the sign-in provider's `identifier` as private fields. A guest author is a `Person` without them.
+- The site is a `WebSite` row, `@id` `site`, with its settings, like `theme` and `revisionsKept`. The business is an `Organization` row, `@id` `organization`. The theme is chosen in the editor, without a new deploy. The base theme's id is `material`, the same as its name.
+- Adding a service means implementing the storage interface for it, and nothing else.
+- The name is storage interface. A service's code is its implementation of the storage interface, never an adapter, because in Astro an adapter already means a site's hosting target, like `@astrojs/cloudflare`.
+- Icon sets come from the Appstore. Each has a prefix, like `fa`, and pairs its icons with Material Symbols names, so the picker shows no duplicates: a paired icon is shown once by its Material Symbols name, and an unpaired one with its prefix, like `fa:dragon`. The site's pack redraws Material Symbols names. A set can be SVG files or an icon font, and the site loads only the icons in use.
+- Images are resized on upload or by the host's image service, because Astro can't resize them when a page is requested.
+
+## Names
+
+- Components and variants use Material 3's names.
+- A CSS class is built from Material 3's component token name, so a class and its tokens always share one name. Where a component has an Expressive token set, that one counts:
+
+| Part of the token name | Class | Example |
+| :--- | :--- | :--- |
+| The component, after `md.comp.` | `mo-` + the component | `md.comp.nav-rail` → `mo-nav-rail` |
+| A variant inside the component's token set | `mo-is-` + the variant | `md.comp.sheet.side` → `mo-sheet mo-is-side` |
+| A part of the component | `__` + the part | `md.comp.rich-tooltip.subhead` → `mo-rich-tooltip__subhead` |
+
+- A variant that has a token set of its own gets its own class: `md.comp.elevated-card` → `mo-elevated-card`, `md.comp.assist-chip` → `mo-assist-chip`.
+- A class has no `comp`: there are no `ref` or `sys` classes to tell it apart from.
+- A component without Material 3 tokens, like the Form, takes its own name: `mo-form`.
+- Tokens use Material 3's token names with only the prefix changed:
+
+| Material 3 token | CSS custom property |
+| :--- | :--- |
+| `md.sys.color.primary` | `--mo-sys-color-primary` |
+| `md.comp.elevated-card.container.color` | `--mo-comp-elevated-card-container-color` |
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

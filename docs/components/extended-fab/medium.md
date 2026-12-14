@@ -1,0 +1,71 @@
+# Medium extended FAB
+
+A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a 28-pixel icon
+
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-extended-fab` `mo-is-medium` |
+| Tokens | `--mo-comp-extended-fab-medium-*`, `--mo-comp-extended-fab-primary-container-*` |
+
+## Example
+
+The HTML of a medium extended FAB:
+
+```html
+<a class="mo-extended-fab mo-is-medium mo-is-primary-container" href="/book/">
+  <svg aria-hidden="true">…</svg>
+  <span class="mo-extended-fab__label">Book an appointment</span>
+</a>
+```
+
+## Tokens
+
+To restyle the medium extended FAB, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.extended-fab.medium` and `md.comp.extended-fab.primary-container`.
+
+```css
+:root {
+  --mo-comp-extended-fab-medium-container-height: 80px;
+  --mo-comp-extended-fab-medium-label-text: var(--mo-sys-typescale-title-large);
+  --mo-comp-extended-fab-medium-icon-size: 28px;
+  --mo-comp-extended-fab-medium-container-shape: var(--mo-sys-shape-corner-large-increased);
+  --mo-comp-extended-fab-medium-leading-space: 26px;
+  --mo-comp-extended-fab-medium-icon-label-space: var(--mo-sys-measurement-space150);
+  --mo-comp-extended-fab-medium-trailing-space: 26px;
+  --mo-comp-extended-fab-primary-container-container-color: var(--mo-sys-color-primary-container);
+  --mo-comp-extended-fab-primary-container-container-elevation: var(--mo-sys-elevation-level3);
+  --mo-comp-extended-fab-primary-container-container-shadow-color: var(--mo-sys-color-shadow);
+  --mo-comp-extended-fab-primary-container-label-text-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-icon-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-hovered-container-elevation: var(--mo-sys-elevation-level4);
+  --mo-comp-extended-fab-primary-container-hovered-state-layer-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-extended-fab-primary-container-hovered-label-text-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-hovered-icon-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-focused-container-elevation: var(--mo-sys-elevation-level3);
+  --mo-comp-extended-fab-primary-container-focused-state-layer-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-extended-fab-primary-container-focused-label-text-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-focused-icon-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-pressed-container-elevation: var(--mo-sys-elevation-level3);
+  --mo-comp-extended-fab-primary-container-pressed-state-layer-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-extended-fab-primary-container-pressed-label-text-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-extended-fab-primary-container-pressed-icon-color: var(--mo-sys-color-on-primary-container);
+}
+```
+
+## Read more
+
+- [Extended FAB](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Specs](https://m3.material.io/components/extended-fab/specs) and [Guidelines](https://m3.material.io/components/extended-fab/guidelines) of extended FABs in Material 3, for the variant's color roles, measurements, and when to use it
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

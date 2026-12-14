@@ -18,29 +18,57 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 | `foundations/` | design tokens, accessibility, content design, layout and interaction |
 | `styles/` | color, elevation, icons, motion, shape, spacing and typography, with every token |
 | `components/` | one folder per component |
+| `apps/` | one page per preinstalled app: what it adds, and what another app needs to replace it |
 | `blog/` | release notes: one post per released version, `blog/<version>.md` |
 
 - `docs/llms.txt` is the index: one line per file, with a link and a one-sentence summary, in the [llms.txt](https://llmstxt.org) format. An AI reads the index and then only the file it needs.
 - One topic per file, for example `docs/data.md` and `docs/themes.md`.
-- A component has a folder, `docs/components/<name>/`, with the same tabs as m3.material.io plus code:
+- morpheme.dev is a developer guide, not a design guide. Material 3 already says how a component looks and when to use it: link to it, never copy it. Material 3 links go last in Read more.
+- A component has a folder, `docs/components/<name>/`, with four tabs, like a component on m3.material.io, and one page per variant. Each tab is a file, so an AI reads only the tab it needs:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | what it is, when to use it, its views and variants |
-| `specs.md` | anatomy, states, tokens, the schema.org fields it reads, and its deviations from Material 3 |
-| `guidelines.md` | do and don't, for writers and theme makers |
-| `accessibility.md` | what the base theme guarantees and what a theme must keep |
-| `<variant>.md` | the Code tab: one file per variant, named after Material 3's variant (`segmented.md` for "Segmented list") |
+| `overview.md` | Overview tab: what it is in one sentence, takeaways, its variants, where Morpheme uses it, and how to add it |
+| `data.md` | Data tab: the stored JSON, the names and values it stores, and the fields it reads |
+| `code.md` | Code tab: its class, variant classes and token names, its markup, and its tokens |
+| `accessibility.md` | Accessibility tab: what its markup and keys guarantee |
+| `<variant>.md` | one variant: how it looks and when to use it, its `componentType` value, its full markup, and the tokens a theme fills. No stored JSON: every variant stores the same data, which the Data tab shows once. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
-- The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files, never written by hand, so they can't drift from the code.
+- The styles have a folder, `docs/styles/`, with the same pages as m3.material.io's Styles: `color.md`, `elevation.md`, `icons.md`, `motion.md`, `shape.md`, `spacing.md` and `typography.md`. Each lists every `--mo-` token of that style with its Material 3 role and its value in the base theme. These pages are generated from the theme's token files (`scripts/gen-styles-pages.mjs`), never written by hand, so they can't drift from the code. `icons.md` is the exception: Material 3 has no icon tokens, so it's written by hand.
 - `docs/` holds only morpheme.dev pages. Data that checks or scripts read lives next to that code.
 - `docs/` ships inside the npm package (`files` in `package.json`), so an AI finds the docs for the installed version in `node_modules/@morphemecms/cms/docs/`.
 
 ## Write
 
-- Follow the [Google developer documentation style guide](https://developers.google.com/style).
-- Start every page with an H1, a one-sentence summary (the same sentence as in `llms.txt`), and a working example.
-- A variant file has a complete example of its own: the stored JSON, the HTML it renders, and the tokens a theme overrides. Never show one variant's code on another variant's page.
+- Follow the owner's decisions on [.claude/decisions.md](../../decisions.md). They replace any rule in this skill that they contradict.
+- Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
+- Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
+- Start each tab's Read more with links to the other three tabs.
+- Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
+
+## Voice
+
+Write in the voice and tone of [m3.material.io](https://m3.material.io). Read a few of its real pages before you write (skill `material-3` says how). For grammar, code formatting and links, follow the [Google developer documentation style guide](https://developers.google.com/style).
+
+- Title a component page in the singular when you add one of it, like "Card" or "Button", and in the plural when you always get more than one, like "Tabs" or "Steps".
+- Write the summary under the H1 as one plain line without a period, like "Cards show each entry of a list as a card, with its media, text, and actions".
+- Open an overview with three to five short takeaways, without periods, like "Three variants: elevated, filled, outlined".
+- Speak to the reader as "you", in the present tense, and say why in a few words: "Each reads the same data, so the variant you choose depends on style alone."
+- Prefer labelled lists to long paragraphs: "- **Link:** a card with a `url` is an `a` element".
+- Leave the period off steps, takeaways and short list items. Full sentences in paragraphs keep their periods.
+- Use sentence case and full words: "for example", never "e.g.".
+- Never copy Material 3's text, not even one sentence: Google holds its copyright. Write every summary, takeaway, and explanation in your own words, and link to Material 3 in Read more for its usage advice and its Do and Don't pairs.
+
+## Page content
+
+- Describe Morpheme in its own words, and state each fact plainly. Don't cite sources in the text ("the Specs tab says…", "Source: …"). End the page with a `## Read more` section that links the pages it builds on, each with what the reader finds there. A value Morpheme chose itself is marked "Morpheme's choice".
+- Describe Morpheme as it should be, never the code as it is today. Back each statement with a decision recorded in the repo, and never invent a feature, a field or a class name.
+- Write for every site and every theme: never write "the theme draws" or "the theme chooses". Examples use made-up, neutral content and names, never a real person or site.
+- A variant file has a complete example of its own: the HTML it renders and the tokens a theme overrides. Never show one variant's code on another variant's page.
 - Describe how the CMS works or should work, never one site's content.
+- A feature can be shown as a recording: a short, muted, looping video with a pause button, never an animated GIF. Every step it shows is in the text too, because an AI reads the text, not the video.
 - When you add, move or remove a file, update `docs/llms.txt` in the same commit.
+- Check every page against the live m3.material.io tabs. Record each departure, with its reason, in `.claude/skills/material-3/deviations.md`, never on morpheme.dev: Morpheme builds on Material 3, but its design is its own. A page can link to [Material 3](../../../docs/foundations/material-3.md) for more.
+- Morpheme follows Material 3 only. Never compare a component with Material 2.
+- End every page with `## What's missing`, what the page doesn't specify yet, and `## Open questions`, what isn't decided yet, each written as a plain question. Write `None.` under a heading with nothing in it.

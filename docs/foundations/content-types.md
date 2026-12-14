@@ -1,0 +1,242 @@
+# Content types
+
+Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
+
+A post's fields, as JSON in the `data` column of its row. Its Markdown is in `text`, as [Page text](data-model.md#page-text) describes:
+
+```json
+{
+  "@type": "BlogPosting",
+  "@id": "p8x2k",
+  "url": "/blog/vegan-lasagne/",
+  "name": "Vegan lasagne",
+  "description": "A lasagne without cheese",
+  "datePublished": "2026-12-01",
+  "author": { "@id": "u5n2" },
+  "keywords": ["recipes", "vegan"],
+  "focusKeyword": "vegan lasagne",
+  "relatedKeywords": ["lasagne without cheese"],
+  "creativeWorkStatus": "Published",
+  "text": "Layer the sauce, the pasta, and the vegetables.\n\n::block{#b2v6}"
+}
+```
+
+## Pages and posts
+
+Pages are built in, and posts come from the preinstalled [Blog](../apps/blog.md) app. Each has a schema.org type, and its fields use that type's names.
+
+| Content | Type | Fields it adds | From |
+| :--- | :--- | :--- | :--- |
+| Page | `WebPage` | | The CMS |
+| Post | `BlogPosting` | `datePublished`, `author` | The Blog app |
+
+Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
+
+### More content types
+
+Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](../develop/apps.md#content-types-from-apps).
+
+### Collections, categories, and tags
+
+Items of a content type are grouped in three ways, each its own thing:
+
+| Group | What it is | Stored | Example |
+| :--- | :--- | :--- | :--- |
+| Collection | A group with its own page, chosen by hand or by a filter. An item can be in many | A `CollectionPage` row | Gifts under 20 euros, Vegan recipes |
+| Category | The item's one place in a fixed tree | `category` on types schema.org lists it on, like `Product` and `Service`, and `recipeCategory` on `Recipe`. A post has none. Every filter can use it | Kitchen › Mugs |
+| Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
+
+- **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
+- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
+- **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
+
+
+### Templates
+
+Every page is editable, including the pages that show one item. A template is a page you build from blocks in the editor, like any page, and every page of its kind uses it:
+
+| Content type | Item template | Collection page |
+| :--- | :--- | :--- |
+| Posts, from the Blog app | Post | Blog page at `/blog/` |
+| Products, from an app | Product | Shop page and its collections |
+| Recipes, from an app | Recipe | Recipes page |
+
+- **Built in:** the page template. Posts, from the Blog app, follow the same rules as every other content type
+- **From an app's content type:** a content type with a `path` adds an item template and a collection page, which every collection of it uses
+- **From an app:** a page the app needs once, like a cart or a checkout, is a template too, and you edit it the same way
+- **Stored:** a template is a row like any page, a `WebPage` with `templateFor` naming what it shows, like `Product` or `CollectionPage`
+- **No address of its own:** a template has no `url`, isn't in the sitemap, and has no JSON-LD. A visitor only sees the pages that use it, and each publishes its own type, like `Product`
+- **Drafts and publishing:** a template has a draft and a published version, like a page. Publishing it changes every page that uses it at once
+- **Preview:** the editor shows a template with one of its items filled in, so you see a real page while you edit
+- **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
+- **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
+- **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
+- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
+
+### Page types
+
+A page is a `WebPage` unless you give it a more specific type. You choose it in one of two places, and the CMS never guesses:
+
+| Where | Page | `@type` |
+| :--- | :--- | :--- |
+| No choice | Any page, and a post's page | `WebPage` |
+| Default pages | Home page | `WebPage` |
+| The Blog app | Blog page | `CollectionPage`, with the `Blog` as its `mainEntity` |
+| Default pages | 404 page | `WebPage` |
+| Default pages | Contact page | `ContactPage` |
+| Default pages | About page | `AboutPage` |
+| The page's "Page type" setting | A page that lists other pages, like all recipes | `CollectionPage` |
+
+- **Default pages:** a site has one of each. A type a site can have many of is set on the page itself
+- **Posts:** a post is a `BlogPosting` on a plain `WebPage`, and the `BlogPosting` names its page with `mainEntityOfPage`
+- **FAQs:** an FAQ isn't a page type. Its questions are `Question` entries in a block, on any page, and they're published as they are. A recipe's page with questions stays a recipe
+
+### Tags and SEO words
+
+A post or page has tags and SEO words. They're separate, and the writer fills in each one on its own:
+
+| Field | Holds | Example |
+| :--- | :--- | :--- |
+| `keywords` | The tags, which filter lists and can make collections | `["recipes", "vegan"]` |
+| `focusKeyword` | The word the SEO check looks for in the title and first paragraph | `"vegan lasagne"` |
+| `relatedKeywords` | More words that link to the post from other pages | `["lasagne without cheese"]` |
+
+`keywords` is schema.org's field for tags. `focusKeyword` and `relatedKeywords` are Morpheme's own, because they tell the editor what to do rather than say what the content is.
+
+### People
+
+An author is a `Person` row, with a short `@id`. A post names its author by that `@id`, like `"author": { "@id": "u5n2" }`:
+
+```json
+{
+  "@type": "Person",
+  "@id": "u5n2",
+  "name": "Sam Rivera",
+  "description": "Writes about food and the harbor.",
+  "image": { "@id": "m8k4" },
+  "url": "/authors/sam-rivera/"
+}
+```
+
+- **Public:** the JSON-LD publishes a `Person` as the post's `author`
+- **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. `role` refers to a `Role` row by its `@id`, like `{ "@id": "editor" }`. See [Public and private](data-model.md#public-and-private)
+- **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](../develop/editor.md#roles)
+- **Guest author:** a `Person` without those fields, so they can't sign in
+
+## Globals
+
+Globals show across the site, not in one page's blocks. Each global's data has a schema.org type in `@type`:
+
+| Editor name | `@type` | `@id` | Shown by |
+| :--- | :--- | :--- | :--- |
+| Header | `WPHeader` | `header` | [App bar](../components/app-bar/overview.md) |
+| Menu | `SiteNavigationElement` | `menu` | [App bar](../components/app-bar/overview.md), [Navigation rail](../components/navigation-rail/overview.md), and [Menu](../components/menu/overview.md) |
+| Mobile menu | `SiteNavigationElement` | `mobile-menu` | [Tabs](../components/tabs/overview.md) |
+| Footer | `WPFooter` | `footer` | [Footer](../components/footer/overview.md) |
+| Sidebar | `WPSideBar` | `sidebar` | [Side sheet](../components/side-sheet/overview.md) |
+| FAB | `WebPageElement` | `fab` | [Extended FAB](../components/extended-fab/overview.md) or [FAB menu](../components/fab-menu/overview.md) |
+| Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
+| Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
+
+- **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
+- **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
+- **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
+- **Plain names:** the editor shows the plain names, and only the data uses the schema.org types
+- **Notice:** its text is in `description`, and the time it stops showing is in `expires`
+- **Promotion:** its `componentType` says how it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`. It needs only its buttons in `potentialAction`. schema.org's `WPAdBlock` isn't used, because a promotion can be a booking, not an ad
+- **Component pages:** each one has the global's fields, its stored JSON, and the markup the site writes
+
+### The site and the business
+
+The site's own settings and the business behind it are a row each, too:
+
+| What | `@type` | `@id` | Holds |
+| :--- | :--- | :--- | :--- |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation` |
+| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
+
+The site, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "WebSite",
+  "@id": "site",
+  "name": "Harbor Café",
+  "inLanguage": "en",
+  "url": "https://harborcafe.example",
+  "publisher": { "@id": "organization" },
+  "theme": "material",
+  "colorSource": "#1a73e8",
+  "tokenValues": { "--mo-sys-shape-corner-large": "24px" }
+}
+```
+
+- **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
+- **Colors and tokens:** `colorSource` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes them into each page's `<head>` as CSS custom properties
+- **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
+- **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
+
+## Item types
+
+`item` can be any schema.org type. Use the most specific type that fits the content:
+
+| Type | Use it when the content is | Fields it adds |
+| :--- | :--- | :--- |
+| `Thing` | Anything without a more specific type | |
+| `Product` | Something for sale | `offers` |
+| `Service` | Work someone does for a price | `offers` |
+| `Event` | Something that happens at a time | `startDate`, `endDate`, `location`, `offers` |
+| `BlogPosting` | A post | `datePublished`, `author` |
+| `Review` | A quote from a customer | `author` |
+| `Question` | A question, with its answer in `description` | |
+| `HowToStep` | A step in a process | |
+| `ImageObject` | An image | `contentUrl`, `caption` |
+| `VideoObject` | A video | `contentUrl`, `caption` |
+
+A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
+
+The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+
+## Price
+
+A price is in the `offers` of an `item` whose type takes them, like `Product`, `Service`, or `Event`:
+
+```json
+{
+  "@type": "ListItem",
+  "position": 1,
+  "item": {
+    "@type": "Product",
+    "name": "Pro",
+    "offers": {
+      "price": 19,
+      "priceCurrency": "EUR",
+      "priceSpecification": {
+        "unitText": "per month"
+      }
+    }
+  }
+}
+```
+
+- **`price`:** a number, like `19`, never text like `€19`
+- **`priceCurrency`:** a three-letter ISO 4217 code, like `EUR`, `USD`, or `DKK`
+- **`priceSpecification.unitText`:** the unit, like `per month`
+- **Format:** the site formats the price for the reader
+
+A component without a place for the price keeps it but doesn't show it. A card never shows a price.
+
+## Read more
+
+- [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
+- [Media](media.md), for `ImageObject` and `VideoObject`
+- [Layout](layout.md), for where each component shows the price
+- [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
+
+## What's missing
+
+- Later: a content type's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+
+## Open questions
+
+None.

@@ -20,14 +20,14 @@ import postcss from 'postcss';
 import { SCOPED_CSS_FROM_API } from '../lib/appCss.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-export const MAP_PATH = 'docs/superpowers/plans/mo-names/map.json';
+export const MAP_PATH = 'scripts/mo-names-map.json';
 
 /** Folders and files scanned. The plan's five folders hold the stylesheets; the rest read the names (scripts, lib, the demo, the starter). */
 export const FOLDERS = ['theme', 'src', 'pages', 'defaults', 'site', 'lib', 'starter', 'demo', 'worker', 'bin', 'scripts'];
 const SCANNED = /\.(css|astro|tsx|ts|jsx|js|mjs|html|md)$/;
 /** Not scanned: this tool and its check (they quote names as fixtures), the tables of the old names the content and code rewrites replace (lib/content-class-names.mjs and the generated lib/migrate-code-maps.mjs, the old names are their input), every test file, and generated or copied content. */
 const SKIPPED =
-  /(^|\/)(mo-names|check-mo-names)[^/]*$|^lib\/(content-class-names|migrate-code-maps)\.mjs$|\.test\.mjs$|^demo\/src\/data\/|(^|\/)node_modules\//;
+  /(^|\/)(mo-names|check-mo-names)[^/]*$|^lib\/(content-class-names|migrate-code-maps)\.mjs$|\.test\.mjs$|^lib\/fixtures\/|^demo\/src\/data\/|(^|\/)node_modules\//;
 
 /** Classes of other libraries and the ones kept on purpose, with the reason (also in docs/class-names.md). */
 export const NOT_RENAMED = [
@@ -494,6 +494,6 @@ export function buildMap(names) {
 
 export const readTree = (files = listFiles()) => Object.fromEntries(files.map((f) => [f, readFileSync(root + f, 'utf8')]));
 
-// `node scripts/mo-names.mjs` prints the per-file counts. The map (docs/superpowers/plans/mo-names/map.json) was made once, before the renames (M1), and is
+// `node scripts/mo-names.mjs` prints the per-file counts. The map (scripts/mo-names-map.json) was made once, before the renames (M1), and is
 // the record of the old names; it is not made again (the tree has no old names left, so a new one would be empty). scripts/renamed-classes.json lists them.
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(scan(readTree()).perFile, null, 2));

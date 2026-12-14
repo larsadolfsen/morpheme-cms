@@ -1,0 +1,73 @@
+# CLI
+
+The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
+
+```sh
+npx morpheme dev
+```
+
+- Content lives in the site's database, so a change to a page needs no build. You build only when the site's code changes
+- Every command works with every [storage service](data.md#storage-interface), through the storage interface
+- A command exits with `0` when it passes and `1` when it fails
+
+## Commands
+
+### Set up and run
+
+| Command | What it does |
+| :--- | :--- |
+| `morpheme dev` | Runs the site and the editor on your computer, with a SQLite file and a media folder in `.morpheme/`. It runs `morpheme setup` on them first |
+| `morpheme setup` | Creates or updates the database's tables, and the rows with fixed `@id`s, on the site's content service. Running it again changes nothing that's up to date |
+| `morpheme migrate` | Rewrites the documents that use an older form of a block into the form the editor saves. `--check` only lists them |
+| `morpheme locale <code>` | Run once, in a new site: sets the site's language and lays `i18n/<code>/` over the starter's texts |
+
+### Move content
+
+| Command | What it does |
+| :--- | :--- |
+| `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, stay out unless you add `--private` |
+| `morpheme import <folder>` | Saves the documents in a folder through the storage interface, like an export from another site. Markdown pages with front matter become pages, with their text in `text` |
+
+### Check
+
+| Command | What it does |
+| :--- | :--- |
+| `morpheme check:content` | Checks every document in the database by the editor's own rules, so a broken page never goes live |
+| `morpheme check:storage` | Checks that the site reaches its content and media services, and that the tables match the data model |
+| `morpheme check:editor` | Checks that the editor can open and save every page and post without changing it |
+| `morpheme check:screens` | Opens every screen of the editor in a browser, on a phone and a computer, and fails on errors and layout problems |
+| `morpheme check:preview` | Checks that the editor's preview of a page gives the same markup and style as the page on the site |
+| `morpheme check:apps` | Checks every installed app against the [app contract](apps.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy interface's `preview` runs it on every code change |
+| `morpheme check:themes` | Runs the content check and the editor's screens with each installed theme |
+| `morpheme check:contrast` | Measures the contrast of every block's text, icons, and control borders on the site and in the editor, in light and dark |
+| `morpheme accessibility` | Measures the theme in use against the WCAG 2.2 AA checks and writes its score to the theme's `accessibility.json`. It never fails on a theme's values |
+
+Run `morpheme` without a command, or with one it doesn't have, and it lists every command and exits with `1`.
+
+## In the starter
+
+The starter's `package.json` runs these commands:
+
+- **`npm run dev`:** `morpheme dev`
+- **`npm run build`:** builds the site's code with `astro build`. Content isn't part of the build
+- **`npm run deploy`:** runs `morpheme setup` and `morpheme migrate` on the live services, then deploys the code
+- **`npm run check`:** runs Prettier, the types, and `morpheme check:content`
+
+## Output
+
+- **Messages:** each one names the document by its `@id`, or the file and its line
+- **Exit code:** `0` when the command passes, `1` when it fails
+
+## Read more
+
+- [Data](data.md), for the storage interface, the services, and how setup creates the tables
+- [Accessibility](../foundations/accessibility.md), for what the base theme guarantees
+- [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), for the standard, at level AA, that `morpheme accessibility` measures a theme against
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

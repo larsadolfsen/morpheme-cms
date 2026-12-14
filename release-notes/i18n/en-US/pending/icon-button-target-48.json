@@ -1,0 +1,6 @@
+{
+  "id": "icon-button-target-48",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Icon buttons and the block's drag handle have a 48 dp target also with a mouse"
+}

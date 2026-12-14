@@ -1,12 +1,12 @@
 // The logic of `check:m3-render` (scripts/check-m3-render.mjs), with no browser, so it is tested alone (scripts/check-m3-render.test.mjs): the Material 3 values
-// of a sample read from the token copy (docs/m3-tokens/) and docs/m3-tokens/printed.json, the comparison with what the browser measured, and the allowlist
+// of a sample read from the token copy (scripts/m3-tokens/) and scripts/m3-tokens/printed.json, the comparison with what the browser measured, and the allowlist
 // (scripts/m3-render.allow.mjs). Plan: docs/superpowers/plans/2026-11-21-0-19-5-measured-m3-check.md, section 2.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-export const COPY = join(root, 'docs/m3-tokens');
+export const COPY = join(root, 'scripts/m3-tokens');
 
 /** One pixel of tolerance on sizes (the plan); a colour must be the role. */
 export const TOLERANCE = 1;
@@ -71,7 +71,7 @@ export function find(sets, name) {
 /** The names of the colour roles. */
 export const roleNames = () => [...loadSet('md.sys.color').keys()];
 
-/** The values Material 3 prints only on a page (docs/m3-tokens/printed.json). */
+/** The values Material 3 prints only on a page (scripts/m3-tokens/printed.json). */
 export function printed(file = join(COPY, 'printed.json')) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).values : [];
 }

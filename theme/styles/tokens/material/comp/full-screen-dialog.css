@@ -4,7 +4,7 @@
 :is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary, :where(.mo-text-section).mo-is-tertiary, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'], [data-section-picture]:not([data-section-color])) {
-  /* The full-screen dialog (m3.material.io/components/dialogs/specs, Dialog - Full screen; docs/m3-tokens/md.comp.full-screen-dialog.json): a surface
+  /* The full-screen dialog (m3.material.io/components/dialogs/specs, Dialog - Full screen; scripts/m3-tokens/md.comp.full-screen-dialog.json): a surface
      container with no corners and no elevation, a 56 dp header on the surface that turns surface container with the second elevation once the content
      scrolls under it, an on-surface close icon (24 dp) and headline in title large, and a primary text button in label large (the Button's own). The
      divider is the theme's Divider; the action bar tokens are not used (the specs' parts list has none). */

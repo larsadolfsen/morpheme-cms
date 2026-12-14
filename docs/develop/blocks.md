@@ -1,0 +1,153 @@
+# Blocks
+
+A block is one part of a page, and every list of entries, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
+
+A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](data.md#rows):
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4m9",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e1a7",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages open in a moment.",
+        "image": {
+          "@id": "m3q7z"
+        },
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "e2c4",
+      "position": 2,
+      "icon": "shield",
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "Built to keep your content safe."
+      }
+    }
+  ]
+}
+```
+
+## Kinds of blocks
+
+| Kind | Data | Changes into another block |
+| :--- | :--- | :--- |
+| Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](../foundations/data-model.md#page-text) | No |
+| Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
+| Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
+| Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
+
+Only Entries blocks change into one another:
+
+- **Special:** a special block has one purpose, like showing the blog's posts. It can have several layouts in `componentType`, but it never changes into another block
+- **Forms and tools:** they follow their own data and never change into another block either. A form is Morpheme's own [Form](../components/form/overview.md) block. Tools aren't published as JSON-LD
+
+## An entries block
+
+| Field | Value |
+| :--- | :--- |
+| `itemListElement` | The entries, in order |
+| `componentType` | The component and variant that shows the entries, like `FilledCard`. See [Components](#components) |
+| `columnSpan` | How many grid columns each entry is wide |
+| `breakpoints` | Changes from a breakpoint upward, like another `componentType` on wider screens |
+| `url` | A path to a page with all the entries |
+| `itemListOrder` | `https://schema.org/ItemListOrderAscending` when the order is a sequence, like the steps of a process |
+| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement`. See [Read entries](#read-entries) |
+| `numberOfItems` | How many entries the site reads from the `source` |
+
+A block stores no heading or intro of its own. You write them as the page's own text, right above the block, and the site names the list for screen readers from that heading with `aria-labelledby`.
+
+## Entries
+
+Every entry is a `ListItem` with two parts: the `ListItem` says how the entry looks in the list, and its `item` says what the content is.
+
+| Part | Fields |
+| :--- | :--- |
+| `ListItem` | `position`, `icon`, `containerColor`, `iconColor`, `divider` |
+| `item` | `@type`, `name`, `disambiguatingDescription`, `description`, `url`, `image`, `video`, `offers`, `potentialAction` |
+
+- **Image:** a reference to its media record, like `{ "@id": "m3q7z" }`. The record holds the file, and its alt text in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
+- **Page or post:** an entry about one holds only the page's `@id` in its `item`, so it always shows the page as it is now
+- **Type:** `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
+
+Every component reads these same fields. The [data model](../foundations/data-model.md#entries) describes each one and where each component shows it.
+
+## Components
+
+`componentType` is the component's name for the variant, written like a schema.org type name.
+
+| Component | `componentType` |
+| :--- | :--- |
+| [Card](../components/card/overview.md) | `ElevatedCard`, `FilledCard`, `OutlinedCard` |
+| [Carousel](../components/carousel/overview.md) | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, `FullScreenCarousel` |
+| [List](../components/list/overview.md) | `StandardList`, `SegmentedList` |
+| [Button group](../components/button-group/overview.md), or one [button](../components/button/overview.md) or [icon button](../components/icon-button/overview.md) | `StandardButtonGroup`, `ConnectedButtonGroup`, or with one entry the entry's own, like `FilledButton` or `StandardIconButton` |
+| [Expandable list](../components/expandable-list/overview.md) | `StandardExpandableList`, `SegmentedExpandableList` |
+| [Data table](../components/table/overview.md) | `DataTable` |
+| [Steps](../components/steps/overview.md) | `Steps` |
+
+- **Insert menu:** the editor offers each component as its own choice
+- **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
+- **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
+
+## Read entries
+
+A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](../foundations/content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "FilledCard",
+  "source": "/blog/",
+  "numberOfItems": 3,
+  "itemListOrder": "https://schema.org/ItemListOrderDescending"
+}
+```
+
+- A block has either `source` or `itemListElement`, never both
+- It switches to any other component, just like a block with stored entries
+- The site reads only the fields a list shows from the entries' rows, with SQL
+
+## Where a block may go
+
+Each block names the templates it may be placed on, and a template can require a block:
+
+| Block | May go on | Required on |
+| :--- | :--- | :--- |
+| Filled card, list, table, and every other entries block | Every page and template | |
+| The [Blog](../apps/blog.md) app's blog block | The blog's collection page | The blog's collection page |
+| An app's "Add to cart" block | The product template | |
+| An app's checkout block | The checkout page | The checkout page |
+| Buttons and Search | Every page and template, and the [header](../components/app-bar/data.md#fields) | |
+
+- **No list:** a block that names no template may go on every page
+- **Insert menu:** offers only the blocks that may go on the template you edit
+- **Header:** only the blocks that name the header may go there
+- **Required:** the editor never removes a required block, so you can change everything around a checkout without breaking it
+
+## Read more
+
+- [Data model](../foundations/data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
+- [Data](data.md), for how each block is stored as a row and how a site reads it
+- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
+- [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3, for when to use each component and its variants
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

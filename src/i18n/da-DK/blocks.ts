@@ -172,6 +172,16 @@ export const blocks: Messages['blocks'] = {
     cellOf: (row: number, column: number) => `Række ${row}, kolonne ${column}`,
     settings: 'Tabel',
   },
+  tabs: {
+    label: 'Faner',
+    hint: 'Forbind sider, der hører sammen, som faner.',
+    items: 'Faner',
+    item: 'fane',
+    text: 'Tekst',
+    labelHint: 'Uden en tekst viser fanen sidens navn.',
+    href: 'Side',
+    icon: 'Ikon',
+  },
   steps: {
     label: 'Trin',
     hint: 'Vis trinene i rækkefølge.',
@@ -510,6 +520,8 @@ export const blocks: Messages['blocks'] = {
     accessible: 'Kørestol',
     info: 'Info',
     mail: 'Brev',
+    code: 'Kode',
+    data_object: 'Klammer',
   },
   video: {
     label: 'Video',

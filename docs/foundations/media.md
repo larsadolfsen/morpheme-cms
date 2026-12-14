@@ -1,0 +1,132 @@
+# Media
+
+Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
+
+An image block with 1 image, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b2n5",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e5h8",
+      "position": 1,
+      "item": {
+        "@type": "ImageObject",
+        "@id": "m3q7z",
+        "caption": "A morning at the old harbor."
+      }
+    }
+  ]
+}
+```
+
+## Images and videos
+
+An image or a video is a block of its own, an `ItemList` like every other block:
+
+- **Image:** an entry whose `item` is an `ImageObject`
+- **Video:** an entry whose `item` is a `VideoObject`
+- **One image:** a list of one, like the example at the top of this page. More images in the same block are placed in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
+- **Page text:** holds only words: headings, paragraphs, lists, and simple tables. Images and videos are blocks, and so is a table that's a list of entries
+
+### Every image is an ImageObject
+
+An image is always an `ImageObject`. Each image file has one media record, and every use of the image points to that record by `@id`:
+
+| In the media record | In each use |
+| :--- | :--- |
+| `contentUrl`, the file | `@id`, which record it uses |
+| `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in image blocks and on the featured image |
+| `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
+| | `caption`, the text shown under the image, when this use has one |
+
+An image use with its own crop, as JSON in the `item` that shows it:
+
+```json
+{ "image": { "@id": "m3q7z", "focalPoint": [0.5, 0.2] } }
+```
+
+- **Each use:** you can crop and describe the same image differently in each place you use it, because alt text describes what an image is for where it appears
+- **Media library:** changing the file or the default alt text changes every use that doesn't have its own
+- **Reading:** the live loader and the [published JSON-LD](data-model.md#published-data) give the full `ImageObject`, filled in from the record and the use
+
+The `description` is the alt text. Whether an image is decorative is a separate setting, `decorative`:
+
+| `decorative` | `description` | The site draws |
+| :--- | :--- | :--- |
+| `true` | Ignored | `alt=""`, which screen readers skip |
+| Not set | Has text | `alt="A slice of vegan lasagne"` |
+| Not set | Missing or empty | `alt=""`, and the site check reports it |
+
+Like the alt text, `decorative` has a default in the media record, which a use can change.
+
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
+
+When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`:
+
+- **Value:** a position from the left and from the top, each between 0 and 1
+- **Setting it:** in the editor, the writer clicks the point on the image
+- **Without one:** the site crops around the center
+- **Small images:** avatars and list thumbnails are always cropped around the center
+
+### Every video is a VideoObject
+
+A video is always a `VideoObject`:
+
+| Field | Holds |
+| :--- | :--- |
+| `contentUrl` | The video file |
+| `name` | What the video is. Screen readers read it |
+| `description` | A short summary |
+| `thumbnailUrl` | The image shown before the video plays |
+| `caption` | The captions file, a `MediaObject` with `encodingFormat` `text/vtt` |
+| `transcript` | The spoken text |
+
+Captions aren't required, so a writer can publish a video without them.
+
+### Featured image
+
+A page or post has one featured image, in its own `image`. It represents the page on cards and in search results. Whether it also shows on the page itself is up to the [template](content-types.md#templates) for posts or pages, which shows it or leaves it out. Other images are in image blocks.
+
+The writer decides whether to use the same image again on the page, in an image block. The site never hides an image because it's already shown.
+
+- **One field:** `image` always holds the featured image, so cards, lists, the template, and the JSON-LD read one field and never look in the blocks
+- **Choose it:** in the page's settings, from the media library, or with **Use as featured image** on an image block. Each one writes the image's reference to the page's `image`
+- **First save:** when a page has no `image`, the editor sets it to the first image in the page's image blocks that isn't marked `decorative`
+- **After that:** it stays until you change it, so the image you see in the page's settings is always the one the site uses
+- **Deleted image:** when the image it points to is deleted for good, `image` is cleared, and the next save fills it again
+- **No images:** a page with no images has no featured image
+
+### Share image
+
+When a page is shared on social media, the image shown is its `shareImage`, a use of a media record like any other image. Each image in this list falls back to the next one:
+
+1. `shareImage`, when the writer chose one
+2. The featured image in `image`
+
+The site uses `shareImage` only for the page's `og:image` tag, and leaves it out of the JSON-LD.
+
+## Media in an entry
+
+An entry has at most one media: an `image` or a `video` in its `item`, or an `icon` on the `ListItem`. Whether a card or a carousel shows an image as an avatar is a setting of the block.
+
+## Read more
+
+- [Data model](data-model.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
+- [Layout](layout.md), for `columnSpan`, `breakpoints`, and where each component shows an entry's image or video
+- [Accessibility](accessibility.md), for alt text and what the site check reports
+- [Data](../develop/data.md#images), for where media files are stored and how images are resized
+- [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org
+
+## What's missing
+
+- Later: whether the site check warns about a video without captions.
+- Later: credit for an image on its media record, with schema.org's `creator`, `creditText`, `copyrightNotice`, and `license`.
+
+## Open questions
+
+None.

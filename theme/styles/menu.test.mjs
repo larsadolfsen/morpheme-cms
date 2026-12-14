@@ -1,4 +1,4 @@
-// The site menu's measures are M3's own (docs/m3-tokens/md.comp.menus*.json, the tokens-only copy of m3.material.io's data): the header's sub-menu is the theme's Menu
+// The site menu's measures are M3's own (scripts/m3-tokens/md.comp.menus*.json, the tokens-only copy of m3.material.io's data): the header's sub-menu is the theme's Menu
 // (theme/ui/Menu.tsx, tokens in theme/styles/tokens/material/comp/menu.css), so the two agree. Reads the token file and M3's data as text; no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const tokens = read('./tokens/material/comp/menu.css');
-const m3 = (set) => JSON.parse(read(`../../docs/m3-tokens/md.comp.${set}.json`)).tokens;
+const m3 = (set) => JSON.parse(read(`../../scripts/m3-tokens/md.comp.${set}.json`)).tokens;
 const m3Value = (set, name) => m3(set).find((t) => t.token === `md.comp.${set}.${name}`).resolved.light;
 const declared = (name) => tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
 const px = (rem) => parseFloat(rem) * 16;

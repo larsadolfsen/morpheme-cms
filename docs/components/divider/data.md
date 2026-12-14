@@ -1,0 +1,56 @@
+# Divider
+
+What a divider stores and reads: its names, values, and fields
+
+## Names and values
+
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+
+| Name | Value | Source |
+| :--- | :--- | :--- |
+| `divider` | `true` on a `ListItem` draws a line above the entry's buttons | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+
+## Example
+
+A divider above an entry's buttons, as JSON in its `ListItem`:
+
+```json
+{
+  "@type": "ListItem",
+  "@id": "e1a7",
+  "position": 1,
+  "divider": true,
+  "item": {
+    "@type": "Thing",
+    "name": "Pro",
+    "potentialAction": [
+      {
+        "@id": "a5t2",
+        "name": "Buy Pro",
+        "target": "/buy/pro/",
+        "componentType": "FilledButton"
+      }
+    ]
+  }
+}
+```
+
+## Fields
+
+An entry asks for a divider with its `ListItem`'s `divider`, as [Data model](../../foundations/data-model.md#entries) describes:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `divider` | `ListItem` | A line above the entry's buttons |
+
+## Read more
+
+- [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

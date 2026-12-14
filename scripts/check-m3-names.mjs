@@ -1,6 +1,6 @@
 // Owner goal (20 Nov 2026): "I want us to match md both in appearance and in naming" (specs/2026-11-20-material-3-names-design.md, contract 8).
 // This check reads every `--mo-sys-*`, `--mo-comp-*` and `--mo-ref-*` custom property the theme and the editor declare and every `mo-` class their stylesheets
-// write, and says which of them are Material 3's name (docs/m3-tokens/), which the map renames (scripts/m3-names.json: tokens, classes, props, reused), which are
+// write, and says which of them are Material 3's name (scripts/m3-tokens/), which the map renames (scripts/m3-names.json: tokens, classes, props, reused), which are
 // ours (scripts/m3-names.ours.mjs, each with the reason M3 has none) and which are none of these yet (the names the Architect reviews).
 //
 // Contract 8 (batch 8c of 0.19.6): the run without `--report` fails on any name that is not M3's, the editor's or on the ours list, on a name the map renames that is
@@ -11,7 +11,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const COPY = join(root, 'docs/m3-tokens');
+const COPY = join(root, 'scripts/m3-tokens');
 
 /** Folders read for declarations and selectors. */
 export const FOLDERS = ['theme', 'src', 'pages', 'starter', 'demo', 'site', 'lib', 'defaults'];
@@ -183,7 +183,7 @@ export function formatReport({ tokens, classes, map, ours, stale }) {
 
 async function main() {
   if (!existsSync(COPY)) {
-    console.error('check:m3-names: docs/m3-tokens/ is missing (node scripts/m3-tokens.mjs docs/m3-tokens makes it).');
+    console.error('check:m3-names: scripts/m3-tokens/ is missing (node scripts/m3-tokens.mjs scripts/m3-tokens makes it).');
     process.exit(1);
   }
   const texts = Object.fromEntries(sourceFiles().map((f) => [relative(root, f), readFileSync(f, 'utf8')]));

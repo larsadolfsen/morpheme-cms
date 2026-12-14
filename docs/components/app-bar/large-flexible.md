@@ -1,0 +1,74 @@
+# Large flexible app bar
+
+A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
+
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| `componentType` | `LargeFlexibleAppBar` |
+| Class | `mo-app-bar` `mo-is-large-flexible` |
+| Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-large-flexible-*` |
+
+## HTML
+
+The site renders it as this HTML:
+
+```html
+<header class="mo-app-bar mo-is-large-flexible">
+  <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+    <svg aria-hidden="true">…</svg>
+  </button>
+  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+  <div class="mo-app-bar__trailing">
+    <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
+  </div>
+</header>
+```
+
+## Tokens
+
+To change the large flexible app bar in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token sets `md.comp.app-bar` and `md.comp.app-bar.large-flexible`.
+
+```css
+:root {
+  --mo-comp-app-bar-container-color: var(--mo-sys-color-surface);
+  --mo-comp-app-bar-search-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-app-bar-search-label-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-app-bar-on-scroll-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-app-bar-search-on-scroll-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-app-bar-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-app-bar-on-scroll-container-elevation: var(--mo-sys-elevation-level2);
+  --mo-comp-app-bar-title-color: var(--mo-sys-color-on-surface);
+  --mo-comp-app-bar-subtitle-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-app-bar-leading-icon-color: var(--mo-sys-color-on-surface);
+  --mo-comp-app-bar-trailing-icon-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-app-bar-leading-space: var(--mo-sys-measurement-space50);
+  --mo-comp-app-bar-trailing-space: var(--mo-sys-measurement-space50);
+  --mo-comp-app-bar-icon-button-space: var(--mo-sys-measurement-space0);
+  --mo-comp-app-bar-search-leading-space: var(--mo-sys-measurement-space100);
+  --mo-comp-app-bar-search-trailing-space: var(--mo-sys-measurement-space100);
+  --mo-comp-app-bar-container-shape: var(--mo-sys-shape-corner-none);
+  --mo-comp-app-bar-avatar-size: 32px;
+  --mo-comp-app-bar-icon-size: 24px;
+  --mo-comp-app-bar-large-flexible-container-height: 120px;
+  --mo-comp-app-bar-large-flexible-with-subtitle-container-height: 152px;
+  --mo-comp-app-bar-large-flexible-title-font: var(--mo-sys-typescale-display-small);
+  --mo-comp-app-bar-large-flexible-subtitle-font: var(--mo-sys-typescale-title-medium);
+}
+```
+
+## Read more
+
+- [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
+- [App bar](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Specs](https://m3.material.io/components/app-bars/specs) and [Guidelines](https://m3.material.io/components/app-bars/guidelines) of app bars in Material 3, for the variant's color roles, measurements, and when to use it
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

@@ -1,0 +1,6 @@
+{
+  "id": "fab-not-disabled",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The add button shows a loading indicator while it works and is left out until it can be used"
+}

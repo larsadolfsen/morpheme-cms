@@ -1,0 +1,111 @@
+# Expanded navigation rail
+
+An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
+
+## Names and values
+
+| Name | Value |
+| :--- | :--- |
+| Class | `mo-nav-rail` `mo-is-expanded` |
+| Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
+
+## Example
+
+The HTML of an expanded navigation rail:
+
+```html
+<nav class="mo-nav-rail mo-is-expanded" aria-label="Editor">
+  <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
+  <p class="mo-nav-rail__section">Site</p>
+  <a class="mo-nav-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
+</nav>
+```
+
+## Modal
+
+On a narrow screen, the site's menu is a modal expanded rail. It opens over the page from the side the menu button is on, with a scrim behind it, and it shows one level of the menu at a time:
+
+- **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
+- **Divider:** under the header
+- **Destinations:** each with its icon and its label. A page with sub-pages opens its own level in the rail, with an arrow at the end of its row
+- **A level's name:** links to its page, so the page itself is one tap away
+
+The HTML of the level of a page with sub-pages:
+
+```html
+<div class="mo-nav-rail__scrim"></div>
+<nav id="site-menu" class="mo-nav-rail mo-is-expanded mo-is-modal" aria-label="Main menu">
+  <div class="mo-nav-rail__header">
+    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
+    <a class="mo-nav-rail__headline" href="/menu/">Menu</a>
+    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close menu" aria-controls="site-menu" aria-expanded="true">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </div>
+  <hr class="mo-divider" />
+  <div class="mo-nav-rail__items">
+    <a class="mo-nav-rail__item" href="/menu/lunch/"><svg aria-hidden="true">…</svg>Lunch</a>
+    <button type="button" class="mo-nav-rail__item" aria-label="Dinner, with sub-pages">
+      <svg aria-hidden="true">…</svg>Dinner<svg aria-hidden="true">…</svg>
+    </button>
+  </div>
+</nav>
+```
+
+## Tokens
+
+To restyle the expanded navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.nav-rail`, `md.comp.nav-rail.expanded`, and `md.comp.nav-rail.item`.
+
+```css
+:root {
+  --mo-comp-nav-rail-item-active-indicator-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-nav-rail-item-active-label-text-color: var(--mo-sys-color-secondary);
+  --mo-comp-nav-rail-item-inactive-label-text-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-nav-rail-item-active-icon-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-inactive-icon-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-nav-rail-item-active-hovered-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-active-hovered-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-nav-rail-item-inactive-hovered-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-active-focused-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-active-focused-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-nav-rail-item-inactive-focused-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-active-pressed-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-item-active-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-nav-rail-item-inactive-pressed-state-layer-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-nav-rail-expanded-container-width-minimum: 220px;
+  --mo-comp-nav-rail-expanded-container-width-maximum: 360px;
+  --mo-comp-nav-rail-expanded-top-space: 44px;
+  --mo-comp-nav-rail-expanded-container-elevation: var(--mo-sys-elevation-level0);
+  --mo-comp-nav-rail-expanded-modal-container-elevation: var(--mo-sys-elevation-level2);
+  --mo-comp-nav-rail-expanded-container-color: var(--mo-sys-color-surface);
+  --mo-comp-nav-rail-expanded-modal-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-nav-rail-expanded-container-shape: var(--mo-sys-shape-corner-none);
+  --mo-comp-nav-rail-expanded-modal-container-shape: var(--mo-sys-shape-corner-large);
+  --mo-comp-nav-rail-expanded-between-item-space: 0px;
+  --mo-comp-nav-rail-expanded-vertical-trailing-space: 20px;
+  --mo-comp-nav-rail-item-icon-size: 24px;
+  --mo-comp-nav-rail-item-active-indicator-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-nav-rail-item-active-indicator-leading-space: var(--mo-sys-measurement-space200);
+  --mo-comp-nav-rail-item-active-indicator-icon-label-space: var(--mo-sys-measurement-space100);
+  --mo-comp-nav-rail-item-active-indicator-trailing-space: var(--mo-sys-measurement-space200);
+  --mo-comp-nav-rail-item-container-height: 64px;
+  --mo-comp-nav-rail-item-short-container-height: 56px;
+  --mo-comp-nav-rail-item-container-shape: var(--mo-sys-shape-corner-none);
+  --mo-comp-nav-rail-item-container-vertical-space: var(--mo-sys-measurement-space75);
+  --mo-comp-nav-rail-item-header-space-minimum: var(--mo-sys-measurement-space500);
+}
+```
+
+## Read more
+
+- [Navigation rail](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
+- [Specs](https://m3.material.io/components/navigation-rail/specs) and [Guidelines](https://m3.material.io/components/navigation-rail/guidelines) of navigation rails in Material 3, for the variant's color roles, measurements, and when to use it
+
+## What's missing
+
+None.
+
+## Open questions
+
+None.

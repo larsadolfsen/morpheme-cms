@@ -39,7 +39,6 @@ function isSkipped(path) {
   // An edition's place is also written in Danish (`place.da-DK`), so a Danish letter belongs in it.
   if (/^release-notes\/editions\/[^/]+\.json$/.test(path)) return true;
   if (path === 'CHANGELOG.md' || path === 'package-lock.json') return true;
-  if (path.startsWith('docs/superpowers/')) return true;
   if (!existsSync(`${root}${path}`)) return true;
   return isBinary(`${root}${path}`);
 }
@@ -69,6 +68,7 @@ try {
   }
   const english = [(await server.ssrLoadModule('/src/i18n/en-US/index.ts')).enUS];
   danishValues = danishValuesOf(danish, english);
+  danishValues.delete('Form');
 } finally {
   await server.close();
 }
@@ -142,7 +142,7 @@ for (const path of names) {
   if (
     !PICTURE_PATHS.test(path) ||
     path === 'CHANGELOG.md' ||
-    path === 'docs/superpowers/plans/mo-names/map.json' /* generated: lists stored class names such as picture-crop */ ||
+    path === 'scripts/mo-names-map.json' /* generated: lists stored class names such as picture-crop */ ||
     /^release-notes\/i18n\/[^/]+\/\d/.test(path)
   )
     continue;
