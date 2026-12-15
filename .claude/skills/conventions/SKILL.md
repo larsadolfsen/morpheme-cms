@@ -1,0 +1,31 @@
+---
+name: conventions
+description: Use before you open a pull request, and when you review one - "conventions", "checklist", "before the PR", "review". The list a change must pass, with the check that enforces each rule.
+---
+
+# Conventions
+
+Run `npm run check:fast` while you work, then go through this list before you open the pull request. The rules live in `CLAUDE.md` and the skills below, so this page only points to them. A rule marked **gap** has no check yet: you are the check.
+
+| Rule | Where it's written | Checked by |
+| :--- | :--- | :--- |
+| Names follow Material 3 with the `mo` prefix: `md.comp.x` is `--mo-comp-x`, classes are `mo-…`; a name Material 3 doesn't have needs the owner's yes | skill `material-3` | `check:m3-names`, `check:m3-tokens`, `check:token-names`, `check:css-tokens` |
+| Use Morpheme's components (`theme/ui`, `Site*`) wherever one exists; build your own only from them | `CLAUDE.md`, skill `material-3` | **gap** |
+| Code follows Modern Web Guidance | skill `modern-web-guidance` | `check:web` |
+| A theme or an app imports only the public specifiers | `lib/public-imports.mjs` | `check:imports` |
+| Blocks share one model: `ItemList` with `componentType`, items as `ListItem`; no block with a model of its own | `docs/develop/blocks.md`, `.claude/decisions.md` | **gap** |
+| No explanatory comments in code; the why goes in the commit message or the pull request | `CLAUDE.md`, "Code" | **gap** |
+| No migrations, shims or backwards compatibility; remove what you replace | `CLAUDE.md`, "Code" | **gap** |
+| Never bump the version; only the owner does. A changeset is `patch` only, or empty when nothing changes for site owners | `CLAUDE.md`, "Pull requests" | CI checks that a changeset exists; **gap:** that it is `patch` and that `package.json`'s version is unchanged |
+| A component's test page goes in the demo build only, in the pull request that changes the component. The starter has none | `CLAUDE.md`, "Order of work" | `scripts/check-test-page.mjs` (in `check:screens:extra`) covers the core test page only; **gap** for the rest |
+| Public pages (`docs/`, `llms.txt`) hold no deviation from Material 3 and no editor spec. Deviations go in `.claude/skills/material-3/deviations.md`, the editor spec in `.claude/skills/editor/` | skills `docs` and `material-3` | **gap** |
+| A change to data, components, themes, apps or the CLI updates its morpheme.dev page in the same pull request | `CLAUDE.md`, "Pull requests" | **gap** |
+| Tests: behavior, not lines; extend an existing test before you add a file | `CLAUDE.md`, "Tests" | review |
+| Work lean: scripts over reading, few pull requests, short reports; check what exists before you ask or propose | `CLAUDE.md`, "Working style" | review |
+
+## Before you open the pull request
+
+1. `npm run check:fast` passes.
+2. The branch is `feature/<name>` or a slice of it (skill `decompose`), and the pull request description has the four headings in `CLAUDE.md`.
+3. Every row above holds for the diff. Read the diff once with the table open.
+4. For every **gap** row you found broken, fix it. A gap that keeps coming back is a candidate for a new check: tell the owner, and never build the check inside an unrelated pull request.
