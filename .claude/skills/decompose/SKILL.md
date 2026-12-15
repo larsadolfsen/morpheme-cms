@@ -11,7 +11,7 @@ A feature is built as small slices, each one pull request. The docs lead and the
 
 1. **Check what exists.** Search the code, `docs/`, `.claude/skills/` and open pull requests for the feature before you propose anything. Read what you find, never your memory of it.
 2. **Docs first.** Write or change the morpheme.dev pages for the feature (skill `docs`). They are the spec, and the code follows them. A change to a page the owner has seen needs a discussion with the reason first. Where the docs are silent, follow Modern Web Guidance, then Material 3, then Material 2. Where the code differs, the code is wrong, not the docs.
-3. **List the gaps.** For every place the code differs from the docs, add one line to the implementation plan's gap list (location still open; for now `code-gaps.md` in the project files, `docs-rewrite/`): what the docs say, what the code does, the file you read. Never change a docs page to match the code.
+3. **List the gaps.** For every place the code differs from the docs, add one line to the implementation plan's gap list (`/mnt/project-files/docs-rewrite/code-gaps.md`): what the docs say, what the code does, the file you read. Never change a docs page to match the code.
 4. **Cut slices.** Each slice:
    - ships one behavior that a person can check on the Preview, or one foundation the next slice needs
    - has its own changeset and, for a component, its own test page in the demo
