@@ -1,0 +1,6 @@
+{
+  "id": "menu-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A menu slides in under its button and slides out when it closes"
+}

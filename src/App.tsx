@@ -138,6 +138,9 @@ import {
 import { config, relationsOf, type SiteData, siteName, siteOf, testimonialsOf, usedBy, whatIsAt } from '@site/editor';
 import { themes } from './themes';
 import Screen from './Screen';
+import ListLoading from './ListLoading';
+import { StartStatus } from './StartStatus';
+import { LoadAnnounce } from './useAnnounce';
 import { Button, EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './ui';
 import { useMenuOpen } from './menuOpen';
 import { MainMenu } from './MainMenu';
@@ -154,6 +157,7 @@ import { type ListRows, type Option, type TestimonialRow } from './fields';
 import { endOf, entriesOf, lookup, readAll } from './redirectData';
 import { inForm, leaveTo, type Status } from './FormFrame';
 import { arrived, screenOf, up } from './nav';
+import { moveScreen, type Move } from './transitions';
 import { siteT, siteText, t } from './i18n';
 import { setBuildResult, setBuildState } from './buildState';
 import { snackbar } from '../lib/snackbar';
@@ -267,7 +271,14 @@ function Editor() {
   }, [files]);
   const [error, setError] = useState('');
   const [route, setRoute] = useState(() => routeOf(location.hash));
+  const loadingTitle =
+    route === 'files'
+      ? t.common.parts.media
+      : route === 'list/pages' || route === 'list/blog'
+        ? (collectionsFor([]).find((c) => c.id === route.slice(5))?.label ?? null)
+        : null;
   const [visit, setVisit] = useState(0);
+  const [move, setMove] = useState<Move | null>(null);
   const { open: menuOpen } = useMenuOpen();
   useEffect(() => {
     document.documentElement.dataset.sidebar = menuOpen ? 'open' : 'closed';
@@ -298,6 +309,8 @@ function Editor() {
 
   const here = useRef(route);
   here.current = route;
+  const filesNow = useRef(files);
+  filesNow.current = files;
   useEffect(() => {
     const onHash = () => {
       const step = arrived(here.current);
@@ -308,9 +321,12 @@ function Editor() {
         step.undo();
         return leaveTo(step.redo);
       }
-      setRoute(next);
-      setVisit((v) => v + 1);
-      scrollTo(0, 0);
+      moveScreen(here.current, next, filesNow.current, step.back, (kind) => {
+        setRoute(next);
+        setVisit((v) => v + 1);
+        setMove(kind);
+        scrollTo(0, 0);
+      });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -651,12 +667,23 @@ function Editor() {
         }
       >
         <>
-          <div className="mo-editor-content mo-fill mo-editor-content-frame">
+          <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={move ?? undefined}>
             {files ? (
               <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
             ) : (
-              <Screen title={siteName}>
-                <EmptyNote busy={!error}>{error || t.app.loading}</EmptyNote>
+              <Screen
+                title={loadingTitle ?? siteName}
+                {...(route === '' ? { wide: true, status: <StartStatus builtAt={builtAt} />, home: true } : null)}
+              >
+                {error ? (
+                  <EmptyNote>{error}</EmptyNote>
+                ) : loadingTitle ? (
+                  <ListLoading tiles={route === 'files'} />
+                ) : route === '' ? (
+                  <LoadAnnounce text={t.app.loading} />
+                ) : (
+                  <EmptyNote busy>{t.app.loading}</EmptyNote>
+                )}
               </Screen>
             )}
           </div>

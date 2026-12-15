@@ -167,6 +167,7 @@ export default function BottomSheet({
       data-start={standard ? undefined : (startAt ?? 'half')}
       data-state={standard ? shownState : undefined}
       data-states={standard && states ? states.join(' ') : undefined}
+      data-bottom-sheet-moves={standard && (states ? states.includes('hidden') : !!closeLabel) ? '' : undefined}
       style={height ? { height } : undefined}
       {...rest}
     >

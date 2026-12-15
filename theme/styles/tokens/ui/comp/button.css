@@ -166,24 +166,23 @@
 }
 @layer components {
   :where(.mo-toolbar).mo-is-vibrant {
-    --mo-comp-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    --mo-comp-button-filled-container-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
     --mo-comp-button-filled-hover: color-mix(
       in srgb,
-      var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent)) 12%,
-      var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent))
+      var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container))
+        calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container))
     );
-    --mo-comp-button-filled-label-text-color: var(--mo-comp-toolbar-vibrant-surface, var(--mo-comp-block-accent));
+    --mo-comp-button-filled-label-text-color: var(--mo-comp-toolbar-vibrant-surface, var(--mo-sys-color-primary-container));
     --mo-comp-button-filled-container-elevation: none;
     --mo-comp-button-filled-hovered-container-elevation: none;
     --mo-comp-button-outlined-surface: transparent;
-    --mo-comp-button-outlined-label-text-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
-    --mo-comp-button-outlined-outline-color: color-mix(
-      in srgb,
-      var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent)) 55%,
-      transparent
-    );
-    --mo-comp-button-outlined-hovered-label-text-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
-    --mo-comp-button-outlined-hovered-outline-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-comp-block-on-accent));
+    --mo-comp-button-outlined-label-text-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    --mo-comp-button-outlined-outline-color: var(--mo-sys-color-outline);
+    --mo-comp-button-outlined-hovered-label-text-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    --mo-comp-button-outlined-hovered-outline-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    --mo-comp-button-outlined-hovered-state-layer-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
+    --mo-comp-button-outlined-focused-state-layer-color: var(--mo-comp-toolbar-vibrant-text, var(--mo-sys-color-on-primary-container));
   }
 }
 @layer components {
@@ -209,7 +208,7 @@
       transparent
     );
   }
-  /* The outlined one's state layers take the label colour (M3), here the error role; the filled one's hover is its token above. */
+  /* The outlined one's state layers take the label colour (M3), here the error role; the filled one's hover is its token above. Pressed is the ripple's wave alone (buttons.css, Pressed). */
   @media (hover: hover) {
     .mo-button.mo-is-error.mo-is-outlined:hover {
       background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent);
@@ -217,8 +216,5 @@
   }
   .mo-button.mo-is-error.mo-is-outlined:focus-visible {
     background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%), transparent);
-  }
-  .mo-button.mo-is-error.mo-is-outlined:active {
-    background: color-mix(in srgb, var(--mo-sys-color-error) calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%), transparent);
   }
 }

@@ -22,14 +22,26 @@ export function snackbar(next: SnackbarMessage | null) {
   stack.popover = 'manual';
   if (!stack.isConnected) document.body.append(stack);
   for (const el of stack.querySelectorAll<HTMLElement>('.mo-snackbar')) {
-    if (working(el.dataset.text!) || el.dataset.text === next?.text) el.remove();
+    if (!working(el.dataset.text!) && el.dataset.text !== next?.text) continue;
+    if (next) el.remove();
+    else leave(stack, el);
   }
-  if (next) show(stack, next);
-  if (!stack.childElementCount) return stack.remove();
+  if (!next) return stack.childElementCount ? undefined : stack.remove();
+  show(stack, next);
   if (stack.showPopover) {
     if (stack.matches(':popover-open')) stack.hidePopover();
     stack.showPopover();
   }
+}
+
+function leave(stack: HTMLDivElement, el: HTMLElement) {
+  if (el.classList.contains('mo-is-leaving')) return;
+  el.classList.add('mo-is-leaving');
+  el.inert = true;
+  void Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => {
+    el.remove();
+    if (!stack.childElementCount) stack.remove();
+  });
 }
 
 function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: SnackbarMessage) {
@@ -57,15 +69,15 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
 
   const remove = () => {
     clearTimeout(timer);
-    el.remove();
-    if (!stack.childElementCount) stack.remove();
+    leave(stack, el);
   };
   const wait = working(text) ? 0 : (ms ?? (error ? SNACKBAR_ERROR_MS : SNACKBAR_MS));
   let timer = wait ? setTimeout(remove, wait) : undefined;
   const hold = () => clearTimeout(timer);
   const resume = () => {
     clearTimeout(timer);
-    if (wait && el.isConnected && !el.matches(':hover, :focus-within')) timer = setTimeout(remove, wait / 2);
+    if (wait && el.isConnected && !el.classList.contains('mo-is-leaving') && !el.matches(':hover, :focus-within'))
+      timer = setTimeout(remove, wait / 2);
   };
   el.addEventListener('pointerenter', hold);
   el.addEventListener('pointerleave', resume);
@@ -91,6 +103,7 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
       dragging = true;
       el.setPointerCapture(e.pointerId);
       el.getAnimations().forEach((a) => a.finish());
+      el.style.transition = 'none';
     }
     el.style.transform = `translateX(${dx}px)`;
     el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
@@ -108,7 +121,8 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
       el.animate([from, to], { duration, easing: 'ease-out', fill: 'forwards' }).finished.then(remove);
       return;
     }
-    el.animate([from, { transform: 'none', opacity: 1 }], { duration, easing: 'ease-out' });
+    const back = () => (el.style.transition = '');
+    el.animate([from, { transform: 'none', opacity: 1 }], { duration, easing: 'ease-out' }).finished.then(back, back);
     el.style.transform = '';
     el.style.opacity = '';
   };

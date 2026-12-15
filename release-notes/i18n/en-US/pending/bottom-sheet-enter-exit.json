@@ -1,0 +1,6 @@
+{
+  "id": "bottom-sheet-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A bottom sheet slides in from the bottom and slides out when it closes, with no fade"
+}

@@ -5,9 +5,9 @@
   "checks": [
     {
       "criterion": "2.5.8",
-      "part": "segmented-button",
+      "part": "button-group",
       "ok": true,
-      "why": "Segmented button 26 px, needs 24 px"
+      "why": "Button group 26 px, needs 24 px"
     },
     {
       "criterion": "2.5.8",

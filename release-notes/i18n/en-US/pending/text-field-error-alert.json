@@ -1,0 +1,6 @@
+{
+  "id": "text-field-error-alert",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A screen reader announces the error text of a text field when it appears, as Material 3 prints"
+}

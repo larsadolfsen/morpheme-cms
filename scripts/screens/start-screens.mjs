@@ -482,7 +482,12 @@ async function checkStyleSublist(width, height) {
     await page.waitForTimeout(300);
   };
   const openDrawer = async () => {
-    if (await page.locator(`${panel} nav`).first().isVisible()) return;
+    const isOpen = await page.evaluate((selector) => {
+      const nav = document.querySelector(`${selector} nav`);
+      const dialog = nav?.closest('dialog');
+      return !!nav && (dialog ? dialog.open : nav.getBoundingClientRect().width > 0);
+    }, panel);
+    if (isOpen) return;
     await page
       .locator(wide ? 'nav.mo-editor-main-rail button[aria-expanded]' : 'header button[aria-expanded]')
       .first()
@@ -961,7 +966,7 @@ async function checkDashboardEdit(width, height) {
   } catch (e) {
     const shown = await adding
       .evaluate(() => ({
-        sheets: [...document.querySelectorAll('.mo-editor-side-sheet, dialog[open]')].map((n) => ({
+        sheets: [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden]), dialog[open]')].map((n) => ({
           visible: n.checkVisibility(),
           text: n.textContent.slice(0, 40),
         })),
@@ -1484,6 +1489,45 @@ export function register(unit) {
   for (const width of [1280, 375]) unit(`checkKeyboardFlows ${width}`, () => checkKeyboardFlows(width));
   for (const width of [1280, 375]) unit(`checkAnnounceFlows ${width}`, () => checkAnnounceFlows(width));
   unit('checkStartSubtitle', () => checkStartSubtitle());
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl']) unit(`checkFabTrailingEdge ${width} ${dir}`, () => checkFabTrailingEdge(width, height, dir));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const reduced of [false, true])
+      unit(`checkEditorLoadNoTransitionError ${width}${reduced ? ' reduced' : ''}`, () =>
+        checkEditorLoadNoTransitionError(width, height, reduced),
+      );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkTopLevelTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+          checkTopLevelTransition(width, height, dir, reduced),
+        );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkTabTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () => checkTabTransition(width, height, dir, reduced));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        for (const scenario of ['pages', 'settings'])
+          unit(`checkForwardBackwardTransition ${scenario} ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+            checkForwardBackwardTransition(width, height, dir, reduced, scenario),
+          );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])

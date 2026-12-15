@@ -14,7 +14,7 @@ let at = step()?.at ?? 0;
 let undoing: number | null = null;
 if (!step()) history.replaceState({ at, prev: null } satisfies Step, '');
 
-export function arrived(from: string): { undo: () => void; redo: () => void } | null {
+export function arrived(from: string): { undo: () => void; redo: () => void; back: boolean } | null {
   const now = step();
   if (undoing !== null && now?.at === undoing) {
     at = undoing;
@@ -28,6 +28,7 @@ export function arrived(from: string): { undo: () => void; redo: () => void } | 
     return {
       undo: () => ((undoing = before), history.go(before - now.at)),
       redo: () => history.go(now.at - before),
+      back: now.at < before,
     };
   }
   const href = location.hash;
@@ -36,6 +37,7 @@ export function arrived(from: string): { undo: () => void; redo: () => void } | 
   return {
     undo: () => ((undoing = before), history.back()),
     redo: () => (location.hash = href),
+    back: false,
   };
 }
 

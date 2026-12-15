@@ -17,6 +17,12 @@ import { shortfall } from './support/statement.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 
 async function chooseOption(page, name) {
+  await page
+    .locator('.mo-choice-group[data-form]')
+    .filter({ hasText: new RegExp(name) })
+    .filter({ visible: true })
+    .last()
+    .waitFor();
   const button = page.getByRole('button', { name, exact: true }).filter({ visible: true });
   if (await button.count()) return void (await button.last().click());
   await page
@@ -273,9 +279,7 @@ async function checkListDesigns(width, height) {
           x.getAttribute('aria-label'),
         ),
         add: [...document.querySelectorAll('[data-add-row]')].map((x) => x.textContent.trim()),
-        own: document.querySelectorAll(
-          `[data-row-link], ${expand ? '' : '[data-add-button], '}[data-row-arrow], .mo-editor-inline-segmented-buttons`,
-        ).length,
+        own: document.querySelectorAll(`[data-row-link], ${expand ? '' : '[data-add-button], '}[data-row-arrow]`).length,
         edge: (() => {
           const row = document.querySelector('.mo-editor-inline-list-row-active');
           const box = row?.matches('.mo-list__item-container') ? row : row?.querySelector('.mo-list__item-container');
@@ -334,7 +338,7 @@ async function checkListDesigns(width, height) {
     await pressMore(page, 'Edit');
     await page.waitForTimeout(400);
     const items = await page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .getByText(/^Rows?$|^Add row$/)
       .count();
     seen.push({ look, card, ...got, opened, kept, iconFilled, iconBack, rowSheet, closed, items });
@@ -600,7 +604,9 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
   for (const name of ['Add above', 'Add below'])
     if (!one.bar.some((b) => b.label === name && b.svg)) problems.push(`${label}: the toolbar has no icon button "${name}"`);
   const noCardSheet = async (when) => {
-    if (await page.locator('dialog[open][aria-label="Card settings"], .mo-editor-side-sheet').getByText('Card settings').count())
+    if (
+      await page.locator('dialog[open][aria-label="Card settings"], .mo-editor-side-sheet:not([hidden])').getByText('Card settings').count()
+    )
       problems.push(`${label}: a "Card settings" sheet shows (${when})`);
   };
   if (name === 'cards') {
@@ -706,13 +712,13 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
     await pressMore(page, 'Edit');
     await page.waitForTimeout(400);
     const listed = await page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .getByText(/^Add card$|^Buttons$|^Divider$|^Heading$|^Subheading$/)
       .count();
     if (listed)
       problems.push(
         `${label}: Block settings lists the cards or their parts: ${await page
-          .locator('dialog[open], .mo-editor-side-sheet')
+          .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
           .getByText(/^Add card$|^Buttons$|^Divider$|^Heading$|^Subheading$/)
           .allInnerTexts()}`,
       );
@@ -732,8 +738,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
     if (slots.join() !== 'Icon')
       problems.push(`${label}: the active row's slots are "${slots}", not "Icon" (a row that folds out has no link)`);
-    if (await page.locator('[data-row-link], .mo-editor-inline-segmented-buttons').count())
-      problems.push(`${label}: the row has a link control`);
+    if (await page.locator('[data-row-link]').count()) problems.push(`${label}: the row has a link control`);
     if ((await state()).bar.some((b) => b.label === 'Link'))
       problems.push(`${label}: the toolbar has a Link button on a row that has no link`);
   }
@@ -742,10 +747,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       .locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot')
       .evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')));
     if (slots.join() !== 'Icon,Page') problems.push(`${label}: the active row's slots are "${slots}", not "Icon,Page"`);
-    const own =
-      name === 'expand'
-        ? '[data-row-link], .mo-editor-inline-segmented-buttons'
-        : '[data-row-link], [data-add-button], .mo-editor-inline-segmented-buttons';
+    const own = name === 'expand' ? '[data-row-link]' : '[data-row-link], [data-add-button]';
     if (await page.locator(own).count()) problems.push(`${label}: the row has a text row or a button of its own for its link`);
     const linkTool = await barTools(page);
     if (!linkTool.bar.some((b) => b.label === 'Link') && !linkTool.more.some((m) => m.label === 'Link'))

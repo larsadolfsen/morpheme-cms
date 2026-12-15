@@ -52,7 +52,7 @@ function cssFiles(dir) {
   return out;
 }
 
-export function declarations() {
+function declarations() {
   const found = {};
   for (const o of ORIGINS) {
     for (const file of cssFiles(join(root, TOKENS, o))) {
@@ -84,7 +84,7 @@ function written(names) {
   return all;
 }
 
-export async function standardColors() {
+async function standardColors() {
   const out = join(tmpdir(), `morpheme-colors-${process.pid}.mjs`);
   const { build } = await import('esbuild');
   await build({

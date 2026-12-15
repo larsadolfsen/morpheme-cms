@@ -108,7 +108,7 @@ async function checkCarouselImages(width, height, scale) {
           ? `${c.dataset.carouselLayout}-center`
           : c.dataset.carouselLayout
         : 'uncontained',
-      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image)')].map((img) => ({
+      images: [...c.querySelectorAll('img:not(.mo-block-video__facade-image img)')].map((img) => ({
         loading: img.getAttribute('loading'),
         priority: img.getAttribute('fetchpriority'),
         sizes: img.getAttribute('sizes'),
@@ -494,6 +494,1720 @@ async function checkCarouselEdgeToEdge(width, height) {
   }
   if (!checked) problems.push(`${label}: no multi-browse or hero carousel was checked`);
   await page.close();
+}
+
+async function checkLightboxTransition(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox transition${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], pseudos: [], moves: [], named: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              const animations = document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'));
+              entry.pseudos = [...new Set(animations.map((a) => a.effect.pseudoElement))];
+              entry.moves = animations
+                .filter((a) => !a.effect.pseudoElement.includes('group') && a.effect.getKeyframes().some((f) => 'transform' in f))
+                .map((a) => a.effect.pseudoElement);
+              entry.named = [...document.querySelectorAll('*')]
+                .filter((el) => getComputedStyle(el).viewTransitionName === 'mo-hero')
+                .map((el) => `${el.tagName}.${typeof el.className === 'string' ? el.className : ''}`);
+              entry.ready = true;
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page
+            .locator('[data-carousel-block]:has([data-carousel-image])' + (kind === 'showall' ? ':has([data-carousel-show-all])' : ''))
+            .first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tapper =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
+        : block.locator('[data-carousel-image]').first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    const thumb = tapper.locator('img').first();
+    const isOpen = () => dialog.evaluate((d) => d.open);
+    const stateOpen = () => page.evaluate(() => !!history.state?.moLightbox);
+    const judge = (at, entry, to) => {
+      if (!entry) return problems.push(`${label}: ${mode}: ${at} started no view transition`);
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      if (entry.types.join() !== 'container-transform-in-page')
+        problems.push(
+          `${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not container-transform-in-page`,
+        );
+      const hero = entry.pseudos.some((p) => p.includes('(mo-hero)'));
+      if (reducedMotion) {
+        if (hero || entry.named.length)
+          problems.push(`${label}: ${mode}: ${at} names the image with reduced motion (${JSON.stringify(entry.named)})`);
+        if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} moves with reduced motion (${entry.moves.join(', ')})`);
+        return;
+      }
+      if (to === 'none') {
+        if (hero || entry.named.length)
+          problems.push(
+            `${label}: ${mode}: ${at}: an item that is off screen is named (${JSON.stringify(entry.named)}), not the plain fade`,
+          );
+        return;
+      }
+      if (!hero) return problems.push(`${label}: ${mode}: ${at} does not move one image (${JSON.stringify(entry.pseudos)})`);
+      if (entry.named.length !== 1)
+        problems.push(
+          `${label}: ${mode}: ${at}: ${entry.named.length} elements are named mo-hero at once (${JSON.stringify(entry.named)}), not one`,
+        );
+      const named = entry.named[0] ?? '';
+      if (to === 'dialog' ? !/mo-lightbox__(image|video)/.test(named) : /mo-lightbox/.test(named) || !/^(IMG|SPAN|DIV)\./.test(named))
+        problems.push(`${label}: ${mode}: ${at} ends on ${named}, not ${to === 'dialog' ? "the Lightbox's item" : 'the tapped item'}`);
+      if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} slides the page (${entry.moves.join(', ')}); only the image moves`);
+    };
+    if (kind === 'showall') {
+      await block.locator('[data-carousel-show-all]').first().click();
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view')))) {
+        problems.push(`${label}: ${mode}: the Show all page did not open`);
+        return page.close();
+      }
+    }
+    const closers = reducedMotion ? ['the close button'] : ['the close button', 'Escape', 'Back'];
+    for (const closeBy of closers) {
+      const before = (await transitions()).length;
+      await tapper.click();
+      judge(`opening (${closeBy})`, await readyTransition(before), 'dialog');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) {
+        problems.push(`${label}: ${mode}: the Lightbox is not open after its transition (${closeBy})`);
+        break;
+      }
+      if (!(await stateOpen())) problems.push(`${label}: ${mode}: opening leaves no history entry (${closeBy})`);
+      if (closeBy === 'the close button') await dialog.locator('[data-dialog-close]').click();
+      else if (closeBy === 'Escape') await page.keyboard.press('Escape');
+      else await page.goBack();
+      judge(`closing by ${closeBy}`, await readyTransition(before + 1), 'item');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after ${closeBy}`);
+      if (await stateOpen()) problems.push(`${label}: ${mode}: a history entry of the Lightbox is left after ${closeBy}`);
+      if (kind === 'showall' && !(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: closing the Lightbox by ${closeBy} also closed the Show all page`);
+      if (closeBy !== 'Back') {
+        const focus = await page.evaluate(
+          (sel) => {
+            const item = document.querySelector(sel);
+            const at = document.activeElement;
+            return !!(item && at && (item === at || item.contains(at) || at.contains(item)) && at !== document.body);
+          },
+          kind === 'imagegrid'
+            ? '[data-imagegrid][data-open] .mo-block-imagegrid__grid li:not([hidden]) a[data-image]'
+            : '[data-carousel-image]',
+        );
+        if (!focus) problems.push(`${label}: ${mode}: the focus did not return to the tapped item after ${closeBy}`);
+      }
+    }
+    if (!reducedMotion) {
+      await thumb.evaluate((img) => (img.style.translate = '0 -5000px'));
+      const before = (await transitions()).length;
+      await thumb.evaluate((img) => img.click());
+      judge('opening from an item off screen', await readyTransition(before), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (!(await isOpen())) problems.push(`${label}: ${mode}: the Lightbox did not open from an item off screen`);
+      await page.keyboard.press('Escape');
+      judge('closing into an item off screen', await readyTransition(before + 1), 'none');
+      await page.waitForTimeout(SETTLE);
+      if (await isOpen()) problems.push(`${label}: ${mode}: the Lightbox is still open after Escape (the item off screen)`);
+      await thumb.evaluate((img) => (img.style.translate = ''));
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function checkLightboxRadius(kind, width, height) {
+  const label = `${width}px ${kind} lightbox corner radius`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moRadii = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const frames = [];
+      let done = false;
+      window.__moRadii.push(frames);
+      transition.finished.then(
+        () => (done = true),
+        () => (done = true),
+      );
+      transition.ready
+        .then(() => {
+          const read = () => {
+            if (done) return;
+            frames.push(
+              parseFloat(getComputedStyle(document.documentElement, '::view-transition-group(mo-hero)').borderTopLeftRadius) || 0,
+            );
+            if (frames.length < 600) requestAnimationFrame(read);
+          };
+          requestAnimationFrame(read);
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  const itemRadius = await tapper.evaluate((el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const r = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+      if (r > 0) return r;
+    }
+    return 0;
+  });
+  const judge = (at, frames) => {
+    if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the moving group were read`);
+    const first = frames[0];
+    const last = frames[frames.length - 1];
+    if (at === 'opening' && Math.abs(first - itemRadius) > 0.5)
+      problems.push(`${label}: ${at}: the group starts at ${first}px, not the item's ${itemRadius}px`);
+    if (at === 'closing' && Math.abs(last - itemRadius) > 0.5)
+      problems.push(`${label}: ${at}: the group ends at ${last}px, not the item's ${itemRadius}px`);
+    const from = at === 'opening' ? first : last;
+    const other = at === 'opening' ? last : first;
+    if (from !== other) {
+      const inside = frames.slice(1, -1);
+      if (inside.some((r) => r === 0 && Math.min(first, last) > 0))
+        problems.push(`${label}: ${at}: the group's corners are square (0px) part of the way`);
+      if (inside.some((r) => r < Math.min(first, last) - 0.5 || r > Math.max(first, last) + 0.5))
+        problems.push(`${label}: ${at}: the group's corners leave the range ${first}px to ${last}px`);
+    }
+  };
+  await tapper.click();
+  await page.waitForTimeout(2500);
+  judge('opening', (await page.evaluate(() => window.__moRadii))[0] ?? []);
+  await dialog.locator('[data-dialog-close]').click();
+  await page.waitForTimeout(2500);
+  judge('closing', (await page.evaluate(() => window.__moRadii))[1] ?? []);
+  const left = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((a) => a.effect?.pseudoElement)
+      .filter((p) => p?.includes('mo-hero')),
+  );
+  if (left.length) problems.push(`${label}: after the move ended ${JSON.stringify(left)} is still on the document`);
+  await page.close();
+}
+
+async function checkLightboxPageStays(kind, width, height) {
+  const label = `${width}px ${kind} lightbox page stays`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', reducedMotion: 'no-preference' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moRoot = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      const frames = [];
+      let done = false;
+      window.__moRoot.push(frames);
+      transition.finished.then(
+        () => (done = true),
+        () => (done = true),
+      );
+      transition.ready
+        .then(() => {
+          const read = () => {
+            if (done) return;
+            const opacity = (pseudo) => parseFloat(getComputedStyle(document.documentElement, pseudo).opacity);
+            frames.push([
+              opacity('::view-transition-old(root)'),
+              opacity('::view-transition-new(root)'),
+              opacity('::view-transition-old(mo-lightbox)'),
+              opacity('::view-transition-new(mo-lightbox)'),
+            ]);
+            if (frames.length < 600) requestAnimationFrame(read);
+          };
+          requestAnimationFrame(read);
+        })
+        .catch(() => {});
+      return transition;
+    };
+  });
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(`${label}: no block that opens its images on the Blocks page`);
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tapper =
+    kind === 'imagegrid' ? block.locator('li:not([hidden]) a[data-image]').first() : block.locator('[data-carousel-image]').first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  const judge = (at, frames) => {
+    if (frames.length < 3) return problems.push(`${label}: ${at}: only ${frames.length} frames of the root were read`);
+    const dips = frames.filter(([o, n]) => o !== 1 || n !== 1);
+    const fading = frames.map((f) => (at === 'opening' ? f[3] : f[2])).filter((o) => o < 1);
+    if (!fading.length) problems.push(`${label}: ${at}: the dialog and its scrim do not fade`);
+    if (dips.length)
+      problems.push(
+        `${label}: ${at}: the page's snapshots are not drawn at full opacity in ${dips.length} of ${frames.length} frames (first: ${JSON.stringify(dips[0])})`,
+      );
+  };
+  await tapper.click();
+  await page.waitForTimeout(2500);
+  judge('opening', (await page.evaluate(() => window.__moRoot))[0] ?? []);
+  await dialog.locator('[data-dialog-close]').click();
+  await page.waitForTimeout(2500);
+  judge('closing', (await page.evaluate(() => window.__moRoot))[1] ?? []);
+  await page.close();
+}
+
+async function checkLightboxLateral(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox lateral move${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], moves: [], fades: [], groups: [], named: [], ready: false, finished: false };
+        window.__moTransitions.push(entry);
+        transition.ready.then(
+          () => {
+            const animations = document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'));
+            const frames = (a) => a.effect.getKeyframes();
+            entry.moves = animations
+              .filter((a) => !a.effect.pseudoElement.includes('group') && frames(a).some((f) => 'transform' in f))
+              .map((a) => ({
+                at: a.effect.pseudoElement,
+                to: String(frames(a).at(-1).transform),
+                from: String(frames(a)[0].transform),
+              }));
+            entry.fades = animations
+              .filter((a) => !a.effect.pseudoElement.includes('group') && frames(a).some((f) => 'opacity' in f))
+              .map((a) => a.effect.pseudoElement);
+            entry.groups = animations.filter((a) => a.effect.pseudoElement.includes('group')).map((a) => a.effect.pseudoElement);
+            entry.named = [...document.querySelectorAll('*')]
+              .filter((el) => el.closest('dialog')?.open)
+              .map((el) => [el, getComputedStyle(el).viewTransitionName])
+              .filter(([, name]) => name.startsWith('mo-lateral'))
+              .map(([el, name]) => `${name}:${typeof el.className === 'string' ? el.className : ''}`);
+            entry.ready = true;
+          },
+          () => {},
+        );
+        transition.finished.then(
+          () => (entry.finished = true),
+          () => (entry.finished = true),
+        );
+        return transition;
+      };
+    });
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const settled = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.finished, index, { timeout: 8000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const block =
+      kind === 'imagegrid'
+        ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+        : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+    if (!(await block.count())) {
+      problems.push(
+        `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+      );
+      return page.close();
+    }
+    await block.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const tapper =
+      kind === 'imagegrid'
+        ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]').first()
+        : block.locator('[data-carousel-image]').first();
+    const dialog = block.locator('dialog[data-lightbox]').first();
+    await tapper.click();
+    await page
+      .waitForFunction(() => window.__moTransitions.length && window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 })
+      .catch(() => {});
+    await page.waitForTimeout(300);
+    if (!(await dialog.evaluate((d) => d.open))) {
+      problems.push(`${label}: ${mode}: the Lightbox did not open`);
+      return page.close();
+    }
+    const state = () =>
+      dialog.evaluate((d) => {
+        const track = d.querySelector('[data-lightbox-track]');
+        const at = track.getBoundingClientRect();
+        const go = (name) => d.querySelector(name);
+        return {
+          count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
+          left: track.scrollLeft,
+          width: track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0),
+          total: track.children.length,
+          name: getComputedStyle(track).viewTransitionName,
+          previous: !go('[data-lightbox-previous]')?.disabled,
+          next: !go('[data-lightbox-next]')?.disabled,
+          focusInside: d.contains(document.activeElement),
+          at: Math.round(at.left),
+        };
+      });
+    const first = await state();
+    if (first.total < 3) {
+      problems.push(`${label}: ${mode}: the Lightbox has ${first.total} images, so a lateral move cannot be tried`);
+      return page.close();
+    }
+    const forwardKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+    const sign = (value) => {
+      const n = parseFloat(/-?\d+(\.\d+)?/.exec(value)?.[0] ?? 'NaN');
+      return Number.isNaN(n) ? null : Math.sign(n) * (rtl ? -1 : 1);
+    };
+    const clickButton = async (button, what) => {
+      const box = await button.boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const hit = await button.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x, y]);
+      if (!hit) problems.push(`${label}: ${mode}: ${what} is not under the pointer when it is pressed`);
+      await page.mouse.click(x, y);
+    };
+    const moveBy = async (at, towards, how) => {
+      const before = (await transitions()).length;
+      const was = await state();
+      await how();
+      const entry = await settled(before);
+      const now = await state();
+      const type = `lateral-${towards}`;
+      if (!entry) {
+        problems.push(`${label}: ${mode}: ${at} started no view transition`);
+        return now;
+      }
+      if (entry.types.join() !== type)
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not ${type}`);
+      const track = (list) => list.filter((m) => (typeof m === 'string' ? m : m.at).includes('(mo-lateral)'));
+      if (reducedMotion) {
+        if (entry.moves.length) problems.push(`${label}: ${mode}: ${at} moves with reduced motion (${JSON.stringify(entry.moves)})`);
+        if (track(entry.fades).length < 2)
+          problems.push(`${label}: ${mode}: ${at} does not fade the old and the new image (${JSON.stringify(entry.fades)})`);
+      } else {
+        const moved = track(entry.moves);
+        const old = moved.find((m) => m.at.includes('view-transition-old'));
+        const fresh = moved.find((m) => m.at.includes('view-transition-new'));
+        if (!old || !fresh)
+          problems.push(`${label}: ${mode}: ${at} does not slide the old and the new image as one group (${JSON.stringify(entry.moves)})`);
+        else {
+          const out = towards === 'next' ? -1 : 1;
+          if (sign(old.to) !== out)
+            problems.push(
+              `${label}: ${mode}: ${at}: the old images leave towards ${old.to}, not towards the inline ${out < 0 ? 'start' : 'end'}`,
+            );
+          if (sign(fresh.from) !== -out)
+            problems.push(
+              `${label}: ${mode}: ${at}: the new images come in from ${fresh.from}, not from the inline ${out < 0 ? 'end' : 'start'}`,
+            );
+        }
+        if (track(entry.fades).length)
+          problems.push(`${label}: ${mode}: ${at} fades the sliding images (${JSON.stringify(entry.fades)}); a lateral move has no fade`);
+        if (entry.moves.some((m) => m.at.includes('(root)'))) problems.push(`${label}: ${mode}: ${at} slides the page itself`);
+        const names = entry.named.map((n) => n.split(':')[0]).sort();
+        if (names.join() !== ['mo-lateral', 'mo-lateral-next', 'mo-lateral-previous'].join())
+          problems.push(`${label}: ${mode}: ${at} names ${JSON.stringify(entry.named)}, not the track and the two buttons`);
+        if (!/mo-lightbox__track/.test(entry.named.find((n) => n.startsWith('mo-lateral:')) ?? ''))
+          problems.push(`${label}: ${mode}: ${at} does not name the track as one group`);
+      }
+      if (now.name !== 'none') problems.push(`${label}: ${mode}: ${at} leaves the name ${now.name} on the track`);
+      const index = Math.round(Math.abs(now.left) / now.width);
+      if (!new RegExp(`\\b${index + 1}\\b.*\\b${now.total}\\b`).test(now.count))
+        problems.push(`${label}: ${mode}: ${at}: the count says "${now.count}" with the track at image ${index + 1} of ${now.total}`);
+      if (now.previous !== index > 0 || now.next !== index < now.total - 1)
+        problems.push(
+          `${label}: ${mode}: ${at}: Previous is ${now.previous ? 'on' : 'off'} and Next ${now.next ? 'on' : 'off'} at image ${index + 1} of ${now.total}`,
+        );
+      if (was.count === now.count && index !== 0 && index !== now.total - 1)
+        problems.push(`${label}: ${mode}: ${at} did not change the image`);
+      return { ...now, index };
+    };
+    const next = dialog.locator('[data-lightbox-next]');
+    const previous = dialog.locator('[data-lightbox-previous]');
+    const press = async (key) => {
+      await dialog.locator('[data-dialog-close]').focus();
+      await page.keyboard.press(key);
+    };
+    const arrows = await next.isVisible();
+    let at = first;
+    if (arrows) {
+      at = await moveBy('Next', 'next', () => clickButton(next, 'Next'));
+      if (at.index !== 1) problems.push(`${label}: ${mode}: Next went to image ${at.index + 1}, not 2`);
+      if (!at.focusInside) problems.push(`${label}: ${mode}: the focus left the Lightbox after Next`);
+      at = await moveBy('Previous', 'previous', () => clickButton(previous, 'Previous'));
+      if (at.index !== 0) problems.push(`${label}: ${mode}: Previous went to image ${at.index + 1}, not 1`);
+    }
+    at = await moveBy(`${forwardKey}`, 'next', () => press(forwardKey));
+    if (at.index !== 1) problems.push(`${label}: ${mode}: ${forwardKey} went to image ${at.index + 1}, not 2`);
+    at = await moveBy(`${backKey}`, 'previous', () => press(backKey));
+    if (at.index !== 0) problems.push(`${label}: ${mode}: ${backKey} went to image ${at.index + 1}, not 1`);
+    at = await moveBy('End', 'next', () => press('End'));
+    if (at.index !== at.total - 1) problems.push(`${label}: ${mode}: End went to image ${at.index + 1}, not the last`);
+    at = await moveBy('Home', 'previous', () => press('Home'));
+    if (at.index !== 0) problems.push(`${label}: ${mode}: Home went to image ${at.index + 1}, not the first`);
+    const before = (await transitions()).length;
+    await press('Home');
+    await page.waitForTimeout(300);
+    if ((await transitions()).length !== before) problems.push(`${label}: ${mode}: Home at the first image started a view transition`);
+    await dialog.locator('[data-lightbox-track]').evaluate((track) =>
+      track.scrollTo({
+        left:
+          (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+          (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)) *
+          2,
+        behavior: 'auto',
+      }),
+    );
+    await page.waitForTimeout(600);
+    const swiped = await state();
+    if (Math.round(Math.abs(swiped.left) / swiped.width) < 1 || !/\b[23]\b/.test(swiped.count))
+      problems.push(`${label}: ${mode}: a scroll of the track did not change the count ("${swiped.count}")`);
+    if ((await transitions()).length !== before) problems.push(`${label}: ${mode}: a scroll of the track started a view transition`);
+    if (!reducedMotion) {
+      await press('Home');
+      await page.waitForTimeout(SETTLE_LATERAL);
+      const quick = (await transitions()).length;
+      await press(forwardKey);
+      await page.waitForTimeout(120);
+      await press(forwardKey);
+      await page.waitForTimeout(SETTLE_LATERAL);
+      const twice = await state();
+      if (Math.round(Math.abs(twice.left) / twice.width) !== 2)
+        problems.push(
+          `${label}: ${mode}: two quick key presses went to image ${Math.round(Math.abs(twice.left) / twice.width) + 1}, not 3`,
+        );
+      if (!(await transitions()).slice(quick).every((t) => t.finished))
+        problems.push(`${label}: ${mode}: a transition has not finished after quick key presses`);
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+const SETTLE_LATERAL = 1500;
+
+async function openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label, ratio, pick, scan = 6 }) {
+  const touch = width < 600;
+  const mode = reducedMotion ? 'reduced motion' : 'motion';
+  const page = await browser.newPage({
+    viewport: { width, height },
+    locale: 'en-US',
+    hasTouch: touch,
+    deviceScaleFactor: ratio ?? (touch ? 2 : 1),
+    reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${mode}: ${e.message}`));
+  if (rtl)
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+    });
+  if (!(await onTestPage(page, label))) return page.close();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.__moTransitions = [];
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const image = document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]');
+      const entry = { zoomedAtStart: !!image, scaleAtStart: image ? getComputedStyle(image).scale : null, finished: false };
+      window.__moTransitions.push(entry);
+      const transition = start(options);
+      transition.finished.then(
+        () => (entry.finished = true),
+        () => (entry.finished = true),
+      );
+      return transition;
+    };
+  });
+  const settled = async () => {
+    await page.waitForFunction(() => window.__moTransitions.every((t) => t.finished), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  };
+  const block =
+    kind === 'imagegrid'
+      ? page.locator('[data-imagegrid][data-open]:has(a[data-image])').first()
+      : page.locator('[data-carousel-block]:has([data-carousel-image])').first();
+  if (!(await block.count())) {
+    problems.push(
+      `${label}: ${mode}: no ${kind === 'imagegrid' ? 'Image grid that opens its images' : 'Carousel with a plain image'} on the Blocks page`,
+    );
+    return page.close();
+  }
+  await block.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const tappers =
+    kind === 'imagegrid'
+      ? block.locator('.mo-block-imagegrid__grid li:not([hidden]) a[data-image]')
+      : block.locator('[data-carousel-image]');
+  let tapper = tappers.first();
+  const dialog = block.locator('dialog[data-lightbox]').first();
+  const read = () =>
+    dialog.evaluate((d) => {
+      const track = d.querySelector('[data-lightbox-track]');
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + gap));
+      const image = track.children[at]?.querySelector('.mo-lightbox__image');
+      const box = image?.getBoundingClientRect();
+      const drawn = (rect) => {
+        const k = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+        const w = image.naturalWidth * k;
+        const h = image.naturalHeight * k;
+        return { left: rect.left + (rect.width - w) / 2, top: rect.top + (rect.height - h) / 2, width: w, height: h };
+      };
+      const scale = image ? getComputedStyle(image).scale : 'none';
+      const view = track.getBoundingClientRect();
+      return {
+        index: at,
+        view: { left: view.left, top: view.top, width: view.width, height: view.height },
+        translate: image ? getComputedStyle(image).translate : 'none',
+        marked: image ? image.hasAttribute('data-zoomed') : null,
+        scale: scale === 'none' ? 1 : parseFloat(scale),
+        box: box && { left: box.left, top: box.top, width: box.width, height: box.height },
+        picture: box && image.naturalWidth > 0 && drawn(box),
+        fit: image && {
+          width: drawn({ width: image.offsetWidth, height: image.offsetHeight }).width,
+          boxWidth: image.offsetWidth,
+          natural: Math.max(0, ...[...image.srcset.matchAll(/\s(\d+)w/g)].map((m) => Number(m[1]))) || image.naturalWidth,
+          ratio: devicePixelRatio,
+          source: image.currentSrc,
+          srcset: image.srcset,
+          sizes: image.sizes,
+        },
+        scrollWidth: track.scrollWidth,
+        zoomedImages: track.querySelectorAll('[data-zoomed]').length,
+        count: d.querySelector('[data-lightbox-count]')?.textContent ?? '',
+        total: track.children.length,
+      };
+    });
+  const zoomable = (r) => r.picture && r.index + 1 < r.total && r.fit.natural / (r.fit.width * r.fit.ratio) >= 1.05;
+  const wanted = (r) => zoomable(r) && (pick ? pick(r) : true);
+  let first = null;
+  for (let c = 0; c < Math.min(await tappers.count(), scan); c++) {
+    tapper = tappers.nth(c);
+    await tapper.click();
+    await settled();
+    await page.waitForTimeout(300);
+    if (!(await dialog.evaluate((d) => d.open))) {
+      problems.push(`${label}: ${mode}: the Lightbox did not open`);
+      return page.close();
+    }
+    first = await read();
+    if (wanted(first)) break;
+    await page.keyboard.press('Escape');
+    await settled();
+  }
+  if (!first?.box) {
+    problems.push(`${label}: ${mode}: the Lightbox shows no image`);
+    return page.close();
+  }
+  const start = first.index;
+  const limit = first.fit.natural / (first.fit.width * first.fit.ratio);
+  const expected = Math.min(2, limit);
+  if (!wanted(first)) {
+    if (pick && zoomable(first)) {
+      problems.push(`${label}: ${mode}: none of the first ${scan} images of the ${kind} that can be zoomed is the kind this check needs`);
+      return page.close();
+    }
+    problems.push(
+      `${label}: ${mode}: the image's own size (${first.fit.natural} px) is not larger than its shown size (${first.fit.width * first.fit.ratio} px), so a zoom cannot be tried (loaded ${first.fit.source}, srcset "${first.fit.srcset}", sizes "${first.fit.sizes}")`,
+    );
+    return page.close();
+  }
+  const spot = { x: first.picture.left + first.picture.width / 3, y: first.picture.top + first.picture.height / 3 };
+  const near = (a, b, within) => Math.abs(a - b) <= within;
+  const tap = (point) => (touch ? page.touchscreen.tap(point.x, point.y) : page.mouse.click(point.x, point.y));
+  const double = async (point) => {
+    if (touch) {
+      await page.touchscreen.tap(point.x, point.y);
+      await page.waitForTimeout(60);
+      await page.touchscreen.tap(point.x, point.y);
+    } else await page.mouse.dblclick(point.x, point.y);
+  };
+  return { page, mode, touch, dialog, tapper, settled, read, first, start, limit, expected, spot, near, tap, double };
+}
+
+async function checkLightboxZoom(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox zoom${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, tapper, settled, read, first, start, limit, expected, spot, near, tap, double } = setup;
+    await tap(spot);
+    await page.waitForTimeout(700);
+    let now = await read();
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: a single ${touch ? 'tap' : 'click'} zooms the image`);
+    if (touch) {
+      await tap(spot);
+      await page.waitForTimeout(450);
+      await tap(spot);
+      await page.waitForTimeout(700);
+      now = await read();
+      if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: two taps 450 ms apart zoom the image (a double tap is quicker)`);
+    }
+    await double(spot);
+    if (reducedMotion) {
+      const at = await read();
+      if (!near(at.scale, expected, 0.02))
+        problems.push(
+          `${label}: ${mode}: the zoom is not at once (${at.scale} straight after the double ${touch ? 'tap' : 'click'}, not ${expected})`,
+        );
+    } else await page.waitForTimeout(1200);
+    now = await read();
+    if (!now.marked)
+      problems.push(
+        `${label}: ${mode}: a double ${touch ? 'tap' : 'click'} does not zoom the image (limit ${limit.toFixed(2)}: copy ${first.fit.natural} px, shown ${first.fit.width} px at ${first.fit.ratio}x, box ${JSON.stringify(first.box)}, spot ${JSON.stringify(spot)})`,
+      );
+    else {
+      if (!near(now.scale, expected, 0.02))
+        problems.push(
+          `${label}: ${mode}: the zoom is ${now.scale}, not ${expected} (the image's own size is ${limit.toFixed(2)} times the shown one)`,
+        );
+      const fx = (spot.x - first.box.left) / first.box.width;
+      const fy = (spot.y - first.box.top) / first.box.height;
+      const x = now.box.left + fx * now.box.width;
+      const y = now.box.top + fy * now.box.height;
+      if (!near(x, spot.x, 3) || !near(y, spot.y, 3))
+        problems.push(
+          `${label}: ${mode}: the point tapped moved from ${Math.round(spot.x)},${Math.round(spot.y)} to ${Math.round(x)},${Math.round(y)} as the image zoomed`,
+        );
+      if (now.scrollWidth !== first.scrollWidth)
+        problems.push(`${label}: ${mode}: the zoom changed the track's scrollable width (${first.scrollWidth} to ${now.scrollWidth})`);
+    }
+    const middle = { x: now.box.left + now.box.width / 2, y: now.box.top + now.box.height / 2 };
+    const inside = { x: Math.min(Math.max(middle.x, 1), width - 1), y: Math.min(Math.max(middle.y, 1), height - 1) };
+    await double(inside);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: a second double ${touch ? 'tap' : 'click'} does not zoom out (scale ${now.scale})`);
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in again`);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    now = await read();
+    if (now.index !== start + 1) problems.push(`${label}: ${mode}: the key went to image ${now.index + 1}, not ${start + 2}`);
+    if (now.zoomedImages) problems.push(`${label}: ${mode}: an image is still zoomed after moving to the next one`);
+    if (now.scale !== 1) problems.push(`${label}: ${mode}: the next image is drawn at ${now.scale}, not at fit`);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    now = await read();
+    if (now.index !== start || now.zoomedImages || now.scale !== 1)
+      problems.push(
+        `${label}: ${mode}: back at the image it is zoomed (${now.zoomedImages} zoomed, scale ${now.scale}, image ${now.index + 1})`,
+      );
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in for the swipe`);
+    await dialog.locator('[data-lightbox-track]').evaluate(
+      (track, at) =>
+        track.scrollTo({
+          left:
+            (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+            at *
+            (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)),
+          behavior: 'auto',
+        }),
+      start + 1,
+    );
+    await page.waitForTimeout(700);
+    now = await read();
+    if (now.zoomedImages) problems.push(`${label}: ${mode}: an image is still zoomed after a swipe to the next one`);
+    await dialog.locator('[data-lightbox-track]').evaluate(
+      (track, at) =>
+        track.scrollTo({
+          left:
+            (getComputedStyle(track).direction === 'rtl' ? -1 : 1) *
+            at *
+            (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)),
+          behavior: 'auto',
+        }),
+      start,
+    );
+    await page.waitForTimeout(700);
+    now = await read();
+    if (now.index !== start)
+      problems.push(`${label}: ${mode}: the track did not return to its image (image ${now.index + 1}, not ${start + 1})`);
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    if (!(await read()).marked) problems.push(`${label}: ${mode}: the image did not zoom in before closing`);
+    const before = (await page.evaluate(() => window.__moTransitions)).length;
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press('Escape');
+    await settled();
+    const closing = (await page.evaluate(() => window.__moTransitions)).slice(before);
+    if (!closing.length) problems.push(`${label}: ${mode}: closing a zoomed image started no view transition`);
+    else if (closing[0].zoomedAtStart || (closing[0].scaleAtStart ?? 'none') !== 'none')
+      problems.push(`${label}: ${mode}: the transition of closing starts from a zoomed image (scale ${closing[0].scaleAtStart})`);
+    if (await dialog.evaluate((d) => d.open)) problems.push(`${label}: ${mode}: the Lightbox is still open after Escape`);
+    await tapper.click();
+    await settled();
+    await page.waitForTimeout(300);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: the Lightbox opens again with a zoomed image (scale ${now.scale})`);
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function checkLightboxZoomKeys(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox zoom keys and buttons${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, settled, read, first, start, expected, near } = setup;
+    const zoomIn = dialog.locator('[data-lightbox-zoom-in]');
+    const zoomOut = dialog.locator('[data-lightbox-zoom-out]');
+    const closeButton = dialog.locator('[data-dialog-close]');
+    const wait = () => page.waitForTimeout(reducedMotion ? 60 : 1200);
+    const state = async () => ({ zoomIn: !(await zoomIn.isDisabled()), zoomOut: !(await zoomOut.isDisabled()) });
+    const expectState = async (what, zoomInOn, zoomOutOn) => {
+      const now = await state();
+      if (now.zoomIn !== zoomInOn || now.zoomOut !== zoomOutOn)
+        problems.push(
+          `${label}: ${mode}: ${what}: Zoom in is ${now.zoomIn ? 'on' : 'disabled'} and Zoom out ${now.zoomOut ? 'on' : 'disabled'}, not ${zoomInOn ? 'on' : 'disabled'} and ${zoomOutOn ? 'on' : 'disabled'}`,
+        );
+    };
+    const gaps = (r) => {
+      const p = r.picture;
+      const v = r.view;
+      const slack = 2;
+      const along = (start, size, viewStart, viewSize) =>
+        size > viewSize + 1
+          ? start <= viewStart + slack && start + size >= viewStart + viewSize - slack
+          : start >= viewStart - slack && start + size <= viewStart + viewSize + slack;
+      return !along(p.left, p.width, v.left, v.width) || !along(p.top, p.height, v.top, v.height);
+    };
+    const keyTo = async (key, what) => {
+      await closeButton.focus();
+      await page.keyboard.press(key);
+      await wait();
+      return read();
+    };
+    const names = await dialog.evaluate((d) => ({
+      zoomIn: d.querySelector('[data-lightbox-zoom-in]')?.getAttribute('aria-label') ?? '',
+      zoomOut: d.querySelector('[data-lightbox-zoom-out]')?.getAttribute('aria-label') ?? '',
+    }));
+    if (!names.zoomIn || !names.zoomOut || names.zoomIn === names.zoomOut)
+      problems.push(`${label}: ${mode}: the zoom buttons' names are "${names.zoomIn}" and "${names.zoomOut}"`);
+    for (const [name, button] of [
+      ['Zoom in', zoomIn],
+      ['Zoom out', zoomOut],
+    ]) {
+      const box = await button.boundingBox();
+      if (!box || box.x < 0 || box.x + box.width > width || box.y < 0 || box.y + box.height > height)
+        problems.push(`${label}: ${mode}: the ${name} button is not inside the window (${JSON.stringify(box)})`);
+    }
+    await expectState('at fit', true, false);
+    let now = await keyTo('-', 'minus at fit');
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: - at fit zoomed the image (scale ${now.scale})`);
+    now = await keyTo('Control+Equal', 'Ctrl and plus');
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: Ctrl and + zoomed the image (scale ${now.scale})`);
+    await closeButton.focus();
+    await page.keyboard.press('+');
+    if (reducedMotion) {
+      const at = await read();
+      if (!near(at.scale, expected, 0.02))
+        problems.push(`${label}: ${mode}: the zoom is not at once (${at.scale} straight after +, not ${expected})`);
+    } else await page.waitForTimeout(1200);
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02))
+      problems.push(`${label}: ${mode}: + zooms to ${now.scale}${now.marked ? '' : ' (not marked)'}, not ${expected}`);
+    else {
+      const was = { x: first.picture.left + first.picture.width / 2, y: first.picture.top + first.picture.height / 2 };
+      const is = { x: now.picture.left + now.picture.width / 2, y: now.picture.top + now.picture.height / 2 };
+      if (!near(was.x, is.x, 3) || !near(was.y, is.y, 3))
+        problems.push(
+          `${label}: ${mode}: the middle of the picture moved from ${Math.round(was.x)},${Math.round(was.y)} to ${Math.round(is.x)},${Math.round(is.y)} as + zoomed`,
+        );
+      if (gaps(now))
+        problems.push(
+          `${label}: ${mode}: + leaves a gap in the track (picture ${JSON.stringify(now.picture)}, track ${JSON.stringify(now.view)})`,
+        );
+    }
+    await expectState('at the step', false, true);
+    const stepped = now;
+    now = await keyTo('=', 'equal');
+    if (!near(now.scale, stepped.scale, 0.02))
+      problems.push(`${label}: ${mode}: = at the step went on to ${now.scale} from ${stepped.scale}`);
+    now = await keyTo('NumpadSubtract', 'numpad minus');
+    if (now.marked || now.scale !== 1 || (now.translate !== '0px 0px' && now.translate !== 'none'))
+      problems.push(`${label}: ${mode}: - did not zoom out (scale ${now.scale}, translate ${now.translate}, marked ${now.marked})`);
+    await expectState('back at fit', true, false);
+    await zoomIn.focus();
+    await page.keyboard.press('Enter');
+    await wait();
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02)) problems.push(`${label}: ${mode}: Zoom in zooms to ${now.scale}, not ${expected}`);
+    else if (gaps(now)) problems.push(`${label}: ${mode}: Zoom in leaves a gap in the track`);
+    await expectState('after Zoom in', false, true);
+    let at = await page.evaluate(() => document.activeElement?.getAttribute('data-lightbox-zoom-out') !== null);
+    if (!at) problems.push(`${label}: ${mode}: the focus did not go to Zoom out when Zoom in was disabled`);
+    await page.keyboard.press('Enter');
+    await wait();
+    now = await read();
+    if (now.marked || now.scale !== 1) problems.push(`${label}: ${mode}: Zoom out did not go back to fit (scale ${now.scale})`);
+    await expectState('after Zoom out', true, false);
+    at = await page.evaluate(() => document.activeElement?.getAttribute('data-lightbox-zoom-in') !== null);
+    if (!at) problems.push(`${label}: ${mode}: the focus did not go to Zoom in when Zoom out was disabled`);
+    if (touch) await zoomIn.tap();
+    else await zoomIn.click();
+    await wait();
+    now = await read();
+    if (!now.marked || !near(now.scale, expected, 0.02))
+      problems.push(`${label}: ${mode}: a ${touch ? 'tap' : 'click'} on Zoom in zooms to ${now.scale}, not ${expected}`);
+    if (touch) await zoomOut.tap();
+    else await zoomOut.click();
+    await wait();
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(`${label}: ${mode}: a ${touch ? 'tap' : 'click'} on Zoom out did not go back to fit (scale ${now.scale})`);
+    await keyTo('+', 'plus');
+    await expectState('before moving', false, true);
+    await closeButton.focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    now = await read();
+    if (now.index !== start + 1) problems.push(`${label}: ${mode}: the key went to image ${now.index + 1}, not ${start + 2}`);
+    if (now.zoomedImages || now.scale !== 1)
+      problems.push(`${label}: ${mode}: the next image is zoomed (${now.zoomedImages} zoomed, scale ${now.scale})`);
+    const next = await state();
+    if (next.zoomOut) problems.push(`${label}: ${mode}: Zoom out is on at the next image, which is at fit`);
+    await closeButton.focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function checkLightboxZoomSharp(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox sharp zoom${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const largestOf = (srcset) => {
+      let largest = null;
+      for (const candidate of srcset.split(',')) {
+        const m = /^(\S+)\s+(\d+)w$/.exec(candidate.trim());
+        if (m && (!largest || Number(m[2]) > largest.width)) largest = { url: m[1], width: Number(m[2]) };
+      }
+      return largest;
+    };
+    const named = (source, url) => source.endsWith(url.split('/').pop());
+    const setup = await openZoomableLightbox({
+      kind,
+      width,
+      height,
+      rtl,
+      reducedMotion,
+      label,
+      pick: (r) => {
+        const largest = largestOf(r.fit.srcset);
+        return !!largest && !named(r.fit.source, largest.url);
+      },
+    });
+    if (!setup) return;
+    const { page, mode, dialog, settled, read, first, start, spot, double } = setup;
+    const largest = largestOf(first.fit.srcset);
+    const file = largest.url.split('/').pop();
+    const requests = [];
+    page.on('request', (request) => requests.push(request.url()));
+    const look = () =>
+      dialog.evaluate((d) => {
+        const track = d.querySelector('[data-lightbox-track]');
+        const at = Math.round(Math.abs(track.scrollLeft) / (track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)));
+        const image = track.children[at].querySelector('.mo-lightbox__image');
+        return {
+          source: image.currentSrc,
+          srcset: image.getAttribute('srcset'),
+          drawn: image.complete && image.naturalWidth > 0,
+          box: [image.offsetWidth, image.offsetHeight],
+          ratio: image.naturalWidth / image.naturalHeight,
+        };
+      });
+    const until = (test, arg, ms = 6000) =>
+      page.waitForFunction(test, arg, { timeout: ms }).then(
+        () => true,
+        () => false,
+      );
+    const zoomedShows = () => (n) =>
+      document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]')?.currentSrc.endsWith(n) ?? false;
+    const noneZoomed = () => !document.querySelector('dialog[data-lightbox][open] .mo-lightbox__image[data-zoomed]');
+    const wait = () => page.waitForTimeout(reducedMotion ? 60 : 1200);
+    const fitSource = first.fit.source;
+    const fit = await look();
+    if (!fit.drawn || named(fit.source, largest.url))
+      problems.push(
+        `${label}: ${mode}: at fit the image shows ${fit.source}, which is its largest copy or not drawn (${file} is the largest)`,
+      );
+    await page.route(`**/${file}*`, async (route) => {
+      const response = await route.fetch();
+      await new Promise((done) => setTimeout(done, 1500));
+      await route.fulfill({ response });
+    });
+    const before = requests.length;
+    await double(spot);
+    await page.waitForTimeout(500);
+    let now = await look();
+    if (named(now.source, largest.url))
+      problems.push(`${label}: ${mode}: the largest copy was shown before it was decoded (it is held back 1.5 s)`);
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is blank while the largest copy loads`);
+    if (!(await until(zoomedShows(), file)))
+      problems.push(`${label}: ${mode}: the zoomed image never took the largest copy (${file}; it shows ${(await look()).source})`);
+    await wait();
+    now = await look();
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is not drawn with the largest copy`);
+    if (now.box[0] !== fit.box[0] || now.box[1] !== fit.box[1])
+      problems.push(`${label}: ${mode}: taking the largest copy moved the image's layout box from ${fit.box} to ${now.box}`);
+    if (Math.abs(now.ratio - fit.ratio) > 0.01)
+      problems.push(`${label}: ${mode}: the largest copy has other proportions (${now.ratio.toFixed(3)}, not ${fit.ratio.toFixed(3)})`);
+    const zoomed = await read();
+    if (!zoomed.marked) problems.push(`${label}: ${mode}: the image is not zoomed`);
+    await double(spot);
+    await wait();
+    if (!(await until(noneZoomed))) problems.push(`${label}: ${mode}: the image did not go back to fit`);
+    now = await look();
+    if (!now.source.endsWith(fitSource.split('/').pop()))
+      problems.push(`${label}: ${mode}: at fit again the image shows ${now.source}, not ${fitSource}`);
+    if (!now.drawn) problems.push(`${label}: ${mode}: the image is blank at fit again`);
+    await page.unroute(`**/${file}*`);
+    let asks = 0;
+    for (const round of ['fill', 'measure']) {
+      if (round === 'measure') await page.waitForTimeout(300);
+      if (round === 'measure') asks = requests.length;
+      await double(spot);
+      await until(zoomedShows(), file);
+      await page.waitForTimeout(300);
+      if (round === 'fill') {
+        await double(spot);
+        await wait();
+        await until(noneZoomed);
+      }
+    }
+    await double(spot);
+    await wait();
+    await until(noneZoomed);
+    now = await look();
+    if (!now.source.endsWith(fitSource.split('/').pop()) || !now.drawn)
+      problems.push(
+        `${label}: ${mode}: at fit the second time the image shows ${now.source}${now.drawn ? '' : ' (not drawn)'}, not ${fitSource}`,
+      );
+    const again = requests.slice(asks).filter((url) => url.endsWith(fitSource.split('/').pop()));
+    if (again.length) problems.push(`${label}: ${mode}: going back to fit asked for the normal copy again: ${again.join(', ')}`);
+    await double(spot);
+    await until(zoomedShows(), file);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    const back = await read();
+    now = await look();
+    if (back.index !== start) problems.push(`${label}: ${mode}: the key went to image ${back.index + 1}, not ${start + 1}`);
+    if (back.marked || !now.source.endsWith(fitSource.split('/').pop()))
+      problems.push(`${label}: ${mode}: after moving away and back the image shows ${now.source}, not its normal copy`);
+    await double(spot);
+    if (!(await until(zoomedShows(), file)))
+      problems.push(`${label}: ${mode}: zoomed in again after a move the image never took the largest copy (${file})`);
+    const asked = requests.slice(before).filter((url) => url.includes(`/${file}`)).length;
+    if (asked !== 1)
+      problems.push(`${label}: ${mode}: the largest copy ${file} was asked for ${asked} times while the Lightbox was open, not once`);
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function checkLightboxPan(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox pan${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, settled, read, first, start, spot, double } = setup;
+    const track = dialog.locator('[data-lightbox-track]');
+    const cdp = touch ? await page.context().newCDPSession(page) : null;
+    const state = async () => ({
+      scroll: await track.evaluate((t) => t.scrollLeft),
+      page: await page.evaluate(() => Math.round(window.scrollY + document.scrollingElement.scrollTop)),
+      transitions: await page.evaluate(() => window.__moTransitions.length),
+    });
+    const near = (a, b, within = 1.5) => Math.abs(a - b) <= within;
+    const centre = { x: first.view.left + first.view.width / 2, y: first.view.top + first.view.height / 2 };
+    const drag = async (from, dx, dy) => {
+      const steps = 8;
+      const point = (i) => ({ x: from.x + (dx * i) / steps, y: from.y + (dy * i) / steps });
+      const send = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+      if (touch) await send('touchStart', from);
+      else {
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+      }
+      for (let i = 1; i <= steps; i++) {
+        if (touch) await send('touchMove', point(i));
+        else await page.mouse.move(point(i).x, point(i).y);
+        await page.waitForTimeout(16);
+      }
+      const during = await read();
+      if (touch) await send('touchEnd');
+      else await page.mouse.up();
+      await page.waitForTimeout(200);
+      return { during, after: await read() };
+    };
+    const before = await state();
+    if (touch) {
+      const sign = rtl ? 1 : -1;
+      await drag(centre, sign * first.view.width * 0.6, 0);
+      await page.waitForTimeout(900);
+      const swiped = await read();
+      if (swiped.index !== start + 1)
+        problems.push(
+          `${label}: ${mode}: a touch swipe at fit went to image ${swiped.index + 1}, not ${start + 2}: the zoom's guard must not hold at fit`,
+        );
+      await dialog.locator('[data-dialog-close]').focus();
+      await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+      await settled();
+      await page.waitForTimeout(1500);
+      if ((await read()).index !== start) problems.push(`${label}: ${mode}: the key did not go back to the first image after the swipe`);
+    } else {
+      const { after } = await drag(centre, 120, 60);
+      if (!near(after.box.left, first.box.left) || !near(after.box.top, first.box.top))
+        problems.push(
+          `${label}: ${mode}: a drag at fit moved the image (${Math.round(first.box.left)},${Math.round(first.box.top)} to ${Math.round(after.box.left)},${Math.round(after.box.top)})`,
+        );
+      if (after.marked) problems.push(`${label}: ${mode}: a drag at fit zoomed the image`);
+    }
+    await page.waitForTimeout(300);
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    const z = await read();
+    if (!z.marked) {
+      problems.push(`${label}: ${mode}: the image did not zoom, so it cannot be panned`);
+      return page.close();
+    }
+    const px = z.picture.width > z.view.width + 1;
+    const py = z.picture.height > z.view.height + 1;
+    if (!px && !py) {
+      problems.push(
+        `${label}: ${mode}: the zoomed image (${Math.round(z.picture.width)}x${Math.round(z.picture.height)}) is not larger than the track (${Math.round(z.view.width)}x${Math.round(z.view.height)}) on either axis, so nothing can be panned`,
+      );
+      return page.close();
+    }
+    const base = await state();
+    const noGap = (at, r) => {
+      if (px && z.picture.left <= z.view.left + 1 && r.picture.left > r.view.left + 1.5)
+        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.picture.left - r.view.left)} px opens at the start of the track`);
+      if (
+        px &&
+        z.picture.left + z.picture.width >= z.view.left + z.view.width - 1 &&
+        r.picture.left + r.picture.width < r.view.left + r.view.width - 1.5
+      )
+        problems.push(`${label}: ${mode}: ${at}: a gap opens at the end of the track`);
+      if (py && z.picture.top <= z.view.top + 1 && r.picture.top > r.view.top + 1.5)
+        problems.push(`${label}: ${mode}: ${at}: a gap of ${Math.round(r.picture.top - r.view.top)} px opens at the top of the track`);
+      if (
+        py &&
+        z.picture.top + z.picture.height >= z.view.top + z.view.height - 1 &&
+        r.picture.top + r.picture.height < r.view.top + r.view.height - 1.5
+      )
+        problems.push(`${label}: ${mode}: a gap opens at the bottom of the track`);
+    };
+    const still = async (at) => {
+      const now = await state();
+      const r = await read();
+      if (!r.marked || r.index !== start || !near(r.scale, z.scale, 0.02))
+        problems.push(
+          `${label}: ${mode}: ${at}: the image is no longer the one zoomed (image ${r.index + 1}, zoomed ${r.marked}, scale ${r.scale}, was ${z.scale})`,
+        );
+      if (now.scroll !== base.scroll)
+        problems.push(
+          `${label}: ${mode}: ${at}: the track scrolled from ${base.scroll} to ${now.scroll} (a pan must not swipe to the next image)`,
+        );
+      if (now.page !== base.page) problems.push(`${label}: ${mode}: ${at}: the page behind scrolled from ${base.page} to ${now.page}`);
+      if (now.transitions !== base.transitions) problems.push(`${label}: ${mode}: ${at}: a view transition started`);
+    };
+    const room = (side, axis) => {
+      const [low, high] =
+        axis === 'x'
+          ? [z.picture.left - z.view.left, z.picture.left + z.picture.width - (z.view.left + z.view.width)]
+          : [z.picture.top - z.view.top, z.picture.top + z.picture.height - (z.view.top + z.view.height)];
+      return side > 0 ? -low : high;
+    };
+    const stepX = px ? (room(-1, 'x') >= 30 ? -30 : 30) : 30;
+    const stepY = py ? (room(-1, 'y') >= 30 ? -30 : 30) : 30;
+    const small = await drag(centre, stepX, stepY);
+    const want = { left: z.box.left + (px ? stepX : 0), top: z.box.top + (py ? stepY : 0) };
+    if (!near(small.during.box.left, want.left) || !near(small.during.box.top, want.top))
+      problems.push(
+        `${label}: ${mode}: while the pointer is down the image is at ${Math.round(small.during.box.left)},${Math.round(small.during.box.top)}, not ${Math.round(want.left)},${Math.round(want.top)} (a drag of ${stepX},${stepY}; pannable x ${px}, y ${py})`,
+      );
+    if (!near(small.after.box.left, want.left) || !near(small.after.box.top, want.top))
+      problems.push(
+        `${label}: ${mode}: after the drag the image is at ${Math.round(small.after.box.left)},${Math.round(small.after.box.top)}, not ${Math.round(want.left)},${Math.round(want.top)}`,
+      );
+    if (!px && !near(small.after.box.left, z.box.left))
+      problems.push(`${label}: ${mode}: the image moved along an axis where it is not larger than the track`);
+    if (!py && !near(small.after.box.top, z.box.top))
+      problems.push(`${label}: ${mode}: the image moved along an axis where it is not larger than the track`);
+    noGap('a small drag', small.after);
+    await still('a small drag');
+    const push = async (sx, sy) => {
+      let last = null;
+      for (let i = 0; i < 8; i++) last = (await drag(centre, sx * z.view.width * 0.35, sy * z.view.height * 0.35)).after;
+      return last;
+    };
+    for (const [name, sx, sy] of [
+      ['towards the start', 1, 1],
+      ['towards the end', -1, -1],
+    ]) {
+      const edge = await push(sx, sy);
+      noGap(`a long drag ${name}`, edge);
+      if (px) {
+        const expected =
+          sx > 0
+            ? Math.max(edge.view.left, z.picture.left)
+            : Math.min(edge.view.left + edge.view.width, z.picture.left + z.picture.width) - edge.picture.width;
+        if (!near(edge.picture.left, expected, 2))
+          problems.push(
+            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.picture.left)}, not at ${Math.round(expected)} (the edge of the track)`,
+          );
+      }
+      if (py) {
+        const expected =
+          sy > 0
+            ? Math.max(edge.view.top, z.picture.top)
+            : Math.min(edge.view.top + edge.view.height, z.picture.top + z.picture.height) - edge.picture.height;
+        if (!near(edge.picture.top, expected, 2))
+          problems.push(
+            `${label}: ${mode}: a long drag ${name} stops with the image at ${Math.round(edge.picture.top)}, not at ${Math.round(expected)} (the edge of the track)`,
+          );
+      }
+      await still(`a long drag ${name}`);
+    }
+    await double(centre);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    let now = await read();
+    if (
+      now.marked ||
+      now.scale !== 1 ||
+      now.translate !== 'none' ||
+      !near(now.box.left, first.box.left) ||
+      !near(now.box.top, first.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: zoomed out the image is not at fit (zoomed ${now.marked}, scale ${now.scale}, translate ${now.translate}, at ${Math.round(now.box.left)},${Math.round(now.box.top)}, not ${Math.round(first.box.left)},${Math.round(first.box.top)})`,
+      );
+    await double(spot);
+    await page.waitForTimeout(reducedMotion ? 60 : 1200);
+    now = await read();
+    if (!near(now.box.left, z.box.left) || !near(now.box.top, z.box.top))
+      problems.push(
+        `${label}: ${mode}: zoomed in again the image is at ${Math.round(now.box.left)},${Math.round(now.box.top)}, not where the zoom puts it (${Math.round(z.box.left)},${Math.round(z.box.top)})`,
+      );
+    await drag(centre, stepX, stepY);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    await page.waitForTimeout(1500);
+    now = await read();
+    if (now.index !== start + 1 || now.zoomedImages || now.scale !== 1 || now.translate !== 'none')
+      problems.push(
+        `${label}: ${mode}: the next image after a pan is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    await page.waitForTimeout(1500);
+    now = await read();
+    if (
+      now.index !== start ||
+      now.zoomedImages ||
+      now.scale !== 1 ||
+      now.translate !== 'none' ||
+      !near(now.box.left, first.box.left) ||
+      !near(now.box.top, first.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: back at the panned image it is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    void before;
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function pinchGesture({ page, cdp, touch, read, spring }, c, span, to) {
+  const steps = 10;
+  const spanAt = (i) => span + ((to - span) * i) / steps;
+  if (touch) {
+    const points = (i) => [
+      { x: c.x - spanAt(i) / 2, y: c.y, id: 1 },
+      { x: c.x + spanAt(i) / 2, y: c.y, id: 2 },
+    ];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(0) });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(i) });
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(40);
+    const during = await read();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(spring);
+    return { during, after: await read() };
+  }
+  await page.mouse.move(c.x, c.y);
+  await page.keyboard.down('Control');
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.wheel(0, -100 * Math.log(spanAt(i) / spanAt(i - 1)));
+    await page.waitForTimeout(16);
+  }
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(40);
+  const during = await read();
+  await page.waitForTimeout(spring);
+  return { during, after: await read() };
+}
+
+function zoomedPicture(box, c, ratio, view) {
+  const axis = (start, size, at, viewStart, viewSize) => {
+    const anchor = Math.min(start + size, Math.max(start, at));
+    const next = size * ratio;
+    const raw = anchor - ((anchor - start) / size) * next;
+    const low = next >= viewSize ? viewStart + viewSize - next : viewStart;
+    const high = next >= viewSize ? viewStart : viewStart + viewSize - next;
+    return { start: Math.min(high, Math.max(low, raw)), size: next };
+  };
+  const x = axis(box.left, box.width, c.x, view.left, view.width);
+  const y = axis(box.top, box.height, c.y, view.top, view.height);
+  return { left: x.start, top: y.start, width: x.size, height: y.size };
+}
+
+async function checkLightboxPinch(kind, width, height, rtl) {
+  const label = `${width}px ${kind} lightbox pinch${rtl ? ' (right to left)' : ''}`;
+  const run = async (reducedMotion) => {
+    const setup = await openZoomableLightbox({ kind, width, height, rtl, reducedMotion, label });
+    if (!setup) return;
+    const { page, mode, touch, dialog, settled, read, first, start, limit, spot } = setup;
+    const track = dialog.locator('[data-lightbox-track]');
+    const cdp = touch ? await page.context().newCDPSession(page) : null;
+    const state = async () => ({
+      scroll: await track.evaluate((t) => t.scrollLeft),
+      page: await page.evaluate(() => Math.round(window.scrollY + document.scrollingElement.scrollTop)),
+      transitions: await page.evaluate(() => window.__moTransitions.length),
+    });
+    const near = (a, b, within = 2.5) => Math.abs(a - b) <= within;
+    const spring = reducedMotion ? 100 : 1500;
+    const base = await state();
+    const fit = await read();
+    const touchAction = () => track.evaluate((t) => getComputedStyle(t).touchAction);
+    const pinch = (c, span, to) => pinchGesture({ page, cdp, touch, read, spring }, c, span, to);
+    const model = zoomedPicture;
+    const noGap = (at, r) => {
+      const side = (start, size, viewStart, viewSize, name) => {
+        if (
+          size > viewSize
+            ? start > viewStart + 1.5 || start + size < viewStart + viewSize - 1.5
+            : start < viewStart - 1.5 || start + size > viewStart + viewSize + 1.5
+        )
+          problems.push(
+            `${label}: ${mode}: ${at}: the image leaves a gap at the ${name} (${Math.round(start)} to ${Math.round(start + size)}, the track ${Math.round(viewStart)} to ${Math.round(viewStart + viewSize)})`,
+          );
+      };
+      side(r.picture.left, r.picture.width, r.view.left, r.view.width, 'sides of the track');
+      side(r.picture.top, r.picture.height, r.view.top, r.view.height, 'top and bottom of the track');
+    };
+    const still = async (at) => {
+      const now = await state();
+      const r = await read();
+      if (r.index !== start)
+        problems.push(`${label}: ${mode}: ${at}: the image in view is ${r.index + 1}, not ${start + 1} (a pinch must not swipe)`);
+      if (now.scroll !== base.scroll) problems.push(`${label}: ${mode}: ${at}: the track scrolled from ${base.scroll} to ${now.scroll}`);
+      if (now.page !== base.page) problems.push(`${label}: ${mode}: ${at}: the page behind scrolled from ${base.page} to ${now.page}`);
+      if (now.transitions !== base.transitions) problems.push(`${label}: ${mode}: ${at}: a view transition started`);
+    };
+    const compare = (at, r, want) => {
+      for (const [name, got, expected] of [
+        ['left', r.picture.left, want.left],
+        ['top', r.picture.top, want.top],
+        ['width', r.picture.width, want.width],
+        ['height', r.picture.height, want.height],
+      ])
+        if (!near(got, expected))
+          problems.push(
+            `${label}: ${mode}: ${at}: the image's ${name} is ${Math.round(got)}, not ${Math.round(expected)} (the point under the centre of the pinch must stay under it; track ${Math.round(r.view.top)} to ${Math.round(r.view.top + r.view.height)}, image ${Math.round(r.box.top)} to ${Math.round(r.box.top + r.box.height)}, was ${Math.round(fit.box.top)} to ${Math.round(fit.box.top + fit.box.height)}, ratio ${ratio.toFixed(2)})`,
+          );
+    };
+
+    if ((await touchAction()) !== 'pan-x')
+      problems.push(`${label}: ${mode}: at fit the track's touch-action is ${await touchAction()}, not pan-x`);
+
+    const ratio = Math.min(2, limit);
+    const span = 60;
+    let { during, after } = await pinch(spot, span, span * ratio);
+    if (!during.marked) {
+      problems.push(`${label}: ${mode}: a pinch out did not zoom the image`);
+      return page.close();
+    }
+    compare('a pinch out, while it goes on', during, model(fit.picture, spot, ratio, fit.view));
+    compare('a pinch out, after it', after, model(fit.picture, spot, ratio, fit.view));
+    if (!near(during.scale, ratio, 0.03)) problems.push(`${label}: ${mode}: a pinch out by ${ratio.toFixed(2)} zoomed to ${during.scale}`);
+    if ((await touchAction()) !== 'none')
+      problems.push(`${label}: ${mode}: zoomed, the track's touch-action is ${await touchAction()}, not none`);
+    noGap('a pinch out', after);
+    await still('a pinch out');
+    const grown = after;
+
+    const corner = { x: grown.view.left + grown.view.width - 80, y: grown.view.top + grown.view.height - 80 };
+    const smaller = 1 + (ratio - 1) / 2;
+    ({ during, after } = await pinch(corner, 100, (100 * smaller) / ratio));
+    compare('a pinch in about the far side, while it goes on', during, model(grown.picture, corner, smaller / ratio, grown.view));
+    noGap('a pinch in about the far side, while it goes on', during);
+    noGap('a pinch in about the far side', after);
+    if (!near(after.scale, smaller, 0.03))
+      problems.push(`${label}: ${mode}: a pinch in to ${smaller.toFixed(2)} left the zoom at ${after.scale}`);
+    await still('a pinch in');
+
+    const centre = { x: after.view.left + after.view.width / 2, y: after.view.top + after.view.height / 2 };
+    ({ after } = await pinch(centre, 40, 40 * limit * 3));
+    if (!near(after.scale, limit, 0.03))
+      problems.push(`${label}: ${mode}: a pinch far out zoomed to ${after.scale}, not to the image's own size (${limit.toFixed(2)} times)`);
+    noGap('a pinch far out', after);
+    await still('a pinch far out');
+
+    ({ after } = await pinch(centre, 280, 20));
+    if (
+      after.marked ||
+      after.scale !== 1 ||
+      after.translate !== 'none' ||
+      !near(after.box.left, fit.box.left) ||
+      !near(after.box.top, fit.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: pinched in below fit the image is not at the middle at fit (zoomed ${after.marked}, scale ${after.scale}, translate ${after.translate}, at ${Math.round(after.box.left)},${Math.round(after.box.top)}, not ${Math.round(fit.box.left)},${Math.round(fit.box.top)})`,
+      );
+    await still('a pinch below fit');
+
+    await pinch(spot, span, span * ratio);
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+    await settled();
+    await page.waitForTimeout(1500);
+    let now = await read();
+    if (now.index !== start + 1 || now.zoomedImages || now.scale !== 1 || now.translate !== 'none')
+      problems.push(
+        `${label}: ${mode}: the next image after a pinch is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    await dialog.locator('[data-dialog-close]').focus();
+    await page.keyboard.press(rtl ? 'ArrowRight' : 'ArrowLeft');
+    await settled();
+    await page.waitForTimeout(1500);
+    now = await read();
+    if (now.index !== start || now.zoomedImages || now.scale !== 1 || now.translate !== 'none')
+      problems.push(
+        `${label}: ${mode}: back at the pinched image it is not at fit (image ${now.index + 1}, ${now.zoomedImages} zoomed, scale ${now.scale}, translate ${now.translate})`,
+      );
+    await page.close();
+  };
+  await run(false);
+  await run(true);
+}
+
+async function checkLightboxPortrait(width, height) {
+  const shapes = [
+    ['portrait', (r) => r.picture.height > r.picture.width],
+    ['landscape', (r) => r.picture.width > r.picture.height],
+  ];
+  for (const [shape, pick] of shapes) {
+    const label = `${width}px lightbox zoom of a ${shape} image`;
+    const setup = await openZoomableLightbox({ kind: 'imagegrid', width, height, label, ratio: 1, pick, scan: 12 });
+    if (!setup) continue;
+    const { page, mode, touch, read, first, limit, expected, spot, double } = setup;
+    const near = (a, b, within = 2.5) => Math.abs(a - b) <= within;
+    const cdp = touch ? await page.context().newCDPSession(page) : null;
+    const spring = 1500;
+    const fit = await read();
+    const pinch = (c, span, to) => pinchGesture({ page, cdp, touch, read, spring }, c, span, to);
+    const gap = (at, r) => {
+      const side = (start, size, viewStart, viewSize, name) => {
+        if (
+          size > viewSize
+            ? start > viewStart + 1.5 || start + size < viewStart + viewSize - 1.5
+            : start < viewStart - 1.5 || start + size > viewStart + viewSize + 1.5
+        )
+          problems.push(
+            `${label}: ${at}: the picture leaves a gap at the ${name} (${Math.round(start)} to ${Math.round(start + size)}, the track ${Math.round(viewStart)} to ${Math.round(viewStart + viewSize)})`,
+          );
+      };
+      side(r.picture.left, r.picture.width, r.view.left, r.view.width, 'sides of the track');
+      side(r.picture.top, r.picture.height, r.view.top, r.view.height, 'top and bottom of the track');
+    };
+    const shown = `${shape} picture ${Math.round(first.picture.width)}x${Math.round(first.picture.height)} in a box ${Math.round(first.box.width)}x${Math.round(first.box.height)}, copy ${first.fit.natural} px at ${first.fit.ratio}x, limit ${limit.toFixed(2)}`;
+
+    await double(spot);
+    await page.waitForTimeout(spring);
+    let now = await read();
+    if (!now.marked) {
+      problems.push(`${label}: ${mode}: a double ${touch ? 'tap' : 'click'} does not zoom the image (${shown})`);
+      await page.close();
+      continue;
+    }
+    if (!near(now.scale, expected, 0.03))
+      problems.push(`${label}: ${mode}: a double ${touch ? 'tap' : 'click'} zooms to ${now.scale}, not ${expected.toFixed(2)} (${shown})`);
+    const fx = (spot.x - fit.picture.left) / fit.picture.width;
+    const fy = (spot.y - fit.picture.top) / fit.picture.height;
+    if (!near(now.picture.left + fx * now.picture.width, spot.x, 2.5) || !near(now.picture.top + fy * now.picture.height, spot.y, 2.5))
+      problems.push(
+        `${label}: ${mode}: the point tapped moved from ${Math.round(spot.x)},${Math.round(spot.y)} to ${Math.round(now.picture.left + fx * now.picture.width)},${Math.round(now.picture.top + fy * now.picture.height)}`,
+      );
+    await double(spot);
+    await page.waitForTimeout(spring);
+    now = await read();
+    if (now.marked || now.scale !== 1)
+      problems.push(
+        `${label}: ${mode}: a second double ${touch ? 'tap' : 'click'} does not put the image back (zoomed ${now.marked}, scale ${now.scale})`,
+      );
+
+    const wanted = Math.min(2, limit);
+    const span = 60;
+    let result = await pinch(spot, span, span * wanted);
+    if (!result.during.marked) {
+      problems.push(`${label}: ${mode}: a pinch out does not zoom the image (${shown})`);
+      await page.close();
+      continue;
+    }
+    const model = zoomedPicture(fit.picture, spot, wanted, fit.view);
+    for (const [name, got, want] of [
+      ['left', result.after.picture.left, model.left],
+      ['top', result.after.picture.top, model.top],
+      ['width', result.after.picture.width, model.width],
+      ['height', result.after.picture.height, model.height],
+    ])
+      if (!near(got, want, 2.5))
+        problems.push(
+          `${label}: ${mode}: after a pinch out the picture's ${name} is ${Math.round(got)}, not ${Math.round(want)} (${shown})`,
+        );
+    if (!near(result.during.scale, wanted, 0.03))
+      problems.push(`${label}: ${mode}: a pinch out by ${wanted.toFixed(2)} zoomed to ${result.during.scale} (${shown})`);
+    gap('a pinch out', result.after);
+
+    const centre = { x: result.after.view.left + result.after.view.width / 2, y: result.after.view.top + result.after.view.height / 2 };
+    result = await pinch(centre, 40, 40 * limit * 3);
+    if (!near(result.after.scale, limit, 0.03))
+      problems.push(
+        `${label}: ${mode}: a pinch far out zoomed to ${result.after.scale}, not to the image's own size (${limit.toFixed(2)} times, ${shown})`,
+      );
+    gap('a pinch far out', result.after);
+    result = await pinch(centre, 280, 20);
+    if (
+      result.after.marked ||
+      result.after.scale !== 1 ||
+      !near(result.after.box.left, fit.box.left) ||
+      !near(result.after.box.top, fit.box.top)
+    )
+      problems.push(
+        `${label}: ${mode}: pinched in below fit the image is not at the middle at fit (zoomed ${result.after.marked}, scale ${result.after.scale}, at ${Math.round(result.after.box.left)},${Math.round(result.after.box.top)}, not ${Math.round(fit.box.left)},${Math.round(fit.box.top)})`,
+      );
+    await page.close();
+  }
+}
+
+async function checkCarouselShowAllSlide(width, height, rtl) {
+  const label = `${width}px carousel show all slide${rtl ? ' (right to left)' : ''}`;
+  const SETTLE = 2500;
+  const run = async (reducedMotion) => {
+    const mode = reducedMotion ? 'reduced motion' : 'motion';
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'en-US',
+      reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    if (rtl)
+      await page.route('**/*', async (route) => {
+        if (route.request().resourceType() !== 'document') return route.continue();
+        const res = await route.fetch();
+        await route.fulfill({ response: res, body: (await res.text()).replace(/<html/, '<html dir="rtl"') });
+      });
+    if (!(await onTestPage(page, label))) return page.close();
+    await page.waitForTimeout(800);
+    await page.evaluate(() => {
+      window.__moTransitions = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (options) => {
+        const transition = start(options);
+        const entry = { types: [...transition.types], animations: [], ready: false };
+        window.__moTransitions.push(entry);
+        transition.ready
+          .then(
+            () => {
+              entry.animations = document
+                .getAnimations()
+                .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-') && !a.effect.pseudoElement.includes('group'))
+                .map((a) => {
+                  const frames = a.effect.getKeyframes();
+                  return {
+                    at: a.effect.pseudoElement,
+                    name: a.animationName,
+                    duration: a.effect.getComputedTiming().duration,
+                    properties: [
+                      ...new Set(
+                        frames
+                          .flatMap((f) => Object.keys(f))
+                          .filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)),
+                      ),
+                    ].sort(),
+                    start: frames[0]?.transform ?? null,
+                  };
+                });
+            },
+            () => {},
+          )
+          .catch((e) => (entry.error = String(e)));
+        return transition;
+      };
+    });
+    const block = page.locator('[data-carousel-block]:has([data-carousel-show-all])').first();
+    await block.scrollIntoViewIfNeeded();
+    const transitions = () => page.evaluate(() => window.__moTransitions);
+    const readyTransition = async (index) => {
+      await page.waitForFunction((i) => window.__moTransitions[i]?.ready, index, { timeout: 5000 }).catch(() => {});
+      return (await transitions())[index];
+    };
+    const judge = (at, entry, type, from) => {
+      if (entry.error) problems.push(`${label}: ${mode}: ${at}: reading the animations failed: ${entry.error}`);
+      const slides = entry.animations.filter((a) => a.properties.includes('transform'));
+      if (entry.types.join() !== type)
+        problems.push(`${label}: ${mode}: ${at} is a view transition of the type ${JSON.stringify(entry.types)}, not ${type}`);
+      if (reducedMotion) {
+        if (slides.length) problems.push(`${label}: ${mode}: ${at} slides with reduced motion (${slides.map((a) => a.name).join(', ')})`);
+        const faded = entry.animations.filter((a) => a.properties.join() === 'opacity');
+        if (faded.length < 2)
+          problems.push(
+            `${label}: ${mode}: ${at} fades the old and the new page in and out with reduced motion (${JSON.stringify(entry.animations)})`,
+          );
+        return;
+      }
+      const newer = slides.find((a) => a.at === '::view-transition-new(root)');
+      const older = slides.find((a) => a.at === '::view-transition-old(root)');
+      if (!newer || !older)
+        return problems.push(`${label}: ${mode}: ${at} does not slide both the new and the old page (${JSON.stringify(entry.animations)})`);
+      if (newer.duration !== older.duration)
+        problems.push(`${label}: ${mode}: ${at}: the two pages slide for ${older.duration} and ${newer.duration} ms, not as one group`);
+      const side = (from === 'end') === !rtl ? 1 : -1;
+      const x = Number.parseFloat(newer.start?.match(/translateX\((-?[\d.]+)px\)/)?.[1] ?? 'NaN');
+      if (!(Math.sign(x) === side))
+        problems.push(`${label}: ${mode}: ${at}: the new page starts at ${newer.start}, not from the inline ${from}`);
+      if (!entry.animations.some((a) => a.properties.join() === 'opacity'))
+        problems.push(`${label}: ${mode}: ${at} has no quick fade with the slide`);
+      if (entry.animations.some((a) => a.properties.some((p) => !['opacity', 'transform'].includes(p))))
+        problems.push(`${label}: ${mode}: ${at} animates more than opacity and transform (${JSON.stringify(entry.animations)})`);
+    };
+    for (const closeBy of ['Back', 'the back arrow']) {
+      const before = (await transitions()).length;
+      await block.locator('[data-carousel-show-all]').first().click();
+      const opened = await readyTransition(before);
+      if (!opened) {
+        problems.push(`${label}: ${mode}: opening the Show all page started no view transition`);
+        break;
+      }
+      judge('opening', opened, 'forward', 'end');
+      await page.waitForTimeout(SETTLE);
+      if (!(await block.evaluate((el) => el.hasAttribute('data-view'))))
+        problems.push(`${label}: ${mode}: the Show all page is not open after its transition`);
+      if (closeBy === 'Back') await page.goBack();
+      else await block.locator('[data-carousel-back]').click();
+      const closed = await readyTransition(before + 1);
+      if (!closed) {
+        problems.push(`${label}: ${mode}: closing the Show all page by ${closeBy} started no view transition`);
+        break;
+      }
+      judge(`closing by ${closeBy}`, closed, 'backward', 'start');
+      await page.waitForTimeout(SETTLE);
+      if (await block.evaluate((el) => el.hasAttribute('data-view')))
+        problems.push(`${label}: ${mode}: the Show all page is still open after ${closeBy}`);
+    }
+    await page.close();
+  };
+  await run(false);
+  await run(true);
 }
 
 async function checkCarouselShowAll(width, height) {
@@ -938,7 +2652,10 @@ async function checkCarousel(width, height) {
         `${label}: the cards are labelled "${m.itemLabels}", not "${say.slideOf('n', m.items)}" (the page's language is "${lang}", read from ${where})`,
       );
     if (m.pageOverflow) problems.push(`${label}: the page scrolls sideways`);
-    await root.locator('[data-carousel-item]').first().focus();
+    await root
+      .locator('[data-carousel-item]')
+      .first()
+      .evaluate((el) => (el.tabIndex === 0 ? el : el.querySelector('a[href], button')).focus());
     await page.keyboard.press('ArrowRight');
     const at = await root.evaluate((el) =>
       [...el.querySelectorAll('[data-carousel-item]')].indexOf(document.activeElement?.closest('[data-carousel-item]')),
@@ -1355,13 +3072,13 @@ async function checkCarouselMediaSheet(width, height) {
   await page.waitForTimeout(1000);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   await page.waitForTimeout(800);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
   const plain = await names();
   for (const want of ['Change media', 'Change image', 'Alt text', 'Remove'])
@@ -1379,7 +3096,7 @@ async function checkCarouselMediaSheet(width, height) {
   if (!(await page.evaluate(() => /A test picture/.test(document.querySelector('.mo-site-block-inline')?.innerHTML ?? ''))))
     problems.push(`${label}: the alt text typed in the sheet is not on the item's image`);
   await page
-    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet [data-side-sheet-close]')
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
     .first()
     .click({ timeout: 2000 })
     .catch(() => {});
@@ -1387,7 +3104,7 @@ async function checkCarouselMediaSheet(width, height) {
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Multi-browse$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
     .first()
     .click();
   await page.waitForTimeout(300);
@@ -1429,7 +3146,7 @@ async function checkCarouselCardSwitch(width, height) {
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Multi-browse$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Multi-browse$/ })
     .first()
     .click();
   await page.waitForTimeout(300);
@@ -1575,7 +3292,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   await page.waitForTimeout(900);
   await chooseKind(page, 'Video');
   await page.waitForTimeout(600);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const text = async () => (await sheet().innerText()).replace(/\s+/g, ' ');
   if (!/Thumbnail/.test(await text())) problems.push(`${label}: the sheet of a video item has no Thumbnail`);
   if (/Alt text/.test(await text())) problems.push(`${label}: the video item has an Alt text before it has a thumbnail`);
@@ -1594,7 +3311,7 @@ async function checkCarouselVideoThumbnail(width, height) {
   if (await use.count()) await use.first().click();
   await page.waitForTimeout(900);
   if (!/Alt text/.test(await text())) problems.push(`${label}: the video item has no Alt text once it has a thumbnail (${await text()})`);
-  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image').first().getAttribute('src');
+  const still = () => page.locator('.mo-editor-inline-carousel .mo-block-video__facade-image img').first().getAttribute('src');
   const src = await still();
   const host = (() => {
     try {
@@ -1629,10 +3346,10 @@ async function checkCarouselVideoThumbnailSite(width, height) {
       asked.push(r.url());
   });
   if (!(await onTestPage(page, label))) return page.close();
-  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image[src*="braies"]').first();
+  const item = page.locator('.mo-block-carousel .mo-block-video__facade-image img[src*="braies"]').first();
   if (!(await item.count())) problems.push(`${label}: no video item draws its own thumbnail on the carousel's Blocks page`);
   else {
-    const frame = item.locator('xpath=ancestor::*[contains(@class,"mo-block-video")][1]');
+    const frame = item.locator('xpath=ancestor::a[contains(concat(" ",normalize-space(@class)," ")," mo-block-video__facade ")][1]');
     if (!(await frame.locator('svg').count())) problems.push(`${label}: the video item with a thumbnail has no play button`);
     if (!/own thumbnail/.test((await frame.textContent()) ?? ''))
       problems.push(`${label}: the video item with a thumbnail has lost its title`);
@@ -1844,6 +3561,108 @@ async function checkCarouselMixedRow(width, height) {
   await page.close();
 }
 
+async function checkCarouselHeroDrawn(width, height) {
+  const label = `${width}px carousel hero drawn`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (!(await onTestPage(page, label))) return page.close();
+  const m = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.mo-block-carousel [data-carousel-item]')];
+    const skipped = (el) => getComputedStyle(el).contentVisibility === 'auto';
+    const linked = items.filter((el) => el.querySelector('img[data-mo-hero]'));
+    return {
+      linked: linked.length,
+      plain: linked.filter((el) => !el.closest('.mo-has-cards')).length,
+      skippedLinked: linked.filter(skipped).length,
+      lazy: items.filter((el) => !el.querySelector('img[data-mo-hero]')).filter(skipped).length,
+    };
+  });
+  if (!m.linked) problems.push(`${label}: no carousel item with a page on the Blocks page`);
+  if (!m.plain) problems.push(`${label}: no plain row with an item that links to a page`);
+  if (m.skippedLinked)
+    problems.push(
+      `${label}: ${m.skippedLinked} items that link to a page skip their contents (content-visibility: auto), so Back cannot move their photo`,
+    );
+  if (!m.lazy) problems.push(`${label}: no item of a lazy row keeps content-visibility: auto`);
+  await page.close();
+}
+
+async function checkCarouselHeroStaleNote(width, height) {
+  const label = `${width}px carousel stale note`;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.addInitScript(() => {
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition;
+      if (!vt) return;
+      const log = (types) => {
+        const pseudos = document
+          .getAnimations()
+          .map((a) => a.effect?.pseudoElement ?? '')
+          .filter((p) => p.includes('mo-hero'));
+        const list = JSON.parse(sessionStorage.getItem('reveals') || '[]');
+        list.push({ types, hero: pseudos.length > 0 });
+        sessionStorage.setItem('reveals', JSON.stringify(list));
+      };
+      vt.ready.then(
+        () => log([...vt.types]),
+        () => log([...vt.types]),
+      );
+    });
+  });
+  if (!(await onTestPage(page, label))) return page.close();
+  const test = page.url();
+  const reveals = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('reveals') || '[]'));
+  const link = page.locator('.mo-block-carousel:not(.mo-has-cards) a[href$="/saturn/"]').first();
+  if (!(await link.count())) {
+    problems.push(`${label}: no plain row with an item that links to the Saturn page`);
+    return page.close();
+  }
+  let noted = false;
+  for (let attempt = 0; attempt < 3 && !noted; attempt++) {
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await link.click();
+    await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.goBack();
+    await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    noted = await page.evaluate(() => sessionStorage.getItem('mo-hero') !== null);
+  }
+  if (!noted) {
+    problems.push(`${label}: no move and Back left the note of the move in the tab`);
+    return page.close();
+  }
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  const cut = await link.evaluate((a) => {
+    const row = a.closest('[data-carousel-items]');
+    const item = a.closest('[data-carousel-item]');
+    row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.getBoundingClientRect().width / 2;
+    return new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done(a.getBoundingClientRect().left < row.getBoundingClientRect().left - 1))),
+    );
+  });
+  if (!cut) {
+    problems.push(`${label}: the Saturn item could not be cut off by its row`);
+    return page.close();
+  }
+  await link.evaluate((a) => a.click());
+  await page.waitForURL('**/saturn/', { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const forward = (await reveals()).at(-1);
+  if (!forward || forward.types.join() !== 'forward' || forward.hero)
+    problems.push(`${label}: a cut-off item after a finished move and Back got ${JSON.stringify(forward)}, not forward with no mo-hero`);
+  await page.evaluate(() => sessionStorage.setItem('reveals', '[]'));
+  await page.goBack();
+  await page.waitForURL(test, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const back = (await reveals()).at(-1);
+  if (!back || back.types.join() !== 'backward' || back.hero)
+    problems.push(`${label}: Back from it got ${JSON.stringify(back)}, not backward with no mo-hero`);
+  await page.close();
+}
+
 async function checkCarouselImageTap(width, height) {
   const label = `${width}px carousel image tap`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -1996,7 +3815,7 @@ async function checkCarouselVideoTap(width, height) {
     await page
       .waitForFunction((d) => !d.open, await dialog.elementHandle(), { timeout: 3000 })
       .catch(() => problems.push(`${tag}: ${c.close} does not close the viewer`));
-    await page.waitForTimeout(300);
+    await page.waitForFunction((d) => !d.querySelector('iframe'), await dialog.elementHandle(), { timeout: 3000 }).catch(() => {});
     if (await dialog.locator('iframe').count()) problems.push(`${tag}: the video stays in the closed viewer`);
     const focus = await page.evaluate(() => {
       const a = document.activeElement;
@@ -2140,6 +3959,7 @@ async function checkCarouselTouchNav(width, height, touch) {
     const at = `carousel ${k + 1} (${layout})`;
     const item = block.locator('[data-carousel-item]').first();
     if (touch) {
+      await item.evaluate((el) => el.querySelector('a[href]')?.addEventListener('click', (e) => e.preventDefault(), { once: true }));
       await item.tap({ timeout: 3000 }).catch(() => {});
       const close = block.locator('dialog[open] [data-dialog-close]');
       if (await close.count()) {
@@ -2771,9 +4591,47 @@ export function register(unit) {
   unit('checkCarouselEditorFrames 1280', () => checkCarouselEditorFrames(1280, 900));
   unit('checkCarouselFirstPaint 390', () => checkCarouselFirstPaint(390, 800));
   unit('checkCarouselKeys 1280', () => checkCarouselKeys(1280, 700));
+  unit('checkCarouselHeroDrawn 1280', () => checkCarouselHeroDrawn(1280, 900));
+  unit('checkCarouselHeroStaleNote 1280', () => checkCarouselHeroStaleNote(1280, 900));
   for (const w of [390, 1280]) unit(`checkCarouselRtl ${w}`, () => checkCarouselRtl(w, 800));
   unit('checkCarouselShowAll 840', () => checkCarouselShowAll(840, 900));
   unit('checkCarouselShowAll 1280', () => checkCarouselShowAll(1280, 900));
+  unit('checkCarouselShowAllSlide 390', () => checkCarouselShowAllSlide(390, 800, false));
+  unit('checkCarouselShowAllSlide 1280', () => checkCarouselShowAllSlide(1280, 900, false));
+  unit('checkCarouselShowAllSlide 390 rtl', () => checkCarouselShowAllSlide(390, 800, true));
+  for (const kind of ['carousel', 'imagegrid', 'showall']) {
+    unit(`checkLightboxTransition ${kind} 390`, () => checkLightboxTransition(kind, 390, 800, false));
+    unit(`checkLightboxTransition ${kind} 1280`, () => checkLightboxTransition(kind, 1280, 900, false));
+    unit(`checkLightboxTransition ${kind} 390 rtl`, () => checkLightboxTransition(kind, 390, 800, true));
+  }
+  for (const kind of ['carousel', 'imagegrid']) {
+    unit(`checkLightboxRadius ${kind} 390`, () => checkLightboxRadius(kind, 390, 800));
+    unit(`checkLightboxRadius ${kind} 1280`, () => checkLightboxRadius(kind, 1280, 900));
+    unit(`checkLightboxPageStays ${kind} 390`, () => checkLightboxPageStays(kind, 390, 800));
+    unit(`checkLightboxPageStays ${kind} 1280`, () => checkLightboxPageStays(kind, 1280, 900));
+    unit(`checkLightboxLateral ${kind} 390`, () => checkLightboxLateral(kind, 390, 800, false));
+    unit(`checkLightboxLateral ${kind} 1280`, () => checkLightboxLateral(kind, 1280, 900, false));
+    unit(`checkLightboxLateral ${kind} 390 rtl`, () => checkLightboxLateral(kind, 390, 800, true));
+  }
+  for (const kind of ['carousel', 'imagegrid']) {
+    unit(`checkLightboxZoom ${kind} 390`, () => checkLightboxZoom(kind, 390, 800, false));
+    unit(`checkLightboxZoom ${kind} 1280`, () => checkLightboxZoom(kind, 1280, 900, false));
+    unit(`checkLightboxZoom ${kind} 390 rtl`, () => checkLightboxZoom(kind, 390, 800, true));
+    unit(`checkLightboxZoomSharp ${kind} 390`, () => checkLightboxZoomSharp(kind, 390, 800, false));
+    unit(`checkLightboxZoomSharp ${kind} 1024`, () => checkLightboxZoomSharp(kind, 1024, 800, false));
+    unit(`checkLightboxZoomSharp ${kind} 390 rtl`, () => checkLightboxZoomSharp(kind, 390, 800, true));
+    unit(`checkLightboxPan ${kind} 390`, () => checkLightboxPan(kind, 390, 800, false));
+    unit(`checkLightboxPan ${kind} 1280`, () => checkLightboxPan(kind, 1280, 900, false));
+    unit(`checkLightboxPan ${kind} 390 rtl`, () => checkLightboxPan(kind, 390, 800, true));
+    unit(`checkLightboxPinch ${kind} 390`, () => checkLightboxPinch(kind, 390, 800, false));
+    unit(`checkLightboxPinch ${kind} 1280`, () => checkLightboxPinch(kind, 1280, 900, false));
+    unit(`checkLightboxPinch ${kind} 390 rtl`, () => checkLightboxPinch(kind, 390, 800, true));
+    unit(`checkLightboxZoomKeys ${kind} 390`, () => checkLightboxZoomKeys(kind, 390, 800, false));
+    unit(`checkLightboxZoomKeys ${kind} 1280`, () => checkLightboxZoomKeys(kind, 1280, 900, false));
+    unit(`checkLightboxZoomKeys ${kind} 390 rtl`, () => checkLightboxZoomKeys(kind, 390, 800, true));
+  }
+  unit('checkLightboxPortrait 390', () => checkLightboxPortrait(390, 800));
+  unit('checkLightboxPortrait 1280', () => checkLightboxPortrait(1280, 900));
   for (const w of [390, 840, 1280]) unit(`checkCarouselInTextRest ${w}`, () => checkCarouselInTextRest(w, 800));
   for (const w of [360, 390, 412, 840, 1280]) unit(`checkCarouselRest ${w}`, () => checkCarouselRest(w, 800));
   unit('checkCarousel 768', () => checkCarousel(768, 900));

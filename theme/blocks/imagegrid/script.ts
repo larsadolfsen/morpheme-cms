@@ -89,6 +89,7 @@ function grid(root: HTMLElement) {
         height: Number(img.getAttribute('height')) || undefined,
         alt: img.alt,
         caption: item.dataset.caption || undefined,
+        from: img,
       };
     });
     e.preventDefault();

@@ -268,7 +268,9 @@ async function checkChevronRows(width) {
   ]) {
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -303,7 +305,9 @@ async function checkChevronRows(width) {
     if ((await state()) !== 'true') problems.push(`${label} ${name}: the open row has aria-expanded ${await state()}`);
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -381,7 +385,9 @@ async function checkChevronRows(width) {
   for (let h = 0; h < 2; h++) {
     await fresh.locator('.ProseMirror > p').first().click();
     await fresh.waitForFunction(
-      () => !document.querySelector('.mo-editor-side-sheet, dialog[open]') && !document.querySelector('.mo-editor-inline-list-row-active'),
+      () =>
+        !document.querySelector('.mo-editor-side-sheet:not([hidden]), dialog[open]') &&
+        !document.querySelector('.mo-editor-inline-list-row-active'),
       null,
       { timeout: 8000 },
     );
@@ -568,7 +574,7 @@ async function checkDynamicList(width, height) {
   if (!typed.inside) problems.push(`${label}: the toolbar reaches outside the screen`);
   if (typed.small) problems.push(`${label}: a toolbar button is under 40 dp`);
   await pressTool(page, 'Fill from a list');
-  const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+  const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click();
   await panel.locator('button.mo-text-field__input').first().click();
@@ -616,7 +622,7 @@ async function checkDynamicSwitch(width, height) {
     await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"], .mo-editor-inline-list-row [data-field="title"]');
     await page.keyboard.type('Typed row');
     await pressTool(page, 'Fill from a list');
-    const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label} (${block}): the dynamic settings did not open`));
     const toggle = panel.getByRole('switch', { name: 'Dynamic list' });
     if (await toggle.isChecked()) problems.push(`${label} (${block}): Dynamic list is not Off for typed rows`);
@@ -671,7 +677,7 @@ async function checkDynamicSwitchStored(width, height) {
   await animationsSettled(page);
   for (const way of ['Fill from a list', 'Edit']) {
     await (way === 'Edit' ? pressMore(page, 'Edit') : pressTool(page, way));
-    const sheet = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await sheet.waitFor({ timeout: 5000 });
     const toggle = sheet.getByRole('switch', { name: 'Dynamic list' });
     await toggle.click();
@@ -707,7 +713,7 @@ async function checkDynamicPicker(width, height) {
   await page.locator('dialog[open] button', { hasText: 'Show text and images in a list.' }).first().click();
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await pressTool(page, 'Fill from a list');
-  const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+  const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
   await panel.getByRole('switch', { name: 'Dynamic list' }).click();
   await panel.locator('button.mo-text-field__input').first().click();
@@ -724,7 +730,7 @@ async function checkDynamicPicker(width, height) {
   if (before.join('|') !== 'Label text: Title|Supporting text: Body text|Icon: Icon|Link: Link')
     problems.push(`${label}: the part buttons are "${before.join('|')}", not the list's own fields`);
   await block.locator('.mo-editor-inline-list-parts button', { hasText: 'Supporting text' }).click();
-  const choice = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Field shown' }).first();
+  const choice = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
   await choice.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the choice of fields did not open`));
   await choice.locator('button.mo-text-field__input').first().click();
   await page.getByText('Title', { exact: true }).locator('visible=true').last().click();
@@ -738,7 +744,7 @@ async function checkDynamicPicker(width, height) {
     problems.push(`${label}: the bottom line of the first row is "${(await lines())[0]}", not its title`);
   await block.locator('.mo-list__item-supporting').first().click();
   await page
-    .locator('dialog[open], .mo-editor-side-sheet')
+    .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
     .filter({ hasText: 'Field shown' })
     .first()
     .waitFor({ timeout: 5000 })
@@ -795,7 +801,7 @@ const ownListState = async (page) => {
     const seen = await page.evaluate(() => ({
       hash: location.hash,
       dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => d.textContent.slice(0, 40)),
-      sideSheets: [...document.querySelectorAll('.mo-editor-side-sheet')].map((e) => ({
+      sideSheets: [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden])')].map((e) => ({
         visible: e.checkVisibility(),
         text: e.textContent.slice(0, 40),
       })),
@@ -969,14 +975,14 @@ async function checkNewList(width, height, label) {
     await button.click();
     const dialog = phone
       ? page.locator('dialog[open][aria-label="New list"]')
-      : page.locator('.mo-editor-side-sheet').locator('visible=true').filter({ hasText: 'New list' });
+      : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true').filter({ hasText: 'New list' });
     await dialog.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: New list did not open its dialog`));
     if ((await dialog.locator('input[type="checkbox"]').count()) !== 0) problems.push(`${label}: the dialog still has field switches`);
     const state = await page.evaluate(() => {
       const d =
         innerWidth < 600
           ? document.querySelector('dialog[open]')
-          : [...document.querySelectorAll('.mo-editor-side-sheet')].find((x) => x.getClientRects().length > 0);
+          : [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden])')].find((x) => x.getClientRects().length > 0);
       const kind = (name) =>
         d.querySelector(`button:is([type="button"],[type="submit"])`) &&
         [...d.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
@@ -1036,7 +1042,9 @@ async function checkNewList(width, height, label) {
     await pick(0);
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    const edit = (phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet').locator('visible=true')).filter({
+    const edit = (
+      phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
+    ).filter({
       hasText: 'Fields',
     });
     await edit.getByRole('button', { name: 'Add field' }).click();
@@ -1115,7 +1123,7 @@ async function checkNewList(width, height, label) {
     await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
     await page.keyboard.type('Typed row');
     await pressTool(page, 'Fill from a list');
-    const panel = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Dynamic list' }).first();
+    const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
     await panel.getByRole('switch', { name: 'Dynamic list' }).click();
     await panel.locator('button.mo-text-field__input').first().click();
@@ -1143,7 +1151,7 @@ async function checkNewList(width, height, label) {
     if (parts[0] !== 'Label text: Body text' || parts[1] !== 'Supporting text: Body text 2')
       problems.push(`${label}: the parts do not name the list's fields (${parts})`);
     await part('Supporting text').click();
-    const field = page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Field shown' }).first();
+    const field = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Field shown' }).first();
     await field.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the Supporting text choice did not open`));
     await field.locator('button.mo-text-field__input').first().click();
     const offered = await page.evaluate(() => {
@@ -1163,7 +1171,9 @@ async function checkNewList(width, height, label) {
     const before = commits.length;
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    const again = (phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet').locator('visible=true')).filter({
+    const again = (
+      phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
+    ).filter({
       hasText: 'Fields',
     });
     await again.getByRole('button', { name: 'Add field' }).click();
@@ -1803,6 +1813,65 @@ async function checkPageRowsList(width, height) {
   await page.close();
 }
 
+async function checkStoreGalleryRing(width, height, scheme) {
+  const label = `${width}px ${scheme} store gallery ring`;
+  const phone = width < 600;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    colorScheme: scheme,
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#appearance/theme-store'));
+  const row = (name) => page.locator('main .mo-list__item-container', { hasText: name }).first();
+  try {
+    await row('Scored theme').waitFor({ timeout: 30_000 });
+  } catch {
+    problems.push(`${label}: the fixture's scored theme is not in the gallery`);
+    return void (await context.close());
+  }
+  const ringOf = (name) =>
+    row(name).evaluate((el) => {
+      const ring = el.querySelector('.mo-editor-score-ring');
+      if (!ring) return null;
+      const bar = ring.querySelector('[role=progressbar]');
+      const svg = ring.querySelector('svg');
+      const box = svg.getBoundingClientRect();
+      const view = svg.viewBox.baseVal;
+      const scale = view && view.width ? box.width / view.width : 1;
+      const stroke = (part) => {
+        const circle = svg.querySelector(`.mo-circular-progress-indicator__${part}`);
+        return circle ? parseFloat(getComputedStyle(circle).strokeWidth) * scale : null;
+      };
+      return {
+        now: bar?.getAttribute('aria-valuenow'),
+        shown: ring.querySelector('.mo-editor-score-ring-value')?.textContent?.trim(),
+        size: box.width,
+        active: stroke('active'),
+        track: stroke('track'),
+      };
+    });
+  const scored = await ringOf('Scored theme');
+  if (!scored) problems.push(`${label}: the theme with a score shows no ring`);
+  else {
+    if (scored.now !== '87' || scored.shown !== '87')
+      problems.push(`${label}: the ring shows ${scored.shown} (value ${scored.now}), not its score 87`);
+    for (const part of ['active', 'track'])
+      if (scored[part] == null || Math.abs(scored[part] - 4) > 0.5)
+        problems.push(
+          `${label}: the ring's ${part} stroke is ${scored[part]?.toFixed(2)} px at a size of ${scored.size} px, not 4 px (M3: 4dp)`,
+        );
+  }
+  if (await ringOf('Unscored theme').catch(() => 'missing'))
+    problems.push(`${label}: the theme without a score shows a ring (or is missing)`);
+  await context.close();
+}
+
 export function register(unit) {
   for (const [w, h] of [
     [390, 844],
@@ -1822,6 +1891,11 @@ export function register(unit) {
   for (const w of [375, 768, 1280]) unit(`checkOpenPlainExpand ${w}`, () => checkOpenPlainExpand(w));
   for (const w of [375, 768, 1280]) unit(`checkChevronRows ${w}`, () => checkChevronRows(w));
   for (const w of [768, 1280]) unit(`checkChevronUnderHoverRow ${w}`, () => checkChevronUnderHoverRow(w));
+  for (const [w, h] of [
+    [390, 844],
+    [1280, 900],
+  ])
+    for (const scheme of ['light', 'dark']) unit(`checkStoreGalleryRing ${w} ${scheme}`, () => checkStoreGalleryRing(w, h, scheme));
   unit('checkListRowColors', () => checkListRowColors());
   unit('checkDynamicList 375', () => checkDynamicList(375, 740));
   unit('checkDynamicList 1280', () => checkDynamicList(1280, 900));
@@ -1844,6 +1918,7 @@ export function register(unit) {
     unit(`checkSectionsOnLoad ${width}`, () => checkSectionsOnLoad(width, height));
   }
   for (const w of [375, 1280]) unit(`checkListMarkers ${w}`, () => checkListMarkers(w));
+  for (const w of [390, 1280]) unit(`checkListDividerInset ${w}`, () => checkListDividerInset(w));
   for (const w of [375, 768, 1280]) unit(`checkListColumns ${w}`, () => checkListColumns(w));
   for (const w of [375, 1280]) unit(`checkListsAndBlocks ${w}`, () => checkListsAndBlocks(w));
 }

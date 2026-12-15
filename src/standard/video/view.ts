@@ -7,7 +7,7 @@ export type VideoView = {
   href: string;
   player: string;
   title: string;
-  still: { src: string; srcset?: string; placeholder?: string; alt?: string } | null;
+  still: { src: string; srcset?: string; alt?: string } | null;
   stillElsewhere?: () => Promise<string | null>;
 };
 

@@ -91,7 +91,7 @@ export const library = {
   themeA11yNotYours: 'Your own colors and images are not part of this.',
   themeA11yCheck: (part: string, criterion: string, why: string) => (why ? `${part} (${criterion}): ${why}` : `${part} (${criterion})`),
   themeA11yParts: {
-    'segmented-button': 'Segmented button size',
+    'button-group': 'Button group size',
     'button-xsmall': 'Extra small button size',
     'button-medium': 'Medium button size',
     'button-large': 'Large button size',

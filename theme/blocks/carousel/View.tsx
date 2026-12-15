@@ -1,7 +1,7 @@
 import { Svg } from '@morphemecms/cms/src/icon';
 import { siteT } from '@morphemecms/cms/src/i18n';
 import type { CarouselItem, CarouselView } from '@morphemecms/cms/src/standard/carousel/view';
-import { Link, previewStyle, useInText } from '@morphemecms/cms/src/standard/view';
+import { Link, useInText } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import { loadingOf, sizesOf } from '@theme/blocks/carousel/sizes.mjs';
 import Video from '@theme/blocks/video/View';
@@ -12,6 +12,7 @@ import { aspectOf } from '@theme/ui/carouselLayout';
 import IconButton from '@theme/ui/IconButton';
 import TopAppBar from '@theme/ui/TopAppBar';
 import Lightbox from '@theme/ui/Lightbox';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 const cutStyle = ([x, y, w]: number[]) => ({
   width: `${Math.round((100 / w) * 100 * 100) / 100}%`,
@@ -56,18 +57,21 @@ function Picture({
   const image = item.image!;
   const crop = image.crop && cut ? image.crop : undefined;
   return (
-    <img
-      style={{ ...(crop ? cutStyle(crop) : null), ...previewStyle(image.placeholder) }}
-      src={image.src}
-      srcSet={image.srcset}
-      sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
-      width={image.width}
-      height={image.height}
-      alt={image.alt ?? ''}
-      {...loadingOf(rank)}
-      decoding="async"
-      onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
-    />
+    <ImageFrame width={image.width} height={image.height} sized={crop ? false : undefined} style={crop ? { blockSize: '100%' } : undefined}>
+      <img
+        style={crop ? cutStyle(crop) : undefined}
+        src={image.src}
+        srcSet={image.srcset}
+        sizes={image.srcset ? sizesOf(layout, { crop: crop?.[2] }) : undefined}
+        width={image.width}
+        height={image.height}
+        alt={image.alt ?? ''}
+        {...loadingOf(rank)}
+        decoding="async"
+        data-mo-hero={item.href ? '' : undefined}
+        onLoad={onSize ? (e) => onSize(e.currentTarget) : undefined}
+      />
+    </ImageFrame>
   );
 }
 
@@ -220,6 +224,8 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
           closeLabel={say.close}
           previousLabel={say.previous}
           nextLabel={say.next}
+          zoomInLabel={say.zoomIn}
+          zoomOutLabel={say.zoomOut}
           data-position={say.position}
         />
       )}

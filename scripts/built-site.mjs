@@ -104,13 +104,25 @@ const STORE_CATALOG = {
   ],
   themes: [
     {
-      id: 'sample-theme',
+      id: 'theme_0123456789abcdef',
+      handle: 'example-studio/scored-theme',
       version: '1.0.0',
       api: THEME_API,
-      name: 'Sample theme',
+      name: 'Scored theme',
       author: 'Example Studio',
       icon: 'palette',
+      score: 87,
       files: [{ path: 'theme.json', oid: '1'.repeat(40) }],
+    },
+    {
+      id: 'theme_fedcba9876543210',
+      handle: 'example-studio/unscored-theme',
+      version: '1.0.0',
+      api: THEME_API,
+      name: 'Unscored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      files: [{ path: 'theme.json', oid: '2'.repeat(40) }],
     },
   ],
 };

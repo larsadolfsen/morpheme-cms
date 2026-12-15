@@ -99,8 +99,7 @@ async function make({ file, url, outBase }) {
     written++;
   }
   entries[`_s/${shareRel}`] = shareKey;
-  const blur = `data:image/webp;base64,${(await sharp(file).resize({ width: 20 }).webp({ quality: 20 }).toBuffer()).toString('base64')}`;
-  return { url, entries, entry: { width, height, variants, share: `/images/_s/${shareRel}`, blur } };
+  return { url, entries, entry: { width, height, variants, share: `/images/_s/${shareRel}` } };
 }
 
 const jobs = Math.max(

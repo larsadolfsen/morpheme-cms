@@ -1,0 +1,137 @@
+/*
+  Skeleton loader (SkeletonLoader, SkeletonRegion in ../../ui/SkeletonLoader.tsx; M3's *Skeleton loaders* transition pattern):
+  .mo-skeleton with .mo-is-text, .mo-is-rectangle or .mo-is-circle is one placeholder; .mo-skeleton-region (.mo-is-loading or
+  .mo-is-loaded) holds .mo-skeleton-region__skeleton (the placeholders) and, once loaded, .mo-skeleton-region__content.
+    --mo-comp-skeleton-container-color, -pulse-color, -pulse-direction, -pulse-width, -text-height, -text-shape, -rectangle-height,
+    -rectangle-shape, -circle-size, -circle-shape (tokens/ui/comp/skeleton.css)
+  The pulse is one for the whole page: a band of the pulse colour that moves along the page's diagonal (the gradient is fixed to the window),
+  so every placeholder lights up where the band passes, from the top left to the bottom right (mirrored in right-to-left text). One sweep, always the
+  same way, on the slow effects spring, repeated while loading: it starts and ends off the page. Only with `prefers-reduced-motion: no-preference`; without it the placeholders stand still.
+  The content fades in on the fast effects spring on top of the skeleton, which fades out.
+
+  Image frame (lib/imageLoading.mjs; spec 2026-12-08-loading-states-design.md, section 3): every image the CMS draws sits in
+  span.mo-image-frame, which takes the image's class and its size as an aspect ratio. The script marks it .mo-is-loading when the image has not
+  arrived 200 ms after it came into view (the skeleton shows in the frame, the image is clear), .mo-is-loaded when it has (the image fades in on top)
+  and .mo-is-failed when it fails (the image stays, with the browser's broken-image mark and the alt text). Without the script nothing is marked,
+  so nothing is hidden. The frame's pulse is the placeholders' pulse: the same animation, put in phase by the script.
+*/
+@layer components {
+  .mo-skeleton {
+    display: block;
+    flex: none;
+    background-color: var(--mo-comp-skeleton-container-color);
+  }
+  .mo-skeleton.mo-is-text {
+    inline-size: 100%;
+    block-size: var(--mo-comp-skeleton-text-height);
+    border-radius: var(--mo-comp-skeleton-text-shape);
+  }
+  .mo-skeleton.mo-is-rectangle {
+    inline-size: 100%;
+    block-size: var(--mo-comp-skeleton-rectangle-height);
+    border-radius: var(--mo-comp-skeleton-rectangle-shape);
+  }
+  .mo-skeleton.mo-is-circle {
+    inline-size: var(--mo-comp-skeleton-circle-size);
+    block-size: var(--mo-comp-skeleton-circle-size);
+    border-radius: var(--mo-comp-skeleton-circle-shape);
+  }
+
+  .mo-skeleton-region {
+    position: relative;
+    display: grid;
+  }
+  .mo-skeleton-region__skeleton,
+  .mo-skeleton-region__content {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+  /* Loaded: the skeleton stays under the content, out of the layout, and fades out as the content fades in. */
+  .mo-skeleton-region.mo-is-loaded > .mo-skeleton-region__skeleton {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      visibility var(--mo-sys-motion-spring-fast-effects-duration);
+  }
+  .mo-skeleton-region__content {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .mo-image-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .mo-image-frame > img,
+  .mo-image-frame > picture,
+  .mo-image-frame > picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+    border-radius: inherit;
+  }
+  .mo-image-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--mo-comp-skeleton-container-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--mo-sys-motion-spring-fast-effects),
+      visibility var(--mo-sys-motion-spring-fast-effects-duration);
+  }
+  .mo-image-frame.mo-is-loading::before {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mo-image-frame.mo-is-loading img {
+    opacity: 0;
+  }
+  .mo-image-frame.mo-is-loaded img {
+    opacity: 1;
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-skeleton-region.mo-is-loading .mo-skeleton,
+    .mo-image-frame.mo-is-loading::before {
+      background-image: linear-gradient(
+        var(--mo-comp-skeleton-pulse-direction),
+        transparent calc(var(--mo-comp-skeleton-pulse-position) - var(--mo-comp-skeleton-pulse-width)),
+        var(--mo-comp-skeleton-pulse-color) var(--mo-comp-skeleton-pulse-position),
+        transparent calc(var(--mo-comp-skeleton-pulse-position) + var(--mo-comp-skeleton-pulse-width))
+      );
+      background-attachment: fixed;
+      background-size: 100vw 100vh;
+      background-repeat: no-repeat;
+    }
+    .mo-skeleton-region.mo-is-loading,
+    .mo-image-frame.mo-is-loading {
+      animation: mo-skeleton-pulse var(--mo-sys-motion-spring-slow-effects) infinite;
+    }
+  }
+}
+@keyframes mo-skeleton-pulse {
+  from {
+    --mo-comp-skeleton-pulse-position: calc(0% - var(--mo-comp-skeleton-pulse-width));
+  }
+  to {
+    --mo-comp-skeleton-pulse-position: calc(100% + var(--mo-comp-skeleton-pulse-width));
+  }
+}

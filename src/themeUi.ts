@@ -72,7 +72,7 @@ export { default as SiteSlider } from '@theme/ui/Slider';
 export { default as SiteDivider } from '@theme/ui/Divider';
 export { default as SiteSideSheet } from '@theme/ui/SideSheet';
 export { sideSheetClass as siteSideSheetDialogClass } from '@theme/ui/SideSheet';
-export { sideSheet as siteSideSheet, standardSideSheet as siteStandardSideSheet } from '@theme/ui/sideSheetControl';
+export { sideSheet as siteSideSheet, standardSideSheet as siteStandardSideSheet, left as siteSheetLeft } from '@theme/ui/sideSheetControl';
 export { default as SiteBadge } from '@theme/ui/Badge';
 export { default as SiteAvatar, avatarClass as siteAvatarClass } from '@theme/ui/Avatar';
 export { default as SiteLoadingIndicator } from '@theme/ui/LoadingIndicator';
@@ -80,6 +80,7 @@ export {
   LinearProgressIndicator as SiteLinearProgressIndicator,
   CircularProgressIndicator as SiteCircularProgressIndicator,
 } from '@theme/ui/ProgressIndicator';
+export { default as SiteSkeletonLoader, SkeletonRegion as SiteSkeletonRegion } from '@theme/ui/SkeletonLoader';
 export { default as SiteSnackbar } from '@theme/ui/Snackbar';
 export { default as SiteTooltip } from '@theme/ui/Tooltip';
 export { default as siteRipples } from '@theme/ui/ripple.script';

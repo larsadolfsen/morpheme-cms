@@ -75,7 +75,7 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(1000);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
@@ -100,10 +100,10 @@ async function checkCardImage(width, height = 800) {
   else if (first.ratio !== 1.5) problems.push(`${label}: a Cards block without a ratio draws its image in ${first.ratio}, not 3:2`);
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
-  const settings = page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const settings = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   if (!(await settings.locator('label', { hasText: /^Image aspect ratio$/ }).count()))
     problems.push(`${label}: the block's settings have no Image aspect ratio`);
-  await page.locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^3:2$/ }).first().click();
+  await page.locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^3:2$/ }).first().click();
   await page.waitForTimeout(300);
   const offered = await page.evaluate(() =>
     [...document.querySelectorAll('dialog[open]:last-of-type button, .mo-editor-menu button, [role="listbox"] *')].map((o) =>
@@ -121,14 +121,14 @@ async function checkCardImage(width, height = 800) {
   const square = await picture();
   if (square?.ratio !== 1) problems.push(`${label}: after 1:1 the card's image box is ${square?.ratio}, not square`);
   await page
-    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet button[aria-label="Close"]')
+    .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) button[aria-label="Close"]')
     .last()
     .click({ timeout: 2000 })
     .catch(() => {});
   await page.waitForTimeout(400);
   await tap(page.locator('.mo-editor-inline-card-media').first());
   await page.waitForTimeout(700);
-  await tap(page.locator('dialog[open], .mo-editor-side-sheet').last().getByRole('button', { name: 'Crop', exact: true }));
+  await tap(page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last().getByRole('button', { name: 'Crop', exact: true }));
   await page
     .waitForSelector('dialog.mo-editor-crop-page[open]', { timeout: 8000 })
     .catch(() => problems.push(`${label}: Crop did not open the crop page`));
@@ -170,20 +170,20 @@ async function checkMediaSheet(width, height = 800) {
   await page.waitForTimeout(300);
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Image"]').click();
   await page.waitForTimeout(1000);
-  const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet input[type=radio]').count();
+  const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet:not([hidden]) input[type=radio]').count();
   if (firstKinds < 3) problems.push(`${label}: a media slot with nothing set did not open the radio list of kinds (${firstKinds})`);
   await chooseKind(page, 'Image');
   await page
-    .locator('dialog[open] button, .mo-editor-side-sheet button', { hasText: /^Select image$/ })
+    .locator('dialog[open] button, .mo-editor-side-sheet:not([hidden]) button', { hasText: /^Select image$/ })
     .first()
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   await page.waitForTimeout(800);
-  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').last();
   const close = async () => {
     await page
-      .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet [data-side-sheet-close]')
+      .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]')
       .first()
       .click({ timeout: 2000 })
       .catch(() => {});
@@ -198,7 +198,7 @@ async function checkMediaSheet(width, height = 800) {
   await page.waitForTimeout(900);
   const state = await page.evaluate(() => ({
     row: !!document.querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)'),
-    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet'),
+    open: !!document.querySelector('dialog[open], .mo-editor-side-sheet:not([hidden])'),
     tools: [...document.querySelectorAll('.mo-editor-tools-context button')].map(
       (b) => b.getAttribute('aria-label') || b.textContent.trim(),
     ),
@@ -230,7 +230,7 @@ async function checkMediaSheet(width, height = 800) {
       await media.focus();
       await page.keyboard.press(key);
       await page.waitForTimeout(700);
-      if (!(await page.locator('.mo-editor-side-sheet, dialog[open]').count()))
+      if (!(await page.locator('.mo-editor-side-sheet:not([hidden]), dialog[open]').count()))
         problems.push(`${label}: ${key} on the image did not open the sheet`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(600);
@@ -1147,7 +1147,91 @@ async function checkIconColor(width, height, scheme = 'light') {
   await page.close();
 }
 
+async function coveredControls(page, index) {
+  return page.evaluate((index) => {
+    const out = [];
+    const tested = { media: 0, button: 0, add: 0 };
+    for (const block of [document.querySelectorAll('.ProseMirror > .mo-site-block')[index]]) {
+      for (const el of block.querySelectorAll('.mo-editor-inline-card-media, .mo-editor-inline-card-button, [data-add-button]')) {
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+        tested[el.matches('.mo-editor-inline-card-media') ? 'media' : el.matches('[data-add-button]') ? 'add' : 'button']++;
+        const top = document.elementFromPoint(x, y);
+        if (top && (top === el || el.contains(top))) continue;
+        const name = (n) =>
+          n ? `${n.tagName.toLowerCase()}${n.className ? '.' + String(n.className).trim().split(/\s+/).join('.') : ''}` : 'nothing';
+        out.push(`${name(el)} (row ${el.closest('[data-row]')?.getAttribute('data-row') ?? '?'}) is covered by ${name(top)}`);
+      }
+    }
+    return { out, tested };
+  }, index);
+}
+
+async function checkCanvasButtons(width, height) {
+  const label = `${width}px canvas buttons`;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: width < 600, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  for (const [file, block, name] of [
+    ['blocks-cards.md', 3, 'Cards'],
+    ['blocks-carousel.md', 4, 'Carousel'],
+  ]) {
+    if (!existsSync(join(ROOT, 'src/content/pages', file))) {
+      console.log(`${label}: skipped ${name}, the site has no ${file}, which the demo has.`);
+      continue;
+    }
+    await page.evaluate((f) => (location.hash = `#src/content/pages/${f}`), file);
+    await page.waitForSelector('.ProseMirror > .mo-site-block', { timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    const where = `${label} in ${name}`;
+    const seen = new Set();
+    const total = { media: 0, button: 0, add: 0 };
+    const report = (state, { out: found, tested }) => {
+      for (const k of Object.keys(total)) total[k] = Math.max(total[k], tested[k]);
+      for (const f of found) if (!seen.has(`${state}${f}`)) (seen.add(`${state}${f}`), problems.push(`${where}, ${state}: ${f}`));
+    };
+    const rows = page.locator('.ProseMirror > .mo-site-block').nth(block).locator('[data-row]');
+    const n = await rows.count();
+    if (!n) {
+      problems.push(`${where}: block ${block} of ${file} has no items`);
+      continue;
+    }
+    for (let i = 0; i < n; i++) {
+      const title = page.locator('.ProseMirror > .mo-site-block').nth(block).locator(`[data-row="${i}"] [data-field="title"]`).first();
+      await title.scrollIntoViewIfNeeded();
+      const box = await title.boundingBox();
+      if (!box) continue;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(500);
+      report(`item ${i} selected after a tap`, await coveredControls(page, block));
+      for (let k = 0; k < 8; k++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(150);
+        report(`item ${i} selected after Tab ${k + 1}`, await coveredControls(page, block));
+      }
+    }
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    report('no item selected', await coveredControls(page, block));
+    if (!total.media || !total.button || !total.add)
+      problems.push(
+        `${where}: the unit tested ${total.media} Media buttons, ${total.button} Card buttons and ${total.add} Add buttons, so it proves nothing`,
+      );
+  }
+  await page.close();
+}
 export function register(unit) {
+  for (const [w, h] of [
+    [390, 844],
+    [840, 900],
+    [1280, 900],
+  ])
+    unit(`checkCanvasButtons ${w}`, () => checkCanvasButtons(w, h));
   for (const width of [375, 1280]) unit(`checkCardImage ${width}`, () => checkCardImage(width));
   for (const width of [375, 1280]) unit(`checkMediaSheet ${width}`, () => checkMediaSheet(width, width < 600 ? 740 : 900));
   for (const [width, height] of [

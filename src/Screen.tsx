@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, type MouseEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from './i18n';
 import {
@@ -14,6 +14,7 @@ import {
   type TabChoice,
 } from './ui';
 import { up } from './nav';
+import { moveTab, tabArrived } from './transitions';
 import EditorFooter from './EditorFooter';
 import { FabPresenceContext, useCountFabs } from './fabPresence';
 import { useMenuOpen } from './menuOpen';
@@ -139,6 +140,7 @@ export default function Screen<T extends string>({
   children,
 }: Props<T>) {
   const id = useId();
+  useLayoutEffect(tabArrived, [tabs?.value]);
   const menu = useMenuOpen();
   const { menuButtonInTopBar } = useMenuLayout();
   const width = panel ? 'mo-editor-column mo-editor-screen-panel' : 'mo-editor-column';
@@ -235,7 +237,18 @@ export default function Screen<T extends string>({
       {tabs && (
         <div className="mo-editor-bar-tabs">
           <div className={`mo-editor-screen-tabs ${width}`}>
-            <TabRow id={id} {...tabs} />
+            <TabRow
+              id={id}
+              {...tabs}
+              onChange={(to) =>
+                moveTab(
+                  tabs.options.map((o) => o.value),
+                  tabs.value,
+                  to,
+                  tabs.onChange,
+                )
+              }
+            />
           </div>
         </div>
       )}

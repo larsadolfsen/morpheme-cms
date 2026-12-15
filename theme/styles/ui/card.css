@@ -118,9 +118,14 @@
   .mo-card__media-slot > picture {
     display: contents;
   }
+  /* An image in the media sits in its frame (skeleton.css), which fills the media. */
+  .mo-card__media > .mo-image-frame,
+  .mo-card__media-slot > .mo-image-frame {
+    inline-size: 100%;
+    block-size: 100%;
+  }
   .mo-card__media img,
-  .mo-card__media-slot > img,
-  .mo-card__media-slot > picture img,
+  .mo-card__media-slot img,
   .mo-card__media-slot > video {
     display: block;
     width: 100%;

@@ -1,0 +1,6 @@
+{
+  "id": "divider-m3-spacing",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Dividers have 8 dp bottom and right margins, as Material 3 prints"
+}

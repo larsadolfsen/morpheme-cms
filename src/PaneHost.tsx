@@ -1,6 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SiteSideSheet, siteStandardSideSheet } from './themeUi';
+import { SiteSideSheet, siteSheetLeft, siteStandardSideSheet } from './themeUi';
 import { setPanelOpen } from './sidePanel';
 import { t } from './i18n';
 
@@ -19,7 +19,8 @@ export type PaneEntry = {
 
 let slot: HTMLElement | null = null;
 let open: string[] = [];
-const closers = new Map<string, () => Promise<void>>();
+const closers = new Map<string, () => void>();
+const leaving = new Set<string>();
 const listeners = new Set<() => void>();
 let version = 0;
 const publish = () => {
@@ -33,14 +34,23 @@ const subscribe = (changed: () => void) => {
 const snapshot = () => version;
 
 function add(id: string) {
+  leaving.delete(id);
   if (open.includes(id)) return;
   open = [...open, id];
   publish();
 }
 function drop(id: string) {
-  if (!open.includes(id)) return;
+  const was = leaving.delete(id);
+  const isOpen = open.includes(id);
+  if (!was && !isOpen) return;
   open = open.filter((o) => o !== id);
   closers.delete(id);
+  publish();
+}
+function leave(id: string) {
+  if (!open.includes(id)) return;
+  leaving.add(id);
+  open = open.filter((o) => o !== id);
   publish();
 }
 
@@ -48,22 +58,57 @@ export function usePane(entry: PaneEntry | null) {
   const id = useId();
   useSyncExternalStore(subscribe, snapshot, snapshot);
   const has = !!entry;
+  const last = useRef<PaneEntry | null>(null);
+  if (entry) last.current = entry;
+  const going = !has && !!last.current && (open.includes(id) || leaving.has(id));
   useLayoutEffect(() => {
     if (has) add(id);
+    else if (open.includes(id) && slot) leave(id);
     else drop(id);
   }, [has, id]);
   useLayoutEffect(() => () => drop(id), [id]);
+  const shown = entry ?? (going ? last.current : null);
   const portal =
-    entry && slot
-      ? createPortal(<Pane id={id} entry={entry} top={open.at(-1) === id} nested={open.length > 1 && open.at(-1) === id} />, slot)
+    shown && slot
+      ? createPortal(
+          <Pane
+            id={id}
+            entry={shown}
+            leaving={going}
+            top={going || open.at(-1) === id}
+            nested={!going && open.length > 1 && open.at(-1) === id}
+            gone={() => {
+              if (!leaving.has(id)) return;
+              last.current = null;
+              drop(id);
+            }}
+          />,
+          slot,
+        )
       : null;
-  return { portal, close: () => closers.get(id)?.() ?? Promise.resolve() };
+  return { portal, close: () => closers.get(id)?.() };
 }
 
-function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: boolean; nested: boolean }) {
+function Pane({
+  id,
+  entry,
+  leaving: going,
+  top,
+  nested,
+  gone,
+}: {
+  id: string;
+  entry: PaneEntry;
+  leaving: boolean;
+  top: boolean;
+  nested: boolean;
+  gone: () => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(entry);
   latest.current = entry;
+  const ended = useRef(gone);
+  ended.current = gone;
   const controls = useRef<ReturnType<typeof siteStandardSideSheet> | null>(null);
   useEffect(() => {
     const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
@@ -78,7 +123,7 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
   }, [id]);
   const shownBefore = useRef(false);
   useEffect(() => {
-    if (!top || !controls.current) return;
+    if (going || !top || !controls.current) return;
     if (shownBefore.current) {
       box.current?.querySelector<HTMLElement>('[data-side-sheet-container]')?.focus({ preventScroll: true });
       return;
@@ -97,7 +142,17 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
         )
         ?.focus({ preventScroll: true });
     }
-  }, [top]);
+  }, [top, going]);
+  useEffect(() => {
+    if (!going) return;
+    const sheet = box.current?.querySelector<HTMLElement>('[data-side-sheet-container]');
+    if (!sheet) return ended.current();
+    sheet.inert = true;
+    void siteSheetLeft(sheet).then(() => ended.current());
+    return () => {
+      sheet.inert = false;
+    };
+  }, [going]);
   return (
     <div
       ref={box}
@@ -108,6 +163,7 @@ function Pane({ id, entry, top, nested }: { id: string; entry: PaneEntry; top: b
         headline={entry.headline}
         headlineId={entry.headlineId}
         closeLabel={t.common.close}
+        hidden={going}
         className="mo-editor-side-sheet"
         onBack={nested ? entry.onBack : undefined}
         backLabel={entry.backLabel}
@@ -127,7 +183,7 @@ function place(el: HTMLElement | null) {
 
 export default function PaneHost() {
   useSyncExternalStore(subscribe, snapshot, snapshot);
-  const shown = open.length > 0;
+  const shown = open.length > 0 || leaving.size > 0;
   useEffect(() => {
     if (!shown) return;
     document.documentElement.setAttribute('data-side-panel', '');
