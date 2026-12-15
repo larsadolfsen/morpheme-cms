@@ -94,6 +94,8 @@ Captions aren't required, so a writer can publish a video without them.
 A video that lives on YouTube or Vimeo has an `embedUrl` and no `contentUrl`, and a place on a map has a `hasMap`:
 
 - **Video:** the page shows `thumbnailUrl` with a play button, and loads the outside player only when the visitor presses it, so the page loads no third-party code before then. The site's Content Security Policy lists the video host only on a page that has such a video. Captions work as for any video when the service has them, and `name` still names it for screen readers
+- **Privacy:** YouTube plays from its no-cookie player and Vimeo with tracking off, and neither is contacted before the visitor presses play
+- **Without JavaScript:** the thumbnail is a link to the video's own page
 - **No thumbnail:** the site takes the service's own still image
 - **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](../develop/apps.md#roles), and the Appstore offers one
 - **Privacy:** an embed that sets cookies is listed in the app's `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks before it loads
