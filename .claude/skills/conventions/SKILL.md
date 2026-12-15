@@ -5,6 +5,12 @@ description: Use before you open a pull request, and when you review one - "conv
 
 # Conventions
 
+## Follow the documentation
+
+- The documentation on morpheme.dev (`docs/`) is the rule. Follow it. A change to it needs a discussion with the owner first, with the reason, before you write it.
+- Where the documentation is silent, follow these sources in this order: 1. Modern Web Guidance, 2. Material 3, 3. Material 2. A lower source never overrides a higher one.
+- Accessibility is built into the base theme later. Don't add accessibility work to a change that doesn't ask for it.
+
 Run `npm run check:fast` while you work, then go through this list before you open the pull request. The rules live in `CLAUDE.md` and the skills below, so this page only points to them. A rule marked **gap** has no check yet: you are the check.
 
 | Rule | Where it's written | Checked by |
