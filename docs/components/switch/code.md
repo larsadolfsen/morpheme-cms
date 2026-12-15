@@ -30,6 +30,8 @@ A switch is an `input` of type `checkbox` with the `switch` attribute, inside it
 <label class="mo-switch"><input type="checkbox" switch> Cookie banner</label>
 ```
 
+A browser without the `switch` attribute shows a checkbox. The theme loads `input-switch-polyfill` only when `'switch' in HTMLInputElement.prototype` is `false`, so a browser that has it loads nothing.
+
 ## Tokens
 
 To change the switch in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.switch`.
