@@ -127,6 +127,40 @@ A message, as JSON in the `data` column of its row:
 
 The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
 
+## Newsletter sign-up
+
+A newsletter sign-up is a form with one email field and one required checkbox for consent, and its block has `potentialAction` with `@type` `SubscribeAction`. The insert menu offers it as **Newsletter**.
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "n3v6",
+  "componentType": "Form",
+  "name": "Subscribe",
+  "potentialAction": { "@type": "SubscribeAction" },
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "n3v7",
+      "position": 1,
+      "componentType": "OutlinedTextField",
+      "item": { "@type": "PropertyValueSpecification", "name": "Email", "valueName": "email", "valueRequired": true }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "n3v8",
+      "position": 2,
+      "componentType": "Checkbox",
+      "item": { "@type": "PropertyValueSpecification", "name": "Send me the newsletter", "valueName": "consent", "valueRequired": true }
+    }
+  ]
+}
+```
+
+- **Core:** a sign-up is stored as a `Message`, like any form, and the visitor sees the confirmation text of the form
+- **The list:** the core keeps no mailing list and sends no email. A mailing-list app, a [connector](../../develop/apps.md#roles), sends each new message from a `SubscribeAction` form to its service
+- **Consent:** the checkbox isn't ticked in advance, and the form can't be sent without it
+
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page

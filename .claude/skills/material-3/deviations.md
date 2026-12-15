@@ -17,3 +17,19 @@ Components: navigation rail.
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
 | A modal navigation rail opens from the left (start) side | On a compact window, the site's menu can open from the left or the right, chosen in the editor with the menu's `openFrom`, `Left` by default | Lars: a menu that opens from the right is a pattern sites commonly use |
+
+## Lightbox
+
+Components: card, carousel, full-screen dialog.
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| No lightbox or image viewer | A full-screen dialog opened from a card or carousel image with `lightbox: true`, with a close icon button, previous and next icon buttons, and a count | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen dialog and icon buttons |
+
+## Pinned header
+
+Components: app bar.
+
+| Material 3 | Morpheme | Why |
+| :--- | :--- | :--- |
+| A top app bar's scroll behavior follows the screen | The header's `pinned` field turns it off, so the header scrolls away | A site's owner decides, the way a site does it today |

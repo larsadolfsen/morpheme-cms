@@ -89,7 +89,7 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 
 ### Table of contents
 
-A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](../develop/blocks.md#sources-that-read-the-page).
+A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](../develop/blocks.md#sources-that-read-the-page-or-the-site).
 
 ```json
 { "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
@@ -182,7 +182,7 @@ The site's own settings and the business behind it are a row each, too:
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
 | The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation` |
-| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
+| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
 
 The site, as JSON in the `data` column of its row:
 
@@ -216,7 +216,7 @@ The site, as JSON in the `data` column of its row:
 | `Service` | Work someone does for a price | `offers` |
 | `Event` | Something that happens at a time | `startDate`, `endDate`, `location`, `offers` |
 | `BlogPosting` | A post | `datePublished`, `author` |
-| `Review` | A quote from a customer | `author` |
+| `Review` | A quote from a customer | `author`, `reviewRating` |
 | `Question` | A question, with its answer in `description` | |
 | `HowToStep` | A step in a process | |
 | `ImageObject` | An image | `contentUrl`, `caption` |
@@ -225,6 +225,24 @@ The site, as JSON in the `data` column of its row:
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+
+## Rating
+
+A `Review` can have a `reviewRating`, a `Rating` with `ratingValue` from 1 to 5 and `bestRating` of `5`. A card or a list shows it as five icons, `star` for each whole point and `star_half` for a half, with the text "4 out of 5 stars" for a screen reader, and no star is ever the only sign of the number.
+
+- **Aggregate:** a `Product`, `Service`, or the business shows an `aggregateRating`, which the site works out from the published reviews whose `itemReviewed` is that item, like "4.6 (23)". It's never typed in
+- **JSON-LD:** the site writes `aggregateRating` only when a page shows it, and only from reviews that appear on the site
+- **Stored:** `reviewRating` is stored on the `Review`, and a writer sets it with a star picker in the editor
+
+```json
+{
+  "@type": "Review",
+  "@id": "r2d9",
+  "author": "Sam",
+  "reviewBody": "Best bread in town.",
+  "reviewRating": { "@type": "Rating", "ratingValue": 5, "bestRating": 5 }
+}
+```
 
 ## Price
 

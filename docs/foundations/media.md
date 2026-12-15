@@ -82,11 +82,33 @@ A video is always a `VideoObject`:
 | `contentUrl` | The video file |
 | `name` | What the video is. Screen readers read it |
 | `description` | A short summary |
+| `embedUrl` | A video on YouTube or Vimeo, instead of `contentUrl`: the address of its player. See [Embeds](#embeds) |
 | `thumbnailUrl` | The image shown before the video plays |
 | `caption` | The captions file, a `MediaObject` with `encodingFormat` `text/vtt` |
 | `transcript` | The spoken text |
 
 Captions aren't required, so a writer can publish a video without them.
+
+### Embeds
+
+A video that lives on YouTube or Vimeo has an `embedUrl` and no `contentUrl`, and a place on a map has a `hasMap`:
+
+- **Video:** the page shows `thumbnailUrl` with a play button, and loads the outside player only when the visitor presses it, so the page loads no third-party code before then. The site's Content Security Policy lists the video host only on a page that has such a video. Captions work as for any video when the service has them, and `name` still names it for screen readers
+- **No thumbnail:** the site takes the service's own still image
+- **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](../develop/apps.md#roles), and the Appstore offers one
+- **Privacy:** an embed that sets cookies is listed in the app's `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks before it loads
+
+A YouTube video, as an entry's `item`:
+
+```json
+{
+  "@type": "VideoObject",
+  "@id": "v5n2",
+  "name": "How we bake the bread",
+  "embedUrl": "https://www.youtube.com/embed/abc123",
+  "thumbnailUrl": { "@id": "m4t7" }
+}
+```
 
 ### Featured image
 
