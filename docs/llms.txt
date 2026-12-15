@@ -4,7 +4,7 @@
 
 ## Get started
 
-- [Your first site](get-started/first-site.md): Morpheme is a CMS for websites that is faster, safer and simpler than WordPress, built for the people who write with it and for the AI that builds with it
+- [Your first site](get-started/first-site.md): Make a Morpheme site in a few minutes, write your first page, and build the rest with your AI
 - [Build with AI](get-started/build-with-ai.md): Morpheme gives an AI its docs, the site's content and names it already knows, so you can build a site by telling your AI what you want
 
 ## Develop
