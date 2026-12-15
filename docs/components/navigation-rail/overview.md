@@ -32,9 +32,27 @@ A navigation rail is the sidebar: it holds the main destinations in a column at 
 | Destination label | `name`, or the page's name from `about` | The label |
 | Sub-pages | `hasPart` | A level of its own, with a back arrow and the page's name |
 
+## Nesting and tabs
+
+The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per window size, with `breakpoints` on the menu. See [Layout](../../foundations/layout.md#header-footer-and-sidebar).
+
+| Setting | Values | What the rail shows |
+| :--- | :--- | :--- |
+| `nesting` | `DrillDown`, the default | One level at a time. A page with sub-pages opens its own level, with a back arrow and the page's name |
+| | `FoldOut` | The sub-pages under their page, in the same list, indented. The page's row folds them in and out, and the rail keeps what you opened |
+| | `Panel` | In the header, a page's sub-pages open in a wide [menu](../menu/overview.md) under it, with a column for each sub-page that has pages of its own |
+| `tabs` | `Header` | A row of [tabs](../tabs/overview.md) under the header's title, one for each top-level page. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
+| | `Rail` | The same tabs at the top of the rail, above the pages of the selected tab |
+
+- **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
+- **Panel on a narrow screen:** a panel needs room, so below the expanded window size a page with `Panel` drills down
+- **Default:** a menu with tabs shows them in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any window size
+- **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
+- **One level of tabs:** a tab's own sub-pages are the first level of its list
+
 ## Where Morpheme uses it
 
-- **Site:** The main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed on a medium screen and expanded on a wide one. The menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header on a narrow screen instead.
+- **Site:** The main menu is a navigation rail. On a narrow screen, a modal expanded rail opens over the page from the side the menu button is on. From a medium screen up, a rail sits beside the content: collapsed on a medium screen and expanded on a wide one. By default the menu drills down: the rail shows one level at a time, and a page with sub-pages opens its own level, with a back arrow and the page's name. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header on a narrow screen instead.
 - **Editor:** A navigation rail holds the editor's main navigation: collapsed on a medium screen and expanded on a wide one. Its menu button expands it. On a narrow screen, its menu button opens it as a modal expanded rail, as on the site.
 
 ## Example

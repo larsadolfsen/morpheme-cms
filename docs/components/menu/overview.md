@@ -22,6 +22,7 @@ A menu opens a short list of pages or actions next to the thing that opened it
 | Container | The surface that holds the items |
 | Item | A link or an action, with a label |
 | Submenu | A menu inside an item |
+| Panel | A wide menu under a header link, with a column for each sub-page that has pages of its own. See [Nesting and tabs](../navigation-rail/overview.md#nesting-and-tabs) |
 
 ## Example
 

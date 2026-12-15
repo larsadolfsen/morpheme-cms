@@ -13,6 +13,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
 | `componentType` | Block | Text | Yes | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, or `FullScreenCarousel` |
 | `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `lightbox` | Block | Boolean | No | `true` opens an item's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it |
 | `url` | `item` | Path | No | A path to a page with all the entries |
 | `breakpoints` | Block | Object | No | The changes from a breakpoint upward, like another `componentType` on wider screens |
 | `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |

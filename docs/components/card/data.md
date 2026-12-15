@@ -19,6 +19,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
 | `moreText` | Text | No | The label of the text button that opens each card's `url`, like `Read more` |
 | `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
+| `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url` instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
 The `type` column of the block's row is `ItemList`. See [Rows](../../foundations/data-model.md#rows) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
@@ -115,6 +116,42 @@ A card never drops data it doesn't show:
 Cards sit on the grid. By default a card spans 4 columns: one card per row on a compact window, two on a medium window, and three on an expanded window or wider.
 
 A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout.md#grid).
+
+### Gallery
+
+A gallery is a card block with only images, on the grid, that opens each image full size. The insert menu offers it as **Gallery**, and it builds on the card, so a writer can change it to any other component and back without losing an image.
+
+- **Entries:** each is a `ListItem` whose `item` is an `ImageObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../foundations/media.md)
+- **Grid:** the cards keep their image's own proportions and sit in the columns without gaps under the shorter ones. `columnSpan` is `2` in a new gallery, which gives 2 per row at compact and 4 at medium
+- **Lightbox:** `lightbox` is `true`, so choosing an image opens it in the [lightbox](../dialog/full-screen.md#lightbox), and the other images of the block follow in order
+- **Logos:** a row of customer or partner logos is the same block with `lightbox` set to `false` and each entry's `url` set to the customer's site
+- **Filter:** `filterBy` set to `keywords` adds filter chips above the images, and the lightbox then follows the images that show. See [Layout](../../foundations/layout.md#grid)
+
+A gallery of two images, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "g7q2",
+  "componentType": "FilledCard",
+  "columnSpan": 2,
+  "lightbox": true,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "g7q3",
+      "position": 1,
+      "item": { "@type": "ImageObject", "@id": "m2k4", "caption": "The harbor at dawn", "keywords": ["harbor"] }
+    },
+    {
+      "@type": "ListItem",
+      "@id": "g7q5",
+      "position": 2,
+      "item": { "@type": "ImageObject", "@id": "m2k8", "caption": "The market square", "keywords": ["market"] }
+    }
+  ]
+}
+```
 
 ## Read more
 

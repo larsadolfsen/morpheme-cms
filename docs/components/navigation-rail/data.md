@@ -17,6 +17,9 @@ The main menu is a global. Store these names and values exactly. The site, theme
 | `about` | Item | Reference | One of this or `url` | The page on the site, like `{ "@id": "p3m8q" }` |
 | `url` | Item | Text | One of this or `about` | The full address outside the site, like `https://example.com/` |
 | `hasPart` | Menu, item | List of items | No | The items, in order. On an item: its sub-pages |
+| `nesting` | Menu | Text | No | `DrillDown`, `FoldOut`, or `Panel`. Without it, `DrillDown`. See [Nesting and tabs](overview.md#nesting-and-tabs) |
+| `tabs` | Menu | Text | No | `Header` or `Rail`: where the top-level items show as tabs, with each one's `hasPart` as the list below. Without it, there are no tabs. See [Nesting and tabs](overview.md#nesting-and-tabs) |
+| `breakpoints` | Menu | Object | No | The changes from a window size upward. A change can set `nesting`, `tabs`, and `openFrom`. Compact is the base |
 | `openFrom` | Menu | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window. Without it, `Left` |
 
 See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).

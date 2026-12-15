@@ -51,6 +51,10 @@ A `StandardList` block with one entry, as JSON in the `data` column of its row:
 }
 ```
 
+## A checklist
+
+A checklist is a list whose entries each have `icon` set to `check_circle`, with only a `name`, like the points a service includes. Two columns appear where there is room, from `columnSpan`. A writer can also type a list in the page's text with `- [x]` for each point, and the site shows the same checks.
+
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page

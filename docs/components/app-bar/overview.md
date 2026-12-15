@@ -34,6 +34,16 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 | Main menu | The main menu | Links, or the menu button on a narrow screen |
 | Actions | `text` | At most two blocks, at the end of the bar |
 
+## Menu tabs
+
+When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/overview.md) under its title row, one for each top-level page of the main menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they scroll away or stay with the header as `pinned` says. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with `breakpoints`.
+
+## Scroll behavior
+
+- **Pinned:** the header stays at the top of the window while the page scrolls, so the menu and the actions are always in reach. `pinned` is `true` unless a writer sets it to `false`, and then the header scrolls away with the page. `breakpoints` can set it per window size
+- **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
+- **Motion:** with `prefers-reduced-motion`, the header changes at once and doesn't animate
+
 ## Where Morpheme uses it
 
 - **Site:** The app bar is the header on every page. It holds the title, the actions, and the menu button. The [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.

@@ -100,6 +100,7 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 
 - **Insert menu:** the editor offers each component as its own choice
 - **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
+- **Gallery:** the insert menu also offers a [gallery](../components/card/data.md#gallery), a card block of images that open full size
 - **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
 
 ## Read entries
@@ -119,6 +120,20 @@ A block can read its entries from a content type, like the blog's posts or an ap
 - A block has either `source` or `itemListElement`, never both
 - It switches to any other component, just like a block with stored entries
 - The site reads only the fields a list shows from the entries' rows, with SQL
+
+### Sources that read the page or the site
+
+A `source` that starts with `page:` reads from the page the block is on, so one block works on every page of a template. One that starts with `site:` reads the site's own data:
+
+| `source` | Entries |
+| :--- | :--- |
+| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](../foundations/content-types.md#table-of-contents) |
+| `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
+| `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links |
+| `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. A data table on this source is the cookie policy's list |
+| `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
+
+A block whose `page:` or `site:` source gives no entries shows nothing, not even its heading.
 
 ## Where a block may go
 

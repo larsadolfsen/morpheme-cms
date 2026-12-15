@@ -74,6 +74,32 @@ Every page is editable, including the pages that show one item. A template is a 
 - **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
 
+### Breadcrumbs
+
+A `BreadcrumbList` block shows where a page sits in the site, like **Home › Recipes › Pancakes**. It stores no entries, because the site builds them from the page's address and its parents' names: the home page, each collection page above it, and the page itself. A page with no parent shows no block.
+
+```json
+{ "@type": "BreadcrumbList", "@id": "c4d7" }
+```
+
+- **Shown as:** an ordered list of text buttons with a chevron icon between them, in a `nav` with `aria-label="Breadcrumb"`. The last entry is the page itself, plain text with `aria-current="page"`
+- **Compact:** only the parent, with a back arrow, like **‹ Recipes**
+- **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](../develop/data.md#json-ld)
+- **Where:** a new site's item templates and collection pages have it under the header. A writer adds it to any template, and it needs no settings
+
+### Table of contents
+
+A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](../develop/blocks.md#sources-that-read-the-page-or-the-site).
+
+```json
+{ "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
+```
+
+- **In the sidebar:** the sidebar is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
+- **On compact:** the sidebar follows the text, so the table sits after it. A template can also place it before the text
+- **No headings:** a page with fewer than three headings shows nothing, not even the block's own heading
+- **Anchors:** each heading's `id` is its text in lowercase with dashes, and the site keeps it when a heading is reworded, so a shared link keeps working
+
 ### Page types
 
 A page is a `WebPage` unless you give it a more specific type. You choose it in one of two places, and the CMS never guesses:
@@ -156,7 +182,7 @@ The site's own settings and the business behind it are a row each, too:
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
 | The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation` |
-| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, and `address` |
+| The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
 
 The site, as JSON in the `data` column of its row:
 
@@ -190,7 +216,7 @@ The site, as JSON in the `data` column of its row:
 | `Service` | Work someone does for a price | `offers` |
 | `Event` | Something that happens at a time | `startDate`, `endDate`, `location`, `offers` |
 | `BlogPosting` | A post | `datePublished`, `author` |
-| `Review` | A quote from a customer | `author` |
+| `Review` | A quote from a customer | `author`, `reviewRating` |
 | `Question` | A question, with its answer in `description` | |
 | `HowToStep` | A step in a process | |
 | `ImageObject` | An image | `contentUrl`, `caption` |
@@ -199,6 +225,24 @@ The site, as JSON in the `data` column of its row:
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+
+## Rating
+
+A `Review` can have a `reviewRating`, a `Rating` with `ratingValue` from 1 to 5 and `bestRating` of `5`. A card or a list shows it as five icons, `star` for each whole point and `star_half` for a half, with the text "4 out of 5 stars" for a screen reader, and no star is ever the only sign of the number.
+
+- **Aggregate:** a `Product`, `Service`, or the business shows an `aggregateRating`, which the site works out from the published reviews whose `itemReviewed` is that item, like "4.6 (23)". It's never typed in
+- **JSON-LD:** the site writes `aggregateRating` only when a page shows it, and only from reviews that appear on the site
+- **Stored:** `reviewRating` is stored on the `Review`, and a writer sets it with a star picker in the editor
+
+```json
+{
+  "@type": "Review",
+  "@id": "r2d9",
+  "author": "Sam",
+  "reviewBody": "Best bread in town.",
+  "reviewRating": { "@type": "Rating", "ratingValue": 5, "bestRating": 5 }
+}
+```
 
 ## Price
 
