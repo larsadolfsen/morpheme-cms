@@ -13,7 +13,7 @@ The footer closes every page with the business's name, how to reach it, the site
 2. Use a [list](../list/overview.md) block for links that belong to one page
 3. Use a [banner](../banner/overview.md) for a notice that every page should show for a while
 4. Use a [navigation rail](../navigation-rail/overview.md) or the main menu for the pages people move between
-5. Use a button group of icon buttons for social links, with `source` set to `site:sameAs`, so the links follow the profiles stored on the business. Each button's name is the network's, like "Follow on LinkedIn". See [Sources that read the page or the site](../../develop/blocks.md#sources-that-read-the-page-or-the-site)
+5. Use a button group of icon buttons for social links, with `source` set to `site:sameAs`, so the links follow the profiles stored on the business. Each button's name is the network's, like "Follow on LinkedIn". Material Symbols has no brand logos, so an icon set from the Appstore, like a brand icon set, gives each network its logo, and without one the button shows the `public` icon. See [Sources that read the page or the site](../../develop/blocks.md#sources-that-read-the-page-or-the-site)
 
 ## Anatomy
 
