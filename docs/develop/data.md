@@ -91,13 +91,13 @@ A site chooses a service for its content and one for its media, each on its own:
 | D1 | R2 |
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
-| Any storage provider app | |
+| Any storage provider app | Any media provider app |
 
 The interface gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
 
 ### Storage providers
 
-A storage provider is an app that connects Morpheme to a database for content. Media providers aren't specified yet. Any app may do it, from any publisher. D1, a SQLite file, and Turso are the providers that come with Morpheme.
+A storage provider is an app that connects Morpheme to a database for content. A [media provider](#media-providers) does the same for files. Any app may do it, from any publisher. D1, a SQLite file, and Turso are the providers that come with Morpheme.
 
 The provider doesn't implement the ten operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
 
@@ -114,6 +114,25 @@ The provider doesn't implement the ten operations. It gives Morpheme a connectio
 - **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encryption of what's stored is the database host's, and [backups](backups.md) are encrypted by Morpheme before they leave the site
 - **Choosing:** `storage: { content: 'my-provider-id' }` in `src/site/config.ts` names the app's id
 - **Moving:** switching provider copies the content over with `morpheme export` and `morpheme import`, and the old database is left as it was
+
+### Media providers
+
+A media provider is an app that connects Morpheme to a place for files, like Dropbox, a bucket, or an image service. R2, a folder on the disk, and S3 come with Morpheme. It's declared like a [storage provider](#storage-providers) and runs no code on the site: Morpheme's own code makes each request.
+
+| Operation | The provider's template | Does |
+| :--- | :--- | :--- |
+| `put` | `put` | Saves a file under a path |
+| `delete` | `delete` | Removes the file at a path |
+| `list` | `list` | Lists the files under a path, with their sizes |
+| `address` | `address` | The address the browser fetches a file from, like a CDN's, for a path. Without one, the site serves the file |
+| `transform` | `transform` | Optional. An address for the file at a width and a format |
+
+- **Transform:** a template that may use `{path}`, `{width}`, `{height}`, `{format}`, `{quality}`, and `{fit}`, like `https://cdn.example.com/{path}?w={width}&f={format}`. With one, the site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
+- **Without a transform:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the original with `put`. The browser never has to downsize a file for the provider
+- **Originals stay:** the file a person uploaded is never changed. A transform reads it, and a copy is always a copy
+- **Permissions at install:** the editor lists the provider's hosts and says it reads and writes all of the site's files, public and private. Morpheme shows the permissions and takes no responsibility for the platform
+- **Private files:** a provider with no way to keep a file private isn't offered for a site's private media, and the site serves those itself
+- **Credentials:** secret settings, as for a storage provider
 
 ## Setup
 
@@ -158,7 +177,7 @@ Nothing writes content any other way, and an app saves its own content types thr
 
 ## Images
 
-Images are resized when you upload them, or by the host's image service, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
+Images are resized by the media provider's `transform`, or, without one, when you upload them, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
 
 ## JSON-LD
 
