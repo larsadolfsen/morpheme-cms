@@ -9,6 +9,7 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 - **Non-actionable card:** a card without a `url` is purely a container, so it has no role and isn't a tab stop. Every button in it is a tab stop, in order
 - **Action area:** in a block with `moreText`, the card has no role. Its text button is the tab stop
 - **Images:** the alt text of an image is its `description`. A decorative image gets an empty `alt`, so screen readers skip it. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
+- **Forced colors:** under `forced-colors: active`, a card keeps its edge with `CanvasText`, because its container color is gone, and a card that's a link shows its focus ring in `Highlight`
 
 ## Keep it when you extend it
 

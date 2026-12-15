@@ -8,6 +8,7 @@ What a button's markup and keys do for people who use a screen reader, a keyboar
 - **Link:** a button with a `target` is a native link. It's one tab stop, Enter follows it, and Space scrolls the page
 - **Action:** a button that acts on the page is a `button` element. It's one tab stop, and Space or Enter activates it
 - **Target size:** a button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
+- **Forced colors:** under `forced-colors: active`, every button keeps an edge in `ButtonBorder` and its label and icon in `ButtonText`, a disabled button uses `GrayText`, and the focus ring is `Highlight`
 
 ## Keep it when you extend it
 

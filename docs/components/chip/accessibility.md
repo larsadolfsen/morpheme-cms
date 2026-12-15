@@ -8,6 +8,7 @@ What a chip's markup and keys do for people who use a screen reader, a keyboard,
 - **Role:** chips have the `button` role, and a set where only one can be chosen uses the radio role. A link chip keeps the link role
 - **Keys:** Tab moves to the chips, and Space or Enter activates or chooses one
 - **Outline:** the base theme draws a chip's outline in the outline color role, not outline variant, so the label and the outline stand out from the page by a contrast of 3:1 or more
+- **Forced colors:** under `forced-colors: active`, a chip keeps its edge in `ButtonBorder`, a selected chip shows its check icon and a `Highlight` edge, and a disabled chip uses `GrayText`
 
 ## Keep it when you extend it
 

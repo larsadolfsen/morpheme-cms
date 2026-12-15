@@ -1,0 +1,80 @@
+# Security
+
+Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
+
+The `_headers` file the build writes, which the host adds to every page and file:
+
+```text
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
+  Reporting-Endpoints: csp="/api/csp-report"
+```
+
+## Headers
+
+The rules are the same on every site and every host, so a theme or an app never sets them.
+
+| Header | Value | Why |
+| :--- | :--- | :--- |
+| `Strict-Transport-Security` | `max-age=31536000`, without `includeSubDomains` | Always HTTPS, and another service on a subdomain isn't affected |
+| `X-Content-Type-Options` | `nosniff` | A file is what its content type says |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites see the domain a visitor came from, never the page |
+| `frame-ancestors` and `X-Frame-Options` | `'self'` and `SAMEORIGIN` | Only the site's own editor may show a page in a frame, so no other site can trick a click |
+| `Permissions-Policy` | Camera, microphone, and location off | No page or embed asks for them |
+| `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` | A site that opens a page can't be read by it, and sign-in and payment popups still work |
+| `Cross-Origin-Resource-Policy` | `same-origin` on pages and the Worker's answers | Other sites can't read them. Media files are left open, so they can be shared |
+
+## Content Security Policy
+
+Each page carries a policy of its own in a `meta` element that comes first in its `head`, because it names the page's own scripts:
+
+- **Scripts by hash:** `script-src` lists the SHA-256 hash of each script the page has, and never `unsafe-inline` or `unsafe-eval`. A script that isn't in the build doesn't run
+- **Hosts from apps:** a host appears only when an installed app lists it in `csp`, or when the page uses a video from it. See [Roles](../develop/apps.md#roles)
+- **Closed by default:** `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and `form-action` limited to the site and the hosts a form app lists
+- **Trusted Types:** `require-trusted-types-for 'script'`, so a script can't write a string into the page as HTML. Code that must write HTML does it through a policy that sanitizes
+- **Reports:** a violation goes to the Worker at `/api/csp-report`, which keeps the blocked address without its query string and shows it in the editor's site check. A change to the policy first runs report-only
+
+## Cookies
+
+- **Name:** a session cookie starts with `__Host-`, so only the exact site can set it
+- **Flags:** `HttpOnly`, `Secure`, and `SameSite=Strict` for the editor session, `Lax` only for the short sign-in step that has to come back from the provider
+- **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The sign-in interface](../develop/apps.md#the-sign-in-interface)
+- **Visitors:** a site sets no cookie of its own. An app that does lists it in `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks first
+
+## Content from people
+
+Text a person types is data, never code:
+
+- **Markdown and comments:** the site turns them into HTML with an allowlist of elements and attributes. There are no `script` elements, no `on…` attributes, and no `javascript:` links. A link that leaves the site gets `rel="noopener"`
+- **No raw strings:** the editor and the site never set `innerHTML` from stored content. Where HTML must be inserted, the browser's `setHTML()` sanitizes it, and older browsers use the build's own sanitizer
+- **SVG:** an uploaded SVG is cleaned when it's saved. One opened on its own is served with `Content-Security-Policy: default-src 'none'; sandbox`, so no script runs and nothing loads
+- **Messages between frames:** the editor and its preview check the sender's `origin` before they act on a message
+
+## Outside code
+
+- **Subresource Integrity:** every script or style the page loads from another host has an `integrity` hash and `crossorigin="anonymous"`. A host that can't give a stable file can't be listed
+- **Load on request:** an embed, like a video, loads nothing from its host before the visitor presses play. See [Embeds](media.md#embeds)
+- **Connections:** `connect-src` lists the hosts an app's scripts may call. A plugin app lists none and can't fetch
+
+## Read more
+
+- [Apps](../develop/apps.md), for `csp`, `cookies`, and roles
+- [Media](media.md), for embeds that load on request
+- [Accessibility](accessibility.md), the other guarantee a base theme keeps
+- [Performance](performance.md), for what the page loads and when
+- [Web Security](https://web.dev/learn/security) and [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/CSP) on the web
+
+## What's missing
+
+- The endpoint `/api/csp-report` and the site check's list of violations
+
+## Open questions
+
+None.

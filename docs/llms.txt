@@ -25,6 +25,8 @@
 - [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
+- [Security](foundations/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
+- [Performance](foundations/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
 ## Styles
