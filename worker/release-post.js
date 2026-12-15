@@ -7,9 +7,7 @@
 // lib/{changelog,releasePost}.mjs; I/O is injected (`deps`).
 import { config } from '@site/config';
 import { cms as cmsEn } from '../src/i18n/en-US/cms';
-import { cms as cmsDa } from '../src/i18n/da-DK/cms';
 import { library as libraryEn } from '../src/i18n/en-US/library';
-import { library as libraryDa } from '../src/i18n/da-DK/library';
 import { gunzip } from '../lib/changelog.mjs';
 import { postPath, releaseFromTar, releasePost } from '../lib/releasePost.mjs';
 import { commitFiles, readFiles } from './github.js';
@@ -21,13 +19,6 @@ const HOUR = 60 * 60 * 1000;
 const PLAIN = /^\d+\.\d+\.\d+$/;
 
 const defaultDeps = { readFiles, commitFiles, fetch: (...args) => fetch(...args), config };
-
-/** The site's texts: its own language, else the same language, else Danish (as cms-update.js). */
-const textsOf = (locale) => {
-  const code = String(locale ?? '');
-  const english = code === 'en-US' || (code !== 'da-DK' && code.startsWith('en'));
-  return english ? { cms: cmsEn, library: libraryEn } : { cms: cmsDa, library: libraryDa };
-};
 
 async function getJson(deps, url) {
   const res = await deps.fetch(url);
@@ -74,7 +65,8 @@ export async function postRelease(env, deps = defaultDeps, now = Date.now()) {
     if (!release) return await keep('no-notes');
     const { head, texts } = await deps.readFiles(env, [postPath(latest, folders.blog)]);
     if (texts[0] !== undefined) return await keep('exists');
-    const { cms, library } = textsOf(locale);
+    const cms = cmsEn;
+    const library = libraryEn;
     const name = release.edition ? library.cmsEdition(release.edition.name, latest) : library.cmsVersion(latest);
     const { files } = releasePost({
       version: latest,

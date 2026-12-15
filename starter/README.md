@@ -29,8 +29,3 @@ npm run dev
 `npm run check` runs the checks (formatting, types, the content by the editor's rules, the editor and the Worker) before
 every push. Cloudflare builds with `npx morpheme ci-build`: all the checks, or only the editor's own when only content has
 changed since the live site; and `npm run build` builds the site in `dist/`.
-
-## Start a Danish site
-
-`npx morpheme locale da-DK` lays the Danish language layer over the starter (once, in a new site). It sets `locale` to
-`da-DK`, replaces the English pages and texts with the Danish ones and deletes the `i18n/` folder.

@@ -323,7 +323,7 @@ await build({
         b.onResolve({ filter: /^@site\/config$/ }, () => ({ path: join(ROOT, 'src/site/config.ts') }));
         b.onResolve({ filter: /^\.\/i18n$/ }, () => ({ path: 'i18n', namespace: 'i18n' }));
         b.onLoad({ filter: /.*/, namespace: 'i18n' }, () => ({
-          contents: `import { app } from ${JSON.stringify(join(SRC, 'i18n/da-DK/app.ts'))}; export const t = { app };`,
+          contents: `import { app } from ${JSON.stringify(join(SRC, 'i18n/en-US/app.ts'))}; export const t = { app };`,
           resolveDir: ROOT,
           loader: 'ts',
         }));

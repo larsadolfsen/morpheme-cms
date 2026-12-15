@@ -60,7 +60,7 @@ test('.changeset/README.md is a changeset note: docs-only; other files there are
 });
 test('a docs pull request that also touches scripts/ runs everything', () => {
   assert.equal(isDocsOnly(['docs/a.md', 'scripts/ci-changes.mjs']), false);
-  assert.equal(isDocsOnly(['.claude/skills/checks/SKILL.md', 'scripts/check-language.mjs', '.changeset/a.md']), false);
+  assert.equal(isDocsOnly(['.claude/skills/checks/SKILL.md', 'scripts/check-phosphor.mjs', '.changeset/a.md']), false);
 });
 
 // The full level: every job ran but the smoke test, which its starter shards contain.
@@ -129,7 +129,7 @@ test('starter/demo: a script that the jobs use runs', () => {
     assert.equal(needsStarterDemo([p]), true, p);
 });
 test('starter/demo: a static-only check script, a test file and another workflow are skipped', () => {
-  assert.equal(needsStarterDemo(['scripts/check-language.mjs', 'scripts/web-allowlist.json', 'scripts/check-density.mjs']), false);
+  assert.equal(needsStarterDemo(['scripts/check-phosphor.mjs', 'scripts/web-allowlist.json', 'scripts/check-density.mjs']), false);
   assert.equal(needsStarterDemo(['src/store.test.mjs', 'lib/blocks.test.mjs', 'scripts/starter-gitattributes.test.mjs']), false);
   assert.equal(needsStarterDemo(['.github/workflows/publish.yml', '.github/workflows/cache-fill.yml']), false);
   // The workflow that only fills the caches (cache-fill.yml) builds nothing the starter or the demo job reads.
@@ -155,7 +155,7 @@ test('starter/demo: an empty diff, the Release PR and a path with .. run', () =>
   assert.equal(needsStarterDemo(['docs/../src/a.ts']), true);
 });
 test('starter/demo: one path that runs makes the whole pull request run', () => {
-  assert.equal(needsStarterDemo(['docs/a.md', 'scripts/check-language.mjs', 'src/a.ts']), true);
+  assert.equal(needsStarterDemo(['docs/a.md', 'scripts/check-phosphor.mjs', 'src/a.ts']), true);
 });
 
 const skipFiltered = { ...ok, ...Object.fromEntries(FILTERED.map((n) => [n, { result: 'skipped' }])) };

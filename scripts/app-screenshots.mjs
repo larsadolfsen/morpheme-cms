@@ -119,7 +119,7 @@ try {
   // CHROMIUM_PATH: another Chromium than Playwright's own (one installed for another version of Playwright).
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const phone = { width: 390, height: 520 };
-  const editor = await browser.newPage({ viewport: phone, deviceScaleFactor: 2, locale: 'da-DK' });
+  const editor = await browser.newPage({ viewport: phone, deviceScaleFactor: 2, locale: 'en-US' });
   await editor.route(/\/api\/cookiescanner\//, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(SCAN) }));
   // Every app installed, so each has its settings, its lists and its page; and its settings made up.
   const installed = readdirSync(APPS).sort();

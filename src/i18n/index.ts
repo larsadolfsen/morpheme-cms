@@ -16,14 +16,13 @@
 // translation is missing.
 import { config } from '@site/config';
 import { appTexts as appFiles, texts } from '@site/texts';
-import { daDK } from './da-DK';
 import { enUS, type Messages } from './en-US';
 import { translate } from '../../lib/translate.mjs';
 import { setEditorDocumentLang } from '../../lib/documentLang.mjs';
 
 export type { Messages };
 
-export const messages = { 'da-DK': daDK, 'en-US': enUS } satisfies Record<string, Messages>;
+export const messages = { 'en-US': enUS } satisfies Record<string, Messages>;
 export type Locale = keyof typeof messages;
 export const locales = Object.keys(messages) as Locale[];
 
@@ -48,7 +47,7 @@ export function matchLocale(codes: readonly (string | null | undefined)[]): Loca
 }
 
 /** The site's language, for what is the site's (the commits); da-DK when the editor does not have it. */
-export const siteLocale: Locale = matchLocale([config.locale]) ?? 'da-DK';
+export const siteLocale: Locale = matchLocale([config.locale]) ?? 'en-US';
 
 const KEY = 'editor-locale';
 const inBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';

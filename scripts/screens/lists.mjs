@@ -1928,23 +1928,6 @@ async function checkPageRowsList(width, height) {
   } else problems.push(`${label}: no score ring shows with the Google button on`);
   if (madeMenu) removeVirtualFile(MENU_FILE);
   await page.close();
-  // In Danish (the editor follows the browser's language) the lines name the versions in Danish. The demo has no page with a waiting draft, so "Udgivet · Kladde" (the two words joined by " · " in `versionsOf`) is tested by hand.
-  const da = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'da-DK' });
-  da.on('pageerror', (e) => problems.push(`${label} (da-DK): ${e.message}`));
-  await openEditor(da, site);
-  await da.evaluate(() => (location.hash = '#list/pages'));
-  await da.waitForSelector('main .mo-editor-section .mo-list__item-container', { timeout: 30_000 }).catch(() => {});
-  await da.waitForTimeout(1000);
-  const lines = await da.evaluate(() =>
-    [...document.querySelectorAll('main .mo-editor-section .mo-list__item-container')].map(
-      (el) =>
-        (el.querySelector('.mo-editor-library-under-status') ?? el.querySelector('.mo-list__item-supporting'))?.textContent?.trim() ?? '',
-    ),
-  );
-  for (const line of lines)
-    if (!/^(Udgivet|Kladde|Planlagt)/.test(line))
-      problems.push(`${label} (da-DK): the line under a page names no version in Danish (${JSON.stringify(line)})`);
-  await da.close();
 }
 
 export function register(unit) {

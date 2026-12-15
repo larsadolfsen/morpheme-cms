@@ -29,7 +29,7 @@ test('the setting is on when a block has none, and its texts are in both languag
   assert.match(field, /default: true/);
   assert.match(field, /missing: true/);
   assert.match(field, /props\.columns === false \? \{ oneColumn: true \}/);
-  for (const lang of ['en-US', 'da-DK']) {
+  for (const lang of ['en-US']) {
     const text = read(`../i18n/${lang}/blocks.ts`);
     assert.match(text, /columns: \{\s*label: '[^']+',\s*toggle: \[[^\]]*\][^\n]*\n\s*about: '[^']+',/, `${lang}: the texts of Columns`);
   }

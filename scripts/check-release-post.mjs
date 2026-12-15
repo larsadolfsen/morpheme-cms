@@ -168,22 +168,6 @@ const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
   expect(down.commits.length === 0 && kept(down) === null, 'npm not answering gave a post or a kept state');
 }
 
-// 8. A Danish site: the post and the commit in Danish, with the English notes when the version has no Danish ones.
-{
-  const w = world({ locale: 'da-DK' });
-  await postRelease(w.env, w.deps, T0);
-  expect(
-    w.commits[0]?.headline === 'Udgiv nyhederne i Morpheme 0.14.2 p\u00e5 bloggen',
-    `the Danish commit message was "${w.commits[0]?.headline}"`,
-  );
-  const text = w.files[POST] ?? '';
-  expect(
-    text.includes('title: "Nyt i Morpheme Braies 0.14.2"') && text.includes('## Ogs\u00e5 i denne version'),
-    'the Danish post was not in Danish',
-  );
-  expect(text.includes('## Pick up where you left off'), 'the Danish post had not the English notes');
-}
-
 if (problems.length) {
   console.error(problems.map((p) => `- ${p}`).join('\n'));
   process.exit(1);

@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { library as en } from './i18n/en-US/library.ts';
-import { library as da } from './i18n/da-DK/library.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { markCounts, notesOfVersion, notesSince } from '../lib/releaseNotes.mjs';
 import { compareVersions } from '../lib/cms-version.mjs';
@@ -14,10 +13,6 @@ test('the card says features and improvements, and leaves out a count of 0', () 
   assert.equal(en.noteCounts(12, 0), '12 features');
   assert.equal(en.noteCounts(0, 30), '30 improvements');
   assert.equal(en.noteCounts(0, 0), '');
-  assert.equal(da.noteCounts(12, 30), '12 funktioner, 30 forbedringer');
-  assert.equal(da.noteCounts(1, 0), '1 funktion');
-  assert.equal(da.noteCounts(0, 1), '1 forbedring');
-  assert.equal(da.noteCounts(0, 0), '');
 });
 
 test('the two counts add up to the notes the card counted before', () => {
@@ -42,13 +37,13 @@ test('for every real version, features + improvements is its number of release n
     const { features, improvements } = markCounts(en);
     assert.equal(features + improvements, en.length, name);
   }
-  // The card counts the notes of each version since the one seen: each note once, in English also for a Danish site.
+  // The card counts the notes of each version since the one seen: each note once.
   const entries = names.map((name) => ({
     version: name.replace('.json', ''),
     notes: { 'en-US': read('en-US', name).notes },
   }));
   // Every version file newer than the one seen, whichever versions exist (a Release PR adds the next one).
-  const since = notesSince(entries, '0.15.0', 'da-DK');
+  const since = notesSince(entries, '0.15.0', 'en-US');
   const want = entries.filter((e) => compareVersions(e.version, '0.15.0') > 0).flatMap((e) => e.notes['en-US']);
   assert.equal(since.length, want.length);
   const { features, improvements } = markCounts(since);
@@ -66,7 +61,7 @@ test('the update card counts the notes of the version in its headline only', () 
     ['b', 'a'],
   );
   assert.deepEqual(
-    notesOfVersion(entries, '0.19.6-next-20261125101010', 'da-DK').map((n) => n.id),
+    notesOfVersion(entries, '0.19.6-next-20261125101010', 'en-US').map((n) => n.id),
     ['b', 'a'],
   );
   assert.equal(notesSince(entries, '0.19.4', 'en-US').length, 4);

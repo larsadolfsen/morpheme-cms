@@ -6,7 +6,7 @@
 // pack has none for, and the choice of motion scheme (motionProblems), and names in a folder that differ only in case
 // (casingProblems), and the site settings (settingProblems: a value the site set that has the wrong shape stops; a
 // setting found in the old content, or a likely mistake, is only said, never a stop). Says too which of the site's texts the
-// editor has no translation of (@site/texts, a block's texts.ts); that does not stop the build, but a standard part's text with no Danish (defaults/i18n/da-DK/) does. The editor's
+// editor has no translation of (@site/texts, a block's texts.ts); that does not stop the build, but a standard part's text is always English. The editor's
 // code is TypeScript and TSX, so it is loaded with Vite, as the site's own build does. Exits early, without checking, when
 // MORPHEME_CONTENT_CHECKED names the commit being built (morpheme ci-build already ran it; already-checked.mjs).
 import { execFileSync } from 'node:child_process';
@@ -86,7 +86,7 @@ const server = await createServer({
   resolve: { alias: aliases() },
   server: { middlewareMode: true, hmr: false, ws: false },
 });
-let result, missing, enTexts;
+let result, enTexts;
 // The licences ("Licenses" under "Settings", @morphemecms/cms/lib/licenses.mjs): each app's own and those of the
 // third-party work it brings (its defineApp), installed or not, as each theme's (themeProblems), with the packages they
 // declare, which they give what a package lacks for.
@@ -96,9 +96,8 @@ const declared = new Set();
 let catalog = {};
 const releases = [];
 try {
-  const { problemsOf, untranslated } = await server.ssrLoadModule('@morphemecms/cms/src/checkSite.ts');
+  const { problemsOf } = await server.ssrLoadModule('@morphemecms/cms/src/checkSite.ts');
   result = problemsOf(files);
-  missing = untranslated();
   // Own lists (src/ownLists.ts): a site with no `_list.json` gets exactly the lists it had, and a made-up one is read as a list.
   const mine = await server.ssrLoadModule('@morphemecms/cms/src/site.ts');
   if (!files.some((f) => f.path.endsWith('/_list.json'))) {
@@ -184,23 +183,6 @@ try {
   }
 } finally {
   await server.close();
-}
-
-for (const [locale, files] of Object.entries(missing)) {
-  for (const [file, texts] of Object.entries(files)) {
-    // A standard part's text with no translation stops the check; the site's own only warns.
-    if (file.startsWith('defaults/i18n/')) {
-      result.problems.push(
-        ...texts.map(
-          (text) =>
-            `${file}: the standard text ${JSON.stringify(text)} has no ${locale} translation. Write it in defaults/i18n/${locale}/.`,
-        ),
-      );
-      continue;
-    }
-    console.warn(`\nThe editor shows ${texts.length} of the site's texts untranslated in ${locale}. Write them in ${file}:\n`);
-    for (const text of texts) console.warn(`  ${JSON.stringify(text)}`);
-  }
 }
 
 // The editor's English texts follow Material 3's rules for writing (text-problems.mjs).

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { EAGER_IMAGES, sizesOf } from '../../theme/blocks/carousel/sizes.mjs';
 import { openEditor } from '../built-site.mjs';
-import { ROOT, blocksOf, browser, has, problems, shots, site } from './support/context.mjs';
+import { ROOT, browser, enBlocks, has, problems, shots, site } from './support/context.mjs';
 import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { pageLanguage } from './support/page-language.mjs';
@@ -924,7 +924,7 @@ async function checkCarousel(width, height) {
   const { lang, live, where } = await pageLanguage(page);
   // The browser is en-US, the site's language is not necessarily: the live attribute must equal the served one (the client script must not rewrite it).
   if (live !== lang) problems.push(`${label}: the live <html lang> is "${live}" but the server sent "${lang}"`);
-  const say = blocksOf(lang).carousel;
+  const say = enBlocks.carousel;
   const m = await root.evaluate((el) => {
     const row = el.querySelector('[data-carousel-items]');
     const items = [...el.querySelectorAll('[data-carousel-item]')];
@@ -1347,7 +1347,7 @@ async function checkCarouselHeader(width, height) {
   await root.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   const { lang, where } = await pageLanguage(page);
-  const say = blocksOf(lang).carousel;
+  const say = enBlocks.carousel;
   const state = () =>
     root.evaluate((el) => {
       const arrow = el.querySelector('[data-carousel-arrow]');

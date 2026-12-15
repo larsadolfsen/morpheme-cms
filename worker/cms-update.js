@@ -15,7 +15,6 @@
 // I/O is injected (`deps`).
 import { config } from '@site/config';
 import { cms as cmsEn } from '../src/i18n/en-US/cms';
-import { cms as cmsDa } from '../src/i18n/da-DK/cms';
 import { withCiBuild } from '../lib/build-command.mjs';
 import { addToLock, NeedsNpm } from '../lib/lockfile.mjs';
 import { contractHold, parseContracts } from '../lib/contractHold.mjs';
@@ -98,12 +97,6 @@ const defaultDeps = {
   mayEdit,
 };
 
-/** The site's language for the commits: its own, else the same language, else Danish. */
-const siteTexts = () => {
-  const code = String(config.locale ?? '');
-  return code === 'en-US' || (code !== 'da-DK' && code.startsWith('en')) ? cmsEn : cmsDa;
-};
-
 const iso = (now) => new Date(now).toISOString();
 
 /** Whether GitHub says the token may not write (GraphQL answers a read-only token with HTTP 200 and an error). */
@@ -152,14 +145,10 @@ async function filesFor(env, deps, site, version, withExtras = true) {
   return changes;
 }
 
-/** Sends the notification in both languages; its text is the English sentence. */
+/** Sends the notification; its text is the English sentence. */
 async function tell(env, deps, key, version, error) {
   const text = cmsEn[key](version);
-  await deps.notify(
-    env,
-    { type: 'updates', id: 'cms', text, error },
-    { 'en-US': { [text]: text }, 'da-DK': { [text]: cmsDa[key](version) } },
-  );
+  await deps.notify(env, { type: 'updates', id: 'cms', text, error }, { 'en-US': { [text]: text } });
 }
 
 /**
@@ -211,7 +200,7 @@ export async function startUpdate(env, version, deps = defaultDeps, now = Date.n
   await deps.createBranch(env, branch, site.head);
   let commit;
   try {
-    commit = await deps.commitFiles(env, site.head, siteTexts().commitUpdate(version), changes, undefined, undefined, branch);
+    commit = await deps.commitFiles(env, site.head, cmsEn.commitUpdate(version), changes, undefined, undefined, branch);
   } catch (e) {
     await deps.deleteBranch(env, branch).catch(() => {});
     throw e;
@@ -364,7 +353,7 @@ async function undoCommit(env, deps, update) {
   const site = await readSite(env, deps);
   // The version the Worker runs, which was built and deployed; never the version package.json had before (it may not build itself).
   const changes = await filesFor(env, deps, site, RUNNING, false);
-  return deps.commitFiles(env, site.head, siteTexts().commitUndo(update.to), changes);
+  return deps.commitFiles(env, site.head, cmsEn.commitUndo(update.to), changes);
 }
 
 /** A version that did not build: its branch deleted, the reason and the time kept (cms:retry:<version>) for the next try in 24 hours, and the page told. The site's branch is as it was. */

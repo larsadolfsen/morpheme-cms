@@ -4,8 +4,8 @@
 // content. It never keeps the form from being saved. Pure functions of the form's values and the Markdown
 // of its text, so they are easy to try on their own. What is used when a Google field is empty is what
 // Base.astro does: the title, else the "Excerpt", else the site's own.
-import { siteLocale, t } from './i18n';
-import { isVague, vagueLinksOf } from './vagueLink';
+import { t } from './i18n';
+import { isVague, vagueLinks } from './vagueLink';
 import { images, altUseOk, outsideCode, paragraphs, plain, LABEL, DEST } from './seoImages';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { searchedAs } from './googleResult.mjs';
@@ -160,7 +160,7 @@ export function links(body: string): string[] {
 
 // Link texts that say nothing about where the link goes (Lighthouse's "Links do not have descriptive text"): the list of the site's language.
 /** Whether a link's text is only a vague phrase ("click here", "Read more →"), whatever the case and punctuation. */
-export const vague = (text: string) => isVague(text, vagueLinksOf(siteLocale));
+export const vague = (text: string) => isVague(text, vagueLinks);
 
 /** An address as the editor keeps a page's: from / to /, without what is after # or ?. */
 const pathOf = (address: string) => {

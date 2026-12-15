@@ -18,21 +18,13 @@ checkFocusIndicators 1280 developer/parts/ui
 checkFocusIndicators 1280 developer/parts/editor
 checkFocusIndicators 1280 settings
 choice-group parts 375 en-US
-choice-group parts 375 da-DK
 choice-group parts 1280 en-US
-choice-group parts 1280 da-DK
 choice-group fields 375 en-US
-choice-group fields 375 da-DK
 choice-group fields 1280 en-US
-choice-group fields 1280 da-DK
 choice-group button samples 375 en-US
-choice-group button samples 375 da-DK
 choice-group button samples 1280 en-US
-choice-group button samples 1280 da-DK
 search view parts 375 en-US
-search view parts 375 da-DK
 search view parts 1280 en-US
-search view parts 1280 da-DK
 search button 375
 search button 1280
 command palette 375

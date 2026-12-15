@@ -80,7 +80,7 @@ test('Text style and List are two buttons that name their choice', () => {
   assert.match(source, /list: \{ node: materialIcon\('format_list_bulleted'\) \}/, 'the list button shows the bullet list icon');
   assert.match(source, /t\.text\.listIs\(listFace\.label\)/, 'the bar: "List: …"');
   assert.match(source, /t\.text\.kindIs\(styleFace\.label\)/, 'the bar: "Text style: …"');
-  for (const locale of ['en-US', 'da-DK']) {
+  for (const locale of ['en-US']) {
     const text = readFileSync(new URL(`./i18n/${locale}/text.ts`, import.meta.url), 'utf8');
     assert.match(text, /\n  list: '/);
     assert.match(text, /\n  listIs: /);

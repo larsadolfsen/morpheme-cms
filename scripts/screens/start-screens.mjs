@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { CMS_STATUS, openEditor } from '../built-site.mjs';
 import {
   browser,
-  da,
-  daApp,
-  daCms,
-  daCommon,
-  daDashboard,
-  daForms,
-  daLibrary,
+  enApps,
+  enApp,
+  enCms,
+  enCommon,
+  enDashboard,
+  enForms,
+  enLibrary,
   fallbackAt,
   missingIcon,
   opened,
@@ -137,7 +137,7 @@ async function checkFocusIndicators(width, hash) {
 async function checkUpdatesCard(width, height) {
   const label = `${width}px`;
   const tall = readFileSync(fileURLToPath(new URL('../../release-notes/editions/0.16.webp', import.meta.url)));
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label} start: ${e.message}`));
   await page.route('**/_astro/*.webp', (r) => r.fulfill({ body: tall, contentType: 'image/webp' }));
   await openEditor(page, site);
@@ -368,26 +368,26 @@ async function checkBlockedNotice(width, height) {
   const waiting = { latest: '0.18.0' };
   const base = { running, token: true, kv: true };
   const states = [
-    ['needs npm', { ...base, checked: { ...waiting, problem: { kind: 'needs-npm' } } }, daCms.blockedNeedsNpm('0.18.0')],
-    ['cannot write', { ...base, checked: { ...waiting, problem: { kind: 'cannot-write' } } }, daCms.cannotWrite],
+    ['needs npm', { ...base, checked: { ...waiting, problem: { kind: 'needs-npm' } } }, enCms.blockedNeedsNpm('0.18.0')],
+    ['cannot write', { ...base, checked: { ...waiting, problem: { kind: 'cannot-write' } } }, enCms.cannotWrite],
     [
       'theme',
       { ...base, checked: { ...waiting, problem: { kind: 'contract', item: 'theme', id: 'venus', why: 'incompatible' } } },
-      daCms.blockedTheme('0.18.0', 'venus'),
+      enCms.blockedTheme('0.18.0', 'venus'),
     ],
     [
       'app, not sure',
       { ...base, checked: { ...waiting, problem: { kind: 'contract', item: 'app', id: 'mailchimp', why: 'could-not-confirm' } } },
-      daCms.blockedAppUnsure('0.18.0', 'mailchimp'),
+      enCms.blockedAppUnsure('0.18.0', 'mailchimp'),
     ],
-    ['no token', { ...base, token: false, checked: null }, daCms.blockedNoToken],
-    ['no KV', { ...base, kv: false, checked: null }, daCms.blockedNoKv],
+    ['no token', { ...base, token: false, checked: null }, enCms.blockedNoToken],
+    ['no KV', { ...base, kv: false, checked: null }, enCms.blockedNoKv],
     ['nothing wrong', { ...base, checked: waiting }, null],
     ['a problem and no newer version', { ...base, checked: { latest: running, problem: { kind: 'needs-npm' } } }, null],
   ];
   for (const [name, status, text] of states) {
     const label = `${width}px start, blocked update (${name})`;
-    const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+    const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
     await openEditor(page, site);
     await page.route(`${site}/api/cms`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(status) }));
@@ -411,20 +411,20 @@ async function checkBlockedNotice(width, height) {
         link: link?.textContent.trim(),
         scrollsSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       };
-    }, daCms.blockedTitle);
+    }, enCms.blockedTitle);
     if (text === null) {
       if (found) problems.push(`${label}: the notice shows, and should not`);
-    } else if (!found) problems.push(`${label}: the notice "${daCms.blockedTitle}" is missing`);
+    } else if (!found) problems.push(`${label}: the notice "${enCms.blockedTitle}" is missing`);
     else {
       if (!found.text.includes(text)) problems.push(`${label}: the notice says "${found.text}", expected "${text}"`);
-      if (found.href !== '#morpheme' || found.link !== daLibrary.readMore)
+      if (found.href !== '#morpheme' || found.link !== enLibrary.readMore)
         problems.push(`${label}: the link is "${found.link}" to ${found.href}`);
       if (found.box.left < 0 || found.box.right > width + 1) problems.push(`${label}: the notice is outside the screen`);
       if (found.overlaps) problems.push(`${label}: the notice overlaps the widgets under it`);
       if (found.scrollsSideways) problems.push(`${label}: the page scrolls sideways`);
       if (name === 'theme')
         await page
-          .locator('main [role=status]', { hasText: daCms.blockedTitle })
+          .locator('main [role=status]', { hasText: enCms.blockedTitle })
           .screenshot({ path: join(shots, `blocked-update-${width}.png`) });
     }
     await page.close();
@@ -440,7 +440,6 @@ async function checkStartSubtitle() {
   for (const [locale, width] of [
     ['en-US', 375],
     ['en-US', 390],
-    ['da-DK', 375],
   ]) {
     for (const builtAt of [today, yesterday]) {
       const label = `${width}px ${locale} start subtitle (${builtAt.toDateString()})`;
@@ -713,7 +712,7 @@ async function checkStyleSublist(width, height) {
 async function checkSettingsAndMenu(width, height) {
   const label = `${width}px`;
   const moved = ['appearance', 'assistants', 'block-settings', 'developer/caching', 'developer/parts', 'morpheme', 'privacy'];
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label} menu: ${e.message}`));
   await openEditor(page, site);
   const go = async (hash) => {
@@ -724,7 +723,7 @@ async function checkSettingsAndMenu(width, height) {
   // Settings: seven rows, A-Z by the names the editor shows.
   await go('settings');
   const rows = await page.evaluate(settingsRows);
-  const sorted = [...rows].sort((a, b) => a.text.localeCompare(b.text, 'da'));
+  const sorted = [...rows].sort((a, b) => a.text.localeCompare(b.text, 'en'));
   const names = rows.map((r) => `${r.text} (${r.href})`).join(', ');
   if (rows.length !== 7) problems.push(`${label} #settings: ${rows.length} rows instead of 7: ${names}`);
   else if (rows.some((r, i) => r.href !== sorted[i].href))
@@ -754,7 +753,7 @@ async function checkSettingsAndMenu(width, height) {
   for (const gone of ['Phosphor', 'Lucide'])
     if (listed.includes(gone)) problems.push(`${label} #appearance/icon-packs: the pack ${gone} is listed, but it is not in the package`);
   for (const name of packNames) {
-    const found = packs.find((p) => p.label === daLibrary.iconPackSamples(name));
+    const found = packs.find((p) => p.label === enLibrary.iconPackSamples(name));
     if (!found) problems.push(`${label} #appearance/icon-packs: the system pack ${name} is not listed (${packs.length} packs listed)`);
     else if (found.icons < 1) problems.push(`${label} #appearance/icon-packs: ${name} shows no sample icons`);
   }
@@ -884,28 +883,28 @@ async function checkSettingsAndMenu(width, height) {
  * all four are drawn (the ones that hide when they have nothing to say render then), so there are four cards. */
 async function checkDashboardEdit(width, height) {
   const label = `${width}px dashboard`;
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   const dashboard = { saved: [], fail: null };
   await openEditor(page, site, {}, 'button', dashboard);
   await page.evaluate(() => (location.hash = ''));
-  const widget = daLibrary.continueWidgetLabel;
-  const edit = page.getByRole('button', { name: daDashboard.edit, exact: true });
-  const done = page.getByRole('button', { name: daDashboard.done, exact: true });
+  const widget = enLibrary.continueWidgetLabel;
+  const edit = page.getByRole('button', { name: enDashboard.edit, exact: true });
+  const done = page.getByRole('button', { name: enDashboard.done, exact: true });
   const cards = page.locator('[data-card]');
-  const menuButton = page.getByRole('button', { name: daDashboard.cardMenu(widget), exact: true });
+  const menuButton = page.getByRole('button', { name: enDashboard.cardMenu(widget), exact: true });
   const shown = (locator, name, wanted = true) =>
     locator
       .first()
       .waitFor({ state: wanted ? 'visible' : 'hidden', timeout: 5000 })
       .catch(() => problems.push(`${label}: ${name} ${wanted ? 'is missing' : 'is still shown'}`));
 
-  await shown(edit, `the button "${daDashboard.edit}"`);
+  await shown(edit, `the button "${enDashboard.edit}"`);
   // Not editing: the widgets that have something to say (Site status always does).
-  await shown(page.getByRole('heading', { name: daLibrary.statusTitle, exact: true }), `the card "${daLibrary.statusTitle}"`);
+  await shown(page.getByRole('heading', { name: enLibrary.statusTitle, exact: true }), `the card "${enLibrary.statusTitle}"`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(shots, `dashboard-${width}.png`) });
-  if (await done.count()) problems.push(`${label}: "${daDashboard.done}" is shown before the edit mode`);
+  if (await done.count()) problems.push(`${label}: "${enDashboard.done}" is shown before the edit mode`);
   // "Edit dashboard" is a text button below the last widget, not in the top bar, with its icon before the text.
   const editBox = await edit.first().boundingBox();
   const lastWidgetBottom = await page.evaluate(() => {
@@ -913,49 +912,49 @@ async function checkDashboardEdit(width, height) {
     const headings = [...(main?.querySelectorAll('h2, h3') ?? [])];
     return Math.max(0, ...headings.map((h) => h.getBoundingClientRect().bottom));
   });
-  if (!editBox || editBox.y < lastWidgetBottom) problems.push(`${label}: "${daDashboard.edit}" is not below the last widget`);
-  if (await page.locator('header, [role="banner"]').getByRole('button', { name: daDashboard.edit, exact: true }).count())
-    problems.push(`${label}: "${daDashboard.edit}" is still in the top bar`);
-  if (!(await edit.first().locator('svg').count())) problems.push(`${label}: "${daDashboard.edit}" has no leading icon`);
+  if (!editBox || editBox.y < lastWidgetBottom) problems.push(`${label}: "${enDashboard.edit}" is not below the last widget`);
+  if (await page.locator('header, [role="banner"]').getByRole('button', { name: enDashboard.edit, exact: true }).count())
+    problems.push(`${label}: "${enDashboard.edit}" is still in the top bar`);
+  if (!(await edit.first().locator('svg').count())) problems.push(`${label}: "${enDashboard.edit}" has no leading icon`);
   await edit.click();
-  await shown(done, `the button "${daDashboard.done}"`);
-  if (await edit.count()) problems.push(`${label}: "${daDashboard.edit}" is still shown in the edit mode`);
+  await shown(done, `the button "${enDashboard.done}"`);
+  if (await edit.count()) problems.push(`${label}: "${enDashboard.edit}" is still shown in the edit mode`);
   await shown(cards, 'a card in its frame');
   const count = await cards.count();
   if (count !== 4) problems.push(`${label}: ${count} cards in the edit mode instead of 4`);
   for (const [name, button] of [
     ['the menu button', menuButton],
-    ['the drag handle', page.getByRole('button', { name: daDashboard.dragCard(widget), exact: true })],
+    ['the drag handle', page.getByRole('button', { name: enDashboard.dragCard(widget), exact: true })],
   ])
     if ((await button.count()) !== 1) problems.push(`${label}: ${name} is not on the Continue card`);
   for (const key of ['unfinishedWidgetLabel', 'blogRhythmWidgetLabel', 'statusWidgetLabel'])
-    if ((await page.getByRole('group', { name: daLibrary[key], exact: true }).count()) !== 1)
-      problems.push(`${label}: no card named "${daLibrary[key]}" in the edit mode`);
+    if ((await page.getByRole('group', { name: enLibrary[key], exact: true }).count()) !== 1)
+      problems.push(`${label}: no card named "${enLibrary[key]}" in the edit mode`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(shots, `edit-mode-${width}.png`) });
 
   // The menu of the first card (Continue): Move up (disabled on the first card), Move down, no Settings, Remove.
   await menuButton.first().click();
   const item = (name) => page.getByRole('menuitem', { name, exact: true });
-  await shown(item(daDashboard.remove), `"${daDashboard.remove}" in the card's menu`);
-  for (const name of [daDashboard.moveUp, daDashboard.moveDown]) {
+  await shown(item(enDashboard.remove), `"${enDashboard.remove}" in the card's menu`);
+  for (const name of [enDashboard.moveUp, enDashboard.moveDown]) {
     if (!(await item(name).count())) problems.push(`${label}: "${name}" is missing in the card's menu`);
-    else if ((await item(name).first().isDisabled()) !== (name === daDashboard.moveUp))
-      problems.push(`${label}: "${name}" is ${name === daDashboard.moveUp ? 'not disabled' : 'disabled'} on the first of four cards`);
+    else if ((await item(name).first().isDisabled()) !== (name === enDashboard.moveUp))
+      problems.push(`${label}: "${name}" is ${name === enDashboard.moveUp ? 'not disabled' : 'disabled'} on the first of four cards`);
   }
-  if (await item(daDashboard.settings).count()) problems.push(`${label}: "${daDashboard.settings}" is shown for a widget without settings`);
+  if (await item(enDashboard.settings).count()) problems.push(`${label}: "${enDashboard.settings}" is shown for a widget without settings`);
   if ((await menuButton.first().getAttribute('aria-haspopup')) !== 'menu') problems.push(`${label}: the menu button has no aria-haspopup`);
   await page.screenshot({ path: join(shots, `edit-mode-menu-${width}.png`) });
 
   // Remove, then Done: one PUT, a valid dashboard without the card, and the edit mode is left.
-  await item(daDashboard.remove).click();
+  await item(enDashboard.remove).click();
   await cards
     .nth(3)
     .waitFor({ state: 'detached', timeout: 5000 })
     .catch(() => problems.push(`${label}: the removed card is still shown`));
   await done.click();
-  await shown(edit, `the button "${daDashboard.edit}" after Done`);
-  if (await done.count()) problems.push(`${label}: "${daDashboard.done}" is still shown after a saved dashboard`);
+  await shown(edit, `the button "${enDashboard.edit}" after Done`);
+  if (await done.count()) problems.push(`${label}: "${enDashboard.done}" is still shown after a saved dashboard`);
   if (dashboard.saved.length !== 1) problems.push(`${label}: ${dashboard.saved.length} saves after Done instead of 1`);
   else {
     const { version, widgets } = dashboard.saved[0];
@@ -970,24 +969,24 @@ async function checkDashboardEdit(width, height) {
   await page.waitForFunction(() => document.querySelectorAll('a[href^="#"]').length > 3, null, { timeout: 60_000 });
   await page.evaluate(() => (location.hash = ''));
   dashboard.fail = 'no-storage';
-  await shown(edit, `the button "${daDashboard.edit}" (second visit)`);
+  await shown(edit, `the button "${enDashboard.edit}" (second visit)`);
   await edit.click();
-  await shown(done, `the button "${daDashboard.done}" (second visit)`);
+  await shown(done, `the button "${enDashboard.done}" (second visit)`);
   const present = await cards.count();
   if (!present) problems.push(`${label}: no card on the second visit`);
   else {
     await menuButton.first().click();
-    await item(daDashboard.remove).click();
+    await item(enDashboard.remove).click();
     await cards
       .nth(present - 1)
       .waitFor({ state: 'detached', timeout: 5000 })
       .catch(() => problems.push(`${label}: the removed card (second visit) is still shown`));
   }
   await done.click();
-  const alert = page.getByRole('alert').filter({ hasText: daDashboard.notSavedNoStorage });
-  await shown(alert, `the alert "${daDashboard.notSavedNoStorage}"`);
+  const alert = page.getByRole('alert').filter({ hasText: enDashboard.notSavedNoStorage });
+  await shown(alert, `the alert "${enDashboard.notSavedNoStorage}"`);
   if (!(await done.isVisible()) || !(await done.isEnabled()))
-    problems.push(`${label}: "${daDashboard.done}" is gone or disabled after a failed save`);
+    problems.push(`${label}: "${enDashboard.done}" is gone or disabled after a failed save`);
   if (await edit.count()) problems.push(`${label}: the edit mode was left after a failed save`);
   if (present && (await cards.count()) !== present - 1) problems.push(`${label}: the draft was lost after a failed save`);
   if (dashboard.saved.length) problems.push(`${label}: a failed save was recorded as saved`);
@@ -997,36 +996,36 @@ async function checkDashboardEdit(width, height) {
   // Add widget, on a fresh page (the default dashboard: the four CMS widgets). The sheet lists the Continue widget with its
   // hint; a tap on it closes the sheet and adds a second card; Done sends one PUT with two Continue placements, each with
   // its own id.
-  const adding = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const adding = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   adding.on('pageerror', (e) => problems.push(`${label} (add widget): ${e.message}`));
   const added = { saved: [], fail: null };
   await openEditor(adding, site, {}, 'button', added);
   await adding.evaluate(() => (location.hash = ''));
-  const addButton = adding.getByRole('button', { name: daDashboard.addWidget, exact: true });
-  const sheet = adding.getByRole('dialog', { name: daDashboard.addWidget, exact: true });
+  const addButton = adding.getByRole('button', { name: enDashboard.addWidget, exact: true });
+  const sheet = adding.getByRole('dialog', { name: enDashboard.addWidget, exact: true });
   const addCards = adding.locator('[data-card]');
-  const addDone = adding.getByRole('button', { name: daDashboard.done, exact: true });
-  await adding.getByRole('button', { name: daDashboard.edit, exact: true }).click();
+  const addDone = adding.getByRole('button', { name: enDashboard.done, exact: true });
+  await adding.getByRole('button', { name: enDashboard.edit, exact: true }).click();
   await addDone
     .first()
     .waitFor({ timeout: 5000 })
-    .catch(() => problems.push(`${label}: no edit mode for "${daDashboard.addWidget}"`));
+    .catch(() => problems.push(`${label}: no edit mode for "${enDashboard.addWidget}"`));
   await addButton
     .first()
     .waitFor({ timeout: 5000 })
-    .catch(() => problems.push(`${label}: the button "${daDashboard.addWidget}" is missing`));
+    .catch(() => problems.push(`${label}: the button "${enDashboard.addWidget}" is missing`));
   // Blog rhythm's settings (the first CMS widget with settings): its menu has Settings, which opens the sheet with its
   // field "Post every"; the sheet is closed with Cancel (nothing changes), opened again, "Week" is picked and saved. The
   // draft keeps it, and Done below sends it with the placement.
-  const rhythm = daLibrary.blogRhythmWidgetLabel;
+  const rhythm = enLibrary.blogRhythmWidgetLabel;
   // From 600 dp the settings are the pane beside the page (a standard side sheet), below it a dialog.
   const rhythmSheet =
     width < 600
-      ? adding.getByRole('dialog', { name: daDashboard.settingsOf(rhythm), exact: true })
-      : adding.locator('.mo-editor-side-sheet').filter({ hasText: daDashboard.settingsOf(rhythm) });
+      ? adding.getByRole('dialog', { name: enDashboard.settingsOf(rhythm), exact: true })
+      : adding.locator('.mo-editor-side-sheet').filter({ hasText: enDashboard.settingsOf(rhythm) });
   const openRhythm = async () => {
-    await adding.getByRole('button', { name: daDashboard.cardMenu(rhythm), exact: true }).click();
-    await adding.getByRole('menuitem', { name: daDashboard.settings, exact: true }).click();
+    await adding.getByRole('button', { name: enDashboard.cardMenu(rhythm), exact: true }).click();
+    await adding.getByRole('menuitem', { name: enDashboard.settings, exact: true }).click();
     await rhythmSheet.waitFor({ state: 'visible', timeout: 5000 });
   };
   // Which step is running, so a timeout below names it (a diagnostic).
@@ -1036,15 +1035,15 @@ async function checkDashboardEdit(width, height) {
     await adding.waitForTimeout(600);
     await adding.screenshot({ path: join(shots, `blog-rhythm-settings-${width}.png`) });
     step = 'Cancel';
-    await rhythmSheet.getByRole('button', { name: daCommon.cancel, exact: true }).click();
+    await rhythmSheet.getByRole('button', { name: enCommon.cancel, exact: true }).click();
     step = 'the sheet closes after Cancel';
     await rhythmSheet.waitFor({ state: 'hidden', timeout: 5000 });
     step = 'open the sheet again';
     await openRhythm();
     step = 'pick Week and Save';
     // The visible one: the choice group also holds its unseen measuring row and the other form.
-    await rhythmSheet.getByText(daLibrary.blogRhythmEveryWeek, { exact: true }).filter({ visible: true }).first().click();
-    await rhythmSheet.getByRole('button', { name: daCommon.save, exact: true }).click();
+    await rhythmSheet.getByText(enLibrary.blogRhythmEveryWeek, { exact: true }).filter({ visible: true }).first().click();
+    await rhythmSheet.getByRole('button', { name: enCommon.save, exact: true }).click();
     step = 'the sheet closes after Save';
     await rhythmSheet.waitFor({ state: 'hidden', timeout: 5000 });
   } catch (e) {
@@ -1065,13 +1064,13 @@ async function checkDashboardEdit(width, height) {
   // open, stop here with a problem that names the step, so the failure is not a timeout on "Add widget" behind the sheet.
   if (await rhythmSheet.isVisible().catch(() => false)) {
     await rhythmSheet
-      .getByRole('button', { name: daCommon.cancel, exact: true })
+      .getByRole('button', { name: enCommon.cancel, exact: true })
       .click({ timeout: 2000 })
       .catch(() => {});
     await rhythmSheet.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
     if (await rhythmSheet.isVisible().catch(() => false)) {
       problems.push(
-        `${label}: Blog rhythm's settings sheet is still open after the step "${step}", so "${daDashboard.addWidget}" was not run`,
+        `${label}: Blog rhythm's settings sheet is still open after the step "${step}", so "${enDashboard.addWidget}" was not run`,
       );
       await adding.close();
       return;
@@ -1080,11 +1079,11 @@ async function checkDashboardEdit(width, height) {
   await addButton.click();
   await sheet
     .waitFor({ state: 'visible', timeout: 5000 })
-    .catch(() => problems.push(`${label}: the sheet "${daDashboard.addWidget}" did not open`));
-  const row = sheet.locator('li', { hasText: daLibrary.continueWidgetHint });
+    .catch(() => problems.push(`${label}: the sheet "${enDashboard.addWidget}" did not open`));
+  const row = sheet.locator('li', { hasText: enLibrary.continueWidgetHint });
   if ((await row.count()) !== 1) problems.push(`${label}: ${await row.count()} rows with the hint of the Continue widget instead of 1`);
-  else if (!(await row.first().innerText()).includes(daLibrary.continueWidgetLabel))
-    problems.push(`${label}: the row of the Continue widget has no label "${daLibrary.continueWidgetLabel}"`);
+  else if (!(await row.first().innerText()).includes(enLibrary.continueWidgetLabel))
+    problems.push(`${label}: the row of the Continue widget has no label "${enLibrary.continueWidgetLabel}"`);
   await adding.screenshot({ path: join(shots, `add-widget-${width}.png`) });
 
   // The tap on the row: the sheet closes, a second card is shown, both named by the widget's label.
@@ -1094,15 +1093,15 @@ async function checkDashboardEdit(width, height) {
     .nth(1)
     .waitFor({ timeout: 5000 })
     .catch(() => problems.push(`${label}: no second card after the pick`));
-  const named = adding.getByRole('group', { name: daLibrary.continueWidgetLabel, exact: true });
+  const named = adding.getByRole('group', { name: enLibrary.continueWidgetLabel, exact: true });
   if ((await named.count()) !== 2)
-    problems.push(`${label}: ${await named.count()} cards named "${daLibrary.continueWidgetLabel}" instead of 2`);
+    problems.push(`${label}: ${await named.count()} cards named "${enLibrary.continueWidgetLabel}" instead of 2`);
   await adding.screenshot({ path: join(shots, `edit-mode-two-${width}.png`) });
 
   // Done: one PUT, two Continue placements with different ids, and Blog rhythm with the setting that was saved.
   await addDone.first().click();
   await adding
-    .getByRole('button', { name: daDashboard.edit, exact: true })
+    .getByRole('button', { name: enDashboard.edit, exact: true })
     .first()
     .waitFor({ timeout: 5000 })
     .catch(() => {});
@@ -1144,21 +1143,21 @@ async function checkDraftsCard(width, height) {
   const label = `${width}px drafts card`;
   const draft = (n) => `---\ntitle: "Draft ${n}"\nstatus: draft\n---\n\nText\n`;
   const many = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`src/content/pages/check-draft-${n}.md`, draft(n)]));
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site, many);
   await page.evaluate(() => (location.hash = ''));
-  const card = page.getByRole('region', { name: daLibrary.unfinishedTitle, exact: true });
+  const card = page.getByRole('region', { name: enLibrary.unfinishedTitle, exact: true });
   await card
     .waitFor({ state: 'visible', timeout: 5000 })
-    .catch(() => problems.push(`${label}: the card "${daLibrary.unfinishedTitle}" is missing`));
+    .catch(() => problems.push(`${label}: the card "${enLibrary.unfinishedTitle}" is missing`));
   const rows = await card.getByRole('listitem').count();
   if (rows !== 3) problems.push(`${label}: ${rows} rows instead of 3`);
-  const all = card.getByRole('link', { name: daLibrary.unfinishedShowAll, exact: true });
-  if ((await all.count()) !== 1) problems.push(`${label}: no "${daLibrary.unfinishedShowAll}" button`);
+  const all = card.getByRole('link', { name: enLibrary.unfinishedShowAll, exact: true });
+  if ((await all.count()) !== 1) problems.push(`${label}: no "${enLibrary.unfinishedShowAll}" button`);
   else {
     const box = await all.boundingBox();
-    if (!box || box.x < 0 || box.x + box.width > width) problems.push(`${label}: "${daLibrary.unfinishedShowAll}" is outside the screen`);
+    if (!box || box.x < 0 || box.x + box.width > width) problems.push(`${label}: "${enLibrary.unfinishedShowAll}" is outside the screen`);
     await card.screenshot({ path: join(shots, `drafts-card-${width}.png`) });
     await all.click();
     await page
@@ -1173,16 +1172,16 @@ async function checkDraftsCard(width, height) {
   }
   await page.close();
   // Three drafts or fewer: no button.
-  const few = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const few = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   few.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(few, site, Object.fromEntries(Object.entries(many).slice(0, 3)));
   await few.evaluate(() => (location.hash = ''));
   await few
-    .getByRole('region', { name: daLibrary.unfinishedTitle, exact: true })
+    .getByRole('region', { name: enLibrary.unfinishedTitle, exact: true })
     .waitFor({ timeout: 5000 })
     .catch(() => problems.push(`${label}: the card is missing with three drafts`));
-  if (await few.getByRole('link', { name: daLibrary.unfinishedShowAll, exact: true }).count())
-    problems.push(`${label}: "${daLibrary.unfinishedShowAll}" is shown with only three drafts`);
+  if (await few.getByRole('link', { name: enLibrary.unfinishedShowAll, exact: true }).count())
+    problems.push(`${label}: "${enLibrary.unfinishedShowAll}" is shown with only three drafts`);
   await few.close();
 }
 
@@ -1194,11 +1193,11 @@ async function checkListInCard(width, height) {
   const label = `${width}px list in a card`;
   const draft = (n) => `---\ntitle: "Draft ${n}"\nstatus: draft\n---\n\nText\n`;
   const files = Object.fromEntries([1, 2].map((n) => [`src/content/pages/check-draft-${n}.md`, draft(n)]));
-  const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site, files);
   await page.evaluate(() => (location.hash = ''));
-  const card = page.getByRole('region', { name: daLibrary.unfinishedTitle, exact: true });
+  const card = page.getByRole('region', { name: enLibrary.unfinishedTitle, exact: true });
   await card.waitFor({ state: 'visible', timeout: 5000 }).catch(() => problems.push(`${label}: the card is missing`));
   const m = await card.evaluate((c) => {
     const text = (e) => {
@@ -1239,18 +1238,18 @@ async function checkListInCard(width, height) {
 const keyStates = {
   open: {
     appstore: {
-      shows: [da.connectTitle, da.connect],
-      hides: [da.disconnect],
+      shows: [enApps.connectTitle, enApps.connect],
+      hides: [enApps.disconnect],
     },
-    morpheme: { shows: [da.connect], hides: [da.disconnect] },
+    morpheme: { shows: [enApps.connect], hides: [enApps.disconnect] },
   },
   readOnly: {
-    appstore: { shows: [da.noStore], hides: [da.connect, da.disconnect] },
-    morpheme: { shows: [da.noStore], hides: [da.connect, da.disconnect] },
+    appstore: { shows: [enApps.noStore], hides: [enApps.connect, enApps.disconnect] },
+    morpheme: { shows: [enApps.noStore], hides: [enApps.connect, enApps.disconnect] },
   },
   button: {
-    appstore: { shows: [], hides: [da.connected, da.disconnect] },
-    morpheme: { shows: [da.connected, 'site_sample', da.disconnect], hides: [da.connect] },
+    appstore: { shows: [], hides: [enApps.connected, enApps.disconnect] },
+    morpheme: { shows: [enApps.connected, 'site_sample', enApps.disconnect], hides: [enApps.connect] },
   },
 };
 // The screens that show the key: where each is (its address after the "#", CMS_ROUTE in CmsPage.tsx for "Morpheme").
@@ -1265,8 +1264,8 @@ async function checkMorpheme(page, state) {
   for (const x of [
     `Version ${CMS_STATUS.running}`,
     'Version 99.0.0 er klar',
-    daCms.failedBuild('99.0.0'),
-    daCms.seeBuild('99.0.0'),
+    enCms.failedBuild('99.0.0'),
+    enCms.seeBuild('99.0.0'),
     'Hjemmesiden har intet GitHub-token',
     'A made-up note for the checks.',
   ])
@@ -1278,7 +1277,7 @@ async function checkMorpheme(page, state) {
         .filter((row) => !row.matches('a[href], button') && !row.closest('li')?.querySelector('a[href], button'))
         .filter((row) => !row.innerText.startsWith(connected))
         .map((row) => row.innerText.trim().split('\n')[0]),
-    da.connected,
+    enApps.connected,
   );
   if (bare.length) problems.push(`morpheme (${state}): rows without an action: ${bare.join(', ')}`);
 
@@ -1291,13 +1290,13 @@ async function checkMorpheme(page, state) {
       () => true,
       () => false,
     );
-  await page.getByRole('button', { name: daCms.tryAgain, exact: true }).click();
+  await page.getByRole('button', { name: enCms.tryAgain, exact: true }).click();
   if (!(await posted)) problems.push(`morpheme (${state}): Try again does not send a POST to /api/cms/update`);
   // The connection: Connect makes the site connected (the fake store flips on the POST).
   if (state === 'open') {
-    await page.getByRole('button', { name: da.connect, exact: true }).click();
+    await page.getByRole('button', { name: enApps.connect, exact: true }).click();
     await page
-      .getByText(da.connected)
+      .getByText(enApps.connected)
       .first()
       .waitFor({ timeout: 3000 })
       .catch(() => problems.push('morpheme (open): "Connected to Morpheme" did not appear after Connect'));
@@ -1383,8 +1382,8 @@ async function checkKeyboardFlows(width) {
  * `outcome`: what Cloudflare's build of the save does (the poll of deploy.ts waitForSite is 10 seconds). */
 async function checkBuildProgress(width, outcome) {
   const label = `${width}px save progress (${outcome})`;
-  const text = daApp.buildProgress;
-  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'da-DK' });
+  const text = enApp.buildProgress;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   let commitsSeen = 0;
@@ -1419,7 +1418,7 @@ async function checkBuildProgress(width, outcome) {
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
   // Publish (a draft's save does not go to the website, so it has no progress to show).
-  await page.getByRole('button', { name: daForms.versions.publish, exact: true }).click();
+  await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
   const strip = page.locator('.mo-editor-build-progress');
   await strip.waitFor({ timeout: 10_000 }).catch(async () => {
     problems.push(
@@ -1485,7 +1484,7 @@ export function register(unit) {
     [1280, 900],
   ]) {
     unit(`screens ${width}`, async () => {
-      const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+      const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
       let route = '';
       page.on('pageerror', (e) => problems.push(`${width}px #${route}: ${e.message}`));
       // Something the page's Content-Security-Policy stopped (packages/editor/lib/csp.mjs).
@@ -1554,7 +1553,7 @@ export function register(unit) {
           await checkA11y(page, width, hash);
           await checkKeyboard(page, width, hash);
           if (await checkAnnounce(page, width, hash)) announced.add(hash);
-          if (state.text.includes(`${daApp.nothingAt(hash)}.`)) problems.push(`${width}px #${hash}: there is nothing at the address`);
+          if (state.text.includes(`${enApp.nothingAt(hash)}.`)) problems.push(`${width}px #${hash}: there is nothing at the address`);
           for (const link of state.links) {
             if (seen.has(link)) continue;
             seen.add(link);
@@ -1581,7 +1580,7 @@ export function register(unit) {
 
   unit('key states', async () => {
     for (const [state, checks] of Object.entries(keyStates)) {
-      const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'da-DK' });
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
       page.on('pageerror', (e) => problems.push(`Appstore (${state}): ${e.message}`));
       await openEditor(page, site, {}, state);
       for (const [screen, { shows, hides }] of Object.entries(checks)) {
