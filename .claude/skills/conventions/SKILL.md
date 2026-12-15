@@ -5,6 +5,12 @@ description: Use before you open a pull request, and when you review one - "conv
 
 # Conventions
 
+## Morpheme is a CMS, not a site
+
+- Never assume one site, one theme or one host. Any site made with Morpheme, with any theme and any app, must work.
+- A choice of the starter, the demo or the base theme is never Morpheme's choice. Write "a site" or "a theme", never "the site" or "our menu", unless you mean one named site or theme.
+- Docs and code describe what any site can do. Never write what one site's content or setup looks like into them.
+
 ## Follow the documentation
 
 - The documentation on morpheme.dev (`docs/`) is the rule. Follow it. A change to it needs a discussion with the owner first, with the reason, before you write it.
