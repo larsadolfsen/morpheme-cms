@@ -1,11 +1,3 @@
-// `npm run check:fast`: the local check to run while working. It runs only what the files changed against the base branch can break
-// (scripts/check-fast-plan.mjs decides), prints what it ran and skipped and why, and says that it is NOT the gate: CI and
-// `npm run check` before the last push are. Plan docs/superpowers/plans/2026-11-18-build-and-check-speed.md, A11.
-//   npm run check:fast                    base branch found by itself (the closest of origin/main, origin/0.*, origin/feature/*)
-//   npm run check:fast -- --base <ref>    compare against <ref>
-//   npm run check:fast -- --screens none  the quick mode: leave the screens (core set too) to CI and `npm run check:screens`
-//   npm run check:fast -- --screens all   run the screens units of every area, not only the core set, when the change reaches every area
-//   npm run check:fast -- --dry-run       print the plan and run nothing
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { argv, exit } from 'node:process';
@@ -23,7 +15,6 @@ const tryGit = (...a) => {
   }
 };
 
-/** The base: --base, else the remote branch the current one is the fewest commits ahead of. '' when none is found (then everything runs). */
 function findBase() {
   if (opt('--base')) return opt('--base');
   const refs = tryGit(
@@ -50,8 +41,8 @@ let paths = [];
 if (base) {
   const mergeBase = tryGit('merge-base', base, 'HEAD');
   const lines = [
-    ...(mergeBase ? tryGit('diff', '--name-only', '--no-renames', mergeBase).split('\n') : []), // committed + staged + unstaged against the base
-    ...tryGit('ls-files', '--others', '--exclude-standard').split('\n'), // untracked
+    ...(mergeBase ? tryGit('diff', '--name-only', '--no-renames', mergeBase).split('\n') : []),
+    ...tryGit('ls-files', '--others', '--exclude-standard').split('\n'),
   ];
   paths = [...new Set(lines.filter(Boolean))];
   if (!mergeBase) paths = [];

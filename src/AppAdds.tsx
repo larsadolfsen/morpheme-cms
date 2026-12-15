@@ -1,6 +1,3 @@
-// What an app adds to the site, on its page: its blocks, the lists it brings and its kinds of the site's lists. Installed,
-// each row has its switch and opens a sheet with where it is used and the same switch; not installed, the rows are plain.
-// Exposes AppAdds (default). Depends on BlockSettings.tsx (the switches), AppList.tsx (listsOf, entriesOf, kindsOf) and ./ui.
 import { useId, useRef, useState } from 'react';
 import { BlockSwitch, blockSwitchTexts, KindSwitch, kindSwitchTexts, pagesWith, useOnOff } from './BlockSettings';
 import {
@@ -24,8 +21,6 @@ import { offBlocks, siteBlocks } from './registry';
 import { t } from './i18n';
 import { entriesOf, kindsOf, listsOf } from './AppList';
 
-/** What an app adds but its lists, each on its page under "Blocks" or the name of its list ("Promotion") with a sheet: its blocks, and its kinds of the site's
- * lists (a Mailchimp popup), each with where it is used and its switch; a kind with a button to a new one. */
 function addsOf(app: SiteApp, files: RepoFile[]) {
   return [
     ...siteBlocks
@@ -50,9 +45,6 @@ function addsOf(app: SiteApp, files: RepoFile[]) {
 
 type Add = ReturnType<typeof addsOf>[number];
 
-/** The row of a block (or a kind of a list) an installed app adds: tapped, it opens its sheet; at its end the switch
- * that turns it on or off, as the one in the sheet ("Enabled"), saved at once. Used, it cannot be turned off, and
- * the switch says why. The only switch in a row (CLAUDE.md). */
 function SwitchedRow({
   app,
   add,
@@ -102,23 +94,17 @@ function SwitchedRow({
   );
 }
 
-/** What it adds: its blocks under "Blocks", the lists it brings under "Lists" (as on "Lists", each opening its
- * list), and its kinds under the name of the list they are added to ("Promotion"). `on`: it is installed. */
 export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: Env; files: RepoFile[]; on: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
-  // From medium (600 dp) the add-on's settings are in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it
-  // the sheet from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
-  // While one row's switch saves, the others wait.
   const [switching, setSwitching] = useState(false);
   const adds = addsOf(app, files);
   const lists = listsOf(app, files);
   const open = adds.find((a) => a.key === openKey);
 
-  // What it adds under a heading. Installed, each row opens its sheet and has its switch at its end.
   const addsGroup = (title: string, items: typeof adds) =>
     items.length > 0 && (
       <Group key={title} title={title}>
@@ -147,7 +133,6 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       </Group>
     );
 
-  // The sheet or the pane goes.
   const closeIt = async () => {
     if (inPane) {
       await pane.close();
@@ -155,7 +140,6 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       setInPane(false);
     } else dialog.current?.close();
   };
-  // What the add-on shows: what it is, its switch and where it is used.
   const details = open && (
     <>
       <ul className={listClass}>
@@ -211,7 +195,6 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       {lists.length > 0 && (
         <Group title={t.apps.lists}>
           {lists.map((l) => (
-            // Installed, a row opens its list.
             <ListItem key={l.key} href={on ? l.href : undefined} icon={l.icon} headline={l.label} count={l.count} arrow={on} />
           ))}
         </Group>

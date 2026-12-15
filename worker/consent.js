@@ -1,29 +1,11 @@
-// The visitors' answers in the cookie banner, so the site can show that a visitor said yes (GDPR article 7(1)): the
-// consent log, "Consents" under "Privacy" in the editor (packages/editor/src/consentData.ts, Consents.tsx).
-// Kept in Cloudflare D1 (the binding CONSENT in wrangler.jsonc), never in the repository: one row per answer, with the
-// random consent id the visitor's browser keeps (consentId in src/scripts/tracking.ts, shown in the banner under
-// "Cookie settings"), when, the yes or no to each category the banner asked about, and the banner it was given in
-// (the commit the site was built from, /editor/version.json). No IP address, no user agent: nothing more about the
-// visitor than the answer. An answer older than two years is deleted (forgetOldConsents, each hour); the banner asks
-// again after one. Without the binding (a preview of a branch) nothing is kept and the editor says so.
-//   POST   /api/consent                     a visitor's answer, from the site's own pages: { id, choices }
-//   GET    /api/consent?q=<id>              the answers, newest first (at most LIMIT), those of a consent id starting with q
-//   GET    /api/consent?format=csv          all of them, as a file to save
-//   DELETE /api/consent                     { id } deletes the answers of a consent id (a visitor asked for it)
-// Only someone who can save the site (write access to the repository on GitHub) can read or delete them.
 import { isConsentCategory } from '../lib/cookieCategories.mjs';
 import { json } from './not-found.js';
 import { mayEdit } from './session.js';
 
-/** How long an answer is kept: two years, the banner asks again after one. */
 export const KEEP_DAYS = 730;
 const LIMIT = 500;
-// A consent id: crypto.randomUUID() in the visitor's browser.
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// The table (D1 has no migrations on deploy). Each request makes it until one create has finished; only then does the
-// isolate remember it. A pending create is never shared: its I/O belongs to the request that started it, and if that
-// request is cancelled the promise never settles and every later request would wait for it.
 let ready = false;
 async function table(db) {
   if (ready) return;
@@ -37,7 +19,6 @@ async function table(db) {
   ready = true;
 }
 
-// The commit the site was built from (the banner the visitor answered), as the deployed build says it.
 let version;
 async function versionOf(env, url) {
   if (version) return version;
@@ -50,7 +31,6 @@ async function versionOf(env, url) {
   return version;
 }
 
-/** The answer as the banner sends it, or null: a consent id and a yes or no to each category asked about. */
 function answerOf(body) {
   if (!body || typeof body !== 'object' || typeof body.id !== 'string' || !ID.test(body.id)) return null;
   const entries = Object.entries(body.choices ?? {});
@@ -58,7 +38,6 @@ function answerOf(body) {
   return { id: body.id, choices: Object.fromEntries(entries) };
 }
 
-// Only the site's own pages send an answer (not another site, not a robot posting from nowhere).
 const fromSite = (request, url) => request.headers.get('origin') === url.origin;
 
 export async function handleConsent(request, env) {
@@ -96,7 +75,6 @@ export async function handleConsent(request, env) {
   return json({ error: 'method' }, 405);
 }
 
-/** Deletes the answers older than KEEP_DAYS (scheduled in packages/editor/worker/index.js). Never fails the cron. */
 export async function forgetOldConsents(env) {
   if (!env.CONSENT) return;
   try {
@@ -106,7 +84,6 @@ export async function forgetOldConsents(env) {
   } catch {}
 }
 
-// The answers, newest first: those of a consent id starting with `q`, at most `limit` (0: all).
 async function rows(db, q, limit) {
   const where = q ? 'WHERE id LIKE ?' : '';
   const sql = `SELECT id, at, choices, version FROM consents ${where} ORDER BY at DESC${limit ? ` LIMIT ${limit}` : ''}`;
@@ -115,7 +92,6 @@ async function rows(db, q, limit) {
   return results.map((r) => ({ id: r.id, at: r.at, choices: safeJson(r.choices) ?? {}, version: r.version }));
 }
 
-// All the answers as CSV: one column per category any answer has, true or false, empty when it was not asked.
 function csv(entries) {
   const categories = [...new Set(entries.flatMap((e) => Object.keys(e.choices)))];
   const cell = (value) => `"${String(value).replace(/"/g, '""')}"`;

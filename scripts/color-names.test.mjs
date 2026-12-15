@@ -1,11 +1,3 @@
-// The theme's shared variables carry the prefix --mo-. The colours are Material 3's colour roles by their own names after
-// it (--mo-sys-color-primary, --mo-sys-color-on-surface; m3.material.io/styles/color/roles), an elevation level has a colour and a shadow
-// (--mo-sys-elevation-level2-color, --mo-sys-elevation-level2-shadow), and the rest of what a theme shares (corner steps, state layers) is
-// --mo-… too. This scans the theme, the editor and the package's libraries for the names from before: a role with no
-// prefix (var(--primary)), --md-… (Material's own prefix, which we do not use), --elevation-N, a name from before the
-// colour roles (var(--accent)) or a colour class from then (text-muted). The values stored in a site's content (the
-// section `tint`, the text colour class `color-muted`) are not colours of the theme and are not scanned for.
-// Run: node --test scripts/color-names.test.mjs
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -59,7 +51,6 @@ const ROLES = [
   'scrim',
   'shadow',
 ];
-// Names from before the colour roles (they are gone).
 const OLD = [
   'bg',
   'ink',
@@ -74,15 +65,11 @@ const OLD = [
   'surface-default',
 ];
 const END = '(?![A-Za-z0-9_-])';
-// A variable with no prefix that is a role or an old name, one with Material's own prefix, or an elevation level as it was named.
 const variable = new RegExp(`(?<![A-Za-z0-9_-])--(?:(?:${ROLES.concat(OLD).join('|')})|md-[a-z]|elevation-[0-9])${END}`);
 const prefixes = 'text|bg|border(?:-[trblxyse])?|ring|fill|stroke|from|to|via|outline|divide|decoration|accent|caret|placeholder|shadow';
 const utility = new RegExp(`(?<![A-Za-z0-9_-])(?:${prefixes})-(?:${OLD.filter((n) => n !== 'surface-default').join('|')})${END}`);
-// A name built in code, so no scan of a line sees it whole: `--${name}`, `--elevation-${n}`.
 const built = /`--\$\{|`--elevation-|`--md-/;
 
-// The one module that holds the old names: LEGACY_NAMES and withMaterialNames, which read a site's colors.json in the old
-// names as the roles (lib/colors.ts). Everywhere else the old names stay gone.
 const LEGACY_MODULE = 'lib/colors.ts';
 
 const files = execSync('git ls-files theme src pages site lib defaults demo starter bin scripts', { cwd: ROOT, encoding: 'utf8' })

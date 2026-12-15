@@ -1,4 +1,3 @@
-// Tests the Carousel's video item thumbnail, which works as the Video block's does. Run: node --test src/standard/carousel/carousel.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +8,6 @@ import { build } from 'esbuild';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-// view.ts and check.ts are TypeScript with extensionless imports and `@site/*`: bundle them into a temporary folder (the site's files stubbed) and import the result.
 const dir = mkdtempSync(join(tmpdir(), 'carousel-'));
 const stub = join(dir, 'stub.mjs');
 writeFileSync(stub, 'export default {}; export const config = {}; export const texts = {}; export const appTexts = {};');
@@ -24,7 +22,6 @@ const bundle = async (name) => {
     logLevel: 'silent',
     define: { 'import.meta.env': '{"SSR":true}' },
     alias: { '@site/config': stub, '@site/texts': stub },
-    // The editor's icons (`?raw` files) and the build's virtual modules are not needed here.
     plugins: [
       {
         name: 'raw',
@@ -127,10 +124,8 @@ test('in the multi-aspect ratio layout a video item is as wide as its own video:
   assert.equal(landscape.aspect, 16 / 9);
   assert.equal(portrait.aspect, 9 / 16);
   assert.equal(square.aspect, 1);
-  // An image of unknown size has no width yet (the theme sizes it from the loaded image); a stored ratio on an image is unused (plan of 2 Dec 2026).
   assert.equal(image.aspect, undefined);
   assert.equal(imageSet.aspect, undefined);
-  // An image of known size is as wide as its own shape, never cut to a ratio.
   const how = { image: (src) => ({ src, width: 2100, height: 900 }), video: () => null, buttons: () => [] };
   const [sized, picked, outside] = itemsOf(
     [
@@ -144,11 +139,8 @@ test('in the multi-aspect ratio layout a video item is as wide as its own video:
   );
   assert.equal(sized.aspect, 2100 / 900);
   assert.equal(sized.image.crop, undefined);
-  // A stored ratio on an image does not change its own shape.
   assert.equal(picked.aspect, 2100 / 900);
-  // A shape outside 9:16 to 16:9 is passed on as it is: the layout clamps the width and the theme contains the image.
   assert.equal(outside.aspect, 2100 / 900);
-  // Only this layout sets a width from it.
   assert.equal(itemOf({ aspect: '9:16' }).aspect, undefined);
 });
 

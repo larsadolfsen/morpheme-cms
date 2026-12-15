@@ -1,15 +1,7 @@
-// What a text field (TextField.tsx) does as it is written in and its buttons are pressed, on the site
-// (textField.script.ts) and in the editor (the part's own events): its character counter follows what is written, a
-// multi-line field that grows is as tall as its text (where the browser cannot do it itself, field-sizing), the clear
-// button empties it, and the password button shows or hides the password.
-
-/** The field's input or textarea. */
 const inputOf = (root: HTMLElement) => root.querySelector<HTMLInputElement | HTMLTextAreaElement>('.mo-text-field__input');
 
-/** A field's counter: what is written, and how much may be (12/50). */
 export const counterText = (length: number, max?: number) => (max ? `${length}/${max}` : String(length));
 
-/** Puts a text field (its .mo-text-field element) right for what is written in it: its counter and its height. */
 export function updateTextField(root: HTMLElement) {
   const input = inputOf(root);
   if (!input) return;
@@ -25,8 +17,6 @@ export function updateTextField(root: HTMLElement) {
   }
 }
 
-/** Does what a button in a text field does (`button`, its clear or password button): empties the field, or shows or
- * hides the password, and gives the field the focus. */
 export function pressTextField(root: HTMLElement, button: HTMLElement) {
   const input = inputOf(root);
   if (!input) return;
@@ -43,10 +33,6 @@ export function pressTextField(root: HTMLElement, button: HTMLElement) {
   input.focus();
 }
 
-/** Keeps what a screen reader gets in step with what is seen (the CSS `:user-invalid`, as `.mo-text-field.mo-is-error` is drawn): while
- * the browser finds the field invalid after the person has worked in it, its aria-invalid is true and the line saying what is
- * wrong (the id in the input's data-error) is in its aria-describedby; otherwise neither. A field marked by its caller
- * (data-marked: `error`) keeps the caller's aria-invalid. */
 export function syncInvalid(root: HTMLElement) {
   const input = inputOf(root);
   const errorId = input?.dataset.error;

@@ -1,4 +1,3 @@
-// Tests for src/openFlag.mjs: set tells the listeners only on a change, and a listener can leave. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFlag } from './openFlag.mjs';

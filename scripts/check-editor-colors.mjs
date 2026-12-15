@@ -1,12 +1,7 @@
-// Colours in the editor's block parts come only from the context tokens (the theme's --mo-* roles, which a section on a colour swaps,
-// currentColor), never from a fixed value; a mix of a role is check:color-roles': a fixed colour does not follow the section's colours (the check list
-// marks and the List's rows once did not). Fails on a hex, rgb()/hsl() or named colour in src/editor.css and src/Inline*.tsx, except
-// where the allowlist below gives a reason. Run by npm run check.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
-// Lines (the text before the colour, a custom property's name or a selector) that may hold a fixed colour, and why.
 const allowed = [
   [/--mo-comp-editor-status-/, "the ratings of a check (good, average, bad) are PageSpeed's own colours"],
   [/--mo-comp-google-/, "the search-result preview is Google's own look, in light and dark"],
@@ -23,7 +18,6 @@ for (const file of files) {
   readFileSync(join(SRC, file), 'utf8')
     .split('\n')
     .forEach((raw, i) => {
-      // Comments and the data: URLs of icons (their fill is a mask) are not colours.
       let line = raw.replace(/url\("data:[^"]*"\)/g, 'url()').replace(/\/\*.*?\*\//g, '');
       if (comment) {
         if (!line.includes('*/')) return;

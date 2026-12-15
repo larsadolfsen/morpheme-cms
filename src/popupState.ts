@@ -1,12 +1,6 @@
-// A button that opens a dialog says whether it is open (WAI-ARIA: aria-haspopup with aria-expanded; WCAG 4.1.2). The editor has dozens of
-// them (list rows, text-field buttons, icon buttons of the bars, carousel tiles) and each opens a <dialog> the browser keeps open, so the
-// state is read once here from the dialog's `open` attribute, not by each opener: a button with aria-haspopup and no aria-expanded gets
-// `false`, the button that was activated gets `true` while its dialog is open, and `false` again when it closes. A button that sets its own
-// aria-expanded (a menu, the date picker) is left alone.
 const OPENER = 'button[aria-haspopup]:not([aria-haspopup="false"]):not([aria-haspopup="menu"])';
 const OWN = 'data-popup-state';
 
-/** Starts the sync for the document; returns what stops it. */
 export function trackPopupButtons(): () => void {
   const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
   let last: HTMLElement | null = null;

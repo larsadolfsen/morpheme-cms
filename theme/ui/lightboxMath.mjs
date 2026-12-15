@@ -1,6 +1,3 @@
-// The arithmetic of the Lightbox (Lightbox.tsx, lightboxControl.ts), as pure functions so node --test can run them: which image the swipe track shows,
-// the next index and the count that is announced.
-
 /**
  * The index of the image a swipe track shows: its scroll position over the width of one image, rounded, kept among the images. The track of a
  * right-to-left page scrolls into negative positions: only the distance counts.

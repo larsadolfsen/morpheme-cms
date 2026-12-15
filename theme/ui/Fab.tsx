@@ -1,14 +1,3 @@
-// FABs (m3.material.io/components/floating-action-button and …/extended-fab, .mo-fab and .mo-extended-fab in
-// ../styles/ui/fab.css): the screen's main action, an icon (Fab, its name read by screen readers) or an icon and its label
-// (ExtendedFab, only the icon while `collapsed`, data-collapsed: while the page scrolls down). Its size (`size`) and its
-// colour (`kind`) are Material 3 Expressive's: a FAB is `fab` (the default), `medium` or `large` (the small FAB is
-// deprecated), an extended FAB `small` (the default), `medium` or `large`, each with its own type style; the colours are
-// the filled `primary` (the accent, the default), `secondary` and `tertiary`, and the tonal `primary-container`,
-// `secondary-container` and `tertiary-container`, from the site's colours of those names (surface FABs are
-// deprecated). How it looks is the theme's. Where it stands (fixed at the bottom of the screen, or in a menu) is the
-// component's own. With `href` it is a link (Link), else a <button type="button">; other attributes (data-…) go on it,
-// and `className` after its own classes. An Astro component gives an element the same classes with fabClass and
-// extendedFabClass.
 import type { ReactNode } from 'react';
 import { Glyph, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
@@ -20,13 +9,11 @@ export type FabSize = (typeof fabSizes)[number];
 export const extendedFabSizes = ['small', 'medium', 'large'] as const;
 export type ExtendedFabSize = (typeof extendedFabSizes)[number];
 
-/** A FAB's classes, and an extended FAB's: its kind, and its size when it is not the default. */
 export const fabClass = (kind: FabKind = 'primary', size: FabSize = 'fab') =>
   `mo-fab mo-is-${kind}${size === 'fab' ? '' : ` mo-is-${size}`}`;
 export const extendedFabClass = (kind: FabKind = 'primary', size: ExtendedFabSize = 'small') =>
   `mo-extended-fab mo-is-${kind}${size === 'small' ? '' : ` mo-is-${size}`}`;
 
-// A link or a button with these classes.
 function Action({
   href,
   className,

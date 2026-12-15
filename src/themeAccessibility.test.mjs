@@ -45,7 +45,6 @@ test('A part with no name of its own is shown as words', () => {
 
 import { ringScoreOf } from './themeAccessibility.mjs';
 
-// A fixture catalog: the gallery draws a ring for an entry with a score and none for one without (a theme not measured has no score, never a 0).
 const catalog = [
   { id: 'saturn', name: 'Material', score: 92, measured: '0.19.8' },
   { id: 'venus', name: 'Venus', score: 0, measured: '0.19.8' },

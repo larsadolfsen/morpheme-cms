@@ -1,9 +1,3 @@
-// Refreshes scripts/screens/unit-times.json from the logs of a full run of the screens check (every unit, all shards).
-//   node scripts/refresh-unit-times.mjs <shard log> [<shard log> ...] [--from "<where the logs are from>"] [--target <seconds>]
-// A log is a CI job log, or any text that holds the runner's lines `unit <n> <name>: <s> s`. The file is replaced by the times found
-// (a unit the logs do not hold gets the average, see scripts/screens/support/balance.mjs). It then prints the shard count the same times
-// suggest for a target wall time (default 240 s per shard) and the time of each shard for 8 shards. Never hand-edit the file.
-// To get the logs: a pull request into main (or a run with `areas=all`) runs every unit; open each `screens` job's log and save it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { TIMES_FILE, parseUnitLines, shardLoads, suggestShards } from './screens/support/balance.mjs';
 

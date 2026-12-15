@@ -1,5 +1,3 @@
-// Filer's filter by tag (Gallery in Media.tsx): each file's own tags from its record, the tags the filter offers (only those some file has), and the files with a tag.
-// Pure, so node --test can run it. Uses the StoredRecord type from fileRecords.mjs.
 /**
  * @typedef {import('./fileRecords.mjs').StoredRecord} StoredRecord
  */

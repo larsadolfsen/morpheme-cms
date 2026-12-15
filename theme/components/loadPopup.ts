@@ -1,5 +1,3 @@
-// A pop-up's box on the site (PopupView.tsx): its image with the sizes the site has made of it, and its button
-// (PopupButton.tsx) with the site's targets and pages.
 import { loadButtons } from '@morphemecms/cms/src/standard/buttons/load';
 import { imageOf } from '@morphemecms/cms/src/standard/load';
 import type { Popup } from '@morphemecms/cms/site/popups';

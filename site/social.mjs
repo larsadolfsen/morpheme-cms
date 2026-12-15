@@ -1,16 +1,3 @@
-// The site's social settings (src/data/social.json, Business › Social media in the editor): its profiles, a list of
-// links the owner adds ({ profiles: [{ url }] }), each one's network known by its address (networkOf), for the
-// structured data (sameAs); and the share buttons under a blog post, with their addresses. A file written before the
-// profiles were a list has a key for each of seven networks ("facebook": "https://…"): upgradeSocial makes it a list.
-// Exposes NETWORKS, networkOf, addressKey, twiceIn, upgradeSocial, socialOf, shareLinks, sameAsOf.
-
-/**
- * The networks known by their addresses: for now those a post can be shared on (SHARE_IDS). The id, the name (a brand, the
- * same in every language) and the hosts (one ending in ".*" is that name with a country or com after it: pinterest.dk). A host matches
- * itself and any address under it (www.facebook.com, dk.linkedin.com). A host ending in ".*" has com, a country or a second level and a
- * country after its name (pinterest.dk, pinterest.co.uk), nothing else. A link to any other site is a profile too, shown by
- * its host.
- */
 export const NETWORKS = /** @type {const} */ ([
   { id: 'facebook', name: 'Facebook', hosts: ['facebook.com', 'fb.com', 'fb.me'] },
   { id: 'x', name: 'X', hosts: ['x.com', 'twitter.com'] },
@@ -18,7 +5,6 @@ export const NETWORKS = /** @type {const} */ ([
   { id: 'pinterest', name: 'Pinterest', hosts: ['pinterest.*', 'pin.it'] },
 ]);
 
-/** The keys of a file from before the profiles were a list, one for each network, in the order they had. */
 const OLD_KEYS = ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'tiktok', 'pinterest'];
 export const SHARE_IDS = /** @type {const} */ (['facebook', 'x', 'linkedin', 'pinterest', 'copy-link']);
 /** @typedef {(typeof NETWORKS)[number]['id']} NetworkId */
@@ -73,8 +59,6 @@ export function twiceIn(profiles) {
   return twice;
 }
 
-// What a host ending in ".*" has after its name: com, a country (dk), or a second level and a country (co.uk, com.au).
-// Not any word: pinterest.evil.com is not Pinterest.
 const ENDING = '(?:com|[a-z]{2}|(?:co|com)\\.[a-z]{2})';
 
 /** @param {string} host @param {string} known */
@@ -132,19 +116,16 @@ export function upgradeSocial(data) {
 export function socialOf(raw) {
   const data = upgradeSocial(raw || {});
 
-  // Profiles: the filled links, in their order, each with its network (null: one not known).
   const profiles = [];
   for (const item of Array.isArray(data.profiles) ? data.profiles : []) {
     const value = item && typeof item === 'object' ? item.url : undefined;
     if (typeof value === 'string' && value.trim() !== '') {
       const url = value.trim();
-      // Only https:// addresses: the form asks for one, and a file written by hand may have javascript: or the like.
       if (!/^https:\/\//i.test(url)) continue;
       profiles.push({ id: networkOf(url)?.id ?? null, url });
     }
   }
 
-  // Share switches
   const switchMap = {
     facebook: 'shareFacebook',
     x: 'shareX',
@@ -192,7 +173,6 @@ export function shareLinks(post, share) {
         continue;
       }
     } else if (id === 'copy-link') {
-      // No href, just { id: 'copy-link' }
     }
 
     links.push(item);

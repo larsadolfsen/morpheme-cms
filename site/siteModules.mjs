@@ -1,5 +1,3 @@
-// The site's TypeScript loaded with Vite, as the build has it (its @site, @theme and apps), for the scripts that run
-// outside the build: Node itself loads no TypeScript from a package in node_modules, and follows no @site.
 import { createServer } from 'vite';
 import { appFoldersPlugin } from '../lib/apps.mjs';
 import { aliases, themePlugin } from './theme.mjs';

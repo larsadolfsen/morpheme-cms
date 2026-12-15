@@ -1,5 +1,3 @@
-// "Testimonials": its head in the text, then its testimonials in Slider.tsx or (`layout` 'list') List.tsx, with the
-// space of a block in the text.
 import List from '@theme/blocks/testimonials/List';
 import Slider from '@theme/blocks/testimonials/Slider';
 import type { TestimonialsView } from '@morphemecms/cms/src/standard/testimonials/view';

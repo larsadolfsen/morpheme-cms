@@ -1,10 +1,3 @@
-// Takes the images of the site in each theme installed (src/themes/), shown on the theme's page in the editor
-// ("Appearance" › "Themes" › the theme, ThemePage in packages/editor/src/Library.tsx): the CMS's demo site (demo/, never the
-// site's own content) built with the theme (demo-site.mjs, in a folder of its own), opened on a phone, and the top of each
-// page in SHOTS taken, into the theme's screenshots/<n>-<key>.jpg (the standard theme's in this package's theme/, another's
-// in src/themes/<theme>/; packages/editor/src/themes.ts reads them; their names in the editor are t.library.themeShots[key]). Without
-// the cookie question and the pop-ups, which would cover the page. Run it again when a theme or the demo has changed much:
-// npx morpheme theme-screenshots (or with the themes to take, by folder: … saturn material).
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -18,7 +11,6 @@ const ROOT = `${process.cwd()}/`;
 const themes = process.argv.length > 2 ? process.argv.slice(2) : installedThemes();
 const standardPages = JSON.parse(readFileSync(new URL('../demo/src/data/standard-pages.json', import.meta.url), 'utf8'));
 
-/** The images, in their order: the key (its name in the editor), the page and whether it is in dark mode. */
 const SHOTS = [
   { key: 'front', path: '/' },
   { key: 'front-dark', path: '/', dark: true },
@@ -26,7 +18,6 @@ const SHOTS = [
   { key: 'contact', path: standardPages.contact },
 ];
 
-// The built site, as the host serves it: a folder is its index.html.
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -48,7 +39,6 @@ function serve(dir) {
   return new Promise((done) => server.listen(0, () => done(server)));
 }
 
-// CHROMIUM_PATH: another Chromium than Playwright's own (one installed for another version of Playwright).
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   for (const theme of themes) {
@@ -66,7 +56,6 @@ try {
         const page = await browser.newPage({
           viewport: { width: 390, height: 520 },
           deviceScaleFactor: 2,
-          // The demo's language (its src/site/config.ts).
           locale: 'en-US',
           colorScheme: shot.dark ? 'dark' : 'light',
         });

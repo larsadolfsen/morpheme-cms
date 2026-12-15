@@ -1,5 +1,3 @@
-// "Steps", a standard block: numbered steps with a heading and a text along a line. How it looks is the theme's
-// (packages/editor/theme/blocks/steps/View.tsx; what it shows: view.ts, and load.ts on the site).
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
 import { materialIcon } from '../../icon';
@@ -9,7 +7,6 @@ export default defineBlock({
   label: t.blocks.steps.label,
   icon: materialIcon('format_list_numbered'),
   hint: t.blocks.steps.hint,
-  // Typed in place, with no sheet: a step has a heading and a text and nothing to pick, so no Edit.
   inline: {
     item: 'items',
     fields: ['title', 'text'],

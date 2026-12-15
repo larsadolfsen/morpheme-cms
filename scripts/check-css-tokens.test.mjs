@@ -41,7 +41,6 @@ test('count mode: a file may keep its count, never go over, and a new file gets 
   assert.deepEqual(run({ 'a.css': ':root { --a: 1; }' }, {}, a), []);
   assert.match(run({ 'a.css': css + 'html { --c: 1; }' }, {}, a).join('\n'), /3 unprefixed .* 2 allowed/);
   assert.match(run({ 'new.css': css }, {}, a).join('\n'), /new\.css: 2 unprefixed .* 0 allowed/);
-  // The same name declared again (a dark value) is not a new name.
   assert.deepEqual(run({ 'a.css': css + ":root[data-theme='dark'] { --a: 3; }" }, {}, a), []);
 });
 

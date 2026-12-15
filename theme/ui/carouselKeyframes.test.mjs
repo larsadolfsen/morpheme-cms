@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { keptSamples } from './carouselKeyframes.mjs';
 
 const lerp = (a, b, t) => a + (b - a) * t;
-/** The check the script ran before: all samples between the anchor and n looked at again for each n. */
 const before = (values, tolerance) => {
   const kept = [0];
   let anchor = 0;

@@ -1,8 +1,3 @@
-// Checks the Worker's blog post of a new CMS release (packages/editor/worker/release-post.js): nothing on a site without
-// `releasePosts`, one commit with the post and its images for a new version, nothing more for the same version, nothing
-// for a version without notes or one that has a post, and a failure tried again after an hour. npm, GitHub and KV are played
-// here (a fake fetch, files in memory, a fake KV); nothing goes to npm, GitHub or Cloudflare.
-// Run: npm run check:worker
 import { workerModules } from './worker-modules.mjs';
 
 const [{ postRelease }] = await workerModules('release-post.js');
@@ -14,7 +9,6 @@ const T0 = Date.parse('2026-11-07T14:10:00Z');
 const MINUTE = 60 * 1000;
 const POST = 'src/content/blog/morpheme-0-14-2.md';
 
-/** One tar entry: a 512-byte header, then the data padded to a multiple of 512. */
 function tarEntry(name, content) {
   const data = Buffer.from(content);
   const header = Buffer.alloc(512);
@@ -22,7 +16,6 @@ function tarEntry(name, content) {
   header.write(data.length.toString(8).padStart(11, '0') + '\0', 124, 'ascii');
   return Buffer.concat([header, data, Buffer.alloc(Math.ceil(data.length / 512) * 512 - data.length)]);
 }
-/** A gzipped tar of the entries, as npm packs a package. */
 const tarball = async (...entries) => {
   const tar = Buffer.concat([...entries, Buffer.alloc(1024)]);
   return new Uint8Array(await new Response(new Blob([tar]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -45,7 +38,6 @@ const packageOf = (version, notes = NOTES) =>
     tarEntry('package/release-notes/editions/0.14.webp', [7, 7]),
   );
 
-/** Workers KV, as much of it as the Worker uses; `reads` counts the calls. */
 function kvStore() {
   const map = new Map();
   const kv = {
@@ -61,7 +53,6 @@ function kvStore() {
   return kv;
 }
 
-/** The site and npm: `releasePosts` in its config, the files in its repository, npm's latest and its tar's notes. */
 function world({ releasePosts = { categories: ['releases'] }, latest = '0.14.2', notes = NOTES, locale = 'en-US' } = {}) {
   const w = { kv: kvStore(), files: {}, commits: [], urls: [], latest, failCommit: false };
   w.env = { GITHUB_PUBLISH_TOKEN: 'token', PUSH: w.kv };
@@ -89,14 +80,12 @@ function world({ releasePosts = { categories: ['releases'] }, latest = '0.14.2',
 }
 const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
 
-// 1. A site without releasePosts: not even npm is asked.
 {
   const w = world({ releasePosts: null });
   await postRelease(w.env, w.deps, T0);
   expect(w.urls.length === 0 && w.commits.length === 0, 'a site without releasePosts asked npm or committed');
 }
 
-// 2. A new version: one commit with the post, its screenshot and the edition's photo; then nothing more for it.
 {
   const w = world();
   await postRelease(w.env, w.deps, T0);
@@ -119,13 +108,11 @@ const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
   await postRelease(w.env, w.deps, T0 + MINUTE);
   expect(w.commits.length === 1 && w.urls.length === before + 1, 'the same version was looked at again after it was posted');
 
-  // 3. The next version is posted too.
   w.latest = '0.14.3';
   await postRelease(w.env, w.deps, T0 + 2 * MINUTE);
   expect(w.commits.length === 2 && 'src/content/blog/morpheme-0-14-3.md' in w.files, 'the next version was not posted');
 }
 
-// 4. A version without notes: no post, and it is not looked at again.
 {
   const w = world({ notes: null });
   await postRelease(w.env, w.deps, T0);
@@ -135,7 +122,6 @@ const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
   expect(w.urls.length === before + 1, 'a version without notes was looked at again');
 }
 
-// 5. A post that is already there (KV lost, or written by hand): no commit.
 {
   const w = world();
   w.files[POST] = '---\ntitle: "Mine"\n---\n';
@@ -144,7 +130,6 @@ const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
   expect(w.files[POST] === '---\ntitle: "Mine"\n---\n', 'the post that was there changed');
 }
 
-// 6. A failed commit: tried again after an hour, not before.
 {
   const w = world();
   w.failCommit = true;
@@ -157,7 +142,6 @@ const kept = (w) => JSON.parse(w.kv.map.get('cms:release-post') ?? 'null');
   expect(w.commits.length === 1 && kept(w)?.state === 'posted', 'a failed version was not tried again after an hour');
 }
 
-// 7. A test version on latest, or npm not answering: nothing.
 {
   const w = world({ latest: '0.14.3-next-20261107145215' });
   await postRelease(w.env, w.deps, T0);

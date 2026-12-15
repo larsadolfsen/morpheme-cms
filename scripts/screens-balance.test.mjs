@@ -1,5 +1,3 @@
-// Tests for scripts/screens/support/balance.mjs: shards dealt by measured time.
-// Run: node --test scripts/screens-balance.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -10,7 +8,6 @@ import { assignShards, parseUnitLines, readTimes, shardLoads, suggestShards, wei
 const names = Array.from({ length: 40 }, (_, i) => `unit ${i}`);
 const times = new Map(names.map((n, i) => [n, (i * 7) % 23]));
 
-/** Every unit in exactly one shard, and together the shards hold all of them. */
 function assertPartition(list, shards, t) {
   const shard = assignShards(list, shards, t);
   assert.equal(shard.length, list.length);
@@ -61,7 +58,7 @@ test('the slowest shard is shorter than by index, and close to the best possible
   );
   const balanced = Math.max(...shardLoads(names, 8, heavy));
   assert.ok(balanced < byIndex, `${balanced} < ${byIndex}`);
-  assert.equal(balanced, 60); // five 60 s units cannot be split: one shard each, the 2 s units fill the others
+  assert.equal(balanced, 60);
 });
 
 test('a unit with no time gets the average of the known ones', () => {

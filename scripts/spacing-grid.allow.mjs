@@ -1,16 +1,5 @@
-// The 4 dp grid of the site's spacing (docs/superpowers/specs/2026-11-13-site-spacing-audit.md, step 6): checkSpacingGrid in
-// editor-screens.mjs measures every margin, padding and gap of the demo's Blocks page at 375 and 1280 and fails on one that is
-// not a multiple of 4 px. Material 3 prints a few nested units that are half or a quarter of that (the unit it draws is 4 dp,
-// its small gaps 2, 6 and 10), and a few spaces are not ours to set: they are the reasons below.
-
-/** Values in px that Material 3 prints inside a part (2: the gap of a segmented list, 6 and 10: a part's small inner spaces). */
 export const nestedUnits = [2, 6, 10];
 
-/**
- * A deliberate exception: an element (CSS `selector`, tested with `matches`) and the properties (`props`: margin, padding
- * or gap, each of any side) that may be off the grid, with the reason. An entry that matches nothing is no problem, but
- * an exception that has been fixed should go.
- */
 export const allow = [
   {
     selector: ':not(pre) > code',

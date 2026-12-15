@@ -1,7 +1,3 @@
-// The CMS's demo site (demo/, demo-site.mjs) still works with the CMS: its content checked by the editor's rules
-// (check-content.mjs), each file the same after a save in the editor (editor-roundtrip.mjs) and the site built, with the
-// standard theme, in a folder of its own. Run it when the CMS, the
-// standard theme or the demo has changed: npx morpheme check:demo.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,8 +32,6 @@ try {
   run([fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
   run([fileURLToPath(new URL('editor-roundtrip.mjs', import.meta.url))]);
   run([binOf('astro'), 'build', '--outDir', join(dir, 'dist')]);
-  // The built home page carries its critical CSS (beasties is a dev dependency, so CI has it), with the theme's fonts: without
-  // @font-face inline the first paint uses the fallback font and the page shifts when the real one arrives (lib/criticalCss.mjs).
   const home = readFileSync(join(dir, 'dist', 'index.html'), 'utf8');
   const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(home)?.[1];
   if (!critical) throw new Error('The built home page has no critical CSS (<style data-critical>).');

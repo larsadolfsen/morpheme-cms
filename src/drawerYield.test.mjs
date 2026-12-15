@@ -1,4 +1,3 @@
-// Tests for drawerYield.mjs: the standard drawer yields to the side panel below large, unless the menu button reopened it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawerShown } from './drawerYield.mjs';

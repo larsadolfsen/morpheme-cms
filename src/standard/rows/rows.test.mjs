@@ -1,4 +1,3 @@
-// Tests "Rows from" of the list blocks (rows.mjs). Run: node --test src/standard/rows/rows.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -107,7 +106,6 @@ test("a block's `map` picks the field of the list for each part; no or broken ma
   assert.equal(first({ title: '' })?.title, 'Haircut');
   assert.equal(first({ title: 'missing' }), undefined);
   assert.deepEqual(mapOf({ title: ' alt ', other: 'x' }), { title: 'alt' });
-  // Items without an entry (posts, testimonials) stay as they are; tags still filter by the list's own.
   assert.equal(rowsFromItems([{ title: 'Post', tags: ['x'] }], { map: { title: 'alt' } })[0].title, 'Post');
   assert.equal(rowsFromItems(items, { map: { title: 'alt' }, tags: ['home'] })[0].title, 'Cut');
   assert.equal(rowsFromItems(items, { map: { title: 'alt' }, tags: ['nope'] }).length, 0);
@@ -170,9 +168,7 @@ test('an own list offers each part only the fields of its kinds, several of one 
   assert.deepEqual(names('icon'), ['icon', 'icon-2']);
   assert.deepEqual(names('href'), ['href']);
   assert.deepEqual(names('tags'), ['tags', 'tags-2']);
-  // the image is never offered for a text part
   assert.equal(names('text').includes('image'), false);
-  // without kinds (an app's list) a tags part takes the relations with several
   assert.deepEqual(
     fieldsForPart(fields, 'tags').map((f) => f.name),
     ['tags', 'tags-2'],
@@ -196,15 +192,11 @@ test('mapping is per place: one list, two blocks, two maps, different rows', () 
   const entry = { title: 'Anna', text: 'Lead', 'text-2': 'anna@example.com', icon: 'user', 'icon-2': 'mail', href: '/anna/' };
   const asRows = { title: 'title', text: 'text', icon: 'icon', href: 'href' };
   const items = [itemOfEntry(entry, asRows)];
-  // nothing mapped: the first field of each kind fills the slots
   assert.deepEqual(rowsFromItems(items, {})[0], { title: 'Anna', text: 'Lead', icon: 'user', href: '/anna/' });
-  // one place maps the bottom line to the second body text and the icon to the second icon; another place leaves them
   const here = rowsFromItems(items, { map: { text: 'text-2', icon: 'icon-2' } })[0];
   const there = rowsFromItems(items, { map: { title: 'text' } })[0];
   assert.deepEqual(here, { title: 'Anna', text: 'anna@example.com', icon: 'mail', href: '/anna/' });
   assert.deepEqual(there, { title: 'Lead', text: 'Lead', icon: 'user', href: '/anna/' });
-  // a field unused in one place is used in another: the list is the same object
   assert.equal(items[0].entry, entry);
-  // a mapped field the entry has no value for shows nothing in that slot
   assert.equal(rowsFromItems(items, { map: { icon: 'icon-9' } })[0].icon, undefined);
 });

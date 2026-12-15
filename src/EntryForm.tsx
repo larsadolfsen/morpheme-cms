@@ -1,13 +1,3 @@
-// One blog post or page: its fields and its text, and "Save", which saves the file as a commit.
-// Only what was changed is written: untouched fields keep their exact text, and the body is only
-// rewritten by Milkdown when the text was edited (packages/editor/scripts/editor-roundtrip.mjs checks that this
-// gives the same page). A new address (Adresse) moves the page or post, with a redirect from the
-// old one (addresses.ts). The files in "Files" the page newly refers to get the page's tags in the same commit (autoTags.mjs).
-// An earlier version (Versions.tsx) is opened as changes that are not saved,
-// at the address the page or post has now. Its preview draft says whether it is a post (post, for the lead).
-// The form's sections are listed as "on this page" in a card at the end of the form (large and wider only): SectionList in ui.tsx;
-// which are open and the one in view: formSections.ts. A page's title and its H1 (the first heading of its text) are
-// written together while they are the same (titleH1.mjs).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { slugify, slugOf, type Field, type MarkdownCollection } from './schema';
 import { config, frontLeads, headingLooks, sectionLooks, sharing, standardPages, standardPaths } from '@site/editor';
@@ -90,27 +80,12 @@ import { kindAndName, savedText } from './deploy';
 import { siteT, siteText, t } from './i18n';
 import { firstImage, SEO_FIELDS, seoInputOf, seoRating, SHARE_FIELDS, sharedAs, type SeoCheck } from './seo';
 
-// "Page settings" (a post's "Post settings"), the first section: the status (Draft, Published, Scheduled and the time
-// for Scheduled), a page's title (its name in the lists and the menu; its H1 is in its text) and the template (Field.offered).
-// A post's title is its H1, written above its text: at the top of "Content", as a heading of a collection that has one.
 const TOP = ['title', 'heading'];
-// A blog post's head, drawn in the text as the site draws it (PostHead): the title, the top image and its text, the date and the tags.
 const POST_HEAD = ['title', 'image', 'imageDecorative', 'imageAlt', 'date', 'categories'];
 const STATUS = ['status', 'publishAt'];
-// Under their own headings at the bottom: the Google texts, the keywords and the canonical address; then the image, title
-// and description when the page is shared.
 const SEO = SEO_FIELDS;
 const SHARE = SHARE_FIELDS;
-// The sections of the form, under each other on one page, each folding in and out under its heading (FoldSection in
-// ui.tsx): the settings, the text (always open: it does not fold), those for search engines, those for social media, and
-// the history. All but the text are folded whenever the form opens, on every screen (owner, 14 Nov 2026), so the page is
-// short; nothing is remembered till the next time. Its list (an "on
-// this page" card at the end of the form, on large and wider screens only) opens one and scrolls to it, and marks the
-// one in view. A field that keeps the form from being saved has its section opened and is scrolled to (FieldInput in
-// fields.tsx).
 type Section = 'settings' | 'content' | 'seo' | 'share' | 'versions' | 'danger';
-// The fields only the settings have: the status, `unlisted`, a page's title and the template. A field of none of the other
-// sections is a setting too (the URL, the excerpt, the tags …), after these.
 const isOwnSetting = (collection: MarkdownCollection, name: string) =>
   STATUS.includes(name) ||
   name === 'unlisted' ||
@@ -128,14 +103,10 @@ const sectionOf = (collection: MarkdownCollection, path: string): Section => {
           ? 'share'
           : 'settings';
 };
-// The section the next page or post opened starts at: "Search engines" when it is opened from "SEO rating"
-// (SeoScores.tsx), else the text.
 let opening: Section | null = null;
 export const openAtSeo = () => {
   opening = 'seo';
 };
-// The fields of a section (the settings also have those of none of the others, last); in the settings the status first
-// (narrow, Field.narrow), with its time, then the title and the template, then the others.
 const inSection = (collection: MarkdownCollection, id: Section) => (f: Field) => sectionOf(collection, f.name) === id;
 const FIRST = [...STATUS, 'title'];
 const rank = (collection: MarkdownCollection) => (f: Field) =>
@@ -143,9 +114,6 @@ const rank = (collection: MarkdownCollection) => (f: Field) =>
 const fieldsIn = (collection: MarkdownCollection, id: Section) =>
   collection.fields.filter(inSection(collection, id)).sort((a, b) => rank(collection)(a) - rank(collection)(b));
 
-// A new file starts as a Draft (nothing goes live by accident); a blog post gets today's date; a page has the blocks its template
-// starts it with (Template.start), e.g. "Book an appointment" at the end like the other pages, but not one that
-// is turned off (off, "Block settings").
 export const newMarkdown = (collection: MarkdownCollection, off: string[] = []): RepoFile => ({
   path: '',
   oid: '',
@@ -158,9 +126,6 @@ export const newMarkdown = (collection: MarkdownCollection, off: string[] = []):
           .join('')}`,
 });
 
-// The address of a saved page or post: a page's own `path`, or else /<file name>/ (packages/editor/site/content.ts).
-// '' for a new one.
-// Where the redirects are, as the menu has it: "Content" › "Redirects" › "All redirects".
 const redirectsPath = () => [placeOf('redirects'), t.common.parts.redirects, t.redirects.all].filter(Boolean).join(' › ');
 
 function addressNow(collection: MarkdownCollection, file: RepoFile, data: Record<string, unknown>) {
@@ -169,7 +134,6 @@ function addressNow(collection: MarkdownCollection, file: RepoFile, data: Record
 }
 
 function valuesOf(collection: MarkdownCollection, file: RepoFile): Record<string, unknown> {
-  // A stored `unlisted` is read as published with `noindex` on a page and `unlisted: true` on a post (lib/status.mjs); the next save writes that.
   const data = migrateStatus(readFields(splitFrontmatter(file.text).yaml), collection.id === 'blog' ? 'post' : 'page');
   return Object.fromEntries(
     collection.fields.map((f) => {
@@ -184,10 +148,6 @@ function valuesOf(collection: MarkdownCollection, file: RepoFile): Record<string
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-// The values as they are saved: a field only in use with another's value (Field.only: "Time" with
-// "Scheduled") is empty without it, so it leaves the file; a switch that is on when its key is missing (Field.missing)
-// leaves the file when it is on (booleanWrite); a field of the theme's templates (Field.offered) leaves it for the theme's
-// default, `offered` (templateWritten).
 const inForm = (fields: Field[], values: Record<string, unknown>, offered: string[]) =>
   Object.fromEntries(
     fields.map((f) => [
@@ -202,10 +162,8 @@ const inForm = (fields: Field[], values: Record<string, unknown>, offered: strin
     ]),
   );
 
-/** `preview`: the address is the form's Preview (pagePreview.tsx), a page over the form. */
 type Props = { collection: MarkdownCollection; file: RepoFile; env: Env; preview?: boolean };
 
-// The form starts again with an earlier version, or with the one saved now.
 export default function EntryForm(props: Props) {
   return (
     <WithVersions notify={props.env.notify}>
@@ -222,34 +180,24 @@ function Form({
   version,
   onVersion,
 }: Props & { version: ShownVersion | null; onVersion: (v: ShownVersion | null) => void }) {
-  // The page file as last loaded or saved (the live version, or a draft's), and its waiting version in src/drafts/ if it has one
-  // (lib/versions.mjs). The form edits the waiting version when there is one.
   const [live, setLive] = useState(file);
   const [waiting, setWaiting] = useState<RepoFile | null>(() =>
     file.path ? (env.files.find((f) => f.path === draftPath(file.path)) ?? null) : null,
   );
-  // The file as last loaded or saved; what the form compares with and writes on top of.
   const [base, setBase] = useState<RepoFile>(() => (waiting ? { ...file, text: waiting.text } : file));
-  // Where the page or post is: a draft (or new), published, or published with changes waiting.
   const livePublished = !!live.path && isPublished(live.text);
   const state = !livePublished ? 'draft' : waiting ? 'waiting' : 'published';
-  // The switch between the live page and the waiting changes: an installed app's (slot `versionSwitch`), else the core's.
   const appSwitch = versionSwitchOf(apps, activeApps(env.files));
   const Switch = appSwitch ?? VersionSwitch;
-  // Without an app's switch the core's is Material 3 tabs in the top app bar; an app's is drawn in the form.
   const coreSwitch = !appSwitch;
-  // Which version the form edits while changes wait: they (`waiting`), or the live page (`live`, to fix a mistake on it).
   const [editing, setEditing] = useState<'waiting' | 'live'>('waiting');
   const editsLive = editing === 'live' && !!waiting;
-  // Starts again after changes were discarded: the text editor takes the text of the version it goes back to.
   const [era, setEra] = useState(0);
-  // The text of an autosave put back when the page opened: the text editor starts with it (only in the era it was put back in).
   const [restoredBody, setRestoredBody] = useState<{ era: number; body: string } | null>(null);
   const eraNow = useRef(0);
   eraNow.current = era;
   const parts = useMemo(() => splitFrontmatter(base.text), [base]);
   const initial = useMemo(() => valuesOf(collection, base), [collection, base]);
-  // An earlier version: its fields and text, at the address there is now.
   const [shown] = useState(() => version && splitFrontmatter(version.text));
   const [values, setValues] = useState(() =>
     version ? { ...valuesOf(collection, { ...base, text: version.text }), path: initial.path } : initial,
@@ -258,16 +206,8 @@ function Form({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const text = useRef<MarkdownHandle>(null);
-  // Where the page or post is on the site now.
   const url = String(initial.path);
-  // Which of the site's blocks to put in the text, and their fields (pages only).
-  // What can be put in: what the template allows, but not the blocks turned off under
-  // "Block settings", nor those of an app not installed (those already in the text stay, and are
-  // checked by the template alone when saved).
   const off = useMemo(() => notOffered(env.files), [env.files]);
-  // A page chosen as a standard page ("Settings" › "Appearance" › "Default pages", packages/editor/defaults/standardPages.ts) has its
-  // rules too (the blog page has "Blog posts"). The front page is written as it looks: the heading, text and image of a
-  // block as the text above its card (its lead),.
   const paths = standardPaths(env.files.find((f) => f.path === config.standardPages)?.text);
   const standard = url ? standardPages.find((p) => paths[p.key] === url) : undefined;
   const front = standard?.key === 'front';
@@ -277,21 +217,15 @@ function Form({
       off.length ? { ...template, blocks: (template?.blocks ?? siteBlocks.map((b) => b.type)).filter((t) => !off.includes(t)) } : template,
     [off, template],
   );
-  // The Library's records (tags, texts), for the alt text hints, the Preview and the "Image grid".
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const libraryImages = useMemo(() => libraryItems(env.media, fileRecords), [env.media, fileRecords]);
   const libraryAlt = useMemo(() => (src: string) => libraryAltOf(fileRecords, src), [fileRecords]);
-  // Asks for several images (the Image grid's `Add images`); the picker is made further down, so it is set there.
   const pickMany = useRef<() => Promise<string[] | null>>(() => Promise.resolve(null));
   const pickImages = useCallback(() => pickMany.current(), []);
 
-  // A block's sheet below expanded keeps a hidden copy of what is typed in it, for this page (sheetCopy.mjs); it is offered back once
-  // the page's own kept changes (the autosave) have been put back or found to be none, so the block is compared with the text shown.
   const [copyReady, setCopyReady] = useState(false);
   const isNew = !live.path;
   const waitingVersions = waiting ? versionsOf({ path: live.path, text: live.text, drafts: { waiting: waiting.text } }) : [];
-  // The form's name, in the top bar and over the sections list (the "on this page" card, on large and wider screens), and what a block's
-  // subpage goes back to.
   const formTitle = isNew ? collection.create! : String(initial.title || collection.singular);
   const [blockAsk, blockDialog] = useBlockDialog(
     useMemo(() => (front ? sectionBlocks(siteBlocks, frontLeads) : undefined), [front]),
@@ -304,25 +238,19 @@ function Form({
       libraryAlt,
       libraryImages,
       pickImages,
-      // A standard page's blocks drawn as the theme draws them there (its editor/previews.tsx, by `<file>#<key>`).
       ...(standard ? { page: { file: `${config.standardPages}#${standard.key}`, values } } : {}),
     },
     insertable,
     { copy: copyReady && live.path ? live.path : undefined, back: formTitle },
   );
-  // When the file was last saved, shown in the top bar.
   const [savedAt, setSavedAt] = useSavedAt(env, file.path);
 
-  // The templates the theme chosen offers, for the field `offered: 'templates'.
   const offered = useMemo(() => offeredTemplatesOf(env.files), [env.files]);
   const asSaved = useMemo(() => inForm(collection.fields, values, offered), [collection, values, offered]);
   const was = useMemo(() => inForm(collection.fields, initial, offered), [collection, initial, offered]);
   const changed = collection.fields.filter((f) => !same(asSaved[f.name], was[f.name]));
   const dirty = bodyChanged || changed.length > 0;
-  // A stored `unlisted` (0.16) was read as `noindex` on a page and `unlisted: true` on a post (valuesOf): a save writes it, though
-  // it is not a change in the form (the status is taken from the file when it is published, clean() in lib/versions.mjs).
   const migrated = !isNew && readFields(parts.yaml).status === 'unlisted' ? (collection.id === 'blog' ? 'unlisted' : 'noindex') : '';
-  // The fields a save writes: all those filled in for a new file, else the changed (and the migrated one).
   const writtenOf = (saved: Record<string, unknown>) =>
     (isNew
       ? collection.fields.filter((f) => !same(saved[f.name], []) && f.type !== 'readonly')
@@ -331,10 +259,6 @@ function Form({
 
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
   const notify = env.notify;
-  // A page's title and its H1 (the first heading of its text, firstHeading.mjs) are written together while they are the
-  // same or one of them is empty (titleH1.mjs): the title typed writes the H1 (a new one at the top of a text without), and
-  // the H1 typed, pasted or undone writes the title. A page whose title is not its H1 keeps both. `title`: the title now,
-  // also between a change and the next render, so the H1 written from it does not write it back.
   const title = useRef(String(values.title ?? ''));
   title.current = String(values.title ?? '');
   const onTitle = (typed: string) => {
@@ -342,7 +266,6 @@ function Form({
     title.current = typed;
     set('title', typed);
     const h1 = collection.blocks ? text.current?.h1() : undefined;
-    // Only while the text has nothing but its H1 and blocks: a title typed never writes over text that is there.
     const next = h1 === undefined || !text.current?.bare() ? null : h1FromTitle(before, h1, typed);
     if (next != null) text.current?.setH1(next);
   };
@@ -352,13 +275,10 @@ function Form({
     title.current = next;
     set('title', next);
   };
-  // A form that cannot be saved: why, as a message, and the field marked (useWrongField in fields.tsx), with its section
-  // opened first (unfold, below).
   const wrongField = useWrongField(
     (text) => notify({ text, error: true }),
     (path) => unfold(sectionOf(collection, path)),
   );
-  // Whether the form draws a field at all (field(), below): a section with none is not offered, in no list.
   const fieldShown = (f: Field) =>
     f.name !== 'status' &&
     f.name !== 'publishAt' &&
@@ -374,34 +294,21 @@ function Form({
     ...(has('seo') ? [{ id: 'seo', label: t.forms.seo }] : []),
     ...(has('share') ? [{ id: 'share', label: t.forms.share }] : []),
     ...(isNew ? [] : [{ id: 'versions', label: t.history.versions }]),
-    // Last: each of its rows shows only when it can act (see dangerRows).
     ...(!isNew && (dirty || waiting || collection.deletable) ? [{ id: 'danger', label: t.forms.danger }] : []),
   ];
   const shows = (id: Section) => sections.some((s) => s.id === id);
-  // The sections: which are open, at first only the text (always open), and "Search engines" when it is opened at it from
-  // a score ring, `opening`;
-  // the one in view, marked in the sections list; a tap there opens one and scrolls to it (formSections.ts).
   const [start] = useState<Section[]>(() => ['content', ...(opening === 'seo' ? ['seo' as const] : [])]);
   const { section, steer, unfold, goTo, pick, sectionProps } = useFormSections<Section>(sections, start);
   const textBox = useRef<HTMLDivElement>(null);
-  // Opened from "SEO rating" (SeoScores.tsx): straight to "Search engines" (open from the start, `open`).
   useEffect(() => {
     if (opening !== 'seo') return;
     opening = null;
     if (shows('seo')) goTo('seo');
   }, []);
-  // The field marked as wrong is scrolled to by itself (FieldInput), its section opened (useWrongField) and marked in the
-  // sections list.
   useEffect(() => {
     if (wrongField.field) steer(sectionOf(collection, wrongField.field.path));
   }, [wrongField.field?.at]);
 
-  // The SEO rating at the top of "Search engines" (seo.ts), again with every change of a field while that is open and near
-  // the screen (`seoBox`, what is in the section, is hidden while it is folded); the same for the preview of a shared link
-  // at the top of "Social media" (its first image in the text). The text is read from the editor when one of them is
-  // opened or comes near the screen, and while it is there a moment after the text was last changed: not on every
-  // keystroke, nor while they are folded or out of view (then the rating keeps what it had; it is worked out once from
-  // the start, so it does not move what is under it when it comes into view).
   const seoBox = useRef<HTMLDivElement>(null);
   const seoNear = useInView(seoBox, '200px');
   const shareBox = useRef<HTMLDivElement>(null);
@@ -416,15 +323,8 @@ function Form({
     if (textNear && bodyChanged) readBody();
   }, [textNear]);
   useEffect(() => () => clearTimeout(reading.current), []);
-  // Autosave (src/useAutosave.ts): what is written is kept by the Worker (R2 caching) and moved to git when the form is left or idle: a
-  // published page's changes as its waiting version, a draft page as the page file itself (it has no live version to protect, and stays a
-  // draft whatever the text says), and a NEW page or post, which has no file yet, as a draft page file made then (`create`), named
-  // `New page` until the H1 (a post's title) says another, and renamed with it (`to`). Not the live page being edited, an earlier version
-  // or a new address. With R2 caching off the Worker says so and nothing is kept until `Save`, as before.
   const typedAddress = addressOf(String(values.path ?? ''), post ? 'post' : 'page');
-  // The key of a new entry's autosave: a file name that never exists, so two new pages in two tabs do not overwrite each other.
   const [placeholder] = useState(() => `${collection.folder}/new-entry-${Math.random().toString(36).slice(2, 10)}.md`);
-  // A draft made by autosave from a new entry in this form: until the address is written by hand, its name follows the H1.
   const [followsH1, setFollowsH1] = useState(false);
   const ownNames = useMemo(
     () =>
@@ -437,7 +337,6 @@ function Form({
     [env.files, collection],
   );
   const fileName = live.path ? slugOf(live.path, collection.folder) : '';
-  // What the entry is called now (a new one, or a draft that follows the H1): the title, the file name, and whether the name is by hand.
   const target = entryName({
     create: collection.create ?? collection.singular,
     title: String(values.title ?? ''),
@@ -454,23 +353,19 @@ function Form({
         (livePublished || !!waiting || isDraftPage(live.text)) &&
         isPagePath(live.path) &&
         (!typedAddress || typedAddress === url));
-  // The text of the version as `Save` writes it, or null when it cannot be saved now.
   function autosaveText(): string | null {
     const given = isNew ? { ...values, title: target.title } : values;
     if (problemAt(collection.fields, given)) return null;
     const saved = inForm(collection.fields, given, offered);
     const written = writtenOf(saved);
-    // A new page whose address was written by hand, and is not its file name, has it as its own `path` (as `Save` writes it).
     const own = isNew && !post && target.byHand && typedAddress !== `/${target.name}/` ? { path: typedAddress } : {};
     const yaml = writeFields(isNew ? '' : parts.yaml, { ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])), ...own });
     const markdown = bodyChanged ? text.current?.markdown() : null;
     const body = markdown == null ? parts.body : `\n${markdown.trim()}\n`;
     if (blockProblems(body, template, front ? frontLeads : undefined)[0]) return null;
     const next = `---\n${yaml}\n---\n${body}`;
-    // An image added is kept in the browser until `Save` uploads it, so a text with one cannot be kept elsewhere yet.
     return images.usedIn(next).length ? null : next;
   }
-  // A new page nobody wrote in (or written in and erased again) is as the form opened it: nothing is kept and no file is made.
   const isUntouched = () =>
     untouched({
       changed: changed.filter((f) => f.name !== 'title' || String(values.title ?? '').trim() !== '').map((f) => f.name),
@@ -480,7 +375,6 @@ function Form({
       markdown: text.current?.markdown() ?? '',
       start: parts.body,
     });
-  // The file the Worker made or moved, or the waiting version it made: taken as it is now, so the next `Save` does not clash with it.
   async function takeFlushed(wrote?: string) {
     try {
       if (isNew || (wrote && wrote !== live.path)) {
@@ -489,13 +383,11 @@ function Form({
         const was = live.path;
         const oldUrl = url;
         const taken = { ...file, path: file.path };
-        // A new entry got the title it was written with (`New page`), as the file has it.
         const titled = isNew && !String(values.title ?? '').trim() ? target.title : null;
         if (titled) title.current = titled;
         setLive(taken);
         setBase((b) => ({ ...b, path: taken.path, oid: taken.oid }));
         if (isNew) setFollowsH1(!target.byHand);
-        // The address in the form follows the file (a page's is its file name, until another is written).
         setValues((v) => ({
           ...v,
           ...(titled && !String(v.title ?? '').trim() ? { title: titled } : {}),
@@ -532,10 +424,7 @@ function Form({
           : {},
     skip: () => isNew && isUntouched(),
   });
-  // The autosave's state is said once it settles (a moment after the last change), not on each keystroke: "Saving…", "Saved", "Not saved".
-  // Polite for all three: a failed autosave is not a failed Save (that one is an error message, said at once), and it must not cut in while the person types.
   useAnnounce(autosaves && dirty ? t.forms.versions.autosave[autosave.state] : undefined, { delay: 800 });
-  // A page opened with changes the Worker kept (the tab was closed, or the editor reloaded): put back, unless git's version is newer.
   useEffect(() => {
     if (!autosaves || isNew) {
       setCopyReady(true);
@@ -572,13 +461,9 @@ function Form({
       alive = false;
     };
   }, []);
-  // A field changed.
   useEffect(() => {
     if (dirty) autosave.touch();
   }, [values]);
-  // `Ctrl+S` (`⌘S`) saves now and never opens the browser's save dialog (one save while writing, 6): the autosave is sent at once, or,
-  // where autosave cannot keep the change (the live page, an earlier version, a new address, R2 caching off, an image not uploaded yet, a
-  // wrong field), what `Save` does runs. A modal sheet over the form (a block's sheet on a phone) has its own Save: nothing is saved.
   const saveKey = useRef(() => {});
   saveKey.current = () => {
     if (!dirty || saving || deleting) return;
@@ -611,9 +496,6 @@ function Form({
     [seoNear, post, body, values, env.relations],
   );
   lastRating.current = rating;
-  // The link as it is shared: as Base.astro writes it, from a page's H1 (pageH1) or a post's title, and its image
-  // (a post's "Image at the top", else the first in the text; a page has its images in its text, and the front page shows
-  // the site's image, as Home.astro).
   const shared = {
     title: (!post && pageH1(body).heading) || String(values.title ?? ''),
     front,
@@ -629,15 +511,11 @@ function Form({
     shareImage: String(values.shareImage ?? ''),
     image: front ? undefined : String(values.image ?? '') || firstImage(body),
   });
-  // The Google result (SearchPreview), at the address the page or post has now: the one typed in "URL" or, for a new
-  // one without, /<title>/, as "Save" works it out; the front page is at /.
   const result = searchedAs(shared);
   const resultPath = front
     ? '/'
     : addressOf(String(values.path ?? ''), post ? 'post' : 'page') || (isNew ? `/${slugify(String(values.title ?? ''))}/` : url);
 
-  // An image is kept in the browser until "Save", which uploads it with the page. A file in "Files" the page refers to
-  // now and did not in its last saved version (an image, a PDF field, a link) gets the page's tags at "Save" (autoTags.mjs).
   const tagged = collection.fields.some((f) => f.name === 'categories' && f.type === 'relation' && f.to === 'categories');
   const images = useUploads(notify);
   const [pickImage, picker, askImages] = useMediaPicker(env.media, images, env.files);
@@ -651,16 +529,11 @@ function Form({
     pickImage,
     libraryAlt,
     libraryImages,
-    // A page's address, for what is shown on it (a button that opens a promotion); a new one has none yet.
     page: collection.id === 'pages' && url ? url : undefined,
   };
 
-  // A new page or post without a title is called "New page", "New page 2" … (in the editor's language, `target`, above).
   const named = () => (isNew && !String(values.title ?? '').trim() ? { ...values, title: target.title } : values);
 
-  // A new page or post whose title another file has: a dialog with the next free title (freeTitle.mjs), which the owner
-  // may change; a title that is taken too is answered with the next free one. null: "Cancel". `also`: a title the
-  // server says is taken, which this browser did not know.
   async function otherTitle(title: string, loaded: RepoFile[], also?: string) {
     const used = (candidate: string) => {
       const free = slugify(candidate);
@@ -690,7 +563,6 @@ function Form({
     }
   }
 
-  // The title the owner chose in that dialog, written to the form (and a page's H1), and the save made again with it.
   function saveTitled(
     chosen: string,
     values: Record<string, unknown>,
@@ -701,12 +573,8 @@ function Form({
     return save(undefined, { ...values, title: chosen }, intent, at);
   }
 
-  // `other`: an address chosen in the dialog for a taken one (below), saved instead of the one typed.
-  // `intent` 'publish': also puts it on the website (a draft is published, waiting changes replace the live version);
-  // 'schedule': keeps it as a waiting version that goes live at `at` (Danish time, "2026-11-20T08:00").
   async function save(other?: string, values = named(), intent: 'save' | 'publish' | 'schedule' = 'save', at = ''): Promise<unknown> {
     if (wrongField.stop(problemsAt(collection.fields, values))) return;
-    // A standard page is on the site: it cannot be a draft or wait for its time.
     if (
       standard &&
       (asSaved.status === 'draft' || asSaved.status === 'scheduled') &&
@@ -715,10 +583,6 @@ function Form({
       return;
     const slug = slugify(values.title as string);
     if (isNew && !slug) return notify({ text: t.forms.entry.titleNeedsLetters, error: true });
-    // The address: the one typed, or for a new one /<title>/. A post's is its file name; a page's
-    // is its file name too when new, and its own `path` when that is another.
-    // A draft made by autosave whose name follows the H1 and has not caught up yet moves to its name now, with no redirect (it was never
-    // on the site), and the file moves with it.
     const renaming =
       followsH1 &&
       !isNew &&
@@ -733,12 +597,9 @@ function Form({
     const address = typed || (isNew ? `/${slug}/` : url);
     const moved = !isNew && address !== url;
     if (moved && intent === 'schedule') return notify({ text: t.forms.versions.scheduleWithAddress, error: true });
-    // A new address takes its redirect at once, so it cannot wait with the changes: they are published or discarded first.
     if (moved && waiting) return notify({ text: t.forms.versions.addressWaiting, error: true });
     const name = post || isNew || renaming ? address.split('/').at(-2)! : slugOf(base.path, collection.folder);
     const path = isNew || renaming || (post && moved) ? `${collection.folder}/${name}.md` : base.path;
-    // A new page or post, or a new address: not where another page is, or an address the site sends on
-    // elsewhere (the files of the redirects as they are now, redirectData.ts).
     let loaded: RepoFile[] = [];
     if (isNew || (moved && !renaming))
       try {
@@ -747,8 +608,6 @@ function Form({
         return notify({ text: t.forms.entry.redirectsNotLoaded((e as Error).message), error: true });
       }
     const reason = isNew || (moved && !renaming) ? env.taken(address, loaded) : null;
-    // An address the site sends on elsewhere: the owner is told where to, and chooses to remove the redirect
-    // (saved with the page) or another address.
     const freeing = !!reason?.redirect;
     if (reason?.redirect) {
       const { name, via } = reason.redirect;
@@ -796,8 +655,6 @@ function Form({
       return notify({ text: t.forms.entry.fileExists(name), error: true });
     }
 
-    // A new file gets all its filled-in fields in the order of the form; an existing one only the changed. As saved:
-    // the values given (a new one without a title has its name, "New page 1", named()), not only those in the form.
     const saved = inForm(collection.fields, values, offered);
     const written = writtenOf(saved);
     const own = !post && ((moved && !renaming) || (isNew && address !== `/${name}/`)) ? { path: address } : {};
@@ -808,8 +665,6 @@ function Form({
       return notify({ text: t.forms.entry.empty(post), error: true });
     }
     let body = markdown == null ? parts.body : `\n${markdown.trim()}\n`;
-    // An empty row in a block typed in place: the page is shown there and the owner chooses to remove it, or to save without it (every
-    // empty row of the page is left out, as the site draws none).
     const emptyRow = firstEmptyRow(body);
     if (emptyRow) {
       goTo('content', textBox.current);
@@ -820,7 +675,6 @@ function Form({
         Schedule: [t.forms.versions.schedule, t.forms.entry.deleteAndSchedule],
         Save: [t.forms.versions.saveDraft, t.forms.entry.deleteAndSave],
       }[action];
-      // A block with no row at all has its own question: the block goes (nothing to remove first). Else an empty row among the rows.
       const whole = emptyRow.kind === 'block';
       const answer = await choose({
         text: whole ? t.forms.entry.emptyBlock(emptyRow.name, emptyRow.items) : t.forms.entry.emptyRow(emptyRow.name, emptyRow.word),
@@ -837,7 +691,6 @@ function Form({
       const now = markdown == null ? null : text.current?.markdown();
       body = now == null ? withoutEmptyRows(body) : `\n${now.trim()}\n`;
     }
-    // The blocks in the text by their own fields and the template, as the site checks them before it is built.
     const [wrongBlock] = blockProblems(body, template, front ? frontLeads : undefined);
     if (wrongBlock) {
       goTo('content', textBox.current);
@@ -846,9 +699,6 @@ function Form({
     }
     let next = `---\n${yaml}\n---\n${body}`;
 
-    // The redirects (redirectData.ts): a freed address no longer sends on (those that went on through it
-    // first go straight to where it sent them), the old address sends on to the new one, the new
-    // address is the page's (the editor's own redirect from it goes), and none sends on through another.
     let redirectChanges: Change[] = [];
     if (isNew || (moved && !renaming)) {
       let all = readAll(loaded);
@@ -863,7 +713,6 @@ function Form({
       if (typeof flat === 'string') return notify({ text: flat, error: true });
       redirectChanges = changesOf(flat, loaded);
     }
-    // The links to the old address everywhere, and the posts picked in the blocks on the pages (by their file name).
     const others: RepoFile[] = [];
     if (moved) {
       next = retarget(next, url, address);
@@ -875,13 +724,9 @@ function Form({
         if (changedText !== f.text) others.push({ ...f, text: changedText });
       }
     }
-    // A published page's `Save`, and `Schedule`, keep the changes as a waiting version (so does `Save` on a draft that has one);
-    // `Publish`, and a draft's `Save`, write the page file.
     const scheduling = intent === 'schedule';
     const viaDraft = scheduling || (!isNew && !moved && !version && !editsLive && intent === 'save' && (livePublished || !!waiting));
-    // Writing the page file from the waiting version (published now) takes its file away.
     const foldWaiting = !!waiting && !viaDraft && intent === 'publish';
-    // A page on the stored status Scheduled (an older site) becomes a draft when it is scheduled again.
     const legacy = scheduling && !isNew ? migrateScheduled({ path: live.path, text: live.text })[0] : undefined;
     const legacyText = legacy ? (legacy.text ?? '') : undefined;
     if (intent === 'publish') next = clean(next);
@@ -889,10 +734,8 @@ function Form({
       setBodyChanged(false);
       return notify({ text: t.forms.nothingToSave });
     }
-    // Images that were added and are still used.
     const used = images.usedIn(next);
     const removed = base.path && path !== base.path ? [base.path] : [];
-    // The page's tags to the files in "Files" it newly refers to (the text as last saved against the text now), in the same commit.
     const autoRecordChanges = tagged
       ? autoTagChanges(
           recordsIn(env.files, config.fileRecords),
@@ -903,9 +746,7 @@ function Form({
           Array.isArray(saved.categories) ? (saved.categories as string[]) : [],
         )
       : [];
-    // The credit of an image from an app's source of images goes in its record, in the same commit as the image.
     const recordChanges = creditChanges(autoRecordChanges, recordsIn(env.files, config.fileRecords), config.fileRecords, creditedIn(used));
-    // The waiting version: the text of the form without `status`, with the time it already has.
     const waitingPath = viaDraft ? draftPath(isNew ? path : live.path) : '';
     const asDraft = (text: string) =>
       saveDraft({ path: isNew ? path : live.path, text, drafts: waiting ? { waiting: waiting.text } : {} }, next)[0].text ?? '';
@@ -917,7 +758,6 @@ function Form({
     const changes: Change[] = viaDraft
       ? [
           { path: waitingPath, content: waitingText, oid: waiting?.oid || null },
-          // A new page is made, as a draft, with its waiting version; one on the stored Scheduled becomes a draft.
           ...(isNew ? [{ path, content: next, oid: null }] : []),
           ...(legacyText !== undefined ? [{ path: live.path, content: legacyText, oid: live.oid || null }] : []),
           ...used.map((u) => ({ path: u.path, content: u.bytes, oid: null })),
@@ -959,10 +799,8 @@ function Form({
     setSaving(true);
     notify({ text: t.common.saving });
     try {
-      // A waiting version changes nothing on the website, so it is not waited for; a new page file is made too.
       const oids = await env.commit(message, changes, change, !viaDraft || isNew || legacyText !== undefined);
       if (viaDraft) {
-        // Kept as a waiting version: the page file, and so the website, is as it was.
         const draft = { path: waitingPath, oid: oids[waitingPath], text: waitingText };
         const kept = isNew
           ? { path, oid: oids[path], text: next }
@@ -992,7 +830,6 @@ function Form({
       env.onSaved(saved, {
         files: [
           ...others.map((f) => ({ ...f, oid: oids[f.path] })),
-          // The editor's own redirects are among its files (the others are loaded when needed).
           ...redirectChanges
             .filter((c) => c.path === REDIRECTS)
             .map((c) => ({ path: REDIRECTS, oid: oids[REDIRECTS], text: String(c.content) })),
@@ -1003,10 +840,7 @@ function Form({
         removed: [...removed, ...(foldWaiting && waiting ? [waiting.path] : [])],
       });
       notify({ text: savedText(change), kind: 'saved' });
-      // The version is now the one saved: the form as usual again.
       if (version) onVersion(null);
-      // A new address: the owner is told, in a dialog that stays until it is closed, that the old one now
-      // sends on to it, and where the redirects are.
       if (moved && !renaming) {
         void choose({
           title: t.forms.entry.movedTitle,
@@ -1020,7 +854,6 @@ function Form({
       }
       return true;
     } catch (e) {
-      // The server has a file with that name that this browser did not know: the same dialog as for a title it knows.
       if (e instanceof ConflictError && e.exists && isNew && !typed) {
         const chosen = await otherTitle(String(values.title), loaded, String(values.title));
         if (chosen) {
@@ -1035,13 +868,11 @@ function Form({
     }
   }
 
-  // What the page or post is called in messages and commits.
   const nameForMessages = () => {
     const what = `"${slugOf(live.path, collection.folder)}"`;
     const entry = kindAndName(collection.singular, String(initial.title ?? '').trim() || slugOf(live.path, collection.folder));
     return { what, entry, singular: asWritten(collection).singular };
   };
-  // Saves the files of an action that is not a save of the form (`Unpublish`, `Discard draft`) and keeps what the form holds in step.
   async function act(message: string, changes: Change[], change: string, onSite: boolean, done: (oids: Record<string, string>) => void) {
     setSaving(true);
     notify({ text: t.common.saving });
@@ -1057,9 +888,7 @@ function Form({
       setSaving(false);
     }
   }
-  // `Publish`: what is unsaved goes with it.
   async function publishNow() {
-    // The live version changed after the waiting changes were saved: publishing replaces it, so the owner is asked first.
     if (waiting && livePublished && (await liveChangedAfter())) {
       const answer = await choose({
         title: t.forms.versions.overwriteTitle,
@@ -1070,7 +899,6 @@ function Form({
     }
     return save(undefined, named(), 'publish');
   }
-  // Whether the page file was saved after the waiting version (when each was last saved; not known: no).
   async function liveChangedAfter() {
     if (!waiting) return false;
     try {
@@ -1081,7 +909,6 @@ function Form({
       return false;
     }
   }
-  // `Unpublish`: the page file becomes a draft; changes that wait stay.
   async function unpublishNow() {
     if (standard) return notify({ text: t.forms.versions.standardPage, error: true });
     const answer = await choose({
@@ -1104,9 +931,6 @@ function Form({
       env.onSaved(saved, { files: [], removed: [] });
     });
   }
-  // `Discard draft` (the list under the form) and `Discard` (the bar): what was changed since the page was published goes, saved (the waiting
-  // version, removed through the Worker's commit) or not (the form goes back to the file as last loaded or saved).
-  // `draft` false: `Discard`, the unsaved changes go and the saved draft stays; true: `Discard draft`, the saved draft goes.
   async function discardNow(draft = !!waiting) {
     if (draft ? !waiting : !dirty) return;
     const answer = await choose({
@@ -1116,7 +940,6 @@ function Form({
     });
     if (!answer) return;
     const { what, entry, singular } = nameForMessages();
-    // Back to the version that was being edited (`Discard`) or to the published one (`Discard draft`).
     const back = draft || !waiting || editsLive ? live : { ...live, text: waiting.text };
     const reset = () => {
       setEditing(waiting && !draft && editsLive ? 'live' : 'waiting');
@@ -1127,7 +950,6 @@ function Form({
       setEra((n) => n + 1);
     };
     if (!draft || !waiting) {
-      // Nothing is saved to remove: the form is the saved page again (its undo starts again with the new text editor).
       reset();
       notify({ text: t.forms.versions.discarded(entry) });
       return;
@@ -1139,7 +961,6 @@ function Form({
       env.onSaved(live, { files: [], removed: [waiting.path] });
     });
   }
-  // The switch: edits the live page or the waiting changes; what is unsaved is asked about first.
   async function switchTo(id: string) {
     const to = id === 'live' ? 'live' : 'waiting';
     if (!waiting || to === (editsLive ? 'live' : 'waiting')) return;
@@ -1159,9 +980,7 @@ function Form({
     setBody(splitFrontmatter(shownFile.text).body);
     setEra((n) => n + 1);
   }
-  // When the waiting version goes live, if it has a time.
   const scheduledAt = waiting ? timeOf(waiting.text) : undefined;
-  // `Schedule`: a date and a time to pick; what is unsaved is saved as the waiting version with it.
   async function scheduleNow() {
     const answer = await choose({
       title: t.forms.versions.scheduleTitle,
@@ -1174,7 +993,6 @@ function Form({
       return notify({ text: t.forms.versions.scheduleNeedsFuture, error: true });
     return save(undefined, named(), 'schedule', answer.text);
   }
-  // `Cancel schedule`: the waiting version stays, without its time.
   async function cancelSchedule() {
     if (!waiting) return;
     const { what, entry, singular } = nameForMessages();
@@ -1195,7 +1013,6 @@ function Form({
     { label: t.forms.versions.schedule, onClick: scheduleNow },
     ...(scheduledAt ? [{ label: t.forms.versions.cancelSchedule, onClick: cancelSchedule }] : []),
   ];
-  // The section *Danger*: each row only when it can act, each asking first.
   const dangerRows: { label: string; icon?: string; onClick: () => void; filled?: boolean }[] = isNew
     ? []
     : [
@@ -1218,9 +1035,6 @@ function Form({
           actions: [...scheduleRows, ...(dirty ? [] : [{ label: t.forms.versions.unpublish, onClick: unpublishNow }])],
         };
 
-  // "Preview": the page or post with what is changed in the form; a new one, or one whose layout is changed in the
-  // form (a field with `layout`, the template), in the page of another one of its kind saved with that layout, with
-  // all of the form put in it (pagePreview.tsx).
   const [openPreview, previewPage] = usePagePreview(file.path || `new/${collection.id}`, preview, formTitle);
   const showPreview = () =>
     openPreview(() => {
@@ -1235,7 +1049,6 @@ function Form({
               : String(data[f.name] || '') === String(values[f.name] || ''),
         );
       const changes = (...names: string[]) => isNew || relaid || !livePublished || changed.some((f) => names.includes(f.name));
-      // A draft is not on the site yet (its address answers 404), so it too is shown in the page of a published one.
       const others =
         isNew || relaid || !livePublished
           ? env.files
@@ -1248,15 +1061,12 @@ function Form({
               .slice(0, 5)
           : [];
       const markdown = bodyChanged ? text.current?.markdown() : null;
-      // A page's H1 is at the top of its text (pageH1); a blog post's is its title.
       const h1 = collection.blocks ? pageH1(markdown ?? parts.body) : undefined;
       return {
         shell: isNew || !livePublished || (relaid && others.length) ? others : url,
         heading: h1?.heading ?? (changes('title', 'heading') ? String(values.heading || named().title) : undefined),
         headingHtml: h1?.html,
-        // A post has an image field (a page has its images in its text); the preview splits only a post's lead.
         post: collection.fields.some((f) => f.name === 'image'),
-        // A post's image at the top.
         image:
           collection.fields.some((f) => f.name === 'image') && changes('image', 'imageAlt', 'imageDecorative')
             ? values.image
@@ -1267,8 +1077,6 @@ function Form({
                 }
               : null
             : undefined,
-        // Always the text in the form, saved or not: the site's own page may not be rebuilt yet after a save, and would then lack
-        // what the editor shows (a section's background).
         body: markdown ?? shown?.body ?? parts.body,
         data: {
           lists: env.lists,
@@ -1282,20 +1090,14 @@ function Form({
       };
     });
 
-  // A post planned for a time gets that day as its date, so it comes out as the newest.
   const onChange = (f: Field, v: unknown) => {
     set(f.name, v);
     if (f.name === 'publishAt' && /^\d{4}-\d{2}-\d{2}T/.test(String(v)) && collection.fields.some((d) => d.name === 'date'))
       set('date', String(v).slice(0, 10));
   };
-  // The fields in use (Field.only).
-  // A field of the theme's templates (Field.offered) shows the options the theme offers, and while only one is left that
-  // one, not changed here (templateFieldOf). A page's title writes its H1 (onTitle).
   const field = (f: Field) => {
-    // Draft or published is no field: `Publish`, `Unpublish` and the status line say it (a stored `scheduled` is migrated with `Schedule`).
     if (f.name === 'status' || f.name === 'publishAt') return false;
     if (!inUse(f, collection.fields, values)) return false;
-    // A new page has no title field: its H1 is its title, typed in the text (the field comes with the saved page).
     if (f.name === 'title' && collection.blocks && isNew) return false;
     const shown = f.offered ? templateFieldOf(f, env.files, values[f.name]) : f;
     if (!shown) return false;
@@ -1304,8 +1106,6 @@ function Form({
     return <FieldInput key={f.name} field={shown} value={value} onChange={change} />;
   };
 
-  // A blog post's head in the text, in the order of the site's PostHeader: the title, the author, the image at the top (tap to
-  // change) with its text, then a row of facts, the date and the tags.
   const headField = (name: string) => collection.fields.find((f) => f.name === name);
   const titleField = headField('title');
   const author = env.site.contact;
@@ -1486,10 +1286,8 @@ function Form({
   );
 }
 
-// A time as the owner reads it ("Nov 20 at 8:00 AM"), from the Danish time the file has.
 const timeText = (local: string) => when(new Date(untilTime(local) ?? 0));
 
-// The top bar's line under the title: what the page is on the website, and when it was last changed.
 function versionStatus({
   state,
   editsLive,
@@ -1501,15 +1299,12 @@ function versionStatus({
   autosave,
 }: {
   state: 'draft' | 'published' | 'waiting';
-  /** The live page is being edited while changes wait. */
   editsLive?: boolean;
-  /** When the waiting version goes live ("2026-11-20T08:00"), if it has a time. */
   scheduledAt?: string;
   savedAt?: Date | null;
   saving: boolean;
   deleting?: boolean;
   isNew?: boolean;
-  /** Changes to a page that can wait are not saved yet: how autosave is doing (useAutosave.ts). */
   autosave?: AutosaveState;
 }) {
   if (deleting || saving) return savedStatus({ savedAt, saving, deleting, isNew });
@@ -1523,6 +1318,5 @@ function versionStatus({
   return savedAt ? t.forms.versions.publishedLine(when(savedAt)) : undefined;
 }
 
-// A page's text with a post's new file name in its blocks with blog posts ("Blog posts", `picked`).
 const pickedRenamed = (text: string, was: string, name: string) =>
   text.replace(/^<div data-block="posts".*$/gm, (line) => line.replaceAll(`&quot;${was}&quot;`, `&quot;${name}&quot;`));

@@ -1,8 +1,3 @@
-// The site's own kinds of promotion drawn beside their form in the editor. A pop-up ("Promotion", the
-// kind "Pop-up") as it looks on the site: the theme's box (PopupView.tsx, the same as Popup.astro shows on the
-// site) with the image, heading and text, and its button: "Book an appointment", "Call" with the number, a page by its name,
-// or "Download PDF", with the button's own text when it has one; and an app's kind with a part in it (Mailchimp's
-// signup, drawPart: FolderCollection.drawPart). Links and buttons are only drawn.
 import type { BlockData } from '../src/blocks';
 import type { KindPart } from '../src/schema';
 import { buttonsOf } from '../src/standard/buttons/view';
@@ -15,7 +10,6 @@ import List, { ListItem } from '@theme/ui/List';
 import type { PopupButtonView } from '@theme/components/PopupButton';
 import { siteT } from '../src/i18n';
 
-// Its button, as the editor has the site's targets and pages.
 function buttonOf(p: Record<string, any>, data: BlockData): PopupButtonView | undefined {
   const own = String(p.label ?? '').trim();
   if (p.button === 'file') return { file: { href: '', label: own || 'Download PDF' } };
@@ -24,7 +18,6 @@ function buttonOf(p: Record<string, any>, data: BlockData): PopupButtonView | un
   return { buttons: buttonsOf([{ to: p.button, label: own, href: p.href, kind: 'filled', icon }], data) };
 }
 
-/** A pop-up, of the list's own kind or (`part`) an app's with its part under the text. */
 export function drawPopup(p: Record<string, any>, data: BlockData, part?: KindPart) {
   const popup = {
     slug: 'preview',
@@ -36,7 +29,6 @@ export function drawPopup(p: Record<string, any>, data: BlockData, part?: KindPa
       .filter(Boolean),
     button: buttonOf(p, data),
   };
-  // An app's kind that opens as the theme's bottom sheet (its View.tsx's `surface`): the sheet drawn as it is, with the part inside.
   if (part?.surface === 'bottom-sheet')
     return (
       <div className="mo-is-not-prose mo-popup-preview">
@@ -52,11 +44,6 @@ export function drawPopup(p: Record<string, any>, data: BlockData, part?: KindPa
   );
 }
 
-// An action bar ("Promotion", the kind "Action bar") as it looks on a phone (ActionBar.astro in the
-// theme): the same standard bottom sheet (BottomSheet, .mo-action-bar.mo-is-drawn in styles/site-action.css: in its place,
-// a phone wide) with the same toolbar row in it, its one or two items side by side, each a text (a list row of two lines: its heading over its text) or a button, the first button filled, the buttons with their own texts or those of their target
-// ("Book an appointment", "Call"), of what they open (a pop-up's heading, an app's booking sheet: "Book an appointment") or of their
-// page; the calendar for what books, the phone for "Call", the arrow after a page or a pop-up.
 export function drawActionBar(p: Record<string, any>, data: BlockData) {
   const pageName = (href: string) =>
     [...(data.relations.fixed ?? []), ...(data.relations.pages ?? [])].find((o) => o.value === href)?.label;
@@ -84,7 +71,6 @@ export function drawActionBar(p: Record<string, any>, data: BlockData) {
             );
           const own = String(b.label ?? '').trim();
           const opens = b.to === 'promotion' ? data.relations.promotions?.find((o) => o.value === b.open) : undefined;
-          // What it does: "Book an appointment" also for a promotion that stands for it (an app's booking sheet).
           const to = opens?.as ?? b.to;
           const text =
             to === 'phone'

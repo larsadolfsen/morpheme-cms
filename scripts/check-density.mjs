@@ -1,15 +1,7 @@
-// Density (docs/superpowers/specs/2026-11-13-density-design.md, PR 5): a part that ignores the density step fails. The theme's parts are
-// listed here; each must write its height or its vertical padding with --mo-sys-density, as calc(<default> + var(--mo-sys-density) *
-// var(--mo-sys-density-step)); the one variable goes 0 to -3 (Large went in 0.19.5). Three more
-// rules: a part that alerts a person (snackbar, dialog) never reads it (never denser than Medium); a horizontal padding never reads density (owner rule: only height and vertical padding move); and a text size never does
-// (M3: "Text size shouldn't change as the container size scales"). Only base.css, global.css and editor.css set the person's or the
-// theme's step. The browser side (the sizes at each step, a target kept, the page editing area unchanged) is in check:screens.
-// Run by npm run check. A deliberate exception is an entry of EXEMPT with its reason.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { UI_PART_FILES, MATERIAL_FILES } from '../theme/styles/files.mjs';
 
-/** The parts that must read density: where their rule is, and which variable of the three groups they read. */
 export const PARTS = [
   { name: 'button', file: 'theme/styles/ui/buttons.css', selector: '.mo-button', reads: '--mo-sys-density' },
   { name: 'chip', file: 'theme/styles/ui/chips.css', selector: '.mo-chip', reads: '--mo-sys-density' },
@@ -48,19 +40,15 @@ export const PARTS = [
   },
 ];
 
-/** Parts that alert a person: never denser than Medium, so they do not read --mo-sys-density (M3: not "in components that alert a person of changes, such as snackbars or dialogs"). */
 export const FOCUSED = [
   { name: 'snackbar', file: 'theme/styles/ui/snackbar.css', selector: '.mo-snackbar' },
   { name: 'dialog', file: 'theme/styles/ui/dialog.css', selector: '.mo-dialog' },
 ];
 
-/** Files that may set the steps themselves. */
 const SETS_STEP = /^(theme\/styles\/(base|global)\.css|src\/editor\.css)$/;
 
-/** A deliberate exception: `${file}|${name}` with its reason. */
 export const EXEMPT = new Map();
 
-/** The text of every rule block whose selector list contains `selector` exactly. */
 export function blocksOf(css, selector) {
   const src = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   const out = [];
@@ -76,7 +64,6 @@ export function blocksOf(css, selector) {
   return out;
 }
 
-/** The problems in `files` (path to text). */
 export function findProblems(files) {
   const problems = [];
   for (const p of PARTS) {
@@ -117,7 +104,6 @@ export function findProblems(files) {
  * padding is often a token (--mo-comp-filled-text-field-container-height) that the rule reads. @param {URL} root */
 export function readStyles(root) {
   const files = {};
-  // The text field's height token (--mo-comp-filled-text-field-container-height) is in the ui tokens, so text-field.css reads them too.
   const tokenFolder = {
     'ui.css': 'ui',
     'text-field.css': 'ui',

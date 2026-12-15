@@ -1,4 +1,3 @@
-// The UI components page (`componentsPath`, pages/components.astro) is only for the demo and morpheme-staging: a site has none unless it sets the path.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

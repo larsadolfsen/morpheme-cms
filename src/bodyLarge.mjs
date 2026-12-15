@@ -1,6 +1,3 @@
-// An intro paragraph in the editor (lib/body-large.mjs: its HTML): the node `bodyLarge`, one block of plain text, read
-// from its line of HTML (remarkSiteBlocks in markdown.mjs) and written back as it. Exposes bodyLargeSchema. Depends on
-// Milkdown.
 import { $nodeSchema } from '@milkdown/kit/utils';
 import { alignClass, alignHtml } from '../lib/text-align.mjs';
 import { BODY_LARGE_CLASS, bodyLargeHtml } from '../lib/body-large.mjs';

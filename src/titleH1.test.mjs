@@ -1,5 +1,3 @@
-// Tests for src/titleH1.mjs: when a page's title and H1 are linked, and the H1 read and written in the editor's document.
-// Run: node --test src/titleH1.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema } from '@milkdown/kit/prose/model';
@@ -38,7 +36,6 @@ test('the title writes the H1 only while they are linked', () => {
   assert.equal(h1FromTitle('About', 'About', 'About us'), 'About us');
   assert.equal(h1FromTitle('', null, 'A'), 'A');
   assert.equal(h1FromTitle('About', 'Who we are', 'About us'), null);
-  // An emptied title leaves the heading, and one that already says so is left.
   assert.equal(h1FromTitle('A', 'A', ''), null);
   assert.equal(h1FromTitle('A', 'AB', 'AB'), null);
 });
@@ -48,7 +45,6 @@ test('the H1 writes the title only while they are linked', () => {
   assert.equal(titleFromH1('', null, 'About'), 'About');
   assert.equal(titleFromH1('About', '', 'B'), 'B');
   assert.equal(titleFromH1('Our story', 'About', 'About us'), null);
-  // An emptied or removed H1 leaves the title; the title already the same: nothing (no loop back).
   assert.equal(titleFromH1('About', 'About', ''), null);
   assert.equal(titleFromH1('About', 'About', null), null);
   assert.equal(titleFromH1('About us', 'About', 'About us'), null);
@@ -82,7 +78,6 @@ test('only the changed part is replaced, so marks and colours stay', () => {
     ['Hello big ', ''],
     ['world', 'blue'],
   ]);
-  // Typed inside the coloured word, the letters take its colour; removed, the rest keeps it.
   const inside = write(doc(heading(1, text('Hello '), text('world', blue))), 'Hello worlds');
   assert.equal(inside.firstChild.lastChild.text, 'worlds');
   assert.equal(write(doc(heading(1, text('Hello '), text('world', blue))), 'Hello wor').firstChild.lastChild.text, 'wor');

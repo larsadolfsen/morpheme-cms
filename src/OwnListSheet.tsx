@@ -1,11 +1,3 @@
-// `Edit list` (docs/superpowers/plans/2026-11-12-new-list.md, batch 6; the owner's decision of 13 November): a bottom sheet over the page of a list the owner
-// made, with its name, its fields (each with a name the owner can change and `Remove field`; `Add field` adds one of any kind, as many of a kind as wanted)
-// and `Delete list` at the bottom. A change is kept as the list's waiting version (the page's `change`, src/OwnListPage.tsx) and committed once, with the page's final
-// `Save` (the owner's decision of 14 November); only `Delete list` commits at once. A field belongs to the list and is on
-// by default; only the owner's own `Shown` switch hides it (`dropped`): its data stays in the items, and the sheet says in how many, with `Remove data`.
-// `Remove field` asks, then takes the field and its data out of every item (at the final `Save`). `Delete list` is refused while a page or an
-// app reads the list; else it asks, then deletes the entries and the definition in one commit (they stay in the history, under Deleted). The rules
-// are lib/ownList.mjs and lib/ownListEdit.mjs.
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { BottomSheet, Button, SheetBody, SheetTitle, SwitchRow, SupportingText, TextField, atLeastNow } from './ui';
 import { usePane } from './PaneHost';
@@ -36,22 +28,16 @@ export default function OwnListSheet({
   onDeleting,
   ref,
 }: {
-  /** `remove`: the list menu's `Delete list`, which asks and deletes without opening the sheet. */
   ref?: Ref<{ remove: () => void; add: (kind: string) => void }>;
   collection: OwnedList;
-  /** The list's definition as it is now, with the changes that are not saved. */
   definition: Definition;
-  /** The items in git, parsed (`{ path, data }`): what `Remove field` and `Remove data` count. */
   entries: { path: string; data: Record<string, unknown> }[];
-  /** The list is in git (a list that is not saved yet has nothing to delete there). */
   saved: boolean;
   files: RepoFile[];
   env: Env;
   open: boolean;
   onClose: () => void;
-  /** The definition changed (a field added, renamed, switched, or a name); `removed`: a field whose data is to go from every item at the final `Save`. */
   onChange: (next: Definition, removed?: string) => void;
-  /** The list is being deleted: the page stops saving it. */
   onDeleting: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -60,8 +46,6 @@ export default function OwnListSheet({
   const [busy, setBusy] = useState(false);
   const addAt = useRef<HTMLSpanElement>(null);
   const [adding, setAdding] = useState(false);
-  // From medium (600 dp) the list's settings are in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it
-  // the sheet from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -77,7 +61,6 @@ export default function OwnListSheet({
       setInPane(false);
     }
   }, [open]);
-  // The sheet or the pane goes (the page is told when the pane has gone, as it is when the sheet closes).
   const closeSheet = async () => {
     if (inPane) {
       await pane.close();
@@ -85,7 +68,6 @@ export default function OwnListSheet({
     } else dialog.current?.close();
   };
   useEffect(() => setLabel(definition.label), [definition.label]);
-  // (Hooks first: the handle is made before the sheet decides it has nothing to show.)
 
   useImperativeHandle(ref, () => ({
     remove: () => void deleteList(),
@@ -113,9 +95,7 @@ export default function OwnListSheet({
     const all = filesOfList(files, collection.folder);
     if (!(await ask(t.ownList.deleteAsk(definition.label, entries.length), t.common.delete, true))) return;
     onDeleting();
-    // The changes that are not saved go with the list; nothing asks about them on the way out.
     setUnsaved(false);
-    // A list that was never saved is not in git: nothing is committed.
     if (!saved) {
       void closeSheet();
       location.hash = '#lists';
@@ -141,7 +121,6 @@ export default function OwnListSheet({
     }
   }
 
-  // What the list has: its name, its fields and Delete list.
   const body = (
     <>
       <TextField
@@ -172,7 +151,6 @@ export default function OwnListSheet({
                 label={t.ownList.shown}
                 selected={!off}
                 disabled={busy}
-                // The owner's own choice, on for every new field. Off: nothing to keep when no item has data for it, so it is removed at once; else it is hidden until the data is removed.
                 onChange={(selected) =>
                   onChange(
                     selected || heldBy(entries, f.id) > 0
@@ -251,7 +229,6 @@ export default function OwnListSheet({
   );
 }
 
-/** A field's name: typed, and saved when the box is left or Enter is pressed. */
 function FieldName({ kind, value, disabled, onSave }: { kind: string; value: string; disabled: boolean; onSave: (name: string) => void }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);

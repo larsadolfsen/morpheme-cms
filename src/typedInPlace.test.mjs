@@ -1,4 +1,3 @@
-// Tests for src/typedInPlace.mjs. Run: node --test src/typedInPlace.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { typedInPlace } from './typedInPlace.mjs';

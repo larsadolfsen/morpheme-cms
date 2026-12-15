@@ -1,9 +1,3 @@
-// What a tab list (Tabs.tsx with `label`, a role="tablist" of <button role="tab">) does on the site: a tab shows its
-// panel (aria-controls, the panel's id) and hides the others' (hidden), and is the open one (aria-selected); the row is
-// one stop for Tab, and the arrow keys, Home and End move to another tab and open it (WAI-ARIA's tabs pattern), which
-// is scrolled into view when the row is scrollable. Tabs that are links (the bar of "Mobile menu") lead to their pages and
-// are left alone. Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without a tab list it
-// does nothing.
 export default function tabs() {
   document.querySelectorAll<HTMLElement>('.mo-tabs[role="tablist"]').forEach((list) => {
     const all = () =>
@@ -16,14 +10,12 @@ export default function tabs() {
         const panel = tab.getAttribute('aria-controls');
         if (panel) document.getElementById(panel)?.toggleAttribute('hidden', !on);
       }
-      // Only the row scrolls, never the page.
       if (!scroll) return;
       const tab = to.getBoundingClientRect();
       const row = list.getBoundingClientRect();
       if (tab.left < row.left) list.scrollLeft -= row.left - tab.left;
       else if (tab.right > row.right) list.scrollLeft += tab.right - row.right;
     };
-    // As drawn: the panels of the tabs that are not open hidden.
     const first = all().find((tab) => tab.getAttribute('aria-selected') === 'true') ?? all()[0];
     if (first) open(first, false);
 

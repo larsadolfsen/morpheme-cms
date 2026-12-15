@@ -1,6 +1,3 @@
-// `morpheme ci-build`, the Cloudflare build command: takes the content lane (Prettier on the changed files, the editor's
-// checks, the build) when only content changed since the live commit, else the full lane (npm run check, the build).
-// Exposes decideLane; running the file does the build. Depends on lib/build-lane.mjs, site/live-diff.mjs, step-command.mjs.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,7 +9,6 @@ import { changedSinceLive } from '../site/live-diff.mjs';
 import { installForBuild, installMessages, bindingMessages, writeInstalls } from './build-install.mjs';
 import { stepCommand } from './step-command.mjs';
 
-/** The version of this package, the CMS the site has installed. */
 function installedVersion() {
   try {
     return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version;
@@ -21,7 +17,6 @@ function installedVersion() {
   }
 }
 
-/** The contracts this CMS reads. */
 const ownContracts = () => ({ theme: THEME_API, apps: [...APP_APIS] });
 
 /**
@@ -58,7 +53,6 @@ export async function decideLane({ cwd, fetch = globalThis.fetch, env = process.
   }
   let config;
   try {
-    // Loaded as check-content.mjs does, from the site's root (siteConfig.mjs reads the working directory).
     ({ config } = await import('../site/siteConfig.mjs'));
     if (!(env.MORPHEME_LIVE_URL || config?.domain) || !config?.repo?.branch) throw new Error('no address or branch');
   } catch {
@@ -76,7 +70,6 @@ export async function decideLane({ cwd, fetch = globalThis.fetch, env = process.
   return { ...laneFor(paths, settings, reason), paths, siteUrl, cmsChanged, liveContracts, liveInstalls };
 }
 
-/** Runs a command with the output shown and stops the build with its exit code when it fails. */
 function step(tool, args, env = process.env) {
   console.log(`ci-build: ${[tool, ...args].join(' ')}`);
   const [command, commandArgs] = stepCommand(tool, args, { env });
@@ -84,7 +77,6 @@ function step(tool, args, env = process.env) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
-/** The update's install step: the store themes and apps this CMS does not accept replaced by the store's versions it does, or the build stopped naming the item. */
 async function installStep(cwd, lane) {
   if (!needsInstallStep(lane)) return writeInstalls(cwd, [], installedVersion());
   const { config } = await import('../site/siteConfig.mjs');
@@ -122,8 +114,6 @@ async function main() {
     step('npm', ['run', 'check:editor']);
   }
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
-  // The live site serves the image sizes and video stills of the last build; the build takes the unchanged ones from it
-  // (lib/variant-record.mjs); siteUrl is the live address decideLane used, so MORPHEME_LIVE_URL, when set, wins.
   step('npm', ['run', 'build'], { ...process.env, MORPHEME_CONTENT_CHECKED: head, ...(siteUrl ? { MORPHEME_LIVE_URL: siteUrl } : {}) });
 }
 

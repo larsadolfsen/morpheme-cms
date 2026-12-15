@@ -1,4 +1,3 @@
-// "Business" and "Blocks" (CompanyForm.tsx), and "Appearance" › "Logo and favicon" (BrandForm.tsx, brand.ts).
 export const company = {
   noChanges: 'There are no changes to save',
   preview: 'Preview',
@@ -13,12 +12,10 @@ export const company = {
     iconHint: 'The icon in the browser tab.',
     newIcon: 'Change favicon',
     iconFromLogo: 'Create from logo',
-    /** brand.ts */
     svgUnreadable: 'The SVG file couldn’t be read',
     cannotOpen: 'The image couldn’t be opened. Use an SVG, PNG, JPEG, or WebP image.',
     notReady: 'The image couldn’t be prepared',
   },
-  /** The commits, in the site's language (siteT). */
   commit: {
     edit: (part: string) => `Editor: edit ${part}`,
     brand: (logo: boolean, icon: boolean) => `Editor: new ${[logo && 'logo', icon && 'favicon'].filter(Boolean).join(' and ')}`,

@@ -1,7 +1,3 @@
-// The size of the text of list items (lib/text-sizes.mjs): the mark textSize over the text of the items the selection touches, so a size
-// picked in a list keeps the list. Pure ProseMirror, no browser: MarkdownEditor.tsx and the tests use it.
-
-// The text of the list items the selection touches (the cursor: its own item's text): the range of each paragraph of them.
 function listTextRanges(state) {
   const { from, to, empty, $from } = state.selection;
   const ranges = [];

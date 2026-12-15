@@ -1,11 +1,3 @@
-// "Parts" › "UI components" (BlockParts.tsx), the group "Dialogs, sheets and carousel": the theme's dialog, bottom sheet and
-// carousel (packages/editor/theme/ui/, through @site/editor) as the site draws them, with made-up texts and the plain
-// image: a basic dialog, one with an icon, a list and a divider, the container alone (a pop-up's box); the modal bottom sheet, three times, one per wide (a button opens it in a real dialog: on a phone at
-// half height, pulled up to full height; on a computer a dialog, a side sheet or a sheet with margins) and the standard
-// one collapsed, half expanded and expanded (and with the resize and collapse buttons) at the bottom of a frame with a
-// page behind it (it can be dragged and tapped there, as on the site; from the medium width they become a side sheet,
-// and one with wide="sheet" stays a sheet); and the carousel in each of Material's
-// layouts. The modal sheet, the standard sheet and the carousels do something here; the other buttons lead nowhere.
 import type { ReactNode } from 'react';
 import { SiteBottomSheet, SiteButton, SiteCard, SiteCarousel, SiteCheckbox, SiteDialog } from './themeUi';
 import ModalSheetSample from './ModalSheetSample';
@@ -18,7 +10,6 @@ import { t } from './i18n';
 const say = t.parts.screens.containment;
 const numbers = [1, 2, 3, 4, 5, 6];
 
-/** A label over an example: what the example shows. */
 function Shown({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mo-editor-contain-example" {...named(label)}>
@@ -28,8 +19,6 @@ function Shown({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The image with its number as the theme draws a carousel item (the label on its scrim, title-medium), which fades and keeps its inset as its item shrinks
- * through the theme's own data attributes (data-carousel-fade, data-carousel-inset, carouselLayout.ts). */
 function Image({ n }: { n: number }) {
   return (
     <span className="mo-block-carousel__item">
@@ -77,7 +66,6 @@ function Dialogs() {
 }
 
 function BottomSheets() {
-  // The frame holds the sheet (contain: layout) and is as high as a phone screen to it (a size container).
   const frame = (label: string, sheet: ReactNode) => (
     <Shown label={label}>
       <div className="mo-editor-contain-frame">
@@ -211,7 +199,6 @@ function Carousels() {
           items={numbers.map((n) => ({
             key: String(n),
             label: say.image(n),
-            // M3's four printed ratios in turn: 16:9, 9:16, 1:1, 3:4.
             aspect: [16 / 9, 9 / 16, 1, 3 / 4][(n - 1) % 4],
             focusable: true,
             content: <Image n={n} />,

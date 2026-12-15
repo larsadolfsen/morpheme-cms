@@ -1,6 +1,3 @@
-// The file records (src/data/files/<id>.json): which tags a file in Filer has and which were removed from it, one record per file address.
-// Reads them from the editor's files, gives the changes (as env.commit takes them) a save, rename or delete makes, checks them, and finds the record of a deleted file. Pure, so node --test can run it.
-// Uses fileTags.mjs (isEmpty).
 import { emptyRecord, isEmpty, withCredit } from './fileTags.mjs';
 
 /**

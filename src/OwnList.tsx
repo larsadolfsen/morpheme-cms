@@ -1,7 +1,3 @@
-// The page of a list the owner made (`#list/<id>`; the owner's decision of 14 November: "Dynamic lists should work like testimonials, except the user decides what
-// fields it has"): the same list page (Library.tsx `List`) and the same item page (DataForm.tsx) as the testimonials have, with the fields of the list's own
-// definition. What is new here is only the list's menu (`Edit list`, `Delete list`), its sheet, and the waiting version: making the list and adding or changing
-// its fields is kept (src/listDraft.ts) until a `Save`, the page's own or an item's (App.tsx adds the waiting definition to that commit).
 import { useMemo, useRef, useState } from 'react';
 import { Icon, type IconComponent as PhosphorIcon } from './icon';
 import { config } from '@site/editor';
@@ -20,7 +16,6 @@ import { definitionText, entriesIn } from '../lib/ownListEdit.mjs';
 import { definitionPath, discardListDraft, editListDraft, listDraftOf, pendingOf, useListDrafts } from './listDraft';
 import type { Env } from './App';
 
-/** The icons of the menu, drawn by name in the pack in use (src/icon.tsx). */
 const named = (name: string) =>
   (({ size, className }: { size?: number | string; className?: string }) => (
     <Icon name={name} size={Number(size) || 24} className={className} />
@@ -31,7 +26,6 @@ const Trash = named('delete');
 
 type Definition = { version: 2; label: string; fields: { id: string; kind: string; label?: string }[]; dropped: string[] };
 
-/** `files` are the site's files with the waiting definition in place (withListDrafts); `saved` are git's. */
 export default function OwnList({ id, files, saved, env }: { id: string; files: RepoFile[]; saved: RepoFile[]; env: Env }) {
   const folder = `${config.folders.data}/${id}`;
   const draft = listDraftOf(id);
@@ -42,7 +36,6 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
   const collection = useMemo(() => ownListOf(id, definition), [JSON.stringify(definition)]);
   const pending = !!draft;
   const [saving, setSaving] = useState(false);
-  // The button that opened the menu: the top bar and the page's title row both draw `menuButton`, and only one is shown.
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -50,11 +43,9 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
   const sheet = useRef<{ remove: () => void; add: (kind: string) => void }>(null);
   const without = draft?.without ?? [];
 
-  /** A change to the definition (the sheet's): kept as the waiting version. */
   const change = (next: Definition, removed?: string) =>
     editListDraft(id, definitionText(next), removed && !without.includes(removed) ? [...without, removed] : without);
 
-  /** `Save`: the waiting definition and what it takes out of the items, as one commit. */
   async function save(): Promise<boolean> {
     const changes = pendingOf(id, saved);
     if (!changes.length) return (discardListDraft(id), true);
@@ -80,10 +71,8 @@ export default function OwnList({ id, files, saved, env }: { id: string; files: 
     }
   }
   useUnsavedGuard(pending, save, () => discardListDraft(id));
-  // The list's own screens (an item, a new item) are part of it: going to one keeps what waits, and the next save takes it along.
   useFormPages([`list/${id}`, `new/${id}`, ...entriesIn(saved, folder).map((e: { path: string }) => e.path)]);
 
-  // The items as git has them, minus the fields whose data is to go, for what `Remove field` counts.
   const entries = entriesIn(saved, folder).map((e: { path: string; data: Record<string, unknown> }) => ({
     ...e,
     data: Object.fromEntries(Object.entries(e.data).filter(([k]) => !without.includes(k))),

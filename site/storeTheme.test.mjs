@@ -1,5 +1,3 @@
-// What is wrong with a store theme's CSS imports: only the CMS and its own files are allowed.
-// Run with `node --test packages/editor/site/*.test.mjs` (part of npm run check).
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { storeImportProblems } from './storeTheme.mjs';

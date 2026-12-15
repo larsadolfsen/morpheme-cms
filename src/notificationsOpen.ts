@@ -1,6 +1,3 @@
-// Whether the notifications' side sheet (Notifications.tsx) is open, for the sheet and the bell in the top bar that opens
-// it (Screen.tsx NotificationsButton). Not remembered. Exposes openNotifications, closeNotifications, useNotificationsOpen.
-// The value is an openFlag.mjs flag.
 import { useSyncExternalStore } from 'react';
 import { createFlag } from './openFlag.mjs';
 

@@ -1,4 +1,3 @@
-// Tests templateRoundTripProblem (template-round-trip.mjs) with the real writeFields and templateWritten.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { writeFields } from '../src/frontmatter.mjs';

@@ -1,18 +1,4 @@
 #!/usr/bin/env node
-// A still from each video from YouTube and Vimeo on the site, shown behind its play button
-// (packages/editor/lib/video.mjs). Runs before `npm run build` and `npm run dev`, after
-// packages/editor/scripts/responsive-images.mjs.
-//
-// The videos are found in the texts (src/content/) and the data files (src/data/): the video blocks
-// and the code from YouTube and Vimeo to embed them (videoOf, packages/editor/lib/video-id.mjs). For a
-// video from YouTube, its largest still is fetched (maxresdefault, else sddefault or hqdefault, which
-// have black bars above and below); for one from Vimeo, the still Vimeo gives for it. Each is cut to
-// 16:9 and written as webp to public/images/_video/<site>-<id>-480.webp and -960.webp, so a visitor
-// gets it from the site and nothing from Google or Vimeo until the video is played.
-// A video whose still cannot be fetched (no network, a removed video) keeps the plain box. Generated
-// files are git-ignored and fetched once. The record public/images/_variants.json (lib/variant-record.mjs) says which video, sizes
-// and quality each still was made with; a still that is missing is taken from the live site (MORPHEME_LIVE_URL, set by
-// `morpheme ci-build`) when its record matches, before YouTube or Vimeo are asked.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -82,7 +68,6 @@ for (const [name, video] of videos) {
       () => true,
       () => false,
     );
-    // A still from an earlier build has no record: it is kept as long as it exists (it is fetched once).
     if (exists && (previous[rel] === undefined || previous[rel] === keys[i])) continue;
     if (live[rel] === keys[i] && (await takeFromLive(LIVE, rel, outs[i]))) {
       fromLive++;
@@ -97,7 +82,6 @@ for (const [name, video] of videos) {
       continue;
     }
     for (const [i, w] of WIDTHS.entries())
-      // cover: the 4:3 stills lose their black bars, which are exactly the parts outside 16:9.
       await sharp(image)
         .resize(w, Math.round((w * 9) / 16), { fit: 'cover' })
         .webp({ quality: QUALITY })

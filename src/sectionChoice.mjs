@@ -1,8 +1,5 @@
-// The Appstore's three sections (Themes, Connectors, Plugins): which apps each lists and which one opens first (pure).
-// Exposes SECTIONS, filterByRole(list, role), readSection(storage), saveSection(storage, section), serviceOf(app), mcpOf(mcp); used by StoreSections.tsx and AppList.tsx.
 import { roleOf } from '../lib/storeCategories.mjs';
 
-/** The sections, in the order of the switch. */
 export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins']);
 
 /** @typedef {typeof SECTIONS[number]} Section */
@@ -13,7 +10,6 @@ export const SECTIONS = /** @type {const} */ (['themes', 'connectors', 'plugins'
  */
 export const isSection = (id) => SECTIONS.includes(/** @type {Section} */ (id));
 
-/** The section opened first when none is kept. */
 export const FIRST_SECTION = 'plugins';
 
 const KEY = 'morpheme-store-section';

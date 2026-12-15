@@ -1,13 +1,8 @@
-// Tests headerPreview.mjs: what the header's settings in the form change (headerDraft), and those changes put into a page
-// drawn as Header.astro and MobileNav.astro draw it (swapHeader). jsdom stands in for the browser's DOM.
-// Run: node --test src/headerPreview.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { headerDraft, swapHeader } from './headerPreview.mjs';
 
-// A page with the header as the site draws it: the menu button at the start, an item without and one with sub-items, the
-// phone icon, and the bar of "Mobile menu".
 const PAGE = `<!doctype html><html><body>
 <header data-editor="header"><div data-header-row>
   <div data-editor="header-menu" class="start-class"><button>Menu</button></div>

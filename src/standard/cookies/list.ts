@@ -1,9 +1,3 @@
-// "Cookies", the list the standard block "Cookie list" brings: one file per cookie in the site's data (config.cookieList),
-// under "Lists" on every site, each with its name (`*` for the rest of it), who sets it, what for, how long it lasts
-// and its category (lib/cookieCategories.mjs: necessary, or one the visitor says yes to in the cookie banner). An app's cookies come and go with it, and the app "Cookiescanner"
-// adds those it finds (cookieList.ts). The site reads them for the block (StandardSite.cookies, the site's
-// packages/editor/site/cookieList.ts).
-// Made with the texts of a language: the editor's for the screens, the site's (siteT) for the commits (site.ts).
 import { config } from '@site/config';
 import { COOKIE_CATEGORIES } from '../../../lib/cookieCategories.mjs';
 import type { Messages } from '../../i18n';
@@ -22,10 +16,8 @@ export default function cookiesList(say: Messages): OwnedList {
     folder: config.cookieList,
     deletable: true,
     slugFrom: 'name',
-    // Who sets it, with its name under it, so the list is by provider.
     summary: (d) => String(d.provider ?? ''),
     detail: (d) => String(d.name ?? ''),
-    // One the app "Cookiescanner" added (`new`, cookieList.ts) first, marked, until it is saved.
     fresh: {
       field: 'new',
       heading: own.fresh,

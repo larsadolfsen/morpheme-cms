@@ -1,8 +1,3 @@
-/**
- * Tests for the CMS version short form logic.
- * Exposes test cases for `shortVersion`.
- * Depends on `node:test`, `node:assert/strict`, and `./cmsVersionView.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { shortVersion } from './cmsVersionView.mjs';

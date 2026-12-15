@@ -1,8 +1,3 @@
-// The editor's preview of the header (HeaderSettings.tsx): what the header's settings in the form change (headerDraft),
-// and those changes put into the site's page (swapHeader), in the parts Header.astro and MobileNav.astro mark with
-// data-editor: the menu's items (header-nav), the menu button (header-menu) and its side, the bar of "Mobile menu"
-// (mobile-nav) and the call to action (header-cta: the phone number and the button). Exposes headerDraft and swapHeader. Uses site/header.mjs; a DOM (the
-// browser's, jsdom in the tests), no React: what the theme's components draw comes in as HTML.
 import { headerOf, sortedNav } from '../site/header.mjs';
 
 /** @typedef {import('../site/header.mjs').NavLink} NavLink */
@@ -22,12 +17,10 @@ import { headerOf, sortedNav } from '../site/header.mjs';
  * @typedef {{ nav?: NavItem[] | null, mobileNav?: NavLink[], menuSide?: 'start' | 'end', cta?: HeaderCta }} HeaderDraft
  */
 
-// As site/site.ts reads the files: the menu's items unless it is off, the bar's links while it is on.
 /** @param {Record<string, any>} menu */
 const navOf = (menu) => (menu.enabled !== false ? sortedNav(menu.items ?? []).map(linkOf) : null);
 /** @param {Record<string, any>} mobileMenu */
 const mobileNavOf = (mobileMenu) => (mobileMenu.enabled ? (mobileMenu.items ?? []).map(linkOf) : []);
-// An item with only what the header shows of it.
 /** @param {Record<string, any>} item @returns {NavItem} */
 const linkOf = ({ label = '', href = '', children }) =>
   children?.length ? { label, href, children: children.map(linkOf) } : { label, href };
@@ -64,7 +57,6 @@ export function headerDraft(saved, now) {
 /** @param {ParentNode} doc @param {string} name @returns {HTMLElement | null} */
 const part = (doc, name) => doc.querySelector(`[data-editor="${name}"]`);
 
-// As Header.astro marks the open page: its own address, or a page under it (not the front page's).
 /** @param {string} current @param {string} href */
 const isActive = (current, href) => current === href || (href !== '/' && current.startsWith(href));
 
@@ -84,8 +76,6 @@ function fromHtml(doc, html) {
   return box.content;
 }
 
-// The menu's items, each drawn as one of the page's: an item with sub-items as one that has them (its button and menu),
-// else as one without. A page whose menu has neither keeps it as it is.
 /** @param {HTMLElement} nav @param {NavItem[]} items @param {HeaderTheme} theme */
 function drawNav(nav, items, theme) {
   const list = nav.querySelector('ul');
@@ -124,8 +114,6 @@ function drawNav(nav, items, theme) {
   list.replaceChildren(...drawn);
 }
 
-// The bar of "Mobile menu": its links as its tabs, the first one's look; a page without the bar gets the theme's empty one at
-// the end of the header, where MobileNav.astro is.
 /** @param {Document} doc @param {NavLink[]} links @param {HeaderTheme} theme */
 function drawMobileNav(doc, links, theme) {
   let bar = part(doc, 'mobile-nav');
@@ -161,7 +149,6 @@ export function swapHeader(doc, draft, theme) {
   } else if (draft.nav && nav) drawNav(nav, draft.nav, theme);
   if (draft.mobileNav) drawMobileNav(doc, draft.mobileNav, theme);
   if (draft.cta && theme.cta !== undefined) part(doc, 'header-cta')?.replaceWith(fromHtml(doc, theme.cta));
-  // The menu button first in the header's row, or last (after the call to action).
   if (draft.menuSide && menu?.isConnected && menu.parentElement) {
     menu.className = theme.menuClass[draft.menuSide];
     if (draft.menuSide === 'start') menu.parentElement.prepend(menu);

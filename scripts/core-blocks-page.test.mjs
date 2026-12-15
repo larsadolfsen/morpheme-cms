@@ -5,7 +5,6 @@ import { NOT_COPIED } from './test-site.mjs';
 
 test('The system test page has every core block, so a new block must be added to it', () => {
   const page = coreBlocksPage();
-  // By the markup, not blocksIn: that reads a block from before as the block it became.
   const used = new Set([...page.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1]));
   const types = coreBlockTypes();
   assert.ok(types.length >= 14, 'the core blocks are found');

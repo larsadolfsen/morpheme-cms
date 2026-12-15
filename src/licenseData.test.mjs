@@ -1,5 +1,3 @@
-// Tests for splitCms in src/licenseData.ts: the CMS's own licence is pulled out of the works the editor and the site bring.
-// Run: node --test packages/editor/src/licenseData.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PACKAGE } from '../lib/cms-version.mjs';

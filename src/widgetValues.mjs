@@ -1,6 +1,3 @@
-// Pure helpers for a placed widget's settings (WidgetSettings.tsx): the values the form starts with, and the values the
-// placement keeps. No React, so it runs under node --test.
-
 /** The settings a widget has: its defaults with the values stored on the placement over them. The same overlay the widget
  * itself is given (DashboardGrid.tsx), and the settings form's starting values.
  * @param {Record<string, unknown> | undefined} defaults

@@ -1,4 +1,3 @@
-// A screen's one create action as a FAB (Files, Redirects, a single-file list form): a button, busy as the screen says. Exposes CreateFab. Uses FabMenu (ui.tsx).
 import { FabMenu } from './ui';
 import { materialIcon } from './icon';
 

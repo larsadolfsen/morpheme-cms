@@ -1,21 +1,11 @@
-// GitHub sign-in for the editor at /editor/ (packages/editor/src/github.ts). See docs/editor.md.
-//   /oauth/auth      the editor goes here; we send the browser on to GitHub
-//   /oauth/callback  GitHub sends the browser back here; we swap the code for a token, keep it in a
-//                    cookie only the Worker can read (packages/editor/worker/session.js) and go back to /editor/
-// A redirect rather than a popup, so it also works in the editor installed as an app on a phone.
-// Needs the Worker secrets GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET from a GitHub App whose
-// callback URL is https://<hostname>/oauth/callback (installed on this repo only; see docs/editor.md).
-// Who may edit is decided by GitHub: only people with write access to the repository can save.
 import { config } from '@site/config';
 import { langOf, say } from './say.js';
 import { handleMcpCallback, STATE_PREFIX } from './mcp-oauth.js';
 import { sessionCookie } from './session.js';
 
-// What the owner reads, in the site's language (config.locale).
 const t = (text, values) => say(config.locale, text, values);
 
 const STATE_COOKIE = 'cms_oauth_state';
-// The editor asks for "repo"; anything outside this list is dropped.
 const SCOPES = new Set(['repo', 'public_repo', 'user', 'read:user', 'user:email']);
 
 export async function handleOAuth(request, env) {
@@ -56,7 +46,6 @@ function authorize(url, env) {
 async function callback(request, url, env) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
-  // An assistant's sign-in (worker/mcp-oauth.js) comes back here too: GitHub has one callback address.
   if (state?.startsWith(STATE_PREFIX)) return handleMcpCallback(request, url, env);
   const cookie = request.headers.get('cookie') ?? '';
   const expected = cookie.match(new RegExp(`(?:^|;\\s*)${STATE_COOKIE}=([^;]+)`))?.[1];
@@ -81,9 +70,6 @@ async function callback(request, url, env) {
   return finish({ token: data.access_token });
 }
 
-// The page GitHub's sign-in ends on: with a token, it keeps it for the Worker (the cookie) and opens the
-// editor (from this page, so the cookie, SameSite=Strict, goes with what the editor asks); with an error, it
-// shows it with a way back.
 function finish({ token, error }) {
   const body = error
     ? `<p>${escapeHtml(error)}</p><p><a href="/editor/">${t('Back to the editor')}</a></p>`

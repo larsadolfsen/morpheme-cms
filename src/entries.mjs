@@ -1,6 +1,3 @@
-// The pages and posts of a site read from their files' front matter: path, collection, title, status, publishAt and
-// date. Takes plain files, so the start screen's widgets and app pages can use it with any list of files. Exposes
-// `entriesOf`. Depends on frontmatter.mjs.
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { waitingOf } from './pageVersions.mjs';
 import { isOver } from '../lib/notice.mjs';
@@ -10,7 +7,6 @@ import { isOver } from '../lib/notice.mjs';
 /** What `status` in the front matter says a page or post is, as the lists show it (Library.tsx).
  * @param {unknown} status
  * @returns {Entry['status']} */
-// A stored `scheduled` whose time has passed is published (lib/status.mjs stateOf).
 const statusOf = (status, publishAt) =>
   status === 'draft' ? status : status === 'scheduled' && !isOver(String(publishAt ?? '')) ? status : 'published';
 
@@ -39,7 +35,6 @@ export function entriesOf(files, collections) {
       },
     ];
   });
-  // Waiting versions (src/drafts/): a draft with a waiting time is Scheduled; a published page with changes waiting says so.
   const waiting = waitingOf(files);
   for (const entry of entries) {
     const w = waiting.get(entry.path);

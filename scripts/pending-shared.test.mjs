@@ -1,5 +1,3 @@
-// Tests for scripts/pending-shared.mjs: pendingShared() finds module state that holds an unfinished I/O promise.
-// The last test scans every worker/*.js file. Run: node --test scripts/pending-shared.test.mjs
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';

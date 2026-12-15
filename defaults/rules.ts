@@ -1,7 +1,3 @@
-// The site's own rules for the editor: the lists the fields that pick something choose from (a page, a
-// post, a tag, a testimonial), the prices and testimonials the blocks show, and why an entry cannot be
-// deleted (something on the site uses it). The messages are shown in the editor's language (siteText,
-// texts.ts).
 import type { RepoFile } from '../src/github';
 import type { Option, PageState, TestimonialRow } from '../src/fields';
 import type { Status } from '../src/FormFrame';
@@ -20,29 +16,23 @@ import { twiceIn, upgradeSocial } from '../site/social.mjs';
 import { settings } from '../site/settings';
 
 const fm = (file: RepoFile) => readFields(splitFrontmatter(file.text).yaml);
-// A page's address: `path`, or /<file name>/ for pages made in the editor.
 const pagePath = (f: RepoFile) => String(fm(f).path ?? `/${slugOf(f.path, config.folders.pages)}/`);
 const isPage = (f: RepoFile) => f.path.startsWith(`${config.folders.pages}/`) && f.path.endsWith('.md');
-// The addresses of the standard pages, by their key ("Settings" › "Appearance" › "Default pages", standardPages.ts).
 const standardOf = (files: { path: string; text: string }[]) => standardPaths(files.find((f) => f.path === config.standardPages)?.text);
-// The page that is a standard page (the front page: 'front'), if it is there.
 const standardFile = (files: RepoFile[], key: string) => {
   const path = standardOf(files)[key];
   return path ? files.find((f) => isPage(f) && pagePath(f) === path) : undefined;
 };
-// Where a page is shown: the front page at /, the blog page at /blog/, the others at their own address.
 const shownAt = (path: string, files: { path: string; text: string }[]) => {
   const paths = standardOf(files);
   return standardPages.find((p) => p.at && paths[p.key] === path)?.at ?? path;
 };
 const json = (file: RepoFile) => JSON.parse(file.text) as Record<string, unknown>;
 const byLabel = (a: Option, b: Option) => byText(a.label, b.label);
-// A page's or post's status (packages/editor/lib/status.mjs), for the filter of the sheet it is picked in (usePickTools).
 const stateOf = (f: RepoFile): PageState => {
   const s = fm(f).status;
   return s === 'draft' || s === 'scheduled' ? s : 'published';
 };
-// The addresses the menu (config.menu) links to, at every level, without a part of a page (#…).
 type MenuEntry = { href: string; children?: MenuEntry[] };
 function menuAddresses(files: RepoFile[]): Set<string> {
   let entries: MenuEntry[] = [];
@@ -53,10 +43,8 @@ function menuAddresses(files: RepoFile[]): Set<string> {
   return new Set(all(entries));
 }
 
-// The choices for the fields that pick a page, a post, a category or a testimonial.
 export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
   const inFolder = (folder: string, ext: string) => files.filter((f) => f.path.startsWith(`${folder}/`) && f.path.endsWith(ext));
-  // A standard page is in the menu by its own address or where it is shown (the front page at /, the blog page at /blog/).
   const menu = menuAddresses(files);
   const page = (f: RepoFile): Option => ({
     value: pagePath(f),
@@ -65,15 +53,11 @@ export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
     inMenu: menu.has(pagePath(f)) || menu.has(shownAt(pagePath(f), files)),
   });
   return {
-    // Pages are stored by their address: `path`, or /<file name>/ for pages made in the editor.
     pages: inFolder(config.folders.pages, '.md').map(page).sort(byLabel),
-    // The pages that can be a standard page ("Settings" › "Appearance" › "Default pages"): those on the site, not a
-    // draft, one waiting for its time or a new version of a page (/new/).
     standardPages: inFolder(config.folders.pages, '.md')
       .filter((f) => !['draft', 'scheduled'].includes(String(fm(f).status ?? '')) && !inPreview(pagePath(f)))
       .map(page)
       .sort(byLabel),
-    // The front page (/) and the blog (/blog/), whichever pages they are, the blog by its page's title.
     fixed: [
       { value: '/', label: siteText('Home page'), inMenu: menu.has('/') },
       {
@@ -96,9 +80,6 @@ export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
     testimonials: inFolder('src/data/testimonials', '.json')
       .map((f) => ({ value: slugOf(f.path, 'src/data/testimonials'), label: String(json(f).name) }))
       .sort(byLabel),
-    // The promotions turned on that a button can open ("Buttons": "Open promotion", opens.ts), by what opens with
-    // the promotion's name ("Booking sheet (Calendly booking sheet)"), where they are shown (a button offers those on its
-    // page) and the button's text: a pop-up's heading, or that of the target it stands for ("Book an appointment").
     promotions: inFolder('src/data/popups', '.json')
       .flatMap((f) => {
         const d = json(f);
@@ -115,7 +96,6 @@ export function relationsOf(files: RepoFile[]): Record<Relation, Option[]> {
         ];
       })
       .sort(byLabel),
-    // The PDFs in "Files", by their address on the site (/files/<name>.pdf), named by their file name.
     files: inFolder(settings.filesFolder, '.pdf')
       .map((f) => ({ value: f.path.replace(/^public/, ''), label: f.path.split('/').pop()! }))
       .sort(byLabel),
@@ -127,13 +107,8 @@ const frontPage = (files: RepoFile[]) => ({
   text: siteText('Edit the home page'),
 });
 
-// Where a button that opens a promotion is: a page (`path`), the shared buttons (on any page: neither), or an action bar
-// (`bar`: the pages it is shown on, or none for every page or the posts with its tags).
 type Opener = { file: string; title: string; path?: string; bar?: { pages?: string[] } };
 
-// The buttons that open a promotion ("Buttons": "Open promotion", the button's `open`), where they are: the page with
-// the block (its file, title and the address it is shown at: the front page's /), the shared buttons
-// ("Standard blocks" › "Buttons", on any page: no address), or an action bar ("Promotion").
 function openersOf(slug: string, files: { path: string; text: string }[]): Opener[] {
   const opens = (items: unknown) =>
     Array.isArray(items) &&
@@ -146,7 +121,6 @@ function openersOf(slug: string, files: { path: string; text: string }[]): Opene
   const found: Opener[] = [];
   for (const f of files) {
     if (f.path.startsWith(`${config.folders.pages}/`) && f.path.endsWith('.md')) {
-      // Also a "Buttons" block in a block's text , where its quotes are written as &quot;.
       if (!/data-block=(?:"|\\&quot;)buttons/.test(f.text)) continue;
       const d = fm(f as RepoFile);
       if (
@@ -169,9 +143,6 @@ function openersOf(slug: string, files: { path: string; text: string }[]): Opene
   return found;
 }
 
-// Whether a promotion as it is (or is about to be saved) is shown where a button opens it: turned on, of a kind a button
-// can open, and on every page, or on the button's page (the shared buttons are on any page), or on every page the
-// action bar is on.
 function shownFor(d: Record<string, unknown>, at: Opener) {
   if (d.enabled === false || !opensOf(d.type ? String(d.type) : undefined)) return false;
   if (d.where === 'all') return true;
@@ -195,10 +166,6 @@ const openerEdit = (at: Opener) => ({
   text: siteText(at.bar ? 'Edit the action bar' : at.path ? 'Edit the page' : 'Edit the default buttons'),
 });
 
-/** Why a promotion cannot be saved like this (turned off, or no longer shown on a page where a button opens it,
- * "Buttons": "Open promotion"), with a link to the button, or the standard pages (the same page twice, or a page
- * without the block it must have, with a link to it), or null. Before it is saved (DataForm.tsx; the standard pages in
- * CompanyForm.tsx, without a collection). */
 export function keptBy(collection: Collection | null, path: string, data: Record<string, unknown>, files: RepoFile[]): Status {
   if (path === config.standardPages) return standardKept(data, files);
   if (collection?.kind !== 'folder' || collection.id !== 'popups') return null;
@@ -206,8 +173,6 @@ export function keptBy(collection: Collection | null, path: string, data: Record
   return at ? { text: openerText(at), error: true, edit: openerEdit(at) } : null;
 }
 
-// The standard pages as they are about to be saved: different pages (the cookie policy may be the privacy policy), each
-// with the block it must have.
 function standardKept(data: Record<string, unknown>, files: RepoFile[]): Status {
   const chosen = standardPages.map((p) => ({ ...p, path: String(data[p.key] ?? '') })).filter((p) => p.path);
   if (!differentPages(Object.fromEntries(chosen.map((p) => [p.key, p.path]))))
@@ -228,13 +193,8 @@ function standardKept(data: Record<string, unknown>, files: RepoFile[]): Status 
   return null;
 }
 
-/** What is wrong on the site by its own rules, a line for each, before it is built (checkSite.ts): a standard page that
- * is not a page on the site, or the same page twice, a profile on social media twice, and a button that opens a promotion that is gone, turned off or not
- * shown on its page. */
 export function siteProblems(files: { path: string; text: string }[]): string[] {
   const problems: string[] = [];
-  // The standard pages are pages on the site ("Settings" › "Appearance" › "Default pages"), different ones (but for
-  // the cookie policy, which may be the privacy policy).
   if (files.some((f) => f.path === config.standardPages)) {
     for (const p of standardPages) {
       const page = standardFile(files as RepoFile[], p.key);
@@ -244,16 +204,13 @@ export function siteProblems(files: { path: string; text: string }[]): string[] 
     if (!differentPages(standardOf(files)))
       problems.push(`${config.standardPages}: ${siteText('The default pages must be different pages.')}`);
   }
-  // A profile is on social media's list once (Business › Social media, social.json).
   const social = files.find((f) => f.path === 'src/data/social.json');
   if (social) {
     try {
       const profiles = upgradeSocial(JSON.parse(social.text) as Record<string, unknown>).profiles;
       for (const url of twiceIn(Array.isArray(profiles) ? profiles : []))
         problems.push(`${social.path}: ${siteText('The URL {url} is in the list of profiles more than once.', { url })}`);
-    } catch {
-      // A file that is not JSON is found by the check of the files' own rules.
-    }
+    } catch {}
   }
   const promotions = files.filter((f) => f.path.startsWith('src/data/popups/') && f.path.endsWith('.json'));
   const slugs = new Set<string>();
@@ -272,8 +229,6 @@ export function siteProblems(files: { path: string; text: string }[]): string[] 
   return problems;
 }
 
-// Where the tag uses are (tagUses.mjs): the blog and pages folders, the testimonials, the promotions and the
-// file records.
 const TAG_FOLDERS: TagFolders = {
   blog: config.folders.blog,
   pages: config.folders.pages,
@@ -282,11 +237,9 @@ const TAG_FOLDERS: TagFolders = {
   fileRecords: config.fileRecords,
 };
 
-// Why an entry cannot be deleted (something on the site uses it), with a link to where, or null.
 export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]): Status {
   if (collection.kind === 'files') return null;
   const slug = slugOf(file.path, collection.folder);
-  // A promotion a button opens ("Buttons": "Open promotion").
   if (collection.id === 'popups') {
     const [at] = openersOf(slug, files);
     if (at)
@@ -300,7 +253,6 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
         edit: openerEdit(at),
       };
   }
-  // A default page (the front page, the 404 page and the rest) is needed by the site until another is picked for it.
   if (collection.id === 'pages') {
     const used = standardPages.find((p) => standardFile(files, p.key)?.path === file.path);
     if (used)
@@ -352,7 +304,6 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
         error: true,
         ...(records.length === 1 ? { edit: { to: recordUse(records[0], config.fileRecords)!.path, text: siteText('Open the file') } } : {}),
       };
-    // A promotion shown on the posts with the tag (Promotion, "Blog posts with tags").
     const promotion = files.find(
       (f) => f.path.startsWith('src/data/popups/') && f.path.endsWith('.json') && promotionTags(json(f)).includes(slug),
     );
@@ -380,7 +331,6 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
       error: true,
       edit: frontPage(files),
     };
-  // A "Blog posts" block in a page that picks the post (its props are in the text).
   if (collection.id === 'blog') {
     const page = files.find(
       (f) =>
@@ -395,8 +345,6 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
         edit: { to: page.path, text: siteText('Edit the page') },
       };
   }
-  // Any other place under "Used on" (usesOf): a "Blog posts" or "Testimonials" block that picks the tag, on a
-  // page or in a post. Files with the tag are handled above (records), so the first use is never a file record.
   if (collection.id === 'tags') {
     const use = usesOf(collection, files)(file)[0];
     if (use) {
@@ -416,8 +364,6 @@ export function usedBy(collection: Collection, file: RepoFile, files: RepoFile[]
   return null;
 }
 
-// What a file that uses something is called: a page's or post's title, a setting's name, an entry's
-// as its list shows it.
 function nameOf(file: RepoFile): string {
   for (const c of collections)
     if (c.kind === 'files') {
@@ -430,10 +376,6 @@ function nameOf(file: RepoFile): string {
 
 export type Use = { path: string; name: string };
 
-// The places on the site that use an entry, by the entry's file, each once (the tag's "Used on", DataForm.tsx,
-// and the number at it in its list, Library.tsx); [] for none. For a tag: the blog posts, pages, testimonials,
-// promotions and files (by the route "files/<path>" and the file's name) that have it, and the pages and posts with a "Blog posts" or "Testimonials" block that
-// picks it (its tags, or the tag "All posts" goes to). Made once for the whole list.
 export function usesOf(collection: Collection, files: RepoFile[]): (file: RepoFile) => Use[] {
   if (collection.kind === 'files' || collection.id !== 'tags') return () => [];
   const uses = tagUses(files, TAG_FOLDERS);
@@ -443,23 +385,18 @@ export function usesOf(collection: Collection, files: RepoFile[]): (file: RepoFi
       .sort((a, b) => byText(a.name, b.name));
 }
 
-// The number at the right of an entry in the list of a part, by the entry's file, or null for none
-// (Library.tsx): at each tag, the number of places that use it (usesOf).
 export function countsOf(collection: Collection, files: RepoFile[]): (file: RepoFile) => number | null {
   if (collection.kind === 'files' || collection.id !== 'tags') return () => null;
   const uses = tagUses(files, TAG_FOLDERS);
   return (file) => uses.get(slugOf(file.path, collection.folder))?.size ?? 0;
 }
 
-// The testimonials, in their order on the site, for the cards and previews of the blocks.
 export const testimonialsOf = (files: RepoFile[]) =>
   files
     .filter((f) => f.path.startsWith('src/data/testimonials/') && f.path.endsWith('.json'))
     .map((f) => ({ ...(json(f) as TestimonialRow & { order?: number }), slug: slugOf(f.path, 'src/data/testimonials') }))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-/** What is at an address, as said in a message: 'the home page', 'the page "About me" (/about-me/)',
- * or the address (where a redirect sends to, App.tsx). */
 export function whatIsAt(address: string, relations: Record<Relation, Option[]>): string {
   const base = address.split('#')[0];
   if (base === '/') return siteText('the home page');

@@ -1,5 +1,3 @@
-// Tests of the Worker's messages by locale (worker/say.js) and of push.js's isRoute.
-// Run: node --test worker/say.test.mjs. Depends on esbuild (push.js reads the site through aliases, as wrangler builds it).
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

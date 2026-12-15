@@ -1,9 +1,3 @@
-// What the editor asks of the store, through the Worker (the store's key never leaves it): the catalog and the files in it.
-// Exposes handleStore(request, env, ctx, ask), releaseFor (the Worker's own call for one release, worker/cms-update.js) and STORE_URL; used by packages/editor/worker/index.js (/api/store/*).
-// Depends on packages/editor/worker/session.js (sign-in and access), packages/editor/worker/store-connection.js (the key) and packages/editor/lib/contracts.mjs (APP_API, THEME_API).
-//   GET /api/store/catalog       the store's catalog for this site's contracts; { connected: false } without a key
-//   GET /api/store/files/<oid>   a file of the store by its git id, streamed through with its content-type and cache-control
-// The key is MORPHEME_STORE_KEY or the one from "Connect to Morpheme"; a key from the button that the store refuses is forgotten.
 import { APP_API, ICON_PACK_API, THEME_API } from '../lib/contracts.mjs';
 import { access, sessionToken } from './session.js';
 import { json } from './not-found.js';

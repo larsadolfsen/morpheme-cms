@@ -1,8 +1,3 @@
-// Writes docs/styles/<style>.md: every --mo-sys- token of one style that the base theme sets or that the package reads, with its Material 3
-// role and its value in the base theme, so the Styles pages on morpheme.dev can't drift from the theme (skill `docs`). A token read but not
-// set is marked Missing. Its value is the base theme's default, as gen-token-registry.mjs finds it, and the colors are the
-// standard colors a new site has, in light and dark mode.
-// Run: node scripts/gen-styles-pages.mjs (writes the pages); `--check` fails if they are out of date (npm run check:styles-pages).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -117,7 +112,6 @@ Headlines, titles, and labels use \`text-wrap: balance\`, so a heading that wrap
 
 const cssName = (token) => `--mo-${token.slice('md.'.length).replaceAll('.', '-')}`;
 
-/** Material 3's tokens of a style, by CSS name, with their group as the role; a composite token (a whole type style) has no CSS name. */
 function m3Tokens(sets) {
   const out = new Map();
   for (const set of sets) {
@@ -127,7 +121,6 @@ function m3Tokens(sets) {
   return out;
 }
 
-/** The base theme's value of a token: the first token folder's `:root` declaration. */
 function baseValue(found, name) {
   const byOrigin = found[name];
   if (!byOrigin) return undefined;
@@ -138,7 +131,6 @@ function baseValue(found, name) {
 const cell = (v) =>
   v === undefined ? 'Missing' : v === null ? 'Its fallback where it is read' : `\`${v.replaceAll('|', '\\|').replace(/\s+/g, ' ')}\``;
 
-/** Every token the package's code reads with `var()`, outside its tests: `true` when one reading has no fallback. */
 function readTokens() {
   const files = execFileSync('git', ['ls-files', 'theme', 'src', 'lib', 'defaults'], { cwd: root, encoding: 'utf8' })
     .split('\n')
@@ -150,10 +142,8 @@ function readTokens() {
   return out;
 }
 
-/** A token's value: the base theme's, else null when every reading has a fallback, else undefined (missing). */
 const valueOf = (found, read, name) => baseValue(found, name) ?? (read.get(name) === false ? null : undefined);
 
-/** The Markdown of one Styles page. */
 function page(style, found, colors, read) {
   const m3 = m3Tokens(style.sets);
   const ours = (n) => n.startsWith(style.prefix) || (style.own && n.startsWith(style.own));

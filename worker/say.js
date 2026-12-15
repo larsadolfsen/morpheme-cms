@@ -1,5 +1,3 @@
-// A message of the Worker that the owner reads (a sign-in error, a commit message) in the site's language: the English text is the key.
-// Exposes say, langOf. Depends on lib/translate.mjs.
 import { translate } from '../lib/translate.mjs';
 
 /**

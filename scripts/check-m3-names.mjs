@@ -1,11 +1,3 @@
-// Owner goal (20 Nov 2026): "I want us to match md both in appearance and in naming" (specs/2026-11-20-material-3-names-design.md, contract 8).
-// This check reads every `--mo-sys-*`, `--mo-comp-*` and `--mo-ref-*` custom property the theme and the editor declare and every `mo-` class their stylesheets
-// write, and says which of them are Material 3's name (scripts/m3-tokens/), which the map renames (scripts/m3-names.json: tokens, classes, props, reused), which are
-// ours (scripts/m3-names.ours.mjs, each with the reason M3 has none) and which are none of these yet (the names the Architect reviews).
-//
-// Contract 8 (batch 8c of 0.19.6): the run without `--report` fails on any name that is not M3's, the editor's or on the ours list, on a name the map renames that is
-// still declared or written (unless M3 also uses that name: a reused one), and on an ours entry M3 has since got a token for. `--report` prints the same and never fails.
-// Run: npm run check:m3-names [-- --report]. Tested in scripts/check-m3-names.test.mjs.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const COPY = join(root, 'scripts/m3-tokens');
 
-/** Folders read for declarations and selectors. */
 export const FOLDERS = ['theme', 'src', 'pages', 'starter', 'demo', 'site', 'lib', 'defaults'];
 
 const walk = (dir) =>
@@ -80,7 +71,6 @@ export function inList(name, list, key) {
   return list.some((e) => (e[key].endsWith('*') ? name.startsWith(e[key].slice(0, -1)) : e[key] === name));
 }
 
-/** Words that are classes of M3's components though no `md.comp.<set>` bears the word: M3 names its tokens by kind (`filled-card`) and its page by component (Cards). */
 export const FAMILIES = {
   button: ['button', 'filled-button', 'elevated-button', 'outlined-button', 'text-button', 'filled-tonal-button'],
   'icon-button': ['icon-button', 'filled-icon-button', 'filled-tonal-icon-button', 'outlined-icon-button'],
@@ -156,7 +146,6 @@ export function problems({ tokens, classes, stale }, m3) {
   return out;
 }
 
-/** The text of the report. */
 export function formatReport({ tokens, classes, map, ours, stale }) {
   const lines = [];
   const count = (o) =>

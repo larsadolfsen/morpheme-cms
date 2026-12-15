@@ -1,5 +1,3 @@
-// Tests booleanRead and booleanWrite (frontmatter.mjs): a switch that is on when its key is missing (Field.missing) is
-// `key: false` when off and the key is missing when on. Run: node --test src/frontmatter.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { booleanRead, booleanWrite, writeFields } from './frontmatter.mjs';

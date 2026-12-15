@@ -1,10 +1,3 @@
-// A site that posts the CMS's releases on its blog (its setting `releasePosts`, site/defineSite.mjs; Morpheme's own site,
-// getmorpheme.com): each minute the Worker asks npm for the newest @morphemecms/cms, and when a new released version has
-// release notes and the site has no post for it, it commits the post and its images (lib/releasePost.mjs) in one commit,
-// which builds the site. So the post is out minutes after the owner has approved the release on npm. Exposes
-// postRelease. Needs GITHUB_PUBLISH_TOKEN and the KV binding PUSH, where it keeps `cms:release-post`: the version it last
-// looked at, and whether it was posted, had no notes, or failed (tried again after an hour). Depends on github.js and
-// lib/{changelog,releasePost}.mjs; I/O is injected (`deps`).
 import { config } from '@site/config';
 import { cms as cmsEn } from '../src/i18n/en-US/cms';
 import { library as libraryEn } from '../src/i18n/en-US/library';
@@ -26,7 +19,6 @@ async function getJson(deps, url) {
   return res.json();
 }
 
-/** The version's npm tar, unzipped. */
 async function tarOf(deps, version) {
   const manifest = await getJson(deps, `${NPM}/${NPM_NAME}/${version}`);
   const res = await deps.fetch(manifest.dist.tarball);

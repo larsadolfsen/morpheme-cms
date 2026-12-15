@@ -1,12 +1,9 @@
-// Checks that Material's CSS chain (theme/styles/: base, ui and its parts, the blocks, the site shell's three files, global and its parts) sits in the fallback layer, so a theme wins.
-// Reads the files with postcss; no browser, no build. Exposes nothing; run by node --test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import postcss from 'postcss';
 import { UI_PART_FILES, OTHER_BASE_FILES, MATERIAL_FILES } from '../theme/styles/files.mjs';
 
-// The files come from theme/styles/files.mjs, so a part moved into a file of its own is read too.
 const names = [
   ...new Set(
     ['base', 'ui', ...UI_PART_FILES, ...OTHER_BASE_FILES, ...(MATERIAL_FILES.length ? ['global', ...MATERIAL_FILES] : ['global'])].map(
@@ -20,7 +17,6 @@ const roots = Object.fromEntries(
 
 const customOnly = (rule) => rule.nodes.every((node) => node.type === 'comment' || (node.type === 'decl' && node.prop.startsWith('--')));
 
-// Top-level rules, also inside top-level @media and @supports, outside every layer.
 function unlayeredRules(root) {
   const found = [];
   root.each((node) => {
@@ -51,8 +47,6 @@ test('base.css orders the layers with fallback last', () => {
 test('the CSS chain has no !important', () => {
   for (const name of names) {
     roots[name].walkDecls((decl) => {
-      // The one exception, with its reason: the reset's [hidden] rule keeps an element with the hidden attribute hidden whatever display a rule in a later
-      // layer gives it (Tailwind's preflight had it, and a site's own rules would otherwise show what the author hid).
       if (name === 'reset' && decl.parent.selector?.startsWith('[hidden]')) return;
       assert.ok(!decl.important, `${name}.css line ${decl.source.start.line}: "${decl.prop}" is !important`);
     });

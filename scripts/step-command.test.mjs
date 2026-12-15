@@ -1,5 +1,3 @@
-// Tests for scripts/step-command.mjs: npm and Prettier start through Node with no shell, and a path with a space or an &
-// reaches Prettier whole. Run: node --test packages/editor/scripts/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -29,7 +27,7 @@ test('Prettier gets a path with a space and an & as one argument', () => {
   const dir = mkdtempSync(join(tmpdir(), 'step-command-'));
   try {
     const name = 'a b & c.json';
-    writeFileSync(join(dir, name), '{"a":1}'); // not formatted, so --check fails by naming this very file
+    writeFileSync(join(dir, name), '{"a":1}');
     const [program, args] = stepCommand('prettier', ['--check', '--ignore-unknown', name], { from: here });
     const result = spawnSync(program, args, { cwd: dir, encoding: 'utf8' });
     assert.equal(result.status, 1);

@@ -1,4 +1,3 @@
-// Tests the account side of Density (src/density.ts, src/settings.mjs): what is read from and sent to /api/settings.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DENSITIES, DENSITY_ATTRIBUTE, readDensity, validSettings } from './settings.mjs';

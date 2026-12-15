@@ -9,7 +9,6 @@ test('multi-browse and uncontained have sizes of their own; every other layout k
 
 test('what multi-browse and uncontained draw', () => {
   assert.equal(sizesOf('multi-browse'), '12.5rem');
-  // A third from 840 px, half from 616 px, 86% of the row below.
   assert.match(sizesOf('uncontained'), /^\(min-width: 840px\) .* \/ 3\), \(min-width: 616px\) .* \/ 2\), calc\(.* 0\.86\)$/);
 });
 

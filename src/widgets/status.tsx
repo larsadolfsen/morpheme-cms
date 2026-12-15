@@ -1,6 +1,3 @@
-// "Site status" on the start screen, the widget cms:status: a card with when the site was last published (builtAt, from
-// startData.ts) and the CMS version, as the start screen's status line says them (StartStatus.tsx). Exposes StatusWidget.
-// It always renders: a time that is not known says so.
 import { useId } from 'react';
 import { shortVersion } from '../cmsVersionView.mjs';
 import { version } from '../../package.json';

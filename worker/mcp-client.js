@@ -1,17 +1,3 @@
-// A connector's MCP connection (contract 5, `mcp` in app.json): the owner connects the site to a service's MCP server, the Worker
-// keeps the credentials and calls the server's tools. Exposes handleMcpClient (/api/mcp-client/...), callTool, forgetApp,
-// forgetUninstalled and the limits. Depends on nothing of the site; the sign-in check, the apps' `mcp` declarations
-// and fetch are given, so the tests run in Node. The credentials are in D1 (the binding CONSENT), per site and per app,
-// encrypted with the Worker secret MCP_VAULT_KEY, and never leave the Worker: the browser learns only whether a connection exists.
-//   GET    /api/mcp-client/<app>                 { host, tools, auth, connected, needsSignIn }
-//   POST   /api/mcp-client/<app>                 connects: { token } (auth "token"), nothing (auth "none"), or starts the service's
-//                                                sign-in (auth "oauth"): { url } to send the owner to
-//   DELETE /api/mcp-client/<app>                 disconnects: the credentials are deleted
-//   GET    /api/mcp-client/<app>/options?tool&label&value   a listed tool's items as [{ label, value }] (a settings field's options)
-//   GET    /api/mcp-client/callback?code&state   where the service's sign-in ends (known by `state`, not by the editor's cookie)
-// A call goes to `server`'s host only, to a listed tool only, follows no redirect, and ends with an error (not a cut result) after
-// TIMEOUT_MS or over MAX_BYTES.
-// Not not-found.js's json: that module imports session.js, which imports @site/config, which plain Node cannot load.
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -23,8 +9,6 @@ const PROTOCOL = '2025-11-25';
 const PENDING_MS = 10 * 60 * 1000;
 const ROOT = '/api/mcp-client/';
 
-// The tables (D1 has no migrations on deploy), as consent.js: each request makes them until one create has finished; only then
-// does the isolate remember it for that database. A pending create is never shared between requests.
 const ready = new WeakSet();
 async function tables(db) {
   if (ready.has(db)) return;
@@ -45,12 +29,10 @@ const b64url = (bytes) =>
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 
-/** Seals a value (JSON) with MCP_VAULT_KEY, the vault the assistants' sign-in uses too (lib/vault.mjs). */
 export async function seal(env, value) {
   if (!env.MCP_VAULT_KEY) throw new McpError('no vault key', 503);
   return sealText(env.MCP_VAULT_KEY, JSON.stringify(value));
 }
-/** The value of a sealed text, or null when it cannot be opened (another key). */
 export async function open(env, text) {
   const plain = await openText(env.MCP_VAULT_KEY, text);
   try {
@@ -60,7 +42,6 @@ export async function open(env, text) {
   }
 }
 
-/** A failure with the status the editor gets. */
 export class McpError extends Error {
   constructor(message, status = 502) {
     super(message);
@@ -79,7 +60,6 @@ async function keep(env, app, secret, state = 'ok') {
     .bind(app, await seal(env, secret), state, new Date().toISOString())
     .run();
 }
-/** Deletes an app's credentials (Disconnect, uninstall). */
 export async function forgetApp(env, app) {
   if (!env.CONSENT) return;
   await tables(env.CONSENT);
@@ -88,7 +68,6 @@ export async function forgetApp(env, app) {
     env.CONSENT.prepare('DELETE FROM mcp_app_pending WHERE app = ?').bind(app),
   ]);
 }
-/** Deletes the credentials of every app that is not installed with an `mcp` any more (an uninstall done in the repository). */
 export async function forgetUninstalled(env, declared) {
   if (!env.CONSENT) return;
   await tables(env.CONSENT);
@@ -105,7 +84,6 @@ const https = (url) => {
   return u;
 };
 
-/** The body of a response as text, an error over MAX_BYTES (never cut). */
 async function bodyOf(res) {
   const length = Number(res.headers.get('content-length'));
   if (length > MAX_BYTES) throw new McpError('too big');
@@ -126,7 +104,6 @@ async function bodyOf(res) {
   return new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
 }
 
-/** One JSON-RPC answer from a Streamable HTTP reply (JSON, or an event stream with it). */
 function rpcOf(text, type, id) {
   const messages = type.includes('text/event-stream')
     ? text
@@ -138,14 +115,11 @@ function rpcOf(text, type, id) {
     try {
       const msg = JSON.parse(m);
       if (msg.id === id) return msg;
-    } catch {
-      /* not JSON */
-    }
+    } catch {}
   }
   throw new McpError('bad answer');
 }
 
-/** A request to the server or the service's sign-in: no redirect, the time left of one deadline. */
 async function send(ask, url, init, deadline) {
   const left = deadline - Date.now();
   if (left <= 0) throw new McpError('timeout', 504);
@@ -161,8 +135,6 @@ async function send(ask, url, init, deadline) {
   if (res.status >= 300 && res.status < 400) throw new McpError('redirect');
   return res;
 }
-
-// --- OAuth: discovery, registration, PKCE, refresh ---
 
 async function getJson(ask, url, deadline) {
   const res = await send(ask, https(url).href, { headers: { accept: 'application/json' } }, deadline);
@@ -192,7 +164,6 @@ const form = (data) => ({
   headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
   body: new URLSearchParams(data).toString(),
 });
-/** What a token answer keeps: the tokens and when the access token ends. */
 function tokensOf(answer, was) {
   if (typeof answer?.access_token !== 'string') throw new McpError('no token');
   return {
@@ -202,7 +173,6 @@ function tokensOf(answer, was) {
     expires: typeof answer.expires_in === 'number' ? Date.now() + answer.expires_in * 1000 : undefined,
   };
 }
-/** The credentials with a fresh access token; a failed refresh marks the connection Needs sign-in. */
 async function fresh(env, app, secret, ask, deadline) {
   if (secret.kind !== 'oauth' || !secret.expires || secret.expires - 60_000 > Date.now()) return secret;
   let next;
@@ -230,9 +200,6 @@ async function fresh(env, app, secret, ask, deadline) {
   return next;
 }
 
-// --- The call ---
-
-/** Calls a tool of an app's MCP server and gives its result. `decl`: the app's `mcp`. Refuses a tool not in `decl.tools`. */
 export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   if (!decl) throw new McpError('no mcp', 404);
   if (!decl.tools.includes(tool)) throw new McpError('tool not listed', 403);
@@ -285,7 +252,6 @@ export async function callTool(env, app, decl, tool, args = {}, ask = fetch) {
   }
 }
 
-/** The items of a tool's result as options: the result is a list, or an object with one (the first list in it). */
 export function optionsOf(result, label, value) {
   const list = Array.isArray(result) ? result : Object.values(result ?? {}).find(Array.isArray);
   if (!list) throw new McpError('no list');
@@ -293,8 +259,6 @@ export function optionsOf(result, label, value) {
     .filter((item) => item && item[value] != null && item[label] != null)
     .map((item) => ({ label: String(item[label]), value: String(item[value]) }));
 }
-
-// --- The editor's addresses ---
 
 /** @param {Request} request @param {Record<string, any>} env @param {{ mcp: Record<string, any>, access: (r: Request) => Promise<{ read: boolean, push: boolean } | null>, ask?: typeof fetch }} deps */
 export async function handleMcpClient(request, env, deps) {
@@ -337,7 +301,6 @@ export async function handleMcpClient(request, env, deps) {
   }
 }
 
-/** What the browser may know: no credential. */
 async function stateOf(env, app, decl) {
   const found = decl.auth === 'none' ? { state: 'ok' } : await secretOf(env, app);
   return {

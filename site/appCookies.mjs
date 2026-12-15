@@ -1,11 +1,3 @@
-// The cookies the apps set (src/apps/<app>/cookies.json): each app names those it sets, with who sets them, what for,
-// how long they last and their category (@morphemecms/cms/lib/cookieCategories.mjs: 'necessary', set also without a yes in
-// the cookie banner, or 'preferences', 'statistics', 'marketing' or 'targeting', only after a yes to it), in the site's language, as its csp.json names what it loads; one without a name (those a service decides itself) is
-// only a line on the app's page in the editor (`cookieList` in its index.ts, AppCookie in packages/editor/src/store.ts).
-// Those with a name are added to the site's cookie list ("Lists" › "Cookies", which the standard block "Cookie list"
-// shows) when the app is installed, and taken out when it is uninstalled (packages/editor/src/cookieList.ts). Read by
-// the app Cookiescanner's step after the build (build.mjs, what it knows of a cookie) and by npm run check:content
-// (appCookieProblems), so no TypeScript here.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { COOKIE_CATEGORIES, isCookieCategory } from '../lib/cookieCategories.mjs';
@@ -25,7 +17,6 @@ export function cookieProblems(list, file) {
         .map((k) => `${at} has the field ${k}, which doesn't exist (${[...TEXTS, 'category'].join(', ')}).`),
       ...TEXTS.filter((k) => k in c && typeof c[k] !== 'string').map((k) => `${at}: ${k} must be a text.`),
       ...(String(c.purpose ?? '').trim() ? [] : [`${at} is missing purpose.`]),
-      // Without a name, only a line on the app's page; with one, a cookie in the cookie list.
       ...(c.name === undefined
         ? []
         : [
@@ -39,7 +30,6 @@ export function cookieProblems(list, file) {
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** The cookies of each app (installed or not) in the repository at `root`, by the app's id. */
 export function appCookies(root) {
   const apps = new URL('src/apps/', root);
   if (!existsSync(apps)) return {};
@@ -57,7 +47,6 @@ export function appCookies(root) {
   );
 }
 
-/** What is wrong with the apps' cookies.json (npm run check:content). */
 export function appCookieProblems(root = pathToFileURL(`${process.cwd()}/`)) {
   const apps = new URL('src/apps/', root);
   if (!existsSync(apps)) return [];

@@ -1,5 +1,3 @@
-// Tests for scripts/screens/support/areas.mjs: the map from changed paths to the screens areas, and the core set.
-// Run: node --test scripts/screens-areas.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -38,7 +36,7 @@ test('every tracked path has an explicit rule (a new folder or file needs a deci
   const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     .split('\n')
     .filter(Boolean);
-  if (tracked.length === 0) return; // not a git checkout
+  if (tracked.length === 0) return;
   const missing = tracked.filter((p) => !ruleFor(p, RULES));
   assert.deepEqual(missing.slice(0, 10), [], 'add a rule to RULES in scripts/screens/support/areas.mjs');
 });

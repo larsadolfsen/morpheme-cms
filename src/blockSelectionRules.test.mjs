@@ -1,8 +1,3 @@
-/**
- * Tests for selecting several blocks of a page.
- * Exposes test cases for blockSelectionRules.mjs.
- * Depends on `node:test`, `node:assert/strict`, and `./blockSelectionRules.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { allOf, groupMove, hideChoice, range, removeChoice, toggle } from './blockSelectionRules.mjs';

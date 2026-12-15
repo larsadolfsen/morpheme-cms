@@ -4,13 +4,6 @@ import { acornProblem } from './support/icon-pack.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { chooseKind, pressInsert } from './support/shared.mjs';
 
-/** The theme's search view driven by React (theme/ui/Search.tsx, SearchView; the command palette's view, spec docs/superpowers/specs/2026-11-13-command-palette-and-context-menus-design.md,
- * sections 4.1, 4.5 and 4.7) on "Parts" › "UI components" (NavigationRestParts.tsx), on a phone and a computer, in English and Danish: it opens as a modal <dialog> with the focus in its
- * field, full screen on a phone and docked, in the middle near the top, on a computer; the results are in groups, each named by its label (role=group, aria-labelledby), as options
- * with their key as trailing text (aria-keyshortcuts), a toggle checked and a disabled one aria-disabled; the arrow keys, Home and End move aria-activedescendant (the focus stays in the
- * field), Enter runs an option but not a disabled one; typing narrows the groups and a live region says how many; nothing found shows its text and hides the list; Clear empties the
- * field and keeps it open; Enter on an option and Escape close it and the focus goes back to the button that opened it, and on a computer a tap outside closes it; every row and
- * button is at least 48 px and the page does not scroll sideways. */
 async function checkSearchViewParts(width, locale) {
   const label = `${width}px ${locale} search view`;
   const touch = width < 600;
@@ -60,7 +53,6 @@ async function checkSearchViewParts(width, locale) {
       sideways: document.documentElement.scrollWidth > innerWidth,
     };
   });
-  // Full screen on a phone is a modal <dialog>; from medium the view is a dropdown: not modal, the page behind it stays usable.
   if (touch !== box.modal) problems.push(`${label}: the view is ${box.modal ? 'modal' : 'not modal'} on a ${touch ? 'phone' : 'computer'}`);
   if (touch) {
     if (box.docked || box.width < box.vw - 1 || box.height < box.vh - 1)
@@ -110,7 +102,6 @@ async function checkSearchViewParts(width, locale) {
   if (buttons.some((h) => h < 47.5))
     problems.push(`${label}: a button of the field's row is lower than 48 px (${buttons.map(Math.round)})`);
 
-  // The arrow keys move the highlight; the focus stays in the field.
   const ids = await options.evaluateAll((els) => els.map((e) => e.id));
   await page.keyboard.press('ArrowDown');
   if ((await active()) !== ids[1] || (await selected()).join() !== ids[1])
@@ -127,7 +118,6 @@ async function checkSearchViewParts(width, locale) {
   if (!(await view.count())) problems.push(`${label}: Enter on a disabled option closed the view`);
   await page.keyboard.press('Home');
 
-  // Typing narrows the groups, says how many, and puts the highlight on the first.
   await page.keyboard.type(say.word);
   await page.waitForTimeout(150);
   if ((await options.count()) !== 1) problems.push(`${label}: "${say.word}" leaves ${await options.count()} options, not 1`);
@@ -146,13 +136,11 @@ async function checkSearchViewParts(width, locale) {
   if ((await input.inputValue()) !== '' || !(await focusIsInField()) || (await options.count()) !== 4)
     problems.push(`${label}: Clear does not empty the field, keep the focus in it and show the results`);
 
-  // Enter on an option runs it and closes the view; the focus goes back to the button.
   await page.keyboard.press('Enter');
   await page.waitForTimeout(250);
   if (await view.count()) problems.push(`${label}: Enter on an option does not close the view`);
   else if ((await where()) !== say.open)
     problems.push(`${label}: the focus is not back on the button after Enter (it is on "${await where()}")`);
-  // Escape closes it, with the focus back on the button.
   await opener.click();
   await view.waitFor({ timeout: 5000 });
   await page.keyboard.press('Escape');
@@ -160,7 +148,6 @@ async function checkSearchViewParts(width, locale) {
   if (await view.count()) problems.push(`${label}: Escape does not close the view`);
   else if ((await where()) !== say.open)
     problems.push(`${label}: the focus is not back on the button after Escape (it is on "${await where()}")`);
-  // On a computer a tap outside it closes it too.
   if (!touch) {
     await opener.click();
     await view.waitFor({ timeout: 5000 });
@@ -171,9 +158,6 @@ async function checkSearchViewParts(width, locale) {
   await page.close();
 }
 
-/** The search button in the top bar (src/Screen.tsx SearchButton; spec docs/superpowers/specs/2026-11-13-command-palette-and-context-menus-design.md section 4.2 and 4.8):
- * on every screen it is one button named "Search" of at least 48 px, the first of the bar's trailing actions (before the screen's own and the bell), with its key in
- * `aria-keyshortcuts`, and the page does not scroll sideways with it; while rows are selected (the selection's own bar) it is not drawn. */
 async function checkSearchButton(width) {
   const label = `${width}px search button`;
   const touch = width < 600;
@@ -208,10 +192,8 @@ async function checkSearchButton(width) {
       const bar = document.querySelector('header');
       const heading = bar?.querySelector('h1');
       let mine = [...(bar?.querySelectorAll('button[aria-label="Search"], [data-search-bar-button]') ?? [])].filter(visible);
-      // On a phone the start screen's search bar is the first thing in the page, not in the top bar.
       const inPage = !mine.length;
       if (inPage) mine = [...document.querySelectorAll('[data-search-bar-button]')].filter(visible);
-      // The bar's actions after the title, in the order they are in the page.
       const after = [...(bar?.querySelectorAll('button, a[href]') ?? [])].filter(
         (el) => visible(el) && heading && heading.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
       );
@@ -236,11 +218,6 @@ async function checkSearchButton(width) {
   await page.close();
 }
 
-/** The command palette (src/CommandPalette.tsx, spec section 4): it opens from the top bar's button and from Ctrl+K, also with the cursor in text (and a second Ctrl+K
- * closes it); it is a modal view with the focus in its field, full screen on a phone and docked on a computer, 48 px rows and buttons, no sideways scroll; before typing it
- * shows *Suggested* (the first places of the menu), a place of the menu is found by its name (Files, under Go to), a page by its title (under Pages and posts), a live region
- * says how many, the arrow keys move the highlight, Enter goes there, closes it and puts the focus on the new screen's heading, and the next time *Recent* has it first;
- * nothing found says so; Escape closes it and the focus goes back to the button, or to the text. */
 async function checkCommandPalette(width) {
   const label = `${width}px command palette`;
   const touch = width < 600;
@@ -248,7 +225,6 @@ async function checkCommandPalette(width) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.waitForSelector(':is(header button[aria-label="Search"], [data-search-bar-button]):visible', { timeout: 15_000 });
-  // A page of this site (the demo's and the starter's differ): the first of the pages list, found by its title further down.
   await page.evaluate(() => (location.hash = '#list/pages'));
   await page.waitForSelector('main a.mo-list__item-container', { timeout: 15_000 }).catch(() => {});
   const pageTitle = (
@@ -261,7 +237,6 @@ async function checkCommandPalette(width) {
   await page.evaluate(() => (location.hash = ''));
   await page.waitForTimeout(300);
   const button = page.locator(':is(header button[aria-label="Search"], [data-search-bar-button]):visible');
-  // The start screen shows the search bar all the time (M3 contained, 56 px high), not the icon; other screens keep the icon.
   const homeBar = await page.evaluate(() => {
     const bar = [...document.querySelectorAll('[data-search-bar-button]')].find((b) => b.getClientRects().length > 0);
     const r = bar?.getBoundingClientRect();
@@ -275,7 +250,6 @@ async function checkCommandPalette(width) {
   });
   if (!homeBar.bar || (isMaterialTheme() && Math.abs(homeBar.height - 56) > 0.5))
     problems.push(`${label}: the start screen has no 56 px search bar (${JSON.stringify(homeBar)})`);
-  // M3 specs, Measurements: an unfocused search bar is 24dp from the screen's edge, but the page's 16dp margins win on a phone (SV6, owner 21 Nov 2026: the bar is 358 wide at 390; from medium it stands in the top bar).
   if (isMaterialTheme() && touch && Math.abs(homeBar.left - 16) > 0.5)
     problems.push(`${label}: the phone's search bar is ${homeBar.left} dp from the edge, not 16 (the page margin, SV6)`);
   if (homeBar.icon) problems.push(`${label}: the start screen also has the search icon button`);
@@ -300,7 +274,6 @@ async function checkCommandPalette(width) {
     if (await view.count()) problems.push(`${label}: the palette is still open ${why}`);
   };
 
-  // The button opens it: a modal view with the focus in the field, full screen on a phone and docked in the middle near the top on a computer.
   await button.click();
   await view.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the button does not open the palette`));
   if (!(await view.count())) return page.close();
@@ -330,7 +303,6 @@ async function checkCommandPalette(width) {
         `${label}: on a phone the palette is full screen (it is ${Math.round(box.width)}x${Math.round(box.height)} of ${box.vw}x${box.vh})`,
       );
   } else {
-    // A dropdown on the search bar of the start screen: its left edge and top are the bar's, as wide as the bar (360 to 720 dp), no scrim.
     const bar = await page.evaluate(() => document.querySelector('header .mo-search-bar')?.getBoundingClientRect().toJSON());
     if (
       !box.docked ||
@@ -353,7 +325,6 @@ async function checkCommandPalette(width) {
   if ((await view.getAttribute('aria-label')) !== 'Search actions and pages')
     problems.push(`${label}: the palette is not named "Search actions and pages"`);
 
-  // On a computer it is a dropdown, not a layer: a press outside it closes it (and the page behind it was not inert), then the button opens it again.
   if (!touch) {
     if (await page.evaluate(() => !!document.querySelector('[inert]')))
       problems.push(`${label}: something is inert behind the dropdown (it must not be modal)`);
@@ -363,12 +334,10 @@ async function checkCommandPalette(width) {
     await view.waitFor({ timeout: 5000 });
     await page.waitForTimeout(300);
   }
-  // Before typing: Suggested, the first places of the menu, 48 px rows, the first one highlighted, the count read aloud.
   const first = await groups();
   const n = await options.count();
   if (first.join() !== 'Suggested' || n < 1 || n > 6)
     problems.push(`${label}: before typing the palette shows ${JSON.stringify(first)} with ${n} options, not Suggested with 1 to 6`);
-  // Nothing looks selected or focused when it opens: the highlight (the arrow keys' option, aria-activedescendant) starts after a key or the pointer.
   if (await active()) problems.push(`${label}: an option is highlighted as soon as the palette opens (${await active()})`);
   if (await view.locator('[role=option][aria-selected=true]').count())
     problems.push(`${label}: an option is drawn selected as soon as the palette opens`);
@@ -388,7 +357,6 @@ async function checkCommandPalette(width) {
       els.map((b) => Math.max(b.getBoundingClientRect().height, parseFloat(getComputedStyle(b, '::after').height) || 0)),
     );
   if (bars.some((h) => h < 47.5)) problems.push(`${label}: a button of the field's row is lower than 48 px (${bars.map(Math.round)})`);
-  // The arrow keys move the highlight, the focus stays in the field.
   await page.keyboard.press('ArrowDown');
   if (!(await activeIs(0))) problems.push(`${label}: ArrowDown does not go to the first option`);
   await page.keyboard.press('ArrowDown');
@@ -397,13 +365,11 @@ async function checkCommandPalette(width) {
   if (!(await activeIs(0))) problems.push(`${label}: ArrowUp does not move back to the first option`);
   await page.keyboard.press('End');
   if (!(await activeIs(n - 1))) problems.push(`${label}: End does not go to the last option`);
-  // Escape closes it, and the focus is back on the button.
   await page.keyboard.press('Escape');
   await shut('after Escape');
   if (!(await page.evaluate(() => !!document.activeElement?.matches('header button[aria-label="Search"], [data-search-bar-button]'))))
     problems.push(`${label}: after Escape the focus is on ${await focusOn()}, not the search button`);
 
-  // A place of the menu is found by its name; Enter goes there, closes the palette and puts the focus on the screen's heading.
   await page.keyboard.press('Control+k');
   await view.waitFor({ timeout: 5000 });
   await page.keyboard.type('files');
@@ -421,7 +387,6 @@ async function checkCommandPalette(width) {
   const heading = await page.evaluate(() => `${document.activeElement?.tagName}:${document.activeElement?.textContent?.trim()}`);
   if (!/^H1:\S/.test(heading)) problems.push(`${label}: after Go to the focus is on "${heading}", not on the screen's heading`);
 
-  // Next time the search typed is first, under Recent searches (history icon, a button that removes it), then what was run, under Recent.
   await button.click();
   await view.waitFor({ timeout: 5000 });
   await page
@@ -444,15 +409,12 @@ async function checkCommandPalette(width) {
   if (!(await view.locator('button[aria-label^="Remove"]').count()))
     problems.push(`${label}: a recent search has no button that removes it`);
 
-  // Material 3's search (spec: contained style): the bar is a filled pill 56 px high in its own container, not a bare list; every row leads with an
-  // icon or a picture; the keyboard's search key submits; a group has its name over it; the chips and the last row come with a query.
   const look = await view.evaluate((el) => {
     const bar = el.querySelector('.mo-search-view__header');
     const bs = getComputedStyle(bar);
     const r = bar.getBoundingClientRect();
     const transparent = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
     const docked = el.classList.contains('mo-search-view__docked');
-    // The container of the lists: the view itself full screen, the results container under the bar docked (M3: the bar and the results, 2dp apart).
     const container = docked ? el.querySelector('.mo-search-view__body') : el;
     const gap = docked ? el.querySelector('.mo-search-view__body').getBoundingClientRect().top - r.bottom : null;
     return {
@@ -471,7 +433,6 @@ async function checkCommandPalette(width) {
   if (isMaterialTheme() && look.barRadius < 28) problems.push(`${label}: the search bar is not a pill (radius ${look.barRadius})`);
   if (!look.barFilled) problems.push(`${label}: the search bar has no container of its own: the page is a bare list`);
   if (!look.viewFilled) problems.push(`${label}: the search view has no container colour`);
-  // M3 tokens: "Search view contained leading margin 12dp" full screen; docked, the bar stands where the bar was, and "docked bar results gap 2dp".
   if (isMaterialTheme() && Math.abs(look.barMargin - (look.docked ? 0 : 12)) > 0.5)
     problems.push(`${label}: the focused search bar is ${look.barMargin} px from the view's edge, not ${look.docked ? 0 : 12} (M3 tokens)`);
   if (isMaterialTheme() && look.docked && Math.abs(look.gap - 2) > 0.5)
@@ -482,7 +443,6 @@ async function checkCommandPalette(width) {
   if ((await leadingOf()).some((x) => !x))
     problems.push(`${label}: before typing a row has no leading icon ${JSON.stringify(await leadingOf())}`);
   if (await view.locator('.mo-search-view__filters').count()) problems.push(`${label}: the filter chips show before typing`);
-  // A recent search runs again when it is pressed; Delete removes the one the arrows are on.
   await options.first().click();
   await page.waitForTimeout(250);
   if ((await input.inputValue()) !== 'files')
@@ -491,7 +451,6 @@ async function checkCommandPalette(width) {
   await page.waitForTimeout(300);
   const chips = await view.locator('.mo-search-view__filters .mo-chip').allTextContents();
   if (chips.join() !== 'Actions,Pages,Posts,Images,Files') problems.push(`${label}: the filter chips are ${JSON.stringify(chips)}`);
-  // A chip is not greyed out when something fits it: the pages of this site fit "pages" (the first 30 results are not all of them).
   const chipOff = await view.locator('.mo-search-view__filters .mo-chip:disabled').count();
   const pageHit = pageTitle ? pageTitle.trim().split(/\s+/)[0].slice(0, 3) : '';
   if (pageHit) {
@@ -508,12 +467,10 @@ async function checkCommandPalette(width) {
   if ((await leadingOf()).some((x) => !x)) problems.push(`${label}: a result has no leading icon ${JSON.stringify(await leadingOf())}`);
   const last = (await names()).at(-1) ?? '';
   if (last !== 'All search results for “s”') problems.push(`${label}: the last row is "${last}", not "All search results for “s”"`);
-  // The chip Actions narrows the results to actions; pressing it again clears it.
   await view.locator('.mo-search-view__filters .mo-chip', { hasText: 'Actions' }).click();
   await page.waitForTimeout(250);
   if (!(await input.evaluate((el) => el === document.activeElement)))
     problems.push(`${label}: a filter chip took the focus from the field`);
-  // The last row shows all the results and goes away.
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(250);
@@ -522,7 +479,6 @@ async function checkCommandPalette(width) {
   if (!(await view.count())) problems.push(`${label}: the last row closed the view, it should show all the results`);
   await input.fill('');
   await page.waitForTimeout(250);
-  // Delete removes the recent search the arrows are on.
   const before = (await names()).length;
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Delete');
@@ -532,7 +488,6 @@ async function checkCommandPalette(width) {
   await shut('after the searches');
   await button.click();
   await view.waitFor({ timeout: 5000 });
-  // A page is found by its title, under Pages and posts.
   if (!pageTitle) problems.push(`${label}: the site has no page to find (the pages list is empty)`);
   else {
     await input.fill(pageTitle);
@@ -543,7 +498,6 @@ async function checkCommandPalette(width) {
         `${label}: "${pageTitle}" finds ${JSON.stringify(pages.names)} in ${JSON.stringify(pages.groups)}, not that page under Pages and posts`,
       );
   }
-  // Nothing found says so, and the field keeps the focus.
   await input.fill('zzzzqq');
   await page.waitForTimeout(250);
   const none = view.locator('.mo-search-view__empty');
@@ -556,7 +510,6 @@ async function checkCommandPalette(width) {
   await page.keyboard.press('Escape');
   await shut('after nothing found');
 
-  // The key opens it, also with the cursor in text, and a second press closes it; Escape gives the focus back to the text.
   await page.evaluate(() => (location.hash = '#new/pages'));
   await page.waitForSelector('.ProseMirror');
   await page.click('.ProseMirror');
@@ -579,8 +532,6 @@ async function checkCommandPalette(width) {
   await page.close();
 }
 
-/** The text's actions in the palette (src/textActions.ts, spec section 6): with words selected in text, "bold" lists Bold first, Enter makes the selected words bold and the focus is
- * back in the text; the search button keeps the selection too (it does not take the focus off the text); Italic is found by its name and shows its key. */
 async function checkEditorActions(width) {
   const label = `${width}px editor actions`;
   const touch = width < 600;
@@ -595,7 +546,6 @@ async function checkEditorActions(width) {
     await page.waitForTimeout(250);
     if (await view.count()) problems.push(`${label}: the palette is still open ${why}`);
   };
-  // Outside a text there is no Bold.
   await page.waitForTimeout(400);
   await page.keyboard.press('Control+k');
   await view.waitFor({ timeout: 5000 });
@@ -611,7 +561,6 @@ async function checkEditorActions(width) {
   await page.keyboard.press('Shift+Home');
   const bold = () => page.evaluate(() => document.querySelector('.ProseMirror strong, .ProseMirror b')?.textContent ?? '');
 
-  // Through the search button the selection stays, and Bold is first for "bold".
   {
     await page.locator(':is(header button[aria-label="Search"], [data-search-bar-button]):visible').click();
     await view.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the button does not open the palette`));
@@ -629,7 +578,6 @@ async function checkEditorActions(width) {
       problems.push(`${label}: after Bold the focus is not back in the text`);
   }
 
-  // Ctrl+K in text: Italic is found, shows its key, and is run.
   await page.keyboard.press('Control+k');
   await view.waitFor({ timeout: 5000 });
   await input.fill('italic');
@@ -648,8 +596,6 @@ async function checkEditorActions(width) {
   await page.close();
 }
 
-/** The palette's last two parts (src/CommandPalette.tsx, ShortcutsSheet.tsx; spec sections 4.6 and 5.4): the action *Keyboard shortcuts* opens a sheet that lists the key of the
- * search (Ctrl+K) and of every registered action that has one (Bold, Ctrl+B, with a text open); *Clear recent actions* forgets what this browser kept; and signing out forgets it too. */
 async function checkPaletteLast(width) {
   const label = `${width}px palette shortcuts and recent`;
   const touch = width < 600;
@@ -678,7 +624,6 @@ async function checkPaletteLast(width) {
     await page.waitForTimeout(300);
   };
 
-  // A text is open: its keys are in the list, with the search's.
   await page.evaluate(() => (location.hash = '#new/pages'));
   await page.waitForSelector('.ProseMirror');
   await page.click('.ProseMirror');
@@ -686,14 +631,12 @@ async function checkPaletteLast(width) {
   const wanted = [/Search actions and pages.*Ctrl\+K/, /Bold.*Ctrl\+B/, /Italic.*Ctrl\+I/];
   const missing = (rows) => wanted.filter((want) => !rows.some((r) => want.test(r ?? ''))).map(String);
   if (touch) {
-    // A phone: a page with a back arrow (owner, 15 Nov), not a sheet; the rows are the ones registered when the action ran.
     await page
       .waitForFunction(() => location.hash === '#shortcuts', null, { timeout: 5000 })
       .catch(() => problems.push(`${label}: on a phone the action does not go to the page #shortcuts `));
     if (await page.locator('dialog[open]').count()) problems.push(`${label}: on a phone the list is an overlay, not a page`);
     const rows = await page.locator('main li').evaluateAll((els) => els.map((e) => e.textContent?.replace(/\s+/g, ' ').trim()));
     if (missing(rows).length) problems.push(`${label}: the page lacks ${missing(rows)} (${JSON.stringify(rows)})`);
-    // The title takes the focus for screen readers, but shows no ring: it is not a control.
     const ring = await page.evaluate(() => {
       const h = document.activeElement;
       return h?.tagName === 'H1' ? getComputedStyle(h).outlineStyle : 'not on the heading';
@@ -712,10 +655,8 @@ async function checkPaletteLast(width) {
     if (await sheet.count()) {
       const rows = await sheet.locator('li').evaluateAll((els) => els.map((e) => e.textContent?.replace(/\s+/g, ' ').trim()));
       if (missing(rows).length) problems.push(`${label}: the list lacks ${missing(rows)} (${JSON.stringify(rows)})`);
-      // No control has the focus when it opens (the close button does not show a ring).
       const on = await page.evaluate(() => document.activeElement?.tagName);
       if (on === 'BUTTON') problems.push(`${label}: the shortcuts dialog opens with a button focused`);
-      // A dialog in the middle of the screen has no drag handle (the handle belongs to a sheet from the bottom).
       if (await sheet.locator('.mo-sheet__drag-handle').evaluateAll((els) => els.some((e) => getComputedStyle(e).display !== 'none')))
         problems.push(`${label}: the shortcuts dialog shows a drag handle`);
       await page.keyboard.press('Escape');
@@ -724,7 +665,6 @@ async function checkPaletteLast(width) {
     }
   }
 
-  // Running the shortcuts action was kept as recent; Clear recent actions forgets it.
   if (!(await kept())) problems.push(`${label}: nothing was kept after running an action`);
   await page.evaluate(() => (location.hash = '#'));
   await page.waitForTimeout(400);
@@ -735,7 +675,6 @@ async function checkPaletteLast(width) {
   if (clearedOnly.length > 1 || (clearedOnly[0] && clearedOnly[0] !== 'palette.clear-recent'))
     problems.push(`${label}: Clear recent actions leaves ${after}`);
 
-  // Signing out forgets what is kept.
   await page.evaluate(() =>
     localStorage.setItem('editor-recent-actions', JSON.stringify({ ids: ['go.files'], counts: { 'go.files': 1 } })),
   );
@@ -750,8 +689,6 @@ async function checkPaletteLast(width) {
   await page.close();
 }
 
-/** No custom context menu (owner, 13 Nov; spec section 5): a right click (a `contextmenu` event that can be cancelled) in the text, on a row of a List and in a table cell is not
- * prevented, so the browser's own menu opens. */
 async function checkNoContextMenu(width) {
   const label = `${width}px no context menu`;
   const touch = width < 600;
@@ -795,7 +732,6 @@ async function checkNoContextMenu(width) {
   await page.close();
 }
 
-/** The icon picker of a List row (the slot before the title, a sheet on a phone): the first view has the "No icon" tile and the 30 icons, the search field finds an icon of the whole set, Material Symbols' ("arrow back") and no Phosphor's ("acorn": not while Material Symbols is the pack), a picked one is drawn in the slot (stored by its name, drawn by the site as the fallback), a search without a hit says so, a category filters (with the search too) 100 icons at a time with "Show more", and the sheet fits the width. */
 async function checkIconSearch(width, height) {
   const label = `${width}px icon search`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -824,7 +760,6 @@ async function checkIconSearch(width, height) {
   const box = await search.boundingBox();
   if (!box || box.x < 0 || box.x + box.width > width) problems.push(`${label}: the search field is outside the screen`);
   await search.fill('zzzqqq');
-  // In the picker only: the announcer's hidden region says it too.
   await page
     .locator('.mo-editor-icon-picker-status')
     .getByText('No icons found', { exact: true })
@@ -834,7 +769,6 @@ async function checkIconSearch(width, height) {
   const hit = picker.getByRole('button', { name: 'arrow back', exact: true });
   await hit.waitFor({ timeout: 8000 }).catch(() => problems.push(`${label}: the search "arrow back" did not find the icon arrow back`));
   if ((await picker.getByRole('button').count()) > 100) problems.push(`${label}: more than one page (100) of icons is drawn at once`);
-  // A category: the chips scroll, the first load is 100 icons, "Show more" loads 100 more; the category and the search combine.
   await search.fill('');
   const chip = page.getByRole('button', { name: 'Devices', exact: true });
   await chip.scrollIntoViewIfNeeded().catch(() => {});
@@ -842,7 +776,6 @@ async function checkIconSearch(width, height) {
   await page.waitForTimeout(400);
   const loaded = () => picker.getByRole('button').count();
   if ((await loaded()) !== 100) problems.push(`${label}: category Devices loaded ${await loaded()} icons first, not 100`);
-  // "Show more" (clicked without a scroll, which would load the next page by itself) loads 100 more; reaching the end of them loads more again.
   const showMore = page.getByRole('button', { name: 'Show more', exact: true });
   if (!(await showMore.count())) problems.push(`${label}: no "Show more" under 100 icons`);
   await showMore.evaluate((b) => b.click()).catch(() => {});
@@ -864,7 +797,6 @@ async function checkIconSearch(width, height) {
     .getByRole('button', { name: 'Suggested', exact: true })
     .tap()
     .catch(() => {});
-  // Phosphor is not in the package: the search finds no Phosphor icon (acorn: Material Symbols has none of that name).
   await search.fill('acorn');
   await page.waitForTimeout(1500);
   const acorn = acornProblem(PACK, label, (await picker.getByRole('button', { name: 'acorn', exact: true }).count()) > 0);
@@ -880,8 +812,6 @@ async function checkIconSearch(width, height) {
   await page.close();
 }
 
-/** The ring on the search view's field is for the keyboard only (owner, 21 Nov 2026; theme/ui/inputModality.ts, search.css): opened with a mouse click the bar draws no ring
- * although the field has the focus (a text field matches :focus-visible then too); opened with the keyboard (Tab to the bar, Enter) it draws M3's focus indicator. */
 async function checkSearchRing(width) {
   const label = `${width}px search field ring`;
   const page = await browser.newPage({ viewport: { width, height: 812 }, locale: 'en-US' });
@@ -915,10 +845,6 @@ async function checkSearchRing(width) {
   await page.close();
 }
 
-/** The divided Search style and the docked Toolbar with its primary action (theme/ui/Search.tsx `kind="divided"`, theme/ui/Toolbar.tsx `primary`; m3.material.io/components/search and
- * /toolbars) on "Parts" › "UI components", at 390 and 1280 px, light and dark: the divided view is one container whose header is see-through over it with a line under it (not the
- * contained style's gap), the docked toolbar's primary action sits in the middle slot as a square filled button with the actions spaced evenly, every control is at least 40 px, the
- * page does not scroll sideways and nothing throws. */
 async function checkDividedAndPrimary(width, scheme) {
   const label = `${width}px ${scheme} divided search, docked toolbar`;
   const touch = width < 600;

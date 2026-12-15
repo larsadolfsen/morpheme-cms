@@ -13,7 +13,6 @@ test('a stored list, nothing stored and anything else open the list view', () =>
   assert.equal(viewOfSaved('other'), 'list');
 });
 
-// language-ok: 'liste' is the value an earlier version stored (Danish for list)
 test('the old stored Danish value reads as the list view, the default, so nothing breaks when it is renamed', () => {
-  assert.equal(viewOfSaved('liste'), 'list'); // language-ok
+  assert.equal(viewOfSaved('liste'), 'list');
 });

@@ -1,6 +1,3 @@
-// Side padding follows Material 3 (21 Nov 2026, 0.19.5): a 40 px button and the text button 16 dp (Buttons › Specs, md.comp.button.small.leading-space and
-// trailing-space; 24 dp is the 56 px medium size), List - Expand and Q&A rows 16 dp (Lists › Specs "Label left padding 16dp"), a checklist row the list's own
-// 16 dp, and a plain List - Expand draws no line between its items (Lists › Guidelines: dividers only where a stronger separation is needed).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

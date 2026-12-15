@@ -1,11 +1,7 @@
-// The fixed texts of the date and time pickers (DatePicker.tsx, TimePicker.tsx), written in English; `say` turns an
-// English text into the site's language (siteText on the site). Apart from the pickers so that a test can read them.
 import { dayPeriods } from './dates.ts';
 import type { DatePickerTexts } from '@theme/ui/DatePickerContainer';
 import type { TimePickerTexts } from '@theme/ui/TimePickerContainer';
 
-/** A date picker's texts: `say` gives each English text in the site's language, `locale` is the one its dates are
- * written in. */
 export const datePickerTextsIn = (say: (text: string) => string, locale: string): DatePickerTexts => ({
   locale,
   select: say('Select date'),
@@ -31,7 +27,6 @@ export const datePickerTextsIn = (say: (text: string) => string, locale: string)
   ok: say('OK'),
 });
 
-/** A time picker's texts (AM and PM the language's own), as `datePickerTextsIn`. */
 export const timePickerTextsIn = (say: (text: string) => string, locale: string): TimePickerTexts => ({
   locale,
   select: say('Select time'),
