@@ -14,13 +14,13 @@ Its names in the markup and the theme:
 
 ## Markup
 
-Tabs that open pages are links in a `nav`, with the open page marked by `aria-current`. Tabs that switch views on one screen use the `tablist` and `tab` roles:
+Tabs that open pages are links in a `nav`, with the open page marked by `aria-current`. Tabs that switch views on one screen are buttons in a `focusgroup="tablist nomemory"`, which gives the container the `tablist` role and each button the `tab` role, and the arrow keys move between them. Each panel has the `tabpanel` role and is named by its tab with `aria-labelledby`. The panels of the tabs that aren't selected have `hidden="until-found"`, so find in page can still find their text, and a `beforematch` listener selects the tab whose panel it opens. The HTML starts with `aria-selected="true"` on the selected tab and `hidden` on every other panel:
 
 ```html
-<div role="tablist" aria-label="Media">
-  <button type="button" role="tab" aria-selected="true" aria-controls="images">Images</button>
+<div focusgroup="tablist nomemory" aria-label="Media">
+  <button type="button" id="images-tab" aria-selected="true" focusgroupstart>Images</button>
 </div>
-<div id="images" role="tabpanel">…</div>
+<div role="tabpanel" aria-labelledby="images-tab" tabindex="0">…</div>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -31,7 +31,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the `mobile-menu` global, or the tabs block's entries. See [Data](data.md)
 2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-is-primary`, and each tab as an `a` with `aria-current="page"` on the open page
-3. For tabs that switch views on one screen, use the `tablist`, `tab`, and `tabpanel` roles, with `aria-selected` and `aria-controls`
+3. For tabs that switch views on one screen, use `focusgroup="tablist nomemory"` with `focusgroupstart` on the selected tab, `aria-selected` on the selected tab, and `role="tabpanel"` with `aria-labelledby` on each panel. Hide the other panels with `hidden="until-found"`, and don't add `aria-controls`
 4. Scroll the row sideways when the tabs don't fit, and scroll the chosen tab into view
 
 ## Use tabs in a theme
