@@ -6,6 +6,7 @@ What a data table's markup and keys do for people who use a screen reader, a key
 
 - **Region:** the table is a native `table` in a scroll box with `role="region"`, a name, and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name
 - **Headers:** each column header is a `th` with `scope="col"`, so a screen reader names the column with each value. An empty cell stays empty
+- **Sorting:** in a sortable table, each column header holds a button, and the sorted column's `th` has `aria-sort` of `ascending` or `descending`. Pressing it sorts the rows by that column, then reverses, then clears. The sort changes only what the visitor sees, and the order of the rows in the data stays. Numbers sort as numbers and dates as dates
 - **Keys:** a screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands
 
 ## Keep it when you extend it

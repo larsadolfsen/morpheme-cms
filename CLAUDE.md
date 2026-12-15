@@ -108,4 +108,5 @@ Load the skill that fits before you start, and read it again after a compressed 
 | `docs` | a page on morpheme.dev (`docs/`) is written or changed |
 | `material-3` | a change touches anything a person sees: the site, a theme or the editor |
 | `modern-web-guidance` | you write HTML, CSS or client-side JavaScript |
+| `editor` | the editor's behavior, menus, window sizes or toolbars are decided or changed (internal spec, not on morpheme.dev) |
 | `release` | I ask for a release |

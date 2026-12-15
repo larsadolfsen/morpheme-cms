@@ -61,7 +61,6 @@ The editor uses the site's theme. Each person can choose another theme for the e
 - [Design tokens](../foundations/design-tokens.md), for the names a theme fills
 - [Accessibility](../foundations/accessibility.md), for what the base theme guarantees and what a theme's rating says
 - [CLI](cli.md), for the `morpheme accessibility` command
-- [Editor](editor.md), for where each person can choose a theme for the editor
 
 ## What's missing
 

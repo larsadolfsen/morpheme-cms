@@ -39,6 +39,7 @@ The Search block, as JSON in the `data` column of its row:
 - **Entries with an address:** an entry in a list on a published, public page, when its `item` has a `url` of its own. An entry without a `url` has nowhere to send the visitor, so search leaves it out. An entry that [refers to a page](../../foundations/data-model.md#references) is found as that page, so a result never shows twice
 - **Fields:** each one's `name`, `description`, and `text`
 - **Results:** each match shows its `name` and `description`, and links to its `url`
+- **Highlight:** a result with words in `text` links to its `url` with a text fragment, like `#:~:text=pricing%20plans`, so the browser scrolls to the match and highlights it. Each result's `description` shows the matched words in `mark`
 - **Order:** the best match comes first
 
 ## Read more

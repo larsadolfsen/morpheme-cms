@@ -14,6 +14,20 @@ The base theme meets WCAG 2.2 level AA on every component and in every color sch
 - **Keyboard:** every control works with a keyboard and shows a visible focus indicator
 - **Targets:** each target is at least 24 by 24 CSS pixels
 - **Structure:** every page has one `h1`, landmarks, and a skip link
+- **Forced colors:** every component keeps its edges, icons, and focus rings. See [Forced colors](#forced-colors)
+
+## Forced colors
+
+In forced colors, like Windows high contrast, the browser replaces a page's colors with the person's own system colors. Every component keeps working then, and a theme or an app that extends one keeps these rules:
+
+- **Edges:** a component whose edge is a color difference, like a filled card or a text field, has a border or an outline that the system colors draw. Never rely on a background or a shadow alone to show where a component ends
+- **Icons:** an icon draws with `currentColor`, so it takes the system text color. Don't leave `forced-color-adjust: none` on an icon or an image that carries meaning
+- **Focus rings:** a focus ring is an `outline`, drawn in `Highlight`. Never remove it with `outline: none`, and a transparent outline stays transparent only outside forced colors
+- **States:** a selected, checked, or error state shows with more than color: an icon, a check, a thicker edge, or text, and `Highlight` or `SelectedItem` marks the selected one
+- **Disabled:** a disabled component uses `GrayText`
+- **Meaning in images:** a background image never carries meaning, because forced colors may hide it. Text that matters is text, and an image that matters is an `img` with `alt`
+
+Each component's Accessibility tab says what it keeps where it matters.
 
 ## Other themes
 
@@ -35,7 +49,8 @@ Every other theme gets an accessibility rating, which shows on its theme page. T
 
 ## What's missing
 
-None.
+- A check that turns on `forced-colors: active` and compares every component's edges and focus rings
+- The forced-colors line on the Accessibility tab of the components not listed yet
 
 ## Open questions
 
