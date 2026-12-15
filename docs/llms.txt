@@ -12,7 +12,7 @@
 - [Data](develop/data.md): The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on
 - [Blocks](develop/blocks.md): A block is one part of a page, and every list of entries, from cards to a data table, is one `ItemList` block whose `componentType` decides how it looks
 - [Themes](develop/themes.md): A theme sets the look of a site by filling Morpheme's design tokens, so a site can change its whole look without changing its content
-- [Backups](develop/backups.md): The CMS makes and restores backups only through the backup interface, so any host or service can plug in, and an owner can roll the whole site back to an earlier point
+- [Backups](develop/backups.md): The CMS makes and restores backups only through the backup interface, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
 
