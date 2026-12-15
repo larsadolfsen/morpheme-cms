@@ -47,7 +47,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 - **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. The header, footer, and sidebar are edited the same way, on the page
 - **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
-- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there
+- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../components/dialog/full-screen.md)
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
 
 ## Content
