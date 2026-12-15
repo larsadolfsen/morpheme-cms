@@ -13,6 +13,7 @@ The footer is a global. Store these names and values exactly. The site, themes, 
 | `@id` | ID | Yes | Always `footer`, because a site has one. It's also the `id` column |
 | `description` | Text | No | A short text, as plain text |
 | `hasPart` | List of `SiteNavigationElement` | No | The link columns. Each has a `name` and its links in `hasPart`, and each link has a `name` and a `url` |
+| `breakpoints` | Object | No | The changes from a window size upward, like another `componentType` or other blocks. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 
 See [WPFooter](https://schema.org/WPFooter) and [SiteNavigationElement](https://schema.org/SiteNavigationElement) on schema.org.
 
@@ -57,6 +58,7 @@ The footer is a `WPFooter` global. [Content types](../../foundations/content-typ
 | :--- | :--- | :--- |
 | `description` | `WPFooter` | A short text under the business's name |
 | `hasPart` | `WPFooter` | The link columns, each a `SiteNavigationElement` with a heading in `name` and its links in `hasPart` |
+| `breakpoints` | `WPFooter` | The changes from a window size upward, like other link columns. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 

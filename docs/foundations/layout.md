@@ -67,6 +67,24 @@ In the example at the top of this page:
 
 The data stays the same, because every component reads the same entries.
 
+### Header, footer, and sidebar
+
+The header, footer, and sidebar globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. Each change can set the global's `componentType` and its `hasPart`. A header with a small app bar at compact and a medium flexible app bar from medium:
+
+```json
+{
+  "@type": "WPHeader",
+  "@id": "header",
+  "componentType": "SmallAppBar",
+  "hasPart": [{ "@id": "b2k5" }],
+  "breakpoints": {
+    "medium": { "componentType": "MediumFlexibleAppBar" }
+  }
+}
+```
+
+The sidebar shows only on a template that has `sidebar: true`. See [Templates](content-types.md#templates).
+
 A card block that shows each image as a thumbnail on a phone and as a full image on a larger screen:
 
 ```json
