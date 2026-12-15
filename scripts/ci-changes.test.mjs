@@ -123,7 +123,6 @@ test('starter/demo: a script that the jobs use runs', () => {
     'scripts/check-demo.mjs',
     'scripts/editor-screens.mjs',
     'scripts/check-worker.mjs',
-    'scripts/fixtures/old-blocks.md',
     'scripts/release-notes-pending.mjs',
     'scripts/some-new-script.mjs',
   ])

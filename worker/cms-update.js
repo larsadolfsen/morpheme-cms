@@ -18,9 +18,6 @@ import { cms as cmsEn } from '../src/i18n/en-US/cms';
 import { cms as cmsDa } from '../src/i18n/da-DK/cms';
 import { withCiBuild } from '../lib/build-command.mjs';
 import { addToLock, NeedsNpm } from '../lib/lockfile.mjs';
-import { crossesClassNames, holdsMarkdown, migrateClassNamesPath, revertClassNamesPath } from '../lib/content-class-names.mjs';
-import { CodeMigrationStop, MIGRATIONS_FILE, crossesCode, migrateCode, unsafeLines } from '../lib/migrate-code.mjs';
-import { migrateIconNamesPath } from '../lib/migrate-icons.mjs';
 import { contractHold, parseContracts } from '../lib/contractHold.mjs';
 import {
   checkDue,
@@ -54,19 +51,6 @@ const NPMRC = '.npmrc';
 const NPM = 'https://registry.npmjs.org';
 const NPM_NAME = '@morphemecms%2fcms';
 const BUILD_APP = 'cloudflare-workers-and-pages';
-
-// Every place the editor stores markdown: each content collection (entry bodies and front matter) and the data files (globals, block templates, rich-text props).
-const CONTENT = ['src/content', 'src/data'];
-// What the update of 0.19.6 rewrote, as the files were before (path → text), kept so the undo writes exactly them back (KV).
-const BACKUP = 'cms:names-backup';
-
-/** The own themes and apps could not be rewritten safely: `list` is every file and line (the update stops, nothing is committed). */
-export class UnsafeCode extends Error {
-  constructor(list) {
-    super('unsafe-code');
-    this.list = list;
-  }
-}
 
 /** The update has nowhere to be tried: the Worker cannot tell the address of the branch's preview (previewAddress), so the site is left as it is. */
 export class NoPreview extends Error {
@@ -168,58 +152,6 @@ async function filesFor(env, deps, site, version, withExtras = true) {
   return changes;
 }
 
-/** The site's content files (.md, .json) whose class names `change(path, text)` rewrites, as changes for the same
- * commit as the version: only the files that change. `only`: the paths to look at (the undo), else every file. Nothing for a site without the folders. */
-async function contentChanges(env, deps, change, only, originals) {
-  const changes = [];
-  for (const folder of CONTENT) {
-    const { files } = await deps.readFolder(env, folder, 5);
-    for (const { path, text } of files) {
-      if (!holdsMarkdown(path) || (only && !only.includes(path))) continue;
-      const next = change(path, text);
-      if (next !== text) {
-        changes.push({ path, text: next });
-        originals?.set(path, text);
-      }
-    }
-  }
-  return changes;
-}
-
-/**
- * The rewrite of 0.19.6 for a site's own themes and apps (lib/migrate-code.mjs), as changes for the update's commit: none when the marker file says it ran or the site has none of its own.
- * Throws UnsafeCode with the list when a form cannot be rewritten safely. `originals` gets each file's text from before.
- */
-async function codeChanges(env, deps, from, originals) {
-  const folders = [config.themes, config.apps.folder];
-  const files = [];
-  for (const folder of folders) files.push(...(await deps.readFolder(env, folder, 5)).files);
-  const { texts } = await deps.readFiles(env, [MIGRATIONS_FILE]);
-  const marker = typeof texts[0] === 'string' ? texts[0] : null;
-  try {
-    const changes = migrateCode({ files, marker, from, folders });
-    for (const c of changes)
-      originals.set(c.path, c.path === MIGRATIONS_FILE ? marker : (files.find((f) => f.path === c.path)?.text ?? null));
-    return changes;
-  } catch (e) {
-    if (e instanceof CodeMigrationStop) {
-      if (e.reason === 'already') return [];
-      throw new UnsafeCode(e.list);
-    }
-    throw e;
-  }
-}
-
-/** Sends the notification in both languages; its text is the English sentence. */
-async function tell(env, deps, key, version, error) {
-  const text = cmsEn[key](version);
-  await deps.notify(
-    env,
-    { type: 'updates', id: 'cms', text, error },
-    { 'en-US': { [text]: text }, 'da-DK': { [text]: cmsDa[key](version) } },
-  );
-}
-
 /**
  * The theme or app installed from the store that the version cannot be shown to run (see contractHold), or null. The version's contracts are
  * read from the lib/contracts.mjs in its npm tarball and the store says which contract each installed release is written to; throws when the tarball, the
@@ -248,36 +180,6 @@ async function heldByContract(env, deps, version) {
 
 const putJson = (kv, key, value) => kv.put(key, JSON.stringify(value));
 
-/** The update's files for `version` on top of the site `site` (package.json and the lock, the content and the own code it takes with it): the changes, and what each rewritten file was. */
-async function planUpdate(env, deps, site, managed, version) {
-  const changes = await filesFor(env, deps, site, version);
-  // The version that reads only the new class names takes the site's content with it, in the same commit (only the `class`
-  // attributes; never a word of text), so the site never has a version and content that do not match.
-  // The version that reads only Material 3's names (0.19.6) takes the site's own themes and apps and its stored icon names with it, in the same commit.
-  const code = crossesCode(managed.version, version, compareVersions);
-  const originals = new Map();
-  const classes = crossesClassNames(managed.version, version, compareVersions);
-  const migrated =
-    classes || code
-      ? await contentChanges(
-          env,
-          deps,
-          (path, text) => {
-            const next = classes ? migrateClassNamesPath(path, text) : text;
-            return code ? migrateIconNamesPath(path, next) : next;
-          },
-          undefined,
-          originals,
-        )
-      : [];
-  const own = code ? await codeChanges(env, deps, managed.version, originals) : [];
-  return { all: [...changes, ...migrated, ...own], migrated, own, originals };
-}
-
-/** What the update rewrote, as the files were before: kept for the undo (KV). */
-const keepBackup = (env, originals) =>
-  originals.size ? putJson(env.PUSH, BACKUP, Object.fromEntries(originals)) : env.PUSH.delete(BACKUP); // none left over from an older update
-
 /** The branch an update to `version` is tried on. */
 const branchOf = (version) =>
   `cms-update-${String(version)
@@ -286,7 +188,7 @@ const branchOf = (version) =>
 
 /**
  * Tries `version` on a branch: writes package.json and the lock there, commits it (the site's branch is not touched) and keeps `cms:update` as 'trying'.
- * Throws NoPreview, NeedsNpm, UnsafeCode or a GitHubError.
+ * Throws NoPreview, NeedsNpm or a GitHubError.
  */
 export async function startUpdate(env, version, deps = defaultDeps, now = Date.now(), restarted = false) {
   const branch = branchOf(version);
@@ -294,12 +196,12 @@ export async function startUpdate(env, version, deps = defaultDeps, now = Date.n
   const site = await readSite(env, deps);
   const managed = managedVersion(site.packageJson, site.lock);
   if (!('version' in managed)) throw new Error('not-managed');
-  const plan = await planUpdate(env, deps, site, managed, version);
+  const changes = await filesFor(env, deps, site, version);
   await deps.deleteBranch(env, branch).catch(() => {}); // one kept from an update that could not be merged
   await deps.createBranch(env, branch, site.head);
   let commit;
   try {
-    commit = await deps.commitFiles(env, site.head, siteTexts().commitUpdate(version), plan.all, undefined, undefined, branch);
+    commit = await deps.commitFiles(env, site.head, siteTexts().commitUpdate(version), changes, undefined, undefined, branch);
   } catch (e) {
     await deps.deleteBranch(env, branch).catch(() => {});
     throw e;
@@ -313,10 +215,7 @@ export async function startUpdate(env, version, deps = defaultDeps, now = Date.n
     to: version,
     at: iso(now),
     ...(restarted ? { restarted: true } : {}),
-    ...(plan.migrated.length ? { migrated: plan.migrated.map((c) => c.path) } : {}),
-    ...(plan.own.length ? { code: plan.own.map((c) => c.path) } : {}),
   };
-  await keepBackup(env, plan.originals);
   await putJson(env.PUSH, 'cms:update', update);
   return update;
 }
@@ -412,7 +311,6 @@ export async function checkForUpdate(env, deps = defaultDeps, now = Date.now()) 
   } catch (e) {
     if (e instanceof NoPreview) return record({ kind: 'no-preview' });
     if (e instanceof NeedsNpm) return record({ kind: 'needs-npm', detail: e.message });
-    if (e instanceof UnsafeCode) return record({ kind: 'unsafe-code', detail: unsafeLines(e.list).join('\n') });
     return record(forbidden(e) ? { kind: 'cannot-write' } : { kind: 'unreachable' });
   }
   return record();
@@ -451,19 +349,12 @@ async function branchBuild(env, deps, update, now) {
   return (await buildOf(env, deps, update.commit, now).catch(() => null)) ?? { conclusion: null, url: checksPage(update.commit) };
 }
 
-/** `RUNNING` written into package.json and the lock, with the files the update rewrote put back, committed on the site's branch. Returns the commit's id. */
+/** `RUNNING` written into package.json and the lock, committed on the site's branch. Returns the commit's id. */
 async function undoCommit(env, deps, update) {
   const site = await readSite(env, deps);
   // The version the Worker runs, which was built and deployed; never the version package.json had before (it may not build itself).
   const changes = await filesFor(env, deps, site, RUNNING, false);
-  // The files the update rewrote go back with the version, as the commit's one change: the saved texts where there are some, else the class names reverted.
-  const backup = (await env.PUSH.get(BACKUP, 'json')) ?? {};
-  const rest = update.migrated?.filter((p) => !(p in backup));
-  const content = rest?.length ? await contentChanges(env, deps, revertClassNamesPath, rest) : [];
-  const restored = Object.entries(backup).map(([path, text]) => ({ path, text }));
-  const done = await deps.commitFiles(env, site.head, siteTexts().commitUndo(update.to), [...changes, ...content, ...restored]);
-  await env.PUSH.delete(BACKUP);
-  return done;
+  return deps.commitFiles(env, site.head, siteTexts().commitUndo(update.to), changes);
 }
 
 /** A version that did not build: its branch deleted, the reason and the time kept (cms:retry:<version>) for the next try in 24 hours, and the page told. The site's branch is as it was. */
@@ -471,7 +362,6 @@ async function failed(env, deps, update, reason, url, now, state = 'failed', kee
   const kv = env.PUSH;
   if (update.branch && !keepBranch) await deps.deleteBranch(env, update.branch).catch(() => {});
   await putJson(kv, `cms:retry:${update.to}`, { version: update.to, at: iso(now), reason, ...(url ? { buildUrl: url } : {}) });
-  await kv.delete(BACKUP);
   await putJson(kv, 'cms:update', {
     ...update,
     state,
@@ -510,7 +400,7 @@ async function promote(env, deps, update, now) {
   await deps.deleteBranch(env, update.branch).catch(() => {});
   await env.PUSH.delete(`cms:retry:${update.to}`);
   // The version is on the site's branch now; its own build is watched as before. `own` is what repair() may take back.
-  await putJson(env.PUSH, 'cms:own', { version: update.to, commit, at: iso(now), migrated: update.migrated, code: update.code });
+  await putJson(env.PUSH, 'cms:own', { version: update.to, commit, at: iso(now) });
   await putJson(env.PUSH, 'cms:update', { ...update, state: 'waiting', commit, at: iso(now) });
 }
 
@@ -531,7 +421,7 @@ async function repair(env, deps, now) {
   if (!('version' in managed) || managed.version !== own.version) return void (await kv.delete('cms:own'));
   const build = await buildOf(env, deps, site.head, now);
   if (build?.conclusion !== 'failure') return;
-  const undo = { to: own.version, from: RUNNING, migrated: own.migrated, code: own.code };
+  const undo = { to: own.version, from: RUNNING };
   const commit = await undoCommit(env, deps, undo);
   await kv.delete('cms:own');
   await putJson(kv, 'cms:update', {
@@ -654,7 +544,6 @@ export async function handleCms(request, env, ctx, deps = defaultDeps) {
   } catch (e) {
     if (e instanceof NoPreview) return json({ error: 'no-preview' }, 422);
     if (e instanceof NeedsNpm) return json({ error: 'needs-npm', detail: e.message }, 422);
-    if (e instanceof UnsafeCode) return json({ error: 'unsafe-code', detail: unsafeLines(e.list) }, 422);
     if (forbidden(e)) return json({ error: 'cannot-write' }, 502);
     if (e?.message === 'not-managed') return json({ error: 'not-managed' }, 409);
     return json({ error: 'unreachable' }, 502);
