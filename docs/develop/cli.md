@@ -28,6 +28,7 @@ npx morpheme dev
 | `morpheme backup list` | Lists the restore points of the host and of every backup destination app, newest first |
 | `morpheme backup create [name]` | Makes a restore point now |
 | `morpheme backup restore <id>` | Restores the site from a restore point, and prints the restore point that undoes it. Asks for the private key when the point is an encrypted export |
+| `morpheme backup verify` | Restores the newest archive of each destination into a scratch database on your computer, asks for the private key, and compares its counts with the site's. The live site is untouched |
 | `morpheme backup key` | Makes the key pair for encrypted exports, stores the public key in the site's settings, and prints the private key once |
 
 See [Backups](backups.md).

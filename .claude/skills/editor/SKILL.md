@@ -105,7 +105,8 @@ Each content type's **Templates** lists its [templates](../../../docs/foundation
 - **Back up now:** makes a restore point, with a name you can give it, like "Before the redesign"
 - **Restore:** you pick a point and the editor names what it replaces. It asks you to type the site's name to confirm, and for the private key when the point is an encrypted export. While it runs, saving is off and the site keeps showing its published pages. When it's done the editor says so, and **Undo restore** puts the site back as it was
 - **Keys:** the screen shows the public key and when it was made. It never shows the private key. **Make a new key** asks first, because exports made with the old key still need the old private key
-- **Destinations:** the apps with the job `backup-destination`, each with its status, and a link to **Apps** to add one
+- **Destinations:** the apps with the job `backup-destination`, each with its status, when its last backup arrived, and when its archive was last checked. A destination that needs a sign-in has **Connect**, which sends you to the service and back, and shows the hosts and scopes it asks for first. A link to **Apps** adds one
+- **Test restore:** the screen reminds the admin to run `morpheme backup verify` when none ran in 90 days, and says how
 - **History instead:** one page, global, or setting goes back through its own **History**, not through a restore. Use **Backups** when the whole site, or the database, is wrong
 
 ## Make it yours

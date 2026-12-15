@@ -141,6 +141,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `description` | yes | One sentence about what it does |
 | `role` | yes | `plugin` or `connector`. See [Roles](#roles) |
 | `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
+| `backupDestination` | no | Where backups go, for an app with the job `backup-destination`: its protocol, hosts, authentication, and requests. It needs no code. See [A backup destination](#a-backup-destination) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
@@ -173,21 +174,25 @@ An app can open its own [modal side sheet](../components/side-sheet/modal.md), s
 
 ### A backup destination
 
-An app with the job `backup-destination` stores the site's [encrypted exports](backups.md#encrypted-exports) in a service of its own, like Dropbox, S3, or a server. It plugs in the way a sign-in provider does: Morpheme defines the operations, and the app implements them in its `worker.js`.
+An app with the job `backup-destination` says where the site's [encrypted exports](backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup interface does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.
 
-| Operation | Takes | Returns |
-| :--- | :--- | :--- |
-| `put` | An archive's name and its encrypted bytes | Done |
-| `list` | Nothing | The archives, as [restore points](backups.md#the-backup-interface) |
-| `get` | An archive's name | Its encrypted bytes |
-| `delete` | An archive's name | Done. Called when `backupsKept` is passed. An app that can't delete says so, and its old archives stay |
+The `backupDestination` field has four parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `protocol` | How Morpheme talks to the service: `s3` for an S3-compatible API, `webdav`, or `http` for a service's own API, described by the app |
+| `hosts` | Every host the interface may call for this app. A call to any other host is refused |
+| `auth` | How the admin connects the service: `oauth2`, with its URLs and `scopes`, or `credentials`, with the setting fields it needs |
+| `requests` | With `protocol: "http"` only: a template for each of `put`, `list`, `get`, and `delete` |
+
+With `s3` and `webdav` the app needs no `requests`: Morpheme already speaks the protocol, and the app declares the service's address and the settings the admin fills in. With `http`, a template has a `method`, a `url`, `headers`, and an optional `body`, and may use only `{name}`, the archive's name, and `{token}`, the access token. A `list` template also says where the names, sizes, and times are in the answer. A template is data, never code, so it can't do anything but one declared request.
 
 A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 
 ```json
 {
   "name": "Dropbox backup",
-  "publisher": "Morpheme",
+  "publisher": "Example Publisher",
   "license": "MIT",
   "version": "1.0.0",
   "morpheme": "^1.0.0",
@@ -195,19 +200,59 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
   "description": "Saves the site's encrypted backups to Dropbox.",
   "role": "connector",
   "job": "backup-destination",
-  "csp": { "connect-src": ["https://api.dropboxapi.com", "https://content.dropboxapi.com"] },
-  "settings": {
-    "fields": [{ "name": "refreshToken", "type": "text", "secret": true }]
+  "backupDestination": {
+    "protocol": "http",
+    "hosts": ["api.dropboxapi.com", "content.dropboxapi.com", "www.dropbox.com"],
+    "auth": {
+      "type": "oauth2",
+      "authorizationUrl": "https://www.dropbox.com/oauth2/authorize",
+      "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+      "scopes": ["files.content.write", "files.content.read", "files.metadata.read"]
+    },
+    "requests": {
+      "put": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/upload",
+        "headers": {
+          "Authorization": "Bearer {token}",
+          "Dropbox-API-Arg": "{\"path\":\"/{name}\",\"mode\":\"add\"}",
+          "Content-Type": "application/octet-stream"
+        }
+      },
+      "list": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/list_folder",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{\"path\":\"\"}",
+        "entries": "entries",
+        "name": "name",
+        "size": "size",
+        "dateCreated": "server_modified"
+      },
+      "get": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/download",
+        "headers": { "Authorization": "Bearer {token}", "Dropbox-API-Arg": "{\"path\":\"/{name}\"}" }
+      },
+      "delete": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/delete_v2",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{\"path\":\"/{name}\"}"
+      }
+    }
   }
 }
 ```
 
-- **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the app and its service never see a document, a file, or the key. A hook of another app can't read them either
-- **Private credentials:** an app's settings are private documents. A field with `secret: true` shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the app's own `worker.js` reads it
-- **Least privilege:** the app asks its service for the narrowest scope that works. For Dropbox that's a folder of its own, `Apps/Morpheme Backups/`, never the whole account. Where a service can make a credential that only adds files, like an S3 or R2 token that can write and can't read or delete, the app uses it, and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
-- **Hosts:** the app lists each host it calls in `csp`. It has a `worker.js`, which is full code, so the store accepts it only from a first-party publisher
+- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the template describes, and the app is data a person can read in a minute
+- **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
+- **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
+- **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
+- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the backup interface reads it
+- **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
 - **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
-- **Failing:** a destination that fails never fails a save or an export to the others. **Settings › Backups** shows which one failed and when it last worked
+- **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
 
 ## Places and access
 

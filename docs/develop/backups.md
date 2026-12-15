@@ -1,6 +1,6 @@
 # Backups
 
-The CMS makes and restores backups only through the backup interface, so any host or service can plug in, and an owner can roll the whole site back to an earlier point
+The CMS makes and restores backups only through the backup interface, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 
 ```ts
 export default defineSite({
@@ -10,7 +10,7 @@ export default defineSite({
 });
 ```
 
-This site uses D1's own restore points. Each app with the job `backup-destination`, like a Dropbox app, adds a place for daily encrypted exports. The editor lists the restore points of both in one place, **Settings › Backups**.
+This site uses D1's own restore points. Each app with the job `backup-destination`, like a Dropbox app, declares a place for daily encrypted exports, and runs no code of its own. The editor lists the restore points of both in one place, **Settings › Backups**.
 
 ## Backups and history
 
@@ -28,7 +28,7 @@ A restore point never replaces history, and history never replaces a restore poi
 
 ## The backup interface
 
-Morpheme defines the operations. The host's own restore points are built in, and every destination app adds its own. Like the [storage interface](data.md#storage-interface), nothing else in the CMS knows which one runs.
+Morpheme defines the operations. The host's own restore points are built in, and every destination app adds a place for exports. A destination app runs no code: Morpheme's backup interface does the work for it. Like the [storage interface](data.md#storage-interface), nothing else in the CMS knows which one runs.
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ The retention of D1 and Turso comes from Cloudflare's [Time Travel](https://deve
 
 ## Encrypted exports
 
-An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then hands the encrypted bytes to each active [backup destination app](apps.md#a-backup-destination). An app never sees a document or a file in the clear.
+An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then its backup interface pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
 
 - **Who holds the key:** the owner. The site holds only a public key, so it can write backups and can never read one. `morpheme backup key` makes the key pair on the owner's computer, stores the public key as the site's `backupPublicKey` setting, and prints the private key once, to keep in a password manager. Restoring from an export asks for it, and Morpheme never stores it
 - **How it's encrypted:** each archive gets its own random AES-256-GCM key, and the public key (RSA-OAEP) wraps that key, using the Web Crypto API on every host. A stolen token, bucket, or archive reveals nothing without the private key
@@ -75,6 +75,15 @@ An export is the same files as [`morpheme export`](cli.md), in one encrypted arc
 - **Schedule:** a task on the site makes an export every day at 03:00 in the site's time zone, outside the hours most people write. It reads every row in pieces, and never runs while a restore runs
 - **Restoring:** `restore` asks for the private key, makes a restore point of the site as it is now, and then replaces every document and file from the archive. It returns that point, so it can be undone
 - **Kept:** the site setting `backupsKept` says how many exports a destination keeps, 30 by default, which matches the longest the host keeps its points. The oldest is deleted when a new one is written
+
+## Checks
+
+A destination is somewhere else, so the risk that remains is availability: a backup that never arrived, or one that can't be read when it's needed. Morpheme checks both.
+
+- **Arrived:** after each `put`, the interface calls `list` and looks for the archive by name and size. A missing or different archive counts as a failed backup
+- **Intact:** each archive's SHA-256 is written to the site's history when it's made. Once a month the interface calls `get` on the newest archive of each destination and compares the checksums, which needs no key
+- **Test restore:** only the owner can open an archive, so the owner runs `morpheme backup verify` on their computer. It asks for the private key, restores the newest archive into a scratch database, `.morpheme/verify.sqlite`, and compares the counts of documents and files with the site's. The live site is never touched
+- **Told:** **Settings › Backups** shows each destination's last backup that arrived, and the start screen warns the admin when no backup arrived in two days, or when no test restore ran in 90 days
 
 ## Files aren't versioned
 
@@ -98,13 +107,15 @@ The first restore returns a restore point of the site as it was just before, her
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
 - [Data model](../foundations/data-model.md#drafts-and-history), for revisions and `revisionsKept`
 - [Roles](../foundations/content-types.md#roles), for the `backups` permission
-- [Apps](apps.md#a-backup-destination), for the backup destination app, like Dropbox, and how an app plugs in
+- [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
 - [Apps](apps.md#the-sign-in-interface), for the sign-in interface, which plugs in the same way
 
 ## What's missing
 
 - Which hosts other than Cloudflare and Turso offer restore points, and the source for each
 - A test of how long an export of a large site takes, to set the time of the daily task
+- Archives over a service's size limit, like Dropbox's 150 MB for one upload, need the service's upload sessions, which a request template can't describe yet
+- A `list` that comes in pages, which the template can't follow yet
 
 ## Open questions
 
