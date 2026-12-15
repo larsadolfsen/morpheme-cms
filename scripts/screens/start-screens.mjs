@@ -823,7 +823,7 @@ async function checkSettingsAndMenu(width, height) {
     checkCog(label, 'menuen', items, height);
   } else {
     // The modal drawer: open it with the top bar's button.
-    await page.locator('header').getByRole('button', { name: 'Open menu' }).first().click();
+    await page.locator('header').getByRole('button', { name: enLibrary.openMenu }).first().click();
     await page.waitForTimeout(600);
     await scrollMenuToEnd(page);
     checkCog(label, 'menuen', await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`), height);
