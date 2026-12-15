@@ -36,11 +36,14 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 ## Menu tabs
 
-When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/overview.md) under its title row, one for each top-level page of the main menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they scroll away or stay with the header as `pinned` says. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with `breakpoints`.
+When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/overview.md) under its title row, one for each top-level page of the main menu. They switch which pages the [navigation rail](../navigation-rail/overview.md#nesting-and-tabs) lists, and they follow the header's `scrollBehavior`. On a compact window the tabs move into the modal rail, unless the editor chose otherwise with `breakpoints`.
 
 ## Scroll behavior
 
-- **Pinned:** the header stays at the top of the window while the page scrolls, so the menu and the actions are always in reach. `pinned` is `true` unless a writer sets it to `false`, and then the header scrolls away with the page. `breakpoints` can set it per window size
+- **Sticky:** the default. A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, so the menu and the actions are always in reach
+- **Hide on scroll:** `HideOnScroll` hides the header when the visitor scrolls down and shows it again when they scroll up, which gives the content more room
+- **Static:** `Static` lets the header scroll away with the page
+- **Setting:** `scrollBehavior` sets one of these, and `breakpoints` can set another from a larger window up, like a sticky header on compact and a static one from expanded
 - **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
 - **Motion:** with `prefers-reduced-motion`, the header changes at once and doesn't animate
 

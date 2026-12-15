@@ -129,7 +129,7 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 | :--- | :--- |
 | `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](../foundations/content-types.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
-| `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links |
+| `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links, with each network's logo from an installed icon set |
 | `site:cookies` | Every cookie an installed app lists in its `cookies`, plus the ones a scanner added. Each is a `ListItem` with its `name`, and `additionalProperty` for who sets it, what for, how long it lasts, and its category. A data table on this source is the cookie policy's list |
 | `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
 

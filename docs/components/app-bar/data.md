@@ -13,8 +13,8 @@ The header is a global. Store these names and values exactly. The site, themes, 
 | `@id` | ID | Yes | Always `header`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
 | `text` | Text | No | The blocks at the end of the bar, as Markdown with each block on a line of its own as `::block{#b2k5}`, like [a page's text](../../foundations/data-model.md#page-text). Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks |
-| `pinned` | Boolean | No | `true`, the default, keeps the header at the top while the page scrolls. `false` lets it scroll away. See [Scroll behavior](overview.md#scroll-behavior) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType`, `text`, and `pinned`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `scrollBehavior` | Text | No | `Sticky`, `Static`, or `HideOnScroll`. Without it, `Sticky`. See [Scroll behavior](overview.md#scroll-behavior) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType`, `text`, and `scrollBehavior`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 
 See [WPHeader](https://schema.org/WPHeader) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
