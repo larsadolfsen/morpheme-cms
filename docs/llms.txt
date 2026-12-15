@@ -64,9 +64,9 @@
 - [Banner: Data](components/banner/data.md): What a banner stores and reads: its names, values, and fields
 - [Banner: Code](components/banner/code.md): The markup, classes, and tokens of a banner, and how to use and extend them in an app or a theme
 - [Banner: Accessibility](components/banner/accessibility.md): What a banner's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Bottom sheet](components/bottom-sheet/overview.md): A bottom sheet rises from the bottom of the screen with a promotion, the action bar, or a booking
+- [Bottom sheet](components/bottom-sheet/overview.md): A bottom sheet rises from the bottom of the screen with a promotion or a booking
 - [Bottom sheet: Data](components/bottom-sheet/data.md): What a bottom sheet stores and reads: its names, values, and fields
-- [Bottom sheet: Code](components/bottom-sheet/code.md): The markup, classes, and tokens of a bottom sheet
+- [Bottom sheet: Code](components/bottom-sheet/code.md): The markup, classes, and tokens of a bottom sheet, and how to use and extend them in an app or a theme
 - [Bottom sheet: Accessibility](components/bottom-sheet/accessibility.md): What a bottom sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Modal bottom sheet](components/bottom-sheet/modal.md): A modal bottom sheet opens over a scrim, and you close it before you can use the page again
 - [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet sits along the lower edge, and the page behind it still works
@@ -123,7 +123,7 @@
 - [Modal date picker](components/date-picker/modal.md): A modal date picker shows a calendar in a dialog, on a phone
 - [Dialog](components/dialog/overview.md): A dialog asks for a decision or shows a promotion on a surface over the page
 - [Dialog: Data](components/dialog/data.md): What a dialog stores and reads: its names, values, and fields
-- [Dialog: Code](components/dialog/code.md): The markup, classes, and tokens of a dialog
+- [Dialog: Code](components/dialog/code.md): The markup, classes, and tokens of a dialog, and how to use and extend them in an app or a theme
 - [Dialog: Accessibility](components/dialog/accessibility.md): What a dialog's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Basic dialog](components/dialog/basic.md): A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions
 - [Full-screen dialog](components/dialog/full-screen.md): A full-screen dialog covers the screen for a longer form, with a close button and a confirming action at the top
@@ -179,7 +179,7 @@
 - [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 - [Loading indicator](components/loading-indicator/overview.md): A loading indicator shows that the editor is busy for a moment
 - [Loading indicator: Data](components/loading-indicator/data.md): What a loading indicator stores and reads: its names, values, and fields
-- [Loading indicator: Code](components/loading-indicator/code.md): The markup, classes, and tokens of a loading indicator
+- [Loading indicator: Code](components/loading-indicator/code.md): The markup, classes, and tokens of a loading indicator, and how to use and extend them in an app or a theme
 - [Loading indicator: Accessibility](components/loading-indicator/accessibility.md): What a loading indicator's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Menu](components/menu/overview.md): A menu opens a short list of pages or actions next to the thing that opened it
 - [Menu: Data](components/menu/data.md): What a menu stores and reads: its names, values, and fields
@@ -193,7 +193,7 @@
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
-- [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator
+- [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator, and how to use and extend them in an app or a theme
 - [Progress indicator: Accessibility](components/progress-indicator/accessibility.md): What a progress indicator's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Circular progress indicator](components/progress-indicator/circular.md): A circular progress indicator shows progress as a ring that fills clockwise
 - [Linear progress indicator](components/progress-indicator/linear.md): A linear progress indicator shows progress as a line that fills from start to end
@@ -203,11 +203,11 @@
 - [Radio button: Accessibility](components/radio-button/accessibility.md): What a radio button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Search](components/search/overview.md): Search finds pages, posts, other items, and list entries on a site from a Search block in the header, and opens the editor's command palette
 - [Search: Data](components/search/data.md): What the Search block stores, and what search reads
-- [Search: Code](components/search/code.md): The markup, classes, and tokens of a search
+- [Search: Code](components/search/code.md): The markup, classes, and tokens of a search, and how to use and extend them in an app or a theme
 - [Search: Accessibility](components/search/accessibility.md): What a search's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Side sheet](components/side-sheet/overview.md): A side sheet holds extra content at the side of the screen, like the sidebar beside a page's text
 - [Side sheet: Data](components/side-sheet/data.md): What a side sheet stores and reads: its names, values, and fields
-- [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet
+- [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet, and how to use and extend them in an app or a theme
 - [Side sheet: Accessibility](components/side-sheet/accessibility.md): What a side sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Modal side sheet](components/side-sheet/modal.md): A modal side sheet, with `componentType: ModalSideSheet`, opens over the content with a scrim, and you close it to use the content again
 - [Standard side sheet](components/side-sheet/standard.md): A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content, so you can still use the content

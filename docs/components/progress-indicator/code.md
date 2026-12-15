@@ -1,6 +1,6 @@
 # Progress indicator
 
-The markup, classes, and tokens of a progress indicator
+The markup, classes, and tokens of a progress indicator, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -29,6 +29,28 @@ A progress indicator has the `progressbar` role, a name that says what's in prog
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a progress indicator in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `div` with `mo-progress-indicator`, `mo-is-linear` or `mo-is-circular`, and `role="progressbar"`
+2. Name what is in progress in `aria-label`
+3. Set `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` for a known value, and leave `aria-valuenow` out for an indeterminate one
+
+## Use a progress indicator in a theme
+
+A theme changes a progress indicator by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the progress indicator, from its variant page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-progress-indicator-active-indicator-color: var(--mo-sys-color-tertiary);
+}
+```
 
 ## Read more
 

@@ -2,17 +2,19 @@
 
 What a bottom sheet stores and reads: its names, values, and fields
 
-## Names and values
+## Promotion
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+A promotion is a `WebPageElement` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `name`, `description`, `image`, `potentialAction` | As in a [dialog](../dialog/data.md#names-and-values) | schema.org, [Thing](https://schema.org/Thing) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WebPageElement` |
+| `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
+| `componentType` | Text | Yes | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim |
+| `name`, `description`, `image`, `potentialAction`, `openOn`, `openAt` | | | As in a [dialog](../dialog/data.md#promotion) |
+
+See [WebPageElement](https://schema.org/WebPageElement) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
