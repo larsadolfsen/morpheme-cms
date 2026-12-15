@@ -28,10 +28,10 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 
 | File | Contents |
 | :--- | :--- |
-| `overview.md` | Overview tab: what it is in one sentence, takeaways, its variants, where Morpheme uses it, and how to add it |
-| `data.md` | Data tab: the stored JSON, the names and values it stores, and the fields it reads |
-| `code.md` | Code tab: its class, variant classes and token names, its markup, and its tokens |
-| `accessibility.md` | Accessibility tab: what its markup and keys guarantee |
+| `overview.md` | Overview tab, answering "What is it, and when do I use it?": a one-line definition, takeaways, its variants, when to use it instead of its neighbours (for a card: a list, a table, or a carousel), its anatomy as a table of parts and the field each reads, and one copyable example |
+| `data.md` | Data tab, answering "What does it take?": every stored name with its type and whether it's required, the fields it reads, and one complete JSON example |
+| `code.md` | Code tab, answering "How do I render, theme, and extend it?": its class and token names, its markup, numbered steps to use it in an app and in a theme, and a worked example of a new block built on it |
+| `accessibility.md` | Accessibility tab, answering "What does it guarantee?": the roles, tab stops, and keys its markup gives, and what anyone extending it must keep, with an example |
 | `<variant>.md` | one variant: how it looks and when to use it, its `componentType` value, its full markup, and the tokens a theme fills. No stored JSON: every variant stores the same data, which the Data tab shows once. Named after Material 3's variant (`segmented.md` for "Segmented list") |
 
 - A blog post is made from that version's section of `CHANGELOG.md`, never written separately (skill `release`).
@@ -45,6 +45,8 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - Write for developers, vibe coders and their AI. Never write to or about the owner: no "the owner approved", no approval dates, no questions addressed to anyone.
 - Start every page with an H1, a one-line summary (the same line as in `llms.txt`), and a working example. A component's four tabs share its name as their H1, and its Data and Code tabs hold its examples.
 - Start each tab's Read more with links to the other three tabs.
+- One subject per tab. A topic with its own page, like contrast or color, is a link, never a copy.
+- Write definitions first, then numbered steps and code. Each tab ends with an example a reader can copy.
 - Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
 
 ## Voice

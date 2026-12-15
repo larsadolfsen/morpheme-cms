@@ -2,40 +2,67 @@
 
 Cards display the entries of a list, with their media, text, and actions
 
-- Use cards to show related entries side by side
+- Use cards for entries that each have a subject, such as a feature, a product, or a post
 - Three variants: elevated, filled, outlined
 - Every variant reads the same entry data
 - A card with a `url` is a link, and a card without one holds its own buttons
-- Cards sit on the grid and adapt to the window size
+- Cards sit on the layout grid and adapt to the window size
 
 ## Variants
 
 There are three card variants. Each reads the same data, so the variant you use depends on style alone.
 
-| Variant | `componentType` |
-| :--- | :--- |
-| [Elevated card](elevated.md) | `ElevatedCard` |
-| [Filled card](filled.md) | `FilledCard` |
-| [Outlined card](outlined.md) | `OutlinedCard` |
+| Variant | `componentType` | Separation from the background |
+| :--- | :--- | :--- |
+| [Elevated card](elevated.md) | `ElevatedCard` | A shadow |
+| [Filled card](filled.md) | `FilledCard` | A filled container |
+| [Outlined card](outlined.md) | `OutlinedCard` | An outline |
 
-Cards can also display a list of posts. Each `item` is then a `BlogPosting`, or a reference to one by its `@id`.
+## When to use a card
 
-## Implement a card
+A card block is an `ItemList`, so any list of entries can be a card, a list, a carousel, or a table. Switching never drops data. See [Blocks](../../develop/blocks.md#components).
 
-A card has three parts: its data, its markup, and its tokens.
+1. Use a card when each entry has its own subject and a few parts, such as an image, a headline, and a button
+2. Use a [list](../list/overview.md) when the entries are short rows that people scan
+3. Use a [table](../table/overview.md) when people compare the same values across entries
+4. Use a [carousel](../carousel/overview.md) when the entries are mostly images and the row scrolls
 
-- **Data:** a card block is an `ItemList` whose `componentType` is one of the values above. Each entry of `itemListElement` is a card, and the `item` of an entry holds its content: `name` is the headline, `description` is the supporting text, `image` is the media, and `url` is the link. See [Data](data.md) and [Saving](../../develop/data.md#saving)
-- **Markup:** a card with a `url` is an `a` element, and a card without one is a `div` that holds its own buttons. The classes and the HTML are in [Code](code.md)
-- **Tokens:** each variant reads its own `--mo-comp-*-card-*` tokens, so a theme changes a card by setting them. See each variant page
-- **Accessibility:** the markup carries the roles and tab stops. See [Accessibility](accessibility.md)
+## Anatomy
+
+A card has one required part, the container. Every other part is optional, and each reads one field of the entry.
+
+| Part | Field | Shown as |
+| :--- | :--- | :--- |
+| Container | `containerColor` | The card's surface |
+| Media | `image`, `video`, `icon` | A thumbnail, the full image, a video, or an icon |
+| Headline | `name` | The subject of the card |
+| Subhead | `disambiguatingDescription` | One short line below the headline |
+| Supporting text | `description` | The body text |
+| Actions | `potentialAction`, `moreText` | Buttons, or one text button that opens the `url` |
+| Divider | `divider` | A line above the buttons |
+
+## Example
+
+A block that shows two entries as outlined cards:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4m9",
+  "componentType": "OutlinedCard",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "e1a7", "position": 1, "item": { "@type": "Thing", "name": "Fast", "description": "Pages are served from the edge.", "url": "/speed/" } },
+    { "@type": "ListItem", "@id": "e2c4", "position": 2, "icon": "shield", "item": { "@type": "Thing", "name": "Safe", "description": "There's no plugin to attack." } }
+  ]
+}
+```
 
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
+- [Blocks](../../develop/blocks.md), for the kinds of blocks and the components that show their entries
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
-- [Blocks](../../develop/blocks.md), for each block and the component that shows it
-- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
-- [Overview](https://m3.material.io/components/cards/overview), [Specs](https://m3.material.io/components/cards/specs), [Guidelines](https://m3.material.io/components/cards/guidelines), and [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
+- [Cards](https://m3.material.io/components/cards/overview) in Material 3, for when to use cards and their variants
 
 ## What's missing
 
