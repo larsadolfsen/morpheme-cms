@@ -20,11 +20,14 @@ There are three card variants. Each reads the same data, so the variant you use 
 
 Cards can also display a list of posts. Each `item` is then a `BlogPosting`, or a reference to one by its `@id`.
 
-## Use a card
+## Implement a card
 
-A card block is an `ItemList` whose `componentType` is one of the values above. Each entry of `itemListElement` is a card, and the `item` of an entry holds its content: `name` is the headline, `description` is the supporting text, `image` is the media, and `url` is the link.
+A card has three parts: its data, its markup, and its tokens.
 
-To add cards, save a block with these names. See [Data](data.md) for every name and an example, and [Saving](../../develop/data.md#saving) for how to save it.
+- **Data:** a card block is an `ItemList` whose `componentType` is one of the values above. Each entry of `itemListElement` is a card, and the `item` of an entry holds its content: `name` is the headline, `description` is the supporting text, `image` is the media, and `url` is the link. See [Data](data.md) and [Saving](../../develop/data.md#saving)
+- **Markup:** a card with a `url` is an `a` element, and a card without one is a `div` that holds its own buttons. The classes and the HTML are in [Code](code.md)
+- **Tokens:** each variant reads its own `--mo-comp-*-card-*` tokens, so a theme changes a card by setting them. See each variant page
+- **Accessibility:** the markup carries the roles and tab stops. See [Accessibility](accessibility.md)
 
 ## Read more
 
