@@ -57,7 +57,7 @@ Most components place their entries on the column grid, which has 4 columns at c
 
 ## Breakpoints
 
-Compact comes first. The block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a compact window shows, and `breakpoints` holds only the changes. A change starts at its breakpoint and holds for every larger one until a later change replaces it.
+Compact comes first. The block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a compact window shows, and `breakpoints` holds only the changes. A change starts at its breakpoint and holds for every larger one until a later change replaces it. A change to a smaller size therefore reaches every larger size that has not changed the same field. The editor edits each size on its own, marks the fields a size has changed, and resets one to the inherited value. See [Window sizes](../develop/editor.md#window-sizes).
 
 In the example at the top of this page:
 

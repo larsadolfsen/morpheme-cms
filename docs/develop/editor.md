@@ -45,9 +45,9 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 
 ## Write
 
-- **In place:** the editor shows a page as the site does, with the site's theme, and you type right on it
+- **In place:** the editor shows a page as the site does, with the site's theme, and you edit right on it. Text, images, links, dates, and buttons are edited where they sit: you type in the text, click an image to replace it, and click a link or a date to change it. The header, footer, and sidebar are edited the same way, on the page
 - **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
-- **Block settings:** a block's text is typed in place, and its other fields, such as an image, a link or a date, are in its settings
+- **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
 
 ## Content
@@ -76,7 +76,12 @@ A list of entries belongs to its block, so the menu has no item for lists. Redir
 
 ## Window sizes
 
-You edit every window size, mobile first. A window-size switcher above the page starts at compact, and each larger size holds only what you change from the size below it. This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Layout](../foundations/layout.md#breakpoints).
+You edit every window size, mobile first. A window-size switcher above the page starts at compact, and it edits: what you change while a size is selected applies to that size, and you see the page at that size as you type. Each larger size holds only what you change from the size below it, so a change at a smaller size reaches every larger size that has not changed the same field.
+
+- **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
+- **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
+
+This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Layout](../foundations/layout.md#breakpoints).
 
 - **Sidebar:** you can edit it, but it shows only on a template with `sidebar: true`. The template's settings have the switch
 
