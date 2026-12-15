@@ -122,7 +122,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `finish` | Takes the provider's answer, and returns the provider's user ID and the person's email |
 | `signOut` | Ends the session |
 
-- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](editor.md#roles)
+- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](../foundations/content-types.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
 - **Providers:** GitHub is the first implementation. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
 - **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
@@ -203,7 +203,6 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 - [Data](data.md), for how the content a block shows is stored and saved
 - [Blocks](blocks.md), for the kinds of blocks and the components that show their entries
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
-- [Editor](editor.md), for where an app's pages, widgets and settings appear
 - [CLI](cli.md), for the commands that build the site and run the apps' after-build steps
 
 ## What's missing

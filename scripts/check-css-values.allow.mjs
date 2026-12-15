@@ -66,7 +66,7 @@ export const allow = [
     file: /editor\.css$/,
     line: /font-size|line-height|letter-spacing/,
     reason:
-      "the editor's page preview draws the site's own headings and texts at the sizes of the components' classes (docs/editor.md); they move together with the site's blocks",
+      "the editor's page preview draws the site's own headings and texts at the sizes of the components' classes (.claude/skills/editor/SKILL.md); they move together with the site's blocks",
   },
   {
     file: /^src\/.*\.tsx$/,

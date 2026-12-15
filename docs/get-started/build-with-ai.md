@@ -34,7 +34,7 @@ Every site has an MCP server at `/mcp`, so an assistant such as Claude can read 
 2. Add it to your assistant as a custom connector
 3. Sign in when the assistant asks
 
-You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../develop/editor.md#roles) allows. It stops working when you lose access to the site.
+You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../foundations/content-types.md#roles) allows. It stops working when you lose access to the site.
 
 | Tool | Gives |
 | :--- | :--- |
