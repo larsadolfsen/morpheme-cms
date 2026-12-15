@@ -4,14 +4,59 @@ What a data table's markup and keys do for people who use a screen reader, a key
 
 ## Guarantees
 
-- The table is a native `table` in a scroll box with `role="region"`, a name, and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name.
-- Each column header is a `th` with `scope="col"`, so a screen reader names the column with each value. An empty cell stays empty.
-- A screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands.
-- If you make a theme, keep the `th` elements and their `scope`, a visible focus indicator on the scroll box, the text contrast, and a way to reach every column on a narrow screen.
+- **Region:** the table is a native `table` in a scroll box with `role="region"`, a name, and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name
+- **Headers:** each column header is a `th` with `scope="col"`, so a screen reader names the column with each value. An empty cell stays empty
+- **Keys:** a screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands
+
+## Keep it when you extend it
+
+A block or part built on the data table keeps these guarantees when it follows these rules:
+
+1. Use a native `table`, so the roles and the table commands come with it
+2. Keep the `th` elements and their `scope`
+3. Name the scroll box and keep `tabindex="0"`, so the keyboard can scroll it
+4. Give the scroll box a visible focus indicator, and a way to reach every column on a narrow screen
+
+```html
+<div
+  class="mo-outlined-card mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
+  role="region"
+  aria-label="Plans"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col" class="mo-block-table__left">Name</th>
+        <th scope="col" class="mo-block-table__left">Description</th>
+        <th scope="col" class="mo-block-table__right">Price</th>
+        <th scope="col" class="mo-block-table__left">Unit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mo-block-table__left"><a href="/products/basic/">Basic</a></td>
+        <td class="mo-block-table__left">One site and a free domain.</td>
+        <td class="mo-block-table__right">€9</td>
+        <td class="mo-block-table__left">per month</td>
+      </tr>
+      <tr>
+        <td class="mo-block-table__left"><a href="/products/pro/">Pro</a></td>
+        <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
+        <td class="mo-block-table__right">€19</td>
+        <td class="mo-block-table__left">per month</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 
 ## What's missing
 

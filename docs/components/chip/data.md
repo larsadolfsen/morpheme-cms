@@ -2,13 +2,16 @@
 
 What a chip stores and reads: its names, values, and fields
 
-## Names and values
+## Tags
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+A chip reads the tags or categories of an entry. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `keywords` | A list of tags on a post or page, each plain text, like `["recipes", "vegan"]` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `keywords` | A post, a page, or an image | List of text | No | The tags, each plain text, like `["recipes", "vegan"]` |
+| `category`, or `recipeCategory` on a `Recipe` | An entry whose type has a category | Text | No | The category, as plain text |
+
+See [CreativeWork](https://schema.org/CreativeWork) on schema.org.
 
 ## Example
 

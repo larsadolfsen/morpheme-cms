@@ -1,6 +1,6 @@
 # Slider
 
-The markup, classes, and tokens of a slider
+The markup, classes, and tokens of a slider, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -32,6 +32,29 @@ A slider is an `input` of type `range` inside its `label`. A value shown beside 
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a slider in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render an `input` of type `range` with `min`, `max`, and `value`, inside a `label` with `mo-slider`
+2. Add `mo-is-centered` for a centered slider
+3. Use a `fieldset` with `mo-slider__range` and two inputs for a range slider, each with its own name
+
+## Use a slider in a theme
+
+A theme changes a slider by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the slider, from the variant pages
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-slider-handle-color: var(--mo-sys-color-tertiary);
+  --mo-comp-slider-active-track-color: var(--mo-sys-color-tertiary);
+}
+```
 
 ## Read more
 

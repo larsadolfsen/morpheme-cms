@@ -2,9 +2,7 @@
 
 What a date picker stores and reads: its names, values, and fields
 
-## Names and values
-
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+The site stores no data for a date picker. Only its names in the markup and the theme are fixed. See [Code](code.md). A form field with `componentType: DockedDatePicker` is a date picker that the form stores. See [Form](../form/data.md).
 
 ## Read more
 

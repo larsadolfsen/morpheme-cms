@@ -1,6 +1,6 @@
 # Text field
 
-The markup, classes, and tokens of a text field
+The markup, classes, and tokens of a text field, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -36,6 +36,29 @@ A text field is an `input`, or a `textarea` for more than one line, with its lab
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a text field in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `label` with `mo-filled-text-field` or `mo-outlined-text-field`
+2. Put the name in a `span` with the variant's `__label` class, and the `input` with its `__input` class
+3. Add supporting text in a `p` with the variant's `__supporting` class, and point to it with `aria-describedby`
+4. Give an error message the `alert` role
+
+## Use a text field in a theme
+
+A theme changes a text field by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the text field, from the variant pages
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-filled-text-field-container-color: var(--mo-sys-color-surface-container-high);
+}
+```
 
 ## Read more
 

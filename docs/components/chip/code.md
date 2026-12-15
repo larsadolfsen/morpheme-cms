@@ -1,6 +1,6 @@
 # Chip
 
-The markup, classes, and tokens of a chip
+The markup, classes, and tokens of a chip, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -24,6 +24,29 @@ A chip that opens a page is an `a` element. A chip that does something on the pa
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a chip in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the entry's `keywords`, `category`, or `recipeCategory`. See [Data](data.md)
+2. Render a `div` with `mo-chip-set`, `role="group"`, and a name, around the chips
+3. Render each tag as a `button` with the variant's class, such as `mo-filter-chip`, and `aria-pressed` for a filter
+4. Give an input chip a remove button with its own name
+
+## Use a chip in a theme
+
+A theme changes a chip by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the chip, from its variant page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-filter-chip-flat-selected-container-color: var(--mo-sys-color-tertiary-container);
+}
+```
 
 ## Read more
 

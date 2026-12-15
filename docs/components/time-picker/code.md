@@ -1,6 +1,6 @@
 # Time picker
 
-The markup, classes, and tokens of a time picker
+The markup, classes, and tokens of a time picker, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -35,6 +35,29 @@ A time picker is a `group` named by what it sets. Each field has its own name, a
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a time picker in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `div` with `mo-time-input`, `role="group"`, and a name for an input time picker
+2. Give the hour, the minute, and AM or PM their own inputs, each with a name
+3. Use `mo-time-picker` for a dial, and `mo-time-picker` with `mo-is-scroll` for a scroll time picker
+4. Give the dial its value in `aria-valuetext`
+
+## Use a time picker in a theme
+
+A theme changes a time picker by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the time picker, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-time-picker-container-color: var(--mo-sys-color-surface-container-highest);
+}
+```
 
 ## Read more
 
