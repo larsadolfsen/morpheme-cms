@@ -73,7 +73,7 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 | Job | Active apps | Example |
 | :--- | :--- | :--- |
 | One app | One | A checkout, redirects, a sitemap |
-| Several apps | Any number | Payment methods, like a card and a bank transfer |
+| Several apps | Any number | Payment methods, like a card and a bank transfer, and [backup destinations](#a-backup-destination), like Dropbox |
 
 - **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
 ## Core and apps
@@ -140,7 +140,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `icon` | yes | A Material Symbols name |
 | `description` | yes | One sentence about what it does |
 | `role` | yes | `plugin` or `connector`. See [Roles](#roles) |
-| `settings` | no | The settings form: its fields and their values |
+| `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
@@ -171,6 +171,44 @@ Blocks that aren't Material 3 components and that most sites don't need are apps
 
 An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.
 
+### A backup destination
+
+An app with the job `backup-destination` stores the site's [encrypted exports](backups.md#encrypted-exports) in a service of its own, like Dropbox, S3, or a server. It plugs in the way a sign-in provider does: Morpheme defines the operations, and the app implements them in its `worker.js`.
+
+| Operation | Takes | Returns |
+| :--- | :--- | :--- |
+| `put` | An archive's name and its encrypted bytes | Done |
+| `list` | Nothing | The archives, as [restore points](backups.md#the-backup-interface) |
+| `get` | An archive's name | Its encrypted bytes |
+| `delete` | An archive's name | Done. Called when `backupsKept` is passed. An app that can't delete says so, and its old archives stay |
+
+A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
+
+```json
+{
+  "name": "Dropbox backup",
+  "publisher": "Morpheme",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "cloud_upload",
+  "description": "Saves the site's encrypted backups to Dropbox.",
+  "role": "connector",
+  "job": "backup-destination",
+  "csp": { "connect-src": ["https://api.dropboxapi.com", "https://content.dropboxapi.com"] },
+  "settings": {
+    "fields": [{ "name": "refreshToken", "type": "text", "secret": true }]
+  }
+}
+```
+
+- **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the app and its service never see a document, a file, or the key. A hook of another app can't read them either
+- **Private credentials:** an app's settings are private documents. A field with `secret: true` shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the app's own `worker.js` reads it
+- **Least privilege:** the app asks its service for the narrowest scope that works. For Dropbox that's a folder of its own, `Apps/Morpheme Backups/`, never the whole account. Where a service can make a credential that only adds files, like an S3 or R2 token that can write and can't read or delete, the app uses it, and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
+- **Hosts:** the app lists each host it calls in `csp`. It has a `worker.js`, which is full code, so the store accepts it only from a first-party publisher
+- **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
+- **Failing:** a destination that fails never fails a save or an export to the others. **Settings › Backups** shows which one failed and when it last worked
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
@@ -189,7 +227,7 @@ Sandboxed code gets only the data it lists in `reads`:
 | `pages` | The published pages and posts: `url`, `name` and their block types |
 | `pages.text` | The same, with each page's Markdown |
 | `cookies` | The site's cookie banner and cookie list |
-| `apps` | The active apps with their settings |
+| `apps` | The active apps with their settings, without the fields marked `secret` |
 
 ## Roles
 
