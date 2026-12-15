@@ -109,7 +109,6 @@ export const RULES = [
   [/^scripts\/(allowlist\.mjs|announce\.mjs|announce-flows\.mjs|announce-allowlist\.json)$/, ['start-screens']],
   [/^scripts\/check-announce\.mjs$/, 'none'],
   // The version rule (job `static`) and the release version step: read changesets, package.json and CHANGELOG.md only.
-  [/^scripts\/(version-rule\.mjs|release-version\.mjs)$/, 'none'],
   // The token checks of `npm run check` and their lists (only check-css-tokens.mjs and check-token-names.mjs read them), and the checks
   // that `check:screens:extra` runs over the whole site: none is imported by a unit of scripts/screens/. The light levels skip
   // screens-extra; the full level runs it and every unit.
