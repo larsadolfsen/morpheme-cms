@@ -74,6 +74,12 @@ The editor's main menu:
 
 A list of entries belongs to its block, so the menu has no item for lists. Redirects and the links between pages are apps, the [Redirects](../apps/redirects.md) and [Link checker](../apps/link-checker.md) apps, each with its own page under **Apps › Plugins**.
 
+## Window sizes
+
+You edit every window size, mobile first. A window-size switcher above the page starts at compact, and each larger size holds only what you change from the size below it. This works for every block and for the header, footer, and sidebar. See [Layout](../foundations/layout.md#breakpoints).
+
+- **Sidebar:** you can edit it, but it shows only on a template with `sidebar: true`. The template's settings have the switch
+
 ## Templates
 
 Each content type's **Templates** lists its [templates](../foundations/content-types.md#templates), like **Recipes › Templates**.

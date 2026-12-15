@@ -71,6 +71,7 @@ Every page is editable, including the pages that show one item. A template is a 
 - **Several per type:** a type can have more than one template, like a product template for clothing with a size chart and one for gift cards. One of them is the default
 - **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
 - **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
+- **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
 
 ### Page types
@@ -138,6 +139,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
+- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Layout](layout.md#header-footer-and-sidebar)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names

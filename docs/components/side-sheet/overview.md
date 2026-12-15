@@ -6,6 +6,7 @@ A side sheet holds extra content at the side of the screen, like the sidebar bes
 - Two variants: standard, modal
 - On the site, the sidebar is a standard side sheet, stored once as the `sidebar` global
 - On a narrow screen, the sidebar follows the text
+- The sidebar shows only on a template with `sidebar: true`, and the editor changes it at every window size
 
 ## Variants
 
@@ -28,8 +29,8 @@ There are two side sheet variants. The variant you use depends on whether the pa
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | `componentType` | The surface at the side of the screen |
-| Content | `hasPart` | The one block the side sheet shows |
-| Heading | The block's own heading | The name of the side sheet |
+| Content | `hasPart` | The blocks the side sheet shows, in order |
+| Heading | The first block's own heading | The name of the side sheet |
 
 ## Example
 
@@ -40,7 +41,7 @@ The sidebar, as JSON in the `data` column of its row:
   "@type": "WPSideBar",
   "@id": "sidebar",
   "componentType": "StandardSideSheet",
-  "hasPart": { "@id": "b4m9" }
+  "hasPart": [{ "@id": "b4m9" }, { "@id": "b5k2" }]
 }
 ```
 
@@ -52,7 +53,7 @@ The sidebar, as JSON in the `data` column of its row:
 
 ## What's missing
 
-None.
+- A divider as a block of its own, so an editor can place one between two blocks. Today a [divider](../divider/overview.md) is only a setting on an entry.
 
 ## Open questions
 

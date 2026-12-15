@@ -185,12 +185,14 @@
 - [Menu: Data](components/menu/data.md): What a menu stores and reads: its names, values, and fields
 - [Menu: Code](components/menu/code.md): The markup, classes, and tokens of a menu, and how to use and extend them in an app or a theme
 - [Menu: Accessibility](components/menu/accessibility.md): What a menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Navigation rail](components/navigation-rail/overview.md): A navigation rail holds the main destinations in a column at the side of the screen: the site's main menu, and the editor's navigation
+- [Navigation rail](components/navigation-rail/overview.md): A navigation rail is the sidebar: it holds the main destinations in a column at the side of the screen, like the site's main menu and the editor's navigation
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
 - [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail, and how to use and extend them in an app or a theme
 - [Navigation rail: Accessibility](components/navigation-rail/accessibility.md): What a navigation rail's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
+- [Sidebar](components/navigation-rail/expanded.md): The sidebar is the expanded navigation rail
+- [Navigation drawer](components/navigation-rail/expanded.md): Morpheme has no navigation drawer; the expanded navigation rail takes its place
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
 - [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator, and how to use and extend them in an app or a theme

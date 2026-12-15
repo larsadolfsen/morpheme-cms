@@ -22,7 +22,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 1. Use an app bar for the header that every page starts with
 2. Use a [toolbar](../toolbar/overview.md) for the actions of what is on screen, like an image
-3. Use a [navigation rail](../navigation-rail/overview.md) for the main menu's data, which the app bar shows as links
+3. Use a [navigation rail](../navigation-rail/overview.md) for the main menu, which is the sidebar beside the content and opens from the app bar's menu button on a narrow screen
 
 ## Anatomy
 
@@ -36,7 +36,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 
 ## Where Morpheme uses it
 
-- **Site:** The app bar is the header on every page. On a wide screen it shows the [main menu](../navigation-rail/data.md#fields) as links, and an item with sub-pages opens them in a [menu](../menu/overview.md). On a narrow screen, or when the links don't fit, a menu button opens the menu in a modal expanded [navigation rail](../navigation-rail/overview.md). The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
+- **Site:** The app bar is the header on every page. It holds the title, the actions, and the menu button. The [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
 - **Editor:** An app bar holds each screen's title and actions.
 
 ## Example

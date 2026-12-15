@@ -13,6 +13,7 @@ The header is a global. Store these names and values exactly. The site, themes, 
 | `@id` | ID | Yes | Always `header`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
 | `hasPart` | List of references | No | The blocks at the end of the bar, in order, each by reference, like `{ "@id": "b2k5" }`. Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks |
+| `breakpoints` | Object | No | The changes from a window size upward, like another `componentType` or other blocks. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 
 See [WPHeader](https://schema.org/WPHeader) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
@@ -41,6 +42,7 @@ The header is a `WPHeader` global. [Content types](../../foundations/content-typ
 | :--- | :--- | :--- |
 | `componentType` | `WPHeader` | The app bar variant |
 | `hasPart` | `WPHeader` | The header's blocks, at the end of the bar and at the bottom of the navigation rail |
+| `breakpoints` | `WPHeader` | The changes from a window size upward, like another `componentType` or other blocks. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 | `name` | The site | The title, a link to the home page, beside the site's logo |
 
 - **Made by the site:** the menu button at the start of the bar and the site's name. Material 3's app bar leads with its navigation button, so neither is a block
