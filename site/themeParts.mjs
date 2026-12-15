@@ -71,6 +71,7 @@ export const NOT_PARTS = [
   'mo-is-outlined',
   'mo-is-error',
   'mo-is-selected',
+  'mo-is-segmented',
   'mo-is-disabled',
   'mo-is-divided',
   'mo-is-with-primary',
