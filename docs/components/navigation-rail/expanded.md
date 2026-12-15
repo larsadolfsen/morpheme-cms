@@ -23,7 +23,7 @@ The HTML of an expanded navigation rail:
 
 ## Modal
 
-On a narrow screen, the site's menu is a modal expanded rail. It opens over the page from the side the menu's `openFrom` names, left or right, and the menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
+On a narrow screen, a menu that uses the rail is a modal expanded rail. It opens over the page from the side the menu's `openFrom` names, left or right, and the menu button sits on that side. A writer chooses it in the editor, with a scrim behind it, and it shows one level of the menu at a time:
 
 - **Header:** a back arrow, the level's name, and a button at the end that closes the rail. The top level has no back arrow, and its name is the menu's
 - **Divider:** under the header
@@ -54,7 +54,7 @@ The HTML of the level of a page with sub-pages:
 
 ## As a block
 
-The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, and Morpheme has no separate component for it.
+The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, so there is no separate component for it.
 
 - **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
@@ -121,7 +121,7 @@ To restyle the expanded navigation rail, set these tokens in your theme's `style
 
 ## Read more
 
-- [Navigation rail](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Navigation rail](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/navigation-rail/specs) and [Guidelines](https://m3.material.io/components/navigation-rail/guidelines) of navigation rails in Material 3, for the variant's color roles, measurements, and when to use it
 

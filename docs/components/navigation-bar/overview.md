@@ -4,7 +4,7 @@ A navigation bar holds three to five main destinations along the bottom of a com
 
 - Use a navigation bar for three to five top-level destinations of equal importance that people move between on a phone or a tablet
 - It has one configuration with two layouts: [vertical](vertical.md) items on a compact window, and [horizontal](horizontal.md) items on a medium window
-- It is the flexible navigation bar. Material 3 no longer recommends the baseline navigation bar, so Morpheme doesn't have it
+- It is the flexible navigation bar. Material 3 no longer recommends the baseline navigation bar, so there is no baseline bar
 - The site's main menu and the editor's navigation are a [navigation rail](../navigation-rail/overview.md). An app or a theme can use a navigation bar for destinations of its own, like a shop's Home, Search, Cart, and Account
 
 ## Variants
@@ -36,10 +36,10 @@ A navigation bar holds three to five main destinations along the bottom of a com
 - **One open destination:** exactly one destination is open, and only it has the active indicator
 - **Badges:** a [badge](../badge/overview.md) overlaps the icon's upper right corner, in both layouts
 
-## Where Morpheme uses it
+## Where it's used
 
-- **Site:** the main menu is a navigation rail. A theme or an app that wants a bottom bar on a compact or medium window reads the menu's top-level items, when there are three to five
-- **Editor:** the editor's navigation is a navigation rail
+- **Site:** the default theme's main menu is a navigation rail. Any theme or app can use the bar instead: one that wants a bottom bar on a compact or medium window reads the menu's top-level items, when there are three to five
+- **Editor:** the editor's navigation is a navigation rail by default
 - **Apps:** an app's own destinations, like a shop's, can be a navigation bar. See [Code](code.md)
 
 ## Example

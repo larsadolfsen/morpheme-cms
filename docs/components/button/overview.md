@@ -19,7 +19,7 @@ There are five button variants. Each reads the same data, so the variant you use
 | [Outlined button](outlined.md) | `OutlinedButton` | Medium: a secondary action with a boundary |
 | [Text button](text.md) | `TextButton` | Low: a tertiary action |
 
-Changing `componentType` changes only how the button looks. Material 3 also gives each button a size, from extra small to extra large, and a round or square shape. The site uses small round buttons, and the editor uses every size and shape.
+Changing `componentType` changes only how the button looks. Material 3 also gives each button a size, from extra small to extra large, and a round or square shape. The default theme uses small round buttons, and the editor uses every size and shape.
 
 ## When to use a button
 

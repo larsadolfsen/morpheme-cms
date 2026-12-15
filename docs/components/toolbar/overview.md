@@ -15,7 +15,7 @@ A toolbar holds the actions for what's on screen, like the actions on an image
 
 Each variant comes in standard or vibrant colors. Vibrant is the token file `md.comp.toolbar.vibrant`.
 
-## Where Morpheme uses it
+## Where it's used
 
 - **Site:** No part of the CMS shows a toolbar by itself. It's for developers: an app or a block uses it for a page's own actions, as Material 3 advises. Buttons along the bottom of a phone's screen are a promotion in a [standard bottom sheet](../bottom-sheet/standard.md).
 - **Editor:** Toolbars hold the actions on an image in the media library and on the preview screen.
