@@ -24,6 +24,8 @@ const { chromium } = require('playwright');
 
 Every component has four tabs: `overview`, `specs`, `guidelines` and `accessibility` (`/components/<name>/<tab>`). Specs lists the variants, configurations, tokens, anatomy, color, states and measurements.
 
+The links to every page are in [references.md](references.md).
+
 ## Decide
 
 - **Expressive first:** when a component has a Material 3 Expressive version, use it.

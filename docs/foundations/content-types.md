@@ -176,6 +176,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
 | `accounts` | Add accounts, and give them roles |
+| `backups` | Make backups, and restore the site from one. See [Backups](../develop/backups.md) |
 
 - **More roles:** come from an app, which can also limit a role to some content types, like a store app's `Product`
 - **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
@@ -212,7 +213,7 @@ The site's own settings and the business behind it are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
-| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation` |
+| The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
 
 The site, as JSON in the `data` column of its row:
@@ -236,7 +237,7 @@ The site, as JSON in the `data` column of its row:
 - **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
 - **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
-- **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
+- **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
 
 ## Item types
 
