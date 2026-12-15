@@ -186,6 +186,12 @@
 - [Menu: Data](components/menu/data.md): What a menu stores and reads: its names, values, and fields
 - [Menu: Code](components/menu/code.md): The markup, classes, and tokens of a menu, and how to use and extend them in an app or a theme
 - [Menu: Accessibility](components/menu/accessibility.md): What a menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Navigation bar](components/navigation-bar/overview.md): A navigation bar holds three to five main destinations along the bottom of a compact or medium window, each with an icon and a label
+- [Navigation bar: Data](components/navigation-bar/data.md): What a navigation bar stores and reads: its names, values, and fields
+- [Navigation bar: Code](components/navigation-bar/code.md): The markup, classes, and tokens of a navigation bar, and how to use and extend them in an app or a theme
+- [Navigation bar: Accessibility](components/navigation-bar/accessibility.md): What a navigation bar's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Vertical navigation items](components/navigation-bar/vertical.md): Vertical navigation items stack the icon over its label, and each destination is as wide as the others, across the bar
+- [Horizontal navigation items](components/navigation-bar/horizontal.md): Horizontal navigation items put the icon beside its label inside the active indicator, with the destinations centered in the bar with margins at the ends
 - [Navigation rail](components/navigation-rail/overview.md): A navigation rail is the sidebar: it holds the main destinations in a column at the side of the screen, like the site's main menu and the editor's navigation
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
 - [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail, and how to use and extend them in an app or a theme
@@ -193,7 +199,7 @@
 - [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 - [Sidebar](components/navigation-rail/expanded.md): The sidebar is the expanded navigation rail
-- [Navigation drawer](components/navigation-rail/expanded.md): Morpheme has no navigation drawer; the expanded navigation rail takes its place
+- [Navigation drawer](components/navigation-rail/expanded.md#as-a-block): Morpheme has no navigation drawer; a block built on the expanded navigation rail takes its place, anywhere an editor puts it
 - [Sticky header](components/app-bar/overview.md#scroll-behavior): A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, and a header can hide on scroll instead
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
