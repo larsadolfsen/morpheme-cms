@@ -44,7 +44,7 @@ To change the standard button group in your theme, set these tokens. They're the
 ## Read more
 
 - [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
-- [Button group](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a button group reads, and its [accessibility](accessibility.md)
+- [Button group](overview.md), for where it's used, the [fields](data.md#fields) a button group reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/button-groups/specs) of button groups in Material 3, for the variant's measurements and token sets
 

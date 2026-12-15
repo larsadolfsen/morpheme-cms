@@ -47,10 +47,10 @@ When the menu's `tabs` is `Header`, the app bar shows a row of [tabs](../tabs/ov
 - **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
 - **Motion:** with `prefers-reduced-motion`, the header changes at once and doesn't animate
 
-## Where Morpheme uses it
+## Where it's used
 
-- **Site:** The app bar is the header on every page. It holds the title, the actions, and the menu button. The [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
-- **Editor:** An app bar holds each screen's title and actions.
+- **Site:** In the default theme, the app bar is the header on every page. It holds the title, the actions, and the menu button. The default theme's [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. A site's `mobileNavigation` setting can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.
+- **Editor:** In the editor, an app bar holds each screen's title and actions.
 
 ## Example
 

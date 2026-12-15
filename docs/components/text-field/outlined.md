@@ -112,7 +112,7 @@ To restyle the outlined text field, set these tokens in your theme's `styles/glo
 
 ## Read more
 
-- [Text field](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Text field](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/text-fields/specs) and [Guidelines](https://m3.material.io/components/text-fields/guidelines) of text fields in Material 3, for the variant's color roles, measurements, and when to use it
 
