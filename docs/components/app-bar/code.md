@@ -41,7 +41,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 2. Render a `header` element with `mo-app-bar` and the variant class for its `componentType`
 3. Put the title in `mo-app-bar__headline`, a link to the home page
 4. Render the main menu in a `nav` named "Main menu", with `aria-current="page"` on the open page's link
-5. Render each block in `hasPart` in `mo-app-bar__trailing`, at most two actions
+5. Render each block placed in `text` in `mo-app-bar__trailing`, at most two actions
 6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
 
 ## Use the app bar in a theme

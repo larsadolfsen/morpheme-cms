@@ -4,7 +4,7 @@ What the Search block stores, and what search reads
 
 ## Names and values
 
-The Search block is a row of its own, a schema.org `SearchAction`, which the [header](../app-bar/data.md) lists in its `hasPart`. The site also publishes it as the `WebSite`'s `potentialAction`, so search engines can offer the site's search too.
+The Search block is a row of its own, a schema.org `SearchAction`, which the [header](../app-bar/data.md) places in its `text`. The site also publishes it as the `WebSite`'s `potentialAction`, so search engines can offer the site's search too.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |

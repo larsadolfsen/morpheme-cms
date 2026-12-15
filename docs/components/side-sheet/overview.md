@@ -29,8 +29,8 @@ There are two side sheet variants. The variant you use depends on whether the pa
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | `componentType` | The surface at the side of the screen |
-| Content | `hasPart` | The blocks the side sheet shows, in order |
-| Heading | The first block's own heading | The name of the side sheet |
+| Content | `text` | The text and blocks the side sheet shows, like a page |
+| Heading | A heading in `text` | The name of the side sheet |
 
 ## Example
 
@@ -41,7 +41,7 @@ The sidebar, as JSON in the `data` column of its row:
   "@type": "WPSideBar",
   "@id": "sidebar",
   "componentType": "StandardSideSheet",
-  "hasPart": [{ "@id": "b4m9" }, { "@id": "b5k2" }]
+  "text": "## Opening hours\n\n::block{#b4m9}"
 }
 ```
 

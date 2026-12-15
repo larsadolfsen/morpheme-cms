@@ -72,6 +72,7 @@ A page's text is Markdown, in schema.org's `text`. Each block sits on a line of 
 - **Block:** `::block{#b4m9}` places the block whose `@id` is `b4m9`. It's Markdown's directive syntax, so a tool that doesn't know it shows it as a plain line
 - **Owner:** a block belongs to the page that places it, and is archived with the page. When a save leaves out a block's line, that block is archived too, so restoring an earlier version of the page brings it back. Anything that shows on every page is a [global](content-types.md#globals)
 - **Same on every type:** a post and an app's content type, like a recipe, keep their text in `text` too
+- **Same on the header, footer, and sidebar:** each global keeps its content in `text`, with its blocks placed by `::block{#id}` lines, so the editor edits them like a page. A block belongs to the global that places it
 
 ## Blocks
 

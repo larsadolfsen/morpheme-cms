@@ -25,7 +25,7 @@ Search finds pages, posts, other items, and list entries on a site from a Search
 ## Add search to the header
 
 1. Save a `SearchAction` row with `componentType: SearchBar`. See [Data](data.md)
-2. List its `@id` in the header's `hasPart`. See [App bar](../app-bar/data.md)
+2. Place its `@id` in the header's `text`, as `::block{#id}`. See [App bar](../app-bar/data.md)
 3. Write the search bar's hint text in `name`, like `Search the menu`
 
 ## Example

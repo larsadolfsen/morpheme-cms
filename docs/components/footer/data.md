@@ -11,11 +11,10 @@ The footer is a global. Store these names and values exactly. The site, themes, 
 | `type` column | Text | Yes | `WPFooter`. See [Rows](../../foundations/data-model.md#rows) |
 | `@type` | Text | Yes | `WPFooter` |
 | `@id` | ID | Yes | Always `footer`, because a site has one. It's also the `id` column |
-| `description` | Text | No | A short text, as plain text |
-| `hasPart` | List of `SiteNavigationElement` | No | The link columns. Each has a `name` and its links in `hasPart`, and each link has a `name` and a `url` |
-| `breakpoints` | Object | No | The changes from a window size upward, like another `componentType` or other blocks. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `text` | Text | No | The content, as Markdown, with each link column as a heading and a list block, like [a page's text](../../foundations/data-model.md#page-text) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 
-See [WPFooter](https://schema.org/WPFooter) and [SiteNavigationElement](https://schema.org/SiteNavigationElement) on schema.org.
+See [WPFooter](https://schema.org/WPFooter) on schema.org.
 
 ## Example
 
@@ -25,30 +24,11 @@ The footer, as JSON in the `data` column of its row:
 {
   "@type": "WPFooter",
   "@id": "footer",
-  "description": "Coffee and lunch by the old harbor since 1998.",
-  "hasPart": [
-    {
-      "@type": "SiteNavigationElement",
-      "@id": "g3f9",
-      "name": "Practical information",
-      "hasPart": [
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "n6d1",
-          "name": "Delivery",
-          "url": "/delivery/"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "n7p3",
-          "name": "Privacy policy",
-          "url": "/privacy/"
-        }
-      ]
-    }
-  ]
+  "text": "Coffee and lunch by the old harbor since 1998.\n\n## Practical information\n\n::block{#g3f9}"
 }
 ```
+
+The block `g3f9` is a list block, an `ItemList` whose entries are the links, each a `ListItem` with a `name` and a `url`. See [List](../list/data.md).
 
 ## Fields
 
@@ -56,13 +36,12 @@ The footer is a `WPFooter` global. [Content types](../../foundations/content-typ
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
-| `description` | `WPFooter` | A short text under the business's name |
-| `hasPart` | `WPFooter` | The link columns, each a `SiteNavigationElement` with a heading in `name` and its links in `hasPart` |
-| `breakpoints` | `WPFooter` | The changes from a window size upward, like other link columns. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `text` | `WPFooter` | A short text under the business's name, and the link columns: each a heading with a list block of links right below it |
+| `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 
-A page can put its own column in place of the links, like a post's related posts.
+The editor edits the footer like a page. A link column is a heading and a block. A page can put its own column in place of the links, like a post's related posts.
 
 ## Read more
 
