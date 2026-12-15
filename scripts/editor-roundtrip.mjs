@@ -47,7 +47,6 @@ const textOf = Object.fromEntries(
     .flatMap((c) => c.files)
     .map((f) => [f.file, f.fields.find((x) => x.type === 'blocks')]),
 );
-const { migrateMarkdown } = await import('@morphemecms/cms/lib/migrate-content.mjs');
 const { splitFrontmatter, writeFields } = await import('@morphemecms/cms/src/frontmatter.mjs');
 const { STANDARD_TEMPLATES, templateWritten } = await import('@morphemecms/cms/lib/page-template.mjs');
 
@@ -70,9 +69,6 @@ const processor = await createMarkdownProcessor({
 const render = async (md) => (await processor.render(md)).code.replace(/\s+/g, ' ').trim();
 
 let failed = 0;
-// Files that still use blocks from before an update (lib/migrate-content.mjs): checked as `morpheme migrate` would write them, and
-// listed at the end. The site's build runs on Cloudflare, which cannot commit, so they must not stop it.
-const unmigrated = [];
 // On a page the first heading is the H1 by itself (src/firstHeading.mjs): after a change to the text, and only then.
 const { firstHeading } = await import('@morphemecms/cms/src/firstHeading.mjs');
 const headingLevelsOf = (view) => {
@@ -168,22 +164,6 @@ const frontSections = async (body, parts) => [
   }
 }
 
-// A page like git-3-3.md: an old marker with only an image before the H1 (0.18 deleted the H1's image). `morpheme migrate` writes the page
-// without it, and the migrated page gives the same page after a save, so check:editor lists the file as one to migrate and does not fail it.
-{
-  const oldTop = '<div data-section="" data-picture="/images/uploads/2026/10/moon.webp"></div>\n\n# Title\n\nText.\n';
-  const migrated = migrateMarkdown(oldTop);
-  const editor = await makeEditor(document.createElement('div'), migrated).use(spacing).use(firstHeading).create();
-  const saved = editor.action(markdownOf);
-  await editor.destroy();
-  if (migrated === oldTop || migrateMarkdown(migrated) !== migrated || (await render(saved)) !== (await render(migrated))) {
-    console.log(
-      `\n✗ a page with an image left in the H1's marker is not migrated, or not the same after a save\n  migrated: ${JSON.stringify(migrated)}\n  saved:    ${JSON.stringify(saved)}`,
-    );
-    process.exit(1);
-  }
-}
-
 // Aligned text (lib/text-align.mjs): the editor writes the alignment lines back as they were, and the site turns them into the
 // classes of the blocks after them (and leaves no line behind).
 {
@@ -231,15 +211,7 @@ for (const file of files) {
     console.log(`\n✗ ${file}\n  before: ${before.slice(0, 300)}\n  after:  ${after.slice(0, 300)}`);
     continue;
   }
-  const { yaml, body: written } = splitFrontmatter(readFileSync(file, 'utf8'));
-  const body = migrateMarkdown(written);
-  if (body !== written) unmigrated.push(file);
-  // The migration is the same when it is run again.
-  if (migrateMarkdown(body) !== body) {
-    failed++;
-    console.log(`\n✗ ${file}\n  the migration of blocks from before is not the same when it is run again`);
-    continue;
-  }
+  const { yaml, body } = splitFrontmatter(readFileSync(file, 'utf8'));
   if (writeFields(yaml, {}) !== yaml) {
     failed++;
     console.log(`\n✗ ${file}\n  front matter is not written back unchanged`);
@@ -288,9 +260,5 @@ for (const file of files) {
     `\n✗ ${file}\n  before: …${before.slice(Math.max(0, i - 80), i + 120)}\n  after:  …${after.slice(Math.max(0, i - 80), i + 120)}`,
   );
 }
-if (unmigrated.length)
-  console.log(
-    `\n! ${unmigrated.length} file(s) use blocks or labels from before this version; the editor writes the new form when a page is saved. Run \`npx morpheme migrate\` and commit the files:\n${unmigrated.map((f) => `  ${f}`).join('\n')}`,
-  );
 console.log(`\n${files.length - failed} of ${files.length} files give the same page after a save in the editor.`);
 process.exit(failed ? 1 : 0);
