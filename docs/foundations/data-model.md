@@ -306,7 +306,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `nesting` | On the `menu` global: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
-| `sticky` | On the header: `true` when it stays at the top while the page scrolls | schema.org has no field for how an element behaves on scroll |
+| `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
 | `sidebar` | On a template: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |

@@ -26,14 +26,6 @@ Components: card, carousel, full-screen dialog.
 | :--- | :--- | :--- |
 | No lightbox or image viewer | A full-screen dialog opened from a card or carousel image with `lightbox: true`, with a close icon button, previous and next icon buttons, and a count | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen dialog and icon buttons |
 
-## Sticky header
-
-Components: app bar.
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| An app bar can stay on the page, or hide when scrolling down and reappear when scrolling up | The header's `sticky` field only turns staying on or off, with no hide and reappear | Sticky is the common web term and behavior, and the editor needs one switch |
-
 ## Tabs in the navigation rail
 
 Components: navigation rail, tabs.

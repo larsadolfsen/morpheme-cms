@@ -193,7 +193,7 @@
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 - [Sidebar](components/navigation-rail/expanded.md): The sidebar is the expanded navigation rail
 - [Navigation drawer](components/navigation-rail/expanded.md): Morpheme has no navigation drawer; the expanded navigation rail takes its place
-- [Sticky header](components/app-bar/overview.md#scroll-behavior): A sticky header, also called a pinned header, stays at the top of the window while the page scrolls
+- [Sticky header](components/app-bar/overview.md#scroll-behavior): A sticky header, also called a pinned header, stays at the top of the window while the page scrolls, and a header can hide on scroll instead
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
 - [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator, and how to use and extend them in an app or a theme
