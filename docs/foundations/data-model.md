@@ -271,6 +271,10 @@ A row keeps two versions, so you can edit a live page without changing the site:
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
 - **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../develop/data.md#operations)
+- **Default:** `revisionsKept` is 50 revisions of each document, Morpheme's choice. A block is a row of its own, so a revision stores one block, not a page, and 50 of them stay small. A site that edits one document very often can lower it
+- **Everything with a row:** pages, posts, blocks, globals, templates, and the site's settings in the `site` row each keep history, because each is a row. In the editor, every one of them has a **History** action
+- **Not files:** an image or video file isn't versioned. A file is never overwritten: replacing an image uploads a new file and a new media record, so the old file stays until its record is deleted for good
+- **Not a backup:** history lives in the same database, so a lost database takes it along. See [Backups](../develop/backups.md)
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
@@ -334,6 +338,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `theme` | On the `WebSite`: the id of the site's theme, like `material` | It's an instruction to the CMS, not a fact about the content |
 | `previousUrls` | On a page or post: its old addresses, each with its own `@id` and `url`, which redirect to its `url` | It's an instruction to the site, not a fact about the content |
 | `revisionsKept` | On the `WebSite`: how many revisions of each document are kept | It's an instruction to the CMS, not a fact about the content |
+| `backupsKept` | On the `WebSite`: how many encrypted exports a backup destination keeps | It's an instruction to the CMS, not a fact about the content |
+| `backupPublicKey` | On the `WebSite`: the public key that encrypts the exports | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
@@ -353,7 +359,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 ## What's missing
 
-- The default for `revisionsKept`. The test of a busy site in [Data](../develop/data.md#whats-missing) sets it.
+- A check of the default of 50 for `revisionsKept`, by the test of a busy site in [Data](../develop/data.md#whats-missing).
 
 ## Open questions
 
