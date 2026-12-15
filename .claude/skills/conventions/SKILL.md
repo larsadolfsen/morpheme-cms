@@ -16,6 +16,7 @@ Run `npm run check:fast` while you work, then go through this list before you op
 | Rule | Where it's written | Checked by |
 | :--- | :--- | :--- |
 | Names follow Material 3 with the `mo` prefix: `md.comp.x` is `--mo-comp-x`, classes are `mo-…`; a name Material 3 doesn't have needs the owner's yes | skill `material-3` | `check:m3-names`, `check:m3-tokens`, `check:token-names`, `check:css-tokens` |
+| Data and database names (types, properties, tables, columns, API fields) follow [schema.org](https://schema.org): use an existing type or property where one fits; where none does, follow established best practice in schema.org's lowerCamelCase style, and ask the owner before you add a name of your own | `CLAUDE.md`, "Sources" and "Decisions not yet on morpheme.dev" | **gap** |
 | Use Morpheme's components (`theme/ui`, `Site*`) wherever one exists; build your own only from them | `CLAUDE.md`, skill `material-3` | **gap** |
 | Code follows Modern Web Guidance | skill `modern-web-guidance` | `check:web` |
 | A theme or an app imports only the public specifiers | `lib/public-imports.mjs` | `check:imports` |
