@@ -26,11 +26,6 @@
   --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface);
   --mo-comp-outlined-card-outline-color: var(--mo-sys-color-outline-variant);
 }
-@layer components {
-  .mo-block-notice {
-    --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-high);
-  }
-}
 /* "Cards": Material 3's three (outlined, filled, elevated: the card's `design`, ui.css); the filled one on the surface container (or the
      primary, secondary or tertiary container: blocks.css), with the card's state layer (ui.css) when pointed at or focused. */
 @layer components {

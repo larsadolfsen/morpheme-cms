@@ -160,9 +160,9 @@ async function flowB(ctx) {
   await reachTool(ctx, 'B: Insert block', { css: 'button', label: 'Insert block' });
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'B: after the insert sheet opens');
-  await page.keyboard.type('notice');
+  await page.keyboard.type('video');
   await settle(page);
-  await reach(ctx, 'B: the Notice result', { css: 'button.mo-list__item-container', text: 'Notice' });
+  await reach(ctx, 'B: the Video result', { css: 'button.mo-list__item-container', text: 'Video' });
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'B: after inserting a block');
   await reach(ctx, 'B: Move down', { css: 'button', label: 'Move down' }, BAR);

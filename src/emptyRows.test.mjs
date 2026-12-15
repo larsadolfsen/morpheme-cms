@@ -50,8 +50,8 @@ test('rows that are not required: no row is nothing, empty rows are left out', (
   assert.deepEqual(leaveOut(describe, 'gallery', { items: [{ title: '' }] }), { items: [] });
 });
 
-test('a block without rows (Notice) or a hidden block is never asked about', () => {
-  assert.equal(leaveOut(describe, 'notice', { text: '' }), undefined);
+test('a block without rows (Video) or a hidden block is never asked about', () => {
+  assert.equal(leaveOut(describe, 'video', { title: '' }), undefined);
   assert.equal(firstEmptyRow(describe, page({ type: 'expand', props: { hidden: true } })), null);
 });
 

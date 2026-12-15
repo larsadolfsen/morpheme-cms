@@ -70,16 +70,6 @@ export const blocks = {
     exampleTitle: 'Heading',
     exampleText: 'A short text about the row.',
   },
-  notice: {
-    label: 'Notice',
-    hint: 'Highlight a short message for visitors.',
-    text: 'Text',
-    placeholder: 'Notice text',
-    until: 'Show until',
-    untilHint: 'If empty, the notice is always shown.',
-    shownUntil: (day: string, time: string) => `Shown until ${day} at ${time}`,
-    over: (day: string, time: string) => `No longer shown (until ${day} at ${time})`,
-  },
   rows: {
     dynamicList: 'Dynamic list',
     dynamicListHint: 'On: the rows come from a list. Off: you type the rows yourself.',

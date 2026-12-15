@@ -8,7 +8,6 @@ export const blockSettings = {
   groups: {
     cards: 'Cards',
     lists: 'Lists',
-    banners: 'Banners',
     buttons: 'Buttons',
     media: 'Media',
     content: 'From your content',

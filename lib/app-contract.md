@@ -171,8 +171,6 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/standard/list/view`
 - `@morphemecms/cms/src/standard/list/load`
 - `@morphemecms/cms/src/standard/list/leading`
-- `@morphemecms/cms/src/standard/notice/view`
-- `@morphemecms/cms/src/standard/notice/load`
 - `@morphemecms/cms/src/standard/posts/view`
 - `@morphemecms/cms/src/standard/posts/load`
 - `@morphemecms/cms/src/standard/pricecards/view`
