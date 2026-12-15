@@ -120,6 +120,18 @@ A block can read its entries from a content type, like the blog's posts or an ap
 - It switches to any other component, just like a block with stored entries
 - The site reads only the fields a list shows from the entries' rows, with SQL
 
+### Sources that read the page
+
+A `source` that starts with `page:` reads from the page the block is on, so one block works on every page of a template:
+
+| `source` | Entries |
+| :--- | :--- |
+| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](../foundations/content-types.md#table-of-contents) |
+| `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
+| `page:comments` | The published `Comment` items whose `about` is this page's item, oldest first |
+
+A block whose `page:` source gives no entries shows nothing, not even its heading.
+
 ## Where a block may go
 
 Each block names the templates it may be placed on, and a template can require a block:

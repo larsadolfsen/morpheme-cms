@@ -74,6 +74,32 @@ Every page is editable, including the pages that show one item. A template is a 
 - **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
 - **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
 
+### Breadcrumbs
+
+A `BreadcrumbList` block shows where a page sits in the site, like **Home › Recipes › Pancakes**. It stores no entries, because the site builds them from the page's address and its parents' names: the home page, each collection page above it, and the page itself. A page with no parent shows no block.
+
+```json
+{ "@type": "BreadcrumbList", "@id": "c4d7" }
+```
+
+- **Shown as:** an ordered list of text buttons with a chevron icon between them, in a `nav` with `aria-label="Breadcrumb"`. The last entry is the page itself, plain text with `aria-current="page"`
+- **Compact:** only the parent, with a back arrow, like **‹ Recipes**
+- **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](../develop/data.md#json-ld)
+- **Where:** a new site's item templates and collection pages have it under the header. A writer adds it to any template, and it needs no settings
+
+### Table of contents
+
+A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](../develop/blocks.md#sources-that-read-the-page).
+
+```json
+{ "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
+```
+
+- **In the sidebar:** the sidebar is stored once, so one block there gives every page its own table of contents. It stays beside the text while the page scrolls, and the entry for the heading in view has `aria-current="location"`
+- **On compact:** the sidebar follows the text, so the table sits after it. A template can also place it before the text
+- **No headings:** a page with fewer than three headings shows nothing, not even the block's own heading
+- **Anchors:** each heading's `id` is its text in lowercase with dashes, and the site keeps it when a heading is reworded, so a shared link keeps working
+
 ### Page types
 
 A page is a `WebPage` unless you give it a more specific type. You choose it in one of two places, and the CMS never guesses:

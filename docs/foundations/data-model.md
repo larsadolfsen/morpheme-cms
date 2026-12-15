@@ -291,7 +291,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds thirty-six fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds thirty-seven fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -304,6 +304,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `moreText` | On the `ItemList`: the label of a card's text button to its `url` | schema.org has no field for a button's label on a list |
 | `breakpoints` | On the `ItemList` and on the header, footer, and sidebar globals: the changes from a Material 3 breakpoint upward | schema.org has no field for screen sizes |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
+| `pinned` | On the header: `true` when it stays at the top while the page scrolls | schema.org has no field for how an element behaves on scroll |
 | `sidebar` | On a template: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |
 | `source` | On the `ItemList`: where the site reads the entries from, like `/blog/` | schema.org has no field for filling a list from other content |
 | `filter` | On the `ItemList`: the rules that choose which items of the `source` it shows, each a field, a comparison, and a value, and whether all or any must match | schema.org has no field for choosing items by rules |

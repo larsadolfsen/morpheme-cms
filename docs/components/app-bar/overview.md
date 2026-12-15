@@ -34,6 +34,12 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 | Main menu | The main menu | Links, or the menu button on a narrow screen |
 | Actions | `text` | At most two blocks, at the end of the bar |
 
+## Scroll behavior
+
+- **Pinned:** the header stays at the top of the window while the page scrolls, so the menu and the actions are always in reach. `pinned` is `true` unless a writer sets it to `false`, and then the header scrolls away with the page. `breakpoints` can set it per window size
+- **Flexible app bars:** a medium or large flexible app bar shrinks to the height of a small app bar as the page scrolls down, and grows back at the top. Its container takes the on-scroll color
+- **Motion:** with `prefers-reduced-motion`, the header changes at once and doesn't animate
+
 ## Where Morpheme uses it
 
 - **Site:** The app bar is the header on every page. It holds the title, the actions, and the menu button. The [main menu](../navigation-rail/overview.md) is a navigation rail: a modal expanded rail that the menu button opens on a narrow screen, and a rail beside the content from a medium screen up. The site setting `mobileNavigation` can show the [mobile menu](../tabs/overview.md) as tabs under the header instead.

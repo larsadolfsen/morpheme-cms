@@ -69,7 +69,7 @@ The data stays the same, because every component reads the same entries.
 
 ### Header, footer, and sidebar
 
-The header, footer, and sidebar globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`. A change to `text` replaces the whole text from that window size up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header, footer, and sidebar globals have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`, and the header's `pinned`. A change to `text` replaces the whole text from that window size up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
 
 ```json
 {
