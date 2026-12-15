@@ -49,8 +49,8 @@ Each page, post, block, global, and media record is one row in the database, wit
 Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
-- **One implementation per service:** each service implements the interface in code of its own, which is the only code that knows that service
-- **A new service:** implement the storage interface for it, and nothing else changes
+- **One implementation:** Morpheme's own storage code implements every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
+- **A new database:** install a storage provider app for it, and nothing else changes. See [Storage providers](#storage-providers)
 
 | The interface | Does |
 | :--- | :--- |
@@ -79,10 +79,10 @@ The storage interface has ten operations. Each one takes `reader`, who's asking,
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
-- **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and each service's implementation turns it into its own query
+- **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
 - **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
-- **Search:** `list` with a `query` returns the search results. Each service's implementation searches its own way, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
+- **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
 
 A site chooses a service for its content and one for its media, each on its own:
 
@@ -91,8 +91,29 @@ A site chooses a service for its content and one for its media, each on its own:
 | D1 | R2 |
 | A SQLite file | A folder on the disk |
 | Turso | S3 |
+| Any storage provider app | |
 
 The interface gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
+
+### Storage providers
+
+A storage provider is an app that connects Morpheme to a database for content. Media providers aren't specified yet. Any app may do it, from any publisher. D1, a SQLite file, and Turso are the providers that come with Morpheme.
+
+The provider doesn't implement the ten operations. It gives Morpheme a connection, and the storage code runs every operation on it, so a provider can't change who sees what:
+
+| Part | Holds |
+| :--- | :--- |
+| `dialect` | The SQL the database speaks. `sqlite` is the first. Another dialect is added to the storage code first |
+| `run` | One statement with its arguments, and its rows back |
+| `batch` | Several statements that succeed or fail together |
+
+- **Atomic transactions are required:** `batch` must be all or nothing, so a page and its blocks save together or not at all. A provider that can't do that isn't accepted, because a half-saved page would leave a published block with no page
+- **Declared, not coded:** like a [backup destination](apps.md#a-backup-destination), a provider declares its `hosts`, how the admin connects (`auth`), and a request template for `run` and `batch`. No code of the provider runs on the site, and Morpheme's own code makes each request
+- **Credentials:** a token or key is a `secret` setting. It never reaches a browser, and only the storage code reads it
+- **Permissions at install:** before it's installed, the editor lists the provider's hosts and what it can do, like "Reads and writes every document and file of your site at api.example-db.com". Morpheme shows the permissions and takes no responsibility for the platform behind them
+- **Not encrypted:** live content is stored as it is, because the database has to filter and search it. Encryption of what's stored is the database host's, and [backups](backups.md) are encrypted by Morpheme before they leave the site
+- **Choosing:** `storage: { content: 'my-provider-id' }` in `src/site/config.ts` names the app's id
+- **Moving:** switching provider copies the content over with `morpheme export` and `morpheme import`, and the old database is left as it was
 
 ## Setup
 

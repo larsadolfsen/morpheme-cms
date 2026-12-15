@@ -72,7 +72,7 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 
 | Job | Active apps | Example |
 | :--- | :--- | :--- |
-| One app | One | A checkout, redirects, a sitemap |
+| One app | One | A checkout, redirects, a sitemap, a [storage provider](#a-storage-provider) for content |
 | Several apps | Any number | Payment methods, like a card and a bank transfer, and [backup destinations](#a-backup-destination), like Dropbox |
 
 - **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
@@ -142,6 +142,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `role` | yes | `plugin` or `connector`. See [Roles](#roles) |
 | `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
 | `backupDestination` | no | Where backups go, for an app with the job `backup-destination`: its protocol, hosts, authentication, and requests. It needs no code. See [A backup destination](#a-backup-destination) |
+| `storageProvider` | no | The database it connects, for an app with the job `storage-provider`: its dialect, hosts, authentication, and requests. It needs no code. See [A storage provider](#a-storage-provider) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
@@ -254,6 +255,59 @@ A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
 - **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
 - **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
 
+### A storage provider
+
+An app with the job `storage-provider` connects the site's [storage interface](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
+
+The `storageProvider` field has four parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `dialect` | The SQL the database speaks, like `sqlite` |
+| `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
+| `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
+| `requests` | A template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+
+```json
+{
+  "name": "Example database",
+  "publisher": "Example Publisher",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "database",
+  "description": "Stores the site's content in Example database.",
+  "role": "connector",
+  "job": "storage-provider",
+  "settings": [{ "name": "token", "label": "API token", "secret": true }],
+  "storageProvider": {
+    "dialect": "sqlite",
+    "hosts": ["db.example.com"],
+    "auth": { "type": "credentials", "fields": ["token"] },
+    "requests": {
+      "run": {
+        "method": "POST",
+        "url": "https://db.example.com/v1/query",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{statements}"
+      },
+      "batch": {
+        "method": "POST",
+        "url": "https://db.example.com/v1/batch",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{statements}"
+      }
+    }
+  }
+}
+```
+
+- **Atomic `batch`:** the database must run a batch as one transaction. An app that declares a `batch` the database can't run atomically fails Morpheme's check, and can't be installed
+- **No server code:** nothing of the app runs on the site. A provider that needs code of its own is a full-code app, and the store accepts that only from first-party publishers
+- **Permissions at install:** the editor lists the app's hosts and says it reads and writes all of the site's content, because the storage code sends every document, public and private, as it's stored. Morpheme shows the permissions and takes no responsibility for the platform
+- **Credentials:** a `secret` setting is left out of the `apps` [read scope](#reads). Only the storage code reads it
+- **One at a time:** a site has one content provider. Activating another doesn't move the content. See [Moving](data.md#storage-providers)
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
@@ -290,7 +344,7 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 
 ## What's missing
 
-None.
+- Storage providers for media, whose storage isn't SQL, and SQL dialects other than `sqlite`.
 
 ## Open questions
 
