@@ -47,7 +47,7 @@ Items of a content type are grouped in three ways, each its own thing:
 | Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
-- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
+- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with a `match` of `all` or `any`, and `rules`, each a `field`, a `comparison`, and a `value`, like `{ "field": "offers.price", "comparison": "lessThan", "value": 20 }`. A comparison is `equals`, `lessThan`, `greaterThan`, or `contains`, which finds a value in a list like `keywords`
 - **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
 
 

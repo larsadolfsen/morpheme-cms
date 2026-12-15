@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const COMMANDS = {
   /** Before the site is built or served: the images' smaller sizes and the videos' stills. */
   images: ['responsive-images', 'video-thumbnails'],
+  setup: ['setup'],
   /** After the site is built: what the Worker and the editor read from dist/. */
   'after-build': ['scheduled-list', 'link-counts', 'page-colors'],
   /** The Cloudflare build command: the content lane or the full lane, then the build. */
@@ -40,7 +41,7 @@ const COMMANDS = {
 };
 
 // Node warns that node:sqlite is experimental, which the consent log's check uses as D1.
-const QUIET = new Set(['check-consent', 'check-store-connection']);
+const QUIET = new Set(['check-consent', 'check-store-connection', 'setup']);
 
 const [command, ...args] = process.argv.slice(2);
 if (!COMMANDS[command]) {
