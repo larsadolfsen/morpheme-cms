@@ -6,6 +6,7 @@ Make a Morpheme site in a few minutes, write your first page, and build the rest
 
 - One button makes your site: its code goes to GitHub, and the site goes online on Cloudflare
 - You write right on the page, in the editor at `/editor/`
+- Sign-in works through an auth provider, so your site can use the one you choose
 - Your AI reads these docs, so you can tell it what you want in your own words
 
 ## Make your site
@@ -19,7 +20,7 @@ The button copies the starter into a new GitHub repository and deploys it. The r
 ## Write your first page
 
 1. Go to `/editor/` on your site, like `https://example.com/editor/`
-2. Sign in with your Morpheme account
+2. Sign in with the sign-in method your site uses
 3. Make a new page under **Content** › **Pages**
 4. Type right on the page, which looks just as it will on your site
 5. Add a block, like cards or a table, from the insert menu
