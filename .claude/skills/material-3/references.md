@@ -1,6 +1,6 @@
 # Material 3 references
 
-Every m3.material.io page that the project reads or links, so you open the real page (skill `material-3`). A component has four tabs: `overview`, `specs`, `guidelines` and `accessibility`, at `<link>/<tab>`. Generated from the links in `docs/` and from `scripts/m3-tokens/index.json`.
+Every m3.material.io page that the project reads or links, so you open the real page (skill `material-3`). A component has four tabs: `overview`, `specs`, `guidelines` and `accessibility`, at `<link>/<tab>`. Checked on m3.material.io on 2026-12-15 for the four components with no Morpheme page. Generated from the links in `docs/` and from `scripts/m3-tokens/index.json`.
 
 ## Foundations
 
@@ -46,14 +46,14 @@ Every m3.material.io page that the project reads or links, so you open the real 
 | [components/lists](https://m3.material.io/components/lists/overview) | [components/list](../../../docs/components/list/overview.md) |
 | [components/loading-indicator](https://m3.material.io/components/loading-indicator/overview) | [components/loading-indicator](../../../docs/components/loading-indicator/overview.md) |
 | [components/menus](https://m3.material.io/components/menus/overview) | [components/menu](../../../docs/components/menu/overview.md) |
-| [components/navigation-bar](https://m3.material.io/components/navigation-bar/overview) | none: Morpheme has no page |
-| [components/navigation-drawer](https://m3.material.io/components/navigation-drawer/overview) | none: Morpheme has no page |
+| [components/navigation-bar](https://m3.material.io/components/navigation-bar/overview) | none: baseline is not recommended and the flexible navigation bar is current, but Morpheme uses no navigation bar |
+| [components/navigation-drawer](https://m3.material.io/components/navigation-drawer/overview) | none: not recommended, use the [navigation rail](../../../docs/components/navigation-rail/overview.md) (expanded) |
 | [components/navigation-rail](https://m3.material.io/components/navigation-rail/overview) | [components/navigation-rail](../../../docs/components/navigation-rail/overview.md) |
 | [components/progress-indicators](https://m3.material.io/components/progress-indicators/overview) | [components/progress-indicator](../../../docs/components/progress-indicator/overview.md) |
 | [components/radio-button](https://m3.material.io/components/radio-button/overview) | [components/radio-button](../../../docs/components/radio-button/overview.md) |
-| [components/scroll-fields](https://m3.material.io/components/scroll-fields/overview) | none: Morpheme has no page |
+| [components/scroll-fields](https://m3.material.io/components/scroll-fields/overview) | none: current (Expressive), part of the [time picker](../../../docs/components/time-picker/overview.md) |
 | [components/search](https://m3.material.io/components/search/overview) | [components/search](../../../docs/components/search/overview.md) |
-| [components/segmented-buttons](https://m3.material.io/components/segmented-buttons/overview) | none: Morpheme has no page |
+| [components/segmented-buttons](https://m3.material.io/components/segmented-buttons/overview) | none: not recommended, use the [button group](../../../docs/components/button-group/overview.md) (connected) |
 | [components/side-sheets](https://m3.material.io/components/side-sheets/overview) | [components/side-sheet](../../../docs/components/side-sheet/overview.md) |
 | [components/sliders](https://m3.material.io/components/sliders/overview) | [components/slider](../../../docs/components/slider/overview.md) |
 | [components/snackbar](https://m3.material.io/components/snackbar/overview) | [components/snackbar](../../../docs/components/snackbar/overview.md) |
