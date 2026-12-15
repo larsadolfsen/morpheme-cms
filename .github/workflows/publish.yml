@@ -107,10 +107,8 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@^11.15.0
       - run: npm ci --no-audit --no-fund
-      # The test version is the version the feature set plus -next-<time> (scripts/version-rule.mjs next); nothing is committed. It prints
-      # nothing when only empty changesets are pending: then there is nothing to stage.
       - run: |
-          v=$(node scripts/version-rule.mjs next)
-          if [ -z "$v" ]; then exit 0; fi
-          npm version "$v" --no-git-tag-version
-          npm stage publish --tag next
+          npx changeset version --snapshot next
+          case "$(node -p "require('./package.json').version")" in
+            *-next-*) npm stage publish --tag next ;;
+          esac
