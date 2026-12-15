@@ -12,7 +12,7 @@ The sidebar is a `WPSideBar` global. Store these names and values exactly. The s
 | `@type` | Text | Yes | `WPSideBar` |
 | `@id` | ID | Yes | Always `sidebar`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
-| `hasPart` | Reference | Yes | One block, by reference: `{ "@id": "b4m9" }` |
+| `hasPart` | List of references | Yes | The blocks, in order, each by reference: `[{ "@id": "b4m9" }, { "@id": "b5k2" }]`. A divider is drawn between two blocks |
 
 See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
@@ -25,9 +25,10 @@ The sidebar, as JSON in the `data` column of its row:
   "@type": "WPSideBar",
   "@id": "sidebar",
   "componentType": "StandardSideSheet",
-  "hasPart": {
-    "@id": "b4m9"
-  }
+  "hasPart": [
+    { "@id": "b4m9" },
+    { "@id": "b5k2" }
+  ]
 }
 ```
 
@@ -38,7 +39,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `componentType` | `WPSideBar` | The side sheet variant |
-| `hasPart` | `WPSideBar` | The block it shows, by its `@id` |
+| `hasPart` | `WPSideBar` | The blocks it shows, in order, each by its `@id`, with a divider between them |
 
 ## Read more
 

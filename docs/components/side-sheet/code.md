@@ -26,10 +26,11 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Read the `sidebar` global and the block in `hasPart`. See [Data](data.md)
+1. Read the `sidebar` global and the blocks in `hasPart`, in order. See [Data](data.md)
 2. Render an `aside` with `mo-sheet`, `mo-is-side`, and `mo-is-standard`, named by its heading with `aria-labelledby`
-3. Use a `dialog` with `mo-is-modal` for a modal side sheet, and open it with `showModal()`
-4. Place the sheet beside the text on a wide screen, and after the text on a narrow one
+3. Put a divider, `hr` with `mo-divider`, between two blocks
+4. Use a `dialog` with `mo-is-modal` for a modal side sheet, and open it with `showModal()`
+5. Place the sheet beside the text on a wide screen, and after the text on a narrow one
 
 ## Use a side sheet in a theme
 
