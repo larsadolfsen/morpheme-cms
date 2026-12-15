@@ -6,7 +6,7 @@ Make a Morpheme site in a few minutes, write your first page, and build the rest
 
 - One button makes your site: its code goes to GitHub, and the site goes online on Cloudflare
 - You write right on the page, in the editor at `/editor/`
-- Sign-in works through an auth provider, so your site can use the one you choose
+- Sign-in works through an auth provider, so your site can use the one you choose. See [The sign-in interface](../develop/apps.md#the-sign-in-interface)
 - Your AI reads these docs, so you can tell it what you want in your own words
 
 ## Make your site
