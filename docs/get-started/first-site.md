@@ -1,17 +1,17 @@
 # Your first site
 
-A Morpheme site starts from one starter, is written in the editor on the page itself, and is extended by an AI that reads these docs
+A Morpheme site is made from a starter, written in an editor, and extended with an AI
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
-- One button makes a site: its code goes to a new repository and the site goes online
-- The editor is at `/editor/` and shows each page as visitors see it
-- Sign-in works through an auth provider, which the site can swap
-- An AI reads `llms.txt` and builds on the site in plain language
+- Use the deploy button to make a site
+- The editor shows each page as visitors see it
+- Sign-in works through an auth provider
+- An AI can build on a site by reading `llms.txt`
 
 ## Make a site
 
-The deploy button copies the starter into a new repository and deploys it. The repository holds the site's code. The site's database holds its content, so writing a page never changes the code.
+The deploy button copies the starter into a new repository and deploys it. The repository holds the site's code. The database holds the site's content.
 
 1. Select **Deploy to Cloudflare**
 2. Follow the steps the host shows
@@ -19,7 +19,7 @@ The deploy button copies the starter into a new repository and deploys it. The r
 
 ## Write a page
 
-The editor is part of the site and opens at `/editor/`, for example `https://example.com/editor/`. A page is edited where it is displayed, so the text, the blocks, and the layout look the same while writing as they do once published. Sign-in goes through the site's auth provider. See [The sign-in interface](../develop/apps.md#the-sign-in-interface).
+The editor is at `/editor/` on the site, such as `https://example.com/editor/`. Pages in the editor look the same as published pages. People sign in through the site's auth provider. See [The sign-in interface](../develop/apps.md#the-sign-in-interface).
 
 1. Go to `/editor/` and sign in
 2. Under **Content** › **Pages**, create a page
@@ -27,27 +27,27 @@ The editor is part of the site and opens at `/editor/`, for example `https://exa
 4. Add a block, such as cards or a table, from the insert menu
 5. Select **Publish**
 
-Publishing makes the page visible to visitors within seconds. Each save is kept in the page's history, so an earlier version can be restored.
+Published pages are visible to visitors within seconds. Every save is kept in the page's history, so earlier versions can be restored.
 
 ## Build with an AI
 
-An AI builds on a site by reading `llms.txt`, which links every page of these docs. A prompt that starts it:
+An AI can build on a site by reading `llms.txt`. The file links every page of these docs. Start an AI with this prompt:
 
 ```text
 Read https://morpheme.dev/llms.txt and the pages it links that you need.
 Then add a page to my Morpheme site that lists our three plans as cards.
 ```
 
-An AI reaches a site in two ways:
+An AI can reach a site in two ways:
 
-- **Site folder:** the folder holds `AGENTS.md`, which points the AI to the docs for the version the site runs
-- **Chat:** an assistant connected under **Settings** › **Assistants** reads and saves content with the role of the person who connected it
+- **Site folder:** the folder includes `AGENTS.md`, which points the AI to the docs for the site's version
+- **Chat:** an assistant connected under **Settings** › **Assistants** can read and save content with the role of the person who connected it
 
 See [Build with AI](build-with-ai.md).
 
 ## Run a site locally
 
-Changes to a site's code can be tried locally before they reach the live site. The local site has its own database in `.morpheme/`, so the live content stays unchanged.
+Changes to a site's code can be tried locally first. The local site has its own database in `.morpheme/`, so the live content stays the same.
 
 ```sh
 npm install
@@ -56,19 +56,19 @@ npm run dev
 
 See [CLI](../develop/cli.md).
 
-## Anatomy of a site
+## Parts of a site
 
-- **Starter:** the shared starting point of every site, which uses the `@morphemecms/cms` package for the editor, the base theme, and the site's Worker
-- **Content:** pages, posts, and settings live in one database, and images and videos in the host's file storage. See [Data](../develop/data.md)
-- **Cache:** each page is cached close to visitors, and saving a page refreshes only that page
-- **Theme:** a theme sets the site's look, and its colors can change without a theme of your own. See [Themes](../develop/themes.md)
-- **Apps:** an app adds blocks, settings, and pages. See [Apps](../develop/apps.md)
+- **Starter:** the starting point of every site. It uses the `@morphemecms/cms` package for the editor, the base theme, and the Worker
+- **Content:** pages, posts, and settings are stored in one database. Images and videos are stored in the host's file storage. See [Data](../develop/data.md)
+- **Cache:** each page is cached close to visitors. Saving a page refreshes only that page
+- **Theme:** a theme sets the look of a site. Its colors can change without a theme of your own. See [Themes](../develop/themes.md)
+- **Apps:** an app can add blocks, settings, and pages. See [Apps](../develop/apps.md)
 
 ## Read more
 
 - [Build with AI](build-with-ai.md), for how an AI reads the docs and connects to a site
 - [Editor](../develop/editor.md), for writing, publishing, and roles
-- [Data](../develop/data.md), for where content is saved
+- [Data](../develop/data.md), for where content is stored
 - [Themes](../develop/themes.md), for how a theme sets the look
 - [Apps](../develop/apps.md), for adding features
 - [CLI](../develop/cli.md), for the commands that run and check a site
