@@ -1,8 +1,9 @@
 import { join } from 'node:path';
-import { openSqlite } from '../lib/storage/sqlite.mjs';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
+import { openStorage } from '../lib/storage/storage.mjs';
 
 const file = join(process.cwd(), '.morpheme', 'site.sqlite');
-const storage = openSqlite(file);
-storage.setup();
+const storage = openStorage(sqliteConnection(file));
+await storage.setup();
 storage.close();
 console.log(`The database is set up: ${file}`);
