@@ -5,6 +5,7 @@ Make a Morpheme site in a few minutes, write your first page, and build the rest
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
 - One button makes your site: its code goes to GitHub, and the site goes online on Cloudflare
+- You need a free GitHub account and a Cloudflare account
 - You write right on the page, in the editor at `/editor/`
 - Your AI reads these docs, so you can tell it what you want in your own words
 
@@ -21,11 +22,11 @@ The button copies the starter into a new GitHub repository and deploys it. The r
 1. Go to `/editor/` on your site, like `https://example.com/editor/`
 2. Sign in with GitHub
 3. Make a new page under **Content** › **Pages**
-4. Type right on the page. It looks just as it will on your site
+4. Type right on the page, which looks just as it will on your site
 5. Add a block, like cards or a table, from the insert menu
 6. Publish the page
 
-Your page is live within seconds. You can bring back any recent save from the page's history.
+Your page is live within seconds, and visitors can see it. To undo a change, bring back any recent save from the page's history.
 
 ## Build with your AI
 
