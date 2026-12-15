@@ -27,7 +27,7 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 - **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
 - **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
-- **Backups:** content is backed up by its service's own backups and by [`morpheme export`](cli.md), whose files `morpheme import` reads back
+- **Backups:** the site's [backup interface](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](../foundations/data-model.md#drafts-and-history) is separate
 
 D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
 
@@ -96,7 +96,7 @@ The interface gives each media file as an address that the browser fetches direc
 
 ## Setup
 
-- **Choosing services:** the site's `src/site/config.ts` names its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, and its host for code changes, like `deploy: 'cloudflare'`. See [The deploy interface](apps.md#the-deploy-interface). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
+- **Choosing services:** the site's `src/site/config.ts` names its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy interface](apps.md#the-deploy-interface). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
 - **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in the `site` row, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
 - **Changes to the data model:** `morpheme setup` changes the tables, and `morpheme migrate` rewrites the documents that use an older form of a block. Both run before the new version of the site goes live
 - **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
@@ -153,7 +153,7 @@ The site writes one schema.org JSON-LD graph per page from the stored data: the 
 
 ## What's missing
 
-- A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which sets the default for `revisionsKept`.
+- A test of a busy site on D1's free plan: how many rows a page view reads, whether the free limits hold, and how fast history grows, which checks the default of 50 for `revisionsKept`.
 
 ## Open questions
 
