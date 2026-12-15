@@ -66,7 +66,7 @@ Like the alt text, `decorative` has a default in the media record, which a use c
 
 `width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
 
-Until an image has loaded, its box shows a grey placeholder: a flat fill of `--mo-sys-color-surface-container`, in the image's own shape, so the page doesn't jump and the page has nothing to decode first. Morpheme stores and makes no blurred preview of an image. A media provider's [`transform`](../develop/data.md#media-providers) never has to produce one either.
+Until an image has loaded, its box shows the Material 3 grey placeholder: a flat fill of `--mo-sys-color-surface-container`, in the image's own shape, so the page doesn't jump. Morpheme stores and makes no blurred preview of an image. A media provider's [`transform`](../develop/data.md#media-providers) never has to produce one either.
 
 When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`:
 
