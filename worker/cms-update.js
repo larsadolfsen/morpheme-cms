@@ -152,6 +152,16 @@ async function filesFor(env, deps, site, version, withExtras = true) {
   return changes;
 }
 
+/** Sends the notification in both languages; its text is the English sentence. */
+async function tell(env, deps, key, version, error) {
+  const text = cmsEn[key](version);
+  await deps.notify(
+    env,
+    { type: 'updates', id: 'cms', text, error },
+    { 'en-US': { [text]: text }, 'da-DK': { [text]: cmsDa[key](version) } },
+  );
+}
+
 /**
  * The theme or app installed from the store that the version cannot be shown to run (see contractHold), or null. The version's contracts are
  * read from the lib/contracts.mjs in its npm tarball and the store says which contract each installed release is written to; throws when the tarball, the
