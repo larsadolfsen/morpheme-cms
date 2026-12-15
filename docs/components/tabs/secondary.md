@@ -15,9 +15,9 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between related view
 The HTML of secondary tabs:
 
 ```html
-<div class="mo-tabs mo-is-secondary" role="tablist" aria-label="Media">
-  <button type="button" class="mo-tabs__tab" role="tab" aria-selected="true" aria-controls="images">Images</button>
-  <button type="button" class="mo-tabs__tab" role="tab" aria-selected="false" aria-controls="videos">Videos</button>
+<div class="mo-tabs mo-is-secondary" focusgroup="tablist nomemory" aria-label="Media">
+  <button type="button" class="mo-tabs__tab" id="images-tab" aria-selected="true" focusgroupstart>Images</button>
+  <button type="button" class="mo-tabs__tab" id="videos-tab" aria-selected="false">Videos</button>
 </div>
 ```
 
