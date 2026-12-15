@@ -135,10 +135,8 @@ async function checkChoiceGroupFields(width, locale) {
       .last();
   // A sheet is closed by its Cancel (nothing was changed), else by Escape (the side panel on a computer).
   const close = async () => {
-    const cancel = page.locator(
-      'dialog[open] .mo-is-side .mo-sheet__actions button, dialog[open] [aria-label="Close"], dialog[open] [aria-label="Luk"]',
-    );
-    const named = cancel.filter({ hasText: /^(Cancel|Annuller)$/ });
+    const cancel = page.locator('dialog[open] .mo-is-side .mo-sheet__actions button, dialog[open] [aria-label="Close"]');
+    const named = cancel.filter({ hasText: /^Cancel$/ });
     // On a phone the block's fields are a subpage: its back arrow is the first button of its app bar.
     const subpage = page.locator('dialog[open].mo-editor-block-page header button').first();
     if (await subpage.count()) await subpage.click();

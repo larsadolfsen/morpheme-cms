@@ -1263,10 +1263,10 @@ async function checkMorpheme(page, state) {
   const text = await page.evaluate(() => document.querySelector('main').innerText);
   for (const x of [
     `Version ${CMS_STATUS.running}`,
-    'Version 99.0.0 er klar',
+    enCms.available('99.0.0'),
     enCms.failedBuild('99.0.0'),
     enCms.seeBuild('99.0.0'),
-    'Hjemmesiden har intet GitHub-token',
+    'The website has no GitHub token',
     'A made-up note for the checks.',
   ])
     if (!text.includes(x)) problems.push(`morpheme (${state}): "${x}" is missing`);
