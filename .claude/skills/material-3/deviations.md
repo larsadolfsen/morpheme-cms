@@ -40,7 +40,7 @@ Components: navigation rail, tabs.
 
 | Material 3 | Morpheme | Why |
 | :--- | :--- | :--- |
-| A navigation rail holds destinations, and tabs switch views inside a page | With `tabbed`, a row of tabs at the top of the rail switches which section's destinations the rail lists | Documentation sites group a large menu into sections this way, and each tab and destination is still a Material 3 part |
+| A navigation rail holds destinations, and tabs switch views inside a page | With `tabs`, a row of tabs in the header or at the top of the rail switches which section's destinations the rail lists | Documentation sites group a large menu into sections this way, and each tab and destination is still a Material 3 part |
 
 ## Fold-out and panel menus
 

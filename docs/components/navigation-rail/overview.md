@@ -41,10 +41,12 @@ The editor chooses how the menu shows sub-pages and whether it groups its pages 
 | `nesting` | `DrillDown`, the default | One level at a time. A page with sub-pages opens its own level, with a back arrow and the page's name |
 | | `FoldOut` | The sub-pages under their page, in the same list, indented. The page's row folds them in and out, and the rail keeps what you opened |
 | | `Panel` | In the header, a page's sub-pages open in a wide [menu](../menu/overview.md) under it, with a column for each sub-page that has pages of its own |
-| `tabbed` | `true` | A row of [tabs](../tabs/overview.md) at the top of the rail, one for each top-level page. Each tab shows its own pages below, like **Guides**, **Components**, and **API** |
+| `tabs` | `Header` | A row of [tabs](../tabs/overview.md) under the header's title, one for each top-level page. The rail lists only the pages of the selected tab, like **Guides**, **Components**, or **API** |
+| | `Rail` | The same tabs at the top of the rail, above the pages of the selected tab |
 
 - **Fold-out in a collapsed rail:** a collapsed rail shows only icons, so a fold-out page opens its sub-pages in a menu beside its icon
 - **Panel on a narrow screen:** a panel needs room, so below the expanded window size a page with `Panel` drills down
+- **Default:** a menu with tabs shows them in the `Rail` on a compact window, where the header has no room, and in the `Header` from a medium window up, so the rail has all its height for the pages. The editor sets both with `breakpoints`: `"tabs": "Rail"` as the base and `"medium": { "tabs": "Header" }`, and can choose either place at any window size
 - **Tabs:** the tab that holds the current page is selected when the page opens, and choosing another tab changes only what the rail lists, not the page. A tab has a label and, in a collapsed rail, only its icon. The tabs and the list below follow each setting of `nesting`
 - **One level of tabs:** a tab's own sub-pages are the first level of its list
 
