@@ -14,7 +14,7 @@ A linear progress indicator shows progress as a line that fills from start to en
 The HTML of a linear progress indicator:
 
 ```html
-<div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Uploading lasagne.jpg" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<progress class="mo-progress-indicator mo-is-linear" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
 ```
 
 ## Tokens
