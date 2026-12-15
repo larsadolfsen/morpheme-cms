@@ -15,7 +15,7 @@ test('Material gives a plain list and a List - Expand no line', () => {
 
 test('a plain list and a list that asks for dividers draw the divider', () => {
   assert.ok(listCss.includes(`.mo-list > li + li {\n    ${line}`));
-  const inset = listCss.slice(listCss.indexOf('.mo-list__dividers-middle-inset):not(.mo-list__segmented) > li + li::before'));
+  const inset = listCss.slice(listCss.indexOf('.mo-list__dividers-middle-inset):not(.mo-is-segmented) > li + li::before'));
   assert.ok(inset.includes(line));
   assert.doesNotMatch(listCss, /comp-list-divider|comp-list-expand-divider/);
 });

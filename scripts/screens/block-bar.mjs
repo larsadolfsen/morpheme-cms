@@ -1193,7 +1193,7 @@ async function checkSelectionBox() {
     if (small) problems.push(`${label}: ${small} selection boxes are smaller than 48 x 48`);
     await page.waitForTimeout(900);
     const look = await rows.nth(1).evaluate((r) => {
-      const own = r.closest('.mo-list__segmented > li') ?? r;
+      const own = r.closest('.mo-is-segmented > li') ?? r;
       const segmented = own !== r;
       const probe = document.createElement('div');
       probe.style.background = segmented

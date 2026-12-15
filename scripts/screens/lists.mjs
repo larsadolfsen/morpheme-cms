@@ -64,7 +64,7 @@ async function checkListLeftEdge(width) {
       const row = ul.querySelector('.mo-list__item-container');
       if (!row) continue;
       const lead = row.querySelector('.mo-list__item-leading-icon, .mo-list__item-leading') ?? row.querySelector('.mo-list__item-content');
-      const filled = ul.classList.contains('mo-list__segmented');
+      const filled = ul.classList.contains('mo-is-segmented');
       out.rows.push({
         kind: filled ? 'segmented' : 'plain',
         container: (filled ? ul.querySelector('li') : row).getBoundingClientRect().left,
@@ -109,7 +109,7 @@ async function checkListLeftEdge(width) {
     await animationsSettled(page);
     verify('on the site', await page.evaluate(measure, 'main .mo-prose'));
     if (width < 600) {
-      const row = page.locator('main .mo-prose ul.mo-block-list:not(.mo-list__segmented) a.mo-list__item-container').first();
+      const row = page.locator('main .mo-prose ul.mo-block-list:not(.mo-is-segmented) a.mo-list__item-container').first();
       await row.hover();
       await page.waitForTimeout(400);
       const radius = await row.evaluate(
@@ -1490,7 +1490,7 @@ async function checkListColumnsLook(width) {
     return page.close();
   }
   const columns = await page.evaluate(() => {
-    const list = document.querySelector('.mo-list__segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
+    const list = document.querySelector('.mo-is-segmented.mo-block-list:not([data-columns="one"]):has(> li:nth-child(3))');
     if (!list) return null;
     const tops = [...list.children].map((li) => Math.round(li.getBoundingClientRect().top));
     return {
@@ -1646,7 +1646,7 @@ async function checkPageRowsList(width, height) {
         const first = items[0] && getComputedStyle(items[0]);
         const last = items.at(-1) && getComputedStyle(items.at(-1));
         return {
-          segmented: ul.classList.contains('mo-list__segmented'),
+          segmented: ul.classList.contains('mo-is-segmented'),
           divided: ul.classList.contains('mo-list__dividers-middle-inset'),
           gap: parseFloat(s.rowGap) || 0,
           count: items.length,
@@ -1759,7 +1759,7 @@ async function checkPageRowsList(width, height) {
         .map((li) => li.querySelector('.mo-list__item-container'))
         .filter((c) => c && c !== parent && left(c) > left(parent) - 1 && left(c) !== null);
       const plainLists = [...document.querySelectorAll('main .mo-editor-section > ul')].filter(
-        (ul) => !ul.classList.contains('mo-list__segmented') || ul.classList.contains('mo-list__dividers-middle-inset'),
+        (ul) => !ul.classList.contains('mo-is-segmented') || ul.classList.contains('mo-list__dividers-middle-inset'),
       ).length;
       return parent ? { parent: left(parent), child: kids.length ? left(kids[0]) : null, plainLists } : null;
     });

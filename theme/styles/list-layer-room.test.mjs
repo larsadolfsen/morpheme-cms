@@ -12,7 +12,7 @@ test('a plain list row has padding-inline > 0 at medium and wide, not only on co
   const base = outsideMedia(tokens);
   assert.match(
     base,
-    /\.mo-block-list:not\(\.mo-list__segmented\) \{\s*--mo-comp-list-list-item-leading-space: var\(--mo-comp-block-list-layer-room\);\s*--mo-comp-list-list-item-trailing-space: var\(--mo-comp-block-list-layer-room\);/,
+    /\.mo-block-list:not\(\.mo-is-segmented\) \{\s*--mo-comp-list-list-item-leading-space: var\(--mo-comp-block-list-layer-room\);\s*--mo-comp-list-list-item-trailing-space: var\(--mo-comp-block-list-layer-room\);/,
   );
   assert.doesNotMatch(base, /--mo-comp-list-list-item-leading-space: 0;\s*--mo-comp-list-list-item-trailing-space: 0;/);
   assert.match(outsideMedia(read('./tokens/lists/sys.css')), /--mo-comp-block-list-layer-room: 1rem;/);
@@ -31,7 +31,7 @@ test('the list moves out by the same room at every width, so the content stays o
   const base = outsideMedia(lists);
   assert.match(
     base,
-    /\.mo-block-list:not\(\.mo-list__segmented\),\s*\.mo-block-accordion:not\(\.mo-block-accordion__segmented\) \{\s*margin-inline: calc\(-1 \* var\(--mo-comp-block-list-layer-room\)\);/,
+    /\.mo-block-list:not\(\.mo-is-segmented\),\s*\.mo-block-accordion:not\(\.mo-block-accordion__segmented\) \{\s*margin-inline: calc\(-1 \* var\(--mo-comp-block-list-layer-room\)\);/,
   );
 });
 

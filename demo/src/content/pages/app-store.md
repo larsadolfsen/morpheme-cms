@@ -24,7 +24,7 @@ Find it in the editor under Apps. An app adds something new to your site, like a
 
 ## Apps in the store
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;icon&quot;:&quot;schedule&quot;,&quot;title&quot;:&quot;Calendly&quot;,&quot;text&quot;:&quot;Your Calendly calendar in a sheet that every booking button opens.&quot;},{&quot;icon&quot;:&quot;mail&quot;,&quot;title&quot;:&quot;Mailchimp&quot;,&quot;text&quot;:&quot;A pop-up that signs visitors up for your Mailchimp newsletter.&quot;},{&quot;icon&quot;:&quot;spa&quot;,&quot;title&quot;:&quot;Content-based colors&quot;,&quot;text&quot;:&quot;Each page takes its colors from its own photos.&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;schedule&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Calendly&quot;,&quot;description&quot;:&quot;Your Calendly calendar in a sheet that every booking button opens.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;mail&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Mailchimp&quot;,&quot;description&quot;:&quot;A pop-up that signs visitors up for your Mailchimp newsletter.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;icon&quot;:&quot;spa&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Content-based colors&quot;,&quot;description&quot;:&quot;Each page takes its colors from its own photos.&quot;}}]}"></div>
 
 ## Themes, too
 
