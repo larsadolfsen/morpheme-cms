@@ -23,7 +23,8 @@ The HTML of a modal side sheet:
 </dialog>
 ```
 
-- The sheet is a modal `dialog`, opened with `showModal()`, so Escape closes it and the page behind it is inert.
+- The sheet is a modal `dialog`, opened with `showModal()` or from a button with `command="show-modal"` and `commandfor`, so the page behind it is inert.
+- `closedby="any"` lets Escape and a tap on the scrim close it, and `overscroll-behavior: contain` on the sheet and its `::backdrop` keeps the page behind from scrolling.
 
 ## Tokens
 

@@ -14,7 +14,7 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A dialog is a `dialog` element, named by its headline. A basic dialog has the `alertdialog` role and is described by its supporting text, and a full-screen dialog keeps the `dialog` role. A modal dialog opens with `showModal()`. The cookie banner is a `region` with the dialog's surface, and opens without blocking the page:
+A dialog is a `dialog` element, named by its headline. A basic dialog has the `alertdialog` role and is described by its supporting text, and a full-screen dialog keeps the `dialog` role. A modal dialog opens with `showModal()`, or from a button with `command="show-modal"` and `commandfor` set to the dialog's `id`, with no script. A basic dialog closes with Escape or its buttons, because it asks for an answer. A dialog that is only a surface to look at can add `closedby="any"`, so a tap on the scrim closes it too. Set `overscroll-behavior: contain` on `dialog:modal`, and `overflow: hidden` with `overscroll-behavior: contain` on `dialog::backdrop`, so a scroll inside the dialog or over the scrim never moves the page behind it. The cookie banner is a `region` with the dialog's surface, and opens without blocking the page:
 
 ```html
 <div class="mo-dialog" role="region" aria-label="Cookies">
