@@ -1,11 +1,8 @@
-// The editor's side of the media providers (lib/mediaProviders.mjs, worker/media-providers.js): its calls to the Worker, which makes
-// every request to the provider, so no key and no outside address reaches the browser.
 import type { MediaItem } from '../lib/mediaProviders.mjs';
 
 export type { MediaItem };
 export type ProviderRef = { app: string; id: string; label: string };
 
-/** A failure with the status the Worker answered. */
 export class ProviderError extends Error {
   constructor(
     message: string,
@@ -23,7 +20,6 @@ async function answer<T>(res: Response): Promise<T> {
   return data;
 }
 
-/** Whether the provider needs a key it has not got yet. */
 export async function providerNeedsKey(p: ProviderRef): Promise<boolean> {
   const all = await answer<{ app: string; id: string; needsKey: boolean; connected: boolean }[]>(await fetch('/api/media-providers'));
   const found = all.find((x) => x.app === p.app && x.id === p.id);
@@ -48,10 +44,8 @@ export async function searchProvider(
   return answer(await fetch(`${base(p)}/search?${params}`));
 }
 
-/** The address the editor shows a provider's image from: through the Worker, from a host the app listed. */
 export const providerImage = (p: ProviderRef, url: string) => `${base(p)}/image?${new URLSearchParams({ url })}`;
 
-/** The image's bytes as a file, through the Worker. */
 export async function providerFile(p: ProviderRef, item: MediaItem): Promise<File> {
   const res = await fetch(providerImage(p, item.url));
   if (!res.ok) throw new ProviderError('image', res.status);
@@ -60,7 +54,6 @@ export async function providerFile(p: ProviderRef, item: MediaItem): Promise<Fil
   return new File([blob], `${p.id}-${item.id}.${ending}`, { type: blob.type });
 }
 
-/** The provider's download tracking call for an image that was inserted (Unsplash asks for it); never blocks or fails the insert. */
 export function trackProviderDownload(p: ProviderRef, item: MediaItem): void {
   if (!item.downloadTrackingUrl) return;
   void fetch(`${base(p)}/track`, {

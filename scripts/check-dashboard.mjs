@@ -1,7 +1,3 @@
-// Checks the dashboard route (worker/dashboard.js): the Worker's own code with KV played by a Map and GitHub's answers played
-// here. Only someone who can save the site reads or writes a dashboard, each person's is kept under their GitHub user id
-// (the browser never sends one), a body that is too big or not a dashboard is refused, and what is kept is the cleaned
-// record. Nothing goes to GitHub or Cloudflare. Run: npm run check:worker
 import { workerModules } from './worker-modules.mjs';
 
 const [{ handleDashboard }] = await workerModules('dashboard.js');
@@ -9,15 +5,12 @@ const [{ handleDashboard }] = await workerModules('dashboard.js');
 const problems = [];
 const expect = (ok, what) => ok || problems.push(what);
 
-/** KV, as much of it as the Worker uses, in a Map: the NOT_FOUND namespace, which also keeps the 404 counts. */
 const kv = new Map();
 const KV = {
   get: async (key, type) => (kv.has(key) ? (type === 'json' ? JSON.parse(kv.get(key)) : kv.get(key)) : null),
   put: async (key, value) => void kv.set(key, value),
 };
 
-// GitHub: the tokens "one" and "two" may save the site (user ids 101 and 202), "guest" may only read it, "down" is a
-// sign-in whose user GitHub cannot tell, "odd" one whose id is not a number.
 const calls = [];
 const ask = async (url, init) => {
   const token = init?.headers?.authorization?.replace('Bearer ', '');
@@ -46,7 +39,6 @@ const put = (token, body, headers) => call(token, { method: 'PUT', body: typeof 
 
 const mine = { version: 1, widgets: [{ id: 'a', widget: 'cms:status', settings: { days: 7 } }] };
 
-// Who may.
 expect((await call(null)).status === 401, 'a request without a sign-in was not refused with 401');
 expect((await call('nobody')).status === 401, 'a sign-in GitHub does not know was not refused with 401');
 expect((await call('guest')).status === 403, 'someone who cannot save the site was not refused with 403');
@@ -56,7 +48,6 @@ expect(
   'a request from another address was not refused with 401',
 );
 
-// Reading and saving.
 const empty = await call('one');
 expect(empty.status === 200 && (await empty.json()).dashboard === null, 'a person with no dashboard did not get { dashboard: null }');
 const saved = await put('one', mine);
@@ -64,7 +55,6 @@ expect(saved.status === 204, `a valid dashboard answered ${saved.status}, not 20
 const back = await call('one');
 expect(JSON.stringify((await back.json()).dashboard) === JSON.stringify(mine), 'the dashboard read was not the one saved');
 
-// What is refused.
 expect((await put('one', { version: 2, widgets: [] })).status === 400, 'version 2 was not refused with 400');
 expect((await put('one', 'not json {')).status === 400, 'a body that is not JSON was not refused with 400');
 expect(
@@ -83,7 +73,6 @@ expect(
 );
 expect(JSON.stringify((await (await call('one')).json()).dashboard) === JSON.stringify(mine), 'a refused body changed the saved dashboard');
 
-// The stored value is the cleaned record.
 await put('one', { version: 1, widgets: [{ id: 'b', widget: 'cms:status', extra: true }], more: 1 });
 expect(
   kv.get('dashboard:101') === '{"version":1,"widgets":[{"id":"b","widget":"cms:status","settings":{}}]}',
@@ -91,7 +80,6 @@ expect(
 );
 await put('one', mine);
 
-// Each person has their own, by GitHub user id.
 const theirs = { version: 1, widgets: [{ id: 'c', widget: 'cms:continue', settings: {} }] };
 await put('two', theirs);
 expect([...kv.keys()].sort().join() === 'dashboard:101,dashboard:202', `the keys were ${[...kv.keys()].sort().join()}`);
@@ -101,11 +89,9 @@ expect(
   'the other person did not get their own dashboard',
 );
 
-// A stored value that is no dashboard reads as none.
 kv.set('dashboard:202', '{"version":9}');
 expect((await (await call('two')).json()).dashboard === null, 'a stored value that is not a dashboard was given as it is');
 
-// Methods, GitHub failing, storage missing.
 expect((await call('one', { method: 'DELETE' })).status === 405, 'DELETE was not refused with 405');
 expect((await call('down')).status === 502, 'GitHub failing on the user was not answered with 502');
 expect((await call('odd')).status === 502, 'a user id that is not a number was not answered with 502');

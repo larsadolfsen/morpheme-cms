@@ -1,13 +1,3 @@
-// What the assistants' sign-in keeps (worker/mcp-oauth.js, worker/mcp.js, worker/mcp-connections.js), in D1 (the binding CONSENT):
-//   mcp_clients      the assistants that registered: a name and the redirect addresses they gave
-//   mcp_pending      a sign-in under way: the assistant's request, and after GitHub the person and their GitHub token (sealed), until Allow or Cancel (ten minutes)
-//   mcp_codes        an authorization code, once (five minutes); only its hash
-//   mcp_connections  one assistant connected by one person: who, which assistant, since when, last used
-//   mcp_tokens       the access (one hour) and refresh (thirty days) tokens of a connection; only their hashes
-//   mcp_rate         the calls of a connection in the current minute, for the rate limit
-//   mcp_vault        the GitHub token the Worker reads the site with for a person, sealed with MCP_VAULT_KEY (lib/vault.mjs)
-// No token is kept as it is given out, and the GitHub token is no use without the Worker's secret. Exposes `ready`, `store` (one
-// object with a function for each thing the other files do) and the lifetimes. Depends on lib/mcpOAuth.mjs and lib/vault.mjs.
 import { randomToken, sha256Hex } from '../lib/mcpOAuth.mjs';
 import { open, seal } from '../lib/vault.mjs';
 
@@ -15,11 +5,8 @@ export const PENDING_MS = 10 * 60_000;
 export const CODE_MS = 5 * 60_000;
 export const ACCESS_MS = 60 * 60_000;
 export const REFRESH_MS = 30 * 24 * 60 * 60_000;
-// A connection's "last used" is written at most this often.
 const TOUCH_MS = 60_000;
 
-// The tables (D1 has no migrations on deploy), as in store-connection.js: each request makes them until one create has
-// finished, and only then does the isolate remember it for that database. A pending create is never shared.
 const made = new WeakSet();
 async function tables(db) {
   if (made.has(db)) return;
@@ -48,7 +35,6 @@ async function tables(db) {
   made.add(db);
 }
 
-/** Whether assistants can connect: the database and the Worker secret that seals the GitHub token are there. */
 export const ready = (env) => Boolean(env.CONSENT && env.MCP_VAULT_KEY);
 
 /** The storage, for one request. @param {Record<string, any>} env @param {() => number} [now] */
@@ -72,7 +58,6 @@ export async function store(env, now = Date.now) {
   return {
     async addClient(name, redirectUris) {
       const id = randomToken().slice(0, 32);
-      // Registration is open to anyone, so a client that nobody connected through is forgotten after a day.
       await run(
         'DELETE FROM mcp_clients WHERE created < ? AND id NOT IN (SELECT client_id FROM mcp_connections)',
         new Date(now() - 24 * 60 * 60_000).toISOString(),
@@ -86,7 +71,6 @@ export async function store(env, now = Date.now) {
       );
       return id;
     },
-    /** Keeps (or refreshes) an assistant that identifies itself by a metadata document address: its id is that address. */
     async saveMetadataClient(id, name, redirectUris) {
       await run(
         'INSERT INTO mcp_clients (id, name, redirect_uris, created) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, redirect_uris = excluded.redirect_uris, created = excluded.created',
@@ -130,7 +114,6 @@ export async function store(env, now = Date.now) {
         }
       );
     },
-    /** The person who signed in with GitHub, on a pending sign-in; false when it is gone or already has one. */
     async signPending(id, userId, login, token) {
       const done = await run(
         'UPDATE mcp_pending SET user_id = ?, login = ?, token = ? WHERE id = ? AND user_id IS NULL AND expires >= ?',
@@ -146,7 +129,6 @@ export async function store(env, now = Date.now) {
       await run('DELETE FROM mcp_pending WHERE id = ?', id);
     },
 
-    /** Keeps the person's GitHub token, sealed (one for each person: the newest). */
     async keepGitHubToken(userId, token) {
       await run(
         'INSERT OR REPLACE INTO mcp_vault (user_id, sealed, updated) VALUES (?, ?, ?)',
@@ -155,13 +137,11 @@ export async function store(env, now = Date.now) {
         iso(),
       );
     },
-    /** The person's GitHub token, or null (none kept, or the secret is another one). */
     async gitHubToken(userId) {
       const row = await one('SELECT sealed FROM mcp_vault WHERE user_id = ?', String(userId));
       return row ? open(env.MCP_VAULT_KEY, row.sealed) : null;
     },
 
-    /** A new connection of an assistant by a person, replacing their earlier one of the same assistant; and its code. */
     async connect({ userId, login, client, redirectUri, challenge }) {
       const stale = await db
         .prepare('SELECT id FROM mcp_connections WHERE user_id = ? AND client_id = ?')
@@ -191,7 +171,6 @@ export async function store(env, now = Date.now) {
       );
       return { id, code };
     },
-    /** The code's connection, once: the code is gone after this, whatever it was. */
     async takeCode(code) {
       if (typeof code !== 'string' || !code) return null;
       const hash = await sha256Hex(code);
@@ -202,7 +181,6 @@ export async function store(env, now = Date.now) {
       return { connectionId: row.connection_id, clientId: row.client_id, redirectUri: row.redirect_uri, challenge: row.challenge };
     },
 
-    /** A new pair of tokens for a connection; the old refresh token (given) is gone. */
     async issue(connectionId, replacing) {
       if (replacing) await run('DELETE FROM mcp_tokens WHERE hash = ?', await sha256Hex(replacing));
       await run('DELETE FROM mcp_tokens WHERE expires < ?', now());
@@ -224,7 +202,6 @@ export async function store(env, now = Date.now) {
       );
       return { access, refresh, expiresIn: ACCESS_MS / 1000 };
     },
-    /** The connection a token of that kind belongs to, or null. */
     async byToken(kind, token) {
       if (typeof token !== 'string' || !token) return null;
       const row = await one(
@@ -246,7 +223,6 @@ export async function store(env, now = Date.now) {
         }
       );
     },
-    /** Counts a call of a connection in this minute: `{ ok, retryAfter }`, `retryAfter` in seconds when it is over `limit`. */
     async hit(connectionId, limit) {
       const minute = Math.floor(now() / 60_000);
       await run('DELETE FROM mcp_rate WHERE minute < ?', minute - 5);
@@ -258,7 +234,6 @@ export async function store(env, now = Date.now) {
       const { n } = await one('SELECT n FROM mcp_rate WHERE connection_id = ? AND minute = ?', connectionId, minute);
       return n <= limit ? { ok: true } : { ok: false, retryAfter: Math.max(1, (minute + 1) * 60 - Math.floor(now() / 1000)) };
     },
-    /** Notes that a connection was used, at most once a minute. */
     async touch(connection) {
       if (connection.lastUsed && now() - Date.parse(connection.lastUsed) < TOUCH_MS) return;
       await run('UPDATE mcp_connections SET last_used = ? WHERE id = ?', iso(), connection.id);
@@ -270,8 +245,6 @@ export async function store(env, now = Date.now) {
         .all();
       return results.map((r) => ({ id: r.id, login: r.login, name: r.client_name, created: r.created, lastUsed: r.last_used ?? null }));
     },
-    /** Deletes a connection and its tokens; the person's GitHub token too when it was their last connection (then it is
-     * returned, so the caller can have GitHub forget it); else null. */
     async dropConnection(id) {
       const row = await one('SELECT user_id FROM mcp_connections WHERE id = ?', id);
       if (!row) return null;

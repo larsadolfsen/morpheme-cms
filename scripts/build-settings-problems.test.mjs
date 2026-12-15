@@ -1,5 +1,3 @@
-// Tests buildSettingsProblems (build-settings-problems.mjs): the build settings file passes when it is missing or an
-// object with only boolean contentLane and paidBuilds, and is reported otherwise.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildSettingsProblems } from './build-settings-problems.mjs';

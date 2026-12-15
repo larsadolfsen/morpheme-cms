@@ -1,5 +1,3 @@
-// Tests for scripts/ci-changes.mjs: the docs-only decision and the verdict of the job `check`.
-// Run: node --test scripts/ci-changes.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -63,7 +61,6 @@ test('a docs pull request that also touches scripts/ runs everything', () => {
   assert.equal(isDocsOnly(['.claude/skills/checks/SKILL.md', 'scripts/check-phosphor.mjs', '.changeset/a.md']), false);
 });
 
-// The full level: every job ran but the smoke test, which its starter shards contain.
 const ok = {
   ...Object.fromEntries(['changes', 'static', ...HEAVY].map((n) => [n, { result: 'success' }])),
   'starter-smoke': { result: 'skipped' },
@@ -132,10 +129,8 @@ test('starter/demo: a static-only check script, a test file and another workflow
   assert.equal(needsStarterDemo(['scripts/check-phosphor.mjs', 'scripts/web-allowlist.json', 'scripts/check-density.mjs']), false);
   assert.equal(needsStarterDemo(['src/store.test.mjs', 'lib/blocks.test.mjs', 'scripts/starter-gitattributes.test.mjs']), false);
   assert.equal(needsStarterDemo(['.github/workflows/publish.yml', '.github/workflows/cache-fill.yml']), false);
-  // The workflow that only fills the caches (cache-fill.yml) builds nothing the starter or the demo job reads.
   assert.equal(needsStarterDemo(['.github/workflows/cache-fill.yml']), false);
   assert.equal(needsStarterDemo(['.github/workflows/daily-full.yml']), false);
-  // check.yml and the action it uses run everything.
   assert.equal(needsStarterDemo(['.github/workflows/check.yml']), true);
   assert.equal(needsStarterDemo(['.github/actions/prepare/action.yml']), true);
 });
@@ -175,7 +170,6 @@ test('verdict: starter or demo skipped although the filter said run is red', () 
   assert.equal(verdict(skipFiltered, false).length, FILTERED.length - 1);
 });
 
-// The light check: a pull request into a version line skips screens-extra, demo and starter; main and the Release PR run everything.
 const skipLight = { ...ok, ...Object.fromEntries(LIGHT_SKIPPED.map((n) => [n, { result: 'skipped' }])) };
 test('light: the base decides, 0.17, 0.18 and 0.19 are light, main is not', () => {
   for (const b of ['0.17', '0.18', '0.19', '0.20']) assert.equal(isLight(b, 'fix/a'), true, b);
@@ -225,11 +219,9 @@ test('verdict: an empty diff on base 0.18 is light (it still runs the screens sh
   assert.deepEqual(verdict(skipLight, false, needsStarterDemo([]), isLight('0.18', 'fix/a')), []);
 });
 test('verdict: a classification error (light missing or unknown) runs everything', () => {
-  // The workflow passes light='' when `changes` printed nothing: the CLI reads only the exact word `true`.
   assert.equal(verdict(skipLight, false, true, '' === 'true').length, LIGHT_SKIPPED.length - 1);
 });
 
-// The levels: the base branch gives feature, line or full; anything unknown is full (when in doubt, run).
 test('level: feature/** is feature, 0.* lines are line, main is full', () => {
   for (const b of ['feature/css-split', 'feature/a/b']) assert.equal(checkLevel(b, 'fix/a'), 'feature', b);
   for (const b of ['0.17', '0.18', '0.19', '0.20']) assert.equal(checkLevel(b, 'fix/a'), 'line', b);
@@ -329,7 +321,7 @@ test('screensAreas: in doubt, everything', () => {
   assert.equal(screensAreas([], '0.18', 'x'), 'all');
   assert.equal(screensAreas(['new-folder/a.js'], '0.18', 'x'), 'all');
   assert.equal(screensAreas(['src/ui.tsx'], '0.18', 'x'), 'all');
-  assert.equal(screensAreas(null, '0.18', 'x'), 'all'); // an error inside: caught
+  assert.equal(screensAreas(null, '0.18', 'x'), 'all');
 });
 test('formatScope: the full level and the Release PR check every file', () => {
   assert.equal(formatScope(['src/a.tsx'], 'main', 'merge-0.18-into-main-1'), 'all');
@@ -363,7 +355,6 @@ test('formatScope: in doubt, everything', () => {
   assert.equal(formatScope(null, '0.18', 'x'), 'all');
 });
 
-// The line level (a version line, plan A4): demo and the starter smoke test run, the 4 starter shards and screens-extra are skipped.
 const lineOk = { ...ok, starter: { result: 'skipped' }, 'screens-extra': { result: 'skipped' }, 'starter-smoke': { result: 'success' } };
 test('line: demo and the starter smoke test run, the starter shards and screens-extra are skipped', () => {
   assert.deepEqual(SKIPPED_AT.line.toSorted(), ['screens-extra', 'starter']);

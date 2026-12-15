@@ -1,5 +1,3 @@
-// One source of images an installed app adds to the picker (a media provider): a search, the images found and, when the source
-// needs a key, a field for it. Everything goes through the Worker (src/mediaProviders.ts). Exposes MediaProviderPicker.
 import { useEffect, useState, type ReactElement } from 'react';
 import { Button, EmptyNote, Notice, SearchBar, SupportingText, TextField } from './ui';
 import { SiteImageTile } from './themeUi';
@@ -40,7 +38,6 @@ export default function MediaProviderPicker({
       .catch(() => setNeedsKey(false));
   }, [provider.app, provider.id]);
 
-  // A new search, a moment after the last key typed; later pages are added by "Show more".
   useEffect(() => {
     if (needsKey !== false) return;
     let stale = false;
@@ -57,7 +54,6 @@ export default function MediaProviderPicker({
           })
           .catch((e) => {
             if (stale) return;
-            // The provider turned the key down: ask for it again.
             if (e instanceof ProviderError && e.status === 409) setNeedsKey(true);
             else setError(text.failed);
           })

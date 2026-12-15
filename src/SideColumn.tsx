@@ -1,7 +1,3 @@
-// "Globals" › "Sidebar" (#global/side-column): the block drawn in a column beside the text of the pages, chosen
-// among "None" and the installed blocks that can be (`beside` in their load.ts), saved in the site's file (config.side)
-// in its own commit. Exposes SideColumn, sideSettingOf and sideChoicesOf (also used by the page form and by Library.tsx).
-// Uses ui.tsx (ChoiceRow, Group), registry.tsx (siteBlocks) and lib/side-block.mjs.
 import { useState } from 'react';
 import { config } from '@site/editor';
 import { ConflictError, type RepoFile } from './github';
@@ -16,7 +12,6 @@ import { backFrom } from './site';
 import { locale, siteT, t } from './i18n';
 import { sideChoices } from '../lib/side-block.mjs';
 
-// The text of each block's load.ts (the editor never imports it: it runs on the site), by the block's type.
 const sources: Record<string, string> = Object.fromEntries(
   Object.entries({
     ...import.meta.glob<string>('./standard/*/load.ts', { eager: true, query: '?raw', import: 'default' }),
@@ -27,7 +22,6 @@ const sources: Record<string, string> = Object.fromEntries(
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 const back = backFrom('side-column');
 
-/** The block type the site's file (config.side) chooses, or null. */
 export function sideSettingOf(files: { path: string; text: string }[]): string | null {
   try {
     const block = JSON.parse(files.find((f) => f.path === config.side)?.text ?? '{}').block;
@@ -37,12 +31,9 @@ export function sideSettingOf(files: { path: string; text: string }[]): string |
   }
 }
 
-/** The installed blocks that can be drawn beside a page's text, with their names in the editor's language. */
 export const sideChoicesOf = (files: { path: string; text: string }[]) =>
   sideChoices(siteBlocks, sources, activeApps(files)) as { type: string; label: string }[];
 
-/** "Sidebar": "None" and each block that can be drawn beside the text, the one chosen ticked. A tap on another asks
- * first and then saves it (`{ "block": "<type>" }`, or `{ "block": null }`) at once, in its own commit, as an icon pack is. */
 export default function SideColumn({ env, files }: { env: Env; files: RepoFile[] }) {
   const [saving, setSaving] = useState(false);
   const chosen = sideSettingOf(files);

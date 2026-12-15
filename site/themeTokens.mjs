@@ -1,6 +1,3 @@
-// A theme's private custom property is `--mo-theme-*` (docs/css-tokens.md, spec 2026-11-20-scoped-app-css-design.md, "Themes are not rewritten"). The CMS never declares
-// the prefix, so it cannot collide with a CMS token added later; only files in the theme's own folder (`src/themes/<theme>/`) may declare or read one: an app, the site's
-// own files or another theme may not. Exposes themeTokenProblems (check:content, so check:themes). Depends on nothing but node.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 

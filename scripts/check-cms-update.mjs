@@ -1,7 +1,3 @@
-// Checks the Worker's own update of the CMS (packages/editor/worker/cms-update.js): the hourly check of npm, the update's commit, the
-// minute watch of its check run with the undo, the 20 minutes' fallback, and /api/cms. GitHub, npm, KV and the notifications are
-// played here (a fake KV, an in-memory package.json and lock, a fake fetch); nothing goes to GitHub, npm or Cloudflare.
-// Run: npm run check:worker
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { workerModules } from './worker-modules.mjs';
@@ -21,7 +17,6 @@ const PACKAGE = '@morphemecms/cms';
 const commitUpdate = (v) => `Update Morpheme to ${v}`;
 const commitUndo = (v) => `Undo the update of Morpheme to ${v}`;
 
-/** Workers KV, as much of it as the Worker uses; `reads` and `writes` count the calls. */
 function kvStore() {
   const map = new Map();
   const kv = {
@@ -47,7 +42,6 @@ function kvStore() {
 }
 const stored = (kv, key) => (kv.map.has(key) ? JSON.parse(kv.map.get(key)) : null);
 
-/** A gzipped tar with the files (`{ path: text }`), as npm packs a package. */
 function tarball(files) {
   const blocks = [];
   for (const [path, text] of Object.entries(files)) {
@@ -70,11 +64,6 @@ const manifestOf = (version, extra = {}) => ({
   ...extra,
 });
 
-/**
- * The site and the world around it: package.json and the lock in memory, npm, the check runs, and the recorded commits and
- * notifications. `checks`: a commit's check run by its id ('success' | 'failure'; none: no run yet), `forbidden`: GitHub answers
- * the check runs with 403, `commitFails`: from which commit on `commitFiles` throws.
- */
 function world({
   range = '0.1.0',
   latest = '0.1.1',
@@ -111,7 +100,7 @@ function world({
     branches: {},
     deleted: [],
     forwarded: [],
-    moves: 0, // saves on the site's branch made by someone else
+    moves: 0,
     head: () => `head${w.commits.filter((c) => !c.onBranch).length + w.moves}`,
     built: {},
     noPreview: false,
@@ -150,7 +139,6 @@ function world({
       delete w.branches[name];
       w.deleted.push(name);
     },
-    // A fast-forward only when the site's branch has not moved since the branch was cut (w.moves counts the saves that moved it).
     fastForward: async (env, commit) => {
       const branch = Object.values(w.branches).find((b) => b.commit === commit);
       if (!branch || w.protected || branch.head !== w.head()) throw new Error('not a fast forward');
@@ -201,20 +189,17 @@ function world({
   return w;
 }
 
-/** The update's branch is built green (its preview answers with the commit), and the minute's watch moves it onto the site's branch. */
 async function settle(w, now = T0 + MINUTE) {
   const update = stored(w.kv, 'cms:update');
   w.built[update.branch.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()] = update.commit;
   await watchUpdate(w.env, w.deps, now);
 }
 
-/** The check of npm as the hourly cron makes it, and a branch it made built green and moved onto the site's branch (one minute later). */
 async function updated(w, now = T0) {
   await checkForUpdate(w.env, w.deps, now);
   if (stored(w.kv, 'cms:update')?.state === 'trying') await settle(w, now + MINUTE);
 }
 
-/** The update started by hand, and its branch settled. */
 async function started(w, now = T0) {
   const update = await startUpdate(w.env, '0.1.1', w.deps, now);
   await settle(w, now + MINUTE);
@@ -225,13 +210,11 @@ const request = (path, init) => new Request(`https://site.example${path}`, init)
 const post = (version) =>
   request('/api/cms/update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ version }) });
 
-// 1. An exact version, a newer one on npm: one commit, the files written, the update kept, the notes kept.
 {
   const w = world();
   const base = { 'package.json': w.files['package.json'], 'package-lock.json': w.files['package-lock.json'] };
   await checkForUpdate(w.env, w.deps, T0);
   expect(w.commits.length === 1, `opdateringen lavede ${w.commits.length} commits, ikke 1`);
-  // The update is tried on its own branch first: the site's branch is not touched until the branch has built.
   expect(w.commits[0]?.onBranch === 'cms-update-0-1-1', 'the update was not committed to the branch cms-update-0-1-1');
   expect(
     JSON.parse(w.files['package.json']).dependencies[PACKAGE] === '0.1.0' && w.forwarded.length === 0,
@@ -267,17 +250,14 @@ const post = (version) =>
   expect(stored(w.kv, 'cms:notes:0.1.0') === null, 'noter for en version, sitet allerede har, blev gemt');
   expect(stored(w.kv, 'cms:checked')?.latest === '0.1.1', 'cms:checked fik ikke latest');
 
-  // 2. The hourly step while it waits: nothing.
   const before = w.urls.length;
   await checkForUpdate(w.env, w.deps, T0 + 60 * MINUTE);
   expect(w.commits.length === 1 && w.urls.length === before, 'timetjekket gjorde noget, mens en opdatering ventede');
 
-  // 3. The update's check run fails: the undo, the skip, then the undo's build is fine.
   w.checks.c1 = 'failure';
   await watchUpdate(w.env, w.deps, T0 + 2 * MINUTE);
   expect(w.commits.length === 2 && w.commits[1].headline === commitUndo('0.1.1'), 'en fejlet opdatering blev ikke fortrudt med en commit');
   expect(!w.commits[1].changes.some((c) => c.path === 'wrangler.jsonc'), 'the undo wrote wrangler.jsonc again');
-  // The undo goes back to the version the Worker runs (RUNNING), never to the version package.json had.
   expect(JSON.parse(w.files['package.json']).dependencies[PACKAGE] === RUNNING, 'the undo did not write the running version back');
   expect(
     JSON.parse(w.files['package-lock.json']).packages[`node_modules/${PACKAGE}`].integrity === `sha512-${RUNNING}`,
@@ -299,9 +279,7 @@ const post = (version) =>
   expect(w.notices.length === 1 && w.notices[0].notice.error === true, 'undone did not give one notice with error');
   const notice = w.notices[0]?.notice;
   expect(notice?.type === 'updates' && notice.id === 'cms' && notice.text.includes('0.1.1'), 'beskeden havde ikke typen updates');
-  // The test site's files are not on RUNNING (0.19.8), so the undo's files are put back as the site had them before the next check.
   Object.assign(w.files, base);
-  // The failed version waits 24 hours, then it is tried again on a new branch.
   await checkForUpdate(w.env, w.deps, T0 + 70 * MINUTE);
   const waited = stored(w.kv, 'cms:checked')?.problem;
   expect(
@@ -315,11 +293,9 @@ const post = (version) =>
   );
 }
 
-// The hourly cron checks npm once a day, from 03:00 in the site's time zone; else one KV read and nothing more.
 {
   const zone = 'Europe/Copenhagen';
   const w = world();
-  // Never checked: at once, though it is day.
   await dailyCheck(w.env, w.deps, Date.parse('2026-11-14T12:07:00Z'), zone);
   expect(w.commits.length === 1, 'a site never checked was not checked at once');
   await w.kv.put('cms:update', JSON.stringify({ ...stored(w.kv, 'cms:update'), state: 'done' }));
@@ -329,13 +305,11 @@ const post = (version) =>
   await dailyCheck(w.env, w.deps, Date.parse('2026-11-14T13:07:00Z'), zone);
   await dailyCheck(w.env, w.deps, Date.parse('2026-11-15T01:07:00Z'), zone);
   expect(w.urls.length === urls && w.commits.length === 1, 'the hourly cron checked npm again the same day or before 03:00');
-  // Per hour: the Worker's own version (for the repair) and the day's check.
   expect(w.kv.reads - reads === 4, `the hourly cron read KV ${w.kv.reads - reads} times, not twice an hour`);
   await dailyCheck(w.env, w.deps, Date.parse('2026-11-15T02:07:00Z'), zone);
   expect(w.urls.length > urls, 'the hourly cron did not check npm at 03:00 the next day');
 }
 
-// 4. The site runs the new version: done, one notification.
 {
   const w = world();
   w.files['package.json'] = JSON.stringify({ dependencies: { [PACKAGE]: RUNNING } });
@@ -350,7 +324,6 @@ const post = (version) =>
   expect(w.notices.length === 1, 'done blev meldt to gange');
 }
 
-// 5. A version the site does not pin exactly is left alone.
 for (const range of ['*', '^0.1.0', 'next']) {
   const w = world({ range });
   await updated(w);
@@ -358,11 +331,9 @@ for (const range of ['*', '^0.1.0', 'next']) {
   expect(stored(w.kv, 'cms:checked')?.problem?.kind === 'not-managed', `"${range}" gav ikke not-managed`);
 }
 
-// 6. A new first number, and a skipped version, are not taken by themselves.
 {
   const w = world({ latest: '1.0.0' });
   await updated(w);
-  // A new line is taken by itself like a patch, through its branch.
   expect(
     w.commits.length === 1 && w.commits[0].onBranch === 'cms-update-1-0-0' && !stored(w.kv, 'cms:checked')?.problem,
     'a new line was held back, or not tried on a branch',
@@ -390,7 +361,6 @@ for (const range of ['*', '^0.1.0', 'next']) {
   expect(n.commits.length === 0 && !stored(n.kv, 'cms:checked')?.problem, 'der var et problem, selv om sitet er opdateret');
 }
 
-// 7. A token that cannot write: nothing is committed or kept.
 for (const error of [new GitHubError('Forbidden', 403), new GitHubError('Resource not accessible by personal access token', 200)]) {
   const w = world();
   w.failure = error;
@@ -402,7 +372,6 @@ for (const error of [new GitHubError('Forbidden', 403), new GitHubError('Resourc
   );
 }
 
-// 8. Without the token (or KV) nothing is asked and no commit is made; without the token only the problem is kept (13 and 14).
 for (const [what, patch] of [
   ['without a key', { GITHUB_PUBLISH_TOKEN: undefined }],
   ['uden KV', { PUSH: undefined }],
@@ -417,7 +386,6 @@ for (const [what, patch] of [
   );
 }
 
-// 9. Check runs GitHub does not give: the update is undone after 20 minutes.
 {
   const w = world();
   await updated(w);
@@ -426,12 +394,10 @@ for (const [what, patch] of [
   expect(stored(w.kv, 'cms:checked')?.noChecks === true, 'noChecks blev ikke sat, da check runs gav 403');
   await watchUpdate(w.env, w.deps, T0 + 19 * MINUTE);
   expect(stored(w.kv, 'cms:update')?.state === 'waiting' && w.commits.length === 1, 'opdateringen blev fortrudt efter 19 minutter');
-  // The branch built at T0 + 1 minute and moved onto the site's branch: the 20 minutes count from then.
   await watchUpdate(w.env, w.deps, T0 + 22 * MINUTE);
   expect(stored(w.kv, 'cms:update')?.state === 'undoing' && w.commits.length === 2, 'opdateringen blev ikke fortrudt efter 21 minutter');
   await watchUpdate(w.env, w.deps, T0 + 31 * MINUTE);
   expect(stored(w.kv, 'cms:update')?.state === 'undoing', 'the undo counted as finished after 9 minutes');
-  // An undo that did not answer in 20 minutes is stuck, never undone.
   await watchUpdate(w.env, w.deps, T0 + 43 * MINUTE);
   const timedOut = stored(w.kv, 'cms:update');
   expect(
@@ -441,7 +407,6 @@ for (const [what, patch] of [
   expect(stored(w.kv, 'cms:checked')?.noChecks === true, 'noChecks got lost');
 }
 
-// 10. The undo cannot be committed: stuck, one notification, then nothing.
 {
   const w = world();
   await updated(w);
@@ -454,7 +419,6 @@ for (const [what, patch] of [
   const urls = w.urls.length;
   await watchUpdate(w.env, w.deps, T0 + 3 * MINUTE);
   expect(w.notices.length === 1 && w.urls.length === urls && w.commits.length === 1, 'minuttet efter stuck gjorde noget');
-  // Its undo's build failing is stuck as well.
   const u = world();
   await updated(u);
   u.checks.c1 = 'failure';
@@ -467,7 +431,6 @@ for (const [what, patch] of [
   );
 }
 
-// 11. Nothing waiting: one KV read, no request.
 {
   const w = world();
   await watchUpdate(w.env, w.deps, T0);
@@ -477,7 +440,6 @@ for (const [what, patch] of [
   );
 }
 
-// 12. /api/cms.
 {
   const w = world({ latest: '1.0.0' });
   w.may = false;
@@ -500,12 +462,10 @@ for (const [what, patch] of [
   );
   expect((await handleCms(post('0.9.9'), w.env, undefined, w.deps)).status === 400, 'en version, der ikke er latest, blev taget imod');
 
-  // A waiting update: 409.
   const k = world();
   await updated(k);
   expect((await handleCms(post('0.1.1'), k.env, undefined, k.deps)).status === 409, 'en opdatering, mens en anden venter, gav ikke 409');
 
-  // A failed version, tried again by hand: a branch is made at once, though the 24 hours have not passed.
   const s = world();
   await s.kv.put('cms:retry:0.1.1', JSON.stringify({ version: '0.1.1', at: new Date(T0).toISOString(), reason: 'build-failed' }));
   await updated(s);
@@ -518,14 +478,12 @@ for (const [what, patch] of [
   expect(again.status === 200 && (await again.json()).update?.state === 'trying', 'Try again did not give a trying update');
   expect(s.commits.length === 1 && s.commits[0].onBranch === 'cms-update-0-1-1', 'Try again did not commit to the branch');
 
-  // A package that wants npm: 422.
   const n = world({ manifestExtra: { dependencies: { left: '1.0.0' } } });
   await updated(n);
   expect(n.commits.length === 0 && stored(n.kv, 'cms:checked')?.problem?.kind === 'needs-npm', 'needs-npm blev ikke meldt af timetjekket');
   const npm = await handleCms(post('0.1.1'), n.env, undefined, n.deps);
   expect(npm.status === 422 && (await npm.json()).error === 'needs-npm', 'a package that needs npm did not give 422');
 
-  // A token that cannot write: 502; no token: 503.
   const c = world();
   await checkForUpdate({ ...c.env, GITHUB_PUBLISH_TOKEN: undefined }, c.deps, T0);
   c.kv.map.set('cms:checked', JSON.stringify({ at: new Date(T0).toISOString(), latest: '0.1.1' }));
@@ -539,7 +497,6 @@ for (const [what, patch] of [
   expect(direct?.to === '0.1.1' && direct.state === 'trying', 'startUpdate gav ikke opdateringen');
 }
 
-// The update's commit adds the install lines to .npmrc once, keeps the site's own lines, and writes nothing when they are there.
 {
   const lines = 'prefer-offline=true\naudit=false\nfund=false\n';
   const none = world();
@@ -552,7 +509,6 @@ for (const [what, patch] of [
       .join() === '.npmrc,package-lock.json,package.json,wrangler.jsonc',
     'the commit did not hold package.json, the lock, wrangler.jsonc and .npmrc',
   );
-  // The undo writes neither extra, even when the site lacks both again.
   none.files['.npmrc'] = undefined;
   none.files['wrangler.jsonc'] = '{\n  "build": {\n    "command": "npm run check && npm run build",\n  },\n}\n';
   none.checks.c1 = 'failure';
@@ -581,7 +537,6 @@ for (const [what, patch] of [
   );
 }
 
-// The page's notes: from the running version up to the newest, newest first.
 {
   const running = RUNNING.split('-')[0];
   const [major, minor, patch] = running.split('.').map(Number);
@@ -598,7 +553,6 @@ for (const [what, patch] of [
   );
 }
 
-// A pre-release running: the status answers, with no notes.
 {
   const w = world();
   for (const v of ['0.1.0', '0.2.0']) await w.kv.put(`cms:notes:${v}`, JSON.stringify({ version: v, text: `Notes ${v}` }));
@@ -608,7 +562,6 @@ for (const [what, patch] of [
   expect(Array.isArray(status?.notes) && status.notes.length === 0, 'en forudgivelse gav noter');
 }
 
-// 13. The contract hold: a version is taken only when the store says every installed store theme and app (id@version) is written to its contracts.
 {
   const record = (version) => JSON.stringify({ version, ref: version, files: [{ path: 'theme.json', oid: 'abc' }] }, null, 2);
   const venus = { kind: 'theme', id: 'venus', record: record('1.3.0'), manifest: JSON.stringify({ name: 'Venus', version: '1.3.0' }) };
@@ -670,7 +623,6 @@ for (const [what, patch] of [
   await updated(failing);
   expect(failing.commits.length === 0 && problemOf(failing)?.kind === 'unreachable', 'an unreadable site was taken');
 
-  // The Worker's own call of the store: one release, the site's key.
   const calls = [];
   const storeAnswering = (status, body) => async (url, init) => {
     calls.push({ url: String(url), auth: init?.headers?.authorization });
@@ -695,7 +647,6 @@ for (const [what, patch] of [
   );
 }
 
-// 14. No GitHub token: nothing is done, and the check says why (the KV is there to keep it). No KV: nothing, and no error.
 {
   const w = world();
   w.env = { PUSH: w.kv };
@@ -713,9 +664,7 @@ for (const [what, patch] of [
   expect((await dailyCheck({}, none.deps, T0)) === undefined && none.urls.length === 0, 'a site without KV did something');
 }
 
-// The update on a branch first: a red build, no answer, a moved site, a protected branch, no preview address and the repair.
 {
-  // A red branch: the branch is deleted, the reason and time kept, the site's branch untouched and the next try is in 24 hours.
   const red = world();
   await checkForUpdate(red.env, red.deps, T0);
   red.checks.c1 = 'failure';
@@ -735,7 +684,6 @@ for (const [what, patch] of [
   );
   expect(stored(red.kv, 'cms:retry:0.1.1')?.reason === 'build-failed', 'a red branch kept no record of the version');
 
-  // No answer in 20 minutes: the same, with the reason 'no-answer'.
   const mute = world();
   await checkForUpdate(mute.env, mute.deps, T0);
   await watchUpdate(mute.env, mute.deps, T0 + 19 * MINUTE);
@@ -746,7 +694,6 @@ for (const [what, patch] of [
     'a branch with no answer after 21 minutes was not given up on',
   );
 
-  // The site's branch moved while the branch built (a save): the update starts over from the new head, on a new branch and preview, and is moved once that is green.
   const moved = world();
   await checkForUpdate(moved.env, moved.deps, T0);
   moved.moves++;
@@ -768,7 +715,6 @@ for (const [what, patch] of [
       stored(moved.kv, 'cms:update')?.state === 'waiting',
     "the second preview was not moved onto the site's branch",
   );
-  // Moved again during the second try: nothing more is tried in this run, and the site's branch is as it was.
   const movedTwice = world();
   await checkForUpdate(movedTwice.env, movedTwice.deps, T0);
   movedTwice.moves++;
@@ -780,7 +726,6 @@ for (const [what, patch] of [
     'a site that moved twice was not left for the next check',
   );
 
-  // The site's branch refuses the move (a rule, not a save): the update ends as failed at once, the site's branch as it was and the update's branch kept.
   const locked = world();
   await checkForUpdate(locked.env, locked.deps, T0);
   locked.protected = true;
@@ -795,7 +740,6 @@ for (const [what, patch] of [
     `a refused move gave ${JSON.stringify(stored(locked.kv, 'cms:update'))}`,
   );
 
-  // No preview address: the update is not tried, nothing is committed, and the page says so.
   const blind = world();
   blind.noPreview = true;
   await checkForUpdate(blind.env, blind.deps, T0);
@@ -808,7 +752,6 @@ for (const [what, patch] of [
     'the preview address of PREVIEW_URL was wrong',
   );
   expect((await previewAddress({}, 'cms-update-0-19-8')) === null, 'an address was made without a host or PREVIEW_URL');
-  // The address comes from the Worker's own *.workers.dev host, which an editor request leaves in KV.
   const hostKv = kvStore();
   const hostEnv = { PUSH: hostKv };
   await rememberHost({ url: 'https://site.example/editor/' }, hostEnv);
@@ -827,20 +770,18 @@ for (const [what, patch] of [
     'PREVIEW_URL did not win over the host',
   );
 
-  // The repair: builds of the site's branch fail and package.json names a version the Worker wrote itself: RUNNING is written back.
   const bad = world();
   await updated(bad);
   expect(stored(bad.kv, 'cms:own')?.version === '0.1.1', 'a version the Worker committed was not kept as its own');
-  await watchUpdate(bad.env, bad.deps, T0 + 5 * MINUTE); // the version stays; the build of the site's branch is not known yet
+  await watchUpdate(bad.env, bad.deps, T0 + 5 * MINUTE);
   await bad.kv.put('cms:update', JSON.stringify({ ...stored(bad.kv, 'cms:update'), state: 'done' }));
-  bad.checks[bad.head()] = 'failure'; // the head the site's files are read at
+  bad.checks[bad.head()] = 'failure';
   await dailyCheck(bad.env, bad.deps, T0 + 6 * MINUTE, 'Europe/Copenhagen');
   expect(
     JSON.parse(bad.files['package.json']).dependencies[PACKAGE] === RUNNING && stored(bad.kv, 'cms:update')?.repaired === true,
     'the repair did not write the running version back',
   );
 
-  // A version a person set is never undone.
   const person = world();
   await updated(person);
   await person.kv.put('cms:update', JSON.stringify({ ...stored(person.kv, 'cms:update'), state: 'done' }));
@@ -856,8 +797,6 @@ if (problems.length) {
   process.exit(1);
 }
 
-// A published `-next-` build runs with a prerelease version (staging's build runs this check on the installed package): the whole check
-// runs once more with the Worker playing one, so a prerelease RUNNING can never break the update or its undo unseen.
 if (!process.env.MORPHEME_CHECK_RUNNING) {
   const prerelease = `${RUNNING.split('-')[0]}-next-20000101000000`;
   const again = spawnSync(process.execPath, [process.argv[1]], {

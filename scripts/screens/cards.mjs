@@ -6,7 +6,6 @@ import { chooseKind, onTestPage, pressInsert } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
-/** The Image grid typed in place: `Add images` asks for several images of the Library (a tap selects, the button under them says how many it adds), puts them in the block as picked images, and a tap on an image opens its sheet with the text of its own, which the card then has as its alt text. */
 async function checkImageGridAdd(width, height) {
   const label = `${width}px image grid add images`;
   if (!has('src/data/files')) return void console.log(`${label}: skipped, the site has no images with tags, which the demo has.`);
@@ -40,7 +39,6 @@ async function checkImageGridAdd(width, height) {
   await page.waitForFunction(() => !document.querySelector('dialog[open] [data-media-tile]'), null, { timeout: 8000 });
   const after = await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li').count();
   if (after < 2 || after < before) problems.push(`${label}: the grid shows ${after} images after adding, ${before} before`);
-  // A tap on an image: its sheet, with the text of its own; the card draws it.
   await page.locator('.mo-site-block-inline .mo-block-imagegrid__grid li a[data-image]').first().click();
   const field = page.getByLabel('Alt text').first();
   try {
@@ -83,7 +81,6 @@ async function checkCardImage(width, height = 800) {
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   await page.waitForTimeout(800);
-  // Closing the card's sheet on a phone (a side sheet stays open beside the card).
   await page
     .locator('dialog[open] button[aria-label="Close"]')
     .click({ timeout: 2000 })
@@ -101,7 +98,6 @@ async function checkCardImage(width, height = 800) {
   const first = await picture();
   if (!first?.img) problems.push(`${label}: the card has no image`);
   else if (first.ratio !== 1.5) problems.push(`${label}: a Cards block without a ratio draws its image in ${first.ratio}, not 3:2`);
-  // The block's settings have Image aspect ratio (no Original); 1:1 makes every card's image a square, with no crop view opened.
   await page.getByRole('button', { name: 'Block settings' }).first().click();
   await page.waitForTimeout(900);
   const settings = page.locator('dialog[open], .mo-editor-side-sheet').last();
@@ -124,8 +120,6 @@ async function checkCardImage(width, height = 800) {
   await page.waitForTimeout(800);
   const square = await picture();
   if (square?.ratio !== 1) problems.push(`${label}: after 1:1 the card's image box is ${square?.ratio}, not square`);
-  // Crop: the crop view of the block's ratio only, no ratio chips; Save puts the ratio and the crop after the image's address.
-  // Crop is in the image's sheet, which a tap on the card's image opens (B11, B12); the bar has no image tools.
   await page
     .locator('dialog[open] button[aria-label="Close"], .mo-editor-side-sheet button[aria-label="Close"]')
     .last()
@@ -140,7 +134,6 @@ async function checkCardImage(width, height = 800) {
     .catch(() => problems.push(`${label}: Crop did not open the crop page`));
   if (await page.locator('.mo-editor-crop-view-ratios').count())
     problems.push(`${label}: the crop view of a card shows aspect ratio chips`);
-  // Moving the image with the arrow keys (by 2 %) makes a crop of its own.
   await page.locator('.mo-editor-crop-view-frame').focus();
   for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp']) await page.keyboard.press(key);
   await page
@@ -157,9 +150,6 @@ async function checkCardImage(width, height = 800) {
   await page.close();
 }
 
-/** The media sheet of a card (0.19.8 plan, section 4; B6, B11, B12): a tap on the card's image selects the block and opens the image's sheet in one tap, on the image,
- * with Change media, Change image, Crop, Alt text and Remove under it and no list of kinds; Change media shows the kinds as a radio list; the text bar has no image tools;
- * from a keyboard Enter and Space on the image do the same, Escape closes the sheet and the focus is back on the image with the block still selected. */
 async function checkMediaSheet(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px media sheet`;
@@ -180,7 +170,6 @@ async function checkMediaSheet(width, height = 800) {
   await page.waitForTimeout(300);
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot[aria-label="Image"]').click();
   await page.waitForTimeout(1000);
-  // Nothing is set yet: one tap opens the sheet at the radio list of kinds.
   const firstKinds = await page.locator('dialog[open] input[type=radio], .mo-editor-side-sheet input[type=radio]').count();
   if (firstKinds < 3) problems.push(`${label}: a media slot with nothing set did not open the radio list of kinds (${firstKinds})`);
   await chooseKind(page, 'Image');
@@ -202,7 +191,6 @@ async function checkMediaSheet(width, height = 800) {
   };
   const names = async () => (await sheet().locator('button').allTextContents()).map((b) => b.trim()).filter(Boolean);
   await close();
-  // Nothing else is selected: a tap in the text above leaves the block.
   await page.locator('.ProseMirror p').first().click();
   await page.waitForTimeout(400);
   const media = page.locator('.mo-editor-inline-card-media').first();
@@ -225,7 +213,6 @@ async function checkMediaSheet(width, height = 800) {
     problems.push(`${label}: the sheet does not show the selected image`);
   for (const name of ['Replace', 'Change image', 'Crop', 'Alt text', 'Delete'])
     if (state.tools.includes(name)) problems.push(`${label}: the text bar still has the image tool ${name}`);
-  // After a mouse or touch tap the focus comes back to the image when the sheet closes, as it does from the keyboard.
   await close();
   if (!(await media.evaluate((m) => document.activeElement === m)))
     problems.push(
@@ -239,7 +226,6 @@ async function checkMediaSheet(width, height = 800) {
   if (kinds < 3) problems.push(`${label}: Change media shows ${kinds} kinds, not a radio list of the kinds`);
   await close();
   if (!phone) {
-    // Keyboard: Enter and Space open the sheet, Escape closes it and the focus is back on the image, the block still selected.
     for (const key of ['Enter', 'Space']) {
       await media.focus();
       await page.keyboard.press(key);
@@ -261,8 +247,6 @@ async function checkMediaSheet(width, height = 800) {
   await page.close();
 }
 
-/** A click or a tap in the headline of an inactive card makes that card the active one, at every width: the pointer lands in the card's own field
- * (nothing is over it), and the card becomes active from the field's focus. A real mouse click and, on a touch screen, a tap. */
 async function checkCardClickActivates(width, height, how) {
   const label = `${width}px ${how} in an inactive card's headline`;
   const touch = how === 'tap';
@@ -307,7 +291,6 @@ async function checkCardClickActivates(width, height, how) {
     focus: document.activeElement?.closest('[data-field]')?.getAttribute('data-field') ?? document.activeElement?.className ?? '',
   }));
   if (!state.active) problems.push(`${label}: the card is not active after it (focus is in "${state.focus}")`);
-  // The same from outside the block: the cursor is in the paragraph above, so no card of the block is active, and a pointer in the second card's headline.
   await page.locator('.ProseMirror p').first().click();
   await page.waitForTimeout(300);
   const second = page.locator('.mo-editor-inline-cards [data-row="1"] [data-field="title"]').first();
@@ -327,8 +310,6 @@ async function checkCardClickActivates(width, height, how) {
   await page.close();
 }
 
-/** A card's text is optional (spec 2026-11-14-paste-and-change-to-design.md, decision 10): typed in place, a card with only a headline
- * has no empty text area once another card is active, and on the site the "Only a headline" card of the system's test page (the demo's Blocks page) has no text element. */
 async function checkCardHeadline(width, height) {
   const label = `${width}px card with only a headline`;
   const phone = width < 600;
@@ -345,7 +326,6 @@ async function checkCardHeadline(width, height) {
   await page.locator('dialog[open] button', { hasText: 'Show content and actions in cards.' }).first().click();
   await page.waitForSelector('.mo-editor-inline-cards [data-row="0"] [data-field="title"]');
   await page.keyboard.type('Tea');
-  // The card being typed in keeps its text field, for the text to be typed next.
   if (!(await page.locator('.mo-editor-inline-cards [data-row="0"] [data-field="text"]').count()))
     problems.push(`${label}: the active card has no text field`);
   await page.locator('.mo-editor-inline-list-host [data-add-row]').first().click();
@@ -363,7 +343,6 @@ async function checkCardHeadline(width, height) {
   await page.close();
   const sitePage = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   sitePage.on('pageerror', (e) => problems.push(`${label} (site): ${e.message}`));
-  // The system's test page (the demo's Blocks page, on a copy of any site: the starter has no Blocks page of its own).
   if (!(await onTestPage(sitePage, label))) return sitePage.close();
   const card = await sitePage.evaluate(() => {
     const title = [...document.querySelectorAll('.mo-block-cards__card-title, .mo-block-cards__card .mo-card__headline')].find(
@@ -382,15 +361,12 @@ async function checkCardHeadline(width, height) {
   await sitePage.close();
 }
 
-/** The Library's images are the theme's image tiles in a staggered grid: cards with media (filled, the image to the edge), each in its own proportions (the box is
- * there before the image loads), 8 px apart (M3 Cards, Specs: "Padding between cards 8dp max"), 2 columns on a phone and 4 on a computer, and a selected card has its own surface. */
 async function checkImageGrid(width, height) {
   const label = `${width}px image grid`;
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site, {});
-  // A site with no images (the starter's) has no grid to measure.
   const images = await page.evaluate(
     async (base) => Object.keys(await (await fetch(`${base}/editor/thumbnails.json`)).json()).length,
     site,
@@ -420,7 +396,6 @@ async function checkImageGrid(width, height) {
       tiles: tiles.length,
       cards: tiles.filter((t) => t.classList.contains('mo-is-filled') && t.classList.contains('mo-has-media')).length,
       ratios: media.filter((el) => el.style.aspectRatio).length,
-      // A tile's image box takes its ratio from its image (the inline aspect-ratio); one with a ratio from a rule and none of its own is forced.
       forced: media.filter((el) => !el.style.aspectRatio && getComputedStyle(el).aspectRatio !== 'auto').length,
       heights: [...new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().height)))].length,
       sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -431,7 +406,6 @@ async function checkImageGrid(width, height) {
   const columns = phone ? '2' : '4';
   if (m.tiles === 0) problems.push(`${label}: the Library has no tiles to measure`);
   if (m.columns !== columns) problems.push(`${label}: ${m.columns} columns, expected ${columns}`);
-  // The room between cards is 8 px (M3 Cards, Specs: "Padding between cards 8dp max"), on every width.
   const gutter = '8px';
   if (isMaterialTheme() && m.gap !== gutter)
     problems.push(`${label}: the gap between columns is ${m.gap}, expected ${gutter} (M3's 8dp max between cards)`);
@@ -445,7 +419,6 @@ async function checkImageGrid(width, height) {
   await page.close();
 }
 
-/** A card's icon with no color of its own (`iconColor`) is drawn in the text colour (the card's title), on an outlined, a filled and an elevated card, light and dark, and reads at 3:1 (WCAG non-text) on what is behind it. */
 async function checkCardIconText(width, height, scheme) {
   const label = `${width}px card icon text color (${scheme})`;
   const phone = width < 600;
@@ -508,14 +481,8 @@ async function checkCardIconText(width, height, scheme) {
   await page.close();
 }
 
-/** The spacing of a "Cards" block on the site (the demo's Blocks page), at 375 and 1280 px: one rule for stacked cards, a grid and the carousel. Material 3 prints 16dp left and right padding and "8dp max" between cards (m3.material.io/components/cards/specs, Measurements), and is silent inside a card, so the room there is on the 4dp half-step and the 8dp grid: the media or icon to the headline 16, the headline to the subhead 4, to the text 8, the text to the link 16. Fails on the old 2, 6 and 20 px. */
-/** The posts of every Blog posts block on the system's test page (a list and the newest large over the list; picked, by category, all) read as one text
- * group (Material 3 Lists: the overline stands directly over the headline, and is label small): in each row the date and reading time are one line, label
- * small, and the headline starts where the overline ends; the gap is the same in every row and variant, with and without a thumbnail and with a headline of
- * two lines. Its cause was the meta in body medium inside the overline: it wrapped on a phone and left a line of space over the title. */
 async function checkPostMeta(width, height, scheme) {
   const label = `${width}px ${scheme} blog posts meta`;
-  // A site with no blog posts (the starter's) has no rows to measure; the demo has.
   if (!has('src/content/blog')) return void console.log(`${label}: skipped, the site has no blog posts, which the demo has.`);
   const phone = width < 600;
   const page = await browser.newPage({
@@ -611,7 +578,6 @@ async function checkCardsSpacing(width, height) {
   const want = (what, got, expected) => {
     if (got !== expected) problems.push(`${label}: ${what} is ${got}, not ${expected}`);
   };
-  // The room between cards is 8 on every width (M3 Cards, Specs: "Padding between cards 8dp max").
   const gutter = 8;
   if (m.cols === 1) want('the gap between stacked cards', m.stacked, gutter);
   else {
@@ -631,7 +597,6 @@ async function checkCardsSpacing(width, height) {
   await page.close();
 }
 
-/** The media of a card is its own rounded rectangle (owner, 16 Nov 2026: the Container example of m3.material.io/components/cards): flush with the card's top and sides, its top corners the card's and its bottom corners the card's radius too, so the card's surface shows behind them. Checked on every picture and video of the demo's Cards page (/blocks/cards/, every card kind and the carousel's cards) at 375 and 1280 px; a site without that page (the starter) has none to measure. */
 async function checkCardMediaCorners(width, height) {
   const label = `${width}px card media corners`;
   const phone = width < 600;
@@ -682,7 +647,6 @@ async function checkCardMediaCorners(width, height) {
   await page.close();
 }
 
-/** A video in a card keeps its box when it is played (the demo's Cards page, /blocks/cards/): the iframe that takes the still's place (Base.astro) has the still's width and height and no margin, so the card does not grow, at 375 and 1280 px. A site without that page (the starter) has none to measure. */
 async function checkCardVideoPlay(width, height) {
   const label = `${width}px card video played`;
   const phone = width < 600;
@@ -690,7 +654,6 @@ async function checkCardVideoPlay(width, height) {
     return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  // The player's own address is not needed: the iframe's box is what is measured, and the page is offline-safe without it.
   await page.route(/youtube|youtu\.be|vimeo/, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }));
   const response = await page.goto(new URL('/blocks/cards/', site).href).catch(() => null);
   if (!response || response.status() >= 400) {
@@ -735,7 +698,6 @@ async function checkCardVideoPlay(width, height) {
   await page.close();
 }
 
-/** The room between cards is 8 px (M3 Cards, Specs: "Padding between cards 8dp max"; the page grid's own gutter stays 16 px on compact, 24 px from medium) on the demo's Cards, Price cards and Image grid pages (/blocks/<name>/), at 375, 768 and 1280 px, and the page does not scroll sideways. A site without those pages (the starter) has none to measure. */
 async function checkCardGutter(width, height) {
   const label = `${width}px gap between cards`;
   const phone = width < 600;
@@ -762,7 +724,6 @@ async function checkCardGutter(width, height) {
     await page.waitForSelector(selector, { timeout: 8000 }).catch(() => {});
     const m = await page.evaluate((sel) => {
       const root = getComputedStyle(document.documentElement);
-      // The gutter is a registered length (tokens/base/registry.css), so it reads in px; a theme that does not register it may write rem.
       const gutter = root.getPropertyValue('--mo-sys-grid-gutter').trim();
       const token = parseFloat(gutter) * (gutter.endsWith('rem') ? parseFloat(root.fontSize) : 1);
       const el = document.querySelector(sel);
@@ -786,11 +747,9 @@ async function checkCardGutter(width, height) {
   }
 }
 
-/** The Cards block typed in the page editor (the demo's Cards page) has the site's card, at 375, 768 and 1280 px (on the demo's Cards page): a card without a subhead draws no empty subhead row (so no room is kept for it) and has the same padding (16 on every side), icon to headline (16), headline to text (8) and gap between cards (8) as checkCardsSpacing asserts on the site; a tap in the card shows its subhead row with its hint, 4 px under the headline and 8 over the text, so the owner can add one. Reads the geometry once the card is active, never after a fixed wait. */
 async function checkCardsEditorSpacing(width, height) {
   const label = `${width}px cards spacing in the editor`;
   const phone = width < 600;
-  // The cards are the demo's Cards page (/blocks/cards/); a site without it (the starter) has none to measure.
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
     return void console.log(`${label}: skipped, the site has no Cards page, which the demo has.`);
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
@@ -828,7 +787,6 @@ async function checkCardsEditorSpacing(width, height) {
             ).bottom,
         ),
         cols,
-        // Cards side by side are as high as the tallest of their row.
         rowHeights: cards.slice(0, cols).map((x) => px(r(x).height)),
         mediaToTitle: px(r(title).top - r(media).bottom),
         titleToSub: sub ? px(r(sub).top - r(title).bottom) : null,
@@ -840,7 +798,6 @@ async function checkCardsEditorSpacing(width, height) {
   const want = (what, got, expected) => {
     if (got !== expected) problems.push(`${label}: ${what} is ${got}, not ${expected}`);
   };
-  // The first card has no subhead (the demo's "With an icon"): at rest it has no subhead row.
   const rest = await measure(0);
   want('the subhead row of a card with none, at rest (present)', rest.sub, false);
   want('the room above the icon', rest.top, 16);
@@ -853,8 +810,6 @@ async function checkCardsEditorSpacing(width, height) {
   want('the headline to the text', rest.toText, 8);
   if (rest.rowGap !== null) want('the gap between cards in a column', rest.rowGap, 8);
   if (rest.colGap !== null) want('the gap between cards in a row', rest.colGap, 8);
-  // A tap in the card makes it active: its subhead row appears, with its hint, in the site's rhythm.
-  // Focus in the headline is what makes a card active (InlineItems.tsx onFocus), on any width.
   await page.locator('ul.mo-block-cards .mo-block-cards__card').first().locator('[data-field="title"]').focus();
   await page
     .waitForSelector(
@@ -873,7 +828,6 @@ async function checkCardsEditorSpacing(width, height) {
   await page.close();
 }
 
-/** The Cards block's kinds have their M3 elevation (m3.material.io/components/cards/guidelines: "Elevated cards have a drop shadow"), on the site (the system's test page) and typed in the page editor, at 375, 768 and 1280 px: an elevated card has a box-shadow at rest, a filled and an outlined card have none. */
 async function checkCardsElevation(width, height) {
   const label = `${width}px cards elevation`;
   const phone = width < 600;
@@ -883,7 +837,6 @@ async function checkCardsElevation(width, height) {
         ['elevated', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-elevated'],
         ['filled', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-filled'],
         ['outlined', 'ul.mo-block-cards .mo-block-cards__card.mo-card.mo-is-outlined'],
-        // The Image grid's elevated cards (the demo's "Image grid: elevated cards with caption, tags and credit"): elevated at rest too.
         ['gridElevated', '.mo-block-imagegrid__grid .mo-card.mo-is-elevated'],
       ].map(([kind, selector]) => {
         const card = document.querySelector(selector);
@@ -894,7 +847,6 @@ async function checkCardsElevation(width, height) {
   const judge = (where, shadows) => {
     if (!shadows.elevated) problems.push(`${label} (${where}): no elevated card to measure`);
     else if (none.test(shadows.elevated)) problems.push(`${label} (${where}): an elevated card has no shadow`);
-    // The editor draws the Image grid as a preview, which may not have one in view: only the site's is required.
     if (where === 'site' && (!shadows.gridElevated || none.test(shadows.gridElevated)))
       problems.push(`${label} (${where}): an elevated Image grid card has no shadow at rest`);
     for (const kind of ['filled', 'outlined'])
@@ -907,7 +859,6 @@ async function checkCardsElevation(width, height) {
   onSite.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (await onTestPage(onSite, label)) judge('site', await onSite.evaluate(read));
   await onSite.close();
-  // The editor's cards are on the demo's Cards page; a site without it (the starter) has only the site's to measure.
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
     return void console.log(`${label} (editor): skipped, the site has no Cards page, which the demo has.`);
   const inEditor = await open({ width, height });
@@ -924,7 +875,6 @@ async function checkCardsElevation(width, height) {
   await inEditor.close();
 }
 
-/** The card's Divider (a card with buttons may have one line above them, full width, on the site and in the editor): the demo's elevated card "With buttons" has it, the card beside it does not, and no card without buttons draws one. The line runs from the card's edge to its edge, between the text and the buttons. */
 async function checkCardDivider(width, height) {
   const label = `${width}px card divider`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-cards.md')))
@@ -970,7 +920,6 @@ async function checkCardDivider(width, height) {
   await inEditor.close();
 }
 
-/** The color of an icon (`iconColor`): the row's icon picker has the choice next to the icon (Primary, Secondary, Tertiary); a picked color is on the row (`data-icon-color`) and drawn in the theme's color role, in the editor like on the site. */
 async function checkIconColor(width, height, scheme = 'light') {
   const label = `${width}px icon color (${scheme})`;
   const phone = width < 600;
@@ -994,7 +943,6 @@ async function checkIconColor(width, height, scheme = 'light') {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('First');
   await page.locator('.mo-editor-inline-list-row-active .mo-editor-inline-list-slot').first().click();
-  // A row with no media and no kind chosen opens its sheet at the kinds of media (B6): choosing Icon shows the icon picker. List has Icon chosen by default, so its picker shows at once.
   const iconKind = page.getByRole('radio', { name: 'Icon', exact: true }).last();
   if (
     await iconKind.waitFor({ timeout: 2000 }).then(
@@ -1013,7 +961,6 @@ async function checkIconColor(width, height, scheme = 'light') {
     problems.push(`${label}: the media sheet has no Icon kind`);
   const picker = page.getByRole('group', { name: 'Icon', exact: true }).last();
   await picker.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the icon picker did not open`));
-  // With no icon picked the Icon color row is there (Text chosen, the default), and no tile of the grid is selected, not even the cross of No icon.
   const colorState = () =>
     page.evaluate(() => {
       const group = document.querySelector('[role="group"][aria-label="Icon color"]');
@@ -1044,7 +991,6 @@ async function checkIconColor(width, height, scheme = 'light') {
   if (picked.pressed.join() !== 'Text')
     problems.push(`${label}: with an icon and no color chosen "${picked.pressed}" is selected, not Text`);
   if (picked.tiles !== 1) problems.push(`${label}: with an icon picked ${picked.tiles} tiles are selected, not 1`);
-  // The color comes first: its field is above the first icon, in the DOM and on screen, so the color is chosen before the icons.
   const order = await page.evaluate(() => {
     const color = document.querySelector('[role="group"][aria-label="Icon color"]');
     const grid = [...document.querySelectorAll('[role="group"][aria-label="Icon"]')].pop();
@@ -1058,7 +1004,6 @@ async function checkIconColor(width, height, scheme = 'light') {
   if (!order) problems.push(`${label}: the sheet has no "Icon color" field or no icon tiles`);
   else if (!order.dom || !order.screen)
     problems.push(`${label}: the Icon color field is not above the first icon (DOM ${order.dom}, screen ${order.screen})`);
-  // Each color has a circle of its role's color in place of the check, in every chip; no chip has a check.
   const swatches = () =>
     page.evaluate(() => {
       const probe = document.createElement('i');
@@ -1095,12 +1040,10 @@ async function checkIconColor(width, height, scheme = 'light') {
     problems.push(`${label}: the four colors are not all different, so the circles prove nothing`);
   await page.getByRole('button', { name: 'Secondary', exact: true }).click();
   await page.waitForTimeout(300);
-  // Picking another chip moves the selected state only: the same chips, the same widths, the circles stay.
   const after = await swatches();
   const pressed = after.map((c) => c.pressed).join();
   if (pressed !== 'false,false,true,false')
     problems.push(`${label}: after Secondary was picked the chips are pressed ${pressed}, not false,false,true,false`);
-  // The chosen icon's tile is filled with the chosen color.
   const tile = await page.evaluate(() => {
     const grid = [...document.querySelectorAll('[role="group"][aria-label="Icon"]')].pop();
     const probe = document.createElement('i');
@@ -1118,7 +1061,6 @@ async function checkIconColor(width, height, scheme = 'light') {
     );
   if (after.some((c) => !c.circle || c.check)) problems.push(`${label}: after the choice changed a chip lost its circle or got a check`);
   await page.screenshot({ path: join(shots, `icon-color-${width}${scheme === 'dark' ? '-dark' : ''}.png`) });
-  // The picker's grid draws its icons in the picked color (the chosen icon keeps its own colors): Secondary now, then Tertiary, then Primary (the default, not a role's color).
   const gridColors = () =>
     page.evaluate(() => {
       const grid = [...document.querySelectorAll('[role="group"][aria-label="Icon"]')].pop();
@@ -1130,7 +1072,6 @@ async function checkIconColor(width, height, scheme = 'light') {
       };
       const tiles = [...(grid?.querySelectorAll('button:not([aria-pressed="true"])') ?? [])].filter((b) => b.querySelector('svg'));
       const colors = [...new Set(tiles.map((b) => getComputedStyle(b).color))];
-      // The contrast of the icons on what is behind the tile (WCAG, 3:1 for an icon), as the pixels are painted.
       const pixel = (css) => {
         const c = document.createElement('canvas').getContext('2d');
         c.canvas.width = c.canvas.height = 1;
@@ -1214,7 +1155,6 @@ export function register(unit) {
     [1280, 900],
   ])
     unit(`checkImageGrid ${width}`, () => checkImageGrid(width, height));
-  // 768 px: the grid wraps to two columns, the gaps are 8 px (the site and the page editor).
   unit('checkCardsSpacing 768', () => checkCardsSpacing(768, 1024));
   unit('checkCardGutter 768', () => checkCardGutter(768, 1024));
   unit('checkCardsEditorSpacing 768', () => checkCardsEditorSpacing(768, 1024));

@@ -1,9 +1,3 @@
-// The assistants connected to the site, for "Assistants" in the editor's settings (src/Assistants.tsx, src/assistantsCall.ts).
-//   GET    /api/mcp/connections        { ready, address, mayChange, connections: [{ id, name, login, created, lastUsed }] }:
-//                                      `ready` = the database and MCP_VAULT_KEY are there; `address` = what to give the assistant
-//   DELETE /api/mcp/connections/<id>   Disconnect: its tokens go at once; the person's GitHub token goes with their last one, and
-//                                      GitHub forgets it. Gives the same as GET.
-// Only someone who can save the site (`access`, worker/session.js). Never a token. Exposes handleMcpConnections.
 import { json } from './not-found.js';
 import { ready, store } from './mcp-store.js';
 import { revokeGitHubToken } from './mcp-oauth.js';

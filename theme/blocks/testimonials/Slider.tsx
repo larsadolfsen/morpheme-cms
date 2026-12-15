@@ -1,8 +1,3 @@
-// Testimonials to leaf through in a carousel (Carousel.tsx in ../../ui/): the standard block "Testimonials", and a site's
-// own (this site's front page). One card with the next one peeking in at the edge, two on a tablet, three on a
-// computer, with the carousel's page indicator under them. With one testimonial it is just the card (Testimonial.tsx);
-// in the editor with none, a note. `label`: what it is called for screen readers; `short`: two lines each, with a link
-// to the whole text.
 import { siteT } from '@morphemecms/cms/src/i18n';
 import type { TestimonialTexts, TestimonialView } from '@morphemecms/cms/src/standard/testimonials/view';
 import { useOnSite } from '@morphemecms/cms/src/standard/view';

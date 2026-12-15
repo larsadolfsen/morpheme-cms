@@ -2,16 +2,12 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, browser, problems, site } from './support/context.mjs';
 
-// The demo's Names view (demo/public/demo-names.js, scripts/demo-names.mjs): only the demo has it, so a built site that is not the demo (no
-// Blocks pages) has nothing to check.
 const PAGES = {
   buttons: ['Button · filled', 'Button · tonal', 'Button · outlined', 'Button · text'],
   lists: ['ListItem · two-line', 'Button · text'],
 };
 const BLOCKS = { buttons: ['Buttons'], lists: ['List', 'Expandable list'] };
 
-/** Off by default and no label drawn; with `?names` a label on every block (the editor's name for it) and on the theme's parts the page draws;
- * the layout does not move (every element's box and the page's size are the same On and Off), and the view asks for nothing from another address. */
 async function checkNamesView(width, height, page) {
   const label = `${width}px Names view ${page}`;
   const tab = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -38,7 +34,6 @@ async function checkNamesView(width, height, page) {
     problems.push(`${label}: a label is drawn while the view is off`);
   const off = await boxes();
 
-  // The Names button (in the footer) turns the labels on.
   await tab.locator('[data-demo-names="toggle"]').click();
   if (!(await tab.locator('[data-demo-names="block"], [data-demo-names="part"]').count()))
     problems.push(`${label}: the Names button draws no labels`);
@@ -70,7 +65,6 @@ async function checkNamesView(width, height, page) {
       problems.push(`${label}: no label "${part}" (found ${[...new Set(found.parts)].join(', ')})`);
   if (found.events) problems.push(`${label}: a label takes pointer events`);
 
-  // A label never sits on text: no label's box meets the box of any text in the page.
   const covered = await tab.evaluate(() => {
     const chips = [...document.querySelectorAll('[data-demo-names="block"], [data-demo-names="part"]')].map((c) => ({
       c,
@@ -91,7 +85,6 @@ async function checkNamesView(width, height, page) {
     return { hits, mine };
   });
   if (covered.hits.length) problems.push(`${label}: a label covers text (${[...new Set(covered.hits)].slice(0, 4).join('; ')})`);
-  // One name to a line: no two labels share a line, and the label type is the theme's.
   const stacked = await tab.evaluate(() => {
     const rects = [...document.querySelectorAll('[data-demo-names="block"], [data-demo-names="part"]')].map((c) =>
       c.getBoundingClientRect(),

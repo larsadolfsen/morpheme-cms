@@ -1,4 +1,3 @@
-// Tests siteTypesConfig (site-types.mjs): the tsconfig that type-checks the package's source as a site does.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { siteTypesConfig } from './site-types.mjs';

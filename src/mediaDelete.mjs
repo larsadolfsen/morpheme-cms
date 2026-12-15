@@ -1,9 +1,3 @@
-/**
- * What deleting several files of Filer at once commits: the files nothing uses (and each one's record of tags) as one
- * list of changes for one commit, and the selected files that are kept because a page or the site's code uses them.
- * Exposes `mediaDeletion`.
- * Used by Media.tsx (delete selected files). Uses fileRecords.mjs (deleteRecord).
- */
 import { deleteRecord } from './fileRecords.mjs';
 
 /**

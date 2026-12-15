@@ -1,4 +1,3 @@
-// The block bar's actions and icons (blockBar.ts, MarkdownEditor.tsx): a block in the text of a page has no floating bar; its tools are in the text's one bar, which takes the
 import arrowDownIcon from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw';
 import arrowUpIcon from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw';
 import { blockSettingsHereIcon } from './meaningIcons';
@@ -35,24 +34,18 @@ export type BarAction = {
     | 'align-center'
     | 'align-right'
     | 'align-auto'
-    // A selected image's tools (image tools spec, section 4): Change image, Crop, Alt text, Remove.
     | 'change-image'
     | 'crop'
     | 'alt-text'
     | 'remove'
-    // A selected video's tool (image tools spec, section 8): Change link.
     | 'change-link';
-  /** Drawn as a labelled text button with no icon (Alt text: no Material Symbol is named or tagged for it, image tools spec 1b.6). */
   text?: boolean;
-  /** A choice among others (a column's alignment): shown pressed when it is the current one. */
   pressed?: boolean;
-  /** It does not apply now (Move up for blocks that are not next to each other), with `reason` for screen readers and the mouse's hover. */
   disabled?: boolean;
   reason?: string;
   action: () => void;
 };
 
-/** The icon (raw SVG) of each bar action, and of the settings button (`gear`, drawn as tune: one icon per meaning) and the dynamic button. */
 export const barIcons = {
   gear: blockSettingsHereIcon,
   dynamic: dynamicIcon,
@@ -72,7 +65,6 @@ export const barIcons = {
   'align-auto': alignAutoIcon,
   'change-image': replaceImageIcon,
   crop: cropIcon,
-  // A text button: no icon (BarAction.text).
   'alt-text': '',
   remove: deleteIcon,
   'change-link': linkIcon,

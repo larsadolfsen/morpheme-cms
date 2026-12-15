@@ -14,7 +14,6 @@ const provider = {
 const media = { gallery: { providers: [provider], hosts: ['api.example.com', 'img.example.com'] } };
 const may = { read: true, push: true };
 
-// A D1 stand-in: one table of keys, sealed values kept as given.
 function database() {
   const rows = new Map();
   return {

@@ -1,6 +1,3 @@
-// Finds places where a Worker module keeps an unfinished I/O promise (no await) in module state.
-// Exposes pendingShared(source); no dependencies. Used by pending-shared.test.mjs on worker/*.js.
-
 const PENDING_TEXTS = [
   'fetch(',
   '.prepare(',
@@ -18,7 +15,6 @@ const PENDING_TEXTS = [
 ];
 const ID = '[A-Za-z_$][\\w$]*';
 
-/** Replace comments and string contents with spaces; keep newlines so indexes match the source. */
 function mask(src) {
   let out = '';
   for (let i = 0; i < src.length;) {
@@ -47,7 +43,6 @@ function mask(src) {
   return out;
 }
 
-/** End index of the statement that starts at `from`: first `;` at depth 0, an unmatched closer, or the file end. */
 function statementEnd(text, from) {
   let depth = 0;
   for (let i = from; i < text.length; i++) {
@@ -60,7 +55,6 @@ function statementEnd(text, from) {
   return text.length;
 }
 
-/** Split call arguments at top-level commas. */
 function splitArgs(text) {
   const args = [];
   let depth = 0;

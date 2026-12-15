@@ -1,4 +1,3 @@
-// The grid of a block typed in place (inlineGrid.mjs): cells set, rows and columns added and dropped, the unused end trimmed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addColumnAt, addRowAt, removeColumnAt, removeRowAt, setCell, trimmed } from './inlineGrid.mjs';

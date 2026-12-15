@@ -86,7 +86,7 @@ test('two apps with the same class, custom property and keyframes names do not t
     const [a, b, c] = [await read('a'), await read('b'), await read('c')];
     assert.deepEqual([a.width, a.backgroundColor, a.animationName], ['100px', 'rgb(255, 0, 0)', 'mo-app-one-pulse']);
     assert.deepEqual([b.width, b.backgroundColor, b.animationName], ['200px', 'rgb(0, 0, 255)', 'mo-app-two-pulse']);
-    assert.equal(c.backgroundColor, 'rgb(0, 0, 255)'); // the inner app's block keeps its own look (prefix mode: the outer app's rule may reach it, never wins here)
+    assert.equal(c.backgroundColor, 'rgb(0, 0, 255)');
   } finally {
     await browser.close();
   }

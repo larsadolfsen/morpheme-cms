@@ -1,14 +1,3 @@
-// Proves that a changed class name did not change the look (batch T01 of the move away from Tailwind; the other batches claim "identical" with it).
-//   node scripts/compare-styles.mjs <before> <after> [--pages /a/,/b/] [--limit N] [--all]
-//   node scripts/compare-styles.mjs --snapshots <folder before> <folder after>
-// <before> and <after> are two built sites (a folder each, like `npx astro build --outDir <folder>`; the editor's /editor/ is left out, its screens are
-// compared by `--snapshots`). It opens every page of <before> in both, at 375, 700, 900 and 1300 px, light and dark, and on each section colour (the
-// `…section-<colour>` class of every section is swapped to surface, primary, secondary and tertiary in turn), with animations, `data-reveal`
-// and motion frozen and the fonts loaded. For every element in document order it compares the computed style of about 60 properties (type, spacing,
-// colour, border, display, position, size) and the bounding box. The structure must be the same (the same tags in the same order); the class
-// attributes may differ. It reports the first element that differs in each case, with its selector path and the property, and exits 1.
-// `--snapshots` compares two folders of the editor's snapshots (scripts/styles-snapshot.mjs) the same way, file by file.
-// `--pages` only some pages (their addresses); `--limit N` the first N pages; `--all` prints every case that differs (else the first 10).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +6,6 @@ import { gunzipSync } from 'node:zlib';
 export const WIDTHS = [375, 700, 900, 1300];
 export const SCHEMES = ['light', 'dark'];
 export const SECTION_COLORS = ['surface', 'primary', 'secondary', 'tertiary'];
-/** About 60 properties: type, spacing, colour, border, display, position, size. */
 export const PROPERTIES = [
   'display',
   'position',
@@ -106,8 +94,6 @@ export const PROPERTIES = [
 export const SKIP_TAGS = ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'LINK', 'META', 'TITLE', 'BASE', 'HEAD'];
 const SKIP = new Set(SKIP_TAGS);
 
-/** Runs in the page: every element of the body in document order, with its tag, its path (tags and positions, no classes), a short label with its
- * classes for reading, the computed style of the properties and its bounding box (rounded to a hundredth of a pixel). */
 export function capture({ properties, skip }) {
   const out = [];
   const path = (e) => {
@@ -138,7 +124,6 @@ export function capture({ properties, skip }) {
   return out;
 }
 
-/** What to do in a page before it is captured: no animation, no reveal, no smooth scroll, all images loaded, fonts ready. */
 export const FREEZE_CSS = `*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; caret-color: transparent !important; }
 [data-reveal] { opacity: 1 !important; transform: none !important; translate: none !important; visibility: visible !important; }`;
 export async function settle(page) {
@@ -152,7 +137,6 @@ export async function settle(page) {
 }
 
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
-/** The same answer every run: an image from another host (an avatar, a video thumbnail) is a 1 px image at once and anything else from another host is refused, so a slow or blocked network can not change a page. */
 export async function stubOutside(page, origin) {
   await page.route('**/*', (route) => {
     const request = route.request();
@@ -161,27 +145,23 @@ export async function stubOutside(page, origin) {
   });
 }
 
-/** After a change of the screen, the colour scheme or the density: every animation finished, then two frames, so a part that moves into place (the floating button, a spring) is where it ends. */
 export async function settled(page) {
   await page.evaluate(
     () =>
       new Promise((done) => {
         for (const a of document.getAnimations()) {
-          // One tied to a scroll position has no end in time: finishing it would cut it from the scroll.
           if (typeof ScrollTimeline === 'function' && a.timeline instanceof ScrollTimeline) continue;
           try {
             a.finish();
           } catch {}
         }
         requestAnimationFrame(() => requestAnimationFrame(done));
-        // A page that is not drawn (no frame) must not wait for ever.
         setTimeout(done, 2000);
       }),
   );
   await page.waitForTimeout(100);
 }
 
-/** The first difference between two captures, or null. Same tags in the same order first; then, element by element, the properties, then the box. */
 export function firstDifference(before, after) {
   const n = Math.min(before.length, after.length);
   for (let i = 0; i < n; i++) {
@@ -233,11 +213,8 @@ export const describe = (d) =>
     ? `element ${d.index} ${d.path} (${d.label}): the structure differs, ${d.detail}`
     : `element ${d.index} ${d.path} (${d.label}): ${d.property} was ${d.before}, is ${d.after}`;
 
-// ---- Two folders of snapshots -------------------------------------------------------------------------------------------------------
-
 const readSnapshot = (file) => JSON.parse((file.endsWith('.gz') ? gunzipSync(readFileSync(file)) : readFileSync(file)).toString());
 
-/** The cases that differ between two folders of snapshots (every file in one must be in the other). */
 export function compareSnapshots(beforeDir, afterDir) {
   const list = (d) =>
     readdirSync(d)
@@ -258,8 +235,6 @@ export function compareSnapshots(beforeDir, afterDir) {
   for (const file of was) problems.push({ where: file, text: 'only exists before' });
   return { compared, problems };
 }
-
-// ---- Two built sites -----------------------------------------------------------------------------------------------------------------
 
 const pagesOf = (dir) =>
   readdirSync(dir, { recursive: true })
@@ -292,7 +267,6 @@ async function compareSites(beforeDir, afterDir, { only, limit, all }) {
   const withColor = (page, color) =>
     page.evaluate(
       ([c, all]) => {
-        // The colour of a section is the kind `mo-is-<colour>` on the `mo-text-section`.
         for (const e of document.querySelectorAll('.mo-text-section'))
           for (const name of [...e.classList]) if (all.some((k) => name === `mo-is-${k}`)) e.classList.replace(name, `mo-is-${c}`);
       },
@@ -320,8 +294,6 @@ async function compareSites(beforeDir, afterDir, { only, limit, all }) {
   b.server.close();
   return { compared: cases, pages: pages.length, problems };
 }
-
-// ---- The command ---------------------------------------------------------------------------------------------------------------------
 
 function report({ compared, problems }, what, all) {
   if (!problems.length) {

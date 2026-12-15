@@ -1,8 +1,3 @@
-// What the editor draws of an H1 or H2 section of a page or blog post: the dotted line at the start of each H2 section
-// (data-section-part=start), the focus frame of the section the cursor is in (data-section-focus), and, for a section with a colour, a box round all its parts as the site draws it
-// (data-section-box=start|middle|end|only and data-section-color on each top-level node), and the image behind it (an image
-// box behind its parts, sized by placeBackdrops; data-section-width when it goes across the whole window). editor.css draws them. Exposes sectionFrame (a
-// Milkdown plugin). Uses lib/section-ranges.mjs, src/sectionBackdrop.mjs, src/sectionState.mjs and src/images.ts.
 import { $prose } from '@milkdown/kit/utils';
 import type { Node } from '@milkdown/kit/prose/model';
 import { NodeSelection, Plugin, type Selection } from '@milkdown/kit/prose/state';
@@ -15,7 +10,6 @@ import { sectionOf } from './sectionState.mjs';
 
 type Range = { from: number; to: number };
 
-// The image behind a section: a box behind its parts, sized to them by placeBackdrops (not editable text).
 function imageStrip(src: string, alt: string, color: string | null, width: string | null, last: number): HTMLElement {
   const strip = document.createElement('div');
   strip.className = 'mo-editor-section-picture';
@@ -23,10 +17,7 @@ function imageStrip(src: string, alt: string, color: string | null, width: strin
   if (width === 'full') strip.dataset.width = 'full';
   strip.dataset.last = String(last);
   strip.contentEditable = 'false';
-  // Only an address the marker's validator accepts is drawn (lib/section-marker.mjs): a path on the site or an https address.
   if (!isSafeImage(src)) return strip;
-  // The address drawn is rebuilt and checked again here, right before it is set (drawnAddress): a path on the site, an https address, or the
-  // browser's own blob address of an image made in this visit (shownAt), written again from the allowed characters only.
   const img = document.createElement('img');
   const drawn = drawnAddress(shownAt(src), location.origin);
   if (drawn === null) return strip;
@@ -37,7 +28,6 @@ function imageStrip(src: string, alt: string, color: string | null, width: strin
   return strip;
 }
 
-/** The decorations of a document's sections. */
 function sectionDecorations(doc: Node): Decoration[] {
   const parts: { node: Node; pos: number }[] = [];
   doc.forEach((node, pos) => void parts.push({ node, pos }));
@@ -53,8 +43,6 @@ function sectionDecorations(doc: Node): Decoration[] {
     parts.slice(range.from, range.to + 1).forEach(({ node, pos }, i) => {
       const index = range.from + i;
       const attrs: Record<string, string> = {};
-      // Only an H2 section has a line (an H1 starts the page, a label before the heading is part of its section), and the first section of the
-      // text has none above it: nothing is above it to be told from.
       if (isH2 && index === range.from && range.from > 0) attrs['data-section-part'] = 'start';
       if (boxed) {
         attrs['data-section-box'] = sectionPart(index, range);
@@ -75,20 +63,12 @@ function sectionDecorations(doc: Node): Decoration[] {
   });
 }
 
-/** The focus lines of the section the cursor is in: horizontal only, at its top and its bottom (a section is text; the page's blocks keep their own
- *  dotted frame and are no part of one, so a block neither starts nor ends a section). data-section-focus=start|middle|end|only is on each text
- *  node of the section; editor.css draws the section's own line above it in the focus colour, and a bottom line under its last text node
- *  (data-section-bottom) unless the next section's own line is right below it, which then takes the colour (data-section-focus-below on its
- *  first node). The section is the H1 or H2 section holding the cursor; text before the first one is the page's top part; a page with none is
- *  one section. editor.css draws them only while the text itself has the focus. A selected block (a node selection) has its own outline,
- *  so no section is marked then. */
 function focusDecorations(doc: Node, selection: Selection): Decoration[] {
   if (selection instanceof NodeSelection || doc.childCount === 0) return [];
   const nodes: Node[] = [];
   doc.forEach((node) => void nodes.push(node));
   const at = Math.min(selection.$from.index(0), nodes.length - 1);
   const ranges: Range[] = sectionRanges(nodes.map((node) => ({ kind: partKind(node.type.name, node.attrs.level) })));
-  // Text before the first section is the top part; the gaps are none, a range runs to the next one's start.
   const all: Range[] =
     ranges.length && ranges[0].from > 0
       ? [{ from: 0, to: ranges[0].from - 1 }, ...ranges]
@@ -105,7 +85,6 @@ function focusDecorations(doc: Node, selection: Selection): Decoration[] {
     starts.push(pos);
     pos += node.nodeSize;
   });
-  // The section's text: its parts without the blocks, the last of them ends it.
   const text: number[] = [];
   for (let i = range.from; i <= range.to; i++) if (!isBlock(nodes[i])) text.push(i);
   if (!text.length) return [];
@@ -126,7 +105,6 @@ function focusDecorations(doc: Node, selection: Selection): Decoration[] {
   return out;
 }
 
-// Puts each image box over its section: from the top of its first part to the bottom of its last (the box is absolute in the text).
 function placeBackdrops(view: EditorView) {
   const host = view.dom as HTMLElement;
   const hostRect = host.getBoundingClientRect();
@@ -149,7 +127,6 @@ function placeBackdrops(view: EditorView) {
   });
 }
 
-/** on: false for a fixed page's text (MarkdownEditor's `sections`), whose headings are the names of its sections: no frame. */
 export const sectionFrame = (on: boolean) =>
   $prose(
     () =>

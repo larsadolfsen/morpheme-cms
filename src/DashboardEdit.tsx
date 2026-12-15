@@ -1,10 +1,3 @@
-// Editing the start screen's dashboard (DashboardGrid.tsx): the state (useDashboard, used by Start in Library.tsx, which
-// owns the Screen and so its top bar actions), the top bar action (DashboardAction: an "Edit dashboard" icon button, in edit
-// mode the one tonal "Done" button) and the cards in edit mode (EditableCards): each in a frame with a drag handle at its
-// start and an overflow menu at its end (Move up, Move down, Settings, Remove). Edits stay in a draft until Done saves
-// them (dashboardStore.ts saveDashboard); a failed save keeps edit mode and the draft. The layout edits are dashboard.mjs's,
-// the moves dashboardMoves.mjs's. The drag is a pointer extra: the card is raised with the theme's elevation and follows the
-// pointer, the others stay until it is dropped; keyboard and screen reader users move a card with the menu.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { t } from './i18n';
 import { useAnnounce } from './useAnnounce';
@@ -23,8 +16,6 @@ import { materialIcon } from './icon';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; dashboard: StoredDashboard };
 
-/** The dashboard's state: what is loaded (and saved), the widgets there are, and edit mode with its draft. `dashboard` is
- * the draft while editing, else the saved one. */
 export function useDashboard(files: RepoFile[]) {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -32,7 +23,6 @@ export function useDashboard(files: RepoFile[]) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<DashboardSaveError['kind'] | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  // The card whose menu button gets the focus after a move: a new object for each move, so the same card again counts.
   const [focus, setFocus] = useState<{ id: string } | null>(null);
 
   useEffect(() => {
@@ -58,7 +48,6 @@ export function useDashboard(files: RepoFile[]) {
     setFocus({ id });
     if (said) setAnnouncement(t.dashboard.moved(said.position, said.total));
   };
-  // Edit dashboard and Done replace each other, so the one that was pressed takes the focus to the one that replaces it.
   const handoff = useRef<'done' | 'edit' | null>(null);
   const editing = draft !== null;
   useEffect(() => {
@@ -86,7 +75,6 @@ export function useDashboard(files: RepoFile[]) {
       setError(null);
       setAnnouncement('');
     },
-    /** Saves the draft without the placements that have no widget; leaves edit mode when that worked. */
     async done() {
       if (!draft || saving) return;
       const layout = withoutMissing(draft, widgets.keys());
@@ -103,7 +91,6 @@ export function useDashboard(files: RepoFile[]) {
         setSaving(false);
       }
     },
-    /** Adds a placement of `widget` at the end of the draft (a widget may be placed again) and focuses its menu button. */
     add(widget: string) {
       if (!draft) return;
       const next = addWidget(draft, widget, () => crypto.randomUUID());
@@ -117,7 +104,6 @@ export function useDashboard(files: RepoFile[]) {
       const moved = draft && moveOnto(draft, shownIds, id, ontoId);
       if (moved) change(moved.dashboard, id, moved);
     },
-    /** Sets the placement's settings in the draft (they are saved with Done) and focuses its menu button. */
     setSettings(id: string, settings: Record<string, unknown>) {
       if (!draft) return;
       change(setPlacementSettings(draft, id, settings), id);
@@ -134,8 +120,6 @@ export function useDashboard(files: RepoFile[]) {
 
 export type DashboardEditing = ReturnType<typeof useDashboard>;
 
-/** The top bar's action while editing: the one tonal "Done" (busy while it saves). Nothing otherwise: "Edit dashboard" is a text
- * button below the dashboard (DashboardGrid.tsx). */
 export function DashboardAction({ dash }: { dash: DashboardEditing }) {
   if (dash.load.status !== 'ready' || !dash.editing) return null;
   return (
@@ -145,7 +129,6 @@ export function DashboardAction({ dash }: { dash: DashboardEditing }) {
   );
 }
 
-/** What a failed save says, for each kind. */
 export const saveErrorText = {
   'no-storage': t.dashboard.notSavedNoStorage,
   invalid: t.dashboard.notSavedInvalid,
@@ -155,8 +138,6 @@ export const saveErrorText = {
 
 type Drag = { id: string; dx: number; dy: number; over: string | null };
 
-/** The cards in edit mode, each in its frame. `draw` draws a widget (editing). `onSettings`: the Settings choice of a card
- * whose widget has settings; without it the choice is not shown. */
 export function EditableCards({
   dash,
   draw,
@@ -171,10 +152,8 @@ export function EditableCards({
   const [drag, setDrag] = useState<Drag | null>(null);
   const [menu, setMenu] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const { shown, focus } = dash;
-  // What a move or a removal did, said by the editor's one announcer.
   useAnnounce(dash.announcement);
 
-  // After a move (or a removal) the menu button of the card keeps the focus.
   useEffect(() => {
     if (focus) grid.current?.querySelector<HTMLElement>(`[data-card-menu="${CSS.escape(focus.id)}"]`)?.focus();
   }, [focus]);
@@ -208,7 +187,6 @@ export function EditableCards({
       if (over) dash.moveOnto(id, over);
     },
     onPointerCancel: () => setDrag(null),
-    // A single-pointer alternative to the drag (Material 3, Cards, Accessibility): Enter or Space opens the card's menu with Move up and Move down.
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
       if (e.key === 'Escape') setDrag(null);
       else if (e.key === 'Enter' || e.key === ' ') {

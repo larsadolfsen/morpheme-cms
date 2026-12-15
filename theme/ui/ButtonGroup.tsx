@@ -1,30 +1,13 @@
-// A button group (m3.material.io/components/button-groups, .mo-button-group in ../styles/ui/button-groups.css): buttons or icon buttons
-// that belong together side by side (`children`: the theme's Button and IconButton), in a group with its name (`label`,
-// read by screen readers). Its kind (`kind`) is Material's name; how it looks is the theme's: standard (the default,
-// with a gap between them; the one pressed a little wider and its neighbours a little narrower) or connected (joined,
-// the corners between them small, larger with the size, the outer ones the buttons'). The buttons in it have one size
-// and one shape (`size`, `shape` on each: Button's and IconButton's), and the group follows them. A toggle button in it
-// is a Button or an IconButton with `selected` (aria-pressed): the theme gives it its look on and off (the Button's and
-// the IconButton's), in a standard group with the group's corners while it is on, in a connected one fully round. What
-// turns it on and off is the script of the block that shows it, or the group itself with `selection` (Material's selection
-// modes, md.comp.button-group "Configurations": `single` selects one or none, `multiple` any number, `required` exactly one that
-// cannot be turned off). The buttons in it then each have a `value`; the group sets their `selected` and clicks, keeps one
-// of them in the tab order and moves between them with the arrow keys, Home and End (Material's Accessibility: Tab to the group,
-// arrow keys between its items, Space or Enter to select). `value` (the selected values, controlled) or `defaultValue` and
-// `onChange` give the choice. Other attributes (data-…) go on the group, and `className` after its own classes. An Astro component gives
-// an element the same classes with buttonGroupClass.
 import { Children, cloneElement, isValidElement, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 
 export const buttonGroupKinds = ['standard', 'connected'] as const;
 export type ButtonGroupKind = (typeof buttonGroupKinds)[number];
 
-/** A button group's classes: its kind's. */
 export const buttonGroupClass = (kind: ButtonGroupKind = 'standard') => `mo-button-group mo-is-${kind}`;
 
 export const buttonGroupSelections = ['single', 'multiple', 'required'] as const;
 export type ButtonGroupSelection = (typeof buttonGroupSelections)[number];
 
-/** The values selected after `value` is pressed, by the mode: `single` selects it or, when it is on, nothing; `multiple` toggles it; `required` selects it and never turns the last one off. */
 export function nextSelection(selection: ButtonGroupSelection, selected: string[], value: string): string[] {
   const on = selected.includes(value);
   if (selection === 'multiple') return on ? selected.filter((v) => v !== value) : [...selected, value];
@@ -74,7 +57,6 @@ export default function ButtonGroup({
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
-  // The arrow keys go to the next or the previous button that is on, wrapping (the inline direction's).
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     if (e.defaultPrevented || !(e.key in keys || e.key === 'Home' || e.key === 'End')) return;

@@ -30,17 +30,8 @@ import * as announce from '../announce.mjs';
 import * as announceFlows from '../announce-flows.mjs';
 import { PHONE_FLOWS, FLOWS, SITE_FLOW, runFlow, runSiteFlow } from '../keyboard-flows.mjs';
 
-/** The WCAG scans (the axe scan, the keyboard walk and flows, the screen reader walk and flows) run only when WCAG_CHECKS=1 (owner, 27 Nov 2026: WCAG 2.2 is
- * not a rule for the site, the theme or the editor until the base theme, roadmap 0.27.3). CI does not set it; the base theme turns them back on by setting it.
- * The units stay registered, so their numbers and times do not move. */
 const wcagOn = () => process.env.WCAG_CHECKS === '1';
 
-/** Keyboard focus is visible (Modern Web Guidance, `accessibility`: "Don't disable browser native focus indicators without providing a
- * replacement ... at least 3:1", WCAG 2.4.7 and 1.4.11; the 13 `outline: none` of the theme and the editor, A1 of the audit of 15 Nov 2026).
- * Tabs through every stop of a screen; at each one it takes a picture of the element and 12 px around it focused and unfocused, and
- * fails when nothing changed (no indicator) or when the changed pixels have less than 3:1 contrast between the two (a state layer alone).
- * An element that is only read by a screen reader (the radio in a ChoiceTile) is measured on the label that holds it.
- * FOCUS_ALLOW: the stops that are allowed to show only the caret, each with its reason. */
 const FOCUS_ALLOW = [];
 async function checkFocusIndicators(width, hash) {
   const label = `${width}px focus indicators ${hash || 'start'}`;
@@ -61,21 +52,17 @@ async function checkFocusIndicators(width, hash) {
   for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(150);
-    // Tab only scrolls a stop into view when it is hidden: one cut by the window's edge hides its indicator, so it is centred first.
     const hasStop = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return false;
       e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       return true;
     });
-    // Then two frames to settle: a stop in a part that CSS anchor positioning places (the rich tooltip's link) is laid out again
-    // after the scroll, and measured at once it is still where it was before it.
     if (hasStop) await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const info = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
       let box = e.getBoundingClientRect();
-      // A hidden control (the radio of a ChoiceTile) shows its focus on the label that holds it.
       if (box.width < 4 || box.height < 4) box = (e.closest('label') ?? e.parentElement).getBoundingClientRect();
       const cls = typeof e.className === 'string' ? e.className.trim().split(/\s+/).join('.') : '';
       return {
@@ -117,7 +104,6 @@ async function checkFocusIndicators(width, hash) {
     if (FOCUS_ALLOW.some((allowed) => allowed.match.test(info.name))) continue;
     if (changed < 12 || best < 3) await sharp(focused).toFile(join(shots, `focus-${width}-${stops}.png`));
     if (changed < 12) problems.push(`${label}: ${info.name} shows no indicator when it has the keyboard focus`);
-    // The 3:1 measure is WCAG 1.4.11: printed, never failed (owner, 27 Nov 2026), until the base theme turns WCAG back on with WCAG_CHECKS=1.
     else if (best < 3 && wcagOn())
       shortfall(
         '1.4.11',
@@ -133,7 +119,6 @@ async function checkFocusIndicators(width, hash) {
   await page.close();
 }
 
-/** The "New in" card on the start screen, with the tall portrait photo of the 0.16 edition (1280x2272) in place of its own: the photo and the card stay inside the card's own box and above the widgets, never painted over them (375, 690 and 1280 px). */
 async function checkUpdatesCard(width, height) {
   const label = `${width}px`;
   const tall = readFileSync(fileURLToPath(new URL('../../release-notes/editions/0.16.webp', import.meta.url)));
@@ -162,8 +147,6 @@ async function checkUpdatesCard(width, height) {
   await page.close();
 }
 
-/** The start screen's cards (the notices, the first-run card and the dashboard) stand one card gap apart, 8px (M3 Cards, Specs), with nothing
- * larger between the version card and the next one. On a phone every card is in one column, so every gap down the column is the same. */
 async function checkStartGaps(width, height) {
   const label = `${width}px start gaps`;
   const page = await browser.newPage({ viewport: { width, height } });
@@ -195,11 +178,6 @@ async function checkStartGaps(width, height) {
   await page.close();
 }
 
-/** The main navigation is drawn in M3's container roles, not in the page's own colour: the rail in surface container (Navigation rail, Specs,
- * Color: "Surface container"; 0.19.7, owner, 25 Nov 2026: the rail lost its colour again when 0.19.5 dropped the editor's override and the
- * part fell back to the surface) and the standard drawer in surface container low (Navigation drawer, Specs, Color: "Surface container low";
- * QA 2.1, 0.19.8). Measures the computed background of the rail's frame and of the open drawer against probes painted with the roles: each
- * must equal its role and differ from --mo-sys-color-surface. Light and dark. */
 async function checkMainNavColor(width, height) {
   const label = `${width}px main navigation colour`;
   for (const scheme of ['light', 'dark']) {
@@ -237,7 +215,6 @@ async function checkMainNavColor(width, height) {
     if (m.rail) found.push(['the rail', m.rail, 'container', 'surface-container']);
     if (m.drawer) found.push(['the drawer', m.drawer, 'containerLow', 'surface-container-low']);
     if (width >= 600 && !m.drawer) {
-      // Open the drawer (the menu button in the rail) to measure it as well.
       await page
         .locator('nav.mo-editor-main-rail button, .mo-editor-main-rail-frame button')
         .first()
@@ -257,12 +234,7 @@ async function checkMainNavColor(width, height) {
   }
 }
 
-/** Every surface keeps its Material 3 container role (the drawer and rail lost theirs twice: 0.19.5 and 0.19.7). Each row is one variant or state of a
- * component with its own selector, the role M3's Specs page prints for it and the page that shows it; a variant that differs on purpose is its own
- * row (the full-screen search view is Surface container low, the divided one high; a standard bottom sheet at side-sheet width is a side sheet).
- * The colors page's preview shows the site's own colours in both schemes, so it is not measured, and the docked search view only draws while open. Measured light and dark at 1280: the computed background of every visible match must equal the role painted on a probe in the same page. */
 const SURFACE_ROLES = [
-  // [component and variant, selector, role, hash that shows it]
   ['Navigation drawer, standard', '.mo-navigation-drawer__standard', 'surface-container-low', ''],
   ['Navigation rail frame', '.mo-editor-main-rail-frame', 'surface-container', ''],
   ['Top app bar, at rest', '.mo-top-app-bar:not([data-stuck])', 'surface', ''],
@@ -336,19 +308,16 @@ async function checkSurfaceRoles(width, height) {
           const seen = new Set();
           for (const e of document.querySelectorAll(r.selector)) {
             const b = e.getBoundingClientRect();
-            // A closed dialog and a hidden panel have no box: only what is drawn is measured.
             if (b.width > 0 && b.height > 0) seen.add(getComputedStyle(e).backgroundColor);
           }
           return { ...r, expected: paint(r.role), seen: [...seen] };
         });
       }, rows);
       for (const r of out) {
-        // A row that matches nothing drawn would pass for ever: every row but the rail (it shows at a phone width; checkMainNavColor measures it) needs one.
         if (!r.seen.length && r.name !== 'Navigation rail frame')
           problems.push(`${label} ${scheme} #${hash || 'start'}: ${r.name} (${r.selector}) matched nothing drawn`);
         for (const c of r.seen)
           if (c !== r.expected) {
-            // Material keeps the hard check; on any other theme the unit does not run (the colours are the site owner's, chosen in the colour editor).
             if (isMaterialTheme())
               problems.push(
                 `${label} ${scheme} #${hash || 'start'}: ${r.name} (${r.selector}) is ${c}, M3's role is ${r.role} (${r.expected})`,
@@ -360,9 +329,6 @@ async function checkSurfaceRoles(width, height) {
   }
 }
 
-/** Why the site can't update itself shows on the start screen (BlockedUpdateNotice.tsx, reasons in src/cmsBlocked.mjs), in each state the Worker's
- * status can have: the notice has its title, its sentence and a "Read more" link to the Morpheme page, stays inside the screen and does not
- * overlap what is under it; a site with nothing wrong, or a problem with no newer version waiting, shows none. */
 async function checkBlockedNotice(width, height) {
   const running = '0.16.0';
   const waiting = { latest: '0.18.0' };
@@ -431,7 +397,6 @@ async function checkBlockedNotice(width, height) {
   }
 }
 
-/** The start screen's subtitle in the top bar ("Updated 1:42 PM", or "Updated Nov 12" on an earlier day) never truncates on a phone: no ellipsis (scrollWidth <= clientWidth) and no "yesterday at" or "today at", in English and Danish, 375 and 390 px, with the widest time (11:42 PM) today. (At 360 px the bar leaves the subtitle about 100 px, which "Updated 11:42 PM" does not fit.) */
 async function checkStartSubtitle() {
   const today = new Date();
   today.setHours(23, 42, 0, 0);
@@ -452,7 +417,6 @@ async function checkStartSubtitle() {
       const got = await subtitle.evaluate((e) => ({ text: e.innerText.trim(), scroll: e.scrollWidth, client: e.clientWidth }));
       if (got.scroll > got.client) problems.push(`${label}: "${got.text}" is cut off (${got.scroll} > ${got.client})`);
       if (/yesterday|today|\bat\b/i.test(got.text)) problems.push(`${label}: the long form is back: "${got.text}"`);
-      // The site's name in the bar is not cut off either (owner: "Mor…" at 375 px): the title of the start screen's bar shows whole.
       const name = await page.evaluate(() => {
         const h = [...document.querySelectorAll('header h1')].find((e) => e.getClientRects().length > 0);
         return h ? { text: h.textContent.trim(), scroll: h.scrollWidth, client: h.clientWidth } : null;
@@ -464,8 +428,6 @@ async function checkStartSubtitle() {
   }
 }
 
-/** Style (C20): the main menu's section of seven pages. Each item opens its own page at #style/<name> with its title, the old addresses
- * land on the new ones, and Icons names Material Symbols only. */
 async function checkStyleMenu(width, height) {
   const label = `${width}px style menu`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -506,11 +468,6 @@ async function checkStyleMenu(width, height) {
   await page.close();
 }
 
-/** Style is a section with a chevron, like Globals (owner, 26 Nov 2026: "Styles items should be a sublist like global. When on a submenu like global
- * write name eg Globals, inverted is back."). On the first level Style is a row with a chevron and its seven pages are not listed; its row opens the
- * list under a back row; the back row keeps the arrow (accessible name "Back to Main menu: <section>", which holds the visible text) and reads the section's name (Style, Globals), not "Back";
- * the open screen is marked; the back row returns to the first level. From 1000 px the collapsed rail has one Style item that opens the drawer at its
- * list. Material 3's Navigation drawer pages print nothing about a sub-level header (the nearest pattern is the header, Anatomy). */
 async function checkStyleSublist(width, height) {
   const label = `${width}px style sublist`;
   const wide = width >= 1000;
@@ -532,7 +489,6 @@ async function checkStyleSublist(width, height) {
       .click();
     await page.waitForTimeout(600);
   };
-  // What the drawer shows: the header's text and accessible name, and the visible rows.
   const read = () =>
     page.evaluate(
       ({ panel, selector }) => {
@@ -573,7 +529,6 @@ async function checkStyleSublist(width, height) {
     await page.waitForTimeout(400);
   };
 
-  // 1. The first level: a Style row, and no Style page listed.
   await go('');
   await openDrawer();
   let got = await read();
@@ -582,8 +537,6 @@ async function checkStyleSublist(width, height) {
     problems.push(`${label}: the first level has no Style row with a chevron (${got.rows.join(', ')})`);
   if (got.links.length) problems.push(`${label}: the first level lists Style pages (${got.links.map((l) => l.href).join(', ')})`);
 
-  // 1b. The drawer's scrolling lists draw no scrollbar (M3 prints none) and still scroll: on a short screen the panel is higher than it
-  // shows, takes scrollTop, and no space is kept for a bar.
   const full = await page.viewportSize();
   await page.setViewportSize({ width, height: 300 });
   await page.waitForTimeout(300);
@@ -614,7 +567,6 @@ async function checkStyleSublist(width, height) {
   await page.setViewportSize(full);
   await page.waitForTimeout(300);
 
-  // 2. Style opens its list, in order, each with an icon; the back row reads "Style" and is named "Back to Main menu: Style".
   await press('Style');
   got = await read();
   if (got.links.map((l) => l.href).join() !== hrefs.join() || got.links.map((l) => l.text).join() !== names.join())
@@ -626,7 +578,6 @@ async function checkStyleSublist(width, height) {
     if (got.back.name !== 'Back to Main menu: Style')
       problems.push(`${label}: the back row's name is "${got.back.name}" (should be "Back to Main menu: Style")`);
   }
-  // The back row is set like the top bar: its name in the page title's type, its arrow a 48dp target with the 24dp icon.
   if (got.back) {
     if (got.back.type !== got.back.title)
       problems.push(`${label}: the back row's type is "${got.back.type}", the page title's is "${got.back.title}"`);
@@ -635,7 +586,6 @@ async function checkStyleSublist(width, height) {
   }
   await page.screenshot({ path: join(shots, `style-sublist-${width}.png`) });
 
-  // 3. A page of Style is marked in the list, and the drawer opens at Style on it (Escape or the back row first closes the list).
   await go('style/shape');
   await openDrawer();
   got = await read();
@@ -643,19 +593,16 @@ async function checkStyleSublist(width, height) {
   if (marked.join() !== '#style/shape')
     problems.push(`${label} #style/shape: the marked rows are "${marked.join(', ')}" (should be #style/shape)`);
 
-  // 4. The back row returns to the first level.
   await page.locator(`${panel} .mo-navigation-drawer__back`).first().click();
   await page.waitForTimeout(400);
   got = await read();
   if (got.back || got.links.length) problems.push(`${label}: the back row does not return to the first level`);
 
-  // 5. Globals reads its own name, not "Back".
   await press('Globals');
   got = await read();
   if (got.back?.text !== 'Globals') problems.push(`${label}: the back row of Globals reads "${got.back?.text}" (should be "Globals")`);
   if (got.back?.name !== 'Back to Main menu: Globals') problems.push(`${label}: Globals' back row is named "${got.back?.name}"`);
 
-  // 5b. Escape and the back row return the focus to the section that opened the list, for every section, with the focus ring showing.
   await go('');
   await openDrawer();
   const focused = () =>
@@ -684,7 +631,6 @@ async function checkStyleSublist(width, height) {
     }
   }
 
-  // 6. The rail: one Style item, no Style page in it; it opens the drawer at its list.
   if (wide) {
     await page.locator(`${panel} > :first-child button[aria-expanded="true"]`).first().click();
     await page.waitForTimeout(600);
@@ -708,7 +654,6 @@ async function checkStyleSublist(width, height) {
   await page.close();
 }
 
-/** Settings lists the seven screens A-Z, the cog is the last item at the bottom of the menu (drawer, rail) and is marked on Settings' screens only. */
 async function checkSettingsAndMenu(width, height) {
   const label = `${width}px`;
   const moved = ['appearance', 'assistants', 'block-settings', 'developer/caching', 'developer/parts', 'morpheme', 'privacy'];
@@ -720,7 +665,6 @@ async function checkSettingsAndMenu(width, height) {
     await page.waitForTimeout(250);
   };
 
-  // Settings: seven rows, A-Z by the names the editor shows.
   await go('settings');
   const rows = await page.evaluate(settingsRows);
   const sorted = [...rows].sort((a, b) => a.text.localeCompare(b.text, 'en'));
@@ -738,8 +682,6 @@ async function checkSettingsAndMenu(width, height) {
   )
     problems.push(`${label} #settings: forkerte links: ${names}`);
 
-  // Icon packs: the system pack Material Symbols is listed with its samples, Phosphor and Lucide are not (they left the package), and one is in use.
-  // A site takes the package from node_modules, where a glob that skips it leaves the list empty.
   await go('appearance/icon-packs');
   await page.waitForTimeout(150);
   const packs = await page.evaluate(() =>
@@ -758,15 +700,12 @@ async function checkSettingsAndMenu(width, height) {
     else if (found.icons < 1) problems.push(`${label} #appearance/icon-packs: ${name} shows no sample icons`);
   }
 
-  // The drawer's first level (in the page at both widths: the standard drawer, or the modal one, shut): no link to the moved screens.
   await go('');
   const drawerLinks = await page.evaluate(() =>
     [...document.querySelectorAll('.mo-editor-main-drawer-panel nav a[href^="#"]')].map((a) => a.getAttribute('href')),
   );
   for (const m of moved) if (drawerLinks.includes(`#${m}`)) problems.push(`${label} menu: the menu has a link to #${m}`);
 
-  // The drawer's header is the theme's list item (Material 3 Lists: 72 dp two-line item, 16 dp padding, 40 dp leading avatar, body large
-  // headline over body medium supporting text) with the close button as its trailing action, and the theme's divider under it.
   const header = await page.evaluate(() => {
     const panel = document.querySelector('.mo-editor-main-drawer-panel');
     const row = panel?.querySelector(':scope > :first-child .mo-list__item-multi-action');
@@ -797,21 +736,16 @@ async function checkSettingsAndMenu(width, height) {
 
   const drawer = '.mo-editor-main-drawer-panel nav';
   if (width >= 1000) {
-    // The standard drawer is open: four sections, the start screen and the cog, and the cog last, at the bottom.
     await scrollMenuToEnd(page);
     const items = await page.evaluate(shownItems, `${drawer} .mo-navigation-drawer__item`);
     const sections = items.filter((i) => i.tag === 'BUTTON').length;
     const links = items.filter((i) => i.tag === 'A').map((i) => i.href);
-    // Under "Apps": Store, then the pages of the installed connectors, plugins and themes, and no app installed.
-    // Style is a section with its own list, like Globals: the first level has its row (a button), and its seven pages are on the second level
-    // (checkStyleSublist).
     const appRows = ['#settings/appstore', '#installed/connectors', '#installed/plugins', '#appearance/themes'];
     const apps = ['#', ...appRows, '#settings'];
     if (sections !== 4 || links.join() !== apps.join())
       problems.push(
         `${label} menu: the first level has ${sections} sections and the links ${links.join(', ')} (should be 4 and ${apps.join(', ')})`,
       );
-    // Each row under "Apps" has an icon.
     const noIcon = await page.evaluate(
       ({ d, appRows }) =>
         [...document.querySelectorAll(appRows.map((h) => `${d} a[href="${h}"]`).join(', '))]
@@ -822,7 +756,6 @@ async function checkSettingsAndMenu(width, height) {
     if (noIcon.length) problems.push(`${label} menu: no icon on ${noIcon.join(', ')}`);
     checkCog(label, 'menuen', items, height);
   } else {
-    // The modal drawer: open it with the top bar's button.
     await page.locator('header').getByRole('button', { name: enLibrary.openMenu }).first().click();
     await page.waitForTimeout(600);
     await scrollMenuToEnd(page);
@@ -831,7 +764,6 @@ async function checkSettingsAndMenu(width, height) {
     await page.waitForTimeout(400);
   }
 
-  // The cog is marked on Settings' screens (not on the app store's, which is a screen of Apps) and nowhere else.
   const current = () =>
     page.evaluate((d) => document.querySelector(`${d} a[href="#settings"]`)?.getAttribute('aria-current') ?? null, drawer);
   for (const [hash, marked] of [
@@ -856,7 +788,6 @@ async function checkSettingsAndMenu(width, height) {
   }
 
   if (width >= 1000) {
-    // The collapsed rail: the cog at its bottom, under every other destination.
     await go('');
     await page.click('.mo-editor-main-drawer-panel > :first-child button[aria-expanded="true"]');
     await page.waitForTimeout(600);
@@ -876,11 +807,6 @@ async function checkSettingsAndMenu(width, height) {
   await page.close();
 }
 
-/** The start screen's edit mode: the top bar's "Edit dashboard" becomes "Done"; each card has its drag handle and its menu
- * (Move up and Move down, Move up disabled on the first card; no Settings for a widget without settings; Remove); a removed card
- * is gone; Done saves once (PUT /api/dashboard) and leaves edit mode; and a save that fails (a Worker without storage)
- * keeps edit mode and the draft, with the error as an alert. The default dashboard has the four CMS widgets; in edit mode
- * all four are drawn (the ones that hide when they have nothing to say render then), so there are four cards. */
 async function checkDashboardEdit(width, height) {
   const label = `${width}px dashboard`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -900,12 +826,10 @@ async function checkDashboardEdit(width, height) {
       .catch(() => problems.push(`${label}: ${name} ${wanted ? 'is missing' : 'is still shown'}`));
 
   await shown(edit, `the button "${enDashboard.edit}"`);
-  // Not editing: the widgets that have something to say (Site status always does).
   await shown(page.getByRole('heading', { name: enLibrary.statusTitle, exact: true }), `the card "${enLibrary.statusTitle}"`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(shots, `dashboard-${width}.png`) });
   if (await done.count()) problems.push(`${label}: "${enDashboard.done}" is shown before the edit mode`);
-  // "Edit dashboard" is a text button below the last widget, not in the top bar, with its icon before the text.
   const editBox = await edit.first().boundingBox();
   const lastWidgetBottom = await page.evaluate(() => {
     const main = document.querySelector('main.mo-editor-screen');
@@ -933,7 +857,6 @@ async function checkDashboardEdit(width, height) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(shots, `edit-mode-${width}.png`) });
 
-  // The menu of the first card (Continue): Move up (disabled on the first card), Move down, no Settings, Remove.
   await menuButton.first().click();
   const item = (name) => page.getByRole('menuitem', { name, exact: true });
   await shown(item(enDashboard.remove), `"${enDashboard.remove}" in the card's menu`);
@@ -946,7 +869,6 @@ async function checkDashboardEdit(width, height) {
   if ((await menuButton.first().getAttribute('aria-haspopup')) !== 'menu') problems.push(`${label}: the menu button has no aria-haspopup`);
   await page.screenshot({ path: join(shots, `edit-mode-menu-${width}.png`) });
 
-  // Remove, then Done: one PUT, a valid dashboard without the card, and the edit mode is left.
   await item(enDashboard.remove).click();
   await cards
     .nth(3)
@@ -963,7 +885,6 @@ async function checkDashboardEdit(width, height) {
       problems.push(`${label}: the removed widget is in the saved dashboard (${widgets.map((p) => p.widget).join(', ')})`);
   }
 
-  // A save that fails: the alert, the edit mode and the draft stay.
   dashboard.saved.length = 0;
   await page.reload();
   await page.waitForFunction(() => document.querySelectorAll('a[href^="#"]').length > 3, null, { timeout: 60_000 });
@@ -993,9 +914,6 @@ async function checkDashboardEdit(width, height) {
   await page.screenshot({ path: join(shots, `edit-mode-failed-${width}.png`) });
   await page.close();
 
-  // Add widget, on a fresh page (the default dashboard: the four CMS widgets). The sheet lists the Continue widget with its
-  // hint; a tap on it closes the sheet and adds a second card; Done sends one PUT with two Continue placements, each with
-  // its own id.
   const adding = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   adding.on('pageerror', (e) => problems.push(`${label} (add widget): ${e.message}`));
   const added = { saved: [], fail: null };
@@ -1014,11 +932,7 @@ async function checkDashboardEdit(width, height) {
     .first()
     .waitFor({ timeout: 5000 })
     .catch(() => problems.push(`${label}: the button "${enDashboard.addWidget}" is missing`));
-  // Blog rhythm's settings (the first CMS widget with settings): its menu has Settings, which opens the sheet with its
-  // field "Post every"; the sheet is closed with Cancel (nothing changes), opened again, "Week" is picked and saved. The
-  // draft keeps it, and Done below sends it with the placement.
   const rhythm = enLibrary.blogRhythmWidgetLabel;
-  // From 600 dp the settings are the pane beside the page (a standard side sheet), below it a dialog.
   const rhythmSheet =
     width < 600
       ? adding.getByRole('dialog', { name: enDashboard.settingsOf(rhythm), exact: true })
@@ -1028,7 +942,6 @@ async function checkDashboardEdit(width, height) {
     await adding.getByRole('menuitem', { name: enDashboard.settings, exact: true }).click();
     await rhythmSheet.waitFor({ state: 'visible', timeout: 5000 });
   };
-  // Which step is running, so a timeout below names it (a diagnostic).
   let step = 'open the sheet';
   try {
     await openRhythm();
@@ -1041,7 +954,6 @@ async function checkDashboardEdit(width, height) {
     step = 'open the sheet again';
     await openRhythm();
     step = 'pick Week and Save';
-    // The visible one: the choice group also holds its unseen measuring row and the other form.
     await rhythmSheet.getByText(enLibrary.blogRhythmEveryWeek, { exact: true }).filter({ visible: true }).first().click();
     await rhythmSheet.getByRole('button', { name: enCommon.save, exact: true }).click();
     step = 'the sheet closes after Save';
@@ -1060,8 +972,6 @@ async function checkDashboardEdit(width, height) {
       `${label}: Blog rhythm's settings did not open and save through the sheet, at the step "${step}" (${e.message.split('\n')[0]}; ${shown})`,
     );
   }
-  // The sheet must be closed before the next part: close it with its own Cancel button (never a blanket Escape). If it stays
-  // open, stop here with a problem that names the step, so the failure is not a timeout on "Add widget" behind the sheet.
   if (await rhythmSheet.isVisible().catch(() => false)) {
     await rhythmSheet
       .getByRole('button', { name: enCommon.cancel, exact: true })
@@ -1086,7 +996,6 @@ async function checkDashboardEdit(width, height) {
     problems.push(`${label}: the row of the Continue widget has no label "${enLibrary.continueWidgetLabel}"`);
   await adding.screenshot({ path: join(shots, `add-widget-${width}.png`) });
 
-  // The tap on the row: the sheet closes, a second card is shown, both named by the widget's label.
   await row.first().click();
   await sheet.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => problems.push(`${label}: the sheet is still open after a pick`));
   await addCards
@@ -1098,7 +1007,6 @@ async function checkDashboardEdit(width, height) {
     problems.push(`${label}: ${await named.count()} cards named "${enLibrary.continueWidgetLabel}" instead of 2`);
   await adding.screenshot({ path: join(shots, `edit-mode-two-${width}.png`) });
 
-  // Done: one PUT, two Continue placements with different ids, and Blog rhythm with the setting that was saved.
   await addDone.first().click();
   await adding
     .getByRole('button', { name: enDashboard.edit, exact: true })
@@ -1118,8 +1026,6 @@ async function checkDashboardEdit(width, height) {
   await adding.close();
 }
 
-// The cog is the last of `items` (shown, from the top) and at the bottom of the screen.
-/** Scrolls the main menu (the drawer, its modal panel or the rail) to its end, so the cog, the last item, is in the window. */
 const scrollMenuToEnd = (page) =>
   page.evaluate(() => {
     for (const el of document.querySelectorAll(
@@ -1137,8 +1043,6 @@ function checkCog(label, where, items, height) {
     problems.push(`${label} ${where}: the cog is not at the bottom of the screen (${cog.bottom} of ${height})`);
 }
 
-/** The start screen's "Drafts" card: with five drafts it shows three rows and the text button "Show all", which opens the pages
- * list filtered to the drafts (all five, and the filter chip); with up to three drafts there is no button. */
 async function checkDraftsCard(width, height) {
   const label = `${width}px drafts card`;
   const draft = (n) => `---\ntitle: "Draft ${n}"\nstatus: draft\n---\n\nText\n`;
@@ -1163,7 +1067,6 @@ async function checkDraftsCard(width, height) {
     await page
       .waitForFunction(() => location.hash.startsWith('#list/pages'), null, { timeout: 5000 })
       .catch(() => problems.push(`${label}: "Show all" did not open the pages list`));
-    // The list fills in after the screen opens (slower on a runner): wait for the five rows before counting.
     await page
       .waitForFunction(() => document.querySelectorAll('a[href*="check-draft-"]').length >= 5, null, { timeout: 10000 })
       .catch(() => {});
@@ -1171,7 +1074,6 @@ async function checkDraftsCard(width, height) {
     if (listed !== 5) problems.push(`${label}: the list shows ${listed} of the 5 drafts`);
   }
   await page.close();
-  // Three drafts or fewer: no button.
   const few = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   few.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(few, site, Object.fromEntries(Object.entries(many).slice(0, 3)));
@@ -1185,10 +1087,6 @@ async function checkDraftsCard(width, height) {
   await few.close();
 }
 
-/** A list in a start-screen card (the "Unfinished" card here; "Continue where you left off", the first-run card and the updates notice share its rules): the card keeps its
- * 16 dp padding on every side (M3 Cards › Specs, "Left/right padding 16dp"), so a row's layer is 16 dp in from the card's edges and not at them, and the row's own 16 dp
- * leading space (Lists › Specs) puts its icon on the title's text edge. M3 prints nothing for a list in a card (docs/material-deviations.md, "Where Material 3 is silent").
- * Owner, 21 Nov 2026 (the layer ran to the card's edges after PR #1125's room past the text). */
 async function checkListInCard(width, height) {
   const label = `${width}px list in a card`;
   const draft = (n) => `---\ntitle: "Draft ${n}"\nstatus: draft\n---\n\nText\n`;
@@ -1220,7 +1118,6 @@ async function checkListInCard(width, height) {
   });
   if (!m) problems.push(`${label}: the card has no row`);
   else {
-    // The card's 1 dp edge is inside its box, so the layer is at least 16 dp from the box.
     if (m.left < 15.5 || m.right < 15.5)
       problems.push(
         `${label}: the row's layer is ${Math.round(m.left)} and ${Math.round(m.right)} dp from the card's edges, under the card's 16 dp padding`,
@@ -1233,8 +1130,6 @@ async function checkListInCard(width, height) {
   await page.close();
 }
 
-// "Appstore" and "Morpheme" in the three states of the site's key to the store (STORE_STATES): what each shows, and an image of it in
-// SCREENS_DIR.
 const keyStates = {
   open: {
     appstore: {
@@ -1252,13 +1147,7 @@ const keyStates = {
     morpheme: { shows: [enApps.connected, 'site_sample', enApps.disconnect], hides: [enApps.connect] },
   },
 };
-// The screens that show the key: where each is (its address after the "#", CMS_ROUTE in CmsPage.tsx for "Morpheme").
 const keyScreens = { appstore: 'settings/appstore', morpheme: 'morpheme' };
-// "Morpheme" in every state: the version, the problems and the notes are text (CMS_STATUS in built-site.mjs), every list row
-// has an action (a link or a button), and Try again and the connection work. The one row without an action of its own is the
-// store connection's "Connected to Morpheme" (it shows the state; its button "Disconnect" is beside it, and the
-// key states above check that it is there), so that row is left out. The status lines (a problem or a note, `.mo-editor-status-line`,
-// a list row with an icon and text) are text only and are left out too.
 async function checkMorpheme(page, state) {
   const text = await page.evaluate(() => document.querySelector('main').innerText);
   for (const x of [
@@ -1281,9 +1170,7 @@ async function checkMorpheme(page, state) {
   );
   if (bare.length) problems.push(`morpheme (${state}): rows without an action: ${bare.join(', ')}`);
 
-  // Update: a POST to /api/cms/update (answered here, nothing is changed).
   await page.route('**/api/cms/update', (r) => r.fulfill({ contentType: 'application/json', body: '{}' }));
-  // The catch is attached at once: a rejection while the click is still running must not crash Node.
   const posted = page
     .waitForRequest((r) => r.url().endsWith('/api/cms/update') && r.method() === 'POST', { timeout: 10000 })
     .then(
@@ -1292,7 +1179,6 @@ async function checkMorpheme(page, state) {
     );
   await page.getByRole('button', { name: enCms.tryAgain, exact: true }).click();
   if (!(await posted)) problems.push(`morpheme (${state}): Try again does not send a POST to /api/cms/update`);
-  // The connection: Connect makes the site connected (the fake store flips on the POST).
   if (state === 'open') {
     await page.getByRole('button', { name: enApps.connect, exact: true }).click();
     await page
@@ -1303,15 +1189,10 @@ async function checkMorpheme(page, state) {
   }
 }
 
-/** The accessibility scan of one screen (WCAG 2.2 AA, axe-core): what it finds must be on scripts/a11y-allowlist.json and every entry of the
- * list for this screen at this width must still match, so the list only shrinks (scripts/a11y.mjs). The unit's width is the phone (390 px)
- * or the computer (1280 px); a screen of the list is checked on its own, so a shard that runs the unit checks every screen. */
 async function checkA11y(page, width, hash) {
-  // Only in the CMS repository: a site that installed the package has no axe-core, and the allowlist is the demo's (scripts/a11y.mjs, scanRuns).
   if (!wcagOn() || !scanRuns()) return;
   const viewport = width < 600 ? 'phone' : 'computer';
   const place = `#${hash}`;
-  // The screen settles first: a list or a sheet that is still drawing would be a finding that is gone a moment later.
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -1322,11 +1203,7 @@ async function checkA11y(page, width, hash) {
   problems.push(...problemsOf(compare(found, allowed)).map((line) => `${width}px ${line}`));
 }
 
-/** The keyboard walk of one screen (WCAG 2.2 AA: trap, covered, invisible and lost focus, no indicator; scripts/keyboard.mjs): what it finds must be on
- * scripts/keyboard-allowlist.json and every entry of the list for this screen at this width must still match, so the list only shrinks. Tab only, so
- * it runs after the screen's other checks; the screen is left without focus. */
 async function checkKeyboard(page, width, hash) {
-  // Only in the CMS repository: the allowlist is the demo's (scripts/keyboard.mjs, keyboardRuns).
   if (!wcagOn() || !keyboardRuns()) return;
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
@@ -1334,12 +1211,7 @@ async function checkKeyboard(page, width, hash) {
   problems.push(...judge(findings, `#${hash}`, viewportOf(width)).map((line) => `${width}px ${line}`));
 }
 
-/** What a screen reader gets of one screen (WCAG 2.2 AA: names, roles, states and live regions; scripts/announce.mjs): the name walk's findings must be on
- * scripts/announce-allowlist.json and every entry of the list for this screen at this width must still match, so the list only shrinks. Gives whether it walked.
- * Only the editor's own screens and the demo's Blocks pages are walked (`announceWalks`, owner, 21 Nov 2026: the CMS's blocks, not the demo's content); the
- * other content items, the pages other units make for themselves (`zz-check-page.md` …) among them, are not. */
 async function checkAnnounce(page, width, hash) {
-  // Only in the CMS repository: the allowlist is the demo's (scripts/announce.mjs, announceRuns).
   if (!wcagOn() || !announce.announceRuns()) return false;
   if (!announce.announceWalks(hash)) return false;
   await page.waitForTimeout(300);
@@ -1348,8 +1220,6 @@ async function checkAnnounce(page, width, hash) {
   return true;
 }
 
-/** The main flows with what is announced recorded (scripts/announce-flows.mjs): A, B, C, F, I, J, K and L at the computer, A, B, F and J also at the phone (375 px).
- * The speech log goes to announce-log.txt (ANNOUNCE_LOG); CI keeps it. */
 async function checkAnnounceFlows(width) {
   if (!wcagOn() || !announce.announceRuns()) return;
   for (const flow of announceFlows.FLOWS) {
@@ -1361,7 +1231,6 @@ async function checkAnnounceFlows(width) {
   }
 }
 
-/** The main flows by keyboard (scripts/keyboard-flows.mjs): A to I at the computer, A, B and F also at the phone (375 px). */
 async function checkKeyboardFlows(width) {
   if (!wcagOn() || !keyboardRuns()) return;
   for (const flow of FLOWS) {
@@ -1370,16 +1239,11 @@ async function checkKeyboardFlows(width) {
     problems.push(...errors.map((e) => `${width}px ${e}`));
     problems.push(...judge(findings, `flow ${flow}`, viewportOf(width)).map((line) => `${width}px ${line}`));
   }
-  // The site, not the editor: the drawer at the phone width, the header's menus at the computer's.
   const { findings, errors } = await runSiteFlow(browser, site, width);
   problems.push(...errors.map((e) => `${width}px ${e}`));
   problems.push(...judge(findings, `flow ${SITE_FLOW}`, viewportOf(width)).map((line) => `${width}px ${line}`));
 }
 
-/** The strip from Save until the website has the save (BuildProgress.tsx, plan 2026-11-25-0-19-8, task 12): "Saved. Publishing" with the theme's
- * progress bar (named, role progressbar) under the top bar, then "Live" (determinate, gone by itself) or, when the build fails, "Not live" with
- * the build's link and Dismiss, the failure message of the save still there. Nothing scrolls the page sideways and the strip stays in the width.
- * `outcome`: what Cloudflare's build of the save does (the poll of deploy.ts waitForSite is 10 seconds). */
 async function checkBuildProgress(width, outcome) {
   const label = `${width}px save progress (${outcome})`;
   const text = enApp.buildProgress;
@@ -1396,7 +1260,6 @@ async function checkBuildProgress(width, outcome) {
       ? r.fulfill({ status: 404, body: '' })
       : r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'off' }) }),
   );
-  // The build's answer: the site's version.json names the saved commit (live) or an old one, and the build's check run says failure or not.
   await page.route('**/editor/version.json', (r) =>
     r.fulfill({
       contentType: 'application/json',
@@ -1417,7 +1280,6 @@ async function checkBuildProgress(width, outcome) {
   await page.click('.ProseMirror p');
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
-  // Publish (a draft's save does not go to the website, so it has no progress to show).
   await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
   const strip = page.locator('.mo-editor-build-progress');
   await strip.waitFor({ timeout: 10_000 }).catch(async () => {
@@ -1487,15 +1349,11 @@ export function register(unit) {
       const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
       let route = '';
       page.on('pageerror', (e) => problems.push(`${width}px #${route}: ${e.message}`));
-      // Something the page's Content-Security-Policy stopped (packages/editor/lib/csp.mjs).
       page.on('console', (m) => {
         if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) problems.push(`${width}px #${route}: ${m.text()}`);
       });
       await openEditor(page, site);
 
-      // From the start screen (the drawer's links), and from "Parts", "Themes", "Search engine optimization" and "Appstore"
-      // (the apps' pages and their developers'), whose screens are a step further down than the others. "Apps" (the list of
-      // the apps installed) has no row in the menu, so it is a start of its own.
       const starts = [
         '',
         'settings',
@@ -1532,7 +1390,6 @@ export function register(unit) {
             ),
           }));
           for (const d of new Set(state.phosphor)) problems.push(...phosphorProblems(`${width}px #${hash}`, d));
-          // No sheet from the bottom starts taller than --mo-comp-bottom-sheet-start-max-height (half the screen, Material 3), on a phone.
           if (width < 600) {
             const tooTall = await page.evaluate(() => {
               const cap = innerHeight / 2 + 1;
@@ -1562,7 +1419,6 @@ export function register(unit) {
         }
         next = found;
       }
-      // Every block is walked by the screen reader check on its demo Blocks page, also one the links above did not reach (scripts/announce.mjs).
       if (wcagOn() && announce.announceRuns())
         for (const hash of announce.blockPagesLeft(announced)) {
           route = hash;
@@ -1598,7 +1454,6 @@ export function register(unit) {
     }
   });
 
-  // Each check below is a unit (see unit above): a shard runs every SHARDS-th one, so the shards together run each exactly once.
   for (const [width, height] of [
     [375, 800],
     [690, 860],
@@ -1646,8 +1501,6 @@ export function register(unit) {
     unit(`checkListInCard ${width}`, () => checkListInCard(width, height));
 }
 
-/** No ring on the screen title after a load (owner, 22 Nov 2026): at 390 px with touch and no keyboard the title has the focus by script, and nothing the
- * active element draws is an outline or a ring; the first Tab then lands on a control that does draw one (WCAG 2.4.7). */
 async function checkNoTitleRing() {
   const label = '390px no title focus ring';
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'en-US' });

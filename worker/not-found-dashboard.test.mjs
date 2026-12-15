@@ -1,7 +1,3 @@
-// Tests that the NOT_FOUND namespace can hold people's dashboards (`dashboard:<id>`, worker/dashboard.js) beside its own `404:` keys
-// (worker/not-found.js): the list never shows a dashboard, "delete" never touches one, and counting a visit never gives one an
-// expiry. KV is a fake namespace in a Map; GitHub's answer to the sign-in is played by a fake fetch. No Cloudflare needed.
-// Run: node --test worker/not-found-dashboard.test.mjs from the repository root. Depends on esbuild (the modules are bundled as wrangler does).
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,8 +6,6 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-// not-found.js reads the sign-in through session.js, which imports `@site/config` (an alias only wrangler has). Bundle it with a
-// stand-in for the config, so the test needs no built demo (scripts/worker-modules.mjs does, for the checks that run after the build).
 const outfile = join(mkdtempSync(join(tmpdir(), 'not-found-dashboard-')), 'worker.mjs');
 await build({
   entryPoints: [fileURLToPath(new URL('./not-found.js', import.meta.url))],
@@ -37,7 +31,6 @@ const { handleNotFound, recordNotFound } = await import(pathToFileURL(outfile).h
 
 const DASHBOARD = '{"version":1,"widgets":[{"id":"a","widget":"cms:status","settings":{}}]}';
 
-/** A KV namespace in a Map, with what the Worker uses of it. `puts` keeps every put with its options. */
 function fakeKV() {
   const data = new Map();
   const puts = [];
@@ -65,7 +58,6 @@ function fakeKV() {
   };
 }
 
-/** A namespace with a dashboard and three addresses. */
 async function namespace() {
   const kv = fakeKV();
   await kv.put('dashboard:101', DASHBOARD);
@@ -82,7 +74,6 @@ async function namespace() {
   return kv;
 }
 
-// Someone who can save the site: GitHub says push on the repository.
 const realFetch = globalThis.fetch;
 const signedIn = (token) => {
   globalThis.fetch = async () => Response.json({ permissions: { pull: true, push: true } });

@@ -1,6 +1,3 @@
-// Labels in the editor's document: a label is one line of plain text on any top-level line (a label above a heading or a block is
-// the most common). Enter in a label goes to the next line (enterInLabel; used by src/eyebrow.mjs), and the label row of the Text
-// style menu has its state and command (canLabel, toggleLabel). Only ProseMirror's state; no Milkdown, no browser.
 import { TextSelection } from '@milkdown/kit/prose/state';
 
 /** Enter in a label: the cursor goes to the start of the heading after it, as a label is one line; with no heading after it

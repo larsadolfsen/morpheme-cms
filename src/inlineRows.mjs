@@ -1,16 +1,9 @@
-// The items of a block typed in place (InlineItems.tsx; the List's rows, a card's title and text ...), as plain functions on the block's
-// list: which item is empty, an item's field set, an item added (above, below, or the next empty one after the last), moved or dropped.
-// Each returns new items (the old ones are not changed). An item is an object of strings (the List's { icon?, title, text?, href? });
-// a field that is empty is not kept, except the first typed one (`first`, "title" unless a block says otherwise), which stays while it is
-// typed. A paste that makes items (itemsFromPaste) or a Table's rows (gridFromPaste). No browser.
-
 import { oneLine } from '../lib/one-line.mjs';
 import { rectangle } from './standard/table/rows.mjs';
 import { stripAll } from '../lib/stripAll.mjs';
 
 /** @typedef {Record<string, unknown>} Row */
 
-/** Has content: a text, a list or an object with some, or a switch that is on (a card's `featured`, its `buttons`, its `features`). */
 const has = (v) =>
   typeof v === 'string'
     ? v.trim() !== ''
@@ -40,7 +33,6 @@ const tidy = (row) => {
  * emptied is left out of the row, but the title stays as typed.
  * @param {Row[]} rows @param {number} i @param {string} field @param {unknown} value @param {string} [first] the field that stays as typed */
 export function setField(rows, i, field, value, first = 'title') {
-  // (a value is a text, or what a settings sheet keeps as it is: a switch or a list.)
   const next = rows.slice();
   const row = { ...(next[i] ?? { [first]: '' }), [field]: value };
   if (field !== first && !has(value)) delete row[field];

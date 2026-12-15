@@ -90,13 +90,11 @@ test('the workflows: one definition (check.yml is dispatched), least permissions
   assert.match(daily, /^\s+schedule:/m);
   assert.match(daily, /permissions:\n {2}contents: read\n {2}statuses: read\n {2}pull-requests: read\n {2}actions: write\n/);
   assert.doesNotMatch(daily, /(contents|pull-requests|packages|id-token|checks|statuses): write/);
-  // The script dispatches check.yml and no other workflow, and calls no merge, tag, release or publish endpoint.
   assert.deepEqual(
     [...script.matchAll(/workflows\/([\w.-]+)\//g)].map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i),
     ['check.yml'],
   );
   assert.doesNotMatch(script, /\/merges|\/releases|git\/(tags|refs)['"`]/i);
-  // check.yml: dispatchable with level=full; the mark is written by the job `check` only, which alone has statuses: write.
   assert.match(check, /workflow_dispatch:\n {4}inputs:\n {6}level:/);
   assert.match(check, new RegExp(`context=${CONTEXT}`));
   assert.equal([...check.matchAll(/^\s+statuses: write$/gm)].length, 1);
@@ -148,7 +146,6 @@ test('pick: active branches go before older inactive ones; stale ones are skippe
   assert.equal(r.skipped.length, 3);
 });
 
-/** A fake GitHub: branches by name, with what each read gives; `fail` maps a path part to a status the call throws with. */
 function fakeApi({ branches, pulls = [], fail = {} }) {
   const calls = [];
   const err = (status, path) => Object.assign(new Error(`${status} ${path}`), { status });

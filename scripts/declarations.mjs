@@ -1,5 +1,3 @@
-// The .d.mts files under a folder, which scripts/types.mjs removes before it writes them and after the package is
-// packed. It never goes into node_modules or a folder whose name starts with a dot (.git, .claude and checkouts there).
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

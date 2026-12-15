@@ -1,5 +1,3 @@
-// A type fixture, compiled by `npm run check:site-types` (never run): a site reads the shared texts of its blocks by name
-// (blockTexts.offer.title), so `blockTexts` must keep its index signature, as it did before `segmented` was added.
 import { blockTexts } from './site';
 
 const names = [

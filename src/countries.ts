@@ -1,8 +1,3 @@
-// The countries a phone number can be in, by their code (ISO 3166, "DK") and their country code
-// ("+45"), for the sheet the code is picked in (PhoneField in ui.tsx) and for reading a number typed
-// with its code (phoneParts in check.ts). Their names are the browser's own, in the editor's language
-// (Intl.DisplayNames). Countries that share a code (+1: the USA, Canada and the islands with an area
-// code of their own) have it each; the first with a code is the one shown for it until another is picked.
 import { locale } from './i18n';
 
 const list =
@@ -20,33 +15,25 @@ const list =
   'KH855 LA856 BD880 TW886 MV960 LB961 JO962 SY963 IQ964 KW965 SA966 YE967 OM968 PS970 AE971 IL972 BH973 QA974 ' +
   'BT975 MN976 NP977 TJ992 TM993 AZ994 GE995 KG996 UZ998';
 
-/** Each country's code and its country code, "+45". */
 export const dialCodes: Record<string, string> = Object.fromEntries(list.split(' ').map((c) => [c.slice(0, 2), `+${c.slice(2)}`]));
 
-/** The country shown for a country code: the first with it, or undefined when no country has it. */
 export const regionOf = (code: string) => Object.keys(dialCodes).find((r) => dialCodes[r] === code);
 
 const codes = new Set(Object.values(dialCodes));
 
-/** The country code at the start of a number's digits, with digits after it (the longest that is one:
- * +358 before +35), or undefined. */
 export const codeAt = (digits: string) =>
   [3, 2, 1]
     .filter((n) => digits.length > n)
     .map((n) => `+${digits.slice(0, n)}`)
     .find((c) => codes.has(c));
 
-/** A country's flag, of the two letters of its code. */
 export const flagOf = (region: string) => String.fromCodePoint(...[...region].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 
 const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames([locale], { type: 'region' }) : null;
 const english = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 
-/** A country's name in the editor's language. */
 export const countryName = (region: string) => names?.of(region) ?? region;
 
-/** The countries in the order of their names, each with its name, its code and the words it is also
- * found by in a search (its country code, its code, its name in English). */
 export function countries() {
   return Object.keys(dialCodes)
     .map((region) => ({

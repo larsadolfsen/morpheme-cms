@@ -1,13 +1,10 @@
-// "Assistants" under "Settings" (Assistants.tsx): the assistants, such as Claude, that are connected to the site and can read it.
 export const assistants = {
   intro: 'Connect an assistant such as Claude, so it can read your website. It can’t change anything.',
-  /** The group with the address to give the assistant. */
   connectTitle: 'Connect',
   connectText: 'In your assistant, add a connector with this URL. Sign in with GitHub, then tap Allow.',
   address: 'URL',
   copy: 'Copy URL',
   copied: 'URL copied',
-  /** The group with the assistants that are connected. */
   connectedTitle: 'Connected assistants',
   none: 'No assistants are connected.',
   loading: 'Loading assistants…',

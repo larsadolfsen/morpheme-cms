@@ -1,13 +1,3 @@
-// What a date picker (DatePicker.tsx) does on the site: its calendar button opens the picker in its <dialog> (docked:
-// under the field; modal: in the middle of the screen over the scrim), drawn by DatePickerContainer.tsx with React each
-// time something changes, so the site and the editor have one drawing. In the grid the arrow keys move a day or a week
-// (also into the month before or after), Home and End to the week's first and last day, Page Up and Page Down a month
-// (with Shift a year), Enter and Space pick the day; the month and the year can be stepped through or picked from
-// their lists, and a modal picker has a keyboard input mode. OK writes the day(s) into the hidden inputs a form sends
-// (2026-11-02) and into the field (02.11.2026), and fires their input and change events; Annuller, Escape and a tap
-// outside close it without. A date typed in the field is read when the field is left, and the field is marked when it
-// is not a date. React and the drawing are loaded the first time a picker is about to open (pointed at, focused).
-// Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without a date picker it does nothing.
 import type { DatePickerSettings } from '@theme/ui/DatePicker';
 import type { DatePickerState } from '@theme/ui/DatePickerContainer';
 import {
@@ -34,10 +24,7 @@ export default function datePicker() {
   document.querySelectorAll<HTMLElement>('[data-date-picker]').forEach(datePickerField);
 }
 
-/** One date picker (its [data-date-picker] element) made to work: on the site by datePicker(), in the editor by the
- * DatePicker itself (with `onChange`). */
 export function datePickerField(field: HTMLElement) {
-  // Once for each picker, however often it is asked (React's effects may run twice).
   if (field.dataset.datePickerReady !== undefined) return;
   field.dataset.datePickerReady = '';
   const settings = JSON.parse(field.dataset.datePicker!) as DatePickerSettings;
@@ -57,7 +44,6 @@ export function datePickerField(field: HTMLElement) {
   let root: import('react-dom/client').Root | undefined;
   let draw: (() => void) | undefined;
 
-  // Load the drawing before it is needed.
   field.addEventListener('pointerover', () => drawing(), { once: true });
   field.addEventListener('focusin', () => drawing(), { once: true });
 
@@ -71,7 +57,6 @@ export function datePickerField(field: HTMLElement) {
   }
   draw = () => void render(true);
 
-  // The focus where it belongs in what is shown: the focused day, the shown year or month, the first field.
   function focusShown() {
     const target =
       state.view === 'days'
@@ -103,7 +88,6 @@ export function datePickerField(field: HTMLElement) {
     focusShown();
   }
 
-  // Closed, and the focus back on the calendar button (not when it moved on elsewhere: `stay`).
   function close(stay = false) {
     if (!dialog.open) return;
     dialog.close();
@@ -113,7 +97,6 @@ export function datePickerField(field: HTMLElement) {
     if (!stay) opener.focus();
   }
 
-  // A docked picker closes when the focus leaves the field and the picker (Tab past it).
   field.addEventListener('focusout', (e) => {
     const to = e.relatedTarget as Node | null;
     if (!modal && to && !field.contains(to)) close(true);
@@ -123,7 +106,6 @@ export function datePickerField(field: HTMLElement) {
     if (!field.contains(e.target as Node)) close(true);
   }
 
-  // What is picked, written into the inputs a form sends and into the field.
   function write(days: string[]) {
     values.forEach((input, i) => {
       if (input.value === (days[i] ?? '')) return;
@@ -146,7 +128,6 @@ export function datePickerField(field: HTMLElement) {
 
   const allowed = (day: string) => (!min || day >= min) && (!max || day <= max);
 
-  // A day picked in the grid: the day, or in a range the start, then the end (a day before the start starts again).
   function pick(day: string) {
     if (!allowed(day)) return;
     if (!range) state = { ...state, start: day, focus: day };
@@ -155,14 +136,12 @@ export function datePickerField(field: HTMLElement) {
     draw!();
   }
 
-  // The focus moved to another day, in the shown month or another one.
   function move(day: string) {
     const focus = clampDay(day, min, max);
     state = { ...state, focus, month: monthOfDay(focus) };
     draw!();
   }
 
-  // OK: what is picked (or typed, in the input mode) written, and closed; else what is wrong said at its field.
   function done() {
     if (state.view === 'input') {
       const typed = [...dialog.querySelectorAll<HTMLInputElement>('[data-date-picker-input]')].map((i) => i.value.trim());
@@ -181,7 +160,6 @@ export function datePickerField(field: HTMLElement) {
         )
         .map((message, field) => message && { field, message })
         .find(Boolean);
-      // An end without a start: the start is missing.
       const startMissing = range && !days[0] && !!days[1];
       if (error || startMissing) {
         state = { ...state, typed, error: error || { field: 0, message: texts.wrongFormat } };
@@ -196,7 +174,6 @@ export function datePickerField(field: HTMLElement) {
 
   opener.addEventListener('click', () => void open());
 
-  // A date typed in the field, read when it is left.
   text.addEventListener('change', () => {
     const typed = text.value.trim();
     if (!typed) return write([]);
@@ -208,7 +185,6 @@ export function datePickerField(field: HTMLElement) {
 
   dialog.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
-    // A tap on the scrim, outside a modal picker.
     if (target === dialog) return close();
     const day = target.closest<HTMLElement>('[data-day]')?.dataset.day;
     if (day) return pick(day);
@@ -239,7 +215,6 @@ export function datePickerField(field: HTMLElement) {
     if (action === 'ok') return done();
   });
 
-  // The month (and year) picked in a list: its days shown, the focus on the same day in it.
   function toView(month: string): void {
     const [y, m] = month.split('-').map(Number);
     const last = new Date(y, m, 0).getDate();
@@ -251,7 +226,6 @@ export function datePickerField(field: HTMLElement) {
 
   dialog.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      // A modal dialog closes itself (cancel, below); a docked one is closed here.
       if (!modal) {
         e.preventDefault();
         close();
@@ -278,7 +252,6 @@ export function datePickerField(field: HTMLElement) {
       }
       return;
     }
-    // The lists of years and months: the arrow keys move between them (in a modal grid of years, up and down a row).
     const list = target.closest<HTMLElement>('[data-date-picker-list]');
     if (list && target.matches('[role="option"]')) {
       const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
@@ -294,7 +267,6 @@ export function datePickerField(field: HTMLElement) {
     }
   });
 
-  // Escape on a modal picker.
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();

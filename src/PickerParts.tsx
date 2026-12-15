@@ -1,10 +1,3 @@
-// "Parts" › "UI components" (BlockParts.tsx), the group "Date and time": the theme's date and time pickers
-// (packages/editor/theme/ui/, through @site/editor) as the site draws them: the fields (docked, modal, a range, typed
-// wrong), and what opens from them in each state: the docked picker's month and its list of years, the modal one's
-// month with a day picked, its years, a range and the input mode with an error; the time picker's dial on the hours and
-// on a minute between the fives, and its input mode with an error, on a 12-hour clock (the dial and the input mode)
-// and horizontal (the dial beside the boxes, 24- and 12-hour). Only drawn (`Drawn`: an inert picture that takes no focus): on the site
-// datePicker.script.ts and timePicker.script.ts make them work.
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   SiteDatePicker,
@@ -26,7 +19,6 @@ const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-/** A scroll field with the button that swaps it to the input mode and back (Material: "Choosing text input swaps the focused scroll field to a text field"). */
 function ScrollFieldWithInput({
   typedLabel,
   scrollLabel,
@@ -45,11 +37,8 @@ function ScrollFieldWithInput({
   );
 }
 
-/** A sample that is only drawn (the container with no script behind it): a picture that takes no focus and has no role of its parts, so a keyboard or a screen reader finds nothing that ignores its keys. */
 function Drawn({ className, label, children }: { className: string; label: string; children: React.ReactNode }) {
   const inner = useRef<HTMLDivElement>(null);
-  // A drawn sample is a picture: its live regions (the date headline, the time error) would never announce
-  // inside an inert tree, so they lose their live semantics here, in the sample only.
   useLayoutEffect(() => {
     for (const el of inner.current?.querySelectorAll('[aria-live], [role=alert], [role=status]') ?? []) {
       el.removeAttribute('aria-live');
@@ -71,7 +60,6 @@ export default function PickerParts() {
   const now = new Date();
   const today = dayOf(now);
   const month = today.slice(0, 7);
-  // A day picked in this month (not today, so both show), and a range of a week in it.
   const picked = `${month}-${now.getDate() === 12 ? '14' : '12'}`;
   const [start, end] = [`${month}-08`, `${month}-15`];
   const drawn = 'mo-editor-picker-row';
@@ -227,7 +215,6 @@ export default function PickerParts() {
               <SiteTimePicker inline label={say.time} name="time-inline" onChange={() => {}} />
             </div>
           </div>
-          {/* As wide as a phone on its side: scrolled sideways on a narrower screen. */}
           <div className={`${drawn} mo-editor-picker-scroll`} role="region" aria-label={say.horizontal} tabIndex={0}>
             <Drawn className="mo-editor-picker-wide" label={say.horizontal}>
               <SiteTimePickerContainer view="dial" selecting="minute" hour={14} minute={30} texts={times} orientation="horizontal" />

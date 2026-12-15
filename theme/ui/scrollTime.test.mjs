@@ -1,4 +1,3 @@
-// Tests of the scroll time picker's value maths (scrollTime.ts).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {

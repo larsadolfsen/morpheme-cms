@@ -1,13 +1,3 @@
-// The themes in the app store (store.ts): "Theme store" (#appearance/theme-store, ThemeStoreScreen.tsx, first under Appearance), all themes, those
-// in the store and those installed, with the same search, order and status filter as the apps ("Appstore" only has apps); the page of one that
-// is not installed (#appearance/themes/<id>, StoreThemePage), drawn from the catalog as a theme's page (its image,
-// name, version, who made it, "Install", its images of a site in it, what it is and gives the site, and who made
-// it); and on the page of one installed from the store (ThemePage in Library.tsx) "Update to …" and "Uninstall"
-// (ThemeStoreButtons). Installing copies its folder into the site's themes (config.themes/<id>/, with its store.json),
-// updating copies the newer version over it and uninstalling deletes it, each saved at once in its own commit
-// (themeChanges), the button pressed showing the loading indicator while it runs; the site's next build has it, and
-// only then can it be chosen ("Use the theme"). The theme in use, the one the site is changing to and the standard theme
-// cannot be uninstalled.
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { busyFor } from './busyAction.mjs';
@@ -47,10 +37,8 @@ import { siteT, t } from './i18n';
 import { kindAndName } from './deploy';
 import { materialIcon } from './icon';
 
-/** A theme's page (installed, or in the store). */
 export const themeHref = (id: string) => `#appearance/themes/${id}`;
 
-/** The store's themes for a screen: null while they are read, 'failed' when they could not be. */
 export function useThemeCatalog(env: Env): ShownTheme[] | null | 'failed' {
   const [catalog, setCatalog] = useState<ShownTheme[] | null | 'failed'>(null);
   useEffect(() => {
@@ -66,26 +54,19 @@ export function useThemeCatalog(env: Env): ShownTheme[] | null | 'failed' {
   return catalog;
 }
 
-// The themes installed, updated or uninstalled while the editor is open, by their id: 'installed', 'uninstalled' or the
-// version updated to, until the site's build has it (and the editor reloads with it, deploy.ts keepCurrent).
 const changed = new Map<string, string>();
 
-/** Whether a theme is in the site now: installed and not uninstalled since, or installed since. */
 export const themeInstalled = (id: string) => (changed.has(id) ? changed.get(id) !== 'uninstalled' : themes.some((x) => x.id === id));
 
-/** A theme installed from the store that the site's build does not have yet. */
 export const themePending = (id: string) => changed.get(id) === 'installed' && !themes.some((x) => x.id === id);
 
-/** The version of a theme installed, as updated while the editor is open. */
 const versionOf = (x: ThemeInfo) => (changed.has(x.id) && changed.get(x.id) !== 'installed' ? changed.get(x.id)! : x.version);
 
-/** The newer version of a theme from the store, when the store has one. */
 export const themeUpdateOf = (x: ThemeInfo, catalog: ShownTheme[] | null | 'failed') => {
   const found = x.store && Array.isArray(catalog) ? catalog.find((c) => c.id === x.id) : undefined;
   return found && newer(found.version, versionOf(x)) ? found : undefined;
 };
 
-/** The theme the site's file says it is built with (config.theme): the one it is, or the one it is changing to. */
 export function chosenTheme(files: RepoFile[]): string {
   try {
     return String(JSON.parse(files.find((f) => f.path === config.theme)?.text ?? '{}').theme ?? theme.id);
@@ -94,8 +75,6 @@ export function chosenTheme(files: RepoFile[]): string {
   }
 }
 
-/** The icon pack chosen in the site's file (config.icons, `{ "pack": "<id>" }`), as it is saved: else the one the theme
- * chosen uses (packOfTheme), so after a save, until the site is built with it, the new one. */
 export function chosenPack(files: RepoFile[]): string {
   let pack: unknown;
   try {
@@ -104,23 +83,16 @@ export function chosenPack(files: RepoFile[]): string {
   return typeof pack === 'string' && pack ? pack : packOfTheme(chosenTheme(files));
 }
 
-/** The folder in a theme's own folder of one of its icon packs, by the pack's id (`<theme>/<pack>`: icon-packs/<pack>). */
 const packFolderInTheme = (id: string) => `icon-packs/${id.split('/')[1]}`;
 
-/** The theme the icon pack chosen came with (its own folder has it, icon-packs/<pack>/), if it came with one. */
 const themeOfPack = (files: RepoFile[]) => iconPacks.find((x) => x.id === chosenPack(files))?.theme;
 
-/** Whether a theme can be uninstalled: from the store, and neither the standard theme nor in use or chosen, nor the one
- * the icon pack chosen came with (the pack goes with the theme). */
 const canUninstall = (id: string, files: RepoFile[]) =>
   id !== STANDARD_THEME && id !== theme.id && id !== chosenTheme(files) && id !== themeOfPack(files);
 
 type ThemeAction = 'install' | 'update' | 'uninstall';
 
-/** Installing, updating and uninstalling a theme from the store, each saved at once in its own commit (themeChanges).
- * Each says true when it was saved. */
 function useThemeActions(env: Env) {
-  // Which action runs, on which theme (busyAction.mjs shows only the pressed button).
   const [running, setRunning] = useState<{ id: string; action: ThemeAction; asking: boolean } | null>(null);
   const saving = !!running;
   const recordOf = (x: ShownTheme): StoreRecord => ({ version: x.version, ref: x.version, files: x.files });
@@ -140,7 +112,6 @@ function useThemeActions(env: Env) {
         env.notify(null);
         return false;
       }
-      // `go` cleared the message (and its dialog stopped the button being busy): saving goes on.
       setRunning({ id, action, asking: false });
       env.notify({ text: text.busy });
       await env.commit(text.commit, themeChanges(id, current, wanted), text.change);
@@ -185,7 +156,6 @@ function useThemeActions(env: Env) {
         async () => ({ files: await env.store.files(x), record: recordOf(x) }),
         async (current) => {
           env.notify(null);
-          // The icon pack chosen, when it came with this theme, must be in the new version too: it goes with the theme.
           const pack = iconPacks.find((p) => p.id === chosenPack(env.files));
           if (pack?.theme === x.id && !x.files.some((f) => f.path === `${packFolderInTheme(pack.id)}/pack.json`)) {
             env.notify({ text: t.library.themeDropsIconPack(x.name, pack.name), error: true });
@@ -223,8 +193,6 @@ function useThemeActions(env: Env) {
   };
 }
 
-/** All themes, as "Appstore" lists them: those in the store's catalog and those installed (not from the store too),
- * each with its words for the search. */
 export function allThemes(catalog: ShownTheme[] | null | 'failed') {
   const store = Array.isArray(catalog) ? catalog : [];
   return [
@@ -256,8 +224,6 @@ export function allThemes(catalog: ShownTheme[] | null | 'failed') {
   ];
 }
 
-/** A theme's row in "Theme store" and on a developer's page: its image, its name, its version and who made it, and
- * whether it is installed, opening its page. */
 export function ThemeRow({ of }: { of: ReturnType<typeof allThemes>[number] }) {
   return (
     <ListItem
@@ -273,8 +239,6 @@ export function ThemeRow({ of }: { of: ReturnType<typeof allThemes>[number] }) {
   );
 }
 
-/** The page of a theme in the store that is not installed, or installed but not yet built (#appearance/themes/<id>),
- * from the catalog: as a theme's page, with "Install" (or "Uninstall"). */
 export function StoreThemePage({ id, env }: { id: string; env: Env }) {
   const catalog = useThemeCatalog(env);
   const actions = useThemeActions(env);
@@ -378,8 +342,6 @@ export function StoreThemePage({ id, env }: { id: string; env: Env }) {
   );
 }
 
-/** On the page of a theme installed from the store: "Update to …" (`top`: under its name), when the store has a newer
- * version; or "Uninstall" (at the end), which cannot be pressed while it is in use. */
 export function ThemeStoreButtons({ of, env, files, top }: { of: ThemeInfo; env: Env; files: RepoFile[]; top?: boolean }) {
   const catalog = useThemeCatalog(env);
   const actions = useThemeActions(env);

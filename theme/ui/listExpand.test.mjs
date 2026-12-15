@@ -1,7 +1,3 @@
-// The List "expand" kind (List.tsx, ui.css): React components cannot be imported by `node --test`, so this reads the sources the way
-// the markup and the drawing meet: every class List.tsx gives a folding item has its rule in ui.css, the part draws a native
-// <details>/<summary> (keyboard and screen readers from the browser), the FAQ is drawn on it and no longer by rules of its own, and
-// the script that glides it finds the part's classes. `check:screens` measures the real thing (375 and 1280 px).
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';

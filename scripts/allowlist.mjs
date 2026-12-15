@@ -1,20 +1,10 @@
-// The matching of what a check finds against its allowlist, one shape for the checks that keep one (WCAG 2.2 AA; `check:announce` uses it first).
-// A finding is a key of kind, place, selector and viewport: the kind (the name of the problem or the axe rule), the editor screen (`#settings`) or flow
-// (`flow A`), the node's selector and `phone` or `computer`. An allowlist entry is `{ <field>, selector, places, viewports, reason }` and stands for one key
-// per place and viewport. A check fails on a finding no entry holds and on an entry that no longer matches a finding, so the list only shrinks.
-// `<field>` is `rule` in scripts/a11y-allowlist.json and `problem` in scripts/keyboard-allowlist.json and scripts/announce-allowlist.json: the same entry shape.
-//
-// Reconcile (0.19.4 batch 1): scripts/a11y.mjs and scripts/keyboard.mjs each hold their own copy of this code, written before this file. When a later
-// batch touches them, they can import `makeAllowlist` and drop their copy; batch 1 leaves them as they are, so check:a11y and check:keyboard do not change.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { kindOf } from '../lib/accessibility.mjs';
 
-/** The widths by the name an entry uses (a unit's phone is 375 or 390 px, its computer 1280). */
 export const viewportOf = (width) => (width < 600 ? 'phone' : 'computer');
 
 const SEP = '\t';
 
-/** A finding's selector without what changes from run to run (the ids React makes). */
 export const cleanSelector = (selector) => selector.replace(/:r[0-9a-z]*:|_r_[0-9a-z]+_/g, 'r*');
 
 /**
@@ -24,17 +14,14 @@ export const cleanSelector = (selector) => selector.replace(/:r[0-9a-z]*:|_r_[0-
  *   criterion places is our code); `theme`: the theme in use. A finding the one rule (`kindOf`, lib/accessibility.mjs) calls a theme value is measured, never judged.
  */
 export function makeAllowlist({ file, field, label, collectEnv, criterionOf = () => null, theme = () => null }) {
-  /** The findings that are our code's: the ones a theme's value is behind are left out, they are measured by `check:contrast`. */
   const unnamedOf = (findings) => findings.filter((f) => kindOf({ criterion: criterionOf(f), rule: f.problem }, theme()) === 'code');
 
   /** The allowlist's entries. @returns {Array<Record<string, any>>} */
   const readAllowlist = () => JSON.parse(readFileSync(file, 'utf8'));
 
-  /** The keys of the findings `[{ problem, selector }]` of one place. */
   const keysOf = (findings, place, viewport) =>
     new Set(findings.map((f) => [f.problem, place, cleanSelector(f.selector), viewport].join(SEP)));
 
-  /** The keys the allowlist holds, each with its reason; `wanted` limits them to those places. */
   function allowedKeys(entries, wanted = () => true) {
     const keys = new Map();
     for (const entry of entries)
@@ -56,7 +43,6 @@ export function makeAllowlist({ file, field, label, collectEnv, criterionOf = ()
     };
   }
 
-  /** The messages the checks print. */
   const problemsOf = ({ unexpected, stale }) => [
     ...unexpected.map((line) => `${label}: new problem, not on ${file.pathname.split('/').pop()}: ${line}. Fix it; the list only shrinks.`),
     ...stale.map(
@@ -87,7 +73,6 @@ export function makeAllowlist({ file, field, label, collectEnv, criterionOf = ()
       .sort((a, b) => a[field].localeCompare(b[field]) || a.selector.localeCompare(b.selector));
   }
 
-  /** Appends findings to a file, one key a line (for writing the allowlist from a run of check:screens). */
   const collect = (path, keys) => appendFileSync(path, [...keys].map((k) => `${k}\n`).join(''));
 
   /** Checks one place's findings against the allowlist: gives the problems to print, or collects the keys when the collect variable is set. @returns {string[]} */

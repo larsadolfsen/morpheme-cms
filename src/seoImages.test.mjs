@@ -1,4 +1,3 @@
-// Tests for src/seoImages.ts (the images the SEO rating's alt check reads). Run: node --test src/seoImages.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blockHtml } from '../lib/blocks.mjs';

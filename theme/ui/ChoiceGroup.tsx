@@ -1,25 +1,3 @@
-// A choice group (.mo-choice-group in ../styles/ui/button-groups.css): one choice of a few, which takes its form by measuring, so it never
-// squeezes. When every choice fits its label on one line at an equal share of the width, it is Material's connected button
-// group (m3.material.io/components/button-groups: ButtonGroup kind="connected" with a filled, small toggle Button
-// for each choice, aria-pressed; no check mark, the chosen one shows by its shape and colour); otherwise a list of radio
-// buttons (m3.material.io/components/radio-button and /lists: the theme's List in a RadioGroup, a <fieldset> named by
-// `label`, each choice a ListItem with its radio button leading and the whole row the tap target). The rule is
-// fitsAsButtons (choiceGroupFit.mjs): the widest button × the count + the gaps against the width; more than five is always
-// the list; the switch back from the list needs 8 px more. Both forms are in the DOM; .mo-choice-group__measure, hidden and
-// inert, holds the buttons at their natural width, and data-form="buttons" | "list" on the group shows one form. The form
-// is chosen in a layout effect, before the first paint, and again when the width, the fonts or the density change
-// (ResizeObserver, document.fonts); without it (the server, before hydration) it is the list, which can never overlap.
-// A choice (`choices`): its `value` and `label`, an `icon` (the button form shows it before the label), a `swatch` (a CSS
-// colour: a filled circle, before the label in the button form, on the right in the list form), a `sample` (a small, inert
-// drawing of the look, on the right of its row in the list form only) and `disabled`. `value` is the chosen one, and
-// `onChange` is told the value chosen. `form` forces a form ('buttons' or 'list'; 'auto', the default, measures): for the
-// theme's parts page and tests only. `dots`: the button form shows only the swatches, each named for screen readers.
-// `labelHidden`: the list form's name (its legend) only for screen readers, where the form already shows the name over
-// the group (a field's label). `name`: the radio buttons' shared name (one of its own by default). Keyboard: in the list form the browser's radio group
-// (Tab to the chosen one, the arrow keys move and choose); in the button form Tab lands on the chosen button and leaves
-// the group in one step, the arrow keys move between the buttons, Space or Enter chooses. When the form changes while a
-// choice has focus, the same choice in the other form gets it. Other attributes (data-…) go on the group, `className`
-// after its own class.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { IconRef } from '@morphemecms/cms/src/icon';
 import Button from '@theme/ui/Button';
@@ -39,10 +17,8 @@ export type Choice = {
 
 export type ChoiceGroupForm = 'auto' | 'buttons' | 'list';
 
-/** A choice group's class. */
 export const choiceGroupClass = 'mo-choice-group';
 
-// A layout effect where there is a DOM (it runs before the browser paints), nothing on the server.
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export default function ChoiceGroup({
@@ -76,8 +52,6 @@ export default function ChoiceGroup({
   const shown = form === 'auto' ? measured : form;
   const showing = useRef(shown);
 
-  // Measure: the hidden row's buttons at their natural width against the width the group gets (the row's own, which has
-  // the button form's maximum width).
   useBeforePaint(() => {
     if (form !== 'auto') return;
     const el = root.current;
@@ -109,8 +83,6 @@ export default function ChoiceGroup({
     };
   }, [form, choices.length, choices.map((c) => `${c.label}|${c.icon ? 1 : 0}|${c.swatch ?? ''}`).join('\n'), dots]);
 
-  // The list's radio buttons follow `value` (they are the browser's own, set from the start), and focus follows the choice
-  // into the other form when the form changes.
   useBeforePaint(() => {
     const el = root.current;
     if (!el) return;

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { caretScrollStep } from './caretScroll.mjs';
 
-// The band between the text bar (bottom at 46) and the Save bar (top at 348) on a phone with the keyboard open.
 const band = { top: 46, bottom: 348 };
 
 test('a cursor in the band does not scroll', () => {

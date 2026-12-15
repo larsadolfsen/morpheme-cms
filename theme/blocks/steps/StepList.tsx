@@ -1,6 +1,3 @@
-// Numbered steps along a line, each with a heading and a text (.mo-block-steps in ../blocks.css): the standard block
-// "Steps", and the site's own steps (this site's front page, home/Steps.astro). `className`: the site's own classes on
-// it, e.g. a margin.
 import type { Step } from '@morphemecms/cms/src/standard/steps/view';
 
 export default function StepList({ items, className }: { items: Step[]; className?: string }) {

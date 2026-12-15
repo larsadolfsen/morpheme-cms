@@ -1,22 +1,9 @@
-// The accessibility scan's shared parts (WCAG 2.2 AA, owner rule of 19 Nov 2026): axe-core run on a page, and the matching of what it finds
-// against the allowlist `scripts/a11y-allowlist.json`. `check:a11y` (scripts/check-a11y.mjs, the site) and the units `screens 390` and
-// `screens 1280` (scripts/screens/start-screens.mjs, the editor) both use it, so one rule decides in both places.
-//
-// A finding is a key of rule, place, selector and viewport: the axe rule, the page (`/blocks/image-grid/`) or the editor screen (`#settings`), the
-// node's selector and `phone` or `computer`. An allowlist entry is `{ rule, selector, places, viewports, reason }` and stands for one key
-// per place and viewport. The scan fails on a finding no entry holds and on an entry that no longer matches a finding, so the list only
-// shrinks. Depends on: axe-core (a pinned dev dependency).
-//
-// The scan is the CMS repository's own check: the allowlist is keyed to the demo's screens, and axe-core is a dev dependency, so a site that installed the
-// package (it ships `scripts/`, so a site's `morpheme check:screens` runs these units) has neither. `scanRuns` says whether the scan runs here.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { kindOf } from '../lib/accessibility.mjs';
 
-/** The axe tags of WCAG 2.2 level AA (the levels A and AA of 2.0, 2.1 and 2.2). */
 export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-/** The two widths the scan runs at, by the name an entry uses. */
 export const VIEWPORTS = { phone: 375, computer: 1280 };
 
 /** Whether the scan runs where `file` (this module's own path) is: not in a package a site installed (its path has a `node_modules` folder, and the allowlist is the
@@ -32,10 +19,8 @@ const axeFound = () => {
   }
 };
 
-/** Whether the scan runs here: in the CMS repository, with axe-core installed; on a site that installed the package it is skipped cleanly. */
 export const scanRuns = () => runsHere(fileURLToPath(import.meta.url), axeFound());
 
-/** The key's parts are told apart by a tab, which no selector holds. */
 const SEP = '\t';
 const ALLOWLIST = new URL('a11y-allowlist.json', import.meta.url);
 /** The allowlist's entries. @returns {Array<{ rule: string, selector: string, places: string[], viewports: string[], reason: string }>} */
@@ -47,9 +32,7 @@ export const selectorOf = (target) =>
     .map((part) => (Array.isArray(part) ? part.join(' ') : part))
     .join(' >> ')
     .replace(/:r[0-9a-z]*:|_r_[0-9a-z]+_/g, 'r*')
-    // The editor runs in Danish (check:screens), so a text in a selector would tie the list to one language: the names are left out.
     .replace(/\[(?:aria-label|placeholder|title|alt|aria-valuetext)(?:[~|^$*]?="(?:[^"\\]|\\.)*")?\]/g, '')
-    // The attributes of one element are told in a fixed order: the page may write them in another order from run to run.
     .replace(/(?:\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\])+/g, (run) =>
       [...run.matchAll(/\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\]/g)]
         .map((m) => m[0])
@@ -90,7 +73,6 @@ export function compare(found, allowed) {
   };
 }
 
-/** The problems, as the messages the checks print. */
 export function problemsOf({ unexpected, stale }) {
   return [
     ...unexpected.map((line) => `a11y: new violation, not on scripts/a11y-allowlist.json: ${line}. Fix it; the list only shrinks.`),
@@ -137,5 +119,4 @@ export async function scan(page) {
   return results.violations;
 }
 
-/** Appends findings to a file, one key a line (`A11Y_COLLECT`, for writing the allowlist from a run of check:screens). */
 export const collect = (file, keys) => appendFileSync(file, [...keys].map((k) => `${k}\n`).join(''));

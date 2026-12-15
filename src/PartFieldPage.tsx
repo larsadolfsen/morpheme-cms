@@ -1,6 +1,3 @@
-// The page of one field of a part with its choices (Field.page, e.g. an app's "Variant"), as a form screen of its own.
-// Exposes PartFieldPage. The caller gives the Fields and WrongField providers (CompanyForm.tsx).
-// Uses usePartForm's values and save (CompanyForm.tsx), FormFrame (FormFrame.tsx).
 import FormFrame from './FormFrame';
 import type { Field, Part } from './schema';
 import { problemAt } from './check';
@@ -16,7 +13,6 @@ export default function PartFieldPage({
 }: {
   part: Part;
   field: Field;
-  /** The form's address, without "#". */
   route: string;
   form: ReturnType<typeof usePartForm>;
   back: { href: string; label: string };
@@ -24,7 +20,6 @@ export default function PartFieldPage({
   const { values, setValues, dirty, saving, save, wrongField } = form;
   const { fields } = part as Required<Part>;
   const Page = field.page!;
-  // Back to the form: the field that keeps it from being saved is there (useWrongField).
   const goBack = () => up(`#${route}`);
   return (
     <FormFrame

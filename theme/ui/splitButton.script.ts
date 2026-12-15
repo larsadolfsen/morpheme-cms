@@ -1,8 +1,3 @@
-// What a split button (SplitButton.tsx) does on the site: its arrow opens and closes its menu (aria-expanded, the menu's
-// hidden). The arrow keys open it from the arrow (down on the first item, up on the last) and go between its items, Home
-// and End to the first and the last; Escape closes it and goes back to the arrow, and so does a choice; a tap outside it
-// or the focus moving out closes it. Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts);
-// without a split button on the page it does nothing.
 export default function splitButton() {
   document.querySelectorAll<HTMLElement>('[data-split-button]').forEach((root) => {
     const toggle = root.querySelector<HTMLButtonElement>('[data-split-button-toggle]');
@@ -26,7 +21,6 @@ export default function splitButton() {
       }
     }
 
-    // Opened with a key (a click without a pointer: Enter, Space), the focus goes to the first item.
     toggle.addEventListener('click', (e) => {
       const open = !isOpen();
       set(open, open && e.detail === 0 ? 'first' : undefined);
@@ -54,7 +48,6 @@ export default function splitButton() {
     menu.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('a[href], button')) set(false, 'toggle');
     });
-    // The focus moving to something outside it (Tab); a tap outside is `outside`.
     root.addEventListener('focusout', (e) => {
       const to = e.relatedTarget as Node | null;
       if (isOpen() && to && !root.contains(to)) set(false);

@@ -1,5 +1,3 @@
-// Whether the command palette (CommandPalette.tsx) is open, for it, the search button in the top bar (Screen.tsx SearchButton) and the key that
-// opens it. Not remembered. Exposes openPalette, closePalette, togglePalette, usePaletteOpen. The value is an openFlag.mjs flag.
 import { useSyncExternalStore } from 'react';
 import { createFlag } from './openFlag.mjs';
 

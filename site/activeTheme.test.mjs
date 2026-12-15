@@ -1,5 +1,3 @@
-// Tests of activeTheme and installedThemes (site/theme.mjs) with permanent theme ids.
-// Run with `node --test site/activeTheme.test.mjs`; the site's root is the working directory, set before the import.
 import { strict as assert } from 'node:assert';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';

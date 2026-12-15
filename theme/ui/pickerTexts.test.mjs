@@ -1,5 +1,3 @@
-// Tests of the date and time pickers' texts (pickerTexts.ts) and how a site's language
-// reads a typed day: English shows English and reads 12/24/2026 (en-US order).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { datePickerTextsIn, timePickerTextsIn } from './pickerTexts.ts';

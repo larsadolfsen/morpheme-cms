@@ -1,30 +1,21 @@
-// The text's actions as registry entries (src/actions.ts): Bold, Italic, Link, the text styles, the lists, the alignment, Undo and Redo, Section settings and
-// Insert. MarkdownEditor.tsx gives its own functions and the labels the bar draws (so the name is the same in the bar and in the palette), and registers the list
-// while it is mounted; the bar still draws its tools from its own lists. The keys are those of the text engine (`handledBy: 'text'`): the registry only shows them
-// in the tooltip and the palette. Exposes textActions, TextApi, TextLabels. Pure: no packages, no browser.
 import type { EditorAction } from './actions';
 import { listRows, styleRows } from './styleMenu.mjs';
 
-/** What the actions do: the editor's own functions. */
 export type TextApi = {
   bold: () => void;
   italic: () => void;
   link: () => void;
   undo: () => void;
   redo: () => void;
-  /** A text style ('h1', 'h2', 'h3', 'large', 'medium', 'small', 'label', 'quote') or a list ('bullet', 'check', 'ordered'). */
   setKind: (kind: string) => void;
   align: (align: 'left' | 'center' | 'right') => void;
   sectionSettings: () => void;
-  /** Missing while the text has no blocks / no gallery. */
   insertBlock?: () => void;
   insertImage?: () => void;
-  /** A page's or post's text only: the form's Preview (pagePreview.tsx), and View on site (a saved page; not a new one). */
   preview?: () => void;
   viewOnSite?: () => void;
 };
 
-/** The names the bar draws, in the editor's language. */
 export type TextLabels = {
   bold: string;
   italic: string;
@@ -45,12 +36,6 @@ const STYLE_ORDER = ['h1', 'h2', 'h3', 'large', 'medium', 'small', 'label', 'quo
 const LIST_ORDER = ['bullet', 'check', 'ordered'];
 const LIST_ICONS: Record<string, string> = { bullet: 'format_list_bulleted', check: 'checklist', ordered: 'format_list_numbered' };
 
-/**
- * @param api the editor's functions
- * @param labels the names, in the editor's language
- *
- * A style or a list that does not apply where the cursor is (a heading in a list item, a list in a heading) is hidden, as the bar's menus hide their rows.
- */
 export function textActions(api: TextApi, labels: TextLabels): EditorAction[] {
   const inText = (ctx: { text?: boolean }) => (ctx.text ? 'enabled' : 'hidden');
   const marked = (name: string) => (ctx: { active?: string[] }) => !!ctx.active?.includes(name);
@@ -125,7 +110,6 @@ export function textActions(api: TextApi, labels: TextLabels): EditorAction[] {
       words: ['alignment'],
       group: 'text',
       where: {},
-      // A paragraph or a smaller heading can be aligned (`alignable`).
       state: (ctx) => (!ctx.text ? 'hidden' : ctx.active?.includes('alignable') ? 'enabled' : 'disabled'),
       run: () => api.align(align),
     });
@@ -186,7 +170,6 @@ export function textActions(api: TextApi, labels: TextLabels): EditorAction[] {
       state: inText,
       run: api.insertImage,
     });
-  // Preview and View on site are in the text's one bar (one save while writing, 3.3): Preview is a main tool before Undo, View on site the last group of the ⋮.
   if (api.preview)
     out.push({
       id: 'page.preview',

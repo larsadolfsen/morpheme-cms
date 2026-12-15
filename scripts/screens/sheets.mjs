@@ -4,12 +4,7 @@ import { BUILT_PAGE, browser, has, problems, shots, site } from './support/conte
 import { barTools, cancelOf, pressInsert, pressTool } from './support/shared.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 
-/** A modal sheet with a text field on a phone with its on-screen keyboard up (the Source color sheet on Colors, the shared
- * BottomSheet, followKeyboard() in theme/ui/bottomSheetControl.ts): a keyboard shrinks only the visual viewport, which is
- * emulated here by a smaller visualViewport. The sheet must end exactly at the keyboard's top (no strip of the page
- * between), and its hex field and its buttons (Cancel, Use color) must be visible and inside the visible screen. */
 async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, custom = false) {
-  // In Custom (the generator's last choice) the first colour is Primary.
   const name = custom ? 'Primary' : 'Source color';
   const label = `${width}px keyboard sheet${custom ? ' (Custom)' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -22,7 +17,6 @@ async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, cus
   await sheet.waitFor();
   const code = sheet.getByRole('textbox', { name: 'Color code' });
   await code.focus();
-  // The keyboard: the visual viewport gets shorter, the layout viewport stays (what a phone does).
   await page.evaluate((h) => {
     const screen = visualViewport;
     for (const key of ['height']) Object.defineProperty(screen, key, { configurable: true, get: () => h });
@@ -52,10 +46,6 @@ async function checkSheetKeyboard(width = 375, height = 740, keyboard = 300, cus
   await page.close();
 }
 
-/** Custom colours on Colors (docs/superpowers/specs/2026-11-21-m3-color-schemes-design.md). The last chip, "Custom": the tiles are
- * Primary, Secondary and Tertiary with a pen each and no lock, and the sheet has Cancel and Use color; the wheel has three dots, each its
- * own slider, and dragging one changes only its colour; no question and no contrast note, since the roles take M3's tones; a scheme
- * (Tonal spot) and back keeps the custom colours. Primary is never questioned: the roles take M3's tones from each palette. */
 async function checkCustomColors(width, height) {
   const label = `${width}px custom colors`;
   const phone = width < 600;
@@ -94,12 +84,10 @@ async function checkCustomColors(width, height) {
   if ((await hexes()).join() !== '#f34e3d,#f5e8cc,#55263d')
     problems.push(`${label}: the tiles show "${await hexes()}", not the colors picked`);
 
-  // The roles take M3's tones from each palette, so a cream Secondary or a dark Tertiary reads on the page: no note, no question.
   if (await page.getByText(/has low contrast on the page/).count())
     problems.push(`${label}: a note about low contrast shows for M3's tones`);
   if (await page.getByText(/Fix this to improve accessibility/).count()) problems.push(`${label}: Custom still asks to fix Primary`);
 
-  // Each dot moves only its own colour, and a cream keeps its tone (stays light).
   const before = await hexes();
   const dot = dots.nth(1);
   await dot.scrollIntoViewIfNeeded();
@@ -114,14 +102,12 @@ async function checkCustomColors(width, height) {
   if (after[0] !== before[0] || after[2] !== before[2])
     problems.push(`${label}: dragging Secondary changed another color (${before} to ${after})`);
   if (after[1] === before[1]) problems.push(`${label}: dragging Secondary did not change it`);
-  // Arrow keys move one dot too.
   await dots.nth(2).focus();
   await page.keyboard.press('ArrowRight');
   const keyed = await hexes();
   if (keyed[2] === after[2] || keyed[0] !== after[0] || keyed[1] !== after[1])
     problems.push(`${label}: an arrow key did not move only Tertiary (${after} to ${keyed})`);
 
-  // A scheme and back: the custom colors are kept, and a scheme has no lock.
   await page.getByRole('button', { name: 'Tonal spot', exact: true }).click();
   await page.waitForTimeout(300);
   if (await page.getByRole('button', { name: /^Lock / }).count()) problems.push(`${label}: a scheme has a lock`);
@@ -132,10 +118,6 @@ async function checkCustomColors(width, height) {
   await page.close();
 }
 
-/** What is fixed to the bottom of a form (the page form's Save and Publish buttons, FormFrame.tsx) is the theme's standard
- * bottom sheet (ActionSheet in src/ui.tsx), not a bar of its own: the same surface and top corners as a BottomSheet container,
- * at the bottom of the screen, above the on-screen keyboard when it is up (emulated by a smaller visual viewport), and the
- * form's last field scrolls clear of it. At 375 px with the keyboard closed and open, and at 1280 px. */
 async function checkBottomSheetBar(width, height, keyboard = 0, keyboardUp = false) {
   const label = `${width}px bottom sheet bar${keyboardUp ? ' with keyboard' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -176,7 +158,6 @@ async function checkBottomSheetBar(width, height, keyboard = 0, keyboardUp = fal
       buttons: [...bar.querySelectorAll('button')].map((b) => b.textContent.trim()),
     };
     ref.remove();
-    // The last field of the form, scrolled to the end of the page.
     scrollTo(0, document.documentElement.scrollHeight);
     return out;
   });
@@ -209,13 +190,6 @@ async function checkBottomSheetBar(width, height, keyboard = 0, keyboardUp = fal
   await page.close();
 }
 
-/** A block's sheet on a phone (spec 2026-11-14-one-save-while-writing-design.md, 4.2, 4.3, 10; owner, 14 Nov: full-screen views are pages): a subpage of the
- * page form, drawn as the crop page is, not a full-screen dialog: the top app bar has the back arrow and the block's name only (no Save in it), the fields are
- * below, and Save is in the bottom bar; the page's Publish is under it and can't be reached; one Save is visible; it has a step of its own in the history. Back
- * (the arrow, Esc, the browser's back) with no change leaves at once, with a change asks "Keep your changes?"; Back or Save returns to the page at the scroll
- * place it was, text unchanged. A change is kept in a hidden copy in this browser: after a reload the page offers "Restore your unsaved changes?" (no button
- * focused), Restore opens the subpage with the change, still unsaved, and Save writes it and deletes the copy (so does Discard in "Keep your changes?"). (An
- * image's sheet: the same sheet as a block's fields; every block of the demo is typed in place.) */
 async function checkPhoneSheet(width = 375, height = 740) {
   const label = `${width}px block sheet on a phone`;
   const path = BUILT_PAGE;
@@ -223,7 +197,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n${lines}\n\n![The Moon](/images/uploads/2026/10/moon.webp)\n\nMore text.\n`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  // The reload leaves a page with changes: let it go.
   page.on('dialog', (d) => void d.accept().catch(() => {}));
   await openEditor(page, site, { [path]: text });
   await page.goto(`${site}/editor/#${path}`);
@@ -250,12 +223,10 @@ async function checkPhoneSheet(width = 375, height = 740) {
     await card.scrollIntoViewIfNeeded();
     await card.tap();
     await page.waitForTimeout(300);
-    // A tap on the image opens its sheet (B11); the bar's Edit is only there while the sheet is not open.
     if (!(await sheet.count())) await pressTool(page, 'Edit', 'tap');
     await sheet.waitFor({ timeout: 5000 });
     await page.waitForTimeout(400);
   };
-  // The page changed first, so its Publish (and Save) is there under the subpage.
   await page.locator('.ProseMirror p', { hasText: 'More text.' }).click();
   await page.keyboard.press('End');
   await page.keyboard.type(' Changed.');
@@ -266,14 +237,12 @@ async function checkPhoneSheet(width = 375, height = 740) {
   if (before.scroll < 100) problems.push(`${label}: the page is not scrolled (${before.scroll}), so its scroll place cannot be checked`);
   await openSheet().catch(() => problems.push(`${label}: Edit on the image did not open a subpage`));
   if (!(await sheet.count())) return void (await page.close());
-  // Where the page is, as the sheet opens (the tap on the block may have scrolled it a little to show the block's row).
   before = await place();
   const look = await page.evaluate(() => {
     const d = document.querySelector('dialog[open].mo-editor-block-page');
     const r = d.getBoundingClientRect();
     const named = (re) =>
       [...document.querySelectorAll('button')].filter((b) => re.test((b.getAttribute('aria-label') || b.textContent || '').trim()));
-    // A button a finger can reach: drawn, and the topmost thing at its middle is the button.
     const reachable = (b) => {
       const box = b.getBoundingClientRect();
       if (!box.width || !box.height || !b.checkVisibility?.({ visibilityProperty: true })) return false;
@@ -282,8 +251,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
     };
     const publish = named(/^Publish/).filter((b) => !d.contains(b));
     const bar = d.querySelector('.mo-sheet__standard.mo-is-bottom');
-    // What makes the Save row the theme's standard bottom sheet (the same surface and top corners as a BottomSheet container), and where Save
-    // and the fields stand: Save stands inside the sheet's own content padding, and the last field ends above the sheet.
     const sheetLook = (bar, d) => {
       const ref = document.body.appendChild(document.createElement('div'));
       ref.className = 'mo-sheet__container mo-is-bottom';
@@ -306,7 +273,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
         sheetRadius: style && style.borderTopLeftRadius === refStyle.borderTopLeftRadius && style.borderTopLeftRadius !== '0px',
         sheetFixed: style?.position === 'fixed',
         saveEnd: save ? Math.round(window.innerWidth - save.right) : null,
-        // The sheet's own content padding (the theme's): Save stands exactly inside it.
         sheetPad: bar ? Math.round(parseFloat(getComputedStyle(bar.querySelector('.mo-is-bottom .mo-sheet__content')).paddingRight)) : null,
         saveBelow: save && bar ? Math.round(bar.getBoundingClientRect().bottom - save.bottom) : null,
         saveAbove: save && bar ? Math.round(save.top - bar.getBoundingClientRect().top) : null,
@@ -354,23 +320,19 @@ async function checkPhoneSheet(width = 375, height = 740) {
   if (!look.sheetSurface) problems.push(`${label}: the Save row's surface is not a bottom sheet's`);
   if (!look.sheetRadius) problems.push(`${label}: the Save row's top corners are not a bottom sheet's`);
   if (!look.sheetFixed) problems.push(`${label}: the Save row is not fixed to the bottom`);
-  // The grid margin (owner, 15 Nov 2026): 16 dp on compact, never the old 20.
   if (look.sheetPad !== 16) problems.push(`${label}: the sheet's side padding is ${look.sheetPad} dp, not the grid margin 16`);
   if (look.saveEnd !== look.sheetPad)
     problems.push(`${label}: Save ends ${look.saveEnd} dp from the side, not at the sheet's own padding (${look.sheetPad} dp)`);
   if (look.saveAbove !== 16) problems.push(`${label}: Save is ${look.saveAbove} dp from the sheet's top, not 16`);
   if (look.saveBelow < 16) problems.push(`${label}: Save is ${look.saveBelow} dp from the sheet's bottom, under 16`);
   if (!look.lastClear) problems.push(`${label}: the last field stays behind the Save row`);
-  // An image's tools, Remove included, are in its sheet (0.19.8, B12), not on the text bar.
   if (look.removes !== 1) problems.push(`${label}: the image's subpage has ${look.removes} Remove buttons, not one (B12)`);
   if (!look.publish) problems.push(`${label}: the changed page has no Publish to check under the subpage`);
   if (look.publishReachable) problems.push(`${label}: the page's Publish can be reached while the subpage is open`);
   if (look.saves !== 1) problems.push(`${label}: ${look.saves} Save buttons can be reached, not one`);
-  // Owner rule, 15 Nov: no control has the focus at the start; the page has it, without a ring or a tooltip.
   if (!look.focusOnPage) problems.push(`${label}: the focus does not start on the page itself`);
   if (look.focusVisible.length) problems.push(`${label}: ${look.focusVisible} has focus-visible styling when the subpage opens`);
   if (look.step !== 'mo-editor-block-page') problems.push(`${label}: the subpage has no step of its own in the history (${look.step})`);
-  // Back with no change leaves at once, to the same place, text unchanged.
   await back().tap();
   await page.waitForTimeout(500);
   const left = await place();
@@ -383,7 +345,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
     problems.push(
       `${label}: the page under the subpage was changed (${left.hash} vs ${before.hash}; ${left.text === before.text ? 'same text' : `text ${before.text?.length} -> ${left.text?.length}: ${left.text?.slice(-60)}`})`,
     );
-  // The browser's back (the Android gesture) does the same; with a change it asks, and staying gives the subpage its step back.
   await openSheet();
   await page.evaluate(() => history.back());
   await sheet
@@ -401,7 +362,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
   await page.waitForTimeout(300);
   if (!(await sheet.count()) || (await place()).step !== 'mo-editor-block-page')
     problems.push(`${label}: staying after the browser's back did not keep the subpage and give it its step back`);
-  // Back with a change asks; Esc stays; Discard leaves with the image as it was and deletes the hidden copy.
   await back().tap();
   await asked()
     .waitFor({ timeout: 4000 })
@@ -419,7 +379,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
   const afterDiscard = await place();
   if (Math.abs(afterDiscard.scroll - second.scroll) > 1)
     problems.push(`${label}: the page is at ${afterDiscard.scroll} after Discard, it was at ${second.scroll}`);
-  // Save returns to the block at the place the page was.
   await openSheet();
   const third = await place();
   await sheet.getByRole('button', { name: 'Save', exact: true }).tap();
@@ -432,14 +391,12 @@ async function checkPhoneSheet(width = 375, height = 740) {
     );
   if (afterSave.text !== third.text) problems.push(`${label}: Save changed the page's text`);
   if (afterSave.step === 'mo-editor-block-page') problems.push(`${label}: the subpage's step is still in the history after Save`);
-  // A change is kept in the hidden copy (300 ms after it).
   await openSheet();
   await sheet.getByLabel('Alt text').fill('The Moon, changed');
   await page.waitForTimeout(800);
   const kept = await copies();
   if (kept.length !== 1 || kept[0].values?.alt !== 'The Moon, changed' || kept[0].block?.type !== 'image')
     problems.push(`${label}: the change is not in the hidden copy (${JSON.stringify(kept)})`);
-  // A reload offers it back.
   await page.reload();
   await page.waitForSelector('.ProseMirror .mo-site-picture .mo-site-block-card', { timeout: 30_000 });
   const question = page.locator('dialog[open]', { hasText: 'Restore your unsaved changes?' });
@@ -447,7 +404,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
   if (await question.count()) {
     if (!(await question.getByText('Your changes to Image weren’t saved.').count()))
       problems.push(`${label}: the restore question does not say "Your changes to Image weren’t saved."`);
-    // Material 3: the focus is in the dialog when it opens, on its first control.
     const inside = await page
       .waitForFunction(() => !!document.activeElement?.closest('dialog[open]'), null, { timeout: 3000 })
       .then(
@@ -474,8 +430,6 @@ async function checkPhoneSheet(width = 375, height = 740) {
   await page.close();
 }
 
-/** The same hidden copy at computer width (PM decision, 14 Nov): Restore opens the live side sheet with the copy's values already written to the block as
- * unsaved changes of the page (written through the live link like any edit), with no Save or Cancel in the sheet; the copy is deleted. */
 async function checkComputerRestore(width = 1280, height = 900) {
   const label = `${width}px restoring a block's sheet`;
   const path = BUILT_PAGE;
@@ -487,7 +441,6 @@ async function checkComputerRestore(width = 1280, height = 900) {
   await page.goto(`${site}/editor/#${path}`);
   await page.waitForSelector('.ProseMirror .mo-site-picture .mo-site-block-card', { timeout: 30_000 });
   const card = page.locator('.ProseMirror .mo-site-picture .mo-site-block-card').first();
-  // A copy left by the sheet of a narrower window (the same browser): the block, the values it had and the ones typed.
   await page.evaluate((file) => {
     localStorage.setItem(
       `editor-sheet-copy:${file}`,
@@ -519,7 +472,6 @@ async function checkComputerRestore(width = 1280, height = 900) {
     for (const name of ['Save', 'Cancel', 'Insert'])
       if (buttons.includes(name)) problems.push(`${label}: the live sheet has ${name} (${buttons})`);
   }
-  // Written to the block as an unsaved change of the page.
   const described = await card.getAttribute('aria-description');
   if (described !== 'The Moon, restored') problems.push(`${label}: the restored value was not written to the image (${described})`);
   const dirty = await page
@@ -533,9 +485,6 @@ async function checkComputerRestore(width = 1280, height = 900) {
   await page.close();
 }
 
-/** The live side sheet from expanded (spec 2026-11-14 one Save, 4.1 and 4.4): a block from Insert goes in at once with its sheet open beside it; the sheet has
- * its headline and close button and no Save, Insert, Cancel or Remove; a change of a field shows in the page at once; Undo takes it back and the sheet shows the
- * old value; the close button asks nothing; Remove is in the block's ⋮; a tap on the card opens the sheet again, and Undo of the insert closes it. */
 async function checkLiveSideSheet(width = 1280) {
   const label = `${width}px live side sheet`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -561,7 +510,6 @@ async function checkLiveSideSheet(width = 1280) {
     problems.push(`${label}: Insert did not open the block's side sheet`);
     return void (await page.close());
   }
-  // The block's button (it holds the name and the description; the frame around it and its preview holds none).
   const card = page.locator('.ProseMirror .mo-site-block-card-button').first();
   if (!(await card.count())) problems.push(`${label}: the new block is not in the page while its sheet is open (no Insert step)`);
   const buttons = await sheet.locator('button').evaluateAll((els) => els.map((b) => b.textContent.trim()).filter(Boolean));
@@ -569,13 +517,11 @@ async function checkLiveSideSheet(width = 1280) {
   if (extra.length) problems.push(`${label}: the side sheet has ${extra.join(', ')} (it is live: only its close button)`);
   if (!(await sheet.locator('[data-side-sheet-close]').count())) problems.push(`${label}: the side sheet has no close button`);
   if (await sheet.locator('.mo-is-side .mo-sheet__actions').count()) problems.push(`${label}: the side sheet has a row of bottom actions`);
-  // A change shows in the page at once.
   await sheet.locator('textarea').fill('<p>Live text</p>');
   await page.waitForTimeout(400);
   const description = () => card.getAttribute('aria-description').catch(() => '');
   if (!(await description())?.includes('Live text'))
     problems.push(`${label}: a change in the sheet is not in the page at once (${await description()})`);
-  // Undo takes it back, and the sheet shows the old value.
   await page.locator('.mo-editor-tools button[aria-label="Undo"]:visible').first().click();
   await page.waitForTimeout(400);
   if ((await description())?.includes('Live text')) problems.push(`${label}: Undo did not take the sheet's change back`);
@@ -584,12 +530,10 @@ async function checkLiveSideSheet(width = 1280) {
     .inputValue({ timeout: 2000 })
     .catch(() => null);
   if (shown !== '') problems.push(`${label}: after Undo the sheet shows "${shown}", not the old value`);
-  // The close button closes it, with no question.
   await sheet.locator('[data-side-sheet-close]').click();
   await page.waitForTimeout(400);
   if (await page.locator('dialog[open]').count()) problems.push(`${label}: closing the live sheet asked a question`);
   if (await sheet.count()) problems.push(`${label}: the close button did not close the side sheet`);
-  // Remove is in the block's ⋮.
   await card.click();
   await page.waitForTimeout(400);
   if (await page.locator('.mo-editor-side-sheet [data-side-sheet-close]').count())
@@ -597,7 +541,6 @@ async function checkLiveSideSheet(width = 1280) {
   await page.waitForTimeout(300);
   const tools = await barTools(page);
   if (!tools.names.includes('Remove')) problems.push(`${label}: the block's ⋮ has no Remove (${tools.names})`);
-  // A tap on the card opens the sheet; Undo of the insert takes the block out and closes it.
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(300);
   await card.click();
@@ -612,8 +555,6 @@ async function checkLiveSideSheet(width = 1280) {
   await page.close();
 }
 
-/** A block's side sheet has no control focused when it opens (owner rule, 14 Nov 2026): the sheet itself has the focus, so no field or button shows a focus
- * ring from the start; Tab then goes to its first control. The standard side sheet (from expanded) and the modal one (medium). */
 async function checkSheetFocusOnOpen(width) {
   const label = `${width}px sheet focus on open`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -653,9 +594,6 @@ async function checkSheetFocusOnOpen(width) {
   await page.close();
 }
 
-/** Closing a changed sheet below expanded (from expanded the side sheet is live and asks nothing: checkLiveSideSheet) (closeChanged, ask.tsx; image tools spec 9.3): the question is "Keep your changes?" with the text that the changes stay in the
- * page until it is saved, and Discard and Keep in one row, Keep last (M3's basic dialog), with no Cancel; Esc stays in the sheet, Keep does what the sheet's
- * Insert does, and Discard closes it without the block. */
 async function checkCloseChangedSheet(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px closing a changed sheet`;
@@ -695,7 +633,6 @@ async function checkCloseChangedSheet(width, height = 800) {
     buttons: [...d.querySelectorAll('button')]
       .filter((b) => b.offsetParent)
       .map((b) => ({ name: b.textContent.trim(), x: b.getBoundingClientRect().x, y: b.getBoundingClientRect().y }))
-      // In reading order: the row is reversed in CSS, so the markup order is not the order a person sees.
       .sort((a, b) => a.y - b.y || a.x - b.x),
   }));
   if (!asked.text.includes('Your changes stay in the page until you save it.'))
@@ -705,18 +642,15 @@ async function checkCloseChangedSheet(width, height = 800) {
   const [discard, keep] = asked.buttons;
   if (discard && keep && (Math.abs(discard.y - keep.y) > 1 || keep.x <= discard.x))
     problems.push(`${label}: Keep is not last in one row with Discard (${JSON.stringify(asked.buttons)})`);
-  // Esc stays in the sheet with the change.
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   if (await question.count()) problems.push(`${label}: Esc did not close the question`);
   if (!(await sheet.count()) || !(await sheet.locator('textarea').inputValue()).includes('youtube'))
     problems.push(`${label}: Esc on the question did not stay in the sheet with the change`);
-  // Discard closes the sheet without the block.
   await cancel();
   await question.getByRole('button', { name: 'Discard', exact: true }).click();
   await page.waitForTimeout(500);
   if (await page.locator('.ProseMirror .mo-site-block-card').count()) problems.push(`${label}: Discard inserted the block`);
-  // Keep does what Insert does.
   await insertVideo();
   await cancel();
   await question.getByRole('button', { name: 'Keep', exact: true }).click();
@@ -726,9 +660,6 @@ async function checkCloseChangedSheet(width, height = 800) {
   await page.close();
 }
 
-/** An image in the text and its tools (0.19.8 plan, section 4; B11, B12): Insert › Image puts an image in the text; a tap selects it and opens its sheet on every width, and the
- * text bar shows no image tools (no Change image, Crop, Alt text or Remove). The sheet holds Change image, Aspect ratio (the crop), the Alt text field and Remove. The aspect
- * ratio opens the crop view; Remove takes the image out and Undo brings it back; Delete on the selected image does what Remove does. */
 async function checkImageTools(width, height = 800) {
   const phone = width < 600;
   const expanded = width >= 840;
@@ -751,8 +682,6 @@ async function checkImageTools(width, height = 800) {
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
   const sheet = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
-  // From expanded the image goes in at once with its live sheet open (one Save spec 4.1: no Insert or Skip); below it the short alt text sheet follows,
-  // and Skip keeps the image without a text of its own.
   if (!expanded)
     await sheet()
       .locator('button', { hasText: /^Skip$/ })
@@ -760,7 +689,6 @@ async function checkImageTools(width, height = 800) {
   const image = page.locator('.ProseMirror .mo-site-picture .mo-site-block-card').first();
   await image.waitFor({ timeout: 8000 });
   await page.waitForTimeout(500);
-  // Closes the sheet the image opened, to start from a selected image with no sheet.
   const closeSheet = async () => {
     await page
       .locator(
@@ -794,7 +722,6 @@ async function checkImageTools(width, height = 800) {
   for (const name of ['Change image', 'Remove'])
     if (!have.some((b) => b.startsWith(name))) problems.push(`${label}: the image's sheet has no ${name} (${have.join(', ')})`);
   if (!(await sheet().getByLabel('Alt text').count())) problems.push(`${label}: the image's sheet has no Alt text field`);
-  // The aspect ratio opens the crop view.
   if (!phone || (await sheet().getByText('Aspect ratio').count())) {
     await sheet().getByText('Aspect ratio').first().click();
     await page.waitForTimeout(900);
@@ -808,14 +735,12 @@ async function checkImageTools(width, height = 800) {
       await page.waitForTimeout(500);
     }
   } else problems.push(`${label}: the image's sheet has no Aspect ratio row`);
-  // Remove in the sheet takes the image out, Undo brings it back.
   await sheet().getByRole('button', { name: 'Remove', exact: true }).click();
   await page.waitForTimeout(700);
   if (await page.locator('.ProseMirror .mo-site-picture').count()) problems.push(`${label}: Remove did not take the image out`);
   await pressTool(page, 'Undo', phone ? 'tap' : 'click');
   await page.waitForTimeout(500);
   if (!(await page.locator('.ProseMirror .mo-site-picture').count())) problems.push(`${label}: Undo did not bring the removed image back`);
-  // A mouse tap opens the sheet, Close or Escape gives the focus back to the image, and Delete then removes it, as it does from the keyboard.
   if (!phone) {
     for (const how of ['Close', 'Escape']) {
       await closeSheet();
@@ -839,12 +764,6 @@ async function checkImageTools(width, height = 800) {
   }
   await page.close();
 }
-/** The crop view (src/CropView.tsx, image tools spec section 3): a page of the editor on every width (owner, 14 Nov), opened by the bar's Crop (never by an image that was
- * just picked): a top app bar with a back arrow and the title, the page as large as the window with Save in a bottom bar (and Cancel from medium), and the form under it
- * left as it was (scroll place, text). It starts as Original (the whole image, no frame, the slider off); an aspect ratio gives a frame of that ratio with the theme's
- * scrim outside it and a two-tone border; the slider and its minus and plus buttons zoom, a drag places the image under the frame, the wheel zooms with a mouse and a
- * pinch with two fingers; Save writes `#format=…&crop=…` to the image; leaving with changes (the arrow, Cancel, the phone's back gesture) asks "Keep your changes?"; the
- * image sheet has an Aspect ratio row (no Format chips) that opens the same page. */
 async function checkCropView(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px crop view`;
@@ -865,8 +784,6 @@ async function checkCropView(width, height = 800) {
     .click();
   await page.waitForSelector('dialog[open] [data-media-tile]', { timeout: 8000 });
   await page.locator('dialog[open] [data-media-tile]').first().click();
-  // From expanded the image goes in at once with its live sheet open (one Save spec 4.1: no Insert or Skip); below it the short alt text sheet follows,
-  // and Skip keeps the image without a text of its own.
   if (width < 840)
     await page
       .locator('dialog[open], .mo-editor-side-sheet')
@@ -880,7 +797,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: the crop view opened by itself after the image was picked`);
   const view = page.locator('.mo-editor-crop-page[open]');
   const how = phone ? 'tap' : 'click';
-  // The crop view is reached from the image's sheet (B12); after Save or Discard that sheet is still open, so it is tapped only when it is not.
   const select = async () => {
     if (await page.locator('dialog[open].mo-editor-block-page, .mo-editor-side-sheet').count()) return;
     await image[how]();
@@ -900,7 +816,6 @@ async function checkCropView(width, height = 800) {
 
   const scroll0 = await page.evaluate(() => scrollY);
   await open();
-  // No control has the focus at the start (owner, 15 Nov): the page has it, and nothing shows focus-visible styling.
   const start = await view.evaluate((d) => ({
     onPage: document.activeElement === d,
     styled: [...document.querySelectorAll(':focus-visible')].filter(
@@ -909,7 +824,6 @@ async function checkCropView(width, height = 800) {
   }));
   if (!start.onPage) problems.push(`${label}: the focus does not start on the crop page itself`);
   if (start.styled) problems.push(`${label}: an element has focus-visible styling when the crop page opens`);
-  // A page on every width: the window's size, a top app bar with the back arrow and the title, a bottom bar with Save (Cancel from medium); not a dialog's parts.
   const kind = await view.evaluate(
     (d, vp) => {
       const r = d.getBoundingClientRect();
@@ -934,7 +848,6 @@ async function checkCropView(width, height = 800) {
   if (kind.area < Math.min(width - 48, 300)) problems.push(`${label}: the image area is only ${kind.area} dp wide`);
   const missing = await view.locator('[data-icon-missing]').evaluateAll((els) => els.map((e) => e.getAttribute('data-icon-missing')));
   if (missing.length) problems.push(`${label}: the crop view draws a missing icon (${missing})`);
-  // Original: the whole image, no frame, no scrim, the slider and its buttons off.
   if (await view.locator('.mo-editor-crop-view-frame').count()) problems.push(`${label}: Original has a frame`);
   if (!(await view.locator('input[type=range]').isDisabled())) problems.push(`${label}: the slider is on for Original`);
   for (const name of ['Zoom in', 'Zoom out'])
@@ -945,7 +858,6 @@ async function checkCropView(width, height = 800) {
     return { inside: i.left >= a.left - 0.5 && i.right <= a.right + 0.5 && i.top >= a.top - 0.5 && i.bottom <= a.bottom + 0.5 };
   });
   if (!whole.inside) problems.push(`${label}: Original does not show the whole image in the area`);
-  // The ratios: Original first, then the seven, in one row that scrolls sideways below medium and wraps from medium.
   const names = await view.locator('.mo-editor-crop-view-ratios > *').allTextContents();
   if (names.map((n) => n.trim()).join() !== 'Original,1:1,4:5,3:4,2:3,3:2,4:3,16:9')
     problems.push(`${label}: the aspect ratios are ${names.join(', ')}`);
@@ -957,7 +869,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: the aspect ratios are in ${row.rows} rows below medium, not one that scrolls sideways`);
   if (!phone && row.scrolls)
     problems.push(`${label}: the aspect ratios scroll sideways from medium, where they wrap (${JSON.stringify(row)})`);
-  // 3:2: a frame of that ratio, the scrim outside it, a two-tone border.
   await chip('3:2').click();
   await page.waitForTimeout(500);
   const frame = await view.locator('.mo-editor-crop-view-frame').evaluate((f) => {
@@ -970,7 +881,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: the frame has no 2 dp border with a 1 dp halo (${frame.border}, ${frame.shadow})`);
   if (frame.borderColor === frame.shadow.replace(/ 0px 0px 0px 1px$/, ''))
     problems.push(`${label}: the frame's border and halo are one colour`);
-  // The scrim is a layer on the image alone, the frame cut out of it (not a shadow of the frame, which would grey the blank part of the stage too).
   const shade = await view.evaluate((d) => {
     const el = d.querySelector('.mo-editor-crop-view-shade');
     const i = d.querySelector('.mo-editor-crop-view-image').getBoundingClientRect();
@@ -993,7 +903,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: the image area has a background of its own, not the page's`);
   const z1 = await zoom();
   if (Math.abs(z1 - 1) > 0.01) problems.push(`${label}: a new ratio does not start at zoom 1 (${z1})`);
-  // Zoom: the slider and the buttons; the image grows under the frame.
   const before = await pictureBox();
   await view.locator('input[type=range]').focus();
   await page.keyboard.press('End');
@@ -1009,7 +918,6 @@ async function checkCropView(width, height = 800) {
   await view.getByRole('button', { name: 'Zoom in' }).click();
   await view.getByRole('button', { name: 'Zoom in' }).click();
   if ((await zoom()) > 4.001) problems.push(`${label}: Zoom in goes past 4`);
-  // Drag: the image moves under the fixed frame, and keeps covering it.
   const area = await view.locator('.mo-editor-crop-view-area').boundingBox();
   const fbox = () => view.locator('.mo-editor-crop-view-frame').boundingBox();
   const f0 = await fbox();
@@ -1026,15 +934,12 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: a drag by (-60, -40) moved the image by (${p1.x - p0.x}, ${p1.y - p0.y})`);
   if (!(p1.x <= f1.x + 0.5 && p1.y <= f1.y + 0.5 && p1.x + p1.width >= f1.x + f1.width - 0.5 && p1.y + p1.height >= f1.y + f1.height - 0.5))
     problems.push(`${label}: the image leaves a gap in the frame after the drag`);
-  // A drag far past the edge stops at the edge.
   await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
   await page.mouse.down();
   await page.mouse.move(area.x + area.width / 2 + 2000, area.y + area.height / 2 + 2000, { steps: 4 });
   await page.mouse.up();
   const p2 = await pictureBox();
   if (!(p2.x <= f1.x + 0.5 && p2.y <= f1.y + 0.5)) problems.push(`${label}: the image leaves a gap in the frame when dragged far`);
-  // The pixels, with a white test image: white inside the frame, darkened by the scrim on the image outside it, and the page's own colour where the image
-  // does not reach (the blank part of the stage: no grey strip).
   await view.locator('.mo-editor-crop-view-image').evaluate((img) => {
     img.src =
       'data:image/svg+xml;utf8,' +
@@ -1072,7 +977,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: outside the frame the image is ${shaded}, not darkened by the scrim`);
   if (blank.some((c, n) => Math.abs(c - pageColour[n]) > 3))
     problems.push(`${label}: the blank part of the stage is ${blank}, not the page's ${pageColour} (a grey strip)`);
-  // The wheel (a mouse) and a pinch (two fingers) zoom.
   if (!phone) {
     const z = await zoom();
     await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
@@ -1098,7 +1002,6 @@ async function checkCropView(width, height = 800) {
     if (!((await zoom()) > z * 2))
       problems.push(`${label}: a pinch that spreads the fingers three times does not zoom in (${z} -> ${await zoom()})`);
   }
-  // Save writes the ratio and crop to the image.
   await view.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForTimeout(700);
   if (await view.count()) problems.push(`${label}: Save did not close the crop view`);
@@ -1113,7 +1016,6 @@ async function checkCropView(width, height = 800) {
     problems.push(`${label}: the editor is at ${stepAfter.scroll} after the crop view, it was at ${scroll0}`);
   if (stepAfter.hash !== '#new/pages' || !/Hello/.test(stepAfter.text ?? ''))
     problems.push(`${label}: the editor under the crop view was changed (${stepAfter.hash})`);
-  // On a phone the image's sheet is a page that holds the change until its Save; from medium it is live.
   if (phone && (await page.locator('dialog[open].mo-editor-block-page').count())) {
     await page.locator('dialog[open].mo-editor-block-page').getByRole('button', { name: 'Save', exact: true }).tap();
     await page.waitForTimeout(700);
@@ -1124,7 +1026,6 @@ async function checkCropView(width, height = 800) {
   });
   if (!saved || !/aspect-ratio: 3 \/ 2/.test(saved.box ?? '') || !/translate\(-?\d/.test(saved.img ?? ''))
     problems.push(`${label}: Save did not cut the image to 3:2 with a crop (${JSON.stringify(saved)})`);
-  // Reopened: 3:2 is chosen. Leaving with a change asks; Discard leaves the image as it was.
   await open();
   const chosen = await view
     .locator(
@@ -1149,12 +1050,10 @@ async function checkCropView(width, height = 800) {
     document.querySelector('.ProseMirror .mo-site-picture .mo-site-picture__crop')?.getAttribute('style'),
   );
   if (!/aspect-ratio: 3 \/ 2/.test(still ?? '')) problems.push(`${label}: Discard changed the image (${still})`);
-  // Closing with nothing changed asks nothing.
   await open();
   await back().click();
   await page.waitForTimeout(400);
   if ((await asked().count()) || (await view.count())) problems.push(`${label}: closing the crop view with no change asked or stayed open`);
-  // The phone's back gesture (the browser's back) leaves the page: at once when nothing changed, with the question when something did.
   await open();
   if ((await page.evaluate(() => history.state?.sheet)) !== 'mo-editor-crop-view')
     problems.push(`${label}: the page has no step of its own in the history`);
@@ -1180,7 +1079,6 @@ async function checkCropView(width, height = 800) {
   await page.waitForTimeout(500);
   if ((await view.count()) || (await page.evaluate(() => history.state?.sheet)) === 'mo-editor-crop-view')
     problems.push(`${label}: Discard after the browser's back left the page open or its step in the history`);
-  // The image sheet: an Aspect ratio row with the ratio, no Format chips; it opens the same view and brings the ratio back.
   await select();
   const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet').filter({ hasText: 'Alt text' }).count();
   if (!(await sheetOpen())) await pressTool(page, 'Edit', how);
@@ -1202,12 +1100,10 @@ async function checkCropView(width, height = 800) {
     const next = (await sheet.locator('li', { hasText: 'Aspect ratio' }).first().textContent()) ?? '';
     if (!next.includes('1:1')) problems.push(`${label}: after Save in the crop view the row does not say 1:1 (${next})`);
     if (width >= 840) {
-      // From expanded the sheet is live: the new ratio is in the page already, and closing the sheet asks nothing.
       await sheet.locator('[data-side-sheet-close]').click();
       await page.waitForTimeout(500);
       if (await asked().count()) problems.push(`${label}: closing the live image sheet asked "Keep your changes?"`);
     } else {
-      // The sheet is changed now: Cancel asks.
       await cancelOf(sheet).click();
       await asked()
         .waitFor({ timeout: 4000 })
@@ -1218,9 +1114,6 @@ async function checkCropView(width, height = 800) {
   await page.close();
 }
 
-/** The alt text from expanded (image tools spec 9.1 with the live block side sheet, one Save spec 4.1): there is no short sheet. Insert › Image puts the image in at once and
- * its live side sheet opens beside it with the Alt text field focused: the text typed is on the image at once; the bar's Alt text puts the focus in that field; Change image
- * puts the new image in without a text of its own and opens the live sheet at its Alt text field. */
 async function checkAltLive(width, height = 800) {
   const label = `${width}px alt text in the live sheet`;
   if (!has('src/data/files')) return void console.log(`${label}: skipped, the site has no images in its Library, which the demo has.`);
@@ -1262,7 +1155,6 @@ async function checkAltLive(width, height = 800) {
   await page.waitForTimeout(500);
   if ((await described(0)) !== 'A ringed planet')
     problems.push(`${label}: the text typed is not on the image at once (${await described(0)})`);
-  // A tap on the image opens its live sheet with the image's text (B11); the bar has no Alt text tool (B12). A text typed there is on the image at once.
   await pics().first().click();
   await page.waitForTimeout(900);
   if ((await field().inputValue()) !== 'A ringed planet')
@@ -1273,10 +1165,6 @@ async function checkAltLive(width, height = 800) {
   await page.close();
 }
 
-/** The short alt text sheet (image tools spec 9.1): right after an image is picked (Insert › Image, and Change image in the bar) a sheet asks for its alt text: the
- * picture, `Decorative image` and `Alt text`, with `Skip` and `Save` (the crop view does not open): Save puts the text on the image, Skip and Esc keep it without a text
- * of its own; the image is Original. The bar's Alt text opens the same sheet for an image in the text, with `Cancel` and `Save`: Cancel with a change asks "Keep your
- * changes?", and a decorative image has no text. */
 async function checkAltSheet(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px alt text sheet`;
@@ -1308,13 +1196,10 @@ async function checkAltSheet(width, height = 800) {
       .click();
     await pick();
   };
-  // The images are told apart by their text, not by their place: where a new image goes in follows the caret, which the text puts back after a
-  // sheet closes (the browser's focus return) and a click moves, so the n-th image in the text is not always the n-th put in.
   const texts = () => pics().evaluateAll((els) => els.map((e) => e.getAttribute('aria-description') ?? ''));
   const at = async (text) => (await texts()).indexOf(text);
   const asked = () => page.locator('dialog[open]').filter({ hasText: 'Keep your changes?' });
 
-  // Insert › Image: the alt text sheet, not the image's full sheet, and not the crop view.
   await insert();
   const first = await sheet().evaluate((d) => ({
     heading: d.querySelector('[role=heading], h1, h2, h3')?.textContent?.trim(),
@@ -1338,7 +1223,6 @@ async function checkAltSheet(width, height = 800) {
   if (await page.locator('.ProseMirror .mo-site-picture .mo-site-picture__crop').count())
     problems.push(`${label}: a new image is not Original`);
 
-  // Skip keeps the image without a text of its own.
   await page.click('.ProseMirror > p');
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
@@ -1348,7 +1232,6 @@ async function checkAltSheet(width, height = 800) {
   if ((await pics().count()) !== 2) problems.push(`${label}: Skip did not keep the image (${await pics().count()} images)`);
   else if ((await texts()).filter(Boolean).join('|') !== 'A ringed planet')
     problems.push(`${label}: Skip gave the image a text of its own (${(await texts()).join('|')})`);
-  // Esc is Skip.
   await page.click('.ProseMirror > p');
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
@@ -1357,7 +1240,6 @@ async function checkAltSheet(width, height = 800) {
   await page.waitForTimeout(600);
   if ((await pics().count()) !== 3) problems.push(`${label}: Esc on the sheet did not keep the image (${await pics().count()} images)`);
 
-  // A tap on an image in the text opens its sheet (B11), with the Alt text field showing the text the image has; the bar has no Alt text tool any more (B12).
   await pics()
     .nth(await at('A ringed planet'))
     [how]();
@@ -1371,7 +1253,6 @@ async function checkAltSheet(width, height = 800) {
   await page.close();
 }
 
-/** Block settings (#block-settings): from 600 dp a block's details are the standard side sheet beside the list (owner, 15 Nov 2026: dialogs are only for short messages, not for settings), no dialog over the page; on a phone they are the sheet from the bottom. */
 async function checkBlockSettingsPane(width) {
   const label = `${width}px block settings`;
   const phone = width < 600;
@@ -1407,7 +1288,6 @@ async function checkBlockSettingsPane(width) {
   await page.close();
 }
 
-/** The link of some text, a link added to the list of profiles (Business › Social media) and an item of the main menu: from 600 dp each is the pane beside the page, not a dialog (owner, 15 Nov 2026: dialogs are only for short messages, not for settings), and closing the pane gives the focus back to what opened it; on a phone each is still the sheet from the bottom. */
 async function checkLinkAndItemPanes(width) {
   const phone = width < 600;
   const label = `${width}px link and item panes`;
@@ -1418,7 +1298,6 @@ async function checkLinkAndItemPanes(width) {
     }));
   const expect = async (page, what) => {
     await page.waitForTimeout(700);
-    // The pane and the closed sheet do not both hold the fields: no id twice in the page.
     const twice = await page.evaluate(() => {
       const seen = new Set();
       const twice = [];
@@ -1453,7 +1332,6 @@ async function checkLinkAndItemPanes(width) {
     await openEditor(page, site);
     return page;
   };
-  // The profiles: Add link.
   let page = await open();
   await page.evaluate(() => (location.hash = '#company/social-media'));
   await page.getByRole('button', { name: 'Add link' }).first().waitFor({ timeout: 10_000 });
@@ -1461,7 +1339,6 @@ async function checkLinkAndItemPanes(width) {
   await expect(page, 'Add link');
   await closeIt(page, 'Add link', null);
   await page.close();
-  // The main menu: an item.
   page = await open();
   await page.evaluate(() => (location.hash = '#src/data/menu.json'));
   const addItem = page
@@ -1472,7 +1349,6 @@ async function checkLinkAndItemPanes(width) {
   await addItem.click();
   await expect(page, "a menu item's fields");
   await page.close();
-  // The link of some text (the bar's Link, with the text selected).
   if (!phone) {
     page = await open();
     await page.evaluate(() => (location.hash = '#new/pages'));
@@ -1481,7 +1357,6 @@ async function checkLinkAndItemPanes(width) {
     await page.keyboard.type('Hello world');
     await page.keyboard.press('ControlOrMeta+a');
     await page.waitForTimeout(400);
-    // The bar's tools are 48 dp apart (M3 small icon button): at 768 px Link may stand in the More menu.
     const barLink = page.getByRole('button', { name: 'Link', exact: true });
     if (await barLink.count()) await barLink.first().click();
     else {
@@ -1491,7 +1366,6 @@ async function checkLinkAndItemPanes(width) {
     await expect(page, 'the link of a text');
     await closeIt(page, 'the link of a text', null);
     await page.close();
-    // The link of a text while a block's pane is open: it opens on top of that pane with a back arrow, and Back shows the block's pane again.
     page = await open();
     await page.evaluate(() => (location.hash = '#new/pages'));
     await page.waitForSelector('.ProseMirror');
@@ -1504,7 +1378,6 @@ async function checkLinkAndItemPanes(width) {
     await page.waitForTimeout(700);
     await page.getByText('Hello world').first().dblclick();
     await page.waitForTimeout(400);
-    // The bar has less room beside the block's pane: Link is then in the More menu.
     const direct = page.getByRole('button', { name: 'Link', exact: true });
     if (await direct.count()) await direct.first().click();
     else {
@@ -1534,13 +1407,11 @@ async function checkLinkAndItemPanes(width) {
   }
 }
 
-/** A redirect, the name of a new list and an own list's settings (Edit list): from 600 dp each is the pane beside the page, not a dialog (owner, 15 Nov 2026: dialogs are only for short messages, not for settings); on a phone each is still the dialog or the sheet from the bottom. */
 async function checkListAndRedirectPanes(width) {
   const phone = width < 600;
   const label = `${width}px list and redirect panes`;
   const expectIt = async (page, what) => {
     await page.waitForTimeout(700);
-    // The pane and the closed dialog do not both hold the fields: no id twice in the page.
     const twice = await page.evaluate(() => {
       const seen = new Set();
       const twice = [];
@@ -1565,13 +1436,11 @@ async function checkListAndRedirectPanes(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
-  // A redirect.
   await page.evaluate(() => (location.hash = '#seo/redirects/all'));
   await page.getByRole('button', { name: 'New redirect' }).first().click({ timeout: 10_000 });
   await expectIt(page, 'a new redirect');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
-  // A new list: its name, then the list's own settings.
   await page.evaluate(() => (location.hash = '#lists'));
   await page.getByRole('button', { name: 'New list' }).first().click({ timeout: 10_000 });
   await expectIt(page, 'the name of a new list');
@@ -1587,7 +1456,6 @@ async function checkListAndRedirectPanes(width) {
   await page.close();
 }
 
-/** A video's Change link (image tools spec, section 8): a tap on the frame selects the video, its bar has Change link first (no slot over the frame), the row keeps Hide and Settings, and Change link opens the video's sheet with the Video link field focused and its text selected; what is pasted replaces the link and Save keeps it. */
 async function checkVideoChangeLink(width, height = 800) {
   const phone = width < 600;
   const expanded = width >= 840;
@@ -1607,7 +1475,6 @@ async function checkVideoChangeLink(width, height = 800) {
   await page.keyboard.type('My film');
   await page.waitForTimeout(300);
   const tap = (loc) => (phone ? loc.tap() : loc.click());
-  // Away from the block, then a tap on its frame selects it.
   await tap(page.locator('.ProseMirror > p').first());
   await page.waitForTimeout(400);
   if (await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').count())
@@ -1628,7 +1495,6 @@ async function checkVideoChangeLink(width, height = 800) {
   if (!bar.row.some((n) => /settings|edit/i.test(n ?? ''))) await page.screenshot({ path: join(shots, `video-change-link-${width}.png`) });
   const sheetOpen = () => page.locator('dialog[open], .mo-editor-side-sheet').last();
   if (expanded) {
-    // From expanded the tap opened the sheet beside the video already; Change link focuses its field.
     if (!(await page.locator('.mo-editor-side-sheet').count())) problems.push(`${label}: the tap did not open the video's sheet`);
   }
   await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').first().click();
@@ -1659,16 +1525,13 @@ async function checkVideoChangeLink(width, height = 800) {
         ?.outerHTML.slice(0, 300) ?? '',
   );
   if (!kept.includes('dQw4w9WgXcQ')) problems.push(`${label}: the video does not show the new link (${kept})`);
-  // The Thumbnail field: the sheet has it, an image chosen there is the frame's still (the same View.tsx draws it, selected or not), and it is a local image.
   const stillSrc = () => page.locator('.mo-site-block-inline .mo-block-video__facade-image').first().getAttribute('src');
-  // The sheet is still open (a phone's bottom sheet, a computer's side sheet); if not, Change link opens it.
   if (!(await sheetOpen().getByText('Thumbnail', { exact: true }).count())) {
     await page.locator('.mo-editor-tools-context button[aria-label="Change link"]').first().click();
     await page.waitForTimeout(900);
   }
   const thumb = sheetOpen().getByText('Thumbnail', { exact: true });
   if (!(await thumb.count())) problems.push(`${label}: the video's sheet has no Thumbnail field`);
-  // A site with no images in its Library (the starter) has none to choose: the field is checked, the drawing is the demo's.
   else if (!has('src/data/files'))
     console.log(`${label}: the thumbnail is not chosen, the site has no images in its Library, which the demo has.`);
   else {
@@ -1689,9 +1552,6 @@ async function checkVideoChangeLink(width, height = 800) {
   await page.close();
 }
 
-/** The theme's carousel in M3's "uncontained multi-aspect ratio" layout (theme/ui/Carousel.tsx, layout multi-aspect-ratio) on "Parts" › "UI components" (ContainmentParts.tsx), light and dark: every item as high as the
- * row and as wide as its aspect ratio (16:9, 9:16, 1:1 and 3:4, M3's four) with 28 dp corners, 8 dp between items, 8 dp above and below, the first one at the leading padding (the page's 16 dp gutter on a phone) and no
- * trailing padding (16 dp on a phone, so the last item ends 16 dp from the screen's edge), free scrolling (no snap), no page indicator, named for a screen reader, and a visible focus ring on a focused item that the row does not clip. */
 async function checkCarouselMultiAspect(width, height, scheme) {
   const label = `${width}px carousel multi-aspect ratio ${scheme}`;
   const compact = width < 600;
@@ -1739,23 +1599,18 @@ async function checkCarouselMultiAspect(width, height, scheme) {
     problems.push(`${label}: the gap between items is ${m.gaps.map((g) => g.toFixed(1)).join(', ')}, not 8 (M3: 8dp between items)`);
   if (isMaterialTheme() && (m.padTop !== 8 || m.padBottom !== 8))
     problems.push(`${label}: padding above and below is ${m.padTop} and ${m.padBottom}, not 8 (M3: 8dp)`);
-  // On a phone the row ends 16 dp from the screen's edge, as every carousel does (the owner, 28 Nov 2026: "All the carousels should stick to right"); wider, M3's "only leading padding".
   const wantEnd = compact ? 16 : 0;
   if (isMaterialTheme() && m.padEnd !== wantEnd)
     problems.push(
       `${label}: the row has ${m.padEnd}px trailing padding, not ${wantEnd} (M3: only leading padding; on a phone the owner's 16 dp from the screen's edge)`,
     );
   if (isMaterialTheme() && m.radius !== 28) problems.push(`${label}: the item's corners are ${m.radius}px, not 28`);
-  // Every layout snaps (plan of 2 Dec 2026): the row comes to rest with a whole item at the leading padding.
   if (isMaterialTheme() && m.snap === 'none') problems.push(`${label}: the row does not snap, so it can rest between items`);
   if (isMaterialTheme() && m.indicators) problems.push(`${label}: it has a page indicator, which M3's carousel does not`);
   if (!m.named || !m.rowName) problems.push(`${label}: the carousel, its scroller or an item has no name for a screen reader`);
   if (!m.scrolls) problems.push(`${label}: the row does not scroll sideways (its items are cut off or all fit)`);
-  // The leading edge: the first item stands at the row's own start plus its padding (the page's gutter on a phone, the text's edge from medium).
   if (isMaterialTheme() && compact && Math.abs(m.first - 16) > 1)
     problems.push(`${label}: the first item starts ${m.first}px in from the row's edge, not 16 (M3: leading padding 16dp)`);
-  // That the row comes to rest with a whole item at the leading padding is measured on the site's own page, in checkCarouselRest (here, in the editor's parts page, headless Chrome does not re-snap a scroll).
-  // Keyboard: an item is a tab stop and its focus ring is drawn inside what the row shows.
   await root.first().evaluate((el) => (el.querySelector('[data-carousel-items]').scrollLeft = 0));
   await root.first().locator('[data-carousel-item]').first().focus();
   await page.keyboard.press('Shift+Tab');
@@ -1779,9 +1634,6 @@ async function checkCarouselMultiAspect(width, height, scheme) {
   await page.close();
 }
 
-/** The theme's full-screen dialog (theme/ui/Dialog.tsx, kind full-screen; DG1) on "Parts" › "UI components" (ContainmentParts.tsx). Below 600 dp it fills the screen with 0 dp
- * corners and a 56 dp header holding the close icon, the headline and Save (the first control has the focus; Cancel is not shown); from 600 dp it is the basic dialog in the middle
- * (28 dp corners, at most 28rem wide) with Cancel and Save at its end, Save last, and no close icon. Escape closes it at both. */
 async function checkFullScreenDialog(width, height) {
   const label = `${width}px full-screen dialog`;
   const compact = width < 600;
@@ -1851,7 +1703,6 @@ async function checkFullScreenDialog(width, height) {
   }
   await page.screenshot({ path: join(shots, `full-screen-dialog-${width}.png`) });
   await page.keyboard.press('Escape');
-  // Wait for the exit, not a fixed time: the spring takes ~336 ms on the standard motion scheme and ~562 ms on the expressive one.
   await page
     .locator('dialog[open][aria-labelledby="mo-parts-full-screen-dialog"]')
     .waitFor({ state: 'detached', timeout: 3000 })
@@ -1868,7 +1719,6 @@ export function register(unit) {
   unit('checkLiveSideSheet 1280', () => checkLiveSideSheet(1280));
   unit('checkPhoneSheet 375', () => checkPhoneSheet(375));
   unit('checkComputerRestore 1280', () => checkComputerRestore(1280));
-  // From medium the block's sheet is the live side sheet and asks nothing (checkLiveSideSheet), so only the subpage on a phone asks.
   for (const width of [375]) unit(`checkCloseChangedSheet ${width}`, () => checkCloseChangedSheet(width));
   unit('checkLiveSideSheet 700', () => checkLiveSideSheet(700));
   for (const width of [700, 1280]) unit(`checkSheetFocusOnOpen ${width}`, () => checkSheetFocusOnOpen(width));
@@ -1894,7 +1744,6 @@ export function register(unit) {
   for (const width of [375, 768, 1280]) unit(`checkBlockSettingsPane ${width}`, () => checkBlockSettingsPane(width));
 }
 
-// The host of an address, '' for one that is only a path.
 function hostOf(address) {
   try {
     return new URL(address, 'http://localhost').hostname;

@@ -1,9 +1,5 @@
-// The files changed between the commit that is live (the site's /editor/version.json) and HEAD, for morpheme ci-build's
-// lane decision (lib/build-lane.mjs); every doubt gives no list and a reason. Exposes changedSinceLive. Depends on git
-// and fetch.
 import { execFileSync } from 'node:child_process';
 
-/** how long a git call may take; a fetch that stalls longer counts as failed, which gives the full lane. */
 const GIT_TIMEOUT = 60_000;
 
 /**
@@ -62,7 +58,6 @@ export async function changedSinceLive({ siteUrl, cwd, fetch = globalThis.fetch,
     return { paths: null, reason: 'live commit unknown', live: null };
   }
 
-  // A CMS installed at build time (or by an update) is invisible to the git diff, so a new one takes the full lane.
   if (cms !== undefined && liveCms !== cms) {
     const reason = typeof liveCms === 'string' ? `CMS version changed: ${liveCms} to ${cms}` : 'live CMS version unknown';
     return { paths: null, reason, live, cmsChanged: true, liveContracts, liveInstalls };
@@ -73,9 +68,7 @@ export async function changedSinceLive({ siteUrl, cwd, fetch = globalThis.fetch,
   } catch {
     try {
       git(cwd, ['fetch', '--deepen=50', 'origin'], gitTimeout);
-    } catch {
-      // ignored: the retry below decides
-    }
+    } catch {}
     try {
       git(cwd, ['cat-file', '-e', live + '^{commit}']);
     } catch {
@@ -89,13 +82,10 @@ export async function changedSinceLive({ siteUrl, cwd, fetch = globalThis.fetch,
     return { paths: null, reason: 'live commit not an ancestor of HEAD', live };
   }
 
-  // The build runs on the working tree, so tracked changes that are not committed are code the diff cannot see.
   if (git(cwd, ['status', '--porcelain', '--untracked-files=no']).trim().length > 0) {
     return { paths: null, reason: 'uncommitted changes in the working tree', live };
   }
 
-  // --no-renames lists both sides of a rename (else a code file moved into a content folder shows only its new path), -z and
-  // core.quotePath=false keep every path as it is, and diff.relative=false lists changes outside the working directory too.
   const out = git(cwd, [
     '-c',
     'core.quotePath=false',

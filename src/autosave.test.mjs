@@ -1,9 +1,7 @@
-// Tests for src/autosave.mjs with fake timers and a fake Worker. Run: node --test src/autosave.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { autosaveClient, createAutosave, deleteAutosave, loadAutosave, restorable, watchLeaving } from './autosave.mjs';
 
-// A clock the test moves: timers run in order of their time.
 function clock() {
   let now = 0;
   let next = 1;
@@ -326,7 +324,6 @@ test('a new page is sent with `create` and the file it is to be, and the flush t
   const a = createAutosave({ send, ...c, debounce: 100, idle: 10_000, onFlushed: (done) => flushed.push(done) });
   const key = 'src/content/pages/new-entry-ab12.md';
   a.autosave(key, 'one', 'waiting', { create: true, to: 'src/content/pages/about.md' });
-  // The H1 changed before anything was sent: the newest name goes.
   a.autosave(key, 'two', 'waiting', { create: true, to: 'src/content/pages/about-us.md' });
   await c.tick(100);
   assert.deepEqual(calls, [{ action: 'put', path: key, id: 'waiting', text: 'two', create: true, to: 'src/content/pages/about-us.md' }]);

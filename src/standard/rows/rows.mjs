@@ -1,6 +1,3 @@
-// "Rows from" of the list blocks (List, Expandable list, FAQ list): a block takes its rows from an existing list instead of typed rows.
-// Plain JavaScript so the tests can read it. One row is `{ icon?, title, text?, href? }`, the ListRow the three views already draw.
-
 /** The source a block's `from` field names, or undefined for typed rows (empty, missing or not a text). @param {unknown} from @returns {string | undefined} */
 export const sourceOf = (from) => (typeof from === 'string' && from.trim() !== '' ? from.trim() : undefined);
 
@@ -59,11 +56,8 @@ export const mapOf = (map) => {
   return Object.keys(out).length ? out : undefined;
 };
 
-/** The parts of a row a block's `map` can set, in the order the owner meets them: the top line, the bottom line, the icon and the link, then the tags the
- * block filters on. The one place that lists the slots: a block that draws one more (an image) adds it here. */
 export const PARTS = /** @type {const} */ (['title', 'text', 'icon', 'href', 'tags']);
 
-/** The kinds of field a part takes, for a list whose fields have kinds (an own list's): the lines take the title and body text, the icon an icon, the link a link. */
 const KINDS_OF_PART = { title: ['title', 'text'], text: ['title', 'text'], icon: ['icon'], href: ['href'], tags: ['tags'] };
 
 /** The fields of a list that can fill a part of a row. With `kinds` (`{ <field name>: kind }`, an own list's) a part offers the fields of its kinds only,

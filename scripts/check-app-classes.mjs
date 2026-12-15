@@ -1,6 +1,3 @@
-// A contract-8 app uses only `mo-` classes the CMS has (lib/app-contract.md, "Contract 8: scoped CSS"): the app's own elements get plain class names,
-// which the build scopes to the app, so a `mo-` class an app made up (`mo-mailchimp`) is refused with its class and file. An app written to an older contract is not checked.
-// The classes the CMS has are every `mo-` name written in the CMS's own CSS and code (theme/, src/, defaults/, lib/); a name that ends in `-` is a prefix its code builds on.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +30,6 @@ export function cmsClasses(folders = ['theme', 'src', 'defaults', 'lib'].map((f)
 
 const has = ({ names, prefixes }, name) => names.has(name) || prefixes.some((p) => name.startsWith(p));
 
-/** The `mo-` classes in one app folder that the CMS does not have: `[{ name, file, line }]`. */
 export function unknownClasses(folder, cms = cmsClasses()) {
   const found = [];
   for (const file of walk(folder, (n) => /\.(css|astro|tsx?|jsx?|mjs)$/.test(n) && !/\.test\./.test(n))) {
@@ -41,7 +37,6 @@ export function unknownClasses(folder, cms = cmsClasses()) {
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((text, i) => {
-        // In CSS only class selectors count (a keyframe or a font may be called anything); in code, any `mo-` word is a class name.
         const words = css ? [...text.matchAll(/\.(mo-[a-z0-9][\w-]*)/g)].map((m) => m[1]) : (text.match(TOKEN) ?? []);
         for (const name of words) if (!has(cms, name)) found.push({ name, file: relative(folder, file), line: i + 1 });
       });

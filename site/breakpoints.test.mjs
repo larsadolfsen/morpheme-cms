@@ -1,4 +1,3 @@
-// Tests of the breakpoint check (breakpoints.mjs): which hand-written widths lineProblems flags and which lines it lets be.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lineProblems, ALLOWED } from './breakpoints.mjs';

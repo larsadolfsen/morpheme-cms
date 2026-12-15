@@ -1,18 +1,3 @@
-// A time picker (m3.material.io/components/time-pickers, .mo-time-picker in ../styles/ui/pickers.css): a text field to type a time
-// of day in (as the site's language writes it, 14.30 in Danish; `timeFormat`: 24h, the default, or 12h, 2.30 PM, with
-// AM and PM in the picker), with a clock button that opens the picker (TimePickerContainer.tsx: the dial, and the
-// input mode) in a dialog in the middle of the screen, and what a form sends, the time as hh:mm (14:30), in a hidden
-// input named `name`. The picker's `orientation`: the dial under the boxes (vertical) or beside them (horizontal);
-// without one, beside them on a screen wider than it is high and low (a phone turned on its side), as Material's.
-// `value`: the time it starts with; `label`, `supporting`, `error`: the field's name, the line under it (else the
-// time's format) and what is wrong with it (the field marked); `required`, `id` and the rest go on the field's input,
-// and `className` on the field. On the site
-// timePicker.script.ts opens it, draws the picker in its <dialog>, writes the time picked into the inputs and closes
-// it; in the editor's previews it is only drawn, and with `onChange` (the editor's own fields) it works the same way,
-// here, and says the time picked (or '' for none). Its fixed texts (timePickerTexts) are the site's own, in
-// @site/texts, unless `texts` gives them (the editor's, in its language).
-// `kind` scroll starts the picker as Material's scroll time picker (hours and minutes in scroll fields) instead of the dial; `inline` draws that
-// picker in the page, with no text field, button or dialog, and the hidden input gets the time each time it changes.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { siteText, locale } from '@morphemecms/cms/src/i18n';
 import { timePickerField } from '@theme/ui/timePicker.script';
@@ -22,7 +7,6 @@ import { timePickerTextsIn } from '@theme/ui/pickerTexts';
 import { timeOf, timeTyped } from '@theme/ui/dates';
 import type { TimePickerFormat, TimePickerKind, TimePickerOrientation, TimePickerTexts } from '@theme/ui/TimePickerContainer';
 
-/** A time picker's fixed texts, in the language its times are written in (AM and PM the language's own). */
 export const timePickerTexts = (): TimePickerTexts => timePickerTextsIn(siteText, locale);
 
 export default function TimePicker({
@@ -82,7 +66,6 @@ export default function TimePicker({
       />
       <IconButton
         icon="schedule"
-        // Named by its field too (`Select time: Publish`): two time fields on one screen have two buttons a reader can tell apart.
         label={label ? `${texts.select}: ${label}` : texts.select}
         className="mo-time-picker__field-button"
         aria-haspopup="dialog"
@@ -95,8 +78,6 @@ export default function TimePicker({
   );
 }
 
-// A picker the editor changes (`onChange`): made to work here as on the site, telling the editor what is picked, and
-// showing what the editor's value is when it changes from outside (a version restored).
 function useWorking(onChange: ((value: string) => void) | undefined, value: string, typed: string) {
   const box = useRef<HTMLDivElement>(null);
   const told = useRef(onChange);

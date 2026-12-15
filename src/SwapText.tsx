@@ -1,5 +1,3 @@
-// A focusable span that swaps its text for another on a click or Enter/Space, and back (no link or button look: it inherits the text).
-// Exposes SwapText. Depends on nothing.
 import { useState } from 'react';
 
 export function SwapText({ text, swapped, title }: { text: string; swapped: string; title?: string }) {

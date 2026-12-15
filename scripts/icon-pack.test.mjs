@@ -6,12 +6,10 @@ import { test } from 'node:test';
 import { packInUse } from '../site/iconPacks.mjs';
 import { MATERIAL, acornProblem, glyphProblems, packName, previewReference } from './screens/support/icon-pack.mjs';
 
-// What the screens check expects of the icons follows the icon pack in use, as the editor resolves it (packInUse).
 const PHOSPHOR_TAG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">';
 const MATERIAL_TAG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">';
 const D = 'M224,72H208V64a24,24,0,0,0-24-24H40';
 
-/** A fixture theme that declares Phosphor in its theme.json ("icons": "phosphor"), as Venus does, in a site folder of its own. */
 function fixtureSite(icons) {
   const root = mkdtempSync(join(tmpdir(), 'icon-pack-'));
   mkdirSync(join(root, 'src/themes/fixture'), { recursive: true });

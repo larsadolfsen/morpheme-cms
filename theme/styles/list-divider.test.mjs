@@ -1,5 +1,3 @@
-// A plain list draws no line between its rows in Material: every line is the divider's (--mo-comp-divider-color and -thickness, M3's md.comp.divider),
-// a list that asks for dividers (inset, middle-inset) draws it, and Material takes the colour off a plain list's and a List - Expand's lines (dividers.css).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

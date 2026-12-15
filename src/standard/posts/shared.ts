@@ -1,6 +1,3 @@
-// The shared texts of "Blog posts" ("Blocks"): the link under the posts, with {tag} for the tag it goes
-// to, to begin with in the site's language (siteT). Also where a site shows posts itself (this site's
-// front page).
 import { siteT, t } from '../../i18n';
 import { defineShared, fill } from '../../shared';
 
@@ -12,10 +9,7 @@ export default defineShared({
   values: { all: siteT.blocks.posts.allText, allAbout: siteT.blocks.posts.allAboutText },
 });
 
-/** What its "All posts" says: "All posts about recipes" when it goes to a tag (by its name), else
- * "All posts". */
 export const allPostsText = (texts: Record<string, string>, tag?: string): string =>
   tag ? fill(texts.allAbout, { tag: tag.toLowerCase() }) : texts.all;
 
-/** How many posts it shows: its `count` (3–6), else 3. */
 export const postCount = (count: unknown) => Math.min(6, Math.max(3, Number(count) || 3));

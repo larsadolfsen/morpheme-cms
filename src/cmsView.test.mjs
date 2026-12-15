@@ -1,7 +1,3 @@
-// Tests for cmsView.
-// Verifies status transformation and output shape.
-// Run: node --test packages/editor/src/cmsView.test.mjs
-
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cmsView } from './cmsView.mjs';

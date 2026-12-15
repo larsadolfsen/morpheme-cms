@@ -1,9 +1,3 @@
-// An empty row in a block typed in place (the List's "New row" left empty, a Steps block's empty step ...) is not saved: the site draws no empty
-// row. Before a page is saved the editor finds the first one (`firstEmptyRow`) and asks what to do (EntryForm.tsx); the rows are left out
-// of the text (`withoutEmptyRows`) or out of the editor's own blocks (MarkdownEditor.tsx, `leaveOut`). A block whose rows are required and
-// that has none left is left out as a whole, as it would not be saved otherwise. The faded "next" row at the end of a list is not a row
-// (a block with rows shows it only while it has none), and the other problems of a block stay in check.ts. The block's own facts come
-// from `describe` (emptyRows.ts), so this has no dependencies and no browser.
 import { blockHtml, parseBlock } from '../lib/blocks.mjs';
 import { isEmptyRow, withoutEmpty } from './inlineRows.mjs';
 
@@ -37,7 +31,6 @@ export function firstEmptyRow(describe, text) {
     const left = block.props.hidden ? undefined : leaveOut(describe, block.type, block.props);
     if (left === undefined) continue;
     const { name, word, items } = describe(block.type, block.props);
-    // `block`: it has no row at all (the faded "New row" of a new block, left empty): the block itself goes, a row cannot.
     return { at, type: block.type, kind: left === null ? 'block' : 'row', name, word, items };
   }
   return null;

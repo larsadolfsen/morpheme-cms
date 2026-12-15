@@ -1,17 +1,3 @@
-// Owner rule (16 Nov 2026): every shared CSS custom property of the CMS is a `--mo-…` token. The CMS owns the name, the theme sets its value once
-// on :root, and a block, an app block or a section may override the same name on its own root element. Nobody makes a second name for a value
-// that has a `--mo-` name, and nothing unprefixed is declared on :root, html or body: an app or theme
-// that declares the same name as ours would silently override it (docs/css-tokens.md).
-//
-// This check fails on:
-//  1. a custom property declared on :root, html or body (any selector whose subject is one of them) in theme/, src/*.css and starter/ that does not
-//     start with `--mo-` (no exemption: not `--tw-*`, and an `@theme` block is no longer read);
-//     until the rename has landed it counts mode: a file may have as many unprefixed names as in the list (never more), a new file none;
-//  2. a custom property declared by an app or a theme (folders `apps/*` and `themes/*` under `src/` of the demo and the starter, or of the site
-//     given with `--site <folder>`) with a name the CMS declares (a collision), or declared on :root, html or body without the prefix.
-// Run: npm run check:css-tokens; `--list` prints the current counts as the allowlist's `files`; `--report` lists the names declared on :root that nothing
-// reads and those only one place reads (they move into that place's stylesheet later, never onto :root). The report never fails the check.
-// Depends on: git (lists the files), postcss.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +6,6 @@ import postcss from 'postcss';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-/** The subject of a selector is :root, html or body (with a class, an attribute or a pseudo-class on it), not something inside them. */
 const ON_ROOT = /^(?::root|html|body)(?:\[[^\]]*\]|:[a-z-]+(?:\([^)]*\))?|\.[\w-]+)*$/i;
 export const isRootSelector = (selector) => selector.split(',').some((s) => ON_ROOT.test(s.trim()));
 
@@ -84,7 +69,6 @@ export function findProblems({ cms, extensions, allow }) {
   return problems;
 }
 
-/** The counts per file (distinct unprefixed names on the root), for the allowlist. */
 export function counts(cms) {
   const out = {};
   for (const [file, css] of Object.entries(cms)) {
@@ -120,7 +104,6 @@ export function readers(styles, others) {
   return reads;
 }
 
-/** The report: names declared on the root that nothing reads, and names only one reader reads (those move into that block's stylesheet, never onto :root). */
 export function report(cms, reads) {
   const unread = [];
   const single = [];
@@ -136,7 +119,6 @@ export function report(cms, reads) {
 
 const read = (path) => readFileSync(path, 'utf8');
 
-/** CMS files: theme/**, src/*.css, starter/** (stylesheets and `<style>` of .astro). */
 function cmsFiles() {
   const listed = execFileSync('git', ['ls-files', 'theme', 'src', 'starter'], { cwd: root, encoding: 'utf8' })
     .split('\n')
@@ -144,7 +126,6 @@ function cmsFiles() {
   return Object.fromEntries(listed.map((f) => [f, cssOf(f, read(root + f))]).filter(([, css]) => css));
 }
 
-/** Apps' and themes' files under `<site>/src/apps/*` and `<site>/src/themes/*`. */
 function extensionFiles(sites) {
   const out = {};
   const walk = (dir, base) => {

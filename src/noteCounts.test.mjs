@@ -1,5 +1,3 @@
-// The start screen's "What's new" card (UpdatesNotice.tsx) says "N features, M improvements": both counts when both are above 0,
-// only one when the other is 0, and nothing when both are 0 (the card then shows no count line). Its two counts add up to the notes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { library as en } from './i18n/en-US/library.ts';
@@ -37,12 +35,10 @@ test('for every real version, features + improvements is its number of release n
     const { features, improvements } = markCounts(en);
     assert.equal(features + improvements, en.length, name);
   }
-  // The card counts the notes of each version since the one seen: each note once.
   const entries = names.map((name) => ({
     version: name.replace('.json', ''),
     notes: { 'en-US': read('en-US', name).notes },
   }));
-  // Every version file newer than the one seen, whichever versions exist (a Release PR adds the next one).
   const since = notesSince(entries, '0.15.0', 'en-US');
   const want = entries.filter((e) => compareVersions(e.version, '0.15.0') > 0).flatMap((e) => e.notes['en-US']);
   assert.equal(since.length, want.length);

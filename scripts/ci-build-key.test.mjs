@@ -1,5 +1,3 @@
-// Tests for scripts/ci-build-key.mjs: which tracked files are inputs of the CI build, and that the key follows them and nothing else.
-// Run: node --test scripts/ci-build-key.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -24,7 +22,6 @@ test('docs, agent files, changesets and the staging watcher are not inputs; ever
   ]) {
     assert.equal(isBuildInput(path), true, path);
   }
-  // A test file, the workflow and the root documents count: when in doubt a file is an input.
   for (const path of ['lib/a.test.mjs', '.github/workflows/check.yml', 'README.md', 'CLAUDE.md'])
     assert.equal(isBuildInput(path), true, path);
   assert.ok(NOT_INPUTS.every((p) => p.endsWith('/')));
@@ -48,16 +45,13 @@ test('the key follows the inputs and nothing else', () => {
   const { dir, git } = repo();
   const base = buildKey(dir, '24.1.0');
   assert.match(base, /^[0-9a-f]{64}$/);
-  // A docs file, and a file time, do not change it.
   writeFileSync(join(dir, 'docs/n.md'), 'another note');
   writeFileSync(join(dir, 'docs/new.md'), 'new');
   git('add', '-A');
   utimesSync(join(dir, 'src/a.ts'), new Date('2001-01-01'), new Date('2002-02-02'));
   assert.equal(buildKey(dir, '24.1.0'), base);
-  // The same Node major gives the same key; another major does not.
   assert.equal(buildKey(dir, '24.9.9'), base);
   assert.notEqual(buildKey(dir, '22.1.0'), base);
-  // A changed input, and a new one, do.
   writeFileSync(join(dir, 'src/a.ts'), 'b');
   const changed = buildKey(dir, '24.1.0');
   assert.notEqual(changed, base);

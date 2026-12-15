@@ -1,4 +1,3 @@
-// Tests movedRoutes.mjs: an old address opens the screen where it is now, others stay.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { movedRoute } from './movedRoutes.mjs';
@@ -39,7 +38,7 @@ test('an address that has not moved stays', () => {
 
 test('the extra moves come first', () => {
   assert.equal(movedRoute('butik', { butik: 'settings/appstore' }), 'settings/appstore');
-  assert.equal(movedRoute('tema', { butik: 'x' }), 'appearance'); // language-ok: a legacy route id
+  assert.equal(movedRoute('tema', { butik: 'x' }), 'appearance');
 });
 
 test('only the old prefix of an address is renamed, the rest stays', () => {
@@ -147,7 +146,7 @@ test('a new address stays', () => {
 });
 
 test('a moved address wins over a renamed segment', () => {
-  assert.equal(movedRoute('tema', {}, { tema: 'x' }), 'appearance'); // language-ok: a legacy route id
+  assert.equal(movedRoute('tema', {}, { tema: 'x' }), 'appearance');
 });
 
 test('an old route to the app store opens it at its English route', () => {
@@ -155,7 +154,7 @@ test('an old route to the app store opens it at its English route', () => {
 });
 
 test('the old colours route opens the colours screen under Business', () => {
-  assert.equal(movedRoute('farver'), 'style/color'); // language-ok: a legacy route id
+  assert.equal(movedRoute('farver'), 'style/color');
 });
 
 test('an old parts route keeps a list id and opens at its English route', () => {
@@ -163,7 +162,7 @@ test('an old parts route keeps a list id and opens at its English route', () => 
 });
 
 test('the old theme routes open the screens under Appearance', () => {
-  assert.equal(movedRoute('tema'), 'appearance'); // language-ok: a legacy route id
+  assert.equal(movedRoute('tema'), 'appearance');
   assert.equal(movedRoute('tema/dele/editor'), 'developer/parts/editor');
 });
 

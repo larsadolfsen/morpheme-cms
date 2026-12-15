@@ -1,5 +1,3 @@
-// Tests for theme/ui/choiceGroupFit.mjs: the widest button at an equal share decides, gaps count, more than five is a list,
-// and the switch back to buttons needs 8 px more. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fitsAsButtons, HYSTERESIS, MAX_BUTTONS } from './choiceGroupFit.mjs';
@@ -10,7 +8,6 @@ test('short choices fit side by side', () => {
 });
 
 test('the widest button at an equal share decides, not the sum', () => {
-  // Sum 230 fits in 271, but 3 × 150 + 4 does not.
   assert.equal(fitsAsButtons([40, 40, 150], 271, 2, true), false);
 });
 
@@ -29,7 +26,6 @@ test('more than five choices, none, or no width is always a list', () => {
 
 test('a list needs 8 px more to become buttons again; buttons stay until they no longer fit', () => {
   assert.equal(HYSTERESIS, 8);
-  // Needed: 2 × 100 + 2 = 202.
   assert.equal(fitsAsButtons([100, 100], 205, 2, true), true);
   assert.equal(fitsAsButtons([100, 100], 205, 2, false), false);
   assert.equal(fitsAsButtons([100, 100], 210, 2, false), true);

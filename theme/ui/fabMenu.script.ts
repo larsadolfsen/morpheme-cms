@@ -1,11 +1,3 @@
-// What a FAB menu (FabMenu.tsx) does: its FAB opens and closes its actions (aria-expanded, the list's hidden), and
-// while they are open its name is the cross's (data-close-label), else its own (data-label). Opened with a key, the
-// focus goes to the first action; the arrow keys go between them, Home and End to the first and the last; Escape
-// closes it and goes back to the FAB, and a choice, a tap outside it or the focus moving out close it. setUpFabMenu does
-// it for one menu (the editor's FabMenu in ui.tsx, which undoes it when the menu goes); the default export for every
-// menu on a site page, run by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts).
-
-/** Makes one FAB menu (its [data-fab-menu] element) open and close; returns what undoes it (every listener removed). */
 export function setUpFabMenu(root: HTMLElement): () => void {
   const button = root.querySelector<HTMLButtonElement>('.mo-fab-menu__button');
   const list = root.querySelector<HTMLElement>('.mo-fab-menu__list');
@@ -49,7 +41,6 @@ export function setUpFabMenu(root: HTMLElement): () => void {
   const choice = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest('a[href], button')) set(false);
   };
-  // The focus moving to something outside it (Tab); a tap outside is `outside`.
   const left = (e: FocusEvent) => {
     const to = e.relatedTarget as Node | null;
     if (isOpen() && to && !root.contains(to)) set(false);

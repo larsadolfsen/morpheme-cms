@@ -1,15 +1,3 @@
-// The screen reader check of the built editor (WCAG 2.2 AA: 1.1.1, 1.3.1, 2.4.6, 3.3.1, 3.3.2, 4.1.2, 4.1.3; plan `docs/superpowers/plans/2026-11-21-0-19-4-screen-readers.md`).
-// It reads the accessibility tree of every editor screen at 1280 and 390 px (the name walk, scripts/announce.mjs), and of one page for each block (the demo's Blocks
-// pages, scripts/demo-blocks.mjs), never the other content items or the text a site owner wrote (`announceWalks`, owner, 21 Nov 2026), and walks the flows with a recorder
-// of what is announced (scripts/announce-flows.mjs: A, B, C, F, I of the keyboard check, and J, K, L), and fails on a problem that
-// scripts/announce-allowlist.json does not hold and on an entry that no longer matches, so the list only shrinks. In CI the same walk and flows run inside the
-// `screens` shards (units `screens 390`, `screens 1280` and `checkAnnounceFlows`, scripts/screens/start-screens.mjs); this command is the same check on its own,
-// for working on it. Run on the built site: npm run build, then npm run check:announce (it runs from .morpheme/demo/site).
-//   --flows        only the flows            --screens  only the name walk
-//   --only a,b     only these screens (`settings,global/header`; a content item other than a Blocks page is skipped), or these flows with --flows (`A,J`);
-//                  a part run does not look for stale entries
-//   --list         prints what is found as allowlist entries (reasons "TODO"), to write or check the list; changes nothing.
-// The speech log of the flows is written to announce-log.txt (ANNOUNCE_LOG for another file): what a reader would say at each step.
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -30,9 +18,6 @@ const only = value('only')?.split(',').filter(Boolean) ?? null;
 const doScreens = !flag('flows');
 const doFlows = !flag('screens');
 
-/** Where the editor's screens start: the start screen, and the places whose screens are a step further down; their `#` links are followed two steps, as the
- * units `screens 390` and `screens 1280` follow them. A content item is opened for its links but walked only when it is a Blocks page (`announceWalks`), and
- * the Blocks pages the links did not reach are walked after them, so every block is walked whichever links there are. */
 const STARTS = [
   '',
   'settings',
@@ -56,7 +41,6 @@ const found = new Set();
 const ran = new Set();
 
 if (doScreens) {
-  // The widths and the language of the units `screens 390` and `screens 1280`, so a finding is the same here and in the shards.
   for (const [width, height] of [
     [1280, 900],
     [390, 844],
@@ -66,7 +50,6 @@ if (doScreens) {
     await openEditor(page, site);
     const seen = new Set(STARTS);
     const walked = new Set();
-    /** Opens one screen, walks it when the rule says so, and gives its `#` links. */
     const visit = async (hash) => {
       await page.evaluate((h) => (location.hash = h), hash);
       await page.waitForTimeout(250);
@@ -115,7 +98,6 @@ if (flag('list')) {
   console.log(JSON.stringify(entriesOf(found), null, 2));
   process.exit(0);
 }
-// A whole run also finds the entries of a screen or flow that was never run (a screen that is gone): they are stale too.
 if (!only && doScreens && doFlows) {
   for (const key of allowedKeys(readAllowlist()).keys()) {
     const place = key.split('\t')[1];

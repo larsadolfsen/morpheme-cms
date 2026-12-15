@@ -1,15 +1,3 @@
-// Compares the pages of two built sites, so a change in how the blocks are drawn can be shown to give the same site:
-// npx morpheme compare-html <before> [after, else dist]. Build the site before the change into a folder of its own
-// (npx astro build --outDir <before>), make the change, build again, and compare. What only differs in how it is
-// written is the same: whitespace between tags, comments (also those React puts between two pieces of text), the order
-// of a tag's attributes (and one written twice, in capitals, or with an empty value; an empty class; the order of the
-// classes; the spaces in a style; Astro's markers of a component's own <style>, data-astro-cid-…, which a part drawn by
-// React has not: check that the component's <style> styles only what it draws itself), a closing slash in a tag
-// (<img />), the hash in the name of a bundled file (/_astro/…), and the number of an island's prefix, which counts the
-// React components on the page before it. The scripts Astro bundles (type="module") are left out: what they do is
-// checked in a browser. Says the first place each page differs.
-// --ignore-classes: the structure must be the same, but the class attribute is left out of the comparison (a batch of the move away from
-// Tailwind renames classes: scripts/compare-styles.mjs then proves the look did not change).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { stripAll } from '../lib/stripAll.mjs';
@@ -32,7 +20,6 @@ const pages = (dir) =>
 
 const attributes = (tag) =>
   tag.replace(/^<([a-zA-Z][\w-]*)(\s[^>]*?)?\s*\/?>$/, (all, name, attrs = '') => {
-    // An attribute written twice is the first (as a browser reads it).
     const seen = new Set();
     const list = [...attrs.matchAll(/\s([^\s=]+)(?:="([^"]*)")?/g)]
       .map(([, n, v]) => [n.toLowerCase(), v])

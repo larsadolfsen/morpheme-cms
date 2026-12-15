@@ -1,7 +1,3 @@
-// The text of an image in Files (Media.tsx): its base alternative text ("Describe the image"), "Decorative image" and its caption, from the
-// image's record (src/fileRecords.mjs). Every use of the image starts from this text unless that place has its own (src/imageAlt.mjs).
-// A text is saved when the field is left, the switch at once, each in its own commit, one save at a time; a change during a save goes into the next.
-// Exposes MediaAlt; uses TextField and SwitchRow (ui.tsx), withAltText (fileTags.mjs), writeRecords (fileRecords.mjs).
 import { useRef, useState, type ReactElement } from 'react';
 import { config } from '@site/editor';
 import type { Env } from './App';
@@ -18,7 +14,6 @@ const fileName = (src: string) => src.split('/').pop() ?? '';
 type Values = { alt: string; decorative: boolean; caption: string };
 
 export default function MediaAlt({ src, files, env }: { src: string; files: RepoFile[]; env: Env }): ReactElement {
-  // The record as last stored: from the files at first, then from each save's result (the files may not have updated yet).
   const stored = useRef<StoredRecord | undefined>(recordFor(recordsIn(files, config.fileRecords), src));
   const valuesOf = (record?: StoredRecord['record']): Values => ({
     alt: record?.alt ?? '',
@@ -29,7 +24,6 @@ export default function MediaAlt({ src, files, env }: { src: string; files: Repo
   const running = useRef(false);
   const waiting = useRef<Values | null>(null);
 
-  // One commit for the values `next`; nothing when they are what is stored; throws when it fails.
   async function save(next: Values) {
     const record = withAltText(stored.current?.record, src, next);
     const [change] = writeRecords(stored.current ? [stored.current] : [], config.fileRecords, [{ src, next: record }]);
@@ -47,7 +41,6 @@ export default function MediaAlt({ src, files, env }: { src: string; files: Repo
     env.notify({ text: savedText(text), kind: 'saved' });
   }
 
-  // Saves the waiting values, then the next ones that came meanwhile; on an error the fields go back to what is stored.
   async function drain() {
     running.current = true;
     while (waiting.current) {

@@ -1,4 +1,3 @@
-// Tests for sheetPlacement.mjs: the look (side-sheet, subpage or sheet) and the panel flag of each step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sheetLook, inPanel, editsInPanel, liveSheet } from './sheetPlacement.mjs';

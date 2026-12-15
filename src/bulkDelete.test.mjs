@@ -1,8 +1,3 @@
-/**
- * Tests for deleting several pages or posts at once.
- * Exposes test cases for `bulkDeletion`.
- * Depends on `node:test`, `node:assert/strict`, and `./bulkDelete.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { bulkDeletion } from './bulkDelete.mjs';

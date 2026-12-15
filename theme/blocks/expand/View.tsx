@@ -1,6 +1,3 @@
-// "List - Expand": its head in the text, then its rows, folded out (Accordion.tsx in this folder, closed to begin with) in its design (the
-// rows on the page, or each on its own surface: `segmented`); with `Max rows` the rows after the first ones behind a button `Show more` (MoreRows.tsx);
-// and its text button under the last row.
 import Accordion from '@theme/blocks/expand/Accordion';
 import ListButton from '@theme/blocks/ListButton';
 import MoreRows from '@theme/blocks/MoreRows';
@@ -10,7 +7,6 @@ import { useInText } from '@morphemecms/cms/src/standard/view';
 
 export default function Expand({ view }: { view: ExpandView }) {
   const inText = useInText() || undefined;
-  // `Max rows`: the rows after the first ones are in the HTML too (MoreRows.tsx).
   const cut = cutAt(view.max, view.rows.length);
   return (
     <>

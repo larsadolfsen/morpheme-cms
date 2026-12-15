@@ -1,5 +1,3 @@
-// Tests for src/standard/appScope.tsx: the scope goes on the block's own outer element, so the theme's child and sibling rules still reach it.
-// Bundled with esbuild (react external), as lib/contentColors.test.mjs does. Exposes nothing.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';

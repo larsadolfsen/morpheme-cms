@@ -1,5 +1,3 @@
-// Tests for src/buildSettings.ts: the build settings read from and written to the text of src/data/build.json, so the
-// editor's switches keep the file valid. Run: node --test packages/editor/src/*.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildSettingsOf, withBuildSetting } from './buildSettings.ts';

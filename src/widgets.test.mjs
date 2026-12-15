@@ -1,5 +1,3 @@
-// Tests for src/widgets.ts: the widgets of the CMS and of the apps installed, by their full ids, and the check of an
-// app's widgets. Run: node --test src/widgets.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { allWidgets, widgetGroups, widgetsWithoutComponent } from './widgets.ts';

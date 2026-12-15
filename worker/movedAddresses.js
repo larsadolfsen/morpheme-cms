@@ -1,7 +1,3 @@
-// The public addresses that got a new name: old prefix -> new prefix, shipped with each CMS version (a site's own
-// redirects are data the package cannot write to). Exposes MOVED_PREFIXES and movedAddress (pure); worker/index.js asks it.
-// A line is added here in the same pull request that renames the pages, never before: the Worker answers first.
-
 /**
  * Old address prefix (with both slashes) and its new prefix. A line is added in the pull request that renames the pages:
  * `/blog/kategori/` became `/blog/tags/`, and `/ny/` became `/new/`.  // language-ok: an old public address
@@ -9,8 +5,8 @@
  * @type {[string, string][]}
  */
 export const MOVED_PREFIXES = [
-  ['/blog/kategori/', '/blog/tags/'], // language-ok: an old public address
-  ['/ny/', '/new/'], // language-ok: an old public address
+  ['/blog/kategori/', '/blog/tags/'],
+  ['/ny/', '/new/'],
 ];
 
 /**

@@ -1,13 +1,3 @@
-// The command palette (docs/superpowers/specs/2026-11-13-command-palette-and-context-menus-design.md): one search over the editor's actions, the places in
-// the main menu and the pages and posts by title. Ctrl+K (⌘K on a Mac), also with the cursor in text, and the search button in the top bar (Screen.tsx
-// SearchButton) open it. It is the theme's search view (theme/ui/Search.tsx SearchView): a modal <dialog>, full screen on a phone and docked from
-// medium. Before typing it shows what was run last (Recent) and what is suggested; with a query, the results in groups, the current context's first.
-// Look and behaviour follow M3's search (m3.material.io/components/search): before typing it shows the searches typed before (history icon, a button
-// that removes each; kept in this browser only, paletteRecent.ts) over what was run last and what is suggested; with a query, filter chips (Actions,
-// Pages, Posts, Images, Files) narrow the groups, the first results are shown with a last row that shows all of them, and each row leads with an icon
-// or the picture of an image. This component registers the places of the menu, the Settings screens, the lists' "New" actions and the pages and posts provider while it is mounted
-// (src/actions.ts); the editor and the screens register their own actions (the text and block actions, step 6). What was run is kept in this
-// browser only (paletteRecent.ts). Exposes CommandPalette.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { collectionsFor, companyParts, groups, icons, settings } from './site';
 import { menuTree } from '../lib/menu.mjs';
@@ -44,10 +34,8 @@ import { SiteSearchView, type SearchViewItem } from './themeUi';
 import { t } from './i18n';
 import type { RepoFile } from './github';
 
-/** The Ctrl+K key (⌘K on a Mac): Mod is the Command key there. */
 const KEY = 'Mod+K';
 
-/** The pages and posts of the site: the files of the lists whose entries are texts, each by its title. */
 function pagesOf(files: RepoFile[]) {
   const out: { path: string; title: string; href: string; list: string; icon: string; collection: string }[] = [];
   for (const c of collectionsFor(files)) {
@@ -68,14 +56,11 @@ function pagesOf(files: RepoFile[]) {
   return out;
 }
 
-/** A "Go to" action moves to its screen and the focus goes to that screen's heading (spec section 4.2): once the address has changed and the screen is
- * drawn, the heading that is shown (a screen has one in the top bar and one under it, and only one is shown) takes the focus. */
 function focusHeadingOfNextScreen() {
   const focus = () => {
     const heading = [...document.querySelectorAll<HTMLElement>('h1')].find((h) => h.getClientRects().length > 0);
     if (!heading) return;
     heading.tabIndex = -1;
-    // The title is not a control: it takes the focus for screen readers without a ring.
     heading.style.outline = 'none';
     heading.focus({ preventScroll: true });
   };
@@ -84,7 +69,6 @@ function focusHeadingOfNextScreen() {
   });
 }
 
-/** The images, PDFs, videos and zip files of the site, by name: an image leads its row with its picture, a file with the icon of its type. */
 function filesInfo(files: RepoFile[]) {
   return [...mediaOf(files), ...filesOf(files)].flatMap((f) => {
     const src = publicPath(f.path);
@@ -104,7 +88,6 @@ function filesInfo(files: RepoFile[]) {
   });
 }
 
-/** The icon of a row whose action names none: its group's, so every row leads with an icon (M3 lists: "Leading icons related to suggestions"). */
 const GROUP_ICONS: Record<ActionGroup, string> = {
   go: 'arrow_forward',
   pages: 'description',
@@ -121,15 +104,12 @@ const GROUP_ICONS: Record<ActionGroup, string> = {
   app: 'extension',
 };
 
-/** The ids of the rows that are not an action: a search typed before (`search:<query>`), and the last row. */
 const SEARCH = 'search:';
 const ALL = 'all-results';
 type ItemOf = SearchViewItem;
 
-/** The first results a query shows; the last row shows the rest (M3: "Show search results in a compact, organized list"). */
 const QUICK = 8;
 
-/** The filter chips, in order, and what each lets through. A page is told from a post by the list it is in (the list of pages is `pages`). */
 const FILTERS = ['actions', 'pages', 'posts', 'images', 'files'] as const;
 type Filter = (typeof FILTERS)[number];
 const FILTER_ICONS: Record<Filter, string> = {
@@ -140,7 +120,6 @@ const FILTER_ICONS: Record<Filter, string> = {
   files: 'picture_as_pdf',
 };
 
-/** The first actions of the menu, for the palette's *Suggested* where nothing is active (the text's and the block's come with the editor). */
 const SUGGESTED_GO = 6;
 
 export function CommandPalette({ route, files }: { route: string; files: RepoFile[] | null }) {
@@ -149,11 +128,9 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
   const [active, setActive] = useState<string | undefined>();
   const [recent, setRecent] = useState<RecentState>({ ids: [], counts: {} });
   const [version, setVersion] = useState(0);
-  // The searches typed before (this browser only), the chosen filter chip, and whether all the results of the query are shown.
   const [searches, setSearches] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter | null>(null);
   const [showAll, setShowAll] = useState(false);
-  // Where the dropdown (from medium) stands: on the search bar of the top bar when the screen has one, else under the search button, at its end.
   const [dock, setDock] = useState<{ top: number; left: number; width: number } | undefined>();
   const all = files ?? [];
   const pages = useMemo(() => pagesOf(all), [files]);
@@ -162,7 +139,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
   const media = useMemo(() => filesInfo(all), [files]);
   const mediaRef = useRef(media);
   mediaRef.current = media;
-  // Where the user is: the screen, the text (editorCtx.ts) and the active block (blockBar.ts).
   const editor = useEditorCtx();
   const barState = useSyncExternalStore(blockBar.subscribe, blockBar.get, () => null);
   const inBlock = blockCtx(barState);
@@ -177,7 +153,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     image: inBlock.image,
   };
 
-  // The places of the menu, the Settings screens, "New page" and "New post", and the bell, as actions while the editor is open.
   useEffect(() => {
     const navigate = (href: string) => void (location.hash = href);
     const tree = menuTree(
@@ -224,7 +199,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
           : [],
       ),
     ];
-    // One action per id, and none that something else registered already.
     const unique = list.filter((a, i) => list.findIndex((b) => b.id === a.id) === i && !actions.get(a.id));
     const disposeActions = actions.register(unique);
     const disposeProvider = actions.provide(
@@ -246,10 +220,8 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     };
   }, [files]);
 
-  // The active block's actions are registered while it is active (blockActions.ts).
   useEffect(() => watchBlockActions(), []);
 
-  // Ctrl+K (⌘K) from anywhere, also in text: it is taken before the text engine sees it, and the browser's own search for the key stays away.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!pressed(e, KEY)) return;
@@ -261,7 +233,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
-  // The field is emptied when it closes, so the next time it opens it never shows the last search for a moment; and what this browser kept is read when it opens.
   useEffect(() => {
     if (!open) {
       setQuery('');
@@ -278,16 +249,12 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     const button = [...document.querySelectorAll<HTMLElement>('header button[aria-label="Search"]')].find(shown);
     const box = (bar ?? button)?.getBoundingClientRect();
     if (!box) return setDock(undefined);
-    // M3 specs: a docked container is 360dp to 720dp wide; under the button it is 576 and ends where the button ends.
     const width = bar ? Math.min(720, Math.max(360, box.width)) : Math.min(576, innerWidth - 16);
     setDock({ top: box.top, left: bar ? box.left : Math.max(8, box.right - width), width });
   }, [open]);
-  // Another query starts again from the first results.
   useEffect(() => setShowAll(false), [query, filter]);
-  // The registry changes while it is open (an editor registers its actions): the results follow.
   useEffect(() => actions.subscribe(() => setVersion((v) => v + 1)), []);
 
-  /** An action by its id: a registered one, or a page the provider knows (a recent page that is gone is not found). */
   const resolve = (id: string): EditorAction | undefined => {
     const found = actions.get(id);
     if (found) return found;
@@ -324,7 +291,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
   };
 
   const labels = t.palette.groups as Record<ActionGroup, string>;
-  // A place of the menu has the icon the menu draws for it (a component: the pack in use redraws it); other actions name theirs.
   const iconOf = (action: EditorAction): IconRef | undefined => {
     if (action.icon) return action.icon;
     const id = action.id.startsWith('go.') ? action.id.slice('go.'.length) : '';
@@ -342,7 +308,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     disabled: item.disabled,
     pressed: item.pressed,
   });
-  // An action as an entry before typing: its state now (a disabled one of the current context is shown with its reason), and nothing for a hidden one.
   const asEntry = (action: EditorAction, inContext: ActionGroup[] = ctxGroups(ctx)) => {
     const state = action.state?.(ctx) ?? 'enabled';
     if (paletteState(state, action.group, inContext) === 'left-out') return null;
@@ -350,7 +315,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     return asItem({ action, disabled, reason: disabled ? action.reason?.(ctx) : undefined, pressed: action.pressed?.(ctx), score: 0 });
   };
 
-  /** Whether a result passes the chosen filter chip. */
   const passes = (action: EditorAction | undefined, chip: Filter | null) => {
     if (!chip || !action) return true;
     if (chip === 'images') return action.kind === 'image';
@@ -370,7 +334,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
         .search(typed, ctx, { recent: recent.ids, counts: recent.counts, groupLabels: labels, only: (a) => passes(a, filter) })
         .filter((g) => g.items.length > 0);
       const total = found.reduce((n, g) => n + g.items.length, 0);
-      // The first results, in their groups; the last row shows the rest.
       let room = showAll ? Infinity : QUICK;
       const shown = found.flatMap((g): { id: string; label: string; items: ItemOf[] }[] => {
         const items = g.items.slice(0, Math.max(0, room));
@@ -392,7 +355,6 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
         });
       return shown;
     }
-    // Before typing: the searches typed before, what was run last, and what is suggested (the active block's, the text's, else the first places of the menu).
     const lastRun = recentShown(recent, (id) => !!resolve(id))
       .map((id) => resolve(id)!)
       .flatMap((a) => asEntry(a) ?? []);
@@ -419,18 +381,15 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     ];
   }, [open, query, recent, searches, filter, showAll, version, pages, media, editor, barState]);
 
-  /** Takes a search out of the ones kept. */
   const forget = (q: string) => {
     const next = removeSearch(loadSearches(), q);
     saveSearches(next);
     setSearches(next);
   };
 
-  // The filter chips, once something is typed: a chip with nothing behind it cannot be pressed.
   const typed = query.trim();
   const counts = useMemo(() => {
     if (!typed) return null;
-    // Every hit, not only the first 30: a chip's count is what it would show.
     const found = actions
       .search(typed, ctx, { recent: recent.ids, counts: recent.counts, groupLabels: labels, cap: Infinity })
       .flatMap((g) => g.items);
@@ -442,11 +401,9 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
 
   const flat = results.flatMap((g) => g.items);
   const count = flat.length;
-  // Nothing is highlighted when it opens or the results change: the arrow keys (or the pointer) move there, and Enter with a query runs the first result.
   const first = flat[0]?.id;
   useEffect(() => setActive(undefined), [first, open]);
 
-  /** Keeps what is typed as a search, once a result or the last row is chosen with something written. */
   const keepSearch = () => {
     if (!query.trim()) return;
     const next = pushSearch(loadSearches(), query);
@@ -455,9 +412,7 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
   };
 
   const activate = (id: string) => {
-    // A search typed before runs again: it goes into the field, and the results follow.
     if (id.startsWith(SEARCH)) return setQuery(id.slice(SEARCH.length));
-    // The last row shows all the results of the query, and keeps it among the searches.
     if (id === ALL) {
       keepSearch();
       return setShowAll(true);
@@ -469,10 +424,8 @@ export function CommandPalette({ route, files }: { route: string; files: RepoFil
     saveRecent(next);
     setRecent(next);
     closePalette();
-    // The view closes and gives the focus back first; then the action runs (a screen change, an editor command).
     requestAnimationFrame(() => {
       const before = location.hash;
-      // A text action takes the focus back to the text first: the selection is the one it had when the palette opened.
       if (action.group === 'text' || action.group === 'section' || action.group === 'insert') editorCtx.focus();
       action.run(ctx);
       if (location.hash !== before) focusHeadingOfNextScreen();

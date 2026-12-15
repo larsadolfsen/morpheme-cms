@@ -1,4 +1,3 @@
-// The rows of a "Table": kept rectangular, at least 1 × 1, a cell one line of text (view.ts). Apart from view.ts so it can be tested.
 import { oneLine } from '../../../lib/one-line.mjs';
 
 /** @param {unknown} v */
