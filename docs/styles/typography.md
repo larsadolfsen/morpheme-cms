@@ -101,6 +101,10 @@ A theme changes a value in its `styles/global.css`. A token it doesn't set keeps
 | `--mo-sys-typescale-title-small-tracking`          | Title styles › Title Small        | `0.00625rem`                                      |
 | `--mo-sys-typescale-title-small-weight`            | Title styles › Title Small        | `500`                                             |
 
+## Line breaks
+
+Headlines, titles, and labels use `text-wrap: balance`, so a heading that wraps gets lines of nearly equal length and no single word alone on the last line. Body text keeps the browser's default wrapping.
+
 ## Read more
 
 - [Design tokens](../foundations/design-tokens.md), for how each `--mo-` token is named

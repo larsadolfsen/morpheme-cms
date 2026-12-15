@@ -1,18 +1,9 @@
-// The logo and the icons, made in the browser from an image the owner picks (BrandForm.tsx).
-//   Logo: public/logo.svg, shown next to the name on the site as a CSS mask (base.css .mo-logo-mark),
-//     so only its shape counts and it takes the site's colour. An SVG is kept with only what draws (cleanSvg); other
-//     images are put inside an SVG.
-//   Icon: public/favicon.svg (the browser tab, Google), public/favicon.ico (for what asks for that
-//     address), public/apple-touch-icon.png (the site on an iPhone home screen) and the app icons in
-//     public/editor/, drawn on the site's background colour (light mode, colors.json) with the same
-//     margins as packages/editor/scripts/editor-icons.mjs.
 import { t } from './i18n';
 import { cleanSvg } from '../lib/svg.mjs';
 
 export const LOGO = 'public/logo.svg';
 export const FAVICON = 'public/favicon.svg';
 const FAVICON_ICO = 'public/favicon.ico';
-// The PNG icons: size in pixels and the image's share of the width.
 const APP_ICONS: [string, number, number][] = [
   ['public/editor/icon-192.png', 192, 0.7],
   ['public/editor/icon-512.png', 512, 0.7],
@@ -24,17 +15,13 @@ export const BRAND_FILES = [LOGO, FAVICON, FAVICON_ICO, ...APP_ICONS.map(([path]
 
 export type Image = { image: HTMLImageElement; svg: string | null };
 
-// Opens an image (SVG, PNG, JPEG, WebP).
 export async function openImage(file: Blob): Promise<Image> {
   let svg: string | null = null;
   let blob = file;
   if (file.type === 'image/svg+xml' || (file instanceof File && /\.svg$/i.test(file.name))) {
-    // An SVG can hold code, which would run if the file was opened on the site (and could reach the editor's
-    // GitHub login there), so only what draws is kept (cleanSvg).
     svg = cleanSvg(await file.text(), { style: true })?.svg ?? null;
     if (!svg) throw new Error(t.company.brand.svgUnreadable);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    // Without a width and height an SVG has no size to draw from; give it one from its viewBox.
     const box = root
       .getAttribute('viewBox')
       ?.split(/[\s,]+/)
@@ -54,7 +41,6 @@ export async function openImage(file: Blob): Promise<Image> {
   return { image, svg };
 }
 
-// The image on a square of `px`, as large as `share` of it allows; on `bg` and in `tint` if given.
 function draw({ image }: Image, px: number, share: number, bg?: string, tint?: string): HTMLCanvasElement {
   const scale = (px * share) / Math.max(image.naturalWidth, image.naturalHeight);
   const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale];
@@ -86,25 +72,22 @@ const png = (canvas: HTMLCanvasElement) =>
     ),
   );
 
-// An ICO file with one PNG in it (`px` square), as packages/editor/scripts/editor-icons.mjs makes it.
 function ico(image: Uint8Array, px: number): Uint8Array {
   const file = new Uint8Array(22 + image.length);
   const head = new DataView(file.buffer);
-  head.setUint16(2, 1, true); // an icon
-  head.setUint16(4, 1, true); // one image
-  file[6] = file[7] = px; // width and height
-  head.setUint16(10, 1, true); // colour planes
-  head.setUint16(12, 32, true); // bits per pixel
+  head.setUint16(2, 1, true);
+  head.setUint16(4, 1, true);
+  file[6] = file[7] = px;
+  head.setUint16(10, 1, true);
+  head.setUint16(12, 32, true);
   head.setUint32(14, image.length, true);
-  head.setUint32(18, 22, true); // where the image starts
+  head.setUint32(18, 22, true);
   file.set(image, 22);
   return file;
 }
 
 const dataUrl = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/png');
 
-// Whether an image has no see-through background (its corners are solid), so that as a mask it
-// would be a plain square.
 export function solid({ image }: Image): boolean {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 32;
@@ -118,7 +101,6 @@ export function solid({ image }: Image): boolean {
   ].every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] > 250);
 }
 
-// The logo file: an SVG as it is (cleaned, openImage), another image (at most 600 px) inside an SVG.
 export function logoFile(image: Image): string {
   if (image.svg) return image.svg;
   const { naturalWidth: w, naturalHeight: h } = image.image;
@@ -132,8 +114,6 @@ export function logoFile(image: Image): string {
   );
 }
 
-// The icon files from an image, on the site's background colour (`bg`). `fromLogo`: the logo's shape in
-// the accent colour (`accent`), like the logo.
 export async function iconFiles(
   image: Image,
   fromLogo: boolean,
@@ -141,8 +121,6 @@ export async function iconFiles(
 ): Promise<{ files: Record<string, string | Uint8Array>; preview: string }> {
   const tint = fromLogo ? accent : undefined;
   const files: Record<string, string | Uint8Array> = {};
-  // The favicon: a rounded square with the image inside, nested like the one
-  // packages/editor/scripts/editor-icons.mjs reads.
   files[FAVICON] =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${BG}"/>` +
     `<svg x="8" y="8" width="48" height="48" viewBox="0 0 256 256"><image href="${dataUrl(draw(image, 256, 1, undefined, tint))}" width="256" height="256"/></svg></svg>\n`;

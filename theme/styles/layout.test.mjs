@@ -1,4 +1,3 @@
-// The layout classes (layout.css) set exactly the declarations of docs/theme-layout-classes.md: layout only, logical properties, tokens, names that start with mo-.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +5,6 @@ import postcss from 'postcss';
 
 const root = postcss.parse(readFileSync(new URL('./layout.css', import.meta.url), 'utf8'));
 
-/** The declarations of each class, `{ 'mo-row': ['display: flex', …] }`, media rules included under the class they set. */
 const classes = {};
 root.walkRules((rule) => {
   for (const sel of rule.selectors) {

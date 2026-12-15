@@ -1,8 +1,3 @@
-// Checks the site's Worker's questions to the store (packages/editor/worker/store.js): /api/store/catalog and /api/store/files/<oid>,
-// who may ask, what happens without a key, the key from the button (in D1, played by Node's SQLite) that is forgotten when
-// the store refuses it, and the store's refusals and failures. GitHub and the store are played by a fake fetch that records
-// each request; nothing goes to either.
-// Run: npm run check:worker
 import { APP_API, ICON_PACK_API, THEME_API } from '../lib/contracts.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { workerModules } from './worker-modules.mjs';
@@ -16,7 +11,6 @@ const KEY = 'site-key-for-test';
 const OID = 'a'.repeat(40);
 const BYTES = new Uint8Array([1, 2, 3, 250]);
 
-/** A fake fetch: GitHub says what `repoAccess` says for a token; the store answers with `store(url, init)`. `storeCalls` records the store's requests. */
 function world({ repoAccess = { pull: true, push: false }, store = () => new Response('{}', { status: 200 }) } = {}) {
   const storeCalls = [];
   const ask = async (url, init = {}) => {
@@ -27,7 +21,6 @@ function world({ repoAccess = { pull: true, push: false }, store = () => new Res
   return { ask, storeCalls };
 }
 
-/** D1, as much of it as the Worker uses, on an SQLite database in memory. */
 function d1() {
   const db = new DatabaseSync(':memory:');
   const statement = (sql, args = []) => ({
@@ -38,7 +31,6 @@ function d1() {
   });
   return { db, prepare: (sql) => statement(sql), batch: async (list) => Promise.all(list.map((s) => s.run())) };
 }
-/** An env with a key from the button in its database (the table is made by storeKey, as on first use). */
 async function envWithRow(key) {
   const CONSENT = d1();
   await storeKey({ CONSENT });
@@ -50,7 +42,6 @@ async function envWithRow(key) {
 const rowCount = (env) => env.CONSENT.db.prepare('SELECT COUNT(*) AS n FROM store_connection').get().n;
 
 let n = 0;
-/** A request from the editor's page; a fresh token each time (the Worker remembers what GitHub said about a token). */
 const request = (path, { signedIn = true, method = 'GET' } = {}) =>
   new Request(`https://editor.example/api/store/${path}`, {
     method,
@@ -62,7 +53,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   return { res, bytes, text: new TextDecoder().decode(bytes) };
 };
 
-// Signed out: 401, and the store is not asked.
 {
   const w = world();
   const { res } = await call(w, 'catalog', undefined, { signedIn: false });
@@ -70,7 +60,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   expect(w.storeCalls.length === 0, 'uden login blev butikken spurgt');
 }
 
-// Signed in without the right to read the repository: 403.
 {
   const w = world({ repoAccess: { pull: false, push: false } });
   const { res } = await call(w, 'catalog');
@@ -78,7 +67,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   expect(w.storeCalls.length === 0, 'without read access the store was asked');
 }
 
-// Without a key: the catalog says "not connected" and files are not found; the store is not asked.
 {
   const w = world();
   const catalog = await call(w, 'catalog', {});
@@ -88,7 +76,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   expect(w.storeCalls.length === 0, 'without a key the store was asked');
 }
 
-// With a key: one request to the catalog with the contract versions and the bearer, and the store's JSON back.
 {
   const w = world({ store: () => Response.json({ apps: [{ id: 'x' }] }) });
   const { res, text } = await call(w, 'catalog');
@@ -102,7 +89,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   expect(!text.includes(KEY), 'the catalog contained the key');
 }
 
-// MORPHEME_STORE_URL is used when set.
 {
   const w = world();
   await call(w, 'catalog', { MORPHEME_STORE_KEY: KEY, MORPHEME_STORE_URL: 'https://store.example' });
@@ -112,7 +98,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   );
 }
 
-// A file: only a 40-character oid; the bytes, content-type and cache-control go through.
 {
   const w = world();
   const bad = await call(w, 'files/xyz');
@@ -143,7 +128,6 @@ const call = async (w, path, env = { MORPHEME_STORE_KEY: KEY }, options) => {
   expect(res.status === 404, `en fil butikken ikke har gav ${res.status}, ikke 404`);
 }
 
-// The store refuses or fails: 502, and never the key.
 for (const [status, error] of [
   [401, 'store refused'],
   [403, 'store refused'],
@@ -172,8 +156,6 @@ for (const [status, error] of [
   expect(!text.includes(KEY), 'the answer to a network error contained the key');
 }
 
-// A key from the button: the store gets it as the bearer; when the store refuses it, the row goes, the catalog says
-// "not connected" and a file is not found. A key set by hand that is refused stays a 502.
 {
   const w = world();
   await call(w, 'catalog', await envWithRow('isk_row'));
@@ -198,7 +180,6 @@ for (const status of [401, 403]) {
   expect(rowCount(env) === 1, 'a key by hand that was refused deleted the row');
 }
 
-// Other methods and addresses.
 {
   const w = world();
   expect((await call(w, 'catalog', undefined, { method: 'POST' })).res.status === 405, 'POST gav ikke 405');

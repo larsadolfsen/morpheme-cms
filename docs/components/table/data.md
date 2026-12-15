@@ -13,6 +13,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
 | `componentType` | Block | Text | Yes | `DataTable` |
 | `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `sortable` | Block | Boolean | No | `true` lets a visitor sort the rows by any column. Without it, `false` |
 | `breakpoints` | Block | Object | No | The changes from a breakpoint upward |
 | `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |

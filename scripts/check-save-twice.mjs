@@ -1,7 +1,3 @@
-// A page saved twice from one editor session (Save, then Save again, then Publish) is never refused as "changed elsewhere": the
-// form takes the commit's blob ids, so the next save sends the ids git has. GitHub is a fake Worker with the real one's check
-// (worker/editor-github.js commit: each path's blob id as sent against the branch head, 409 `exists` or `changed`), in memory.
-// Run from a folder with a built site: npm run build, then `cd .morpheme/demo/site && node ../../../scripts/check-save-twice.mjs`.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -15,9 +11,8 @@ const oidOf = (text) =>
     .update(`blob ${Buffer.byteLength(text)}\0${text}`)
     .digest('hex');
 
-/** The fake repository: the files on disk, then what is committed. */
 export function fakeRepo() {
-  const written = new Map(); // path -> text | null (deleted)
+  const written = new Map();
   const answered = [];
   const read = (path) => {
     if (written.has(path)) return written.get(path);
@@ -81,8 +76,6 @@ export function fakeRepo() {
     }
     return null;
   };
-  // The Worker's autosave (worker/autosave.js flushText), for a new page (`create`, made at the first free `to`) and a draft page (the page
-  // file itself, moved to `to` when that is free): the kept text and what a flush commits.
   const kept = new Map();
   const draft = (text) => (/^status:\s*draft$/m.test(text) ? text : text.replace(/^---\n/, '---\nstatus: draft\n'));
   const names = (to) => [to, ...Array.from({ length: 8 }, (_, i) => to.replace(/\.md$/, `-${i + 2}.md`))];
@@ -118,8 +111,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     'src/content/pages/old-scheduled.md',
     '---\ntitle: "Old scheduled"\nstatus: scheduled\npublishAt: "2099-01-01T08:00"\n---\n\nText\n',
   );
-  // A post that is not on the blog (`unlisted: true`) and one stored as Hidden (`status: unlisted`, 0.16) are saved twice and published: each
-  // keeps `unlisted: true`, with no `status`, and is never refused.
   for (const [name, front] of [
     ['hidden-now', 'unlisted: true'],
     ['hidden-old', 'status: unlisted'],
@@ -178,7 +169,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       .getByRole('button', { name: 'Cancel' })
       .click({ timeout: 1500 })
       .catch(() => {});
-  // The phone is left (the tab hidden) and opened again: the Worker's autosave moves the text to git meanwhile.
   const visible = (state) =>
     page.evaluate((state) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
@@ -204,7 +194,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await closeDialog();
   };
 
-  // A page stored as Scheduled (an older site) can be edited and saved, as a draft and as published, on a phone: its status is accepted.
   const old = 'src/content/pages/old-scheduled.md';
   await page.goto(`${site}/editor/#${old}`);
   const opened = await page.waitForSelector('[contenteditable=true]', { timeout: 15_000 }).then(
@@ -239,7 +228,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       fail.push(`${name} was not saved as not on the blog: ${JSON.stringify(saved.slice(0, 200))}`);
   }
 
-  // A new page, the tab hidden after a few words (the Worker makes the draft page file), then Save twice and Publish.
   await page.goto(`${site}/editor/#new/pages`);
   await page.waitForSelector('[contenteditable=true]');
   await type('From us to you');
@@ -254,7 +242,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await type(' three');
   await press('Publish', 'Publish');
 
-  // A real concurrent edit is still reported: the file changes elsewhere, and the next save is refused.
   const file = [...repo.written.keys()].find((k) => k.includes('new-page') && repo.written.get(k) !== null);
   repo.written.set(file, `${repo.read(file)}\nsomeone else\n`);
   await type(' mine');

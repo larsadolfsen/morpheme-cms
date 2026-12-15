@@ -1,24 +1,3 @@
-// A navigation rail (m3.material.io/components/navigation-rail, M3 Expressive; .mo-nav-rail in ../styles/ui/navigation-rail.css):
-// the main destinations down the side of a larger screen (NavigationRail, a <nav> with its name, `label`), collapsed
-// (each destination's icon over its label) or expanded (`expanded`: the icon and the label side by side), with its menu
-// button at the top (`menuLabel`, which expands and collapses it: on the site navigationRail.script.ts) and evt. the
-// screen's main action under it (`fab`: an extended FAB, ExtendedFab, with only its icon while the rail is collapsed).
-// Material's two configurations of the expanded rail: its modality (`modality`: `standard`, the default, beside the
-// content, which makes room for it, or `modal`, over the page with a scrim behind it, which closes it, as Escape does)
-// and its behaviour (`expandedBehavior`: `collapse`, the default, back into the collapsed rail, or `hide`, nothing while
-// it is collapsed; then a button elsewhere opens it: an icon button with data-navigation-rail-menu and aria-controls,
-// the rail's id). Each destination (NavigationRailItem) has its icon, its label, `selected` (aria-current) when it is
-// the open page, and evt. a badge on the icon (`badge`: true for a dot, else the number it shows; the theme's Badge) and,
-// while the rail is expanded, a text at its end (`trailingSupporting`: how many there are). The destinations can stand in
-// sections (NavigationRailSection, M3 Expressive's), each with its name over it while the rail is expanded and a line
-// between them while it is collapsed. Evt. something under the menu button while the rail is expanded (`header`: the
-// editor's logo and the site's name). With `onExpandedChange` the rail is expanded and collapsed by whoever draws it (the
-// editor) instead of by its script; a modal one without `scrim` has none (one that expands while the mouse is over it:
-// the editor's).
-// A destination without `href` is a button (the editor's sections, which open their list).
-// Where it stands (beside the content, in a row) is the component's own; how it looks is the theme's. Links are Link (on
-// the site; in the editor only drawn). An Astro component gives its elements the classes with navigationRailClass,
-// navigationRailClasses and navigationRailItemClass.
 import type { ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
@@ -29,11 +8,9 @@ import Badge from '@theme/ui/Badge';
 export type NavigationRailModality = 'standard' | 'modal';
 export type NavigationRailExpandedBehavior = 'collapse' | 'hide';
 
-/** The rail's class, and a destination's. */
 export const navigationRailClass = 'mo-nav-rail';
 export const navigationRailItemClass = 'mo-nav-rail__item';
 
-/** The rail's classes with its expanded modality and behaviour. */
 export const navigationRailClasses = (
   modality: NavigationRailModality = 'standard',
   expandedBehavior: NavigationRailExpandedBehavior = 'collapse',
@@ -42,7 +19,6 @@ export const navigationRailClasses = (
     .filter(Boolean)
     .join(' ');
 
-/** The scrim's class, behind a modal rail while it is expanded. */
 export const navigationRailScrimClass = 'mo-nav-rail__scrim';
 
 export default function NavigationRail({
@@ -99,7 +75,6 @@ export default function NavigationRail({
       <div className="mo-nav-rail__items">{children}</div>
     </nav>
   );
-  // A modal one's scrim just before it, over the page and under the rail (navigationRail.script.ts shows it).
   return modality === 'modal' && scrim ? (
     <>
       <div className={navigationRailScrimClass} data-navigation-rail-scrim="" hidden={!expanded} />
@@ -110,7 +85,6 @@ export default function NavigationRail({
   );
 }
 
-/** Destinations under each other in a section, with its name (`label`) over them while the rail is expanded. */
 export function NavigationRailSection({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mo-nav-rail__section" role="group" aria-label={label}>
@@ -122,8 +96,6 @@ export function NavigationRailSection({ label, children }: { label: string; chil
   );
 }
 
-/** A destination, a link (or, without `href`, a button): its icon (a Phosphor name, the theme's icon, or an icon made: IconRef) and its label, `selected` when
- * it is the open page, evt. a badge on the icon, and a text at its end while the rail is expanded. */
 export function NavigationRailItem({
   href,
   icon,
@@ -152,7 +124,6 @@ export function NavigationRailItem({
       )}
     </span>
   );
-  // Without `href` a button (the editor's: a section that opens its list in the expanded rail); `selected` is aria-current.
   return href === undefined ? (
     <button type="button" className={navigationRailItemClass} aria-current={selected ? 'true' : undefined} {...rest}>
       {content}

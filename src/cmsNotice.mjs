@@ -1,5 +1,3 @@
-// The notice for the CMS's newest update from npm: maps the state to a key and version for the notifications list.
-// Exports cmsNotice; no dependencies.
 /** @returns {{ id: string, key: 'notifyDone' | 'notifyUndone' | 'notifyStuck', version: string, error: boolean } | null} */
 export function cmsNotice(update) {
   if (!update || !update.commit || !update.to) return null;

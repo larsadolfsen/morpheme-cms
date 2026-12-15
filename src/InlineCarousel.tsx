@@ -1,9 +1,3 @@
-// The Carousel block typed in place (docs/superpowers/specs/2026-11-12-inline-block-editing-design.md, section 5): its optional header and its items are typed where
-// they stand. A swiping row cannot be typed in, so the items are drawn stacked, as the site draws them when `Show all` is on: a plain item (an image or a video filling it,
-// with its brief label on it) or, in the uncontained layouts, a card (the Card component in the block's variant). An item's media (an image or a video; for a card also
-// an icon or none) is picked from its slots: each sets the item's `media` and opens its picker; with a media set a tap on it opens the picker to change or remove it. The
-// active item has its slots for the media and, in the uncontained layouts, the `Card` switch; a card also has its action area (its buttons and the next one, empty and
-// faded) and its page. The parts, the keys and what is kept are InlineItems.tsx and src/inlineRows.mjs; a new block starts with three empty, faded items, the first active.
 import { buttonClass } from '@theme/ui/Button';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { arrangement, aspectOf, FULL_SCREEN_AS_HERO, lengthOf } from '@theme/ui/carouselLayout';
@@ -25,10 +19,8 @@ import Divider from '@theme/ui/Divider';
 import Video from '@theme/blocks/video/View';
 import { Svg } from './icon';
 
-/** An item that has its media set: an icon, an image or a video. */
 const hasMedia = (item: CarouselItem) => !!(item.icon || item.image || item.video);
 
-/** An image that has loaded gives its item its own width when none is picked (the site writes it in from the image's size; the editor learns it here): its natural width / height kept within M3's range, and the row as high as its widest item allows. */
 function widen(img: HTMLImageElement) {
   if (!img.naturalWidth || !img.naturalHeight) return;
   const item = img.closest<HTMLElement>('li');
@@ -45,7 +37,6 @@ function widen(img: HTMLImageElement) {
   );
 }
 
-/** The media of an item as the site draws it, edge to edge. */
 function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   if (item.media === 'image' && item.image)
     return (
@@ -71,8 +62,6 @@ function Media({ item, own }: { item: CarouselItem; own?: boolean }) {
   return null;
 }
 
-/** The frame the site draws an item in, in px, for the page column the site has at this window: the text's width, the window less the page's 16 px gutters (the demo's and the starter's). The
- * editor's column is narrower (its own chrome), so an item wider than the column is drawn at the same ratio scaled to it (the item's `width` is `min(that, 100%)`); the others are as the site draws them. */
 function siteFrame(ul: HTMLElement, layout: string, count: number, widest: number) {
   const column = Math.max(1, window.innerWidth - 32);
   const height = lengthOf(ul, '--mo-comp-carousel-height', 320);
@@ -84,16 +73,13 @@ function siteFrame(ul: HTMLElement, layout: string, count: number, widest: numbe
     height,
   };
   const n = Math.max(1, count);
-  // A full-screen item is a viewport high on a phone: the editor draws it the column's width and the carousel's height (it would fill the screen of the editor); from 840 dp it is a hero, as on the site.
   if (layout === 'full-screen' && !matchMedia(FULL_SCREEN_AS_HERO).matches) return null;
   if (layout === 'uncontained') {
-    // M3's uncontained: 85% of the block below 35.5rem, a half and a third as it widens (the container queries of theme/styles/cards.css).
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const width = column < 35.5 * rem ? column * 0.85 : column < 49.5 * rem ? (column - gap) / 2 : (column - 2 * gap) / 3;
     return { width, height };
   }
   if (layout === 'multi-aspect-ratio') {
-    // As high as the row, never so high that the widest item is wider than the block (--mo-comp-carousel-widest).
     return { height: Math.min(height, column / widest), width: 0 };
   }
   const contained = lengthOf(ul, '--mo-comp-carousel-contained-gap', 8);
@@ -121,7 +107,6 @@ export default function InlineCarousel({
   onRow,
   onPick,
 }: InlineViewProps) {
-  // The menu of the active card's button (its target, style, icon and Remove), opened from the control on the button.
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
@@ -145,10 +130,8 @@ export default function InlineCarousel({
   const layout = layoutOf(props);
   const cardsHere = cardLayouts.includes(layout);
   const shown = shownItems(items as CarouselItemProps[], data, layout, ratioProp(props));
-  // Multi-aspect ratio: the row is as high as the theme says but never so high that its widest item is wider than the block (the site's rule, --mo-comp-carousel-widest).
   const aspectAt = (i: number) => aspectOf(shown[i]?.aspect ?? (shown[i]?.video ? 16 / 9 : undefined));
   const widest = Math.max(1, ...shown.map((s, i) => (s?.aspect || s?.video ? aspectAt(i) : 1)));
-  // The frame of an item (its width and height as the site draws it), read from the theme's tokens once the list is in the page and again when the window is resized.
   const listRef = useRef<HTMLUListElement>(null);
   const [frame, setFrame] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
@@ -160,7 +143,6 @@ export default function InlineCarousel({
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
   const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color}` : undefined;
   const more = String(sharedIn(data.site, 'carousel', shared.values).more);
-  // A new block has no stored item yet, only the empty one shown to type in (`next`): a change to it makes it the item.
   const patch = (i: number, p: Item) =>
     onChange({
       items: i >= items.length ? [...items, { title: '', ...p }] : items.map((r, j) => (j === i ? { ...r, ...p } : r)),
@@ -168,8 +150,6 @@ export default function InlineCarousel({
       focus: null,
     });
 
-  // The active card's action area: each button's text is typed on the button itself (its target, style and icon are in its menu), and the next button is always there,
-  // empty and faded (`Add button`; no fixed maximum). Backspace in an empty one drops it, Enter adds the next.
   const buttonsOf = (i: number, row: Item) => {
     const list = (Array.isArray(row.buttons) ? row.buttons : []) as Button[];
     const page = typeof row.href === 'string' && row.href !== '';
@@ -221,7 +201,6 @@ export default function InlineCarousel({
             )}
           </span>
         ))}
-        {/* A card with a page is one link (Material 3's primary action) and has no buttons: the control says so and adds none. */}
         <SiteButton
           kind="text"
           data-add-button=""
@@ -244,7 +223,6 @@ export default function InlineCarousel({
     );
   };
 
-  // What an item's media slot sets: its `media` ('' is an image), then its picker.
   const kinds = [
     ...(cardsHere ? [{ kind: 'icon', label: t.blocks.cards.mediaIcon, Icon: materialIcon('shapes') }] : []),
     { kind: '', label: t.blocks.cards.mediaImage, Icon: materialIcon('image') },
@@ -254,7 +232,6 @@ export default function InlineCarousel({
   return (
     <>
       <span className="mo-editor-inline-cards-chip">{t.blocks.carousel.label}</span>
-      {/* The carousel's optional header, typed where it stands, as the site draws it (the arrow beside it is the site's, not drawn here). Empty: no header, `Show all` under the row. */}
       <div className="mo-block-carousel__header mo-editor-inline-cards-header">
         <span className="mo-block-carousel__heading">
           <InlineField
@@ -263,7 +240,6 @@ export default function InlineCarousel({
             label={t.blocks.carousel.header}
             placeholder={t.blocks.carousel.headerPlaceholder}
             onType={(v) => onProps({ header: v })}
-            // A tap in the header makes the block the active one, as a tap in an item does.
             onFocus={() => onChange({ active: Math.max(active ?? 0, 0), focus: null })}
             onKeys={(e) => {
               if (e.key === 'Enter') e.preventDefault();
@@ -309,7 +285,6 @@ export default function InlineCarousel({
             next && 'mo-editor-inline-list-row-next',
           ];
           const label = next ? t.blocks.carousel.newItem : t.blocks.carousel.itemOf(i + 1, items.length);
-          // The slots over an active item: the media kinds and, where the layout takes cards, the Card switch.
           const slots = here && (
             <span className="mo-editor-inline-card-slots">
               {kinds.map(({ kind, label, Icon }) => (
@@ -332,7 +307,6 @@ export default function InlineCarousel({
               )}
             </span>
           );
-          // A card's image is the Card's own media box at its ratio, as the site draws it (3:2 unless set); an icon is the card's icon.
           const cardMedia =
             one?.media === 'image' && one.image ? (
               <CardMedia ratio={ratioOf(one.ratio)}>
@@ -349,7 +323,6 @@ export default function InlineCarousel({
             ) : (
               <Media item={one!} />
             );
-          // A media that is set is changed by a tap on it: its picker, to replace or remove it, and the item is the active one.
           const mediaOf = one && hasMedia(one) && (
             <div className="mo-editor-inline-card-media-box">
               <div className="mo-editor-inline-card-media-view" inert>
@@ -366,7 +339,6 @@ export default function InlineCarousel({
               />
             </div>
           );
-          // Multi-aspect ratio: the item is as wide as its own aspect, the site's rule (a picked aspect, else the image's, else a video's 16:9).
           const itemFrame =
             layout === 'multi-aspect-ratio'
               ? ({ '--mo-comp-carousel-item-aspect': String(aspectAt(i)) } as CSSProperties)
@@ -412,7 +384,6 @@ export default function InlineCarousel({
                 </SiteCard>
               </li>
             );
-          // A plain item: the media fills it, the brief label (all optional) sits on it.
           return (
             <li key={i} style={itemFrame}>
               <div

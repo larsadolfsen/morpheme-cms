@@ -1,20 +1,10 @@
-// The key the site gets from "Connect to Morpheme": kept in D1 (the binding CONSENT), asked for and removed by the editor.
-// Exposes handleConnection (/api/store/connection), storeKey(env), forgetKey(env) and STORE_URL; used by worker/index.js and worker/store.js.
-// Depends on worker/session.js (sign-in and access), worker/not-found.js (json) and @site/config (the repository). The key never leaves the Worker.
-//   GET    /api/store/connection   { connected, by?, site?, since?, mayChange }; mayChange = the editor may save the site
-//   POST   /api/store/connection   asks the store for a key (POST <store>/store/connect) and keeps it
-//   DELETE /api/store/connection   tells the store to drop the key (DELETE <store>/store/connect) and forgets it
 import { config } from '@site/config';
 import { STORE_URL } from '../lib/storeUrl.mjs';
 import { json } from './not-found.js';
 import { access, sessionToken } from './session.js';
 
-// Exported here, not from store.js, so store.js can import storeKey from this file without a cycle; store.js exports it again.
 export { STORE_URL };
 
-// The table (D1 has no migrations on deploy), as in consent.js. Each request makes it until one create has finished; only
-// then does the isolate remember it for that database. A pending create is never shared: its I/O belongs to the request
-// that started it, and if that request is cancelled the promise never settles and every later request would wait for it.
 const ready = new WeakSet();
 async function table(db) {
   if (ready.has(db)) return;
@@ -22,7 +12,6 @@ async function table(db) {
   ready.add(db);
 }
 
-/** The key the Worker asks the store with: the one set by hand (MORPHEME_STORE_KEY) first, else the one from the button; null without. */
 export async function storeKey(env) {
   if (env.MORPHEME_STORE_KEY) return { key: env.MORPHEME_STORE_KEY, by: 'hand' };
   if (!env.CONSENT) return null;
@@ -32,7 +21,6 @@ export async function storeKey(env) {
   return row ? { key: row.key, by: 'button', site: row.site, since: row.connected } : null;
 }
 
-/** Forgets the key from the button (the store no longer knows it, or the owner disconnected). */
 export async function forgetKey(env) {
   if (!env.CONSENT) return;
   await table(env.CONSENT);
@@ -86,7 +74,6 @@ export async function handleConnection(request, env, _ctx, ask = fetch) {
     return state(await storeKey(env), true);
   }
 
-  // DELETE
   if (found?.by === 'hand') return json({ error: 'set by hand' }, 409);
   if (!found) return json({ connected: false, mayChange: true });
   let res;

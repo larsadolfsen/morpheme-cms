@@ -1,6 +1,3 @@
-// The demo's Typography page shows each type style with the numbers the browser gives it (demo/public/demo-type.js). This puts the script in that
-// page's built HTML only (run by scripts/demo-build.mjs after astro builds, never by the starter or a site). It is a same-origin script,
-// which the pages' Content-Security-Policy already allows ('self'), so nothing is loosened.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

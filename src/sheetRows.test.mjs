@@ -1,5 +1,3 @@
-// The rows of a sheet are the theme's list items (ListItem, or Option, which is one): no hand-made row class for a
-// choice in a sheet (optionClass, the theme's menu item class on a button).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -17,7 +15,8 @@ test('no sheet draws its rows with optionClass or the menu item class', () => {
 
 test('Option is a ListItem', () => {
   const ui = readFileSync(new URL('ui.tsx', dir), 'utf8');
-  const option = ui.slice(ui.indexOf('export function Option('), ui.indexOf('// The menu'));
+  const start = ui.indexOf('export function Option(');
+  const option = ui.slice(start, ui.indexOf('\nexport ', start + 1));
   assert.match(option, /<ListItem\b/);
   assert.doesNotMatch(option, /<button\b/);
 });

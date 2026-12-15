@@ -1,7 +1,3 @@
-// Checks an app's promotion kind (contract 8) in a browser: the demo's two apps, `kind-dialog` (the pop-up's dialog) and `kind-sheet` (the theme's bottom sheet,
-// `export const surface = 'bottom-sheet'`), each opened by a button, on a phone and a computer. Each part sits inside `data-mo-app="<id>"`, the app's scoped CSS
-// applies to it (the box's background, the note's weight) and does not leak: the app's `p` rule (a wavy underline) reaches the app's own paragraph only, not the
-// CMS's text in the same dialog or the page's paragraphs. Run on the built site: npm run build, then `cd .morpheme/demo/site && node ../../../scripts/check-app-kinds.mjs`.
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -26,7 +22,6 @@ for (const [width, height] of [
     const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
     await page.goto(`${site}/`);
     await page.waitForTimeout(300);
-    // A button that opens the promotion, as the editor's "Open promotion" writes it.
     await page.evaluate((slug) => {
       const a = document.createElement('a');
       a.href = '#';

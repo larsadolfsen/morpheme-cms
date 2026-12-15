@@ -1,6 +1,3 @@
-// The demo editor's manifest names the build (scripts/demo-editor.mjs buildId), and the service worker's commit carries it, so a browser
-// that kept the files of an earlier build (src/cache.ts keeps them until the commit differs) loads the new ones.
-// Run: node --test scripts/demo-editor.test.mjs
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

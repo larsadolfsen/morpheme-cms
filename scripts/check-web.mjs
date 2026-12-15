@@ -1,9 +1,3 @@
-// Modern Web Guidance's legacy-scan (devDependency `modern-web-guidance`, `npm run audit:web`) as a check, like check:phosphor.
-// It scans src/, theme/, pages/, lib/, worker/, starter/ and demo/ and fails on a finding that scripts/web-allowlist.json does not know,
-// and on an allowlist entry that no longer matches (so the list only shrinks). An entry is `<folder>/<file>|<rule id>` with `max` (how many
-// findings the file may have now, never more) and `why` (every entry needs a reason). Line numbers are not part of a key: they move.
-// Run: npm run check:web, or node scripts/check-web.mjs; `--list` prints the current counts as the allowlist's lines.
-// Depends on: modern-web-guidance (devDependency).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +17,6 @@ export function countsOf(folder, json) {
   return counts;
 }
 
-/** Compares counts with the allowlist. Returns { problems (fail), notes (good news, never a failure) }. */
 export function compare(counts, allowlist) {
   const problems = [];
   const notes = [];

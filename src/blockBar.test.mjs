@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// blockBar.ts is TypeScript: node strips its types.
 const { blockBar, blockToolIds } = await import('./blockBar.ts');
 
 const state = (over = {}) => ({ name: 'List', actions: [], menu: [], ...over });

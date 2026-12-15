@@ -1,7 +1,3 @@
-// The blog rhythm: when the next post is due, given the date of the last one, and which post is the last. Days are
-// counted by calendar date: a post's date is a day (the front matter's `date`), kept here as that day at noon UTC, and
-// "today" is the day of `now` where the person is. Exposes `nextDue`, `isDue`, `lastPostOf` and `weeksSince`.
-// Depends on lib/status.mjs.
 import { stateOf } from '../lib/status.mjs';
 
 const DAY = 86400000;

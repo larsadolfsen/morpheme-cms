@@ -1,22 +1,3 @@
-// Owner goal (20 Nov 2026): "I want us to match md both in appearance and in naming". This check compares the Material theme's own tokens with
-// Material 3's own (scripts/m3-tokens/, the tokens-only copy made by scripts/m3-tokens.mjs), so a difference cannot come in unseen
-// (plans/2026-11-20-0-19-5-material-3-tokens.md, The check).
-//
-// What it compares: every `--mo-sys-*` and `--mo-comp-*` token that the token files of the theme (theme/styles/tokens/) declare on `:root` (a rule whose
-// selector list holds `:root` itself; the section swap and every other scoped rule is not read, `@media` and `@supports` blocks neither) and whose
-// name maps to an M3 token: `--mo-comp-search-bar-container-color` <-> `md.comp.search-bar.container.color`. Both sides are resolved:
-//  - a colour is the role it ends in (`var(--mo-sys-color-secondary-container)` <-> `md.sys.color.secondary-container`); a colour that is not a role
-//    (`transparent`, a `color-mix`) differs from M3's role;
-//  - a shape is the corner step it names (`--mo-sys-shape-corner-large` <-> `md.sys.shape.corner.large`), or the same size in px;
-//  - a measure, an elevation, a font size, a line height, a tracking and an opacity is the same number (dp and points are px, rem is 16 px, `var()` and
-//    `calc()` are resolved, density's base is the value `:root` declares); a weight is the same number.
-// Where M3's data holds an Expressive value for a token (`expressive`), that one counts (skill `material-3`). The tokens M3 marks `[Deprecated]` are compared only where the theme declares them (they are not in `--report`'s missing list); a palette tone (`md.ref.palette.*`) is compared by name, as `@ref:<tone>`.
-// Roles and numbers are the same in light and dark in M3's data, so one resolved value is compared.
-//
-// What fails: a difference that is not in scripts/m3-tokens.allow.mjs, and an entry of it that no longer differs exactly as written, so the list only
-// shrinks. `--report` (never failing) lists the M3 tokens no `--mo-` token of the theme carries the name of, and `--list` prints today's differences as
-// allowlist entries.
-// Run: npm run check:m3-tokens. Depends on: postcss. Tested in scripts/check-m3-tokens.test.mjs.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +8,6 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const TOKENS = join(root, 'theme/styles/tokens');
 const COPY = join(root, 'scripts/m3-tokens');
 
-// The folders in the order the theme imports them: Material's own (global.css) last, so its value wins where two files declare the same name.
 const FOLDER_ORDER = ['base', 'ui', 'lists', 'cards', 'layout', 'blocks', 'type', 'material'];
 
 const walk = (dir) =>
@@ -49,7 +29,6 @@ export function tokenFiles(dir = TOKENS) {
     .sort((a, b) => rank(a) - rank(b));
 }
 
-/** The selector list holds `:root` itself (`:where(:root)` is the same element, with no specificity). */
 const hasRoot = (selector) => selector.split(',').some((s) => s.trim() === ':root' || s.trim() === ':where(:root)');
 
 /** The `--mo-sys-*` and `--mo-comp-*` tokens declared on `:root` in the given CSS texts: name -> value text. @param {string[]} texts */
@@ -67,7 +46,7 @@ export function declaredOnRoot(texts) {
       const rule = decl.parent;
       if (rule?.type !== 'rule' || !hasRoot(rule.selector)) return;
       for (let p = rule.parent; p && p.type !== 'root'; p = p.parent) {
-        if (p.type === 'atrule' && p.name !== 'layer') return; // @media, @supports, @container: scoped, not compared
+        if (p.type === 'atrule' && p.name !== 'layer') return;
         if (p.type !== 'atrule') return;
       }
       map.set(decl.prop, decl.value.replace(/\s+/g, ' ').trim());
@@ -76,13 +55,9 @@ export function declaredOnRoot(texts) {
   return map;
 }
 
-// ---------- reading the value ----------
-
 const ROLE = /^--mo-sys-color-([a-z0-9-]+)$/;
 const STEP = /^--mo-sys-shape-corner-([a-z0-9-]+)$/;
-/** A palette tone (`--mo-ref-palette-neutral-variant20`, M3's `md.ref.palette.neutral-variant20`): the site's colours make it at build, so a stylesheet may not declare it; the name is the value. */
 const PALETTE = /^--mo-ref-palette-([a-z0-9-]+)$/;
-/** An elevation level's shadow token (`--mo-sys-elevation-level2-shadow`, or its `-rest-shadow`) is that level (M3's `md.sys.elevation.levelN`, in dp). */
 const LEVEL = /^--mo-sys-elevation-level([0-5])-(?:rest-)?shadow$/;
 const ELEVATION_DP = [0, 1, 3, 6, 8, 12];
 
@@ -202,9 +177,6 @@ export function evaluate(text) {
   return v && pos === s.length ? v : null;
 }
 
-// ---------- M3's side ----------
-
-/** M3's tokens from the copy: name -> {type, ref, value (Expressive where it differs), shape}. Only `md.sys` and `md.comp`; a `[Deprecated]` group is kept and flagged (`deprecated`). */
 export function loadM3(dir = COPY) {
   const tokens = new Map();
   for (const f of readdirSync(dir).filter((f) => /^md\.(sys|comp)\..*\.json$/.test(f))) {
@@ -229,22 +201,12 @@ export function loadM3(dir = COPY) {
   return tokens;
 }
 
-/**
- * Where the theme's part is M3 Expressive's, not the baseline's (the names are M3's since batch 2 of 0.19.6, so these prefixes are the plain ones): the theme's
- * `nav-bar` is Expressive's flexible one (64 dp, the baseline `navigation-bar` says 80), its `nav-rail` the collapsed `nav-rail` (96 dp), and its button M3 Expressive's
- * *small* (40 dp). Each pair is [M3's prefix, the theme's prefix]; the baseline set of the same
- * theme name is then not compared.
- */
 export const EXPRESSIVE = [
   ['md.comp.nav-bar.', '--mo-comp-nav-bar-'],
   ['md.comp.nav-rail.collapsed.', '--mo-comp-nav-rail-collapsed-'],
   ['md.comp.button.small.', '--mo-comp-button-small-'],
-  // One token each, where the theme's part is the Expressive set's, not the baseline's (batch 7): the menu is Expressive's `menus` (large corners, 44 dp rows; the
-  // baseline `menu` says extra-small and 48), the docked search view is the contained style (results in medium corners; the baseline token is the divided style's
-  // one container, extra-large), and the side sheet's token is drawn by the modal sheet (16 dp towards the page; the docked token says none).
   ['md.comp.menus.container.shape', '--mo-comp-menus-container-shape'],
   ['md.comp.menus.menu-item.height', '--mo-comp-menus-menu-item-height'],
-  // The standard colours of the same set: `surface-container-low` (the baseline says `surface-container`) and the chosen item on the tertiary container (the baseline: secondary).
   ['md.comp.menus.standard.container.color', '--mo-comp-menus-standard-container-color'],
   ['md.comp.menus.standard.menu-item.selected.container.color', '--mo-comp-menus-standard-menu-item-selected-container-color'],
   ['md.comp.menus.standard.menu-item.selected.label-text.color', '--mo-comp-menus-standard-menu-item-selected-label-text-color'],
@@ -253,7 +215,6 @@ export const EXPRESSIVE = [
 ];
 const EXPRESSIVE_THEME_PREFIXES = EXPRESSIVE.map(([, theme]) => theme);
 
-/** The theme's name of an M3 token, or null for a baseline token whose theme name an Expressive set has. */
 export const themeName = (m3Name) => {
   const alias = EXPRESSIVE.find(([m3]) => m3Name.startsWith(m3));
   if (alias) return alias[1] + m3Name.slice(alias[0].length).replaceAll('.', '-');
@@ -275,7 +236,6 @@ const kindOf = (type) =>
 
 const fmt = (n) => String(Math.round(n * 1000) / 1000);
 
-/** M3's value as text: `@role:x`, `@shape:x`, a px number, an opacity or a weight, or null when the token is not compared (no role, an axis, a composite …). */
 function m3Text(t) {
   if (t.type === 'COLOR') {
     const role = (t.chain ?? []).slice(1).find((c) => /^md\.sys\.color\./.test(c));
@@ -284,7 +244,6 @@ function m3Text(t) {
     return tone ? `@ref:${tone.slice('md.ref.palette.'.length)}` : null;
   }
   if (t.type === 'SHAPE') {
-    // `extra-large.top` is the extra-large step on the top corners only: the same step.
     if (t.ref && /^md\.sys\.shape\.corner\./.test(t.ref)) return `@shape:${t.ref.slice('md.sys.shape.corner.'.length).split('.')[0]}`;
     if (typeof t.value === 'number') return fmt(t.value);
     return null;
@@ -293,13 +252,10 @@ function m3Text(t) {
   return null;
 }
 
-/** The theme's value as the same kind of text; `?` + the written value when it cannot be read. */
 function themeText(t, value, map, roles, steps, cornerPx) {
   let resolved = resolveVars(value, map, roles, steps);
   if (resolved === null) return '?' + value;
-  // A width that is capped to the screen (`min(22.5rem, calc(100vw - 3.5rem))`) is its cap on any screen wide enough to reach it.
   resolved = resolved.replace(/min\(([^,()]+),\s*calc\([^()]*(?:vw|vh|%)[^()]*\)\)/g, '$1');
-  // A role at an opacity over nothing is the role; M3 holds the opacity in its own token (the drag handle's 0.4).
   if (t.type === 'COLOR') resolved = resolved.replace(/^color-mix\(in srgb, (@role:[a-z0-9-]+) [\d.]+%, transparent\)$/, '$1');
   if (t.type === 'COLOR')
     return /^@(role|ref):[a-z0-9-]+$/.test(resolved) ? resolved : resolved === 'transparent' ? 'transparent' : '?' + resolved;
@@ -344,15 +300,12 @@ export function compare(map, m3, stats = {}, renames = RENAMES) {
   for (const t of m3.values()) {
     const want = m3Text(t);
     if (want === null) continue;
-    // A token of M3's `[Deprecated]` groups is compared only where the theme declares it (by name or by the rename map): M3 still prints a value for it.
     for (const name of namesOf(t.token)) {
       if (!map.has(name)) continue;
       stats.compared?.add(name);
       const have = themeText(t, map.get(name), map, roles, steps, cornerPx);
-      // A corner step and a size in px (M3 writes some corners as 8 dp) are the same when the step is that size.
       const px = (x) => (x.startsWith('@shape:') ? cornerPx.get(x.slice(7)) : Number(x));
       if (have !== want && /^@shape:|^[\d.]+$/.test(have) && /^@shape:|^[\d.]+$/.test(want) && px(have) === px(want)) continue;
-      // One theme token that stands for two M3 tokens of the same value (`padding` = leading + trailing) is one difference.
       if (have !== want && !out.some((o) => o.token === name && o.theme === have && o.m3 === want))
         out.push({ token: name, kind: kindOf(t.type), theme: have, m3: want, m3Token: t.token });
     }
@@ -360,7 +313,6 @@ export function compare(map, m3, stats = {}, renames = RENAMES) {
   return out.sort((a, b) => (a.token < b.token ? -1 : 1));
 }
 
-/** The M3 tokens (of the kinds compared) whose `--mo-` name the theme does not declare on :root. */
 export function missing(map, m3, renames = RENAMES) {
   const namesOf = themeNames(renames);
   return [...m3.values()]
@@ -368,18 +320,12 @@ export function missing(map, m3, renames = RENAMES) {
     .map((t) => t.token);
 }
 
-/**
- * The `--mo-comp-*` tokens on :root that no M3 token maps to, neither by its name nor by the rename map: they are ours (scripts/m3-tokens.ours.mjs) or the
- * check fails on them. M3 tokens whose value the check cannot read (a composite, an axis) still count as mapped, so a token is never ours only because M3 holds
- * its value in a form that is not compared.
- */
 export function unmapped(map, m3, renames = RENAMES) {
   const namesOf = themeNames(renames);
   const mapped = new Set([...m3.keys()].flatMap((n) => namesOf(n)));
   return [...map.keys()].filter((n) => n.startsWith('--mo-comp-') && !mapped.has(n)).sort();
 }
 
-/** The problems of the unmapped tokens against the list of ours: a token that is not named, a named one that is mapped now or no longer declared, a rename to a token M3 lacks. */
 export function judgeOurs(map, m3, ours, renames = RENAMES) {
   const problems = [];
   const un = new Set(unmapped(map, m3, renames));
@@ -390,7 +336,6 @@ export function judgeOurs(map, m3, ours, renames = RENAMES) {
     if (named.has(e.token)) problems.push(`ours twice: ${e.token}`);
     named.add(e.token);
     if (e.token?.endsWith('*')) {
-      // A prefix (`--mo-comp-block-*`): a family of ours, as in scripts/m3-names.ours.mjs. It must still match a declared token that maps to no M3 token.
       const p = e.token.slice(0, -1);
       prefixes.push(p);
       if (![...un].some((n) => n.startsWith(p)))
@@ -414,11 +359,8 @@ export function judgeOurs(map, m3, ours, renames = RENAMES) {
   return problems;
 }
 
-// ---------- the allowlist ----------
-
 export const CLASSES = ['deviation', 'editor', 'wcag', 'fix'];
 
-/** The component batches of 0.19.5 (plans/2026-11-21-0-19-5-measured-m3-check.md, batches C and on), in the order the site uses them most. A `fix` names one. */
 export const COMPONENT_BATCHES = [
   'buttons',
   'icon buttons',
@@ -434,7 +376,6 @@ export const COMPONENT_BATCHES = [
 ];
 const validBatch = (b) => Number.isInteger(b) || COMPONENT_BATCHES.includes(b);
 
-/** The problems of a comparison against the allowlist: a difference that is not allowed, an entry that no longer differs as written, a bad entry. */
 export function judge(found, allow) {
   const problems = [];
   const key = (e) => `${e.token}`;
@@ -458,8 +399,6 @@ export function judge(found, allow) {
   for (const e of allow) if (!seen.has(key(e))) problems.push(`${e.token}: on the allowlist but no longer differs; remove the entry`);
   return problems;
 }
-
-// ---------- run ----------
 
 async function main() {
   const args = process.argv.slice(2);

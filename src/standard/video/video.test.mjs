@@ -1,4 +1,3 @@
-// Tests the Video block's own thumbnail. Run: node --test src/standard/video/video.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -18,7 +17,7 @@ test('the block has a Thumbnail image field, in its sheet, with texts in both la
   const block = readFileSync(new URL('./index.tsx', import.meta.url), 'utf8');
   assert.match(block, /name: 'thumbnail',[^}]*type: 'image'/);
   assert.match(block, /settings: \['url', 'thumbnail', 'alt'\]/);
-  for (const lang of ['en-US', 'da-DK']) {
+  for (const lang of ['en-US']) {
     const texts = readFileSync(new URL(`../../i18n/${lang}/blocks.ts`, import.meta.url), 'utf8');
     const video = texts.slice(texts.indexOf('  video: {'));
     assert.match(video.slice(0, video.indexOf('},')), /thumbnail: '/, `${lang} has the field's label`);

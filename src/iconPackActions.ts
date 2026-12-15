@@ -1,7 +1,3 @@
-// Installing, updating and removing an icon pack from the store (store.ts, docs/icon-pack-contract.md), each saved at once in its own
-// commit (iconPackChanges: src/icon-packs/<id>/ and its store.json), as a theme's are (useThemeActions in ThemeStore.tsx). Removing is never
-// refused: a site whose chosen pack is gone draws Material Symbols (packInUse in site/iconPacks.mjs), and src/data/icons.json is left as it is,
-// so installing the pack again brings it back. The editor has a pack's files at build time only, so a pack just installed is picked after the next build.
 import { useState } from 'react';
 import { busyFor } from './busyAction.mjs';
 import { ask } from './ask';
@@ -13,17 +9,12 @@ import { iconPacks } from './iconPacks';
 import { siteT, t } from './i18n';
 import { changedFiles, iconPackChanges, iconPackFolder, newer, notesSince, type ShownIconPack, type StoreRecord } from './store';
 
-// The packs installed, updated or removed while the editor is open, by their id: 'installed', 'removed' or the version updated to,
-// until the site's build has it (and the editor reloads with it).
 const changed = new Map<string, string>();
 
-/** Whether a pack is in the site now: installed and not removed since, or installed since. */
 export const iconPackInstalled = (id: string) => (changed.has(id) ? changed.get(id) !== 'removed' : iconPacks.some((x) => x.id === id));
 
-/** A pack installed from the store that the site's build does not have yet. */
 export const iconPackPending = (id: string) => changed.get(id) === 'installed' && !iconPacks.some((x) => x.id === id);
 
-/** The newer version of a pack in the store, when the store has one than the one installed (`record`: its store.json). */
 export const iconPackUpdateOf = (id: string, record: StoreRecord | undefined, catalog: ShownIconPack[] | null | 'failed') => {
   const found = record && Array.isArray(catalog) ? catalog.find((c) => c.id === id) : undefined;
   const now = changed.has(id) && changed.get(id) !== 'installed' && changed.get(id) !== 'removed' ? changed.get(id)! : record?.version;
@@ -32,7 +23,6 @@ export const iconPackUpdateOf = (id: string, record: StoreRecord | undefined, ca
 
 type PackAction = 'install' | 'update' | 'uninstall';
 
-/** Install, update and remove, each true when it was saved. `inUse`: the id of the pack the site draws with, for the question before removing it. */
 export function useIconPackActions(env: Env, inUse: () => string) {
   const [running, setRunning] = useState<{ id: string; action: PackAction; asking: boolean } | null>(null);
   const recordOf = (x: ShownIconPack): StoreRecord => ({ version: x.version, ref: x.version, files: x.files });

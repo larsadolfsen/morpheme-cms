@@ -1,6 +1,3 @@
-// The Keyboard shortcuts list (ShortcutsSheet.tsx): what it lists, and whether its dialog is open (a computer; on a phone it is a page, ShortcutsPage). The
-// rows are taken when the action runs, while the text's and the block's actions are registered. Not remembered. Exposes openShortcuts,
-// closeShortcuts, useShortcutsOpen, setShortcutRows, useShortcutRows. The open value is an openFlag.mjs flag.
 import { useSyncExternalStore } from 'react';
 import { createFlag } from './openFlag.mjs';
 

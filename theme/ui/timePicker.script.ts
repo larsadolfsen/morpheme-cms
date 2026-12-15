@@ -1,23 +1,3 @@
-// What a time picker (TimePicker.tsx) does on the site: its clock button opens the picker in its <dialog>, in the
-// middle of the screen over the scrim, drawn by TimePickerContainer.tsx with React each time something changes, so the
-// site and the editor have one drawing. On the dial a tap or a drag picks the hour (the inner ring 12–23), and then the
-// minutes; the dial is a slider, so the arrow keys move it one, Page Up and Page Down five minutes or six hours, Home
-// and End to its ends, and Enter goes on from the hours to the minutes; the boxes over it switch between them. The
-// keyboard button switches to the input mode, with a field for the hours and one for the minutes. OK writes the time
-// into the hidden input a form sends (14:30) and into the field (14.30), and fires its input and change events;
-// Annuller, Escape and a tap outside close it without. On a 12-hour clock the dial has the hours 1–12 on one ring and
-// AM and PM beside the boxes switch between the two halves of the day. The dial stands beside the boxes (horizontal)
-// as the picker's `orientation` says, else on a screen wider than it is high and low (a phone turned on its side), as
-// Material's. A time typed in the field is read when the field is left, and
-// the field is marked when it is not a time. React and the drawing are loaded the first time a picker is about to
-// open (pointed at, focused). The scroll time picker (`kind` scroll, Material's: "Swipe the scroll fields to select a time value. Values snap into
-// place when released. Tap the inactive value above or below to navigate to it."): the hours and the minutes each in a scroll field, the value
-// in the middle the selected one; it scrolls by touch, wheel and drag (CSS snaps it), a tap on a value above or below goes to it, and the
-// field is a spinbutton: up and down move to the previous and the next value, Page Up and Down five minutes or six hours, Home and End to the
-// ends, left and right between the hours and the minutes, Enter confirms; no wrap-around (Material prints none). The keyboard button
-// switches to the input mode and the swipe button back (the dial's button switches back to the dial). Placed inline (`inline`) it has no
-// dialog: it is drawn in the page and writes each time it changes, as Material's inline scroll picker. Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without
-// a time picker it does nothing.
 import type {
   TimePickerFormat,
   TimePickerKind,
@@ -39,10 +19,7 @@ export default function timePicker() {
   document.querySelectorAll<HTMLElement>('[data-time-picker]').forEach(timePickerField);
 }
 
-/** One time picker (its [data-time-picker] element) made to work: on the site by timePicker(), in the editor by the
- * TimePicker itself (with `onChange`). */
 export function timePickerField(field: HTMLElement) {
-  // Once for each picker, however often it is asked (React's effects may run twice).
   if (field.dataset.timePickerReady !== undefined) return;
   field.dataset.timePickerReady = '';
   const {
@@ -58,14 +35,11 @@ export function timePickerField(field: HTMLElement) {
     kind?: TimePickerKind;
     inline?: boolean;
   };
-  // The selector the picker starts with, and the input mode toggles back to.
   const home = kind === 'scroll' ? 'scroll' : 'dial';
   const { locale } = texts;
   const twelve = timeFormat === '12h';
-  // Beside the boxes on a screen wider than it is high and low, unless the picker says.
   const turned = matchMedia('(orientation: landscape) and (max-height: 30rem)');
   const shape = () => ({ timeFormat, kind, inline, orientation: orientation ?? (turned.matches ? 'horizontal' : 'vertical') }) as const;
-  // Inline there is no text field and no button: the picker is drawn in the page.
   const text = field.querySelector<HTMLInputElement>('[data-time-picker-text]');
   const textField = text?.closest<HTMLElement>('.mo-text-field');
   const opener = field.querySelector<HTMLButtonElement>('[data-time-picker-open]');
@@ -89,8 +63,6 @@ export function timePickerField(field: HTMLElement) {
     scrollTo(instant);
   }
 
-  // The scroll fields: each scrolled so that the value of the time is in the middle (in one step when `instant`, else smoothly unless the
-  // person has asked for less motion); the generic scroll field's (scrollFieldControl.ts).
   const valueOf = (name: ScrollField) => (name === 'hour' ? shownHour(state.hour, twelve) : state.minute);
   function scrollTo(instant = false) {
     if (state.view === 'scroll') scrollFieldsTo(dialog, instant);
@@ -106,12 +78,10 @@ export function timePickerField(field: HTMLElement) {
     if (dialog.open) return;
     state = start();
     await render(undefined, true);
-    // The headline is in the dialog now: it names the dialog until it closes (the label names it before).
     dialog.setAttribute('aria-labelledby', headlineId);
     dialog.showModal();
     document.documentElement.style.overflow = 'hidden';
     opener?.setAttribute('aria-expanded', 'true');
-    // The scroll fields are in place now that the dialog is shown (they have no size before): scrolled to the time, then focused.
     scrollTo(true);
     dialog.querySelector<HTMLElement>('[data-time-picker-dial], [data-time-picker-scroll]')?.focus({ preventScroll: true });
   }
@@ -135,7 +105,6 @@ export function timePickerField(field: HTMLElement) {
     mark(false);
   }
 
-  // Inline there is no OK: the time is written each time it changes.
   const commit = () => inline && write(timeString(state.hour, state.minute));
 
   function mark(wrong: boolean) {
@@ -144,7 +113,6 @@ export function timePickerField(field: HTMLElement) {
     else text?.removeAttribute('aria-invalid');
   }
 
-  // The hour or the minute the dial is set to (on a 12-hour clock the hour in the half of the day shown).
   function set(value: number, focus?: 'dial') {
     const half = state.hour >= 12 ? 12 : 0;
     const hour = twelve ? half + (((value % 12) + 12) % 12) : (value + 24) % 24;
@@ -152,7 +120,6 @@ export function timePickerField(field: HTMLElement) {
     void render(focus);
   }
 
-  // What is typed in the input mode, as a time (hh:mm); else what is wrong said, and null.
   function typedTime(): string | null {
     const typed = [...dialog.querySelectorAll<HTMLInputElement>('[data-time-picker-input]')].map((i) => i.value.trim());
     const [h, m] = typed.map((t) => (/^\d{1,2}$/.test(t) ? Number(t) : NaN));
@@ -165,7 +132,6 @@ export function timePickerField(field: HTMLElement) {
     return timeString(twelve ? (h % 12) + (state.hour >= 12 ? 12 : 0) : h, m);
   }
 
-  // OK: the time (or what is typed, in the input mode) written, and closed; else what is wrong said.
   function done() {
     if (state.view === 'input') {
       const time = typedTime();
@@ -179,7 +145,6 @@ export function timePickerField(field: HTMLElement) {
 
   opener?.addEventListener('click', () => void open());
 
-  // A time typed in the field, read when it is left.
   text?.addEventListener('change', () => {
     const typed = text.value.trim();
     if (!typed) return write('');
@@ -196,7 +161,6 @@ export function timePickerField(field: HTMLElement) {
       state = { ...state, selecting: action };
       return void render();
     }
-    // AM or PM: the same hour in the other half of the day (what is typed in the input mode kept).
     if (action === 'am' || action === 'pm') {
       const typed =
         state.view === 'input' ? [...dialog.querySelectorAll<HTMLInputElement>('[data-time-picker-input]')].map((i) => i.value) : undefined;
@@ -204,7 +168,6 @@ export function timePickerField(field: HTMLElement) {
       commit();
       return void render();
     }
-    // The keyboard button: the input mode; from it back to the selector the picker started with (the clock or the swipe button).
     if (action === 'mode') {
       state =
         state.view !== 'input'
@@ -221,8 +184,6 @@ export function timePickerField(field: HTMLElement) {
     if (action === 'ok') return done();
   });
 
-  // The scroll fields: swiping, dragging, tapping a value and the up and down keys are the generic scroll field's (scrollFieldControl.ts); a value picked is the
-  // time's hour or minute. While a field still scrolls the new value is only kept (drawn by the control); the picker writes and draws when it has come to rest.
   scrollFieldControl(dialog, {
     onChange: (list, value, settled) => {
       const name = list.dataset.timePickerScroll as ScrollField | undefined;
@@ -238,14 +199,12 @@ export function timePickerField(field: HTMLElement) {
       return name === 'hour' && twelve ? `${value} ${state.hour >= 12 ? texts.pm : texts.am}` : twoDigits(Number(value));
     },
     page: (list) => pageOf(list.dataset.timePickerScroll as ScrollField),
-    // Enter on a field: the time is picked (inline there is no OK).
     onEnter: (_list, e) => {
       e.preventDefault();
       if (!inline) done();
     },
   });
 
-  // The dial: the number under the pointer, by its angle from the top and, for the hours, its ring.
   function valueAt(dial: HTMLElement, e: PointerEvent): number {
     const box = dial.getBoundingClientRect();
     const x = e.clientX - box.left - box.width / 2;
@@ -274,7 +233,6 @@ export function timePickerField(field: HTMLElement) {
   const endDrag = () => {
     if (!dragging) return;
     dragging = false;
-    // From the hours on to the minutes, as M3's dial.
     if (state.selecting === 'hour') {
       state = { ...state, selecting: 'minute' };
       void render('dial');
@@ -309,7 +267,6 @@ export function timePickerField(field: HTMLElement) {
       }
       return;
     }
-    // A scroll field: left and right move between the hours and the minutes (up and down, and the other keys, are scrollFieldControl's).
     const scroller = target.closest<HTMLElement>('[data-time-picker-scroll]');
     if (scroller && state.view === 'scroll') {
       const sideways = fieldAfterArrow(scroller.dataset.timePickerScroll as ScrollField, e.key);
@@ -320,7 +277,6 @@ export function timePickerField(field: HTMLElement) {
     }
   });
 
-  // The input mode: only digits, and on to the minutes when the hours have two.
   dialog.addEventListener('input', (e) => {
     const field = e.target as HTMLInputElement;
     if (!field.matches('[data-time-picker-input]')) return;
@@ -329,14 +285,11 @@ export function timePickerField(field: HTMLElement) {
       dialog.querySelector<HTMLInputElement>('[data-time-picker-input="1"]')?.select();
   });
 
-  // Escape.
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
   });
 
-  // Inline the picker is drawn at once, in the page, from the time of the form field (else now as the starting position: the form field stays
-  // empty until the person changes the time, so a form never posts a time nobody chose).
   if (inline) {
     state = start();
     void drawing().then(() => render(undefined, true));

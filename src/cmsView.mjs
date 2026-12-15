@@ -1,7 +1,3 @@
-// Transforms CMS status into a view for the update page.
-// Exposes cmsView and DONE_SHOWN.
-// Depends on cms-version for version comparison.
-
 import { compareVersions } from '../lib/cms-version.mjs';
 import { blockedUpdate } from './cmsBlocked.mjs';
 
@@ -17,9 +13,7 @@ export function cmsView(status, now = Date.now()) {
       if (compareVersions(status.checked.latest, running) === 1) {
         latest = status.checked.latest;
       }
-    } catch {
-      // Pre-release or invalid version, ignore
-    }
+    } catch {}
   }
 
   let notes = [];
@@ -27,16 +21,12 @@ export function cmsView(status, now = Date.now()) {
     notes = [...status.notes];
     try {
       notes.sort((a, b) => compareVersions(b.version, a.version));
-    } catch {
-      // Keep original order if sorting fails
-    }
+    } catch {}
   }
 
   const state = status.update?.state;
   const busy = state === 'trying' || state === 'waiting' || state === 'undoing';
 
-  // The newer version failed on its trial branch or in its build: why, the build's link and when it is tried again (24 hours after the try).
-  // The Try again button tries it at once.
   let failed = null;
   if (latest !== null) {
     const record = (status.failed ?? []).find((f) => f.version === latest);

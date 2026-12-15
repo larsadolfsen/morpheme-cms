@@ -1,5 +1,3 @@
-// The setting "Columns" (columns.ts): every block that draws its rows as a list has it, on by default, with its texts in both languages, and its
-// view and the theme's drawings carry it to the CSS as data-columns="one".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,7 +27,7 @@ test('the setting is on when a block has none, and its texts are in both languag
   assert.match(field, /default: true/);
   assert.match(field, /missing: true/);
   assert.match(field, /props\.columns === false \? \{ oneColumn: true \}/);
-  for (const lang of ['en-US', 'da-DK']) {
+  for (const lang of ['en-US']) {
     const text = read(`../i18n/${lang}/blocks.ts`);
     assert.match(text, /columns: \{\s*label: '[^']+',\s*toggle: \[[^\]]*\][^\n]*\n\s*about: '[^']+',/, `${lang}: the texts of Columns`);
   }

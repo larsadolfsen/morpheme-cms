@@ -1,5 +1,3 @@
-// The site frame's parts on "UI components": header menu, drawer head, footer, action bar and logo.
-// Exposes FrameParts (default); each part is a Part with its coverage mark and no drawing.
 import { Part } from './PartsShown';
 import { t } from './i18n';
 

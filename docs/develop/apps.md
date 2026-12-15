@@ -122,9 +122,10 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `finish` | Takes the provider's answer, and returns the provider's user ID and the person's email |
 | `signOut` | Ends the session |
 
-- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](editor.md#roles)
+- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](../foundations/content-types.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
-- **Providers:** GitHub is the first implementation. Another provider, like Google, is a new implementation, and nothing else in the CMS changes
+- **Providers:** GitHub is the first implementation. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
+- **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
 - **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
 
 ## app.json
@@ -166,6 +167,10 @@ An app draws with the theme's components, like `FilledCard`, and reads only the 
 
 Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. Price cards and testimonials are two of them.
 
+### A side sheet from an app
+
+An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
@@ -198,7 +203,6 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 - [Data](data.md), for how the content a block shows is stored and saved
 - [Blocks](blocks.md), for the kinds of blocks and the components that show their entries
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
-- [Editor](editor.md), for where an app's pages, widgets and settings appear
 - [CLI](cli.md), for the commands that build the site and run the apps' after-build steps
 
 ## What's missing

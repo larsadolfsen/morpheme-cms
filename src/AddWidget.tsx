@@ -1,8 +1,3 @@
-// "Add widget" in the start screen's edit mode (DashboardGrid.tsx): the widgets there are to place, in the editor's sheet
-// (BottomSheet). The CMS's widgets come first, then a group per app; a group's name is its title when there is more than one
-// group. Each widget is a row with its icon, its name (headline) and its hint (supporting text). A tap on a row calls onPick
-// with the widget's full id and closes the sheet; the same widget may be added again. `open` shows the sheet (showModal);
-// onClose tells the parent that it closed, however (Esc, the cross, a tap outside).
 import { useEffect, useRef } from 'react';
 import { siteText, t } from './i18n';
 import type { WidgetGroup } from './widgets';

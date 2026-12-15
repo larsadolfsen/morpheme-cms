@@ -1,6 +1,3 @@
-// The tags of one file in Filer and how they change: its own tags and the tags removed from it.
-// A page's tags reach the file only when it is inserted (tagsFor). Also its base alternative text, its decorative mark and its caption
-// (withAltText). Pure; used by fileRecords.mjs, MediaTags.tsx and MediaAlt.tsx.
 /**
  * @typedef {{ name: string; url: string; source: string }} FileCredit Who an image is credited to: the photographer, their page and the source it came from (an app's media provider).
  * @typedef {{ src: string; categories: string[]; removed: string[]; alt?: string; decorative?: boolean; caption?: string; credit?: FileCredit }} FileRecord The `alt` is the image's base text, every use starts from it; `decorative`: the image is only decoration in every use that has no text of its own; `caption`: a line under the image where a block shows one.

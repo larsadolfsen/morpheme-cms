@@ -1,7 +1,6 @@
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, site } from './support/context.mjs';
 
-/** Density on "Account": Medium and Small (no Large since 0.19.5) set data-density on <html> and are kept on the account (PUT /api/settings) and in this browser (editor-density), the head script sets it again before the page is drawn, the account's step replaces the browser's copy, and a stored Large is read as Medium. */
 async function checkDensitySetting(width, height) {
   const sent = [];
   let kept = null;
@@ -30,19 +29,16 @@ async function checkDensitySetting(width, height) {
   }
   if (sent.map((b) => b.density).join() !== 'small,medium')
     problems.push(`${width}px density setting: the account got ${JSON.stringify(sent)}, not small, medium`);
-  // The head script, before the page is drawn: a copy in the browser is on <html> at once.
   await page.evaluate(() => localStorage.setItem('editor-density', 'small'));
   await page.reload({ waitUntil: 'commit' });
   await page.waitForFunction(() => document.documentElement.dataset.density, null, { timeout: 5000 }).catch(() => {});
   if ((await attribute()) !== '-1')
     problems.push(`${width}px density setting: after a reload the copy in the browser did not give data-density -1`);
-  // The account's step replaces the copy.
   kept = 'medium';
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.density === '0', null, { timeout: 10000 }).catch(() => {});
   if ((await attribute()) !== '0' || (await stored()) !== null)
     problems.push(`${width}px density setting: the account's Medium did not replace the copy (${await attribute()}, ${await stored()})`);
-  // A Large kept before 0.19.5 (on the account or in this browser) is Medium, and the editor loads.
   kept = 'large';
   await page.evaluate(() => localStorage.setItem('editor-density', 'large'));
   await page.reload();
@@ -52,7 +48,6 @@ async function checkDensitySetting(width, height) {
   await page.close();
 }
 
-/** The parts read density (theme/styles/ui.css): from Medium down to -3 a button, a chip, a connected button, a text field and a menu item are 4 px lower a step (the chip 2 px a side), a list row follows the same step but never goes below the target, a target keeps its size (an invisible area of at least --mo-sys-target-size, 48 on a phone and 44 on a computer), a part in the page editing area does not follow the person's step and a part in a row that picks the density never changes. Small is the person's step (data-density -1); -2 and -3 are a theme's own step (--mo-sys-density-base), which no editor setting offers yet. */
 async function checkDensityParts(width, height, touch) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density parts: ${e.message}`));
@@ -91,7 +86,6 @@ async function checkDensityParts(width, height, touch) {
       },
       [attr, base, parts],
     );
-  // The steps 0, -1 (the person's Small), -2 and -3 (a theme's step).
   const steps = [await measure('0', null), await measure('-1', null), await measure(null, '-2'), await measure(null, '-3')];
   const names = ['Medium', 'Small', '-2', '-3'];
   const target = steps[0].target;
@@ -105,20 +99,17 @@ async function checkDensityParts(width, height, touch) {
       h.every((v, i) => i === 0 || h[i - 1] - v === 4),
     );
   }
-  // The row: 4 px a step, never below the target.
   const rows = sizes('screen/row');
   expect(
     `a list row is ${rows.join(' / ')} px at ${names.join(' / ')}, not 4 px apart down to the target ${target}`,
     rows.every((v, i) => v === Math.max(target, rows[0] - 4 * i)),
   );
-  // A target keeps its size: the part or its invisible area is at least --mo-sys-target-size, at every step.
   for (const [i, m] of steps.entries())
     for (const part of ['button', 'chip', 'segment'])
       expect(
         `${part} at ${names[i]} has a target of ${Math.max(...m[`screen/${part}`])} px, below ${target}`,
         Math.max(...m[`screen/${part}`]) >= target,
       );
-  // The page editing area follows the theme's step, not the person's: Small changes nothing in it. A row that picks the density never changes.
   for (const part of ['button', 'chip', 'segment', 'field', 'row', 'menu-item']) {
     expect(
       `${part} in the page editing area is ${steps[0][`content/${part}`][0]} px at Medium and ${steps[1][`content/${part}`][0]} px at Small, not the same`,
@@ -127,8 +118,6 @@ async function checkDensityParts(width, height, touch) {
     const fixed = steps.map((m) => m[`fixed/${part}`][0]);
     expect(`${part} in a row that picks the density is ${fixed.join(' / ')} px, not the same at every step`, new Set(fixed).size === 1);
   }
-  // A dialog and a snackbar alert a person, and everything in them stays at Medium (M3, Density: "Don't increase the density in components that
-  // alert a person of changes, such as snackbars or dialogs"): a part in them is as high at -3 as at Medium.
   for (const where of ['dialog', 'snackbar'])
     for (const part of ['button', 'chip', 'segment', 'field', 'row', 'menu-item']) {
       const h = steps.map((m) => m[`${where}/${part}`][0]);
@@ -137,7 +126,6 @@ async function checkDensityParts(width, height, touch) {
   await page.close();
 }
 
-/** The editor's layout gaps follow density (src/editor.css): the space between stacked sections (space-y, the margins above and below, a column's gap) and the screen's top padding change 4 px at Small, the side padding never changes, a theme's step below Small does not go further, and in the page editing area and in a row that picks the density nothing changes. */
 async function checkDensityLayout(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density layout: ${e.message}`));
@@ -216,7 +204,6 @@ async function checkDensityLayout(width, height) {
   await page.close();
 }
 
-/** A table's rows read density (theme/styles/blocks.css, the data-heavy step): the body row is 52 px at Medium and the header row 56, 4 px a step down to -3 (header 44, row 40); in a row that picks the density it is the same at every step, and in the page editing area Small changes nothing. */
 async function checkDensityTable(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density table: ${e.message}`));
@@ -275,7 +262,6 @@ async function checkDensityTable(width, height) {
   await page.close();
 }
 
-/** Density on the editor's screens (spec: docs/superpowers/specs/2026-11-13-density-design.md, checks): the main screens open at Small and at a theme's -2 and -3 (Medium is what "screens" checks) without an error and without the page scrolling sideways, on a phone and a computer; and the colours of the parts do not depend on density (a row, a button, a chip and a field have the same text and surface colour at every step), which is why check:contrast (CONTRAST_DENSITY=-1 for Small, by hand) needs no run of its own in CI. */
 async function checkDensityScreens(width, height) {
   const label = `${width}px density screens`;
   const phone = width < 600;
@@ -335,7 +321,6 @@ async function checkDensityScreens(width, height) {
   await page.close();
 }
 
-/** The UI components page (/ui/) is a route only on a site that sets `componentsPath` (the demo, morpheme-staging; pages/components.astro): the starter has none, so a unit that reads it skips there, like the units that need the demo's Blocks pages. */
 async function openUiPage(page, label) {
   const response = await page.goto(`${site}/ui/`, { waitUntil: 'networkidle' });
   if (response && response.status() === 404) {
@@ -345,7 +330,6 @@ async function openUiPage(page, label) {
   return true;
 }
 
-/** A tap never lands on the wrong control (owner, 21 Nov 2026: at -3 on a phone the invisible target of "Several lines 1" covered the chip above it). On the theme's UI components page (/ui/) at a theme's -3, on a phone (touch, target 48) and a computer (mouse, target 44), every visible control is hit at 9 points (the four corners, the four edge middles and the centre, 1 px inside its box): what answers there is the control, or something in it, or no other control. An area of a control that reaches into its neighbour (target-size.css, --mo-sys-target-gap) fails this. A control that is fixed or sticky on the page (the page's own jump button) lies over what is under it by design and is not counted. */
 async function checkDensityTargets(width, height, touch) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density targets: ${e.message}`));
@@ -354,7 +338,6 @@ async function checkDensityTargets(width, height, touch) {
     content:
       ':root { --mo-sys-density-base: -3 !important } *, ::before, ::after { animation: none !important; transition: none !important }',
   });
-  // The page draws its parts as they come into view: go down it once, so every one is there.
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total + height; y += height - 100) {
     await page.evaluate((y) => scrollTo(0, y), y);
@@ -396,7 +379,6 @@ async function checkDensityTargets(width, height, touch) {
     }
     return { count, wrong };
   });
-  // The page does not clip what sticks out (src/editor.css, html:has(.mo-ui-components)): a part wider than the screen is a sideways scroll, and fails here.
   const scrolls = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (scrolls > 0)
     problems.push(`${width}px density targets: /ui/ scrolls sideways by ${scrolls} px (a part or the gallery is wider than the screen)`);
@@ -413,7 +395,6 @@ async function checkDensityTargets(width, height, touch) {
   await page.close();
 }
 
-/** A chip row that scrolls sideways shows the focus ring of the chip Tab reaches whole (owner, 21 Nov 2026: the row stayed put and the right side of the ring was cut off): on /ui/, on a phone and a computer, light and dark, Tab goes through every row that scrolls (.mo-chip__set-scroll), and after each press the ring of the focused chip (its outline's width and offset round its box) lies inside the visible box of the row. */
 async function checkChipRowFocus(width, height, scheme) {
   const touch = width < 600;
   const label = `${width}px ${scheme} chip row focus`;
@@ -471,7 +452,6 @@ async function checkChipRowFocus(width, height, scheme) {
   await page.close();
 }
 
-/** The density variables (theme/styles/base.css) work in the browser: a person's step (data-density on <html>) and a theme's step add up and are clamped to 0 down to -3, and a part's calc() gives its default at 0 and 4px per step. */
 async function checkDensity(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density: ${e.message}`));
@@ -487,7 +467,6 @@ async function checkDensity(width, height) {
         probe.style.height = 'calc(52px + var(--mo-sys-density) * var(--mo-sys-density-step))';
         document.body.append(probe);
         const style = getComputedStyle(root);
-        // A variable's text is not resolved (clamp(…)): a margin of 1px per step is, and may be negative.
         const step = (name) => {
           probe.style.marginLeft = `calc(var(${name}) * 1px)`;
           return parseFloat(getComputedStyle(probe).marginLeft);
@@ -506,7 +485,6 @@ async function checkDensity(width, height) {
       },
       [attr, base],
     );
-  // [data-density, the theme's step, the step, a 52px row]: 0 down to -3 (Large went in 0.19.5, so a stale '1' and a positive theme step read as Medium)
   const cases = [
     [null, '0', 0, 52],
     ['0', '0', 0, 52],
@@ -532,7 +510,6 @@ async function checkDensity(width, height) {
   await page.close();
 }
 
-/** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
 async function checkTextButtons(width, height, scheme, where) {
   const touch = width < 600;
   const label = `${width}px ${scheme} text buttons (${where})`;
@@ -602,7 +579,6 @@ async function checkTextButtons(width, height, scheme, where) {
           `${label}: ${name} #${i} label is ${seen.font}/${seen.weight}, another text button has ${reference.font}/${reference.weight}`,
         );
     }
-    // Tab reaches it: focus the control before it, press Tab, and the ring (:focus-visible) is drawn.
     await page.evaluate(() => document.activeElement?.blur?.());
     await buttons.first().focus();
     await page.keyboard.press('Shift+Tab');
@@ -618,7 +594,6 @@ async function checkTextButtons(width, height, scheme, where) {
   await page.close();
 }
 
-/** A danger button (`tone="error"`, owner, 26 Nov 2026; docs/material-deviations.md, TB6) is drawn in the error role: outlined, its label and its 1 px edge are `error`; filled, its container is `error` and its label `on-error`. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, and a keyboard's Tab gives it a focus ring. */
 async function checkErrorTone(width, height, scheme, where) {
   const touch = width < 600;
   const label = `${width}px ${scheme} error tone (${where})`;
@@ -678,7 +653,6 @@ async function checkErrorTone(width, height, scheme, where) {
       if (seen.color !== seen.onError) problems.push(`${label}: filled label is ${seen.color}, not on-error ${seen.onError}`);
     }
     if (kind === 'outlined' && !touch) {
-      // The state layers take the label colour: the error role at the hover opacity, never the primary.
       await button.hover();
       await page.waitForTimeout(800);
       const hov = await button.evaluate((el) => {
@@ -707,7 +681,6 @@ async function checkErrorTone(width, height, scheme, where) {
     if (!ring) problems.push(`${label}: ${kind} error button shows no focus ring for the keyboard`);
   }
   if (where === 'editor') {
-    // The image field's Remove only empties a field before saving: it stays a text button, not red.
     await page.evaluate(() => (location.hash = '#developer/parts/editor'));
     await page
       .locator('.mo-editor-image-pick')

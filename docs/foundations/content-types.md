@@ -147,8 +147,39 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 
 - **Public:** the JSON-LD publishes a `Person` as the post's `author`
 - **Account:** a person who can sign in has `email`, `role`, and `identifier`, the sign-in provider's user ID, on the same `Person`. Those fields are private. `role` refers to a `Role` row by its `@id`, like `{ "@id": "editor" }`. See [Public and private](data-model.md#public-and-private)
-- **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](../develop/editor.md#roles)
+- **Roles:** each role is a row of its own, a `Role` with a `roleName` and its `permissions`. Every site has three, with fixed `@id`s: `admin`, `editor`, and `writer`. An app can add more. See [Roles](#roles)
 - **Guest author:** a `Person` without those fields, so they can't sign in
+
+### Roles
+
+Each account has one role, and the role decides what the person may do. The storage interface checks it on every operation, so no part of the site, the editor, or an app can go around it.
+
+Three roles come with every site:
+
+| Role | May |
+| :--- | :--- |
+| Admin | Everything: settings, the theme, apps, accounts, roles, and deleting for good |
+| Editor | Write, publish, and archive all content, edit globals and promotions, and read messages |
+| Writer | Write and save drafts of their own pages and posts. An editor or an admin publishes them |
+
+The roles are made of permissions. Morpheme checks the permissions, not the role's name, so an app can add roles of its own, like a store app's shop manager who edits only products:
+
+| Permission | Lets a person |
+| :--- | :--- |
+| `writeOwn` | Write and save their own pages and posts |
+| `writeAll` | Write and save any content |
+| `publish` | Publish and schedule content |
+| `archive` | Archive and restore content |
+| `delete` | Delete archived content for good |
+| `globals` | Edit the header, menus, footer, notice, promotions, and templates |
+| `messages` | Read and delete messages from forms |
+| `settings` | Change the site's settings and theme |
+| `apps` | Install, set up, and remove apps |
+| `accounts` | Add accounts, and give them roles |
+
+- **More roles:** come from an app, which can also limit a role to some content types, like a store app's `Product`
+- **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
+- **Admin:** keeps every permission, and a site always has at least one admin
 
 ## Globals
 
@@ -202,6 +233,8 @@ The site, as JSON in the `data` column of its row:
 
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
 - **Colors and tokens:** `colorSource` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes them into each page's `<head>` as CSS custom properties
+- **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
+- **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
 - **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
 
@@ -243,6 +276,15 @@ A `Review` can have a `reviewRating`, a `Rating` with `ratingValue` from 1 to 5 
   "reviewRating": { "@type": "Rating", "ratingValue": 5, "bestRating": 5 }
 }
 ```
+
+### Event times
+
+An `Event`'s `startDate` and `endDate` are ISO 8601 dates and times, with an offset like `+01:00` or without one:
+
+- **Without an offset:** the time is in the site's `timeZone`. See [The site and the business](#the-site-and-the-business)
+- **Shown as:** a `time` element with `datetime`, written in the site's zone with its short name, like "Fri 18 December, 18:00 CET". A visitor in another zone sees the same time, so a bookable hour is never misread
+- **An event for people elsewhere:** the writer can choose another IANA zone for the event, which is stored as the offset in `startDate`, and the page also shows the visitor's own time in a second line, like "12:00 in your time"
+- **Add to calendar:** an [assist chip](../components/chip/assist.md) downloads an `.ics` file with the same times, in UTC
 
 ## Price
 

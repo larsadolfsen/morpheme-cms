@@ -1,6 +1,3 @@
-// The list as it is when the item at `from` is moved to `to` (the two swap places), for the arrows of a list's rows
-// (MoveButtons.tsx). Exposes movedList. No dependencies.
-
 /**
  * A copy of the list with the items at `from` and `to` swapped; the list itself when either place is not in it.
  * @template T

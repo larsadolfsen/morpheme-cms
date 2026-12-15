@@ -63,6 +63,8 @@ To restyle the modal side sheet, set these tokens in your theme's `styles/global
 }
 ```
 
+An app can open it too, such as a shop's cart from the right. See [A side sheet from an app](../../develop/apps.md#a-side-sheet-from-an-app). On a compact window only one modal is open at a time, so opening the sheet closes the menu.
+
 ## Read more
 
 - [Side sheet](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)

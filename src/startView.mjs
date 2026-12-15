@@ -1,14 +1,5 @@
-/**
- * What the editor's start screen (Library.tsx Start, widgets/continue.tsx, UpdatesNotice.tsx) shows besides its FAB: the pages and blog posts
- * edited last in this browser, and what was updated since the last visit (the CMS and the apps from the store).
- * Exposes `STORE_VERSION`, `versioned`, `unversioned`, `validEdits`, `nextRecent`, `latestEdits` and `changesSince`.
- * Depends on nothing; the browser's storage is startStorage.ts's.
- */
-
-/** How many paths are kept: more than shown, so a deleted page still leaves three. */
 export const KEPT = 10;
 
-/** The version of the stored data's shape: data stored with another one is dropped, not read. */
 export const STORE_VERSION = 1;
 
 /**

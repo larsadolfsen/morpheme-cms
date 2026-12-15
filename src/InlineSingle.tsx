@@ -1,8 +1,3 @@
-// The host of a block that has no list (Notice, Video) typed in place: the block's own props are its one item. It has what InlineItems.tsx
-// has for items (the cursor put in a field once, Enter going to the next typed field) without what only repeating items need (the empty
-// faded item, `Add …`, Enter adding one, Backspace dropping one). The block draws its markup with `InlineField` (`field`) where a text
-// stands and `InlineSlot` where something is picked; what is typed is told to `onChange` as the one item (`items: [props]`), which
-// the node view in MarkdownEditor.tsx (blockCard) puts in the props.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { InlineField, type Change, type Focus } from './InlineItems';
 
@@ -17,10 +12,8 @@ export default function InlineSingle({
   render,
 }: {
   props: Record<string, any>;
-  /** 0 while the block is being typed in, else null. */
   active: number | null;
   focus: Focus | null;
-  /** The typed fields, in the order the cursor goes through them. */
   fields: string[];
   onChange: (change: Change) => void;
   render: (c: { here: boolean; field: (name: string, label: string, placeholder: string) => ReactNode }) => ReactNode;
@@ -53,7 +46,6 @@ export default function InlineSingle({
             onFocus={() => active !== 0 && onChange({ active: 0 })}
             onKeys={(e) => {
               if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
-              // One line of text: Enter goes to the next typed field, and in the last one does nothing.
               e.preventDefault();
               const next = fields[fields.indexOf(name) + 1];
               if (next) onChange({ active: 0, focus: { row: 0, field: next } });

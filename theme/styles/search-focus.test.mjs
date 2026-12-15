@@ -1,6 +1,3 @@
-// The search field's ring is for the keyboard only (0.19.5 batch 22; owner, 21 Nov 2026). A text field matches :focus-visible after a mouse click too, and the
-// search view puts the focus in its field when it opens, so the ring rules also ask that the keyboard was the last input (theme/ui/inputModality.ts sets
-// data-mo-input on <html>). M3's search page prints no ring of its own for the field ("individual elements maintain their own interaction states").
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

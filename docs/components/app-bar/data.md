@@ -14,7 +14,8 @@ The header is a global. Store these names and values exactly. The site, themes, 
 | `componentType` | Text | Yes | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
 | `text` | Text | No | The blocks at the end of the bar, as Markdown with each block on a line of its own as `::block{#b2k5}`, like [a page's text](../../foundations/data-model.md#page-text). Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks |
 | `scrollBehavior` | Text | No | `Sticky`, `Static`, or `HideOnScroll`. Without it, `Sticky`. See [Scroll behavior](overview.md#scroll-behavior) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType`, `text`, and `scrollBehavior`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `readingProgress` | Boolean | No | `true` shows a thin bar at the header's lower edge that fills as the page scrolls. Without it, `false`. See [Scroll effects](../../styles/motion.md#scroll-effects) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType`, `text`, `scrollBehavior`, and `readingProgress`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
 
 See [WPHeader](https://schema.org/WPHeader) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 

@@ -1,8 +1,3 @@
-// "Block templates" in the menu: the texts every copy of a block has, a screen for each block
-// (CompanyForm.tsx). The blocks' own are in their folders (shared.ts in src/apps/<app>/blocks/<type>/, saved in
-// src/data/blocks.json), and the editor makes their screens itself (sharedParts in
-// packages/editor/src/site.ts). Here only what is the site's: "Book an appointment", whose texts are the
-// site's buttons too, in src/data/booking.json.
 import type { Part } from '../src/schema';
 import { materialIcon } from '../src/icon';
 

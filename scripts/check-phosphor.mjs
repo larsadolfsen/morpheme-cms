@@ -1,8 +1,3 @@
-// Owner rule (22 Nov 2026): Phosphor and Lucide are not in the package. Code draws an icon through the shared Icon (src/icon.tsx) by its
-// Material Symbols name. This check fails on any import or reference of `@phosphor-icons/*` or Lucide (`lucide`, `lucide-react`,
-// `lucide-static`, `@lucide/*`) in the tracked source, with no allowlist. A theme's own icon pack (`icon-packs/`) holds SVG files, never an import.
-// Run: npm run check:phosphor, or node scripts/check-phosphor.mjs.
-// Depends on: git (lists the files).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

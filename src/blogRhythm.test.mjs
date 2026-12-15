@@ -1,8 +1,3 @@
-/**
- * Tests for the blog rhythm: when the next post is due and what counts as the last one.
- * Exposes test cases for `nextDue`, `isDue`, `lastPostOf` and `weeksSince`.
- * Depends on `node:test`, `node:assert/strict`, and `./blogRhythm.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { isDue, lastPostOf, nextDue, weeksSince } from './blogRhythm.mjs';

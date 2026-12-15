@@ -1,9 +1,3 @@
-// The Price cards block typed in place (docs/superpowers/specs/2026-11-12-inline-block-editing-design.md, section 5): the cards are drawn as the
-// site draws them (the theme's price cards, View.tsx) and each card's name, price, unit and text are typed where they stand. What is included
-// is a checklist inside the card, with its own `Add feature`, and the card's button label is typed on the button. Whether the card is
-// highlighted is a switch on the active card and its label is typed on it; where its button leads, its style and its icon are in the button's menu (ButtonMenu.tsx). A price list has
-// at most four cards. The parts, the keys and what is kept are InlineItems.tsx and src/inlineRows.mjs; the empty, faded card, `Add price
-// card` and the dotted line are as in the List.
 import type { KeyboardEvent } from 'react';
 import { t } from './i18n';
 import { Glyph, Icon } from './icon';
@@ -23,7 +17,6 @@ export const maxCards = 4;
 
 export default function InlinePriceCards({ items, props, data, active, focus, onChange, onRow, onPick }: InlineViewProps) {
   const cards = items as PriceCardProps[];
-  // The menu of the active card's button, opened from the control on the button.
   const [menu, setMenu] = useState<{ card: number; at: HTMLElement } | null>(null);
   const changeButton = (card: number, patch: ButtonPatch) =>
     onChange({
@@ -33,7 +26,6 @@ export default function InlinePriceCards({ items, props, data, active, focus, on
       active: card,
       focus: null,
     });
-  // The button's icon: the icon picker of the button's own field.
   const pickIcon = (card: number) => {
     const f = buttonList.fields!.find((x) => x.name === 'icon')!;
     onRow?.({
@@ -53,7 +45,6 @@ export default function InlinePriceCards({ items, props, data, active, focus, on
   const features = (i: number) => cards[i]?.features ?? [];
   const setFeatures = (i: number, list: string[], focusField?: string) => put(i, { features: list }, focusField);
 
-  // A feature: Enter makes the next one below, Backspace in an empty one drops it and goes to the one before (or the card's text).
   const featureKeys = (i: number, j: number, e: KeyboardEvent<HTMLTextAreaElement>) => {
     const list = features(i);
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -70,7 +61,6 @@ export default function InlinePriceCards({ items, props, data, active, focus, on
     }
   };
 
-  // The card's one button: its label is typed. An emptied label that has nothing else drops the button again.
   const setLabel = (i: number, label: string) => {
     const [own, ...rest] = (cards[i]?.buttons ?? []) as Button[];
     const base: Button = own ?? { to: targets[0]?.value ?? 'page' };
@@ -177,7 +167,6 @@ export default function InlinePriceCards({ items, props, data, active, focus, on
                     className={[buttonClass(view?.kind), 'mo-editor-inline-button', !button && 'mo-editor-inline-button-faded']
                       .filter(Boolean)
                       .join(' ')}
-                    // The button's target area is larger than its field (editor.css, M3's 48 dp): a tap on it that the field did not get goes to the field.
                     onPointerDown={(e) => {
                       if (e.target !== e.currentTarget) return;
                       e.preventDefault();

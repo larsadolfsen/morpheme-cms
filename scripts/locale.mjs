@@ -1,6 +1,3 @@
-// `morpheme locale <code>`: lays the site's i18n/<code>/ over the site, sets `locale` in src/site/config.ts and deletes i18n/.
-// Exposes applyLocale. Run once, in a new site's root.
-// Depends on: lib/locale.mjs.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +39,6 @@ export function applyLocale(root, code) {
     cpSync(join(root, from), join(root, to));
   }
   for (const path of remove) rmSync(join(root, path), { force: true });
-  // Read after the layer is laid: the layer may bring its own src/site/config.ts.
   const laid = existsSync(configFile) ? readFileSync(configFile, 'utf8') : '';
   if (!hasLocale(laid)) throw new Error(`Found no \`locale: '...'\` in src/site/config.ts after laying i18n/${code}/.`);
   writeFileSync(configFile, laid.replace(LOCALE, `$1'${code}'`));

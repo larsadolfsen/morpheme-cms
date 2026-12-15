@@ -1,11 +1,3 @@
-// "Deleted …" behind the clock in the top bar of a list that can be deleted from (blog posts, tags,
-// promotions, prices, testimonials) and of "Files": what was deleted from its folder in the last commits that changed it
-// (github.ts deletedFiles), newest first, with when and by whom. Tapping one asks, then brings it back
-// in one commit, under its old name: a page or post at its old address (not when another has it, or
-// the site sends it on, which it says, and where to), a price or testimonial last in the list. A
-// file from "Files" is shown in a sheet first (FileView.tsx; a PDF, a video or a zip file with its icon
-// and name over it), with "Restore" under it, and comes back with its record of tags (fileRecords.mjs) when it
-// was deleted together with it and no live record has its address. "Restore" shows the loading indicator while it restores.
 import { useEffect, useRef, useState } from 'react';
 import Screen from './Screen';
 import { Button, IconButton, listClass, BottomSheet, SheetTitle, EmptyNote, SheetBody, ProblemNote, ListItem } from './ui';
@@ -26,50 +18,40 @@ import { config, siteName } from '@site/editor';
 import { locale, siteT, t } from './i18n';
 import { materialIcon } from './icon';
 
-/** The collections whose lists have "Deleted …" (the clock in the top bar): those that can be deleted from. */
 export const restorable = (c: Collection) => c.kind !== 'files' && !!c.deletable;
 
 const MEDIA = config.folders.media;
-/** The folder of PDFs, videos and zip files, deleted from under "Files" too. */
 const FILES: string | undefined = (config.folders as { files?: string }).files;
 
-// "today at 1:42 PM" as "Today at 1:42 PM".
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
 const fileName = (path: string) => path.split('/').pop() ?? path;
 const lower = (s: string) => s.charAt(0).toLocaleLowerCase(locale) + s.slice(1);
 
-/** What a restore needs, loaded once (Deleted `context`), and what it makes: the changes, or the reason it cannot come back. */
 type Context = { redirects?: Awaited<ReturnType<Env['load']>>; records: DeletedFile[] };
 type Prepared =
   { changes: { path: string; content: string | Uint8Array; oid: string | null }[]; content: string | Uint8Array } | { taken: string };
 
 export default function Deleted({ id, files, env }: { id: string; files: RepoFile[]; env: Env }) {
-  // The files from "Files" (images, PDFs, videos, zip files), not a list's.
   const images = id === 'files';
   const collection = images ? undefined : collections.find((c) => c.id === id && restorable(c));
   const folder = images ? MEDIA : collection && collection.kind !== 'files' ? collection.folder : '';
   const [deleted, setDeleted] = useState<DeletedFile[] | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
-  // True only while a restore runs (not while `open` fetches the bytes); the sheet's button shows busy for it.
   const [restoring, setRestoring] = useState(false);
   const [restoringMany, setRestoringMany] = useState(false);
-  // The file shown in the sheet, and its bytes as an address the <img> can show.
   const dialog = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState<{ file: DeletedFile; src: string; bytes: Uint8Array } | null>(null);
 
   useEffect(() => {
     if (!folder) return;
-    // Under "Files", the images' and the other files' together, newest first.
     const folders = images && FILES ? [folder, FILES] : [folder];
     Promise.all(folders.map((f) => env.deleted(f, { text: !images })))
       .then((all) => setDeleted(all.flat().sort((a, b) => +new Date(b.at) - +new Date(a.at))))
       .catch((e) => setProblem(t.history.deletedNotLoaded((e as Error).message)));
   }, [folder]);
 
-  // Selecting is the main activity here, so each row always shows its checkbox and a tap selects it (Material's Selection page:
-  // "checkboxes are always visible when selection is the primary activity"); Restore and, for a file, Preview are in the top bar.
   const selection = useSelection({ order: deleted?.map((f) => f.path) ?? [], enabled: !!deleted, spaceStarts: true, primary: true });
 
   if (!folder)
@@ -97,8 +79,6 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     }
   }
 
-  // What a restore needs from the repository, loaded once for all the files restored together: the redirects as they are now
-  // (a page's or post's address may be taken) and the records of tags deleted with files.
   async function context(): Promise<Context> {
     return {
       redirects: !images && collection!.kind === 'markdown' ? await env.load(REDIRECT_FILES) : undefined,
@@ -106,23 +86,17 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     };
   }
 
-  // The changes that bring a deleted file back, or why it cannot come back (`taken`: its address is taken now). `extra`: how many
-  // are restored before it in the same commit (a list entry goes last in the list, after those).
   async function prepare(file: DeletedFile, ctx: Context, bytes?: Uint8Array, extra = 0): Promise<Prepared> {
     let content: string | Uint8Array = file.text;
     if (images) content = bytes ?? (await env.bytes(file.oid));
     else if (collection!.kind === 'markdown') {
-      // A post's address is its file name; not when another page or post has it now, or the site
-      // sends it on elsewhere (the redirects as they are now).
       const address = `/${slugOf(file.path, collection!.folder)}/`;
       const taken = env.taken(address, ctx.redirects!);
       if (taken) return { taken: taken.text };
     } else if (collection!.kind === 'folder' && collection!.orderable) {
-      // Last in the list, as a new one; `order` is the first key, as in the other files.
       const { order: _, ...rest } = JSON.parse(file.text) as Record<string, unknown>;
       content = `${JSON.stringify({ order: env.nextOrder(collection!) + extra, ...rest }, null, 2)}\n`;
     }
-    // A file from "Files" comes back with its record of tags: the one deleted in the same commit (same time).
     const changes: { path: string; content: string | Uint8Array; oid: string | null }[] = [{ path: file.path, content, oid: null }];
     if (images) {
       const record = deletedRecordFor(publicPath(file.path), file.at, ctx.records, recordsIn(files, config.fileRecords));
@@ -169,8 +143,6 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
     }
   }
 
-  // The selected items, restored in one commit (after asking). A page or post whose address is taken now is left out and named, and
-  // stays selected; the restored ones leave the selection, and selecting goes on while any is left.
   async function restoreSelected() {
     const picked = (deleted ?? []).filter((f) => selection.keys.includes(f.path));
     const what = images ? t.history.files : lower(collection!.label);
@@ -213,7 +185,6 @@ export default function Deleted({ id, files, env }: { id: string; files: RepoFil
       );
       setDeleted((all) => all?.filter((f) => !first.includes(f)) ?? null);
       env.notify({ text: t.history.restoredMany(first.length, what), kind: 'saved' });
-      // The restored ones are gone from the list, so they leave the selection by themselves.
       if (!left.length) selection.removed();
     } catch (e) {
       env.notify({

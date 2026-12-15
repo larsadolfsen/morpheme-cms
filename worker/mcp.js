@@ -1,12 +1,3 @@
-// The site's MCP server (Model Context Protocol, Streamable HTTP, read-only in this version): an assistant such as Claude reads
-// the site through it. One address, POST /mcp, one JSON-RPC message per request (docs/superpowers/specs/2026-11-11-mcp-design.md).
-//   Authorization: Bearer <access token>  from the sign-in (worker/mcp-oauth.js); no or a wrong token: 401 with the address of
-//                  the resource metadata, so the assistant finds the sign-in
-// Each call: the token's connection, the GitHub token the Worker keeps for that person (worker/mcp-store.js), and whether GitHub
-// still says they can save the site (`accessOf`, cached ten minutes): no access, no call. The files are read as that person
-// (worker/files.js) and the tools are lib/mcpTools.mjs. No write tool exists in this version.
-// Exposes handleMcp. Depends on lib/mcpProtocol.mjs, lib/mcpTools.mjs, worker/mcp-store.js, worker/session.js, worker/files.js,
-// worker/service-status.js and @site/config.
 import { config } from '@site/config';
 import { DEFAULT_PROTOCOL_VERSION, PROTOCOL_VERSIONS, handleMessage } from '../lib/mcpProtocol.mjs';
 import { createTools } from '../lib/mcpTools.mjs';
@@ -16,9 +7,7 @@ import { json } from './not-found.js';
 import { statusReport } from './service-status.js';
 import { accessOf } from './session.js';
 
-/** The most a request may be, in bytes. */
 export const MAX_BODY = 64 * 1024;
-/** The most calls a connection may make in a minute, and the longest a tool may take, in milliseconds. */
 export const CALLS_PER_MINUTE = 60;
 export const TOOL_TIMEOUT_MS = 20_000;
 const CORS = {
@@ -31,7 +20,6 @@ const withCors = (res) => {
   for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
   return res;
 };
-/** Origin check (MCP 2025-11-25, Streamable HTTP): a request from a browser page must come from an https page or this computer; any other origin gets 403. */
 function originProblem(request) {
   const origin = request.headers.get('origin');
   if (origin === null) return false;
@@ -51,7 +39,6 @@ function unauthorized(url, description) {
   return res;
 }
 
-/** The site as one signed-in person may read it, for one request: the branch's head is asked for once. */
 function siteOf(env, token, ctx) {
   const files = filesOf(env, token, ctx);
   let at;
@@ -93,7 +80,6 @@ export async function handleMcp(request, env, ctx, { ask = fetch, site, limit = 
   const may = await accessOf(github, ask);
   if (!may) return unauthorized(url, 'GitHub no longer knows this connection. Connect again.');
   if (!may.push) return answer({ error: 'forbidden', error_description: 'This person can no longer save the site.' }, 403);
-  // After the sign-in: a request that names a revision this server does not answer is refused; none means the spec's fallback.
   const version = request.headers.get('mcp-protocol-version') ?? DEFAULT_PROTOCOL_VERSION;
   if (!PROTOCOL_VERSIONS.includes(version))
     return rpcError(-32600, `Unsupported MCP-Protocol-Version. Use one of: ${PROTOCOL_VERSIONS.join(', ')}.`);
@@ -121,7 +107,6 @@ export async function handleMcp(request, env, ctx, { ask = fetch, site, limit = 
   const files = site ? site(github) : siteOf(env, github, ctx);
   try {
     const tools = createTools(files);
-    // A tool that takes too long is a tool error that says so, not a call that hangs.
     const call = async (name, args) => {
       let timer;
       const late = new Promise((resolve) => {

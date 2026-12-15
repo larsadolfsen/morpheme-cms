@@ -1,6 +1,3 @@
-// Tests footerPreview.mjs: what the footer's form changes (footerDraft), and those changes put into a page drawn as
-// Footer.astro draws it (swapFooter). jsdom stands in for the browser's DOM.
-// Run: node --test src/footerPreview.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';

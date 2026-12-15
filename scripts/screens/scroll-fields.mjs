@@ -3,10 +3,6 @@ import { browser, problems, site } from './support/context.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { shortfall } from './support/statement.mjs';
 
-/** The scroll field (Material 3, m3.material.io/components/scroll-fields): in the editor's UI parts page, the samples of the ScrollField part are spinbuttons
- * whose selected value is the one in the middle, the inactive values at least 48 px high; a small, a medium and a large field have the minimum widths of
- * their size (100, 120 and 186 dp, tokens/material/comp/scroll-field.css); the arrow keys, Home and End move a finite field (no wrap) and a looping one
- * wraps round; a tap on the value below goes to it; the input mode is a text field; nothing scrolls the page sideways. Run on a phone and a computer. */
 async function checkScrollFields(width, height, theme) {
   const label = `${width}px ${theme} scroll fields`;
   const touch = width < 600;
@@ -50,7 +46,6 @@ async function checkScrollFields(width, height, theme) {
   seen.forEach((s, i) => {
     if (s.off === null) problems.push(`${label} #${i}: no selected value`);
     else if (s.off > 2) problems.push(`${label} #${i}: the selected value is ${s.off.toFixed(1)}px from the middle`);
-    // Material follows M3's 48 px (a hard check for Material only); another theme's smaller target is a 2.5.8 theme value, measured, never failed.
     if (isMaterialTheme()) {
       if (s.inactive < 48) problems.push(`${label} #${i}: an inactive value is ${s.inactive}px high, M3 asks for 48`);
     } else if (s.inactive < 24) shortfall('2.5.8', 'target-size', `${label} #${i}: an inactive value is ${s.inactive}px high, under 24`);
@@ -63,13 +58,11 @@ async function checkScrollFields(width, height, theme) {
     await page.waitForTimeout(1200);
     return Number(await field.getAttribute('aria-valuenow'));
   };
-  // A finite field (the first, 0 to 59, at 30): down goes to 31, End to 59 and down again stays on it, Home to 0.
   const finite = fields.nth(0);
   if ((await move(finite, 'ArrowDown')) !== 31) problems.push(`${label}: ArrowDown did not move the finite field to 31`);
   if ((await move(finite, 'End')) !== 59) problems.push(`${label}: End did not go to 59`);
   if ((await move(finite, 'ArrowDown')) !== 59) problems.push(`${label}: a finite field wrapped past its end`);
   if ((await move(finite, 'Home')) !== 0) problems.push(`${label}: Home did not go to 0`);
-  // A looping field (the fourth, 1 to 12, at 12): down comes round to 1, up back to 12.
   const looping = fields.nth(3);
   if ((await move(looping, 'ArrowDown')) !== 1) problems.push(`${label}: a looping field did not wrap from 12 to 1`);
   if ((await move(looping, 'ArrowUp')) !== 12) problems.push(`${label}: a looping field did not wrap from 1 back to 12`);
@@ -80,7 +73,6 @@ async function checkScrollFields(width, height, theme) {
     return Math.abs(a.top + a.height / 2 - (b.top + b.height / 2));
   });
   if (middle > 2) problems.push(`${label}: the looping field's selected value is ${middle.toFixed(1)}px from the middle after wrapping`);
-  // A tap on the value below the selected one goes to it.
   const medium = fields.nth(1);
   const before = Number(await medium.getAttribute('aria-valuenow'));
   await medium.locator('[data-selected] + [data-scroll-field-item]').click();
@@ -88,7 +80,6 @@ async function checkScrollFields(width, height, theme) {
   if (Number(await medium.getAttribute('aria-valuenow')) !== before + 1)
     problems.push(`${label}: a tap on the value below did not go to it`);
   if (!(await medium.evaluate((el) => el.matches(':focus')))) problems.push(`${label}: a tap did not focus the field`);
-  // The input mode: the toggle swaps the field for a text field holding the value.
   const typed = page.locator('[data-scroll-fields] [role="group"]', { has: page.locator('button') });
   await typed.locator('button').click();
   const input = typed.locator('input');

@@ -1,6 +1,3 @@
-// An installed app's page when it has settings: the settings form (the Save bar, the question about unsaved changes) around
-// the page's tabs, and the page of one of its fields (Field.page) in its place while that is open, the form kept under it.
-// Exposes AppFormPage (default). Depends on usePartForm (CompanyForm.tsx), PartFields.tsx, PartFieldPage.tsx and AppList.tsx.
 import type { ReactNode } from 'react';
 import FormFrame from './FormFrame';
 import PartFields, { hasPreview } from './PartFields';
@@ -17,9 +14,6 @@ import type { TabChoice } from './ui';
 import { appHref, settingsHome, settingsRoute } from './AppList';
 import { SETTINGS_KEY } from '../lib/appRoute.mjs';
 
-/** `part`: its settings (appSettingsPart); `page`: the field whose page is open; `children` draws the page with the form's
- * fields, which go where it puts them. The field pages of an app with a screen of its kind (settingsHome) are on that
- * screen, as its form has them. */
 export default function AppFormPage<T extends string>({
   app,
   part,
@@ -41,7 +35,6 @@ export default function AppFormPage<T extends string>({
 }) {
   const form = usePartForm({ part, env, files });
   const address = appHref(app).slice(1);
-  // Its field pages are drawn here, over the form, unless the form has them on the screen with its kind.
   const base = settingsHome(app) ? undefined : `${address}/${SETTINGS_KEY}`;
   const open = useFieldPages(part, address, base, page);
   const pageOf = (name: string) => `#${base ?? settingsRoute(app)}/${name}`;

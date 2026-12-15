@@ -1,6 +1,3 @@
-// Tests for THEME_PARTS and NOT_PARTS in site/themeParts.mjs.
-// Verifies unique ids, piece coverage, ui.css class coverage, material self-coverage, and spot checks.
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,11 +9,8 @@ import { partOf, partPieces, themeCoverage } from './themeCoverage.mjs';
 
 const stylesDir = new URL('../theme/styles/', import.meta.url);
 const baseCss = readFileSync(new URL('base.css', stylesDir), 'utf-8');
-// ui.css and the files its parts moved into (docs/superpowers/plans/2026-11-16-css-split.md).
 const uiCss = ['ui.css', ...UI_PART_FILES].map((f) => readFileSync(new URL(f, stylesDir), 'utf-8')).join('\n');
-// components.css, split into the site shell's files (theme/styles/files.mjs).
 const componentsCss = SITE_SHELL_FILES.map((f) => readFileSync(new URL(f, stylesDir), 'utf-8')).join('\n');
-// global.css and the files its rules moved into (theme/styles/files.mjs).
 const globalCss = ['global.css', ...MATERIAL_FILES].map((f) => readFileSync(new URL(f, stylesDir), 'utf-8')).join('\n');
 const materialCss = [baseCss, uiCss, componentsCss, globalCss].join('\n');
 

@@ -1,5 +1,3 @@
-// Tests for src/sectionState.mjs: the H1 or H2 the cursor is in, setting its section colour, and the colour of a section.
-// Run: node --test packages/editor/src/sectionState.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema } from '@milkdown/kit/prose/model';
@@ -26,7 +24,6 @@ const schema = new Schema({
   },
 });
 const node = (type, text, attrs) => schema.node(type, attrs, text ? [schema.text(text)] : []);
-// An H2 "Hours" (0-7, coloured tint), a paragraph (7-10), an H3 (10-15), an H1 "Top" (15-20, coloured tint).
 const doc = schema.node('doc', null, [
   node('heading', 'Hours', { level: 2, section: 'surface' }),
   node('paragraph', 'x'),

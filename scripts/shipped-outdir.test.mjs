@@ -1,6 +1,3 @@
-// A shipped script that builds a site never gives Astro an out dir in os.tmpdir(): Astro renames files from
-// .astro/.prerender/ into it, and rename fails with EXDEV when the temp folder is on another device than the project
-// (a CI runner's /tmp). Scripts build into scripts/build-out.mjs's folder, inside the project.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -12,9 +9,7 @@ const shipped = () => {
   const files = (Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]).files;
   return files.map((f) => f.path).filter((p) => /\.m?js$/.test(p) && !/\.test\.m?js$/.test(p));
 };
-/** The names a file binds to a temp path: `const out = mkdtempSync(join(tmpdir(), …))`, or any tmpdir-based value. */
 const tmpNames = (src) => [...src.matchAll(/(?:const|let|var)\s+(\w+)\s*=[^;\n]*(?:tmpdir|mkdtemp)/g)].map((m) => m[1]);
-/** Lines that pass `--outDir` a value that is, or comes from, a temp path. */
 export const badOutDirs = (src) => {
   const names = tmpNames(src);
   return src

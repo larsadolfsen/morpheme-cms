@@ -1,5 +1,3 @@
-// One related post under a blog post (RelatedPosts.astro): a Material card (ui/Card.tsx) on its props: the post's image (`media`), its
-// title (`headline`), and its date and reading time (`subhead`, PostMeta.tsx). A theme may replace this file to redesign the card.
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import Card, { CardMedia } from '@theme/ui/Card';
 import Img from '@theme/components/Img';

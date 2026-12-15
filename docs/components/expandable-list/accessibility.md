@@ -6,6 +6,7 @@ What an expandable list's markup and keys do for people who use a screen reader,
 
 - **Keys:** each row is a native `details` with a `summary`, so the browser handles the keyboard and the open state without script. Enter or Space opens and closes a row
 - **Name:** the `summary` text is the `item`'s `name`, so a screen reader announces the name people see. The trailing icon is hidden from screen readers
+- **Find in page:** the text of a closed row is in the page, with `hidden="until-found"`, so the browser finds it and opens the row that holds it. Searching with the browser's own search works on every row
 - **Read more:** the Read more button in an open row is a native link
 
 ## Keep it when you extend it

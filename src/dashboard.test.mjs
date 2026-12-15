@@ -1,4 +1,3 @@
-// Tests for src/dashboard.mjs: shape validation, layout edits and purity. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -13,7 +12,6 @@ import {
   withoutMissing,
 } from './dashboard.mjs';
 
-/** Returns a newId function that yields "id-1", "id-2", ... */
 function counter() {
   let n = 0;
   return () => `id-${++n}`;
@@ -24,7 +22,6 @@ function placements(n) {
   return Array.from({ length: n }, (_, i) => ({ id: `p${i}`, widget: 'cms:status', settings: {} }));
 }
 
-/** Freezes an object graph so any mutation throws in strict mode. */
 function deepFreeze(value) {
   if (value && typeof value === 'object') {
     for (const key of Object.keys(value)) deepFreeze(value[key]);

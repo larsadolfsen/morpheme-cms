@@ -1,7 +1,3 @@
-// Moving the cards of the dashboard in edit mode: one step up or down (the card's menu), or onto the place of another
-// card (the drop of a drag), and the card under the pointer. `shownIds` are the ids of the placements that have a widget,
-// in order: the cards on the screen. A placement without a widget (an app no longer installed) is not a card, so a card
-// steps over it. Pure; the layout edits are dashboard.mjs's.
 import { moveWidget } from './dashboard.mjs';
 
 /** @typedef {import('./dashboard.mjs').StoredDashboard} StoredDashboard */

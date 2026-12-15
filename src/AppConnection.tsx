@@ -1,6 +1,3 @@
-// A connector's connection to its service's MCP server (`mcp` in app.json, contract 5), on its Settings tab: "Connects to <host>"
-// with the tools it uses, and Connect, Connected with Disconnect, or Needs sign-in. The Worker keeps the credentials
-// (worker/mcp-client.js); this only learns whether a connection exists. Exposes AppConnection({ app }). Uses ui.tsx and ask.tsx.
 import { useCallback, useEffect, useState } from 'react';
 import { snackbar } from '../lib/snackbar';
 import { ask } from './ask';
@@ -32,7 +29,6 @@ export default function AppConnection({ app }: { app: SiteApp }) {
       const res = await fetch(address, { cache: 'no-store', ...init });
       if (!res.ok) throw new Error(t.apps.mcpFailed);
       const answer = (await res.json()) as State & { url?: string };
-      // The service's own sign-in: the owner leaves for it and comes back to this page (worker/mcp-client.js, callback).
       if (answer.url) return void (window.location.href = answer.url);
       setToken('');
       await load();

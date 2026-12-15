@@ -1,12 +1,3 @@
-// "Parts" › "UI components" (BlockParts.tsx), the group "Bars and search": the rest of the theme's navigation parts
-// (packages/editor/theme/ui/, through @site/editor) as the site draws them, with made-up destinations: the navigation bar
-// with the open one and its badges, with vertical items, horizontal ones and both by its width, the navigation rail
-// collapsed and expanded with its menu button and FAB, in sections with a count at each destination's end (the
-// theme's rail, which sites use), expanded over the content (modal, over its scrim), and one that
-// hides while it is collapsed, collapsed (opened by a button beside it) and expanded, the search bar and the view it
-// opens, and the toolbars, docked and floating in both colours, across and vertical (the docked one with buttons as the
-// site's bar at the bottom of a phone; floating ones also with a FAB, and folded into it). Only drawn: the links lead
-// nowhere, and nothing opens.
 import {
   SiteFab,
   SiteIconButton,
@@ -42,12 +33,10 @@ function Destinations({ rail }: { rail?: boolean }) {
   );
 }
 
-/** The search view driven by the page (SearchView): grouped results with a key and a disabled item, the arrow keys on one of them, a count read aloud. */
 function SearchViewExample({ kind }: { kind?: 'divided' }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<string | undefined>('0');
-  /** The groups for a query: what has it in its name, each group under its label; a group with nothing in it is left out by the view. */
   const groupsFor = (text: string) => {
     const q = text.trim().toLocaleLowerCase();
     return say.viewGroups.map((label, g) => ({
@@ -60,7 +49,6 @@ function SearchViewExample({ kind }: { kind?: 'divided' }) {
   };
   const groups = groupsFor(query);
   const count = groups.reduce((n, g) => n + g.items.length, 0);
-  // The first option is the one the arrow keys are on, after each change of what is written.
   const change = (value: string) => {
     setQuery(value);
     setActive(groupsFor(value).flatMap((g) => g.items)[0]?.id);
@@ -148,7 +136,6 @@ export default function NavigationRestParts() {
                 </Example>
               ))}
             </div>
-            {/* Over the content: its scrim (fixed on the site) held in this box. */}
             <div className="mo-editor-nav-rail-frame">
               <Example label={eg(3)} flat>
                 <SiteNavigationRail

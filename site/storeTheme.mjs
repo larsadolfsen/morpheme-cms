@@ -1,5 +1,3 @@
-// Keeps a store theme's CSS to imports from the CMS and its own files, which is all that is there on a site that
-// installs it. Exposes storeImportProblems, the problems in one CSS file's imports. Depends on node:path only.
 import { posix } from 'node:path';
 
 /** What is wrong with the imports in a store theme's CSS file.
@@ -9,7 +7,6 @@ import { posix } from 'node:path';
  */
 export function storeImportProblems(css, file) {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  // One pass over both forms, so the targets come in the order they appear in the text.
   const targets = [];
   const targetRe = /@import\s+(['"])(.*?)\1|url\(\s*(['"]?)(.*?)\3\s*\)/g;
   let match;

@@ -1,8 +1,3 @@
-// Checks "Image grid" in a browser on the built site (theme/blocks/imagegrid/script.ts): the filter chips show, a tag shows only the images that
-// have it, two tags show the images with both (AND), a tag that would leave nothing is disabled, `Clear tags` brings every image back, the chosen
-// tags are in the address (#tags=…) and come back on a reload, and a tap on a card opens the lightbox on that image among the images shown, with
-// Next, Previous and Escape working and the focus back on the card. Run on the built site: npm run build, then
-// `cd .morpheme/demo/site && node ../../../scripts/check-imagegrid.mjs` (the demo's Image grid page, /blocks/image-grid/, has the grids).
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -48,7 +43,6 @@ async function run(width, height) {
       .locator('.mo-block-imagegrid__grid > li:not([hidden])')
       .evaluateAll((items, tag) => items.filter((li) => !(li.dataset.tags ?? '').split(',').includes(tag)).length, tags[0]);
     if (wrong) problems.push(`${label}: ${wrong} image(s) without the tag show`);
-    // Every chip that would leave nothing is disabled, and no other.
     const state = await chips.evaluateAll((all) => all.map((c) => [c.dataset.tag, c.disabled]));
     const items = await root
       .locator('.mo-block-imagegrid__grid > li')
@@ -59,7 +53,6 @@ async function run(width, height) {
       if (disabled !== (left === 0))
         problems.push(`${label}: chip "${tag}" is ${disabled ? '' : 'not '}disabled but leaves ${left} image(s)`);
     }
-    // A reload keeps the tag.
     await page.reload();
     if ((await visible()) !== one) problems.push(`${label}: a reload does not keep the chosen tag`);
     await root.locator('[data-imagegrid-clear]').click();
@@ -67,7 +60,6 @@ async function run(width, height) {
     if ((await page.evaluate(() => location.hash)) !== '') problems.push(`${label}: Clear tags leaves a fragment in the address`);
   }
 
-  // The lightbox: the second image opens at the second place, Next and Previous move, Escape closes and the focus goes back to the card.
   const card = root.locator('.mo-block-imagegrid__grid > li:not([hidden]) a[data-image]').nth(1);
   await card.scrollIntoViewIfNeeded();
   await card.click();

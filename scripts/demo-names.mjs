@@ -1,13 +1,8 @@
-// The demo's Names view, put in the demo's built pages (run by scripts/demo-build.mjs after astro builds, never by the starter or a
-// site): each page gets `<script src="/demo-names.js" defer data-blocks="type=Name|…">`, a same-origin script the pages' Content-Security-Policy
-// already allows ('self'), so nothing is loosened. The block names are the editor's own (src/i18n/en-US/blocks.ts), in the order the
-// blocks are on the page, which the script lays over the blocks it finds.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const BLOCK = /<div data-block="([a-z]+)"(?: data-props="([^"]*)")?\s*><\/div>/g;
-// Read as text, not imported: the file is TypeScript, which not every Node runs (the build of the demo may be on an older one).
 const names = {};
 let key = '';
 for (const line of readFileSync(fileURLToPath(new URL('../src/i18n/en-US/blocks.ts', import.meta.url)), 'utf8').split('\n')) {
@@ -21,7 +16,6 @@ for (const line of readFileSync(fileURLToPath(new URL('../src/i18n/en-US/blocks.
 
 const frontPath = (md) => /^path:\s*"([^"]+)"/m.exec(md)?.[1];
 
-/** The blocks of a page's text that show, as `type=Name`, in order. */
 export function blockNames(md) {
   return [...md.matchAll(BLOCK)]
     .filter(([, , props]) => !/&quot;hidden&quot;:true/.test(props ?? ''))

@@ -1,11 +1,3 @@
-// What the update's build does for the site's store themes and apps (`morpheme ci-build`, before its checks): when the target
-// CMS reads other contracts than the live one, each item installed from the store that it does not accept is replaced, in
-// the build's working tree, by the store's newest version it does accept; an item that has none, a site copy and an item changed in the
-// site are named and stop the build (the editor's update then undoes itself, as for any failed build). The commit to the site
-// is the editor's, on its first start (src/AppList.tsx commitBuildInstalls), from the installs file the build leaves.
-// Exposes installForBuild, installMessages and writeInstalls. Depends on lib/buildInstall.mjs, lib/folderChanges.mjs,
-// lib/git.mjs, lib/storeEntries.mjs and lib/storeUrl.mjs. The store's key is MORPHEME_STORE_KEY in the build's variables:
-// without it, or when the store cannot be reached, nothing is installed and the checks decide, as before.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { appWorkersFile, writeAppWorkers } from '../lib/apps.mjs';
@@ -16,10 +8,8 @@ import { blobId } from '../lib/git.mjs';
 import { ITEM_ID, RECORD } from '../lib/storeEntries.mjs';
 import { STORE_URL } from '../lib/storeUrl.mjs';
 
-/** Where the build leaves the installs file; the Astro page `pages/editor/build-installs.json.js` serves it. */
 export const INSTALLS_PATH = `.morpheme/${installsFile}`;
 
-/** The files under `dir` (relative paths with `/`, git blob ids and bytes); none for a missing folder. */
 function filesUnder(dir, base = dir) {
   /** @type {{ path: string, oid: string, bytes: Uint8Array }[]} */
   const out = [];
@@ -37,7 +27,6 @@ function filesUnder(dir, base = dir) {
   return out;
 }
 
-/** The site's folders named as a store id, each with its store.json text and the files that differ from it. */
 async function itemsIn(cwd, folders) {
   const items = [];
   for (const [kind, root] of /** @type {const} */ ([
@@ -49,9 +38,7 @@ async function itemsIn(cwd, folders) {
       names = readdirSync(join(cwd, root)).filter(
         (n) => ITEM_ID.test(n) && n.startsWith(`${kind}_`) && statSync(join(cwd, root, n)).isDirectory(),
       );
-    } catch {
-      // no folder: nothing installed of this kind
-    }
+    } catch {}
     for (const id of names) {
       const dir = join(cwd, root, id);
       const files = filesUnder(dir);
@@ -61,9 +48,7 @@ async function itemsIn(cwd, folders) {
       let known = [];
       try {
         known = JSON.parse(record ?? '').files ?? [];
-      } catch {
-        // a copy: no record to compare with
-      }
+      } catch {}
       const now = files.filter((f) => f.path !== RECORD);
       const changed = [
         ...now.filter((f) => known.find((r) => r.path === f.path)?.oid !== f.oid).map((f) => f.path),
@@ -111,8 +96,6 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
       const body = res?.status === 200 ? await res.json().catch(() => null) : null;
       answers.set(`${kind}:${id}`, res?.status === 404 ? { missing: true } : Number.isInteger(body?.api) ? { api: body.api } : null);
     }
-    // One catalog for each app contract the target reads, joined: the store's `?app=<n>` may give only versions at exactly n, and an
-    // app whose newest accepted release is at an older contract the target still reads must not be named as having none.
     const catalogs = [];
     for (const n of next.apps) {
       const res = await ask(`/store/catalog?app=${n}&theme=${next.theme}`);
@@ -124,7 +107,6 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
     const problems = [...copyProblems, ...plan.problems];
     if (problems.length) return { status: 'ok', installs: [], problems };
 
-    // Every file is read and checked before the first is written, so a failed store leaves the site's folders as they were.
     const wanted = [];
     for (const install of plan.install) {
       const files = [];
@@ -150,8 +132,6 @@ export async function installForBuild({ cwd, folders, next, env = process.env, f
         }
       }
     }
-    // An installed app with a Worker part is in worker/apps.js, which the editor commits with it (the build writes it so that
-    // check:content passes); the names its Worker reads that wrangler.jsonc lacks are named, never added.
     const apps = plan.install.filter((i) => i.kind === 'app');
     if (!apps.length) return { status: 'ok', installs: plan.install, problems: [] };
     const before = existsSync(join(cwd, 'worker/apps.js')) ? readFileSync(join(cwd, 'worker/apps.js'), 'utf8') : null;

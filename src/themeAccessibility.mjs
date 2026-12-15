@@ -1,6 +1,3 @@
-// A theme's accessibility score, for its page in the editor and its card in the store: what its accessibility.json (next to its theme.json, written by
-// `morpheme accessibility`, lib/accessibility.mjs) says. No file, or a file with no checks: "not measured"; else the score, the version of Morpheme that measured it and
-// the checks, the failed ones first. The command writes the file; this only reads it, and never judges.
 import { scoreOf } from '../lib/score.mjs';
 
 /** @typedef {{ criterion: string, part: string, ok: boolean, why: string }} ThemeCheck */
@@ -24,7 +21,6 @@ export function statementOf(file) {
   };
 }
 
-/** A part's id as words, for a part the editor has no name for ("outlined-card-edge" → "Outlined card edge"). */
 export const partWords = (part) => {
   const words = part.replace(/[-_]+/g, ' ').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);

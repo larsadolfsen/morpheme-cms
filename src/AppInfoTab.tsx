@@ -1,6 +1,3 @@
-// What every app's page says about it (AppList.tsx: AppContent and StoreAppPage): its images, what it does, what
-// is new, what it needs of the site, its notifications (names only), its cookies, its licences, who made it and where it
-// is used. Exposes AppInfoTab (default). Depends on ./ui, ./i18n and AppList.tsx's DeveloperRow.
 import type { ReactNode } from 'react';
 import { GroupTitle, Group, ImageCarousel, ListItem } from './ui';
 import { t } from './i18n';
@@ -11,10 +8,6 @@ import AppPlaces from './AppPlaces';
 import AppProblems from './AppProblems';
 import { materialIcon, type IconComponent as Icon } from './icon';
 
-/** What every app's page says about it, from its folder or the store's catalog: its images (each opening it whole),
- * what it does more fully, what it needs of the site (needsOf, with the access of each of its places, AppPlaces, and what the last
- * build found wrong in it, AppProblems), the cookies it sets (`consent`: the cookie banner asks first), and who made it, with a row to their page. `children`: what stands between its description and what it
- * needs (its settings and what it adds). */
 export default function AppInfoTab({
   id,
   images,
@@ -30,24 +23,17 @@ export default function AppInfoTab({
   uses,
   children,
 }: {
-  /** Its id, when it is installed: what the last build found wrong in it is shown above "Permissions". */
   id?: string;
   images: { src: string; label: string }[];
   description?: string;
   news?: { version: string; text: string }[];
   needs?: AppNeeds;
-  /** A connector: the service it connects to (empty when its entry names none), shown with its hosts and what it reads; a
-   * plugin: empty, and it says it has no outside access. Null when its role is not known. */
   connects?: { service: string; connector: boolean; mcp?: { host: string; tools: string[] } } | null;
-  /** The kinds of notifications it sends (AppNotifications), under "Notifications": their names. Their switches are
-   * on the Settings tab (AppNotificationSwitches). */
   notifies?: { label: string }[];
   cookies: AppCookie[];
   consent: boolean;
   publisher: string;
-  /** Its licences, under "Licenses" (OwnerLicenses, or StoreLicenseRows from the catalog). */
   licenses?: ReactNode;
-  /** Where it is used ("Used on"), last. */
   uses?: { href: string; title: string; icon: Icon }[];
   children?: ReactNode;
 }) {
@@ -78,7 +64,6 @@ export default function AppInfoTab({
       ].filter((x) => !!x)
     : [];
   const lasts = (c: AppCookie) => c.lasts && t.apps.cookieLasts(c.lasts);
-  // A named cookie's category (lib/cookieCategories.mjs), first under its name.
   const category = (c: AppCookie) => t.blocks.cookies.entries.categories[categoryOf(c)];
   return (
     <>

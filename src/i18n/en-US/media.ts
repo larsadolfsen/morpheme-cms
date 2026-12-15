@@ -1,4 +1,3 @@
-// The images, PDFs, videos and zip files (Filer, Media.tsx) and cutting an image to a format (CropView.tsx).
 export const media = {
   sorts: { new: 'Newest first', old: 'Oldest first', name: 'Name (A–Z)' },
   sort: 'Sort',
@@ -15,7 +14,6 @@ export const media = {
   allKinds: 'All types',
   tagFilter: 'Tag',
   allTags: 'All tags',
-  /** The kinds of files in Filer: the filter, the buttons in the sheet, and (siteT) in the commits. */
   kinds: {
     image: {
       plural: 'Images',
@@ -55,7 +53,6 @@ export const media = {
   pick: 'Select an image',
   pickMany: 'Select images',
   addPicked: (count: number) => (count === 1 ? 'Add 1 image' : `Add ${count} images`),
-  /** The sources of images that apps add to the picker (media providers). */
   providers: {
     own: 'Your images',
     search: (source: string) => `Search ${source}`,
@@ -77,7 +74,6 @@ export const media = {
   add: 'Add a file',
   preparing: 'Preparing the image…',
   notDeleted: (error: string) => `Couldn’t delete: ${error}`,
-  /** Selecting several files (Media.tsx): the count control above the grid, the question, and what is said about the files that are kept. */
   clearSelection: (count: number) => `Clear selection, ${count} selected`,
   deleteFiles: (count: number) => `Delete ${count} ${count === 1 ? 'file' : 'files'}? They can be restored under Deleted files.`,
   deletedFiles: (count: number) => `${count} ${count === 1 ? 'file' : 'files'} deleted`,
@@ -92,7 +88,6 @@ export const media = {
   saveName: 'Save name',
   openPdf: 'Open PDF',
   download: 'Download',
-  /** The file's details on a phone (a subpage): the move to the file before and after it in the grid, and where it is ("1 of 4"). */
   previous: 'Previous file',
   next: 'Next file',
   position: (index: number, total: number) => `${index} of ${total}`,
@@ -104,15 +99,12 @@ export const media = {
   tags: 'Tags',
   addTag: 'Add tag',
   createTag: 'Create a tag',
-  /** The image's base text, kept with the image and used wherever it is shown unless that place has its own. */
   alt: 'Alt text',
   altHint: 'Describe the image in a few words, for people who can’t see it.',
   decorative: 'Decorative image',
   decorativeHint: 'Screen readers skip the image.',
-  /** Under an alt text field that is empty while the image has a text in Files. */
   altUsing: 'Using the image’s text. Type to change it for this use only.',
   caption: 'Caption',
-  /** The commits, in the site's language (siteT); what: a kind's word ("image", "PDF"). */
   commit: {
     add: (what: string, name: string) => `Editor: add ${what} "${name}"`,
     delete: (what: string, name: string) => `Editor: delete ${what} "${name}"`,
@@ -121,9 +113,7 @@ export const media = {
     alt: (what: string, name: string) => `Editor: change the text of ${what} "${name}"`,
     deleteMany: (count: number) => `Editor: delete ${count} files`,
   },
-  /** The alt text sheet after an image is picked: the button that keeps the image without a text of its own (BlockDialog.tsx, image tools spec 9.1). */
   altSkip: 'Skip',
-  /** The crop view (CropView.tsx) and the image sheet's Aspect ratio row (image tools spec, sections 3 and 10). */
   crop: {
     title: 'Crop',
     ratio: 'Aspect ratio',

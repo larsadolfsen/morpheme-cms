@@ -1,4 +1,3 @@
-// Tests for src/notificationKeys.mjs: the key is the time and the text, and withoutKeys drops exactly those. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { notificationKey, withoutKeys } from './notificationKeys.mjs';

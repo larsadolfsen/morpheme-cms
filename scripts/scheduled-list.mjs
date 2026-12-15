@@ -1,6 +1,3 @@
-// After the build: the pages and blog posts that are Planlagt, with their time, in dist/_scheduled.json, for the site's
-// Worker, which publishes each hour those whose time has come (packages/editor/worker/publish.js). Only the Worker reads it: on the
-// site the address gives nothing (packages/editor/worker/index.js).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KINDS, scheduleOf } from '../lib/scheduled.mjs';

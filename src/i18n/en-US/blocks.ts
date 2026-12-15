@@ -1,30 +1,22 @@
-// The blocks: putting one in (BlockDialog.tsx), their cards and rules (blocks.ts, registry.tsx) and the standard blocks (standard/).
 export const blocks = {
   insert: 'Insert',
   searchInsert: 'Search blocks',
   noneHere: 'There are no blocks to insert here',
   noneNamed: (query: string) => `No results for "${query}"`,
-  /** A block in the text the editor no longer has. */
   gone: (type: string) => `The block "${type}" no longer exists. Remove it from the text.`,
-  /** A block whose fields cannot be saved, and why (a message from check.ts). */
   notSaved: (why: string) => `The block can't be saved yet. ${why}`,
-  /** A block's sheet on a phone or a medium window closed without Save or Cancel (the tab closed or reloaded): its hidden copy
-   * offered when the page opens again (BlockDialog.tsx, sheetCopy.mjs). */
   restoreTitle: 'Restore your unsaved changes?',
   restoreText: (block: string) => `Your changes to ${block} weren’t saved.`,
-  /** An image, chosen and changed like a block. */
   picture: {
     label: 'Image',
     hint: 'Select or upload an image.',
     src: 'Image',
     alt: 'Alt text',
     altHint: 'Describe the image in a few words, for people who can’t see it.',
-    /** An image that is only decoration: drawn with alt="", without an alternative text. */
     decorative: 'Decorative image',
     decorativeHint: 'Screen readers skip the image.',
     decorativeToggle: ['On', 'Off'] as [string, string],
   },
-  /** The lines of the testimonials on the cards. */
   noTestimonials: 'No testimonials yet',
   html: {
     label: 'HTML code',
@@ -35,17 +27,13 @@ export const blocks = {
     calendly: 'Calendar from Calendly',
     table: 'Table',
   },
-  /** The standard blocks (standard/). */
   heading: 'Heading',
   headingHint: 'Optional.',
-  /** A block's head (standard/head.ts): the label above its heading and the subheading under it. */
   subheading: 'Subheading',
   subheadingHint: 'Shown under the heading.',
-  /** "Expandable list" (standard/expand/). */
   expand: {
     label: 'Expandable list',
     hint: 'Show list items that expand and collapse.',
-    /** Read by name for any block (pageEmptyRows.ts): the rows and one row, in the sentence about an empty block. */
     items: 'Rows',
     item: 'row',
     rowButtons: 'Buttons',
@@ -61,24 +49,11 @@ export const blocks = {
     faq: 'Mark as FAQ',
     faqToggle: ['On', 'Off'] as [string, string],
     faqHint: 'Tells search engines that the rows are questions and answers, so they can show them under your page.',
-    /** The link in an open row, without the row's heading (in the site's language). */
     readMore: 'Read more',
-    /** The link in an open row (in the site’s language). */
     more: 'Read more about {topic}',
-    /** In the drawing, for a row without a text of its own (in the site's language). */
     opening: 'The beginning of the text on the page.',
     exampleTitle: 'Heading',
     exampleText: 'A short text about the row.',
-  },
-  notice: {
-    label: 'Notice',
-    hint: 'Highlight a short message for visitors.',
-    text: 'Text',
-    placeholder: 'Notice text',
-    until: 'Show until',
-    untilHint: 'If empty, the notice is always shown.',
-    shownUntil: (day: string, time: string) => `Shown until ${day} at ${time}`,
-    over: (day: string, time: string) => `No longer shown (until ${day} at ${time})`,
   },
   rows: {
     dynamicList: 'Dynamic list',
@@ -95,10 +70,7 @@ export const blocks = {
     posts: 'Blog posts',
     testimonials: 'Testimonials',
     dynamic: 'Dynamic',
-    /** The name of a block that reads a list: "Dynamic list". */
     named: (label: string) => `Dynamic ${label.toLowerCase()}`,
-    /** The line on its card: where its rows come from. */
-    /** The state line of a dynamic block: "From Services · tag home · 3 items". */
     from_line: (list: string, tags: string[], count: number) =>
       [
         `From ${list}`,
@@ -107,7 +79,6 @@ export const blocks = {
       ].join(' · '),
     dynamicTip: 'Fill from a list',
     typedHidden: 'Your typed rows are kept, not shown.',
-    /** The parts of a row a dynamic block can fill with a field of its list. */
     parts: { title: 'Label text', text: 'Supporting text', icon: 'Icon', href: 'Link', tags: 'Tags to filter by' },
     removedField: 'Removed field',
     noField: 'None',
@@ -116,7 +87,6 @@ export const blocks = {
     map: 'Fields in a row',
     empty: 'No items in the list match, so nothing shows on the page.',
   },
-  /** The setting "Columns" of the blocks that draw rows as a list (standard/columns.ts). */
   columns: {
     label: 'Columns',
     toggle: ['On', 'Off'] as [string, string],
@@ -135,8 +105,6 @@ export const blocks = {
     hrefHint: 'If empty, the row isn’t a link.',
     exampleTitle: 'Heading',
     exampleText: 'A short text about the row.',
-    /** The next empty row after the last one, which a tap starts. */
-    /** The floating toolbar of a List typed in place. */
     addAbove: 'Add above',
     addBelow: 'Add below',
     row: 'Row',
@@ -144,16 +112,12 @@ export const blocks = {
     link: 'Link',
     addRow: 'Add list row',
     newRow: 'New row',
-    /** A row of the list typed in place: its place, for screen readers (row 2 of 4). */
     rowOf: (n: number, total: number) => `Row ${n} of ${total}`,
-    /** The caret of a row that folds out (Expandable list typed in place); its state is `aria-expanded`. */
     foldRow: 'Expand row',
-    /** The design of a list: rows on the page (standard), or each row on its own surface (segmented). */
     design: 'Design',
     designStandard: 'Standard',
     designPlain: 'Standard',
     designSegmented: 'Segmented',
-    /** What leads the rows, one choice for the block as the media of Cards: an icon, an avatar, a square image or a landscape image. */
     leading: 'Media',
     leadingIcon: 'Icon',
     leadingAvatar: 'Avatar',
@@ -208,17 +172,14 @@ export const blocks = {
     item: 'step',
     title: 'Heading',
     text: 'Text',
-    /** The text button under the last step, the empty faded step, and the floating toolbar of Steps typed in place. */
     step: 'Step',
     addStep: 'Add step',
     newStep: 'New step',
     addAbove: 'Add above',
     addBelow: 'Add below',
-    /** A step typed in place: its place, for screen readers (step 2 of 4). */
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
   },
   buttons: {
-    /** The sample of a button style in its settings, while the button has no text of its own (choiceSamples.tsx). */
     sample: 'Button',
     label: 'Buttons',
     hint: 'Prompt actions with buttons.',
@@ -229,20 +190,17 @@ export const blocks = {
     sharedHint: 'Used when the block has no buttons of its own.',
     shared: 'Default buttons',
     text: 'Text',
-    /** The texts a button without its own has (the site's targets, e.g. "Book an appointment", "Call"). */
     textHint: (targets: string[]) => `If empty, ${targets.map((t) => `"${t}"`).join(', ')} or the page title is used.`,
     to: 'Leads to',
     page: 'A page',
     href: 'Page',
     hrefHint: 'When the button leads to a page.',
     kind: 'Variant',
-    /** The kinds of a button, as Material 3 names them (buttonKinds). */
     kinds: { filled: 'Filled', tonal: 'Tonal', elevated: 'Elevated', outlined: 'Outlined', text: 'Text' },
     icon: 'Icon',
     iconHint: 'The arrow is shown after the text, the other icons before it.',
     arrow: 'Arrow',
     calendar: 'Calendar',
-    /** The floating toolbar of Buttons typed in place. */
     addAbove: 'Add above',
     addBelow: 'Add below',
     settingsAction: 'Settings',
@@ -254,14 +212,12 @@ export const blocks = {
     options: 'Button options',
     addButton: 'Add button',
     newButton: 'New button',
-    /** A button typed in place: its place, for screen readers (button 2 of 4). */
     buttonOf: (n: number, total: number) => `Button ${n} of ${total}`,
   },
   cookies: {
     label: 'Cookie list',
     hint: 'List the cookies your site sets.',
     edit: 'Edit cookies',
-    /** The list the block brings, "Cookies" under "Lists" (list.ts), and its fields. */
     entries: {
       label: 'Cookies',
       singular: 'cookie',
@@ -280,18 +236,14 @@ export const blocks = {
         marketing: 'Marketing',
         targeting: 'Targeted ads',
       },
-      /** The filters of the list: all of them. */
       allProviders: 'All providers',
       allCategories: 'All categories',
-      /** A cookie added to the list automatically (the app "Cookiescanner") and not yet looked through: the heading at the
-       * top of the list, what it says, or that it has no purpose yet, what its form says, and the button. */
       fresh: 'New',
       freshLabel: 'New',
       noPurpose: 'No purpose',
       freshNotice: 'Added to the list automatically. Review it and approve it.',
       approve: 'Approve',
     },
-    /** The shared texts ("Blocks" › "Cookie list"), and what they start as on a site in this language. */
     nameHead: 'Heading (name)',
     providerHead: 'Heading (provider)',
     purposeHead: 'Heading (purpose)',
@@ -333,7 +285,6 @@ export const blocks = {
     tags: 'Tags',
     addTag: 'Add tag',
     tagsHint: 'Without tags, all testimonials are shown.',
-    /** The list the block brings, "Testimonials" under "Lists" (list.ts), and its fields. */
     entries: {
       label: 'Testimonials',
       singular: 'testimonial',
@@ -346,12 +297,10 @@ export const blocks = {
       frontPage: 'Show on the home page',
     },
     items: 'Testimonials',
-    /** The shared texts ("Blocks" › "Testimonials"), and what they start as on a site in this language. */
     more: 'Button label (show more)',
     less: 'Button label (show less)',
     moreText: 'Read more',
     lessText: 'Show less',
-    /** On the site and in the drawings (in the site's language): for screen readers, and when there are none. */
     from: (name: string) => `from ${name}`,
     carousel: 'carousel',
     slide: 'slide',
@@ -365,11 +314,9 @@ export const blocks = {
     label: 'Blog posts',
     hint: 'Help people find a blog post.',
     edit: 'Edit default texts',
-    /** The field "Design" and its choices: a list, or the newest post large over the list. */
     design: 'Design',
     designList: 'List',
     designFeatured: 'Newest large',
-    /** The field "Which posts" and its choices. */
     show: 'Which posts',
     every: 'All',
     some: 'A number',
@@ -387,21 +334,16 @@ export const blocks = {
     itemsHint: 'At most 6 posts.',
     link: 'Link "All posts"',
     linkHint: 'A tag or the whole blog.',
-    /** The lines on its card. */
     all: 'all posts',
     newestFrom: (n: number, from: string) => `The newest ${n} from ${from}`,
     randomFrom: (n: number, from: string) => `${n} random ones from ${from}`,
-    /** All with some tags (none: all posts), and how many posts that is. */
     allFrom: (tags: string, n: number) => `${tags || 'All posts'} · ${n} ${n === 1 ? 'post' : 'posts'}`,
-    /** The shared texts ("Blocks" › "Blog posts"), and what they start as on a site in this language. */
     allLink: 'Link text (blog)',
     allAboutLink: 'Link text (tag)',
     allAboutHint: '{tag} is the name of the tag.',
     allText: 'All posts',
     allAboutText: 'All posts about {tag}',
-    /** In the drawing (in the site's language): random posts, of how many. */
     randomNote: (n: number, of: number) => `${n} random of ${of} posts`,
-    /** In the drawing (in the site's language), when it shows all: the posts not drawn. */
     more: (n: number) => `and ${n} more ${n === 1 ? 'post' : 'posts'}`,
   },
   imageGrid: {
@@ -440,7 +382,6 @@ export const blocks = {
     columnsHint: 'On a computer. A phone shows two.',
     max: 'Show at most',
     maxHint: 'From 1 to 500. Empty shows up to 100.',
-    /** The shared texts ("Blocks" › "Image grid"), and what they start as on a site in this language. */
     clear: 'Clear button label',
     empty: 'Text when no image is left',
     filterLabel: 'Name of the filter',
@@ -469,7 +410,6 @@ export const blocks = {
     label: 'Cards',
     hint: 'Show content and actions in cards.',
     edit: 'Edit default texts',
-    /** The cards' variant, as Material 3 names its three cards, and the container color of a filled card. */
     design: 'Variant',
     designOutlined: 'Outlined',
     designFilled: 'Filled',
@@ -479,7 +419,6 @@ export const blocks = {
     colorPrimary: 'Primary',
     colorSecondary: 'Secondary',
     colorTertiary: 'Tertiary',
-    /** What is at the top of every card: one choice for the whole block. */
     media: 'Media',
     mediaNone: 'None',
     mediaIcon: 'Icon',
@@ -498,7 +437,6 @@ export const blocks = {
     dividerHint: 'A line above the buttons.',
     items: 'Cards',
     item: 'card',
-    /** A card typed in place: the add button, the faded card of an empty block, the floating toolbar, a card's place for screen readers. */
     addCard: 'Add card',
     newCard: 'New card',
     cardOf: (n: number, total: number) => `Card ${n} of ${total}`,
@@ -517,17 +455,13 @@ export const blocks = {
     image: 'Image',
     href: 'Page',
     hrefHint: 'With a page, the whole card is the link and has no buttons.',
-    /** The shared text ("Blocks" › "Cards"), and what it starts as on a site in this language. */
     more: 'Link text',
     moreText: 'Read more',
-    /** The cards it is shown with where no page has it (in the site's language). */
     example: [
       { icon: 'favorite', title: 'About me', text: 'Who I am, and how I work.' },
       { icon: 'forum', title: 'Contact', text: 'How to find me, and how to book an appointment.' },
     ],
   },
-  /** The icons to pick from (iconNames in ../../icon.tsx), by their names. */
-  /** The color of an icon (a row's or a card's): the site's colors, Primary when none is picked. */
   iconColor: {
     label: 'Icon color',
     text: 'Text',
@@ -579,22 +513,18 @@ export const blocks = {
     thumbnailHint: 'Shown before the video plays. Without one, the video’s own thumbnail shows.',
     video: 'Video',
   },
-  /** "Checklist" (standard/checklist/). */
   checklist: {
     label: 'Checklist',
     hint: 'List points, each with a check mark.',
     items: 'Points',
     item: 'point',
     text: 'Text',
-    /** The points it is shown with where no page has it (in the site's language). */
     example: ['An answer within one working day', 'No commitment', 'Free access to the material', 'Help when you need it'],
   },
-  /** "Price cards" (standard/pricecards/). */
   carousel: {
     label: 'Carousel',
     hint: 'Images, videos or cards swiped sideways.',
     edit: 'Edit default texts',
-    /** The carousel's layouts, Material 3's names (m3.material.io/components/carousel/guidelines), and the subtext of each on the block's screen under Blocks. */
     layout: 'Layout',
     layoutMultiBrowse: 'Multi-browse',
     layoutMultiBrowseHint: 'Browsing many visual items at once, like photos.',
@@ -604,14 +534,12 @@ export const blocks = {
     layoutHeroHint: 'Spotlighting very large visual items, like a movie or a featured app.',
     layoutFullScreen: 'Full-screen',
     layoutFullScreenHint: 'Immersive experiences, one edge-to-edge item at a time.',
-    /** M3's two designs, settings of their layout (Overview: "uncontained multi-aspect ratio", "center-aligned hero"; "Layouts can be start-aligned or center-aligned"). */
     multiAspect: 'Multi-aspect ratio',
     multiAspectToggle: ['On', 'Off'] as [string, string],
     multiAspectHint: 'Item widths can range anywhere between 9:16 and 16:9.',
     centerAligned: 'Center-aligned',
     centerAlignedToggle: ['On', 'Off'] as [string, string],
     centerAlignedHint: 'Layouts can be start-aligned or center-aligned.',
-    /** The carousel's optional header: with one, an arrow beside it shows every item (Material 3), instead of `Show all` under the row. */
     header: 'Header',
     headerHint: 'A title above the carousel. With one, an arrow next to it shows every item, instead of Show all under the row.',
     headerPlaceholder: 'Header',
@@ -620,13 +548,11 @@ export const blocks = {
     aspectAuto: 'Automatic',
     items: 'Items',
     item: 'item',
-    /** An item that is a card: only in the uncontained layouts. */
     card: 'Card',
     cardToggle: ['On', 'Off'] as [string, string],
     cardHint: 'Show the item as a card, with text, a link or buttons.',
     hrefHint: 'With a page, the whole item is the link.',
     media: 'Media',
-    /** An item typed in place: the add button, the faded item of an empty block, the floating toolbar, an item's place for screen readers. */
     addItem: 'Add item',
     newItem: 'New item',
     itemOf: (n: number, total: number) => `Item ${n} of ${total}`,
@@ -634,25 +560,20 @@ export const blocks = {
     addAbove: 'Add above',
     addBelow: 'Add below',
     link: 'Link',
-    /** On the site and in the drawings (in the site's language): for screen readers and the button under the carousel. */
     carousel: 'carousel',
     slide: 'item',
     slideOf: (n: number, of: number) => `${n} of ${of}`,
     showAll: 'Show all',
     showAllOf: (header: string) => `Show all ${header}`,
-    /** The full-screen viewer a tap on an image opens (the Lightbox), in the site's language. */
     viewer: 'Images',
     close: 'Close',
     previous: 'Previous image',
     next: 'Next image',
-    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
     previousItems: 'Previous',
     nextItems: 'Next',
     position: '{index} of {total}',
-    /** The shared text ("Blocks" › "Carousel"), and what it starts as on a site in this language. */
     more: 'Link text',
     moreText: 'Read more',
-    /** The cards it is shown with where no page has it (in the site's language). */
     example: [
       { icon: 'favorite', title: 'About', text: 'The story, and how the work is done.' },
       { icon: 'forum', title: 'Contact', text: 'How to get in touch, and how to book an appointment.' },
@@ -677,7 +598,6 @@ export const blocks = {
     featuredToggle: ['On', 'Off'] as [string, string],
     badge: 'Label',
     badgeHint: 'If empty, no label is shown.',
-    /** The floating toolbar and the cards of Price cards typed in place. */
     addAbove: 'Add above',
     addBelow: 'Add below',
     settingsAction: 'Settings',
@@ -688,9 +608,7 @@ export const blocks = {
     addFeature: 'Add feature',
     newFeature: 'New point',
     newButton: 'Button label',
-    /** A card typed in place: its place, for screen readers (card 2 of 4). */
     cardOf: (n: number, total: number) => `Card ${n} of ${total}`,
-    /** The cards it is shown with where no page has it (in the site's language): the middle one highlighted. */
     example: [
       {
         name: 'Basic',

@@ -1,8 +1,6 @@
-// Tests src/textActions.ts: the text's actions as registry entries, their states where the cursor is, their keys, and that the registry accepts them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// textActions.ts and actions.ts are TypeScript: node strips their types.
 const { textActions } = await import('./textActions.ts');
 const { createRegistry } = await import('./actions.ts');
 

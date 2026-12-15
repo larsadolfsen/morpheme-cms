@@ -1,4 +1,3 @@
-// "Checklist" on the site: only its fields (view.ts).
 import type { Load } from '../view';
 import { checklistOf, type ChecklistView } from './view';
 

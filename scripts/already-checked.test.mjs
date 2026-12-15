@@ -1,5 +1,3 @@
-// Tests for scripts/already-checked.mjs: alreadyChecked() skips check:content in the build only when ci-build has run it
-// for exactly this commit. Run: node --test packages/editor/scripts/*.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { alreadyChecked } from './already-checked.mjs';

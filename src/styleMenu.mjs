@@ -1,9 +1,3 @@
-// The rows of the Text style menu and of the lists in the text's bar (MarkdownEditor.tsx), from what applies at the cursor
-// (activeOf's names). Rows that do not apply are hidden, not disabled (owner decision, 13 Nov, spec section 3): in a list item the heading rows
-// and Quote are hidden (a heading or a quote would lift the item out of its list), in a heading the list rows and Quote are hidden (each would
-// turn the heading into text). A size stays in both. Exposes styleRows(active, levels), listRows(active), inListItem(active), inHeading(active).
-// No browser.
-
 const LISTS = ['bullet', 'check', 'ordered'];
 const HEADINGS = ['h1', 'h2', 'h3'];
 
@@ -28,7 +22,6 @@ export function styleRows(active, levels) {
   if (rows.length) rows.push('-');
   rows.push('large', 'medium', 'small');
   if (!list && on.has('labelable')) rows.push('label');
-  // The quote stands apart from the body styles, behind its own divider.
   if (!list && !heading) rows.push('-', 'quote');
   return rows;
 }

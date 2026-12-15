@@ -1,28 +1,12 @@
-// A top app bar (m3.material.io/components/app-bars, which Material now calls the app bar; .mo-top-app-bar in
-// ../styles/ui/top-app-bar.css): the bar at the top of a page. Without a `kind` it is only the container, and what is in it is the
-// header's own (components/Header.astro, and a theme's own header: the logo, the menu and its button). With a kind it
-// has Material's elements, each in its place: the leading button (`leading`, an icon button: the menu, back), the
-// headline (`headline`, a heading with `headingLevel`, else a <p>) with its subtitle (`subtitle`), and the trailing
-// elements (`trailing`: icon buttons, an avatar or another image, a filled button). The kinds are M3 Expressive's:
-// `search` (a search bar instead of the headline, `search`: the theme's Search, with its own icons inside it and the
-// leading and trailing ones outside it), `small` (the headline in the bar), and `medium-flexible` and `large-flexible`
-// (a larger headline under the bar, wrapping when it is long, which a component collapses into a small bar with
-// `collapsed`, data-collapsed: the headline in the bar). `align` puts the headline (or the search bar's text) at the
-// start, the default, or in the middle. Another surface, line and shadow once the page scrolls under it (data-stuck, set
-// by layouts/Base.astro on [data-header]). Where it stands (sticky at the top) is the component's own. An Astro header
-// gives its element the class with topAppBarClass, and the kind's with topAppBarClasses.
 import type { ReactNode } from 'react';
 
 export type TopAppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
 export type TopAppBarAlign = 'start' | 'center';
 
-/** The kinds, in Material's order. */
 export const topAppBarKinds: TopAppBarKind[] = ['search', 'small', 'medium-flexible', 'large-flexible'];
 
-/** A top app bar's class: the container's. */
 export const topAppBarClass = 'mo-top-app-bar';
 
-/** A top app bar's classes with its kind and its alignment (without a kind only the container's). */
 export const topAppBarClasses = (kind?: TopAppBarKind, align: TopAppBarAlign = 'start') =>
   [
     topAppBarClass,

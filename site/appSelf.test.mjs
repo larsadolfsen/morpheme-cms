@@ -1,9 +1,7 @@
-// Tests for the @app/self Vite plugin (site/appSelf.mjs): the id an app file gets, and the error outside apps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appSelf } from './appSelf.mjs';
 
-/** The module text the plugin makes for `@app/self` imported from `importer`. */
 const moduleFor = (importer) => {
   const plugin = appSelf();
   const id = plugin.resolveId('@app/self', importer);

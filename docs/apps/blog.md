@@ -42,6 +42,7 @@ The post template is a page like any other, so a writer can change every part of
 
 - **Reading time:** `timeRequired` is an ISO 8601 duration like `PT4M`. The CMS counts the words in `text` when it saves, at 200 words a minute, and a writer can set another value. A post under a minute says "1 min read"
 - **Share row:** each button is an entry whose `url` holds a placeholder, `{url}` for the post's full address and `{title}` for its `name`, which the site fills in and encodes. A new site has Facebook, LinkedIn, and a **Copy link** button, which copies the address and shows "Link copied" in a [snackbar](../components/snackbar/overview.md). An icon button's `aria-label` names the network: "Share on LinkedIn"
+- **Native share:** where the browser has the share sheet, the first button is **Share**, which opens it with the post's `name`, `description`, and address. The network buttons stay after it
 - **Related posts:** `page:related` reads the posts that share a tag or collection with this one, never this post, with the most shared first and the newest first among equals. See [Read entries](../develop/blocks.md#read-entries). A post without any shows no block, and no empty heading
 
 A share row with two buttons, as JSON in the `data` column of its row:

@@ -1,6 +1,3 @@
-// The standard theme's own texts on the site (packages/editor/theme/: the header, the menu, the footer, the blog and its
-// posts, the pop-ups, the 404 page and the new versions under /new/), in the site's language (siteT), as the blocks'
-// drawings are. What the owner writes (the menu, the buttons' texts, the footer) is the site's, not these.
 export const theme = {
   skipToContent: 'Skip to content',
   mainMenu: 'Main menu',
@@ -12,7 +9,6 @@ export const theme = {
   actions: 'Actions',
   cookies: 'Cookies',
   cookieSettings: 'Cookie settings',
-  /** The footer's colour scheme setting (Footer.astro): the group's name, and its three choices; Auto follows the system. */
   colorScheme: 'Theme',
   schemeLight: 'Light',
   schemeAuto: 'Auto',

@@ -1,14 +1,3 @@
-// A date picker (m3.material.io/components/date-pickers, .mo-date-picker in ../styles/ui/pickers.css): a text field to type a
-// date in (in the site's language's order, 02.11.2026), with a calendar button that opens the picker
-// (DatePickerContainer.tsx), and what a form sends, the day as ISO (2026-11-02), in a hidden input named `name` (and,
-// with `range`, the last day in one named `endName`). `kind`: docked (the picker opens under the field) or modal (in a
-// dialog in the middle of the screen, also with a keyboard input mode); a range is always modal. `value`, `endValue`:
-// the day(s) it starts with; `min`, `max`: the first and last day that can be picked; `label`, `supporting`, `error`:
-// the field's name, the line under it (else the date's format) and what is wrong with it (the field marked);
-// `required`, `id` and the rest go on the field's input, and `className` on the field. On the site datePicker.script.ts opens it, draws the picker in its <dialog>, writes the
-// day picked into the inputs and closes it; in the editor's previews it is only drawn, and with `onChange` (the editor's
-// own fields) it works the same way, here, and says the day(s) picked (or '' for none). Its fixed texts
-// (datePickerTexts) are the site's own, in @site/texts, unless `texts` gives them (the editor's, in its language).
 import { useEffect, useRef, type ReactNode } from 'react';
 import { siteText, locale } from '@morphemecms/cms/src/i18n';
 import { datePickerField } from '@theme/ui/datePicker.script';
@@ -18,10 +7,8 @@ import { dateOf, dayTyped } from '@theme/ui/dates';
 import { datePickerTextsIn } from '@theme/ui/pickerTexts';
 import type { DatePickerKind, DatePickerTexts } from '@theme/ui/DatePickerContainer';
 
-/** A date picker's fixed texts, in the language its dates are written in. */
 export const datePickerTexts = (): DatePickerTexts => datePickerTextsIn(siteText, locale);
 
-/** What a date picker's script is told by its field: the fixed texts and what can be picked. */
 export type DatePickerSettings = { texts: DatePickerTexts; kind: DatePickerKind; range: boolean; min: string; max: string };
 
 export default function DatePicker({
@@ -81,7 +68,6 @@ export default function DatePicker({
       />
       <IconButton
         icon="calendar_today"
-        // Named by its field too (`Select date: Publish`), so two date fields on one screen have two buttons a reader can tell apart.
         label={label ? `${title}: ${label}` : title}
         className="mo-date-picker__field-button"
         aria-haspopup="dialog"
@@ -99,8 +85,6 @@ export default function DatePicker({
   );
 }
 
-// A picker the editor changes (`onChange`): made to work here as on the site, telling the editor what is picked, and
-// showing what the editor's value is when it changes from outside (a version restored).
 function useWorking(onChange: ((value: string, endValue: string) => void) | undefined, values: string[], typed: string) {
   const box = useRef<HTMLDivElement>(null);
   const told = useRef(onChange);

@@ -1,5 +1,3 @@
-// What the editor's preview puts in a post's lead and in its text: a post's text is split with splitLead, a page's never is.
-// Exposes isPostPage (reads draft.post from pagePreview.tsx) and leadFill. Depends on lib/lead.mjs.
 import { splitLead } from '../lib/lead.mjs';
 
 /** @param {{ post?: boolean }} draft */
