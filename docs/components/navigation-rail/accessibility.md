@@ -26,6 +26,12 @@ A block or part built on the navigation rail keeps these guarantees when it foll
 </nav>
 ```
 
+## Left or right
+
+- **Slide direction:** the modal rail slides in from the side it's on, and out the same way. With reduced motion on, it appears without sliding
+- **Focus order:** the rail is placed after the menu button in the DOM on both sides, so the focus order doesn't change with the side
+- **Same keys:** Escape closes it and the focus goes back to the menu button, on either side
+
 Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
