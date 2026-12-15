@@ -1,5 +1,3 @@
-// The Danish texts of the standard parts (defaults/i18n/da-DK/) are keyed by the English sentence, so renaming a
-// {placeholder} in one language and not the other leaves two unmatched placeholders and no error. This finds that.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';

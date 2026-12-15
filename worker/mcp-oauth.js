@@ -1,17 +1,3 @@
-// The assistants' sign-in to the site's MCP server (worker/mcp.js): OAuth 2.1 with this Worker as the authorization server and
-// GitHub as the identity (docs/superpowers/specs/2026-11-11-mcp-design.md). The assistant never sees a GitHub token.
-//   GET  /.well-known/oauth-protected-resource[/mcp]   where the MCP endpoint's authorization server is (RFC 9728)
-//   GET  /.well-known/oauth-authorization-server       the endpoints below (RFC 8414)
-//   POST /oauth/mcp/register   an assistant registers itself: a name and redirect addresses (RFC 7591), no secret
-//   An assistant may instead use the address of its client metadata document as its client_id (MCP 2025-11-25, Client ID
-//   Metadata Documents): the Worker fetches it (https only, no redirects, small, a few seconds) and checks it as a registration.
-//   GET  /oauth/mcp/authorize  checks the request, sends the person to GitHub (worker/oauth.js's /oauth/callback comes back, see
-//                              handleMcpCallback), which ends on the consent page: Allow or Cancel
-//   POST /oauth/mcp/consent    Allow or Cancel, from the consent page only; sends the assistant back with a code
-//   POST /oauth/mcp/token      the code (with PKCE) for an access and a refresh token; a refresh token for a new pair
-// Only someone GitHub says can save the site can connect an assistant. What is kept, and how, is in worker/mcp-store.js.
-// Exposes handleMcpOAuth, handleMcpCallback, revokeGitHubToken. Depends on lib/mcpOAuth.mjs, worker/mcp-store.js, worker/session.js
-// (accessOf), worker/say.js and @site/config.
 import { config } from '@site/config';
 import {
   authorizationServerMetadata,
@@ -37,7 +23,6 @@ const CORS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-max-age': '86400',
 };
-// The state GitHub sends back, to tell this sign-in from the editor's own (worker/oauth.js).
 export const STATE_PREFIX = 'mcp.';
 const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -51,7 +36,6 @@ const oauthError = (error, error_description, status = 400) => answer({ error, e
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** A page of the sign-in (for a person, never for the assistant): no framing, no caching, no scripts. */
 function page(title, body, status = 200, cookies = [], formAction = "'self'") {
   const html = `<!doctype html><html lang="${langOf(config.locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title>
 <style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:2rem 1rem;line-height:1.5}h1{font-size:1.5rem}form{display:flex;gap:.75rem;margin-top:1.5rem}button{font:inherit;padding:.6rem 1.25rem;border-radius:2rem;border:1px solid GrayText;background:ButtonFace;color:ButtonText;cursor:pointer}button.mo-consent__allow{background:AccentColor;border-color:AccentColor;color:AccentColorText}</style></head>
@@ -69,21 +53,18 @@ function page(title, body, status = 200, cookies = [], formAction = "'self'") {
 const problemPage = (text, status = 400, cookies = []) =>
   page(t('This sign-in can’t be finished'), `<p>${escapeHtml(text)}</p>`, status, cookies);
 
-/** One line per step of the sign-in in Workers Logs: what happened, never a token, code, secret or address with a query. */
 const trace = (step, outcome, extra = {}) => console.log(`mcp-oauth ${step}: ${outcome}`, JSON.stringify(extra));
 
 const cookieOf = (request, name) => request.headers.get('cookie')?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
 const cookie = (name, value, path, maxAge, sameSite) =>
   `${name}=${value}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=${sameSite}`;
 
-/** The assistant's own address, with a result in its query: its redirect address is checked on registration and again on each request. */
 function back(redirectUri, params, status = 302) {
   const to = new URL(redirectUri);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) to.searchParams.set(k, v);
   return new Response(null, { status, headers: { location: to.href, 'cache-control': 'no-store' } });
 }
 
-/** Has GitHub forget a token (this one only): the person did not Allow, cannot save the site, or disconnected. Never throws. */
 export async function revokeGitHubToken(env, token, ask = fetch) {
   if (!token || !env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return;
   try {
@@ -96,9 +77,7 @@ export async function revokeGitHubToken(env, token, ask = fetch) {
       },
       body: JSON.stringify({ access_token: token }),
     });
-  } catch {
-    // The token is gone from the Worker either way.
-  }
+  } catch {}
 }
 
 /** The answer of the discovery addresses, /oauth/mcp/*, or null for another address. @param {Request} request @param {Record<string, any>} env @param {typeof fetch} [ask] fetch, for GitHub */
@@ -131,12 +110,11 @@ export async function handleMcpOAuth(request, env, ask = fetch) {
 const METADATA_MAX_BYTES = 8 * 1024;
 const METADATA_TIMEOUT_MS = 5000;
 
-/** The assistant a client_id names: one that registered, or one whose metadata document is at the address the client_id is. */
 async function clientOf(db, id, ask) {
   if (!isMetadataClientId(id)) return db.client(id);
   try {
     const res = await ask(id, {
-      redirect: 'manual', // workerd has no 'error'; a redirect answer is not ok, so it is refused
+      redirect: 'manual',
       headers: { accept: 'application/json', 'user-agent': 'morpheme-cms' },
       signal: AbortSignal.timeout(METADATA_TIMEOUT_MS),
     });
@@ -181,7 +159,6 @@ async function authorize(url, env, ask) {
     resource: q.get('resource'),
     method: q.get('code_challenge_method'),
   });
-  // Until the assistant and its redirect address are known to be one it registered, an error goes to the person, not to an address.
   if (!client || !redirectUri || redirectProblem(redirectUri) || !client.redirectUris.includes(redirectUri))
     return problemPage(t('This assistant isn’t known here, or its return address doesn’t match. Connect it again from the assistant.'));
   const state = q.get('state') ?? undefined;
@@ -262,7 +239,6 @@ export async function handleMcpCallback(request, url, env, ask = fetch) {
 <form method="post" action="/oauth/mcp/consent"><input type="hidden" name="pending" value="${escapeHtml(id)}">
 <button class="mo-consent__allow" name="decision" value="allow">${escapeHtml(t('Allow'))}</button><button name="decision" value="deny">${escapeHtml(t('Cancel'))}</button></form>`;
   trace('callback', 'consent page shown', { client: client?.name, login: user.login });
-  // Browsers also check form-action on the redirect a POST answers with: without the assistant's own origin the redirect back to it is blocked.
   return page(
     t('Connect {assistant}?', { assistant: client?.name ?? 'Assistant' }),
     body,
@@ -272,18 +248,15 @@ export async function handleMcpCallback(request, url, env, ask = fetch) {
   );
 }
 
-/** Allow or Cancel, from the consent page: the same browser (its cookie) and the site's own page. */
 async function consent(request, url, env, ask) {
   const site = request.headers.get('sec-fetch-site');
   const origin = request.headers.get('origin');
-  // Same-origin by the browser's own header, or by a matching Origin (some in-app browsers send another or no Sec-Fetch-Site).
   if (site !== 'same-origin' && origin !== url.origin) return problemPage(t('This must be done from the consent page of this site.'), 403);
   const form = await request.formData().catch(() => null);
   const id = form?.get('pending');
   if (typeof id !== 'string' || !id) return problemPage(t('The consent page sent no request to answer.'), 403);
   const db = await store(env);
   const pending = await db.pending(id);
-  // Already answered (a double tap or a replayed request): nothing left to decide, and no error to show.
   if (!pending) {
     trace('consent', 'already answered');
     return page(t('Already answered'), `<p>${escapeHtml(t('You can close this page and go back to the assistant.'))}</p>`, 200, [
@@ -337,7 +310,6 @@ async function token(request, url, env) {
     });
   };
   if (grant === 'authorization_code') {
-    // The code is used up by being looked at, so a wrong try cannot be tried again.
     const found = await db.takeCode(body.code);
     const why = !found
       ? 'code unknown, used or expired'

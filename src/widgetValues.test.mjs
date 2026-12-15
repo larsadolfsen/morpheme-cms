@@ -1,4 +1,3 @@
-// Tests for src/widgetValues.mjs: the settings form's starting values and the values a placement keeps. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { valuesOf, changedOf } from './widgetValues.mjs';

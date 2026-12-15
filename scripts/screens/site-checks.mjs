@@ -7,7 +7,6 @@ import { DIST, browser, problems, site } from './support/context.mjs';
 import { animationsSettled, hintContrasts, onTestPage } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
 
-/** The site's spacing is on the 4 dp grid (docs/superpowers/specs/2026-11-13-site-spacing-audit.md, step 6): every margin, padding and gap of what the demo's Blocks page draws is a multiple of 4 px (also 2, 6 and 10: Material 3's nested units), except what scripts/spacing-grid.allow.mjs allows with its reason. Run at 375 and 1280, as a value that follows the width is what drifts. */
 async function checkSpacingGrid(width, height) {
   const label = `${width}px spacing grid`;
   const page = await browser.newPage({ viewport: { width, height } });
@@ -29,11 +28,7 @@ async function checkSpacingGrid(width, height) {
         if (style.display === 'none') continue;
         const parent = el.parentElement?.getBoundingClientRect();
         const box = el.getBoundingClientRect();
-        // A margin the stylesheet sets to auto (a card's actions pushed to its bottom with `margin-top: auto`, a centred box) comes out as the room left over,
-        // which is the box's or the window's height or width, never a spacing: the computed style map keeps the specified `auto`, so it is skipped by what the
-        // stylesheet says. A margin with a real value is still measured, so an off-grid one is not hidden.
         const specified = el.computedStyleMap();
-        // Margins that are auto (a centred box) come out as the room left over, which is the window's, not a spacing.
         const centred =
           parent && style.marginLeft === style.marginRight && Math.abs(box.left - parent.left - (parent.right - box.right)) < 1;
         for (const [kind, names] of Object.entries(sides)) {
@@ -61,7 +56,6 @@ async function checkSpacingGrid(width, height) {
   await page.close();
 }
 
-/** The hint lines (Type text, or tap Insert …; Write text here…) read on every section colour, light and dark (4.5:1), and start where the text starts. */
 async function checkHints() {
   for (const scheme of ['light', 'dark']) {
     for (const width of [360, 1280]) {
@@ -95,10 +89,8 @@ async function checkHints() {
   }
 }
 
-/** The footer links have a target at least 48 px high (task 13, batch 2, test 9; M3: "For most platforms, consider making touch targets at least 48 x 48dp"). The old 36 px exception (FL1) is gone. */
 const FOOTER_LINK_HEIGHT = 48;
 
-/** The editor's footer links (Support, System status, the legal links, Licenses) are at least 48 px high at 320, 375 (touch) and 1280 px, as wide as their label plus 24 px of their own padding, never overlapping, with no sideways scroll; the lines of a wrapped row are 8px apart or more; the row has no vertical dividers (owner, 27 Nov 2026). */
 async function checkFooterTargets(width, touch) {
   const page = await browser.newPage({ viewport: { width, height: touch ? 800 : 900 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px footer links: ${e.message}`));
@@ -108,7 +100,6 @@ async function checkFooterTargets(width, touch) {
     const box = (el) => el.getBoundingClientRect().toJSON();
     const links = [...document.querySelectorAll('footer nav a')].map((a) => {
       const range = document.createRange();
-      // The label's own text only (the status badge has a visually hidden text of its own).
       const text = [...a.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
       range.selectNodeContents(text);
       return { name: a.textContent.trim(), ...box(a), labelWidth: range.getBoundingClientRect().width };
@@ -140,7 +131,6 @@ async function checkFooterTargets(width, touch) {
   await page.close();
 }
 
-/** The site's modal menu drawer on the demo's home page. Owner, 22 Nov 2026: on a compact window (under 600 dp) it hugs its content but is at least 320 dp wide, at most the screen less 56 dp (Navigation rail, Specs, Expanded layout: modal, "container width minimum 220dp", "maximum 360dp"; 320 is inside the range, so no deviation); from 600 dp the least is 220 dp. The items stand 12 dp in from each edge, 56 dp high, as wide as the drawer less those insets (the layer of the current one reaches across), and the phone button is as wide as the items less the drawer's 16 dp of padding to each side. Before: the least width was 220 dp at every size, so the drawer was 251 px wide at 390 px (the old source: the min-width default in theme/styles/tokens/ui/comp/navigation.css). */
 async function checkMenuDrawerWidth(width) {
   const label = `${width}px menu drawer`;
   const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -199,17 +189,14 @@ async function checkMenuDrawerWidth(width) {
       title: title && rect(title),
     };
   });
-  // The visible width: the drawer's strip off the screen at its edge (the bleed) is not counted.
   const visible = got.right - Math.max(0, got.left);
   if (visible < least - 1 || visible > most + 1)
     problems.push(
       `${label}: ${visible}px wide, should be ${least}px to ${most}px (it hugs its content, at least 320 dp on a compact window)`,
     );
-  // The close button is at the end of the head, after the name, as in the editor's drawer (owner, 22 Nov 2026).
   if (!got.close || !got.title) problems.push(`${label}: no close button or name in the drawer's head`);
   else if (got.close.left < got.title.left)
     problems.push(`${label}: the close button is before the name, should be at the end of the head`);
-  // The head is 64 dp high with a full-width divider (100%, edge to edge) right under it and 8 dp to the first item (owner, 22 Nov 2026; Divider, Specs).
   if (Math.abs(got.head.height - 64) > 0.5) problems.push(`${label}: the head is ${got.head.height}px high, should be 64px`);
   if (Math.abs(got.head.top - got.drawerTop) > 1)
     problems.push(`${label}: the head starts ${got.head.top - got.drawerTop}px under the drawer's top, should be 0`);
@@ -229,13 +216,11 @@ async function checkMenuDrawerWidth(width) {
     if (Math.abs(item.left - inset) > 1)
       problems.push(`${label} item "${item.name}": starts ${item.left}px from the edge, should be ${inset}px`);
     if (Math.abs(item.height - 56) > 0.5) problems.push(`${label} item "${item.name}": ${item.height}px high, should be 56px`);
-    // A plain item fills the drawer less its insets; the row with a toggle is narrower by the toggle.
     const rightGap = visible - item.right;
     if (item.width > 0 && rightGap < inset - 1)
       problems.push(`${label} item "${item.name}": ends ${rightGap}px from the far edge, should be 12px or more`);
   }
   const plain = got.items.filter((i) => !i.name || i.name.length >= 0).find((i) => Math.abs(visible - inset - i.right) < 1);
-  // A site whose menu has no items (the starter's) has an empty drawer: there is no layer to measure.
   if (compact && got.items.length && !plain)
     problems.push(`${label}: no item's layer reaches 12px from the far edge, so the layer does not span the drawer`);
   if (!got.phone) {
@@ -248,7 +233,6 @@ async function checkMenuDrawerWidth(width) {
   await page.close();
 }
 
-/** Every content image of the site has its blurred preview as its background (owner, 28 Nov 2026), drawn from the HTML: with JavaScript off, each image of the pages below that is not a logo, an icon, an avatar, a list's thumbnail or a fetched video still has a `data:` image as its background, and none loads a file from another address (the CSP's `img-src` stays as it is). */
 async function checkImagePreviews() {
   const label = 'content image previews';
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, locale: 'en-US' });
@@ -265,7 +249,7 @@ async function checkImagePreviews() {
   let seen = 0;
   for (const path of paths) {
     const response = await page.goto(new URL(path, site).href).catch(() => null);
-    if (!response || response.status() >= 400) continue; // a site without the demo's pages
+    if (!response || response.status() >= 400) continue;
     const missing = await page.evaluate(() =>
       [...document.querySelectorAll('img')]
         .filter((img) => !/\.svg(\?|$)/.test(img.getAttribute('src') ?? ''))
@@ -286,14 +270,12 @@ async function checkImagePreviews() {
   await context.close();
 }
 
-/** The skeleton of an image in the text, and of the still of a video, has the corners of the image itself (read from the image, never a value of the check), while it is on its way and after it has loaded (loading-states spec, FAIL 4 of QA rounds 3 and 4). */
 async function checkImageSkeletonCorners() {
   const label = 'image skeleton corners';
   const cases = [
     { path: '/about/', within: '.mo-prose .mo-image-frame' },
     { path: '/blocks/video/', within: '.mo-block-video__facade-still .mo-image-frame' },
   ];
-  // The still of a video comes from a thumbnail made at the build (a site's own host, not this one): where the page has none, the markup of View.tsx is added.
   const photo = '/images/uploads/2026/10/earth-from-space.webp';
   const still = `<a class="mo-block-video__facade mo-block-video__facade-still" href="#"><span class="mo-image-frame mo-block-video__facade-image"><img src="${photo}" alt=""></span><span class="mo-block-video__facade-title">Video</span></a>`;
   for (const { path, within } of cases) {
@@ -301,7 +283,6 @@ async function checkImageSkeletonCorners() {
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
     let release;
     const held = new Promise((resolve) => (release = resolve));
-    // Every image is held back until it is let go: the skeleton shows for each one in view.
     await page.route('**/*', async (route) => {
       if (route.request().resourceType() !== 'image') return route.fallback();
       await held;

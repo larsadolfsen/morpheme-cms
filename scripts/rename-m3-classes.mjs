@@ -1,16 +1,3 @@
-// Batch 3 of docs/superpowers/specs/2026-11-20-material-3-names-design.md: renames the classes and the literal props of `scripts/m3-names.json`
-// (`classes`, `props`) in the repository's own sources, in one pass, so `medium` → `small` and `small` → `xsmall` never chain.
-// Run: node scripts/rename-m3-classes.mjs [--dry] [--list] [paths…]   (no path: every tracked source file). Tested in scripts/rename-m3-classes.test.mjs.
-//
-// How a name is written after the rename depends on where it stands, so the look does not change:
-// - a stylesheet's selector `.mo-button__text` is `:where(.mo-button).mo-is-text`: a kind sits on the root and keeps the one class of specificity it had;
-// - the bottom and side sheet merge into `mo-sheet`; the six parts both had (`container`, `standard`, `header`, `headline`, `content`, `actions`) would pick up both
-//   sheets' rules, so the container carries the kind (`mo-is-bottom`, `mo-is-side`) and the other parts are scoped by it (`:where(.mo-is-bottom) .mo-sheet__header`);
-// - a class list (`className`, `classList`, a string) gets the new classes (`mo-is-text`; `mo-sheet mo-is-bottom`); a comment gets the compound form;
-// - a `.name` inside a script's string (a selector for `querySelector`) is the compound form (`.mo-button.mo-is-text`).
-// Only whole names are matched (`mo-bottom-sheet` never inside `mo-bottom-sheet__fit`). What a script cannot do safely it prints as `manual:` with file and line:
-// a name the map drops (`mo-button__small`), a selector it cannot scope, a name built from parts (`mo-button__${size}`). Props are renamed only as a literal
-// attribute on the component (`<Button size="medium">`).
 import { execFileSync } from 'node:child_process';
 import { classList, renameClassText } from '../lib/rename-classes.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +7,6 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export { classList };
 const MAP = JSON.parse(readFileSync(new URL('./m3-names.json', import.meta.url), 'utf8'));
 
-/** Files that keep the old names on purpose: the map, the record of old names and the migration tables. */
 const SKIP = [
   /^docs\//,
   /^release-notes\//,
@@ -48,7 +34,6 @@ const PROP_TAGS = {
   SiteFab: 'Fab',
 };
 
-/** Literal props on a component (`<Button size="medium">`): old value → new, null = the attribute goes (the default). */
 function renameProps(text, props, manual, file) {
   return text.replace(/<([A-Z][A-Za-z]*)\b((?:[^<>{}]|\{[^{}]*\})*?)>/g, (tag, name, attrs, at) => {
     const comp = PROP_TAGS[name];

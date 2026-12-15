@@ -1,13 +1,3 @@
-// "Licenses" (#licenses), under "Settings": the third-party work the site and the editor are made with, as the
-// site was last built (/editor/licenses.json, licensesIntegration in packages/editor/lib/licenses.mjs), with a search by
-// name, who made it and the licence's name. First the icon packs (the system's, each with the sets it takes icons from
-// besides its own), then what the editor and the site's own code bring (the npm packages shipped in what is downloaded,
-// the CMS's own licence "Morpheme CMS itself" first, with its version),
-// then each theme the site is built with and each app installed, under its name: its own licence first, then what it
-// brings (what it declares, its icon packs and what is shipped through them alone). Each row has the work's name, its
-// version, licence and who made it, and what it is and where it is used; one with a text opens it
-// (#licenses/<id>, LicensePage). An app's and a theme's page has its group too (OwnerLicenses), and one in the store,
-// from the catalog, the same without the texts (StoreLicenseRows).
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { EmptyNote, Group, GroupTitle, SearchRow, SupportingText, useKept, ListItem } from './ui';
@@ -42,16 +32,12 @@ const KIND_ICONS: Record<LicenseKind, Icon> = {
   image: materialIcon('image'),
 };
 
-/** A licence's name as it is shown: its SPDX name, or "All rights reserved". */
 export const licenseName = (license: string | null | undefined) => (license === UNLICENSED ? t.licenses.unlicensed : (license ?? ''));
 
-/** An app's or a theme's name in the editor's language, by its owner id. */
 const ownerName = (o: Pick<LicenseOwner, 'kind' | 'key' | 'name'>) =>
   (o.kind === 'app' ? apps.find((a) => a.id === o.key)?.label : themes.find((x) => x.id === o.key)?.name) ?? o.name;
 
-/** Who brings a work, as a sentence's end: "in the editor and on the site", "in the theme Material". */
 function placesOf(where: LicenseWhere[], owners: LicenseOwner[]) {
-  // The editor and the site first, then the themes and the apps.
   const rank = (w: LicenseWhere) => (w === 'editor' ? 0 : w === 'site' ? 1 : w.startsWith('theme/') ? 2 : 3);
   const named = [...where]
     .sort((a, b) => rank(a) - rank(b))
@@ -65,7 +51,6 @@ function placesOf(where: LicenseWhere[], owners: LicenseOwner[]) {
   return new Intl.ListFormat(locale, { type: 'conjunction' }).format(named);
 }
 
-/** What a work is and where it is used: "Code in the editor, through @milkdown/kit"; `places`: whether to say where. */
 function usageOf(work: LicensedWork, owners: LicenseOwner[], places: boolean) {
   const parts = [t.licenses.kinds[work.kind]];
   if (places && work.where.length) parts[0] += ` ${placesOf(work.where, owners)}`;
@@ -75,8 +60,6 @@ function usageOf(work: LicensedWork, owners: LicenseOwner[], places: boolean) {
   return parts.join(', ');
 }
 
-/** A work as a row: its kind's icon, its name, its version, its licence and who made it, and what it is; opening its
- * licence when `href`. */
 function LicenseRow({
   icon,
   name,
@@ -125,7 +108,6 @@ function WorkRow({ work, owners, places, open = true }: { work: LicensedWork; ow
   );
 }
 
-/** An app's, a theme's or the CMS's own licence (`name`: whose), first in its group. */
 function OwnRow({
   owner,
   name,
@@ -146,7 +128,6 @@ function OwnRow({
   );
 }
 
-/** The licences as the site was last built: undefined while they load, null when there are none. */
 function useLicenses() {
   const [file, setFile] = useState<LicensesFile | null>();
   useEffect(() => {
@@ -159,7 +140,6 @@ function useLicenses() {
   return file;
 }
 
-/** An app's or a theme's works, from the file. */
 const worksOf = (owner: LicenseOwner, file: LicensesFile) =>
   owner.works.map((id) => file.works.find((w) => w.id === id)).filter((w): w is LicensedWork => !!w);
 
@@ -175,14 +155,11 @@ export default function Licenses() {
   const sorted = (works: LicensedWork[]) => [...works].sort((a, b) => byText(a.name, b.name));
 
   const owners = file?.owners ?? [];
-  // The system's icon packs (a theme's own are under it, `where` it).
   const packs = file ? sorted(file.works.filter((w) => w.kind === 'icons' && !w.where.some((x) => x.startsWith('theme/')))) : [];
-  // What the editor and the site bring: the CMS's own licence first, the rest A–Z.
   const { cms, rest: system } = splitCms(
     file ? sorted(file.works.filter((w) => w.kind !== 'icons' && w.where.some((x) => x === 'editor' || x === 'site'))) : [],
   );
   const ownCms = cms && (fits(cms) || matches(CMS_NAME)) ? cms : null;
-  // The themes the site is built with, then the apps installed, each A–Z.
   const inUse = owners
     .filter((o) => o.inUse)
     .sort((a, b) => (a.kind === b.kind ? byText(ownerName(a), ownerName(b)) : a.kind === 'theme' ? -1 : 1));
@@ -230,8 +207,6 @@ export default function Licenses() {
   );
 }
 
-/** A licence's text in paragraphs, each with its lines flowing (a licence file is wrapped by hand at 80 characters), but
- * a line of dashes under a heading. */
 const paragraphsOf = (text: string) =>
   text
     .split(/\n\s*\n/)
@@ -244,8 +219,6 @@ const paragraphsOf = (text: string) =>
     )
     .filter(Boolean);
 
-/** One licence (#licenses/<id>): a work's, or an app's or a theme's own: its name, licence, who made it, what it is and
- * its version, and its text. */
 export function LicensePage({ id }: { id: string }) {
   const file = useLicenses();
   const work = file?.works.find((w) => w.id === id);
@@ -253,7 +226,6 @@ export function LicensePage({ id }: { id: string }) {
   const isCms = work?.id === PACKAGE;
   const name = isCms ? t.licenses.own(CMS_NAME) : (work?.name ?? (owner ? t.licenses.own(ownerName(owner)) : t.common.parts.licenses));
   const text = work?.text ?? owner?.text;
-  // An edition's photo (editions/<line>, editionWorks in lib/licenses.mjs): the whole photo, uncropped.
   const photo = work?.id.startsWith('editions/') ? editionPhotos[work.id.slice('editions/'.length)] : undefined;
   const back = { href: `#${LICENSES_ROUTE}`, label: t.common.parts.licenses };
   return (
@@ -291,9 +263,6 @@ export function LicensePage({ id }: { id: string }) {
   );
 }
 
-/** An app's or a theme's licences on its page, under "Licenses": its own, then what it brings, as the site was last
- * built (opening each licence under "Licenses"), else as it declares them (`declared`: an app installed or a theme
- * since the site was built). */
 export function OwnerLicenses({
   id,
   name,
@@ -336,7 +305,6 @@ export function OwnerLicenses({
   );
 }
 
-/** An app's or a theme's licences on its page in the store, from the catalog (StoreLicenses: without the texts). */
 export function StoreLicenseRows({
   licenses,
   name,

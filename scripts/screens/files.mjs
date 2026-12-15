@@ -2,7 +2,6 @@ import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, problems, site } from './support/context.mjs';
 import { onTestPage } from './support/shared.mjs';
 
-/** A blog post that is not on the blog (`unlisted: true`, the demo's "A post only for those with the link", or the one the check makes) shows its status in the posts list (the eye named Hidden), and the Status filter offers it. */
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`hidden post: ${e.message}`));
@@ -11,17 +10,12 @@ async function checkUnlistedPost() {
   await page.waitForSelector('main a.mo-list__item-container');
   const row = page.locator('main a.mo-list__item-container').filter({ hasText: UNLISTED_POST });
   if (!(await row.count())) return problems.push('hidden post: the posts list has no row for the post that is not on the blog');
-  // The row shows an eye named "Hidden" (the row's action, a sibling of the link inside the same list item).
   const item = page.locator('main li').filter({ has: page.locator('a.mo-list__item-container', { hasText: UNLISTED_POST }) });
   if (!(await item.first().locator('[role="img"][aria-label="Hidden"]').count()))
     problems.push('hidden post: the posts list does not say "Hidden" on its row');
   await page.close();
 }
 
-/** A file's details in Files on a phone (Media.tsx): a subpage of Files (route files/<address>), not a dialog: the editor's top bar
- * with a back arrow, the file name and Download; the image is the first thing under it, in view; the toolbar says "1 of N" from the
- * English texts and Next moves to the next file in the same subpage; Back returns to the list at the same scroll position, with the
- * file's tile still there; a reload on the subpage reopens the file. */
 async function checkFilesDialog() {
   const label = 'files subpage 375';
   const page = await browser.newPage({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -54,7 +48,6 @@ async function checkFilesDialog() {
     return {
       title: document.querySelector('h1')?.textContent ?? '',
       back: !!document.querySelector('a[aria-label^="Back to"]'),
-      // The viewer is a page: no dialog is open over it (the theme has no full-screen dialog any more).
       close: !!document.querySelector('dialog[open]'),
       download: !!document.querySelector('a[download]'),
       imageInView: !!ir && ir.top >= 0 && ir.top < innerHeight / 2 && ir.height > 50,
@@ -76,7 +69,6 @@ async function checkFilesDialog() {
     await page.locator('main [role=toolbar] button').first().click();
     await page.waitForTimeout(300);
   }
-  // A reload on the subpage reopens the file.
   const hash = await page.evaluate(() => location.hash);
   await page.reload();
   await page
@@ -84,7 +76,6 @@ async function checkFilesDialog() {
     .catch(() => problems.push(`${label}: a reload does not reopen the subpage`));
   await page.evaluate(() => history.back()).catch(() => {});
   await page.close();
-  // Back returns to the list at the scroll position.
   const back = await browser.newPage({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   await openEditor(back, site);
   await back.evaluate(() => (location.hash = '#files'));
@@ -109,9 +100,6 @@ async function checkFilesDialog() {
   await back.close();
 }
 
-/** Selecting files in Filer (Media.tsx): a long press on a tile (phone) or the mark on hover (computer) selects it; the tiles show
- * the theme's Checkbox, every tile once one is selected; a tap while
- * selecting toggles instead of opening; the count control above the grid says "N" and clears; Delete keeps a file a page uses. */
 async function checkFilesSelection() {
   const marks = (page) =>
     page.evaluate(
@@ -129,7 +117,6 @@ async function checkFilesSelection() {
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
     await openEditor(page, site);
     await page.evaluate(() => (location.hash = '#files'));
-    // A site with no files (the starter) has nothing to select.
     const some = await page
       .waitForSelector('main [data-media-tile]', { timeout: 8000 })
       .then(() => true)
@@ -208,7 +195,6 @@ async function checkFilesSelection() {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
       if (await on(page)) problems.push(`${label}: Escape does not end selecting`);
-      // Space on a focused tile selects it, and Ctrl+A selects all.
       await tiles.nth(2).focus();
       await page.keyboard.press('Space');
       await page.waitForTimeout(200);
@@ -216,7 +202,6 @@ async function checkFilesSelection() {
       await page.keyboard.press('Control+a');
       await page.waitForTimeout(200);
       if ((await on(page)) !== (await tiles.count())) problems.push(`${label}: Ctrl+A does not select all the tiles`);
-      // Delete: a file a page uses is kept, and the message says so; the others are asked about.
       const del = page.getByRole('button', { name: /^Delete \d+ selected$/ });
       if (!(await del.count())) problems.push(`${label}: no Delete in the top bar while selecting`);
       else {
@@ -233,8 +218,6 @@ async function checkFilesSelection() {
   }
 }
 
-/** Selecting redirects (Redirects.tsx, "All redirects"): Space on a focused row selects it, the top bar swaps to the selection's own
- * actions (count, Close, Delete), a tap on another row adds it, Escape ends selecting. A site with no redirects has nothing to select. */
 async function checkRedirectsSelection() {
   for (const w of [375, 1280]) {
     const touch = w < 600;
@@ -270,7 +253,6 @@ async function checkRedirectsSelection() {
   }
 }
 
-/** A file's details in Files (Media.tsx): from 600 dp the side sheet beside the grid (the grid stays in view, the address stays #files), on a phone a subpage of Files (owner, 15 Nov 2026: details are a pane, not a dialog). */
 async function checkFilesPane(width) {
   const phone = width < 600;
   const label = `${width}px file details`;
@@ -278,7 +260,6 @@ async function checkFilesPane(width) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#files'));
-  // A site with no files (the starter) has nothing to open: like the other Files checks, this one ends there.
   const some = await page
     .waitForSelector('main [data-media-tile]', { timeout: 8000 })
     .then(() => true)
@@ -301,7 +282,6 @@ async function checkFilesPane(width) {
     if (!got.pane) problems.push(`${label}: the file's details are not the side sheet beside the grid`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over Files`);
     if (!got.tiles) problems.push(`${label}: the grid is not in view beside the details`);
-    // The create button stands beside the open details, not on them.
     const overlap = await page.evaluate(() => {
       const fab = document.querySelector('.mo-editor-fab');
       const sheet = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
@@ -317,8 +297,6 @@ async function checkFilesPane(width) {
   await page.close();
 }
 
-/** An image with no text of its own is drawn with the Library's text for it (src/imageAlt.mjs), on the site: the demo's Blocks page has a Cards image whose
- * file record has one, and the About page an image with a text of its own, which stays. */
 async function checkLibraryAlt() {
   const label = 'library alt text';
   const page = await browser.newPage({ locale: 'en-US' });

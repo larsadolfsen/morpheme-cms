@@ -1,5 +1,3 @@
-// Tests of the Worker's messages by locale (worker/say.js, worker/i18n/da-DK.js) and of push.js's isRoute.
-// Run: node --test worker/say.test.mjs. Depends on esbuild (push.js reads the site through aliases, as wrangler builds it).
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -52,8 +50,8 @@ test('isRoute accepts Danish letters in a slug', async () => {
 test("a commit names a scheduled file in the site's language", () => {
   const danish = (text) => say('da-DK', text);
   assert.equal(nameOf('src/content/blog/a/index.md'), 'blog post "a"');
-  assert.equal(nameOf('src/content/pages/om.md'), 'page "om"'); // language-ok: the page name of a Danish site
+  assert.equal(nameOf('src/content/pages/om.md'), 'page "om"');
   assert.equal(nameOf('src/content/blog/a/index.md', danish), 'blogindl\u00e6g "a"');
-  assert.equal(nameOf('src/content/pages/om.md', danish), 'side "om"'); // language-ok
+  assert.equal(nameOf('src/content/pages/om.md', danish), 'side "om"');
   assert.equal(nameOf('x/y.md', danish), 'file "x/y"');
 });

@@ -1,6 +1,3 @@
-// Pure helpers for the dashboard layout: validate the stored shape and edit it without mutating inputs.
-// A placement is one widget on the dashboard; `widget` is the full id "<source>:<key>".
-
 /**
  * @typedef {{ id: string, widget: string, settings: Record<string, unknown> }} Placement
  * @typedef {{ version: 1, widgets: Placement[] }} StoredDashboard

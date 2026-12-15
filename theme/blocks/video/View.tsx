@@ -1,7 +1,3 @@
-// "Video": the video before it is played, in the text's style, as a video written in the text
-// (@morphemecms/cms/lib/video.mjs, .mo-block-video__facade in ../blocks.css): a link to the video with its still, a play button and
-// its title; a click puts the video in its place (Base.astro). A new link is a new video, with its own still. In the
-// editor a still the site does not have yet is YouTube's or Vimeo's, else the plain box.
 import { useState } from 'react';
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
@@ -10,7 +6,6 @@ import { InProse, Link, previewStyle, useOnSite } from '@morphemecms/cms/src/sta
 import ImageFrame from '@theme/ui/ImageFrame';
 
 export default function Video({ view }: { view: VideoView }) {
-  // A new link or a new thumbnail is a new frame.
   return <Facade key={`${view.href}|${view.still?.src ?? ''}`} view={view} />;
 }
 

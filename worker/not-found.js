@@ -1,25 +1,11 @@
-// The addresses visitors came to that do not exist (the site's 404 page), for "Redirects" in the
-// editor (packages/editor/src/notFound.ts, Redirects.tsx), where the site's owner can send them on to a page.
-// Kept in Workers KV (the binding NOT_FOUND in wrangler.jsonc), one key per address: how many times,
-// when first and last, and where the visitor came from. No IP address, no cookie: nothing about the
-// visitor, so it needs no consent. An address not seen for 90 days drops out by itself.
-// The namespace also holds `dashboard:<id>` entries (people's dashboards, dashboard.js): never list or purge the whole
-// namespace; only the `404:` keys are ours.
-// Without the binding (a preview of a branch) nothing is kept and the editor says so.
-//   GET    /api/not-found  the addresses, most visits first
-//   DELETE /api/not-found  { paths: [...] } takes them off the list (sent on, or not worth it)
-// Only someone who can save the site (write access to the repository on GitHub) can read or change it.
 import { mayEdit } from './session.js';
 
 const PREFIX = '404:';
 const KEEP = 90 * 24 * 60 * 60;
-// A page: no file ending in the last part (not an image, a script or /wp-login.php).
 const PAGE = /(^|\/)[^./]*$/;
-// What is not a page of the site, and what robots try on every site.
 const SKIP = /^\/(editor|oauth|api|cdn-cgi|\.well-known|wp-admin|wp-includes|wp-json)(\/|$)/i;
 const ROBOT = /bot|crawl|spider|slurp|headless|python|curl|wget|scan|http/i;
 
-/** Whether a 404 is a visitor's, worth keeping: a browser opening a page, on the public site. */
 export function isVisit(request, url) {
   const agent = request.headers.get('user-agent') ?? '';
   return (
@@ -33,7 +19,6 @@ export function isVisit(request, url) {
   );
 }
 
-/** Counts a visit to an address that does not exist. Never fails the request (KV may say no). */
 export async function recordNotFound(request, url, env) {
   if (!env.NOT_FOUND) return;
   try {
@@ -45,8 +30,6 @@ export async function recordNotFound(request, url, env) {
   } catch {}
 }
 
-// The address as the editor's redirects have it: decoded (with the letters themselves, not %C3%A6-style escapes), and with the slash
-// at the end, for /contact is sent on by the redirect from /contact/ (packages/editor/worker/index.js withSlash).
 function addressOf(pathname) {
   let path = pathname;
   try {
@@ -55,8 +38,6 @@ function addressOf(pathname) {
   return path.endsWith('/') ? path : `${path}/`;
 }
 
-// Where the visitor came from: a page of the site by its address (a link on it is broken), another
-// site by its name (google.com); browsers send no more than that for another site.
 function cameFrom(request, url) {
   try {
     const from = new URL(request.headers.get('referer') ?? '');
@@ -83,7 +64,6 @@ export async function handleNotFound(request, env) {
 async function entries(kv) {
   const all = [];
   let cursor;
-  // At most 5000 addresses; more would be robots.
   for (let i = 0; i < 5; i++) {
     const page = await kv.list({ prefix: PREFIX, cursor });
     for (const { name, metadata } of page.keys)

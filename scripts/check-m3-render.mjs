@@ -1,8 +1,3 @@
-// check:m3-render: each marked sample of the UI components page (/ui/, the editor's Parts > UI components) is measured in a real browser, in light and dark, and
-// compared with Material 3's tokens (docs/m3-tokens/) and the values M3 prints only on a page (docs/m3-tokens/printed.json). A difference not in
-// scripts/m3-render.allow.mjs fails, and so does an entry that no longer differs. Run on the built site (npm run build first):
-//   `cd .morpheme/demo/site && node ../../../scripts/check-m3-render.mjs [--report] [dist]`   (--report prints every difference as an allowlist entry)
-// Not part of `npm run check`; CI runs it as its own job. Logic: scripts/m3-render.mjs.
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -31,7 +26,6 @@ if (!existsSync(join(DIST, 'ui', 'index.html'))) {
   process.exit(0);
 }
 
-/** Parts that have no Material 3 component (`data-m3="none"`), each with its reason. A part marked `none` that is not here fails. */
 export const NONE = {
   SkeletonLoader:
     'M3 has no skeleton loader component, only the Skeleton loaders pattern on Motion > Transitions > Transition patterns; it prints no tokens or sizes.',
@@ -41,9 +35,7 @@ export const NONE = {
 const { allow } = await import(pathToFileURL(join(import.meta.dirname, 'm3-render.allow.mjs')).href).catch(() => ({ allow: [] }));
 const roles = roleNames().filter((r) => !/^(surface-tint|shadow|scrim)$/.test(r) || true);
 
-/** Runs in the page: every root of a family, measured. */
 function measureAll({ rootClasses, roles, mode }) {
-  // colour value -> roles that have it, in this scheme
   const probe = document.createElement('span');
   document.body.append(probe);
   const byColour = new Map();
@@ -146,7 +138,6 @@ for (const mode of ['light', 'dark']) {
     if (mode === 'light') {
       samples++;
       if (!m.marks.length) problems.push(`Unmarked sample (no data-m3 above it): ${where}`);
-      // A component shown inside another sample (a button in a dialog) is part of that sample and is measured as its own family.
       if (m.marks[0] === 'none' && !NONE[m.part])
         problems.push(`Part "${m.part}" is marked none and is not in NONE with a reason: ${where}`);
     }
@@ -163,7 +154,6 @@ for (const mode of ['light', 'dark']) {
   await context.close();
 }
 
-// Values printed only on a page (docs/m3-tokens/printed.json): each is read from the elements it names, in both modes.
 for (const mode of ['light']) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: mode });
   const page = await context.newPage();
@@ -201,7 +191,6 @@ const grouped = tally(
   found.map(({ where, ...f }) => f),
   '',
 );
-// examples per key
 const examples = new Map();
 for (const f of found) {
   const k = keyOf(f);

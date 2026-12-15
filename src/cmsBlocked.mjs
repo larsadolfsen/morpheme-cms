@@ -1,5 +1,3 @@
-// What stops the site from updating by itself, for the start screen: reads the Worker's status (GET /api/cms, worker/cms-update.js
-// cmsStatus) and says which one reason to show, or null. Exports blockedUpdate. Depends on cms-version for the version comparison.
 import { compareVersions } from '../lib/cms-version.mjs';
 
 /**
@@ -17,9 +15,7 @@ export function blockedUpdate(status) {
   let waiting = false;
   try {
     waiting = !!latest && compareVersions(latest, status.running) === 1;
-  } catch {
-    // A pre-release or an invalid version: nothing waits.
-  }
+  } catch {}
   const problem = status.checked?.problem;
   if (!waiting || !problem) return null;
   if (problem.kind === 'cannot-write' || problem.kind === 'needs-npm') return { kind: problem.kind, version: latest };

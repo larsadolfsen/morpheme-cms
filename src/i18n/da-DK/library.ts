@@ -241,7 +241,6 @@ export const library: Messages['library'] = {
   removeFilter: (label) => `Fjern filteret ${label}`,
   showAsList: 'Vis som liste',
   showAsMenu: 'Vis som menu',
-  /** The Google icon over the pages and posts: their SEO score at the start of each row. */
   showSeo: 'Vis SEO-vurdering',
   hideSeo: 'Skjul SEO-vurdering',
   menu: 'Menuen',

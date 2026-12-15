@@ -1,14 +1,3 @@
-// The permanent check for the `mo-` names (plan docs/superpowers/plans/2026-11-18-mo-names-contract-7.md, PR M7; the pattern: docs/class-names.md).
-// Every class and custom property of ours starts with `mo-` (owner, 18 Nov 2026) and nothing is let by: there is no allowlist and no count that may stay.
-// What stays unprefixed is only what is not ours, each with its reason in NOT_RENAMED of scripts/mo-names.mjs (other libraries' classes, `mo-prose`, `dark`).
-// It fails on:
-//   classDefs     an unprefixed class defined in a stylesheet,
-//   markup        an unprefixed class written in markup or code (a class attribute, classList, querySelector, matches, closest, a `.name` selector in a string)
-//                 that a stylesheet defines or that is an old name of the rename (scripts/renamed-classes.json, M1's map), so a rename that missed a string fails,
-//   propsDeclared / propsRead   an unprefixed custom property declared or read, in a stylesheet or in code,
-//   and the rules the counts cannot see (scanStrict): an attribute selector on `class` or `style` that spells a non-mo name (`[class*="card-"]`, `[class^=block-]`,
-//   `[style*="--card"]`), a `mo-` class that does not have the shape of docs/class-names.md, and an unprefixed class in a plain `class="…"` attribute.
-// Run: npm run check:mo-names; `--list` prints the counts per file (all of them are zero when the check passes).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,13 +27,10 @@ export function problemsOf(counts) {
   return out;
 }
 
-/** Every problem of a set of files (path → text): the counts above zero and the strict rules. */
 export function problems(files) {
   return [...problemsOf(scan(files).perFile), ...scanStrict(files)];
 }
 
-/** A site's themes and apps (`src/themes`, `src/apps`): the same rules, so a theme or an app built on the CMS starts its names with mo- too (`check:content`, so `check:themes`).
- * An app written to contract 8 is not read here: its own classes are plain names the build scopes to the app, and `check:app-classes` refuses a made-up `mo-` class. */
 export function siteProblems(root = process.cwd()) {
   const files = {};
   const scoped = (path) => {

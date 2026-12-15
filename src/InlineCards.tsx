@@ -1,12 +1,3 @@
-// The Cards block typed in place (docs/superpowers/specs/2026-11-12-inline-block-editing-design.md, section 5): the cards are drawn as the site
-// draws them (the theme's cards: LinkCards.tsx, of the block's design and colour) and each card's headline, subhead and text are typed where
-// they stand. A card's media (the block's one: an icon, an image or a video), its page and its buttons are not typed. While a card is active
-// its media area is always there: empty, it has one button for each kind (icon, image, video), which sets the block's media and opens its
-// picker; with a media set, a tap on the icon, the image or the video opens the picker to change or remove it (no separate slot). The page is
-// picked from the link control in the action row, which opens the page picker at once (a card has no sheet of its own). The active card has
-// its action area at the bottom: its buttons and the next one, empty and faded (`Add button`; with a page it says so and adds none). The parts, the keys and what is kept
-// are InlineItems.tsx and src/inlineRows.mjs; a new block starts with three empty, faded cards, the first active (the List has one); `Add
-// card` and the dotted line are as in the List. (A carousel of cards is the Carousel block, InlineCarousel.tsx.)
 import { buttonClass } from '@theme/ui/Button';
 import { useState } from 'react';
 import { Icon, materialIcon } from './icon';
@@ -25,7 +16,6 @@ import Buttons from '@theme/blocks/buttons/Buttons';
 import Divider from '@theme/ui/Divider';
 import { CardMedia } from '@theme/blocks/cards/LinkCards';
 
-/** A card that has its media set: an icon, an image or a video. */
 const hasMedia = (card: LinkCard) => !!(card.icon || card.image || card.video);
 
 export default function InlineCards({
@@ -41,7 +31,6 @@ export default function InlineCards({
   onRow,
   onPick,
 }: InlineViewProps) {
-  // The menu of the active card's button (its target, style, icon and Remove), opened from the control on the button.
   const [menu, setMenu] = useState<{ card: number; row: number; at: HTMLElement } | null>(null);
   const change = (card: number, row: number, patch: ButtonPatch) =>
     onChange({
@@ -51,7 +40,6 @@ export default function InlineCards({
       active: card,
       focus: null,
     });
-  // A button's icon: the icon picker of the button's own field (the card's media icon is the slot on the card).
   const pickIcon = (card: number, row: number) => {
     const f = buttonList.fields!.find((x) => x.name === 'icon')!;
     const buttons = (items[card]?.buttons ?? []) as Button[];
@@ -73,8 +61,6 @@ export default function InlineCards({
     { kind: 'video', label: t.blocks.cards.mediaVideo, Icon: materialIcon('videocam') },
   ] as const;
   const more = String(sharedIn(data.site, 'cards', shared.values).more);
-  // The active card's action area: each button's text is typed on the button itself (its target, style and icon are in its menu), and the
-  // next button is always there, empty and faded (`Add button`; no fixed maximum). Backspace in an empty one drops it, Enter adds the next.
   const buttonsOf = (i: number, row: Item) => {
     const list = (Array.isArray(row.buttons) ? row.buttons : []) as Button[];
     const page = typeof row.href === 'string' && row.href !== '';
@@ -126,7 +112,6 @@ export default function InlineCards({
             )}
           </span>
         ))}
-        {/* A card with a page is one link (Material 3's primary action) and has no buttons: the control says so and adds none. */}
         <SiteButton
           kind="text"
           data-add-button=""
@@ -136,7 +121,6 @@ export default function InlineCards({
         >
           {page ? t.blocks.cards.noButtons : t.blocks.cards.addButton}
         </SiteButton>
-        {/* The card's page (the whole card is its link) is picked from the control at once; with buttons it has none, and the divider is a switch. */}
         {list.length === 0 && (
           <InlineSlot label={page ? t.blocks.cards.linkTo : t.blocks.cards.addLink} pressed={page} onClick={() => onSettings(i)}>
             <Icon name={page ? 'link' : 'add_link'} size={24} />
@@ -188,11 +172,7 @@ export default function InlineCards({
                   .join(' ')}
               >
                 {card && hasMedia(card) ? (
-                  // A media that is set is changed by a tap on it, on any card: its picker, to replace or remove it, and the card is the active one.
-                  // An image is its own tap target: a tap selects the card, and the bar has the image's tools (Change image, Crop, Alt text, Remove).
                   <div className="mo-editor-inline-card-media-box">
-                    {/* The media is drawn as it is (a video keeps its own play button, so it is `inert` here) and the button that changes it is its sibling, laid over it:
-                        a control may not hold another. */}
                     <div className="mo-editor-inline-card-media-view" inert>
                       <CardMedia card={card} />
                     </div>
@@ -231,7 +211,6 @@ export default function InlineCards({
                 <span className="mo-block-cards__card-title">
                   {field('title', t.blocks.cards.title, next ? t.blocks.cards.newCard : t.blocks.cards.title)}
                 </span>
-                {/* The subhead and the text are optional: a card without one has no empty row (and no room kept for it) unless it is the one being typed in, so a card is as high here as on the site. */}
                 {(here || next || String(item.subhead ?? '').trim() !== '') && (
                   <span className="mo-block-cards__card-subhead">{field('subhead', t.blocks.cards.subhead, t.blocks.cards.subhead)}</span>
                 )}
@@ -239,7 +218,6 @@ export default function InlineCards({
                   <span className="mo-block-cards__card-text">{field('text', t.blocks.cards.text, t.blocks.cards.text)}</span>
                 )}
                 {card?.href && <span className="mo-block-cards__card-more">{more}</span>}
-                {/* The divider is drawn only above buttons (a card with a page or a video has none), the value kept otherwise. */}
                 {!card?.href &&
                   item.divider === true &&
                   ((card?.buttons.length ?? 0) > 0 || (here && Array.isArray(item.buttons) && item.buttons.length > 0)) && (

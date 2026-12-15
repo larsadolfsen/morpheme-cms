@@ -1,4 +1,3 @@
-// Tests the Video block's own thumbnail. Run: node --test src/standard/video/video.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

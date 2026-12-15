@@ -1,5 +1,3 @@
-// Tests of check:color-roles (scripts/check-color-roles.mjs): what is a finding, what is not, and how the allowlist compares.
-// Run: node --test scripts/check-color-roles.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -72,9 +70,7 @@ test('section-roles: a role in a section scope is the M3 pair for that kind of s
   assert.deepEqual(rules('.mo-text-section.mo-is-primary > * { --mo-sys-color-outline: var(--mo-sys-color-outline-variant); }'), [
     'section-roles',
   ]);
-  // a rule that is no section's scope is free (the role-redeclare rule still applies)
   assert.deepEqual(rules('.mo-card { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }'), []);
-  // the big head of the token files names every kind: no role may be declared there
   assert.deepEqual(
     rules(
       ':is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary) > * { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }',

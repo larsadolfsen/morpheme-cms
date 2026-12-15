@@ -1,5 +1,3 @@
-// Type-checks the package's whole TS source in the demo site, with the site's own tsc, as a site that has it from npm does.
-// Run by `npm run check:site-types`, after the build (.morpheme/demo/site, node_modules/@morphemecms/cms). Wiring only.
 import { execFileSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

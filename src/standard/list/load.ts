@@ -1,4 +1,3 @@
-// "List" on the site (view.ts): the pages' titles as the site has them (@site/standard) for a row with a page and no heading.
 import { standard } from '@site/standard';
 import { imageOf } from '../load';
 import type { Load } from '../view';

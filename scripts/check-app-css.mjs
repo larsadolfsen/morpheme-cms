@@ -1,10 +1,3 @@
-// What the scoped app CSS (lib/appCss.mjs, docs/superpowers/specs/2026-11-20-scoped-app-css-design.md) would rename or refuse in each app. Batch 0 and 1: it only
-// reports and never fails (`--report` is the only mode; `check:content` is what refuses, from contract 8), so the owner's apps and a site's apps are known before the contract changes. Per app, it lists
-//   renamed   the private custom properties, keyframes, font families and layers the build renames,
-//   refused   what the contract's check will refuse (batch 2): a rule on :root, html or body; a private custom property set or read from code
-//             (`style` objects, setProperty, getPropertyValue, a `var(--mo-…)` string in View.tsx or script.ts); an attribute selector on `data-mo-app`,
-//   limits    what the build does not scope: an `@import` in the app's CSS.
-// Run: npm run check:app-css -- --report [--site <folder>]… (a folder with src/apps/; default: the working directory, then the demo and the starter).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,11 +13,9 @@ const walk = (dir, test) =>
     e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(join(dir, e.name), test)) : test(e.name) ? [join(dir, e.name)] : [],
   );
 
-/** The report of one app folder: `{ id, files, renamed: {vars, keyframes, fonts, layers}, refused: string[], limits: string[] }`. */
 export function reportApp(folder, id, cmsNames = new Set()) {
   const css = walk(folder, (n) => n.endsWith('.css'));
   const code = walk(folder, (n) => /\.(tsx?|jsx?|mjs)$/.test(n) && !/\.test\./.test(n));
-  // An `.astro` file's `<style>` and `<style is:global>` blocks are CSS too: read for the refusals (their lines kept), and said as not scoped, because the build rewrites `.css` files only.
   const astro = walk(folder, (n) => n.endsWith('.astro')).flatMap((f) => {
     const src = readFileSync(f, 'utf8');
     return [...src.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)].map((m) => {
@@ -84,7 +75,6 @@ export function reportSite(site, cmsNames) {
     .map((e) => reportApp(join(dir, e.name), e.name, cmsNames));
 }
 
-/** The apps of a site that the contract's refusals apply to: those written to SCOPED_CSS_FROM_API or later (app.json `api`); an older app keeps its global CSS. */
 const scopedApps = (site) =>
   existsSync(join(site, 'src/apps'))
     ? readdirSync(join(site, 'src/apps'), { withFileTypes: true })

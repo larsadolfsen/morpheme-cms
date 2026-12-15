@@ -1,10 +1,3 @@
-// Checks what the editor asks of GitHub through the site's Worker, and the Worker's cache of the site's files in R2
-// (packages/editor/worker/files.js, packages/editor/worker/editor-github.js, packages/editor/src/github.ts): the editor's own github.ts asks the Worker's
-// own code, which asks a GitHub played by git in a repository made for the check from this one's files (each answer
-// as GitHub's GraphQL and REST APIs give it), with R2 in memory. With the cache, without it (no binding FILES) and
-// with an R2 that fails, the editor must get exactly the files git has, save, see the versions and the deleted files
-// and restore them; with the cache, an opening after a save may ask GitHub for nothing but the branch's head, and
-// everything in R2 must give its git id. /api/r2 and /api/plan must say what Cloudflare says. Nothing goes to GitHub or Cloudflare. Run: npm run check:worker
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,10 +10,8 @@ import { blobId, treeId } from '../lib/git.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const ROOT = `${process.cwd()}/`;
-// The editor's own code (this package's src/).
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const WORK = mkdtempSync(join(tmpdir(), 'check-worker-'));
-// The editor's r2Caching.ts, built as the browser gets it (Node does not run TypeScript in node_modules).
 await build({
   entryPoints: [join(SRC, 'r2Caching.ts')],
   bundle: true,
@@ -37,9 +28,6 @@ const { owner, name, branch } = config.repo;
 const problems = [];
 const expect = (ok, what) => ok || problems.push(what);
 
-// ---------------------------------------------------------------------------------------------------
-// The repository: this one's files at HEAD, in one commit (git's own variables left out, so it is this one's, also in
-// the pre-push hook).
 const git = (args, input, env = {}) =>
   execFileSync('git', args, {
     cwd: REPO,
@@ -58,16 +46,12 @@ const out = (...args) => git(args).toString().trim();
 execFileSync('git', ['init', '-q', '-b', branch, REPO], { env: ownRepoEnv() });
 const tarball = join(REPO, '.git', 'head.tar');
 execFileSync('git', ['-C', ROOT, 'archive', '-o', tarball, 'HEAD']);
-// From inside the folder, by a relative path: GNU tar (Git's on Windows) reads C:\… as a remote host's file.
 execFileSync('tar', ['-x', '-f', join('.git', 'head.tar')], { cwd: REPO });
 rmSync(tarball);
 git(['add', '-A']);
 git(['commit', '-q', '-m', 'Start']);
 
-// ---------------------------------------------------------------------------------------------------
-// GitHub, played by git. Objects never change, so what git said about one is kept.
 let asked = 0;
-// All of git's objects (type and bytes) by their ids, read in one go; one made since, when it is asked for.
 let objects = null;
 function all() {
   if (objects) return objects;
@@ -94,9 +78,7 @@ function objectOf(oid) {
 }
 const kindOf = (oid) => objectOf(oid)?.type ?? null;
 const bytesOf = (oid) => objectOf(oid).bytes;
-// Git's rule (and GitHub's, for these files): binary when the first 8000 bytes have a zero byte.
 const isBinary = (oid) => bytesOf(oid).subarray(0, 8000).includes(0);
-// GitHub gives only part of a big file's text; this one plays that part.
 const TRUNCATED = 'src/data/menu.json';
 const truncated = new Set([out('rev-parse', `HEAD:${TRUNCATED}`)]);
 const blobOf = (oid) =>
@@ -105,7 +87,6 @@ const blobOf = (oid) =>
     : truncated.has(oid)
       ? { text: new TextDecoder().decode(bytesOf(oid)).slice(0, 20), isBinary: false, isTruncated: true }
       : { text: new TextDecoder().decode(bytesOf(oid)), isBinary: false, isTruncated: false };
-// A tree's entries: "<mode> <name>\0" and the 20 bytes of the id, each.
 function entriesOf(oid) {
   const bytes = bytesOf(oid);
   const entries = [];
@@ -119,10 +100,8 @@ function entriesOf(oid) {
     entries.push({ name: entryName, oid: entryOid, mode, type, object: type === 'blob' ? { isBinary: isBinary(entryOid) } : {} });
     at = zero + 21;
   }
-  // Not in git's order, as GitHub may give them: the Worker sorts them itself.
   return entries.reverse();
 }
-// A commit's root tree: the first line of the commit, "tree <oid>".
 const treeOfCommit = (commit) => new TextDecoder().decode(bytesOf(commit).subarray(5, 45));
 const head = () => readFileSync(join(REPO, '.git/refs/heads', branch), 'utf8').trim();
 function historyOf(path, first, after = 0) {
@@ -207,14 +186,10 @@ function commitOnBranch(query, input) {
   return { data: { createCommitOnBranch: { commit: done } } };
 }
 
-// The requests GitHub got, and what they were for.
 const requests = [];
-// Cloudflare's API, for /api/r2: its answer about the bucket ([status, body]), the jurisdiction it is kept within (asked
-// outside it, Cloudflare has no such bucket), and the Worker's settings asked with.
 let cloudflare = [500, {}];
 let cloudflareJurisdiction = null;
 let r2Env = {};
-// Cloudflare's answer about the account's subscriptions, for /api/plan ([status, body]).
 let subscriptions = [500, {}];
 async function github(url, init) {
   asked++;
@@ -228,9 +203,6 @@ async function github(url, init) {
   throw new Error(`GitHub: ${path}`);
 }
 
-// ---------------------------------------------------------------------------------------------------
-// The Worker, with R2 in memory (or none, or one that fails), and the editor's github.ts in a "browser" whose
-// requests to /api/github/ go to it, signed in.
 const [
   { handleGitHub },
   { readFiles, commitFiles },
@@ -286,7 +258,6 @@ async function settle() {
 }
 
 const log = console.log;
-// The Worker's own lines (packages/editor/worker/files.js: "Files (…): …") are left out.
 console.log = (...args) => String(args[0]).startsWith('Files (') || log(...args);
 
 globalThis.localStorage = { removeItem() {}, getItem: () => null, setItem() {} };
@@ -307,7 +278,6 @@ globalThis.fetch = async (input, init = {}) => {
   return handleGitHub(request, env, ctx);
 };
 
-// The editor's github.ts, with its texts from the Danish dictionary; each import a new browser (nothing known).
 const bundle = join(WORK, 'github.mjs');
 await build({
   entryPoints: [join(SRC, 'github.ts')],
@@ -334,8 +304,6 @@ await build({
 let browsers = 0;
 const browser = () => import(`${pathToFileURL(bundle).href}?${browsers++}`);
 
-// ---------------------------------------------------------------------------------------------------
-// What git has, as the editor had it before: each file in a folder `depth` levels down, with its text ('' for binary).
 function filesAt(commit, folder, depth = 3) {
   const lines = git(['ls-tree', '-r', '-z', commit, '--', folder]).toString().split('\0').filter(Boolean);
   return lines
@@ -350,8 +318,6 @@ function filesAt(commit, folder, depth = 3) {
 const sorted = (files) => [...files].sort((a, b) => a.path.localeCompare(b.path));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// Opens the editor as a new browser; `github`: the requests to GitHub, but those for a text GitHub gives only part of,
-// which can never be kept.
 async function opened(b, what) {
   const before = requests.length;
   const at = await b.head();
@@ -373,8 +339,6 @@ async function run(label, bucket) {
   if (cached) expect(second.github === 1, `${label}: the second opening asked GitHub ${second.github} times (only the head)`);
   await settle();
 
-  // A save: a changed post (a page, when the site has no posts yet), a new file in a new folder, another page deleted and
-  // a new image.
   const b = await browser();
   const files = first.loaded.folders;
   const post = [...files.blog, ...files.pages].find((f) => f.path.endsWith('.md'));
@@ -395,7 +359,6 @@ async function run(label, bucket) {
   const after = await opened(await browser(), `${label}, opening after a save`);
   if (cached) expect(after.github === 1, `${label}: the opening after a save asked GitHub ${after.github} times (only the head)`);
 
-  // A file changed or created elsewhere is not overwritten.
   for (const [change, message] of [
     [{ path: post.path, content: 'x', oid: post.oid }, 'changed elsewhere'],
     [{ path: changes[1].path, content: 'x', oid: null }, 'already exists'],
@@ -407,14 +370,12 @@ async function run(label, bucket) {
       expect(e instanceof b.ConflictError, `${label}: ${message} gav ${e.message}`);
     }
 
-  // Versions: the saved one and the one before it.
   const { versions } = await b.versionsOf(post.path);
   expect(versions[0]?.commit === saved.commit, `${label}: the newest version is not the save`);
   expect((await b.versionText(versions[0], post.path)) === changes[0].content, `${label}: the text of the newest version is wrong`);
   expect((await b.versionText(versions[1], post.path)) === post.text, `${label}: the text of the previous version is wrong`);
   expect((await b.versionText(versions[0], page.path)) === null, `${label}: a deleted file has a text`);
 
-  // Deleted files: the page, with its text; restored, it is not.
   const deleted = await b.deletedFiles(config.folders.pages);
   const gone = deleted.find((d) => d.path === page.path);
   expect(
@@ -430,7 +391,6 @@ async function run(label, bucket) {
   const images = await b.deletedFiles(config.folders.media, { text: false });
   expect(!images.length, `${label}: there are deleted images that were not deleted`);
 
-  // An image's bytes, and a second time from R2.
   const oid = saved.blobs[changes[3].path];
   expect(same([...(await b.loadBytes(oid))], [...image]), `${label}: the image's bytes are wrong`);
   const old = files.media.find((f) => f.path.endsWith('.webp'));
@@ -441,7 +401,6 @@ async function run(label, bucket) {
     await (await browser()).loadBytes(old.oid);
     if (cached) expect(asked === before, `${label}: the image was fetched from GitHub again`);
   }
-  // Single files, and only questions through /graphql.
   const [single] = await b.loadFiles([post.path, 'missing/none.md']);
   expect(single?.text === changes[0].content && single.oid === saved.blobs[post.path], `${label}: loadFiles did not give the file`);
   try {
@@ -449,7 +408,6 @@ async function run(label, bucket) {
     problems.push(`${label}: /api/github/graphql let a change through`);
   } catch {}
 
-  // The Worker's own saves (Publish scheduled, Cookiescanner).
   const read = await readFiles(env, [post.path, 'missing/none.md'], ctx);
   expect(read.head === head() && read.texts[0] === changes[0].content && read.texts[1] === undefined, `${label}: the Worker read wrongly`);
   await commitFiles(
@@ -459,7 +417,6 @@ async function run(label, bucket) {
     [{ path: `${config.folders.data}/worker-${label}.json`, text: '{}\n' }],
     ctx,
   );
-  // A waiting version whose time has come replaces its page and its file goes (publish.js, lib/versions.mjs); one that is not due stays.
   if (post.path.startsWith('src/content/')) {
     const waiting = `src/drafts/${post.path.slice('src/content/'.length)}`;
     const text = `---\ntitle: "Waiting (${label})"\npublishAt: "2020-01-01T08:00"\n---\n\nWaiting.\n`;
@@ -479,7 +436,6 @@ async function run(label, bucket) {
     await settle();
     expect((await publishScheduled(env, Date.now(), ctx)).length === 0, `${label}: the Worker published a version that is not due`);
     await commitFiles(env, (await readFiles(env, [], ctx)).head, `Editor: discard (${label})`, [{ path: waiting, text: null }], ctx);
-    // A page on the stored status Scheduled, with a time still to come, becomes a draft with a waiting version that has the time.
     const old = `---\ntitle: "Old (${label})"\nstatus: "scheduled"\npublishAt: "2999-01-01T08:00"\n---\n\nOld.\n`;
     await commitFiles(env, (await readFiles(env, [], ctx)).head, `Editor: old scheduled (${label})`, [{ path: post.path, text: old }], ctx);
     await settle();
@@ -504,8 +460,6 @@ async function run(label, bucket) {
     await commitFiles(env, moved.head, `Editor: discard (${label})`, [{ path: waiting, text: null }], ctx);
   }
 
-  // An autosaved draft (autosave.js, lib/autosave.mjs): kept in R2 and read back, listed, deleted, moved to git as the waiting version in the
-  // signed-in person's name (an older autosave also by the hourly sweep), refused above the size limit and without R2 (`R2 caching` off).
   if (post.path.startsWith('src/content/')) {
     const call = async (method, path, body, headers = { cookie: 'editor_session=token', 'sec-fetch-site': 'same-origin' }) => {
       const res = await handleAutosave(
@@ -515,7 +469,6 @@ async function run(label, bucket) {
       );
       return { status: res.status, ...(await res.json().catch(() => ({}))) };
     };
-    // The page is published here (the check before left it a draft): its autosave is a waiting version.
     {
       await settle();
       const now = await readFiles(env, [post.path], ctx);
@@ -567,7 +520,6 @@ async function run(label, bucket) {
         ),
         `${label}: the autosave list is wrong`,
       );
-      // Moved to git: the waiting version has the text, and the autosave is gone; the same text again changes nothing.
       const flushed = await call('POST', '/api/autosave/flush', { path: post.path });
       await settle();
       expect(flushed.committed === true, `${label}: the flush did not commit`);
@@ -581,7 +533,6 @@ async function run(label, bucket) {
         (await call('POST', '/api/autosave/flush', { path: post.path, text })).committed === false,
         `${label}: the same text was committed again`,
       );
-      // The page being left: the text goes with the flush, with no autosave before.
       const last = `${text}More.\n`;
       expect(
         (await call('POST', '/api/autosave/flush', { path: post.path, text: last })).committed === true,
@@ -589,13 +540,11 @@ async function run(label, bucket) {
       );
       await settle();
       expect((await readFiles(env, [waiting], ctx)).texts[0] === last, `${label}: the flushed text is not the waiting version`);
-      // A page that is gone: nothing to keep it for.
       await call('PUT', '/api/autosave', { path: 'src/content/gone.md', text });
       expect(
         (await call('POST', '/api/autosave/flush', { path: 'src/content/gone.md' })).status === 404,
         `${label}: a flush of a gone page did not say page`,
       );
-      // The hourly sweep: a fresh autosave stays, an idle one goes to git, an old one that cannot is deleted.
       await call('PUT', '/api/autosave', { path: post.path, text });
       expect((await sweepAutosaves(env, Date.now(), ctx)).flushed === 0, `${label}: the sweep moved a fresh autosave`);
       const day = 25 * 60 * 60 * 1000;
@@ -615,16 +564,13 @@ async function run(label, bucket) {
         env,
         (await readFiles(env, [], ctx)).head,
         `Editor: discard autosave (${label})`,
-        // (The page text changes too: the tree after the discard is not the one from before the autosaves, which R2 keeps once.)
         [
           { path: waiting, text: null },
           { path: post.path, text: `${text}Discarded (${label}).\n` },
         ],
         ctx,
       );
-      // A new page or post, with no file yet (`create`, `to`), and a draft page: its flush writes the page file itself and keeps it a draft.
       {
-        // Each call is let finish its R2 writes before the next, so a tree is not read from GitHub twice at the same time.
         const callS = async (...args) => {
           const answer = await call(...args);
           await settle();
@@ -636,7 +582,6 @@ async function run(label, bucket) {
         const stem = wanted.slice(0, -3);
         const made = `---\ntitle: "New page"\nstatus: "draft"\n---\n\n# Hello\n`;
         const create = { path: placeholder, create: true, to: wanted };
-        // A new entry without a name to be made as, or one that is flushed as a plain page, is not made.
         await callS('PUT', '/api/autosave', { path: placeholder, text: made, create: true });
         expect(
           (await callS('POST', '/api/autosave/flush', { path: placeholder })).status === 404,
@@ -647,7 +592,6 @@ async function run(label, bucket) {
           (await callS('POST', '/api/autosave/flush', { path: placeholder })).status === 404,
           `${label}: a flush without create made a page`,
         );
-        // Made: the draft page file, as a draft even when the text says published, and the autosave is gone.
         await callS('PUT', '/api/autosave', { ...create, text: made.replace('status: "draft"\n', '') });
         expect(
           (await callS('GET', '/api/autosave')).drafts.some((d) => d.path === placeholder),
@@ -662,14 +606,12 @@ async function run(label, bucket) {
           (await callS('GET', `/api/autosave?path=${encodeURIComponent(placeholder)}`)).status === 404,
           `${label}: the new page's autosave is still there`,
         );
-        // The same name taken: the number is added; the same text sent again is the one made, not another.
         await callS('PUT', '/api/autosave', { ...create, text: `${made}\nTwo.\n` });
         const second = await callS('POST', '/api/autosave/flush', { path: placeholder });
         await settle();
         expect(second.path === `${stem}-2.md`, `${label}: a taken name was not numbered (${second.path})`);
         const again = await callS('POST', '/api/autosave/flush', { path: placeholder, text: `${made}\nTwo.\n`, create: true, to: wanted });
         expect(again.committed === false && again.path === `${stem}-2.md`, `${label}: the same new page was made twice`);
-        // A draft page: an autosave writes the page file (not a waiting version) and keeps it a draft.
         const written = `---\ntitle: "Hello"\nstatus: "published"\n---\n\n# Hello\n\nMore.\n`;
         await callS('PUT', '/api/autosave', { path: wanted, text: written });
         const draft = await callS('POST', '/api/autosave/flush', { path: wanted });
@@ -681,7 +623,6 @@ async function run(label, bucket) {
           `${label}: the draft page was published or not written`,
         );
         expect(after[1] === undefined, `${label}: a draft page got a waiting version`);
-        // After the H1: the draft moves to its new name, and the old file goes. A taken name is numbered, and a published page never moves.
         const renamed = `${dir}autosave-renamed-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.md`;
         await callS('PUT', '/api/autosave', { path: wanted, text: written, to: renamed });
         const moved = await callS('POST', '/api/autosave/flush', { path: wanted });
@@ -695,7 +636,6 @@ async function run(label, bucket) {
         const stays = await callS('POST', '/api/autosave/flush', { path: post.path });
         await settle();
         expect(stays.path === post.path, `${label}: a published page moved (${stays.path})`);
-        // The hourly sweep makes a new page nobody flushed.
         const swept2 = `${dir}new-entry-check2.md`;
         await callS('PUT', '/api/autosave', { path: swept2, text: made, create: true, to: `${stem}-swept.md` });
         const swept = await sweepAutosaves(env, Date.now() + 25 * 60 * 60 * 1000, ctx);
@@ -726,7 +666,6 @@ async function run(label, bucket) {
   return { first: first.github, second: second.github, after: after.github };
 }
 
-// A request from another page (another address of the same domain) gets nothing, even with the cookie.
 {
   const res = await handleGitHub(
     new Request('https://editor.example/api/github/head', { headers: { cookie: 'editor_session=token', 'sec-fetch-site': 'same-site' } }),
@@ -744,17 +683,12 @@ try {
   await run('r2-fails', failing);
   await settle();
 
-  // R2 caching under Settings › Developer › Caching and builds (r2Caching.ts): the Worker's settings have the line and its bucket, and
-  // with it on or off they are settings wrangler reads, with the bucket bound as FILES or no bucket; on and off again,
-  // they are as they were. And /api/r2 (packages/editor/worker/r2-status.js) says what Cloudflare says of the bucket, only to someone who
-  // can save, so the switch is turned on only when Cloudflare has it.
   {
     const { experimental_readRawConfig } = await import('wrangler');
     const text = readFileSync(join(ROOT, config.wrangler), 'utf8');
     const was = r2CachingOn(text);
     expect(was !== null, `${config.wrangler} has no line for R2 caching`);
     if (was !== null) {
-      // Where the bucket is kept ("Location"): placed by Cloudflare or within the EU, each with R2 caching on and off.
       for (const place of [null, 'eu']) {
         const placed = withJurisdiction(text, place);
         expect(jurisdictionOf(placed) === place, `R2 caching's bucket cannot be kept ${place ? `in ${place}` : 'without a jurisdiction'}`);
@@ -786,7 +720,6 @@ try {
       }
     }
 
-    // Asked as the editor asks (r2Status in r2Caching.ts): the bucket, and the jurisdiction the settings name.
     const query = (jurisdiction = jurisdictionOf(text)) =>
       new URLSearchParams({ bucket: bucketOf(text) ?? '', ...(jurisdiction ? { jurisdiction } : {}) });
     const ask = (headers = { cookie: 'editor_session=token', 'sec-fetch-site': 'same-origin' }, q = query()) =>
@@ -794,7 +727,6 @@ try {
         status: r.status,
         ...(await r.json()),
       }));
-    // What Cloudflare answers about the bucket, as its API does.
     const answers = {
       ready: [200, { success: true, errors: [], result: { name: bucketOf(text) } }],
       'no-bucket': [404, { success: false, errors: [{ code: 10006, message: 'The specified bucket does not exist.' }] }],
@@ -809,7 +741,6 @@ try {
       const got = await ask();
       expect(got.status === 200 && got.bucket === state && got.bound === true, `/api/r2 said ${got.bucket}, not ${state}`);
     }
-    // A bucket kept within a jurisdiction is found only there, and a jurisdiction R2 does not have is not asked for.
     cloudflare = answers.ready;
     cloudflareJurisdiction = jurisdictionOf(text) ? null : 'eu';
     const elsewhere = await ask();
@@ -824,7 +755,6 @@ try {
     expect(other.status === 403, `/api/r2 answered another page with ${other.status}, not 403`);
   }
 
-  // /api/plan (packages/editor/worker/plan-status.js): whether the account has Workers Paid, for "Betalt bygning".
   {
     const plan = (id, state) => ({ rate_plan: { id }, ...(state === undefined ? {} : { state }) });
     expect(paidFrom([plan('WORKERS_PAID', 'Paid')]) === true, 'paidFrom: WORKERS_PAID in capitals is not paid');
@@ -862,8 +792,6 @@ try {
     r2Env = {};
   }
 
-  // Everything in R2 is the repository's, gives its git id, and was written once; but an autosave (worker/autosave.js), which is written
-  // again at each change and is gone when moved to git: none is left.
   for (const [key, value] of bucket.objects) {
     const [o, r, kind, oid] = key.split('/');
     expect(o === owner && r === name, `R2: ${key} is not the site's repository`);
@@ -880,9 +808,6 @@ try {
   for (const oid of truncated)
     expect(!bucket.objects.has(`${owner}/${name}/blob/${oid}`), `R2: a file that GitHub gave only a part of was kept`);
 
-  // How long a wait for a build lasts (packages/editor/worker/push.js waitForBuilds, build-settings.mjs giveUpAfter): a wait of
-  // 15 minutes is still waiting when version.json has no paidBuilds (free plan: 20 minutes), is given up with
-  // paidBuilds: true (10 minutes), and every wait is given up after 20.
   {
     const [{ waitForBuilds }] = await workerModules('push.js');
     const minute = 60_000;
@@ -901,7 +826,6 @@ try {
         }),
       };
     };
-    // A build from before the saves, so none of them is on the site.
     const assets = (paid) => ({
       fetch: async () =>
         Response.json({

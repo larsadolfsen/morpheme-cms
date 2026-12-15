@@ -1,25 +1,17 @@
-// The site keeps to Material 3's breakpoints (lib/breakpoints.mjs, --mo-ref-breakpoint-* in theme/styles/tokens/base/ref.css): a width in a
-// media or container query (@media, @container, matchMedia, useMedia, sizes) that is not one of the table's four, a variant with a width of its own or the old Tailwind breakpoint names (sm:, md: …, no longer built) is a problem
-// (lineProblems for one line, breakpointProblems for the tree, in check:content), in the CMS's code (also its defaults)
-// and in the site's themes, apps and own files.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const own = fileURLToPath(new URL('..', import.meta.url));
 const CODE = /\.(css|astro|tsx|ts|js|mjs)$/;
-/** The four widths of the table (lib/breakpoints.mjs, --mo-ref-breakpoint-* in theme/styles/tokens/base/ref.css), in rem and in px. */
 const TABLE_WIDTHS = new Set(['37.5rem', '52.5rem', '75rem', '100rem', '600px', '840px', '1200px', '1600px']);
 const WIDTH_PROBLEM = 'use one of the table’s four widths (docs/tailwind-migration.md)';
-// A width in a media or container condition, in the forms min-width, max-width, `width >= x` and `x <= width`.
 const WIDTHS = [
   /\(\s*(?:min|max)-width\s*:\s*([\d.]+(?:rem|px|em)?)/g,
   /\(\s*width\s*(?:>=|<=|>|<)\s*([\d.]+(?:rem|px|em)?)/g,
   /([\d.]+(?:rem|px|em)?)\s*(?:<=|<)\s*width\b/g,
 ];
-// The range forms (`width >= x`) are also code (`width > 0`), so they count only on a line that is a query.
 const QUERY = /@media|@container|matchMedia|useMedia|sizes/;
-// A named container query (`@container name (...)`) is about a component's size and stays free.
 const NAMED_CONTAINER = /@container\s+[a-zA-Z_-][\w-]*\s*\(/;
 const RULES = [
   [
@@ -29,7 +21,6 @@ const RULES = [
   [/(^|[\s"'`{])(max-)?(sm|md|lg|xl|2xl):[\w[-]/, "Tailwind's old breakpoints; use medium:, expanded:, large: or extra-large:"],
 ];
 
-/** Widths that stay, each with its reason: a problem line of that file that holds `text` is let be. */
 export const ALLOWED = [
   { file: 'src/editor.css', text: '73.5rem', why: 'the editor workspace’s own width, not a window breakpoint of the site' },
   ...[
@@ -66,7 +57,6 @@ export function lineProblems(line) {
   return [...new Set(found)];
 }
 
-/** Every line, in the CMS's code (theme, editor, site, lib) and the site's themes and apps, that has a breakpoint of its own. */
 export function breakpointProblems(root = process.cwd()) {
   const dirs = ['theme', 'src', 'site', 'lib', 'pages', 'defaults']
     .map((d) => join(own, d))

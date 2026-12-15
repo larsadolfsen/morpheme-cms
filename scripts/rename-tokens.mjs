@@ -1,10 +1,3 @@
-// Batch 2 of the Material 3 names (docs/superpowers/specs/2026-11-20-material-3-names-design.md): renames every custom property of the `tokens` part of
-// scripts/m3-names.json in all tracked sources, in one pass, by whole name (`--mo-…` followed by no word character or dash), so a reused name never chains
-// (an old name that is also a new name is replaced once and not again). An old name that becomes several (an array in the map) is declared under each new
-// name with the same value; where it is read (a `var()` call, a string, a comment) the first new name is written and the place is listed, for a person to look at.
-// Run: node scripts/rename-tokens.mjs [--check]  (--check lists what would change and writes nothing). Tested in scripts/rename-tokens.test.mjs.
-// A reused name (an old name that is also a new one: today --mo-comp-search-view-docked-container-shape) is renamed again by a second run, so re-run only on a tree
-// where the old names are back: after merging the base, `git checkout <the pre-rename commit> -- <the files>` for the files both sides changed, or ask the PM.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -24,14 +17,12 @@ export function renameTokens(text, map) {
   if (names.length === 0) return { text, many: [] };
   const alt = names.map(escape).join('|');
   const many = [];
-  // A declaration of an old name that becomes several: one declaration for each new name.
   const decl = new RegExp(`(?<![\\w-])(${alt})(\\s*:\\s*)([^;{}]*?)(\\s*)(;|(?=\\}))`, 'g');
   let out = text.replace(decl, (all, name, colon, value, space, end) => {
     const to = map[name];
     if (!Array.isArray(to)) return all;
     return to.map((n) => `${n}${colon}${value}`).join('; ') + (end === ';' ? ';' : space);
   });
-  // Everything else: whole names, once.
   const re = new RegExp(`(?<![\\w-])(${alt})(?![\\w-])`, 'g');
   const lineAt = (s, i) => s.slice(0, i).split('\n').length;
   out = out.replace(re, (name, _g, offset, whole) => {

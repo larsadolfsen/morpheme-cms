@@ -1,5 +1,3 @@
-// The Morpheme logo (the staging site's public/logo.svg) drawn inline in the colour of the text around it; the view box is cut to the drawing, so it fills its box as an icon does.
-// Exposes MorphemeLogo({ size }); no dependencies.
 export function MorphemeLogo({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="2 4 20 15" fill="currentColor" aria-hidden>

@@ -1,7 +1,3 @@
-// A page's title and its H1 (the first heading of its text, firstHeading.mjs) kept the same while the owner writes either
-// (EntryForm.tsx, MarkdownEditor.tsx): the rule for when they are linked (linked, h1FromTitle, titleFromH1), and the H1 in
-// the editor's document, read (h1Of, h1TextOf) and written (h1Written). Only ProseMirror's model; no Milkdown, no browser,
-// so it is tested (titleH1.test.mjs).
 import { Fragment } from '@milkdown/kit/prose/model';
 
 /** Whether a title and an H1 move together: while they are the same (spaces around them aside) or one of them is empty.
@@ -40,7 +36,6 @@ export function h1Of(doc) {
  * @param {import('@milkdown/kit/prose/model').Node} doc @returns {string | null} */
 export const h1TextOf = (doc) => h1Of(doc)?.node.textContent ?? null;
 
-// Whether a position in a string falls between the two halves of a character (a surrogate pair).
 const splits = (/** @type {string} */ s, /** @type {number} */ at) =>
   /[\uDC00-\uDFFF]/.test(s[at] ?? '') && /[\uD800-\uDBFF]/.test(s[at - 1] ?? '');
 
@@ -71,7 +66,6 @@ export function h1Written(state, text) {
   const added = text.slice(a, text.length - b);
   const tr = state.tr;
   if (!added) return tr.delete(from, to);
-  // The marks of what is replaced, or of the text where it goes (as typing there would have them).
   const $from = state.doc.resolve(from);
   const marks = from === to ? $from.marks() : $from.marksAcross(state.doc.resolve(to));
   return tr.replaceWith(from, to, schema.text(added, marks ?? undefined));

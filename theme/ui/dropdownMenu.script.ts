@@ -1,32 +1,16 @@
-// What a dropdown menu (DropdownMenu in Menu.tsx) does on the site, on top of what its popover does by itself (a tap on
-// the button opens and closes it, Escape and a tap outside close it): WAI-ARIA's menu button (aria-expanded on the
-// button; Enter, Space and the down arrow open it on its first item, the up arrow on its last). In the menu the arrow
-// keys go between its items (round), Home and End to the first and the last, and a letter to the next item starting
-// with it; the right arrow, Enter and Space open a submenu on its first item and the left arrow closes it again; Escape
-// closes the menu it is in and goes back to what opened it, and Tab closes them all. The items are one stop for Tab
-// (tabindex -1, so the focus moves with the keys). A submenu also opens when the mouse rests on its item. Choosing an
-// item closes the menu and goes back to the button, ticking a menuitemcheckbox on or off and making a menuitemradio
-// the chosen one of its group first. Where the browser has no CSS anchor positioning, it places each menu at what
-// opened it. Run on every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts); without a dropdown menu
-// on the page it does nothing.
 import { nextInMenu } from '@morphemecms/cms/lib/menuTypeAhead.mjs';
 
 const gap = 4;
 const edge = 8;
 
-// A menu's own items, not its submenus', that can be chosen.
 const itemsOf = (menu: HTMLElement) =>
   [...menu.querySelectorAll<HTMLElement>('.mo-menu__item')].filter(
     (i) => i.parentElement?.closest('.mo-menu') === menu && !i.matches(':disabled, [aria-disabled="true"]'),
   );
 
-// The menu an item opens.
 const submenuOf = (item: Element) =>
   item.getAttribute('popovertarget') ? document.getElementById(item.getAttribute('popovertarget')!) : null;
 
-/** Where a menu goes without anchor positioning (a fixed one, by its left and top): under the button (above it when
- * there is no room below), or beside its item (on the other side when there is no room); inside the screen. The
- * editor's menus (Menu in packages/editor/src/ui.tsx) are placed by it too. */
 export function placeMenu(menu: HTMLElement, opener: HTMLElement, beside = false) {
   const at = opener.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: h } = menu;
@@ -45,12 +29,9 @@ export default function dropdownMenu() {
     const menu = root.querySelector<HTMLElement>('[data-dropdown-menu-menu]');
     if (!button || !menu?.popover) return;
     const menus = [menu, ...menu.querySelectorAll<HTMLElement>('.mo-menu__submenu[popover]')];
-    // Whether a menu that opens takes the focus to its first item (not a submenu the mouse opened, nor one a key
-    // opened, which openOn gives the focus itself).
     let focusOnOpen: 'first' | null = 'first';
     let resting: number | undefined;
     const openers = new Map<HTMLElement, HTMLElement>();
-    // Opens a menu (with a key) and puts the focus on its first or last item at once.
     const openOn = (m: HTMLElement, which: 'first' | 'last') => {
       focusOnOpen = null;
       if (!m.matches(':popover-open')) m.showPopover();
@@ -119,7 +100,6 @@ export default function dropdownMenu() {
       items[(to + items.length) % items.length]?.focus();
     });
 
-    // A choice: tick it, or make it the chosen one of its group, then close the menu (a link is followed).
     menu.addEventListener('click', (e) => {
       const item = (e.target as HTMLElement).closest<HTMLElement>('.mo-menu__item');
       if (!item || submenuOf(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
@@ -135,8 +115,6 @@ export default function dropdownMenu() {
       button.focus();
     });
 
-    // The mouse resting on an item with a submenu opens it (without taking the focus); on another item of the same
-    // menu, an open submenu there closes.
     menu.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse') return;
       const item = (e.target as HTMLElement).closest<HTMLElement>('.mo-menu__item');
@@ -156,7 +134,6 @@ export default function dropdownMenu() {
     });
     menu.addEventListener('pointerleave', () => clearTimeout(resting));
 
-    // The focus moving out of the button and its menus (a tap on something else that takes it) closes them.
     root.addEventListener('focusout', (e) => {
       const to = e.relatedTarget as Node | null;
       if (to && !root.contains(to) && menu.matches(':popover-open')) menu.hidePopover();

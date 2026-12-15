@@ -1,8 +1,3 @@
-// Checks that tracked files outside the language files hold no Danish text (a Danish letter, or a Danish dictionary value)
-// and no Danish id (a word of lib/danishIds.mjs in a quoted string, a {placeholder} or a path), and, in scripts/, lib/ and
-// worker/, no Danish text without a Danish letter (two stop words in a quoted string). Known findings are in scripts/pending-ids.mjs.
-// Run: npm run check:language, or node scripts/check-language.mjs; `--list-ids` prints every id and text finding as a `path:token` line and exits.
-// Depends on: lib/danish.mjs, lib/danishIds.mjs, scripts/pending-ids.mjs, Vite (loads the dictionaries), git (lists the files).
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +31,6 @@ function isBinary(file) {
 /** Whether a path is left out of the check. @param {string} path */
 function isSkipped(path) {
   if (isLanguagePath(path)) return true;
-  // An edition's place is also written in Danish (`place.da-DK`), so a Danish letter belongs in it.
   if (/^release-notes\/editions\/[^/]+\.json$/.test(path)) return true;
   if (path === 'CHANGELOG.md' || path === 'package-lock.json') return true;
   if (path.startsWith('docs/superpowers/')) return true;
@@ -91,7 +85,6 @@ for (const path of paths) {
   report(path, findDanish(readFileSync(`${root}${path}`, 'utf8'), danishValues));
 }
 
-// Danish ids (paths, quoted words, {placeholders}) and Danish text without a Danish letter (scripts/, lib/, worker/).
 /** @type {{ path: string, token: string, line: number }[]} */
 const idFindings = [];
 const maxTextToken = 60;
@@ -123,11 +116,8 @@ for (const entry of stale) {
   count++;
 }
 
-// The owner's rule (12 Nov): English texts say "image", never "picture". Checked in the English texts, the docs, the notes
-// and the instructions. Code keeps the stored names it must (see the list below).
 const PICTURE_PATHS =
   /^(src\/i18n\/en-US\/|defaults\/i18n\/en-US\/|docs\/|\.claude\/|\.agents\/|\.changeset\/.*\.md$|release-notes\/i18n\/[^/]+\/pending\/|demo\/|starter\/|[^/]+\.md$)/;
-/** What may keep the word, each with its reason. Removed from a line before it is checked. */
 const PICTURE_ALLOWED = [
   { token: /picture-in-picture/g, why: 'the HTML allow value of the browser feature' },
   {
@@ -141,7 +131,7 @@ for (const path of names) {
   if (
     !PICTURE_PATHS.test(path) ||
     path === 'CHANGELOG.md' ||
-    path === 'docs/superpowers/plans/mo-names/map.json' /* generated: lists stored class names such as picture-crop */ ||
+    path === 'docs/superpowers/plans/mo-names/map.json' ||
     /^release-notes\/i18n\/[^/]+\/\d/.test(path)
   )
     continue;

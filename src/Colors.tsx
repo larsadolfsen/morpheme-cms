@@ -1,24 +1,3 @@
-// "Style" › "Color" (#style/color): the site's colours, for light and dark mode, in the site's file of
-// colours (config.colors, packages/editor/lib/colors.ts). The first tab, "Generator", where the screen starts, or one
-// mode at a time, picked with the tabs after it, and the editor is shown in the mode while the screen is open
-// (theme.ts holdTheme). Each mode has a little page drawn in its colours, the pairs that are too hard to
-// read (colorPairs in @site/colors, WCAG AA) and a field for each colour (colorFields). Colours
-// that are hard to read together cannot be saved; "Save" then shows the mode they are in. "Reset to
-// default colors" puts back the ones the site was designed with (defaultColors). The generator is dynamic colour for
-// both modes at once, with its three base colours at the top (ColorTiles) and the little page in each mode under the
-// fields: it
-// makes all of them, in both modes, from one source colour, Material 3's way (dynamic colour,
-// lib/dynamic-colors.ts, each colour by its role, colorRoles): the source colour picked or taken from a
-// image, or dragged on a colour wheel (ColorWheel), one of M3's scheme variants (VARIANTS; Tonal Spot, M3's default) or Custom (Theme
-// Builder's custom core colours) and a contrast level, kept in the file with the colours. Choosing one of them makes
-// the colours from them; changing a colour by hand turns it off. Material's other source of dynamic colour, each page's own image, is an app ("Content-based
-// colors", src/apps/content-colors/: pageColors in packages/editor/site/pageColors.ts). While an app installed changes the pages'
-// colours (hooks/page-colors.ts), each mode shows the pages' colours instead (PageColors), as the site was last built
-// (/editor/page-colors.json, packages/editor/scripts/page-colors.mjs): first a notice that the apps give them, with a button to the
-// site's own, which are only the fallback ("Fallback colors", #style/color/fallback-colors, a page of the same form, so
-// what is unsaved stays), then the apps, each to its settings, the pages with colours from an image (the image, the
-// page and its colours in the mode open), and those with the site's own. Saved with "Save changes" in one commit; the
-// editor shows the new colours at once (theme.ts applyColors), the site when it is built again.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictError, type RepoFile } from './github';
 import FormFrame, { useFormPages } from './FormFrame';
@@ -78,8 +57,6 @@ import { materialIcon } from './icon';
 import { ColorTokens } from './Tokens';
 
 const names = colorFields.map((f) => f.name);
-/** The site's colours as the editor has them (with those a file written before them does not have made, completeColors),
- * or the ones it was designed with when the file is missing or cannot be read (`unreadable`). */
 export function colorsOf(files: RepoFile[]): ColorsData & { unreadable?: boolean } {
   const file = files.find((f) => f.path === config.colors);
   try {
@@ -92,7 +69,6 @@ export function colorsOf(files: RepoFile[]): ColorsData & { unreadable?: boolean
 const fileOf = (colors: ColorsData) => {
   const sets = Object.fromEntries(MODES.map((m) => [m, Object.fromEntries(names.map((n) => [n, colors[m][n]]))]));
   const d = colors.dynamic;
-  // Custom has its own two colours; a file of the older generator keeps what it has until the owner changes the colours.
   const custom = d?.harmony === CUSTOM;
   const dynamic = d && {
     source: d.source,
@@ -105,39 +81,29 @@ const fileOf = (colors: ColorsData) => {
   return `${JSON.stringify({ ...sets, ...(dynamic && { dynamic }) }, null, 2)}\n`;
 };
 
-/** The colours made from a choice of dynamic colour, with the choice. */
 const madeFrom = (dynamic: Dynamic): Pick<ColorsData, 'light' | 'dark' | 'dynamic'> => ({ ...dynamicColors(dynamic, colorRoles), dynamic });
 
-// The colour wheel's edge and middle, the same for every choice.
 const wheel = wheelColors();
 
 const ratio = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
 
-// What a save of the colours changed (deploy.ts).
 const CHANGE = t.app.changes.edited(t.app.changes.colors);
 
-/** The screen's tabs: a mode's colours, or the generator (dynamic colour), for both. */
 type Tab = Mode | 'generator';
 
-/** The page with the site's own colours, while an app changes the pages' colours: the fallback. */
 export const FALLBACK_ROUTE = 'style/color/fallback-colors';
 
-/** The apps installed that change the pages' colours (hooks/page-colors.ts). */
 const colorApps = (files: RepoFile[]) => {
   const installed = activeApps(files);
   return siteApps.filter((a) => installed.includes(a.id) && a.needs.changes?.includes('page-colors'));
 };
 
-/** `fallback`: the page with the site's own colours is open (FALLBACK_ROUTE). */
 export default function Colors({ env, files, fallback }: { env: Env; files: RepoFile[]; fallback?: boolean }) {
   const notify = env.notify;
   const loaded = useMemo(() => colorsOf(files), [files]);
   const [colors, setColors] = useState<ColorsData>(loaded);
   const [saving, setSaving] = useState(false);
-  // It starts on the generator, or, on the page with the site's own colours (the fallback), in the mode the editor is
-  // shown in.
   const [tab, setTab] = useState<Tab>(fallback ? shownMode : 'generator');
-  // The mode the editor is shown in: the tab's, or on the generator the last one open (at first the one it is in).
   const [mode, setMode] = useState<Mode>(shownMode);
   useEffect(() => holdTheme(mode), [mode]);
   const show = (tab: Tab) => {
@@ -146,32 +112,25 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
   };
   const changing = useMemo(() => colorApps(files), [files]);
   useEffect(() => () => holdTheme(null), []);
-  // While an app changes the pages' colours, the modes show the pages', and the site's own are on a page of the form.
   useFormPages(changing.length ? ['style/color', FALLBACK_ROUTE] : []);
   const ownShown = fallback || !changing.length;
   const appNames = new Intl.ListFormat(locale).format(changing.map((a) => a.label));
   const file = files.find((f) => f.path === config.colors);
   const text = fileOf(colors);
-  // Not changed while they are the file's (with the colours one written before them did not have, which a save adds).
   const dirty = text !== file?.text && (!!loaded.unreadable || text !== fileOf(loaded));
   const low = Object.fromEntries(MODES.map((m) => [m, lowContrast(colors[m], colorPairs, colors.dynamic?.kept)])) as Record<
     Mode,
     ReturnType<typeof lowContrast>
   >;
   const isDefault = text === fileOf(defaultColors);
-  // The colours to pick from in a colour's sheet: the site's own, in both modes, and the ones it was made with.
   const swatches = [...new Set([colors, defaultColors].flatMap((c) => MODES.flatMap((m) => names.map((n) => c[m][n].toLowerCase()))))];
   const dynamic = colors.dynamic;
   const d = t.colors.dynamic;
 
-  // A colour changed by hand: they are no longer made from the source colour.
   const set = (mode: Mode, name: string, value: string) => {
     if (dynamic) notify({ text: d.turnedOff });
     setColors(({ dynamic: _, ...c }) => ({ ...c, [mode]: { ...c[mode], [name]: value } }));
   };
-  // The generator's choice: the one the colours were made from, else where it starts (the accent colour in light mode, Tonal Spot,
-  // Material's standard contrast). A file of the older generator (a harmony) opens on Tonal Spot from the same source colour and says
-  // so (`older`); its colours stay as they are until a change. Choosing makes the colours from it.
   const older = !!colors.dynamic && colors.dynamic.harmony !== undefined && colors.dynamic.harmony !== CUSTOM;
   const choiceOf = (c: ColorsData): Dynamic => {
     const dyn = c.dynamic;
@@ -180,7 +139,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     return dyn;
   };
   const choice = choiceOf(colors);
-  // New colours are M3's tones, readable by themselves: the older generator's `kept` is dropped.
   const update = (change: (d: Dynamic) => Dynamic) =>
     setColors((c) => {
       const { kept: _, ...next } = change(choiceOf(c));
@@ -188,13 +146,10 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     });
   const setDynamic = (change: Partial<Dynamic>) => update((d) => ({ ...d, ...change }));
 
-  // Custom (Theme Builder's custom core colours): Primary, Secondary and Tertiary set freely. The two colours stay here while a
-  // variant is chosen, so the chip goes back and forth without loss until Save.
   const [held, setHeld] = useState<Pick<Dynamic, 'secondary' | 'tertiary'>>({});
   const custom = choice.harmony === CUSTOM;
   const toCustom = () => {
     if (custom) return;
-    // The tiles keep the colours they show now (the first time).
     const [, second, third] = wheelDots(choice);
     update(({ variant: _, ...c }) => ({
       ...c,
@@ -209,7 +164,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     update(({ secondary: _, tertiary: __, harmony: ___, ...c }) => ({ ...c, variant }));
   };
 
-  // The tone a dragged dot keeps (the one its colour had when the drag began).
   const tones = useRef<number[]>([]);
 
   async function fromImage() {
@@ -226,7 +180,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
   }
 
   async function save() {
-    // The colours that are hard to read are shown with the mode they are in.
     const hard = MODES.find((m) => low[m].length);
     if (hard) {
       show(hard);
@@ -275,7 +228,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
         modeColors()
       ) : (
         <>
-          {/* The pages' colours come from the apps: said first, with the way to the site's own, the fallback. */}
           <Notice
             title={t.colors.pages.title}
             action={
@@ -289,12 +241,10 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
           <PageColors env={env} files={files} apps={changing} mode={mode} />
         </>
       )}
-      {/* The colour tokens below the settings (they were Values' group Colors). */}
       <ColorTokens />
     </FormFrame>
   );
 
-  // A mode's little page and the pairs in it that are too hard to read.
   function preview(mode: Mode) {
     return (
       <section className="mo-editor-flow-4">
@@ -312,12 +262,9 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     );
   }
 
-  // "Generator": dynamic colour, for both modes: the three base colours, the colour wheel with the harmonies, the
-  // source colour and the contrast, and the little page in each mode beside them (on a phone under them).
   function generator() {
     const dots = wheelDots(choice);
     const baseNames = [custom ? d.primary : d.source, t.colors.preview.secondary, t.colors.preview.tertiary];
-    // Secondary or Tertiary below 3:1 on the page (Custom): a note by the tile, not a question (it still fills).
     const lowSecond = custom && dynamic ? (['secondary', 'tertiary'] as const).filter((which) => lowOnPage(dynamic, which)) : [];
     return (
       <>
@@ -332,7 +279,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                   <ColorTiles
                     label={d.base}
                     colors={BASE_COLORS.map((which, i) => ({
-                      // Custom: the colour as chosen, not the dot's (a dot is where it sits on the wheel).
                       color: (custom && [choice.source, choice.secondary, choice.tertiary][i]) || dots[i].color,
                       name: baseNames[i],
                       disabled: !canSetBaseColor(choice, which),
@@ -376,7 +322,6 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
                     valueText={choice.source}
                     onMove={(x, y) => update((c) => ({ ...c, source: wheelColor(x, y) }))}
                     {...(custom && {
-                      // Each dot changes only its own colour, and keeps the tone it had when the drag began (a cream stays light).
                       onMoveStart: (i: number) => {
                         tones.current[i] = toneOf(dots[i].color);
                       },
@@ -408,14 +353,11 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
     );
   }
 
-  // A mode's colours: the preview and the fields (a function, not a component, so the fields keep their focus).
   function modeColors() {
     return (
       <>
         <SupportingText medium>{changing.length ? t.colors.pages.fallbackIntro(appNames) : t.colors.intro}</SupportingText>
         {loaded.unreadable && file && <ProblemNote>{t.colors.unreadable}</ProblemNote>}
-        {/* On a wide computer screen the colours in the wide column, and the preview beside them, in view
-          while they are changed. */}
         <FormColumns
           cards={false}
           sticky
@@ -456,18 +398,12 @@ export default function Colors({ env, files, fallback }: { env: Env; files: Repo
   }
 }
 
-/** A page's colours as the site was last built (packages/editor/scripts/page-colors.mjs): its address, its colours in both modes, and,
- * when an app changed them, the app (its id) and the image they came from. */
 type BuiltPage = { path: string; light: Record<string, string>; dark: Record<string, string>; app?: string; image?: string };
 
-// The colours shown of a page, by their names: the accent colour, the light colour, the background and the text.
 const SHOWN = ['primary', 'surface-container-high', 'surface', 'on-surface'];
 
-/** "Pages": the apps that change the pages' colours, each to its settings, and each page's colours as the site was last
- * built, those from an image first. */
 function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; apps: SiteApp[]; mode: Mode }) {
   const p = t.colors.pages;
-  // undefined while they are fetched, null when the site has none (not built since, or not built at all).
   const [pages, setPages] = useState<BuiltPage[] | null>();
   useEffect(() => {
     let current = true;
@@ -482,13 +418,11 @@ function PageColors({ env, files, apps, mode }: { env: Env; files: RepoFile[]; a
   }, []);
   const settings = useMemo(() => appSettings(files, apps), [files, apps]);
   const { relations } = env;
-  // A page's name, as the editor has it, else its address.
   const nameAt = (path: string) =>
     [...relations.fixed, ...relations.pages].find((o) => o.value === path)?.label ??
     relations.blog.find((o) => `/${o.value}/` === path)?.label ??
     relations.categories.find((o) => `/blog/tags/${o.value}/` === path)?.label ??
     path;
-  // An app's settings chosen in a list ("Contrast: Standard · Variant: Like the content").
   const chosen = (app: SiteApp) =>
     (app.settings?.fields ?? [])
       .flatMap((f) => {

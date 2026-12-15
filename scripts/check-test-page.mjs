@@ -1,7 +1,3 @@
-// The system's test page (core-blocks-page.mjs) on a temporary copy of the site (test-site.mjs): it builds with every core block; it
-// is marked `<meta name="robots" content="noindex, nofollow">` by the CMS's own SEO settings; it is not in the sitemap, the RSS feed
-// or linked from any other page; and the site's own folder has no trace of it afterwards (nothing written there, the copy deleted).
-// Run in a site's folder after the site is built: node …/scripts/check-test-page.mjs (check:screens:extra).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORE_PAGE_FILE, CORE_PAGE_ID, coreBlockTypes, coreBlocksPage, coreTestSite } from './core-blocks-page.mjs';
@@ -11,7 +7,6 @@ const root = `${process.cwd()}/`;
 const problems = [];
 const text = coreBlocksPage();
 const types = coreBlockTypes();
-// Blocks that draw what the site has (its images, posts, testimonials): on a site without any they draw nothing, which is no fault.
 const SITE_DATA = ['imagegrid', 'posts', 'testimonials'];
 const mustDraw = types.filter((t) => !SITE_DATA.includes(t)).length;
 for (const type of types) if (!text.includes(`data-block="${type}"`)) problems.push(`the test page has no "${type}" block`);
@@ -55,7 +50,6 @@ else {
     problems.push(`the built test page draws ${found.blocksDrawn} kinds of block, at least ${mustDraw} are expected`);
   if (existsSync(found.copy)) problems.push('the temporary copy of the site was not deleted');
 }
-// The site itself: nothing of the page, in its folder or in a built folder of its own.
 if (existsSync(join(root, CORE_PAGE_FILE))) problems.push(`${CORE_PAGE_FILE} was written to the site's own folder`);
 const left = join(root, '.astro', 'test-site');
 if (existsSync(left) && readdirSync(left).length) problems.push('a temporary copy is left in .astro/test-site/');

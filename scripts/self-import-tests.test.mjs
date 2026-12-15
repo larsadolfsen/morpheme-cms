@@ -1,6 +1,3 @@
-// A test that loads a module which imports this package by its own name (`@morphemecms/cms/...`) must point the name at this folder
-// (`registerHooks`, as site/theme.test.mjs does). Without it the test only passes where a demo build has written the package copy
-// to node_modules/@morphemecms/cms, and fails in the CI job `static` of a docs-only pull request, which runs `npm test` before any build.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -21,7 +18,6 @@ const files = (dir) =>
 const named = /(?:from|import\()\s*['"]@morphemecms\/cms\//;
 const relative = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+\.(?:mjs|js))['"]/g;
 
-/** Whether this module, or a relative module it imports, imports the package by its own name. */
 const usesName = (path, seen = new Set()) => {
   if (seen.has(path) || !existsSync(path)) return false;
   seen.add(path);

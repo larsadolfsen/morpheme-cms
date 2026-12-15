@@ -1,4 +1,3 @@
-// Tests themeFilter.mjs: search words, the installed filter and the order.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { filterThemes } from './themeFilter.mjs';

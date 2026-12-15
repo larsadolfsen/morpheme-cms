@@ -1,5 +1,3 @@
-// Tests for src/storeConnectionCall.ts: the request for "Connect to Morpheme" and the text of a failure.
-// Run: node --test packages/editor/src/storeConnectionCall.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { callConnection } from './storeConnectionCall.ts';

@@ -1,8 +1,3 @@
-// The system's test page for the core blocks: one page with every block the editor offers (src/standard/<type>/), the ones with
-// kinds and designs in each of them. It is the pages of the demo's Blocks (demo/src/content/pages/blocks-*.md, which ship with the package) in one page
-// for the blocks it shows, and the blocks it does not show are added here with props that are valid for them. `noindex` and `nofollow` are
-// the CMS's own SEO settings ("Hide from search engines", "No follow"): the page is marked for robots and is not in the sitemap (check-test-page.mjs
-// checks that both hold). Written only to a temporary copy of a site (test-site.mjs), never to a site's own folder.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { blockHtml } from '../lib/blocks.mjs';
@@ -20,7 +15,6 @@ export const coreBlockTypes = () =>
     .map((d) => d.name)
     .sort();
 
-/** Blocks the demo's Blocks pages do not show, with valid props. */
 export const EXTRA_BLOCKS = {
   checklist: { items: ['First point', 'Second point'] },
   rows: { from: 'highlights', howMany: 3 },

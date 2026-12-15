@@ -1,6 +1,3 @@
-// The website update status shows in the form's Publish button (busy while the website updates), not as a chip in the top
-// bar (it squeezed the page title on a phone) and not as a message; only a failure is a message, with a link to System
-// status. Checks the wiring in the sources. Run: node --test src/buildToast.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

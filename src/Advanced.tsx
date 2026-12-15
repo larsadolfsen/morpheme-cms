@@ -1,11 +1,3 @@
-// "Caching and builds" (#developer/caching), under "Developer" (Library.tsx Developer): R2 caching, the copy of the site's files in Cloudflare R2 the Worker
-// answers the editor from (packages/editor/worker/files.js), turned on and off with "Enabled" in the Worker's settings (r2Caching.ts),
-// saved at once in its own commit. Off, the Worker asks GitHub for everything. It can only be turned on when Cloudflare
-// has the bucket (the Worker asks, /api/r2), else a deploy would fail; under the switch, why not, and, until the site is
-// built with the change, that it comes then. Above it, where the bucket is kept ("R2 location": placed by Cloudflare, or
-// within the EU, a MenuRow with the choice in a dropdown at the right), changed only while it is off, also in its own commit. Under it, the two build switches ("Builds":
-// content-only builds, paid build plan) in src/data/build.json (buildSettings.ts), each saved at once in its own commit. The paid
-// build plan can only be turned on when Cloudflare says the account has Workers Paid (the Worker asks, /api/plan); under it, why not.
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { ArrowLink, EmptyNote, GroupTitle, MenuRow, Notice, ProblemNote, SupportingText, SwitchRow } from './ui';
@@ -35,7 +27,6 @@ import { materialIcon } from './icon';
 
 export const CACHING_ROUTE = 'developer/caching';
 
-// The hint about skipping the build of a waiting version is closed for good in this browser.
 const HINT_KEY = 'editor-hint-skip-draft-builds';
 const hintClosed = () => {
   try {
@@ -45,31 +36,24 @@ const hintClosed = () => {
   }
 };
 
-// "Location" when Cloudflare places the bucket (no jurisdiction).
 const AUTO = 'auto';
 
-// Cloudflare's dashboard sends on to the account's Billing page.
 const BILLING_URL = 'https://dash.cloudflare.com/?to=/:account/billing';
 
 export default function Advanced({ env }: { env: Env }) {
   const [file, setFile] = useState<RepoFile | null>(null);
   const [status, setStatus] = useState<{ bound: boolean; bucket: BucketState } | null>(null);
-  // The build settings file: undefined while it loads, null when the site has none yet (the defaults apply).
   const [build, setBuild] = useState<RepoFile | null | undefined>(undefined);
-  // What Cloudflare says of the account's plan: null while it is asked.
   const [paid, setPaid] = useState<PaidState | null>(null);
   const [buildProblem, setBuildProblem] = useState('');
   const [problem, setProblem] = useState('');
   const [saving, setSaving] = useState(false);
-  // Shown once a change has been saved as a waiting version, until it is closed: the editor cannot tell whether the path is excluded.
   const [hintOpen, setHintOpen] = useState(() => !hintClosed());
   const closeHint = () => {
     setHintOpen(false);
     try {
       localStorage.setItem(HINT_KEY, 'closed');
-    } catch {
-      // The hint comes back next time; nothing is lost.
-    }
+    } catch {}
   };
   const hasWaiting = env.files.some((f) => f.path.startsWith(`${DRAFTS}/`));
   useEffect(() => {
@@ -88,7 +72,6 @@ export default function Advanced({ env }: { env: Env }) {
       .catch((e) => setBuildProblem(t.advanced.buildSettingsNotLoaded((e as Error).message)));
   }, []);
 
-  // What Cloudflare says of the bucket the settings name, where they say it is kept.
   function ask(text: string) {
     const bucket = bucketOf(text);
     setStatus(null);
@@ -97,7 +80,6 @@ export default function Advanced({ env }: { env: Env }) {
   const on = file ? r2CachingOn(file.text) : null;
   const bucket = file ? bucketOf(file.text) : null;
   const jurisdiction = file ? jurisdictionOf(file.text) : null;
-  // Off, it can be turned on only when Cloudflare has the bucket; on, it can always be turned off.
   const ready = status?.bucket === 'ready';
   const note = !status
     ? t.advanced.checking
@@ -109,14 +91,12 @@ export default function Advanced({ env }: { env: Env }) {
           : t.advanced.offWhenBuilt
         : t.advanced.r2CachingHint;
 
-  // The places offered: by Cloudflare, the jurisdictions, and one the settings name that is not among them.
   const places = [
     AUTO,
     ...JURISDICTIONS,
     ...(jurisdiction && !(JURISDICTIONS as readonly string[]).includes(jurisdiction) ? [jurisdiction] : []),
   ];
 
-  // Saves one file as its own commit (`oid` null: a new file); the file as saved, or null when it was not.
   async function commitFile(path: string, oid: string | null, text: string, message: string, change: string): Promise<RepoFile | null> {
     setSaving(true);
     env.notify({ text: t.common.saving });
@@ -159,7 +139,6 @@ export default function Advanced({ env }: { env: Env }) {
     },
   ];
 
-  // Paid builds are off until Cloudflare says the account has Workers Paid; on, they can always be turned off.
   const paidLocked = (key: BuildSetting, on: boolean) => key === 'paidBuilds' && !on && paid !== 'yes';
 
   async function turnBuild(key: BuildSetting, next: boolean, commit: (on: boolean) => string, change: string) {
@@ -183,7 +162,6 @@ export default function Advanced({ env }: { env: Env }) {
     );
   }
 
-  // Another place names another bucket, so it is asked about again.
   async function place(next: string) {
     if (!file || on !== false) return;
     const kept = next === AUTO ? null : next;

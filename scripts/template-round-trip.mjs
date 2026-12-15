@@ -1,5 +1,3 @@
-// Checks that a page's front matter survives a template change and change back (used by editor-roundtrip.mjs).
-// Exports: templateRoundTripProblem(yaml, { writeFields, templateWritten, templates }). No imports; the callers pass the functions.
 const TEMPLATE_LINE = /^template: ("sidebar-left"|sidebar-left)$/m;
 
 /**

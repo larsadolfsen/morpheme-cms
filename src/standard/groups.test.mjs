@@ -1,4 +1,3 @@
-// Every block offered under Insert has a category (its `group`), and every category has its name in both languages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';

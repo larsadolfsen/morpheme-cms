@@ -1,4 +1,3 @@
-// Tests for src/fileTagFilter.mjs. Run: node --test packages/editor/src/*.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tagFilterOptions, tagIndex, withTag } from './fileTagFilter.mjs';

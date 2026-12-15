@@ -1,6 +1,3 @@
-// The mixes of a colour role that are not Material 3's yet (check:color-roles, spec docs/superpowers/specs/2026-11-20-section-colours-design.md).
-// One entry per file and rule: how many findings the file may have now (`max`), never more, and why. A fix lowers `max` or removes the entry,
-// and an entry that no longer matches fails, so the list only shrinks. Empty at release (plan 2026-11-20-0-19-5-material-3-tokens.md, batch 8).
 const REST =
   'to fix in the last batch (the rest of the colour allowlist, section colours spec batch 3): a role or an M3 opacity token instead of the mix';
 export const allow = [

@@ -1,20 +1,13 @@
-// What a list screen shows while the site's files load (Pages, Posts, Media): the rows' skeleton (M3's *Skeleton loaders* pattern: placeholders that
-// "hint at where content will appear once it's loaded"), as many as fill the window, each as high as a real row so nothing moves when the rows arrive.
-// It shows only after --mo-comp-skeleton-delay (M3: a loading state is shown from 200ms), in CSS, so a quick load shows the title and nothing else.
-// When the rows arrive the skeleton fades out as they fade in on top of it (editor-screens.css, .mo-editor-list-leaving, [data-list-arrived]).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { GroupTitle, SkeletonLoader, SkeletonRegion } from './ui';
 import { useSkeletonLeave } from './useSkeletonLeave';
 
-// The first draw has a few items; the layout effect measures them (their own height, gap and column count) and draws as many as fill the screen.
 const PROBE_ROWS = 2;
-// The grid has four columns at most, so this many tiles give every column two.
 const PROBE_TILES = 8;
 
 export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState(tiles ? PROBE_TILES : PROBE_ROWS);
-  // Before the first paint: the step from one row (tile) to the next in its column, and the columns, give the number that fills the screen.
   useLayoutEffect(() => {
     const list = root.current?.querySelector('ul');
     const first = list?.firstElementChild;
@@ -25,7 +18,6 @@ export default function ListLoading({ tiles = false }: { tiles?: boolean }) {
     const columns = tiles ? Number.parseInt(getComputedStyle(list).columnCount, 10) || 1 : 1;
     setCount(columns * Math.ceil((innerHeight - a.top) / (below.top - a.top)));
   }, [tiles]);
-  // When the rows arrive and the skeleton was showing, it fades out as they fade in on top of it.
   useSkeletonLeave(root);
   return (
     <div ref={root} className={`mo-editor-list-loading${tiles ? ' mo-editor-list-loading-tiles' : ''}`}>

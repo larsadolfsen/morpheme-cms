@@ -1,8 +1,3 @@
-// The inside of the Preview page (pagePreview.tsx, a page of the editor under its top bar): a row across the top with the site's window sizes (Material 3's
-// five, from the site and its theme: previewBreakpoints.ts) and their widths, the page in a frame below at the chosen width
-// and the height a window of that size usually has, and a handle at each of the page's edges to drag it to any width. The
-// current width shows as a number with the size's name. The page scrolls in its frame, which is made smaller to fit the
-// screen (as Chrome's device toolbar does), and nothing in it runs (sandbox).
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Breakpoint } from '../lib/breakpoints.mjs';
 import { HEIGHT, MAX_WIDTH, MIN_WIDTH, SIZES, siteBreakpoints, sizeAt, widthOf } from './previewBreakpoints';
@@ -13,23 +8,18 @@ import { t } from './i18n';
 import { announce } from '../lib/announce';
 import { SKELETON_DELAY, startImageLoading } from '../lib/imageLoading.mjs';
 
-// The handle's width, px, on each edge of the page.
 const HANDLE = 20;
 
-/** `html`: the page, or null while it is made (`message` says so, or what went wrong). */
 export function PreviewScreen({ html, message, title }: { html: string | null; message: string; title: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const [at, setAt] = useState(() => siteBreakpoints(null));
   const [width, setWidth] = useState(() => widthOf(sizeAt(innerWidth, at), at));
   const drag = useRef<{ x: number; width: number } | null>(null);
-  // Stops the image loading of the frame's page (the frame has no script of its own: the editor works its images, lib/imageLoading.mjs).
   const stopImages = useRef<(() => void) | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const worked = useRef<Document | null>(null);
   useEffect(() => () => stopImages.current?.(), []);
-  // The images are worked as soon as the frame's page is parsed, not at its `load` (which waits for every image, when it is too late
-  // to show a skeleton for the ones still on their way).
   const shown = Boolean(html) && room.width > 0;
   useEffect(() => {
     if (!shown) return;
@@ -57,15 +47,12 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
   }, []);
 
   const size = sizeAt(width, at);
-  // On a phone-wide window the page has the whole screen (its width, its height, no handles); wider, it keeps its size's
-  // height and is made smaller to fit, with a handle at each edge.
   const phone = room.width > 0 && room.width < BREAKPOINTS.medium;
   const grip = phone ? 0 : HANDLE;
   const scale = room.width ? Math.min(1, (room.width - 2 * grip) / width, phone ? Infinity : room.height / HEIGHT[size]) : 1;
   const height = phone ? room.height / scale : HEIGHT[size];
   const limit = (w: number) => Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, w)));
 
-  // The page is centred, so an edge moved by dx makes it 2 × dx wider; `edge` is -1 for the start edge.
   const start = (e: PointerEvent<HTMLElement>) => {
     drag.current = { x: e.clientX, width };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -123,7 +110,6 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
               options={SIZES.map((s) => ({ value: s, label: `${t.preview.sizes[s]} ${Math.round(widthOf(s, at))}` }))}
               onChange={(s: Breakpoint) => {
                 setWidth(widthOf(s, at));
-                // Said when the person picks a size, not while the preview resizes.
                 announce(`${t.preview.sizes[s]} ${Math.round(widthOf(s, at))}`);
               }}
             />
@@ -133,7 +119,6 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
           <span className="mo-type-title-medium mo-editor-preview-width-value">{width}</span> · {t.preview.sizes[size]}
         </p>
       </SiteToolbar>
-      {/* The frame is drawn over the place (absolute), so its height never makes the page taller than the window. */}
       <div className="mo-editor-preview-place">
         <div ref={stage} className="mo-editor-preview-stage">
           {!html && <p className="mo-editor-preview-message">{message}</p>}
@@ -153,8 +138,6 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
                   marginBottom: height * (scale - 1),
                   transform: `scale(${scale})`,
                 }}
-                // A picture of the site, not a place to work: hidden from screen readers and out of the tab order, and nothing in it takes focus
-                // (its links and controls are inert, as in the header and footer preview). The page itself is not inert, so it still scrolls.
                 aria-hidden="true"
                 tabIndex={-1}
                 onLoad={(e) => {

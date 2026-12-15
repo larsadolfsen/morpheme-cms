@@ -1,14 +1,6 @@
-// A site's colors under "Settings › Colors" (packages/editor/src/Colors.tsx): the colors there
-// are, by their CSS variable in the theme (without "--"), the pairs that must be readable
-// (WCAG AA, checked before a save and before the build), and the colors a site has until it is given its own
-// ("Use standard colors"), and the Material color role each takes when they are made from one source
-// color (dynamic color, @morphemecms/cms/lib/dynamic-colors.ts). The colors themselves are in
-// src/data/colors.json (config.colors).
 import type { ColorPair, Colors } from '../lib/colors';
 import { dynamicColors, type ColorRoles } from '../lib/dynamic-colors';
 
-/** The colors, in the order they are shown, with what they are used for: Material 3's color roles, each by its own name
- * (m3.material.io/styles/color/roles). */
 export const colorFields: { name: string; label: string; hint: string }[] = [
   { name: 'surface-dim', label: 'Surface dim', hint: 'The darkest surface, in light and dark mode.' },
   { name: 'surface', label: 'Surface', hint: 'Behind the whole page.' },
@@ -61,7 +53,6 @@ export const colorFields: { name: string; label: string; hint: string }[] = [
   { name: 'shadow', label: 'Shadow', hint: 'The color of shadows.' },
 ];
 
-/** The text and its background that must be readable, in both modes. */
 export const colorPairs: ColorPair[] = [
   { text: 'on-surface', on: 'surface-dim', what: 'On surface on Surface dim' },
   { text: 'on-surface', on: 'surface', what: 'On surface on Surface' },
@@ -106,8 +97,6 @@ export const colorPairs: ColorPair[] = [
   { text: 'on-tertiary-fixed-variant', on: 'tertiary-fixed', what: 'On tertiary fixed variant on Tertiary fixed' },
 ];
 
-/** The Material color role of each color: each is its own role (the roles of m3.material.io/styles/color/roles, with the same
- * names), so the theme's parts take them as Material 3's do. */
 export const colorRoles: ColorRoles = {
   'surface-dim': 'surfaceDim',
   surface: 'surface',
@@ -156,6 +145,4 @@ export const colorRoles: ColorRoles = {
   shadow: 'shadow',
 };
 
-/** The colors a site has until it is given its own ("Use standard colors"): Material 3's scheme of a blue (tonal
- * spot), as the app store's images are taken with (packages/editor/scripts/app-screenshots.mjs). */
 export const defaultColors: Colors = dynamicColors({ source: '#1a73e8', variant: 'tonalSpot', contrast: 'standard' }, colorRoles);

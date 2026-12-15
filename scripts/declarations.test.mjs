@@ -1,5 +1,3 @@
-// declarations() finds the .d.mts files in a package and never goes into node_modules or a dot-folder, where a nested
-// checkout with its own node_modules would make it slow and lose that checkout's files.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

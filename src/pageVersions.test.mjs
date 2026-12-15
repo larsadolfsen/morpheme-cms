@@ -1,4 +1,3 @@
-// Tests of src/pageVersions.mjs.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { publish, schedule } from '../lib/versions.mjs';

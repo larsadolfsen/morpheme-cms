@@ -1,6 +1,3 @@
-// The Vite plugin that scopes an app's CSS (lib/appCss.mjs, docs/superpowers/specs/2026-11-20-scoped-app-css-design.md): every .css file under
-// src/apps/<id>/ is rewritten before Vite reads it, on the site and in the editor (both build with this plugin). Only an app written to the contract
-// that has it (SCOPED_CSS_FROM_API in app.json's `api`) is scoped; an older one keeps its global CSS. Exposes appCss. Depends on lib/appCss.mjs, postcss.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
@@ -20,9 +17,7 @@ export function cmsDeclared(folders) {
       else if (f.name.endsWith('.css'))
         try {
           postcss.parse(readFileSync(p, 'utf8')).walkDecls(/^--/, (d) => names.add(d.prop));
-        } catch {
-          /* a file that does not parse is the build's problem, not ours */
-        }
+        } catch {}
     }
   };
   folders.forEach(walk);
@@ -53,7 +48,7 @@ export function appCss({
         const manifest = JSON.parse(readFileSync(`${folder}/app.json`, 'utf8'));
         if (!(manifest.api >= SCOPED_CSS_FROM_API)) return null;
       } catch {
-        return null; // an app with no app.json is older than contract 4
+        return null;
       }
       cmsNames ??= cmsDeclared(cms);
       const names = collectNames(

@@ -1,40 +1,13 @@
-// A text field (m3.material.io/components/text-fields, .mo-text-field in ../styles/ui/text-field.css): a field to write in, with
-// its name (`label`), drawn in the field and moving above what is written, or only read by screen readers
-// (`hideLabel`, a field whose placeholder says what it is), or without one (no `label`: a form that names its fields
-// itself, the editor's, with a <label> for its `id`), and a line under it (`supporting`), or what is wrong with
-// it (`error`: the field marked, and the line saying so; true: only marked, what is wrong said elsewhere). Its kind (`kind`: outlined, the default, or filled) is
-// Material's name; how each looks is the theme's. In the field before what is written an icon (`leadingIcon`, the
-// theme's icon by its name) and a text (`prefix`, kr.), after it a text (`suffix`) and an icon (`trailingIcon`), a
-// button of the field's own (`clearLabel`: one that empties it, shown when something is written; `passwordLabel`: one
-// that shows the password, with type="password"), one of the caller's (`trailing`, an IconButton) and the error's icon
-// (`errorIcon`, in place of the others while the field is wrong). `counter`: how much is written under it at the end
-// (12/50 with `maxLength`); `limit`: how much it should have at most, without stopping more (12/60, the counter marked
-// past it, .mo-text-field__counter-over). `rows`: several lines (a <textarea>) of that many rows; `multiline`: several lines that grow
-// with the text. `disabled`: it cannot be used; `readOnly`: it can be read and copied, not changed. Other attributes
-// (`type`, `name`, `required`, `placeholder`, `id`, `autoComplete` …) go on the <input>, and `className` on the field
-// around it (its width, its place). The counter, the growing and the buttons work on the site with
-// textField.script.ts and in the editor here (both with textFieldUpdate.ts). An Astro component gives an element the
-// same classes with textFieldClass, textFieldContainerClass and textFieldInputClass, and so does something that looks
-// like a field but is a button (the editor's choice from a list).
-// `invalidText`: what to say under the field once the browser's own check finds it invalid after the person has
-// worked in it (the CSS `:user-invalid`: changed and left, or the form tried to send); a field without it is not marked by
-// the browser's check, as a mark with no words under it says nothing. It takes the place of the line
-// (`supporting`) then, with the error's icon, and until then nothing is wrong. `invalid`: the caller's own check says it
-// is wrong (setCustomValidity(invalidText)), as the editor's does from its own rules, so the browser's check and the
-// caller's are one.
 import { useEffect, useId, useRef, type FocusEvent, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import IconButton, { iconButtonClass } from '@theme/ui/IconButton';
 import { counterText, pressTextField, syncInvalid, updateTextField } from './textFieldUpdate';
 
-/** The kinds of a text field, as Material 3 names them. */
 export type TextFieldKind = 'outlined' | 'filled';
 
-/** A text field's classes: its kind's, the error's when it has one, and a multi-line field's. */
 export const textFieldClass = (kind: TextFieldKind = 'outlined', error = false, multiline = false) =>
   ['mo-text-field', `mo-is-${kind}`, error && 'mo-is-error', multiline && 'mo-is-multiline'].filter(Boolean).join(' ');
 
-/** The class of the box in the field, and of what is written in it (or tapped: a choice from a list). */
 export const textFieldContainerClass = 'mo-text-field__container';
 export const textFieldInputClass = 'mo-text-field__input';
 
@@ -97,9 +70,7 @@ export default function TextField({
   const line = (typeof error === 'string' && error) || supporting;
   const drawn = label !== undefined && !hideLabel;
   const lines = multiline || rows !== undefined;
-  // Only a field that does something as it is written in, or has buttons, is the script's.
   const working = counter || multiline || clearLabel || passwordLabel;
-  // What is said when the browser finds it invalid: not while the field is marked with a line of its own (`error`).
   const saying = typeof error === 'string' && error ? undefined : invalidText;
   const described = [line && `${field}-supporting`, counter && `${field}-counter`].filter(Boolean).join(' ');
   const written = String(rest.defaultValue ?? rest.value ?? '');
@@ -107,7 +78,6 @@ export default function TextField({
   const input = {
     id: field,
     className: textFieldInputClass,
-    // A label drawn in the field moves above it once something is written (:placeholder-shown).
     placeholder: placeholder ?? (!drawn && !clearLabel ? undefined : ' '),
     maxLength,
     'aria-label': hideLabel ? label : undefined,
@@ -117,7 +87,6 @@ export default function TextField({
     'data-marked': error ? '' : undefined,
     ...rest,
   };
-  // The caller's own check is the browser's (setCustomValidity), and aria-invalid and the description follow `:user-invalid`.
   useEffect(() => {
     const input = root.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>('.mo-text-field__input');
     if (!input) return;
@@ -230,13 +199,6 @@ export default function TextField({
   );
 }
 
-/** A field that is tapped to choose (the editor's choice from a list, which opens its own sheet or a menu under it, or
- * with `href` a page with the choices): the text field (its kind and its look) with a button, or a link, in its container
- * showing what is chosen (`children`), its name on its edge (`label`; without it, it is named by `aria-label`), an icon at
- * its end (`trailingIcon`: caret-down, the default, or the arrow to a page), and the line under it (`supporting`) or what
- * is wrong (`error`). `size="small"`: a small box, as wide as what is chosen, for a row's choice (a setting's, the
- * editor's MenuRow). While its menu is open (aria-expanded on the button) its edge and name are in the accent and the
- * arrow points up. Other attributes (onClick, aria-…) go on the button, and `className` on the field around it. */
 export function TextFieldButton({
   label,
   supporting,
@@ -265,8 +227,6 @@ export function TextFieldButton({
   const field = id ?? own;
   const line = (typeof error === 'string' && error) || supporting;
   const described = line ? `${field}-supporting` : undefined;
-  // A field without its name on the edge is named by `aria-label`. The button shows what is chosen, so its name starts with that and then
-  // says what the field is (WCAG 2.5.3): `aria-labelledby` takes the button's own text and then the hidden name.
   const { 'aria-label': named, ...others } = rest as { 'aria-label'?: string };
   const aside = label === undefined && href === undefined && typeof named === 'string' ? `${field}-name` : undefined;
   return (

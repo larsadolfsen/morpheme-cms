@@ -1,6 +1,3 @@
-// The critical CSS of every built page is only the first screen's: at most 112 KB uncompressed, and never the whole sheet
-// (lib/criticalCss.mjs). The shell's tokens and rules are the floor (about 22 KB of tokens and @property rules, then the button, header and
-// footer rules); the largest page, blocks/section-colours (about 111 KB), shows every section colour on its first screen, and any site can. The limit guards against the whole sheet (about 550 KB) coming back, it does not ask a page to leave out what its first screen shows. A page whose critical CSS is the whole sheet makes the first paint wait for a megabyte of CSS.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -25,7 +22,6 @@ export function criticalSizeProblems(dist) {
     const critical = /<style data-critical>([\s\S]*?)<\/style>/.exec(html)?.[1];
     const page = relative(dist, file);
     if (critical === undefined) {
-      // A page with no stylesheet link has nothing to inline.
       if (/<link\b[^>]*rel="stylesheet"/i.test(html)) problems.push(`${page}: no critical CSS (<style data-critical>).`);
       continue;
     }
@@ -36,9 +32,7 @@ export function criticalSizeProblems(dist) {
       const sheet = join(dist, href.replace(/^\//, ''));
       try {
         if (bytes >= statSync(sheet).size) problems.push(`${page}: the critical CSS is the whole sheet (${href}).`);
-      } catch {
-        // A sheet that is not a file of the built site cannot be compared.
-      }
+      } catch {}
     }
   }
   return problems;

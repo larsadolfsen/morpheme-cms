@@ -1,5 +1,3 @@
-// The sentence for a reason the site can't update itself (cmsBlocked.mjs), in the editor's language; used by the start screen's notice
-// (BlockedUpdateNotice.tsx) and the Morpheme page (CmsPage.tsx). Exports Blocked and blockedText.
 import { t } from './i18n';
 
 export type Blocked =
@@ -10,14 +8,12 @@ export type Blocked =
 
 const SHOWN = 5;
 
-/** The places of an `unsafe-code` list, `file:line` each (the reason after the second colon is on the Morpheme page), the first few and how many more. */
 export function unsafePlaces(lines: string[]): string {
   const places = lines.map((l) => l.replace(/^(.*?:\d+|[^:]*):.*$/, '$1'));
   const more = places.length - SHOWN;
   return places.slice(0, SHOWN).join(', ') + (more > 0 ? t.cms.andMore(more) : '');
 }
 
-/** The sentence for a reason. */
 export function blockedText(b: Blocked): string {
   if (b.kind === 'contract') {
     if (b.item === 'theme') return (b.sure ? t.cms.blockedTheme : t.cms.blockedThemeUnsure)(b.version, b.id);

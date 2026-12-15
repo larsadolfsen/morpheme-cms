@@ -1,26 +1,10 @@
-// The daily full run on feature branches (plan docs/superpowers/plans/2026-11-18-build-and-check-speed.md, "A5 as built"; skill checks, "What CI runs").
-// Pure logic, so it can be tested (scripts/daily-full.test.mjs); the CLI at the bottom is the one step of each workflow that uses it.
-//
-//   node scripts/daily-full.mjs mark        reads `needs` (JSON, as Actions gives it) on stdin, in the job `check` of check.yml after a workflow_dispatch: prints
-//                                           the state of the commit status `daily-full` to write (`success` or `failure`), or nothing when the run was cancelled
-//   node scripts/daily-full.mjs dispatch    in .github/workflows/daily-full.yml (GITHUB_TOKEN, GITHUB_REPOSITORY in the environment; `--dry-run` writes nothing):
-//                                           lists the feature branches, decides with `pick` (active branches first, stale and undispatchable ones left
-//                                           out), dispatches check.yml with level=full on each chosen branch, and writes a table to $GITHUB_STEP_SUMMARY.
-//                                           One branch's error never stops the rest; the job fails at the end if any branch had one (a 422 is a skip).
-//                                           Plan: docs/superpowers/plans/2026-11-22-daily-full-run-fix.md.
-//
-// It merges, publishes, tags and releases nothing. The only writes are one workflow dispatch of check.yml per chosen branch (here) and one commit status
-// (check.yml, job `check`).
 import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { verdict } from './ci-changes.mjs';
 
-/** The name of the commit status that marks a branch's last commit; `gh api repos/<repo>/commits/<branch>/statuses` shows it. */
 export const CONTEXT = 'daily-full';
-/** The most runs one day starts. One full run is about 135 runner minutes (plan, "Where the time goes today"); the repository is public, so Actions minutes are free, but the queue is shared. */
 export const MAX_PER_DAY = 6;
 
-/** Only `feature/**` branches are checked (`main` and the version lines have their own checks). */
 export function isFeatureBranch(name = '') {
   return /^feature\/.+/.test(name.trim());
 }
@@ -39,7 +23,6 @@ export function markState(needs) {
   return 'failure';
 }
 
-/** A branch with no open pull request and no push for this many days is stale: it is left out (the PM reads the list from the job summary). */
 export const STALE_DAYS = 7;
 
 /**
@@ -102,7 +85,6 @@ export function pick(branches, max = MAX_PER_DAY, now = Date.now()) {
   return { run, skipped };
 }
 
-/** The job summary: one row per branch, in the order decided. */
 export function summaryTable(rows) {
   const cell = (v) =>
     String(v ?? '')
@@ -134,7 +116,6 @@ async function githubApi(path, init = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-/** check.yml at one head, or null when the branch has none. */
 async function readCheckYml(api, sha) {
   try {
     const file = await api(`contents/.github/workflows/check.yml?ref=${encodeURIComponent(sha)}`);
@@ -172,7 +153,6 @@ export async function dispatch({ api, dryRun = false, now = Date.now(), log = co
         ),
         readCheckYml(api, sha),
       ]);
-      // The statuses come newest first: the first with our context is the current one.
       branches.push({
         name,
         sha,
@@ -187,7 +167,7 @@ export async function dispatch({ api, dryRun = false, now = Date.now(), log = co
       errors.push({ name, result: 'error', reason: `reading the branch: ${e?.message ?? e}` });
     }
   }
-  branches.sort((a, b) => a.date.localeCompare(b.date)); // the oldest push first, so a limit leaves out the busiest branches
+  branches.sort((a, b) => a.date.localeCompare(b.date));
   const { run, skipped } = pick(branches, MAX_PER_DAY, now);
   const rows = [];
   for (const name of run) {

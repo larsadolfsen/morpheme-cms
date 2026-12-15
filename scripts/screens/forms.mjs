@@ -2,11 +2,6 @@ import sharp from 'sharp';
 import { openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
 import { browser, problems, site } from './support/context.mjs';
 
-/** A text field is marked by the browser's own validity (`:user-invalid`), as Material 3 draws its error state: nothing is wrong
- * before the person has worked in it, and after typing a wrong text and leaving it the edge, the name and the icon are in the
- * error colour, the line under it says what is wrong in place of the supporting line (it does not add one), aria-invalid is true
- * and the line is in aria-describedby; once it is put right all of that is gone, the layout has not moved, and a field the
- * person has not touched is never marked. */
 async function checkUserInvalid(width, height, theme) {
   const touch = width < 600;
   const label = `${width}px ${theme} text field :user-invalid`;
@@ -40,8 +35,6 @@ async function checkUserInvalid(width, height, theme) {
         height: Math.round(rect.height),
       };
     });
-  // The edge moves through the theme's motion (a transition), so a read in the frame after a blur can still give the old value.
-  // Wait, frame by frame and bounded, until the read is what the unit expects; on a timeout the last read is checked as before.
   const readUntil = async (ok) => {
     const end = Date.now() + 5000;
     let now = await read();
@@ -68,10 +61,7 @@ async function checkUserInvalid(width, height, theme) {
   if (wrong.edge === before.edge) problems.push(`${label}: the edge did not change to the error's`);
   if (wrong.height !== before.height)
     problems.push(`${label}: the line under the field moved the layout (${before.height} to ${wrong.height})`);
-  // Keyboard focus shows in the error state too (WCAG 2.4.7, 2.4.11; Material 3: the focused outline is thicker than the resting one): the edge
-  // keeps the error colour and gets thicker.
   await input.focus();
-  // The edge moves through a transition: read it when it has stopped.
   let focused = await readUntil((now) => now.edge !== wrong.edge);
   for (let last = ''; focused.edge !== last;) {
     last = focused.edge;
@@ -90,8 +80,6 @@ async function checkUserInvalid(width, height, theme) {
   if (right.invalid || right.said || right.icon || !right.supporting || right.aria === 'true' || right.described)
     problems.push(`${label}: still marked after it was put right (${JSON.stringify(right)})`);
   if (right.edge !== before.edge) problems.push(`${label}: the edge did not return to the normal one after it was put right`);
-  // The error line has the "alert" role (Text fields, Accessibility: "Text field error messages should be given an "alert" role");
-  // a number that cannot be read (validity.badInput) says so in words instead of going red with none.
   if (await page.locator('[data-part="TextField"] .mo-text-field__invalid-text:not([role="alert"])').count())
     problems.push(`${label}: the error line has no alert role`);
   const number = page.locator('[data-part="TextField"] input[data-part="invalid-number"]').first();
@@ -114,7 +102,6 @@ async function checkUserInvalid(width, height, theme) {
   await page.close();
 }
 
-/** A page's accordion rows (FoldSection): between its divider lines the title has the same space above and below it (within 2px, measured on the pixels of the first capital, not the line box), the arrow is centred on the title, and the row stays 56px tall or more (360, 375, 390, 414 px and a computer). */
 async function checkFoldRows(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US', deviceScaleFactor: 2 });
   page.on('pageerror', (e) => problems.push(`${width}px accordion rows: ${e.message}`));
@@ -134,7 +121,6 @@ async function checkFoldRows(width, height) {
     const t = await title.boundingBox();
     const title_ = await title.textContent();
     const arrow = await button.locator('svg').boundingBox();
-    // The ink of the title's first capital (the eye's measure, whatever the font): the rows of pixels that differ from the row's background.
     const scale = 2;
     const clip = { x: t.x, y: box.y, width: 8, height: box.height };
     const png = await page.screenshot({ clip });
@@ -156,7 +142,6 @@ async function checkFoldRows(width, height) {
     const above = Math.min(...inked) / scale;
     const below = (info.height - 1 - Math.max(...inked)) / scale;
     shown.push([above, below, box.height]);
-    // The row is the List - Expand part's item (task 13 test 14): the part centres the text's line box, so the capitals sit up to 2px off the middle by the font's metrics.
     if (Math.abs(above - below) > 3)
       problems.push(`${width}px accordion row "${title_}": ${above}px above the letters and ${below}px below, should be equal`);
     const centre = (Math.min(...inked) + Math.max(...inked) + 1) / 2 / scale + box.y;
@@ -164,7 +149,6 @@ async function checkFoldRows(width, height) {
       problems.push(`${width}px accordion row "${title_}": the arrow is not centred on the title`);
     if (box.height < 55.5)
       problems.push(`${width}px accordion row "${title_}": ${box.height}px tall, should be 56px or more (List - Expand)`);
-    // The line above the title is the divider under the section before it: nothing may sit between them (a parent's `space-y` gave 24px, twice as far above the title as below it).
     const gap = await button.evaluate((el) => {
       const before = el.closest('section').previousElementSibling;
       if (!before?.matches('section[data-fold-section]')) return 0;
@@ -180,7 +164,6 @@ async function checkFoldRows(width, height) {
   await page.close();
 }
 
-/** A page's and a post's form has no "Other fields" fold: "Page settings" ("Post settings") holds the URL, the Excerpt and the Tags, and the "For review" box (width, height). */
 async function checkEntrySettings(width, height) {
   for (const [hash, folds, fields] of [
     ['#new/pages', 'Page settings', ['URL', 'Excerpt', 'Tags']],
@@ -210,7 +193,6 @@ async function checkEntrySettings(width, height) {
   }
 }
 
-/** "Search engines" of a new page and a new post has the switch "No follow" (off) directly after "No index" (width, height). */
 async function checkNofollowSwitch(width, height) {
   for (const hash of ['#new/pages', '#new/blog']) {
     const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
@@ -252,10 +234,6 @@ async function checkNofollowSwitch(width, height) {
   }
 }
 
-/** A page with a draft waiting has its `Published` / `Draft` switch as Material 3 secondary tabs (name only, no icon) in the top app bar (390, 1280): a tablist named
- * "Version to edit" inside the bar, directly above the draft notice (no segmented control under the title), two tabs with a name each and no icon, a divider along the row's bottom edge,
- * the open one aria-selected (`Draft` first), 48 dp high, the arrow keys open the other one and move focus, `Published` shows the published text and its notice,
- * and the draft notice has no `Discard draft` (it is in Danger). */
 async function checkVersionTabs(width, height) {
   const label = `${width}px version tabs`;
   const phone = width < 600;
@@ -320,8 +298,6 @@ async function checkVersionTabs(width, height) {
   }
 }
 
-/** The tab rows of the other screens: a bar row (Colors) draws the divider and is as wide as its bar; the search preview's Mobile/Desktop are
- * secondary tabs, text only, in the body, not in the bar. */
 async function checkOtherTabs(width, height) {
   const label = `${width}px other tabs`;
   const phone = width < 600;
@@ -339,7 +315,6 @@ async function checkOtherTabs(width, height) {
       return {
         inBar: !!b,
         line: getComputedStyle(el, '::after').height,
-        // A phone: the tabs share the whole bar; a computer: the row fits its tabs (the divider still runs the bar's width).
         same: !!b && (window.innerWidth >= 600 || Math.abs(b.getBoundingClientRect().width - r.width) < 1),
       };
     });
@@ -382,9 +357,6 @@ async function checkOtherTabs(width, height) {
   }
 }
 
-/** Fixed tabs adapt (spec 2026-11-25-tabs-adapt, tests 1 and 2; Business > Colors): from 600 dp every tab is as wide as the widest tab's
- * label and padding and no wider, the first tab starts at the content column's leading edge (the title row's, from expanded), the divider runs the
- * bar's whole width and the open tab's indicator is under its label only; on a phone the tabs share the row in equal sections. */
 async function checkTabsAdapt(width, height) {
   const label = `${width}px tabs adapt`;
   const phone = width < 600;
@@ -434,9 +406,6 @@ async function checkTabsAdapt(width, height) {
   }
 }
 
-/** The bottom bar and the section Danger of a page (390, 1280): Save is outlined and Publish filled with no Discard in the bar; after a change Danger is the last section with
- * Discard and Delete page, in that order, Discard Draft only with a saved draft; a page with nothing to do has no Discard; Discard asks first (Esc keeps the change, the
- * dialog has no control focused) and drops the change. */
 async function checkDanger(width, height) {
   const label = `${width}px danger`;
   const phone = width < 600;
@@ -448,7 +417,6 @@ async function checkDanger(width, height) {
     await page.goto(`${site}/editor/#src/content/pages/zz-danger.md`);
     await page.waitForSelector('.ProseMirror p', { timeout: 30_000 });
     const danger = page.locator('section[data-fold-section]').filter({ has: page.locator('[id$="-title"]', { hasText: /^Danger$/ }) });
-    // Danger is folded on load, like every section but Content (owner, 14 Nov 2026): open it to see its rows.
     const rows = () => danger.locator('.mo-editor-danger-buttons').getByRole('button');
     const openDanger = async () => {
       const toggle = danger.locator('button.mo-list__item-expand-button');
@@ -516,7 +484,6 @@ async function checkDanger(width, height) {
   }
 }
 
-// The rows of Danger start at the leading edge like the rows above them (nothing centres them), left to right and right to left (the PM, 26 Nov 2026).
 async function checkDangerAlign(width, height, dir) {
   const label = `${width}px danger rows ${dir}`;
   const phone = width < 600;
@@ -534,7 +501,6 @@ async function checkDangerAlign(width, height, dir) {
     await danger.waitFor({ timeout: 10_000 });
     const toggle = danger.locator('button.mo-list__item-expand-button');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
-    // The danger buttons (tone="error"; owner, 26 Nov 2026): Delete page filled, Discard outlined, both in the error role, the first at the leading edge of the section's flow.
     const rows = await danger
       .locator('.mo-editor-danger-buttons')
       .getByRole('button')
@@ -558,7 +524,6 @@ async function checkDangerAlign(width, height, dir) {
       const want = r.name === 'Delete page' ? 'filled' : 'outlined';
       if (r.kind !== want) problems.push(`${label}: "${r.name}" is ${r.kind}, not ${want}`);
     }
-    // A delete question's confirm is the dialog's main choice: a text button with the error colour as label (every dialog action is text; owner, 27 Nov 2026); Cancel is a plain text button, not red.
     await danger.getByRole('button', { name: 'Delete page', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor({ timeout: 5000 });
@@ -581,7 +546,6 @@ async function checkDangerAlign(width, height, dir) {
   }
 }
 
-// Danger is the last entry of the Sections list and jumps to the section, opening it when it is folded.
 async function checkDangerNav(width, height) {
   const label = `${width}px danger in the sections list`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });

@@ -1,9 +1,3 @@
-// Names in one folder that differ only in case (`npm run check:content`): Windows and macOS do not tell them apart, so
-// './Redirects' would open redirects.ts there (a .ts is tried before a .tsx) and the check and the build break, though
-// Linux finds the right file. Exposes casingProblems, given the repository's files (git ls-files).
-
-/** Each folder whose files (by their name without the last extension) or folders have the same name but for case:
- * Redirects.tsx beside redirects.ts, View.tsx beside view.ts. Img.astro beside Img.tsx is the same name, so not one. */
 export function casingProblems(paths) {
   const names = new Map();
   for (const path of paths) {

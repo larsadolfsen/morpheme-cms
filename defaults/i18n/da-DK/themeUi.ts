@@ -1,5 +1,3 @@
-// The Danish of theme/ui/pickerTexts.ts (the date and time pickers' fixed texts): its English texts (the keys) in
-// Danish (the values), as the pickers showed them before the switch to English. Joined in defaults/i18n/da-DK/index.ts.
 export const themeUi: Record<string, string> = {
   'Select date': 'Vælg dato',
   'Select dates': 'Vælg datoer',

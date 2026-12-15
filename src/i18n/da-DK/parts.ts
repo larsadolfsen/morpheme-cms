@@ -64,7 +64,6 @@ export const parts: Messages['parts'] = {
     sectionList:
       'Afsnittene i en lang formular som en »på denne side«-liste på et kort: almindelig tekst, det afsnit, der ses, i den primære farve, og formularens navn over. Den bliver i billedet for enden af formularen på en stor skærm; på en mindre skærm vises den ikke.',
   },
-  /** Over the parts: the search, and the groups to show one of (as Material 3 sorts its components). */
   filter: {
     search: 'Søg i komponenterne',
     group: {
@@ -361,20 +360,14 @@ export const parts: Messages['parts'] = {
     components: 'Temaets komponenter',
     blocks: 'Blokke',
     componentsIntro: 'Temaets knapper, felter, lister og andre dele i alle deres slags og tilstande. Temaet giver dem deres udseende.',
-    /** Theme coverage on "UI components": which parts the active theme styles, which it leaves to Material. */
     coverage: {
-      /** A part's status badge. */
       status: { own: 'Egen stil', partly: 'Delvist egen', material: 'Material' },
-      /** The summary line under the intro. */
       summary: (theme, own, total) =>
         `${theme} giver ${own} af ${total} dele fuld egen stil. ${total - own} bruger stadig Material helt eller delvist.`,
-      /** Label before the list of pieces the theme does not style. */
       missing: 'Overladt til Material:',
-      /** Title of the filter group by status. */
       filter: 'Stil',
       all: 'Alle',
     },
-    /** The site frame's parts, last group on "UI components". */
     frame: {
       title: 'Sidens ramme',
       headerMenu: 'Topbjælkens menupunkter og knappen, der åbner en undermenu.',
@@ -384,11 +377,9 @@ export const parts: Messages['parts'] = {
       logo: 'Logoet: dets mærke, navn og rolle.',
     },
     blocksIntro: 'Standardblokkene og appenes blokke i alle deres udgaver. Temaet giver dem deres udseende.',
-    /** A list of kinds ("Promovering"), by the list's name for one. */
     kindsIntro: (one: string) => `Hver slags ${one}, også appenes, i alle sine tilstande. Temaet giver dem deres udseende.`,
     search: 'Søg i komponenterne',
     none: 'Ingen komponenter passer til søgningen',
-    /** The theme's buttons (packages/editor/theme/ui/), first under "UI-komponenter". */
     ui: 'Knapper',
     button:
       'Fyldt (det, man skal gøre), tonet, hævet, med ramme og kun tekst, i fem størrelser, rund eller firkantet, slået fra og til, med ikon og grå, når den ikke kan bruges.',
@@ -409,7 +400,6 @@ export const parts: Messages['parts'] = {
     errorOutlined: 'Fejl, med ramme',
     errorFilled: 'Fejl, fyldt',
     disabled: 'Kan ikke bruges',
-    /** The theme's form controls (TextField, Checkbox), under "UI-komponenter". */
     fields: 'Felter',
     textField:
       'Felt at skrive i med ramme eller fyldt: tomt, udfyldt, med en linje under, med en fejl, kun med en pladsholder og grå, når det ikke kan bruges, og med ikon, knap til at rydde, tekst før og efter, fejlens ikon, adgangskode, tæller, flere linjer og kun til at læse.',
@@ -441,7 +431,6 @@ export const parts: Messages['parts'] = {
     checkboxSupporting: 'Hvordan hjemmesiden bliver brugt.',
     checkboxParent: 'Alle cookies',
     checkboxError: 'Sæt flueben for at fortsætte.',
-    /** The theme's chips (Chip), a group of their own under "UI-komponenter". */
     chips: 'Chips',
     chip: 'Hjælp (et link til noget, der hører til), filter (et af få valg, det valgte markeret), input og forslag: hævet (på et billede), valgt, med ikon eller billede, med en knap, der fjerner den, mens den trækkes, kun vist og grå, når den ikke kan bruges.',
     chipSet: 'Chips side om side i en gruppe: på så mange linjer, de behøver, eller på én linje, der rulles til siden.',
@@ -453,7 +442,6 @@ export const parts: Messages['parts'] = {
     withAvatar: 'Med billede',
     dragged: 'Trækkes',
     remove: (label) => `Fjern ${label}`,
-    /** The theme's dialog, bottom sheet and carousel (packages/editor/theme/ui/), and what is in the examples. */
     containment: {
       title: 'Dialoger, ark og karrusel',
       dialog: 'En dialog over siden med ikon, overskrift, tekst og knapper, kun dialogen (fx et pop op-vindue eller cookiespørgsmålet).',
@@ -525,13 +513,11 @@ export const parts: Messages['parts'] = {
       card: (n) => `Kort ${n}`,
       show: (n) => `Vis kort ${n}`,
     },
-    /** The theme's navigation parts (NavigationParts.tsx): the header's. */
     navigation: {
       title: 'Navigation',
       topAppBar:
         'Bjælken øverst på en side: kun fladen med hjemmesidens egen header, eller knappen forrest, overskriften og knapperne bagerst, lille, mellem eller stor, eller med søgefeltet. Den får en anden flade, når siden rulles under den.',
       stuck: 'Når siden rulles',
-      /** The top app bar's kinds and what is in them (TopAppBar.tsx). */
       appBar: {
         kinds: { search: 'Søgning', small: 'Lille', 'medium-flexible': 'Mellem', 'large-flexible': 'Stor' },
         subtitle: 'Undertitel',
@@ -575,7 +561,6 @@ export const parts: Messages['parts'] = {
       drawerItems: ['Indbakke', 'Beskeder', 'Favoritter', 'Papirkurv', 'Profil'],
       drawerBack: ['Hovedmenu'],
       tabs: 'Faneblade på en række: kun teksten, som under bjælken, eller primære med ikon og sekundære, med en streg under det åbne. Til at skubbe til siden eller i hele bredden.',
-      /** The tabs' made-up views (Tabs.tsx). */
       views: ['Oversigt', 'Priser', 'Anmeldelser', 'Kontakt', 'Kort', 'Videoer'],
       viewList: 'Visninger',
       fab: 'Skærmens vigtigste handling i en stor knap: kun ikonet, eller ikonet og teksten, i tre størrelser og seks farver.',
@@ -595,7 +580,6 @@ export const parts: Messages['parts'] = {
       sizes: { fab: 'Almindelig', medium: 'Medium', large: 'Stor' },
       extendedSizes: { small: 'Lille', medium: 'Medium', large: 'Stor' },
     },
-    /** The theme's buttons that do more than one thing (ActionParts.tsx). */
     actions: {
       title: 'Handlinger',
       buttonGroup:
@@ -627,8 +611,6 @@ export const parts: Messages['parts'] = {
       close: 'Luk',
       fabKinds: { primary: 'Primær', secondary: 'Sekundær', tertiary: 'Tertiær' },
     },
-    /** The theme's switches, radio buttons, sliders, dividers and side sheets (SelectionParts.tsx), and what is in the
-     * examples. */
     selection: {
       title: 'Kontakter, valg og sideark',
       switch: 'Slår noget til eller fra, med sit navn foran: fra, til, med ikoner i knappen og grå, når den ikke kan ændres.',
@@ -662,7 +644,6 @@ export const parts: Messages['parts'] = {
       apply: 'Brug',
       cancel: 'Annuller',
     },
-    /** The theme's parts that tell the visitor something (CommunicationParts.tsx), and what is in the examples. */
     communication: {
       title: 'Beskeder og fremdrift',
       badge: 'Et lille mærke på et ikon, en ikonknap eller et menupunkt: en prik for noget nyt eller et antal.',
@@ -714,8 +695,6 @@ export const parts: Messages['parts'] = {
       cancelText: 'Afbud senest 24 timer før, ellers betales tiden.',
       readMore: 'Læs mere',
     },
-    /** The rest of the theme's navigation parts (NavigationBar.tsx, NavigationRail.tsx, Search.tsx, Toolbar.tsx in
-     * packages/editor/theme/ui/), under "UI-komponenter". */
     navigationRest: {
       title: 'Bjælker og søgning',
       navigationBar:
@@ -763,7 +742,6 @@ export const parts: Messages['parts'] = {
       book: 'Book en tid',
       call: 'Ring',
     },
-    /** The theme's cards and lists (Card.tsx, List.tsx in packages/editor/theme/ui/), under "UI-komponenter". */
     cardsAndLists: {
       title: 'Kort og lister',
       card: 'En flade med det, der hører sammen: med ramme, hævet eller fyldt, også mens det trækkes. Det kan have medie eller ikon, overskrift, underoverskrift, støttetekst og knapper. Hele kortet kan være et link, men så har det ingen knapper.',
@@ -806,7 +784,6 @@ export const parts: Messages['parts'] = {
         sendsTo: 'Ved siden af på en bred skærm',
       },
     },
-    /** The theme's date and time pickers (PickerParts.tsx; DatePicker.tsx, TimePicker.tsx in packages/editor/theme/ui/). */
     pickers: {
       title: 'Dato og tid',
       datePicker:

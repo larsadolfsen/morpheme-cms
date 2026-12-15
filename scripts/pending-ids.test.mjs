@@ -1,5 +1,3 @@
-// Tests for scripts/pending-ids.mjs and scripts/check-language.mjs. Run: node --test scripts/pending-ids.test.mjs
-// Depends on: node:test, lib/danish.mjs, the tracked files of the repository.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

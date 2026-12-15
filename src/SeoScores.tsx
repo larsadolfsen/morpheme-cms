@@ -1,9 +1,3 @@
-// "SEO rating" under "Search engine optimization" (#seo/rating): every page and blog post with the score of its SEO
-// rating (seo.ts, the same as at the top of "Search engines" on it) in a ring at the start of its row, and its
-// primary keyword under its name, under "Pages" and "Blog posts", the lowest first. Over them, as over the lists, a
-// search by name and keyword, the order (lowest or highest first, A–Z or Z–A, kept in this browser) and the funnel with
-// the filters by rating, by primary keyword and by kind, each picked one as a chip; under the title the average. A tap
-// on the ring opens the page or post at "Search engines" (openAtSeo), on the rest of the row at its top.
 import { useMemo, useState } from 'react';
 import Screen from './Screen';
 import { Choice, EmptyNote, Filters, Group, InputChip, listClass, ScoreRing, scoreOf, SearchRow, useKept, ListItem, ChipSet } from './ui';
@@ -17,7 +11,6 @@ import { byText, type Collection, type MarkdownCollection } from './schema';
 import { t } from './i18n';
 import { materialIcon } from './icon';
 
-/** Where it opens, under "Search engine optimization". */
 export const SEO_SCORES_ROUTE = 'seo/rating';
 
 type Sort = 'low' | 'high' | 'az' | 'za';
@@ -34,15 +27,11 @@ function savedSort(): Sort {
 
 type Rated = { path: string; title: string; keyword: string; score: number };
 
-// The filters: by the rating's colour (ScoreRing: green from 90, orange from 50, else red), by whether a primary keyword
-// is filled in, and by kind (the list it is in).
 type Rating = 'good' | 'average' | 'bad';
 const RATINGS: Rating[] = ['good', 'average', 'bad'];
 const ratingOf = (score: number): Rating => (score >= 90 ? 'good' : score >= 50 ? 'average' : 'bad');
 type HasKeyword = 'with' | 'without';
 
-// The pages and posts: the collections of Markdown files with the fields for search engines (EntryForm.tsx), the
-// blog posts last.
 const rated = () => collections.filter(isRated).sort((a, b) => Number(a.id === 'blog') - Number(b.id === 'blog'));
 
 function rate(collection: MarkdownCollection, file: RepoFile, relations: Env['relations']): Rated {
@@ -52,7 +41,6 @@ function rate(collection: MarkdownCollection, file: RepoFile, relations: Env['re
   return { path: file.path, title: title || file.path, keyword: String(d.keyword ?? '').trim(), score: scoreOf(checks) };
 }
 
-/** Whether a list has the SEO rating: the pages and posts, with the fields for search engines (EntryForm.tsx). */
 export const isRated = (c: Collection): c is MarkdownCollection => c.kind === 'markdown' && c.fields.some((f) => f.name === 'seoTitle');
 
 export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env }) {
@@ -103,7 +91,6 @@ export default function SeoScores({ files, env }: { files: RepoFile[]; env: Env 
       onChange: setKind,
     },
   ].filter((f) => !!f);
-  // Each filter picked, as a chip that removes it.
   const chips = [
     rating && { key: 'rating', label: t.seo.ratings[rating], clear: () => setRating('') },
     hasKeyword && { key: 'keyword', label: t.seo.keywords[hasKeyword], clear: () => setHasKeyword('') },

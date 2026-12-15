@@ -1,6 +1,3 @@
-// The site's page transitions (theme/styles/transitions.css, theme/ui/transitions.ts; docs/superpowers/plans/2026-12-01-page-transitions.md, rules 1 to 3):
-// the view transition is on whatever the visitor's motion setting, with reduced motion the page only fades, out and then in, on the fast effects spring, a deeper page
-// slides in and Back slides out, and every value is a declared token read with no fallback. Reads the files as text; no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -197,9 +194,6 @@ test('an expressive site slides its pages on the standard scheme springs; no oth
   assert.deepEqual(SPRINGS.expressive.effects, SPRINGS.standard.effects, 'the fades move the same on every scheme');
 });
 
-// A page for the script: its cards' images (each `{ src, href, hidden, clipped }`, a card whose link goes to `href`, in a hidden list item or not, and, in a row that scrolls sideways (`scroller`, the
-// Carousel's, 400 px wide with 1000 px of content), cut off by the row's edge or not), its first image (`hero`, an address) and the session's storage (`store`, shared by the pages of one visit), the
-// visitor's motion setting (`motion`) and whether storage is there at all.
 function pageOf({ cards = [], hero, store = new Map(), motion = false, storage = true, scroller = false } = {}) {
   const row = scroller && {
     overflowX: 'auto',
@@ -266,8 +260,6 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
   };
 }
 
-// Runs the script the way a browser would: a page at `here` that arrived from `from`; `index` is the history entry's place, `kind` how the visitor got there
-// (`push` for a link, `traverse` for Back and Forward). It gives the listeners for `pageswap`, `pagereveal` and `click` of the page.
 function load({ hrefs = ['/services', '/about'], here = 'https://site.test/about/', page = pageOf() } = {}) {
   const listeners = {};
   const location = new URL(here);
@@ -407,7 +399,6 @@ test('the script is data-safe in a page: no closing tag can come out of an addre
   assert.ok(!/<\/script/i.test(transitionTypeScript(['/</script><script>alert(1)'])));
 });
 
-// The container transform: a card's image moves into the page that shows the same image first, and back (the plan's row 3, M3's hero moment).
 test("the hero moves as one group on the site's slow spatial spring, its two snapshots cross-fade on the fast effects spring, and it is only with no-preference", () => {
   const rules = motionRules();
   assert.match(
@@ -446,11 +437,9 @@ test('a hero with no partner leaves with its page, as the page does, on every ty
 
 test('the hero moves on no calculation of its own and the container transform is not forward or backward', () => {
   assert.ok(!/calc\(/.test(css));
-  // The card-to-page move between two documents (`container-transform`) needs no rule of its own: the root fades as it does for a move with no direction. Only the in-page type has rules.
   assert.ok(!/active-view-transition-type\(container-transform\)/.test(css), 'the cross-document type has no rule of its own');
   const inPage = css.match(/[^{}]*active-view-transition-type\(container-transform-in-page\)[^{}]*\{/g) ?? [];
   assert.ok(inPage.every((selector) => /\.mo-lightbox__modal|view-transition-(old|new)\((root|mo-lightbox)\)/.test(selector)));
-  // The page stays: its old picture is not drawn and its new one has no animation, so the root's opacity is 1 all the way; the dialog and its scrim fade as their own picture.
   assert.match(css, /container-transform-in-page\)::view-transition-old\(root\) \{\s*display: none;/);
   assert.match(css, /container-transform-in-page\)::view-transition-new\(root\) \{\s*animation: none;/);
   assert.match(css, /container-transform-in-page\) \.mo-lightbox__modal \{\s*view-transition-name: mo-lightbox;/);
@@ -461,7 +450,6 @@ test('the hero moves on no calculation of its own and the container transform is
 
 const grow = ({ src = '/images/a.webp', list = '/blog', page = '/blog/a' } = {}) => ({ src, list, page });
 
-// One visit: the list page, a click on its card, then the page; then Back. The pages share the session's storage.
 function visit({ cardSrc = '/images/a.webp', heroSrc = '/images/a.webp', motion = false, storage = true, extra = [] } = {}) {
   const store = new Map();
   const list = pageOf({
@@ -633,7 +621,6 @@ test("the match is written down where it is made: the card has data-mo-hero, the
 });
 
 test('a card in a hidden item (the posts block that picks a few at random) is none of the move, in either direction', () => {
-  // Leaving: the hidden card to the same page is not named; the shown one is.
   const store = new Map();
   const list = pageOf({
     store,
@@ -644,7 +631,6 @@ test('a card in a hidden item (the posts block that picks a few at random) is no
   });
   const left = load({ here: 'https://site.test/blog/', page: list });
   assert.deepEqual(swap(left, list, { to: '/blog/a' }), [list.images[1]], 'only the shown card, though the hidden one is first');
-  // Back: the list is drawn again with another pick, so the card of the note is hidden: no container transform, the move is backward.
   const page = pageOf({ store, hero: '/images/a.webp' });
   arrive(page, { here: '/blog/a/', from: '/blog/' });
   const again = pageOf({
@@ -685,7 +671,6 @@ test("a post card is a source too: the image of a posts-block card (list or newe
 });
 
 test("a slide the row has cut off or scrolled away is none of the move, in either direction: the Carousel's cards", () => {
-  // Leaving: the first card to the page is cut off by the row's edge, so the second, whole in view, is named.
   const store = new Map();
   const list = pageOf({
     store,
@@ -697,7 +682,6 @@ test("a slide the row has cut off or scrolled away is none of the move, in eithe
   });
   const left = load({ here: 'https://site.test/blog/', page: list });
   assert.deepEqual(swap(left, list, { to: '/blog/a' }), [list.images[1]], 'only the card whole in view');
-  // Back: the row is scrolled so the card of the note is cut off again: no container transform, the move is backward.
   const page = pageOf({ store, hero: '/images/a.webp' });
   arrive(page, { here: '/blog/a/', from: '/blog/' });
   const again = pageOf({
@@ -731,7 +715,6 @@ test('a card clicked that the row has cut off moves nothing, whatever other card
   left.click({ target: { closest: () => list.images[0].link } });
   assert.deepEqual(swap(left, list, { to: '/blog/a' }), [], 'nothing named');
   assert.ok(!store.has(HERO_KEY), 'no note');
-  // A row that does not scroll sideways cuts nothing off, so its cards are as before.
   const wide = pageOf({ scroller: false, cards: [{ src: '/images/a.webp', href: '/blog/a', clipped: true }] });
   const still = load({ here: 'https://site.test/blog/', page: wide });
   assert.deepEqual(swap(still, wide, { to: '/blog/a' }), [wide.images[0]]);
@@ -754,7 +737,6 @@ test('a note left by a finished move and Back does not name the image of a later
         { src: '/images/a.webp', href: '/blog/a', clipped },
       ],
     });
-  // A move to the page and Back are finished: the note is kept.
   const first = row(false);
   const left = load({ here: 'https://site.test/blog/', page: first });
   swap(left, first, { to: '/blog/a' });
@@ -767,7 +749,6 @@ test('a note left by a finished move and Back does not name the image of a later
     'container-transform',
   ]);
   assert.ok(store.has(HERO_KEY), 'the note is kept after Back');
-  // The same tab: the card clicked is cut off, so nothing is named and the note must not stay to name the page's image.
   const again = row(true);
   const leaving = load({ here: 'https://site.test/blog/', page: again });
   leaving.click({ target: { closest: () => again.images[0].link } });
@@ -776,14 +757,12 @@ test('a note left by a finished move and Back does not name the image of a later
   const target = pageOf({ store, hero: '/images/a.webp' });
   assert.deepEqual(arrive(target, { here: '/blog/a/', from: '/blog/' }), ['forward']);
   assert.equal(target.heroImage.style.viewTransitionName, '', 'the page image is not named');
-  // Back from it is backward, with no card named.
   const out = load({ here: 'https://site.test/blog/a/', page: target });
   assert.deepEqual(swap(out, target, { to: '/blog' }), [], 'nothing named when leaving');
   const list = row(true);
   assert.deepEqual(arrive(list, { here: '/blog/', from: '/blog/a/', kind: 'traverse', fromIndex: 2, index: 1 }), ['backward']);
 });
 
-// The Carousel's Show all page (theme/ui/pageView.ts) slides as Forward and backward through the one mechanism of the site's transitions, a view transition of the document.
 test('transitionDocument runs the change as a view transition of the type, and at once where the browser has none', async () => {
   const { transitionDocument } = await import('../ui/transitions.ts');
   const had = globalThis.document;
@@ -917,8 +896,6 @@ test('the Show all page has no transition of its own: its slide and fade are the
   );
 });
 
-// The Lightbox (theme/ui/lightboxControl.ts) opens from the item tapped and closes into the item in view as a container transform inside one page: transitionHero names the two
-// images `mo-hero` one after the other, through transitionDocument, the one mechanism.
 test('transitionDocument takes the type container-transform, waits for a change that is async and hands back the transition', async () => {
   const { transitionDocument } = await import('../ui/transitions.ts');
   const had = globalThis.document;
@@ -1151,8 +1128,6 @@ test('the Lightbox is the one helper’s: it names nothing and starts no transit
   );
 });
 
-// Lateral (M3, Transition patterns: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect. Instead
-// elements are grouped and slide in unison"): the Lightbox's track slides between its images (batch 8 step 3).
 const motionBlock = (from) => {
   const start = css.indexOf('@media (prefers-reduced-motion: no-preference)', from);
   return css.slice(start, css.indexOf('@keyframes', start));
@@ -1237,7 +1212,6 @@ test('with reduced motion a lateral move fades the old picture out and then the 
     /::view-transition-new\(mo-lateral\) \{\s*animation: mo-transition-fade-in var\(--mo-sys-motion-spring-fast-effects\) var\(--mo-sys-motion-spring-fast-effects-duration\) both;/,
   );
   assert.ok(!/slide|lateral-(to|from)/.test(rules), 'no slide');
-  // The buttons only change their state: a quick fade of the same spring, in both modes, and no group animation of the browser's (a 250 ms of its own).
   assert.match(
     css,
     /::view-transition-old\(mo-lateral-previous\),\s*::view-transition-old\(mo-lateral-next\) \{\s*animation: mo-transition-fade-out var\(--mo-sys-motion-spring-fast-effects\) both;/,

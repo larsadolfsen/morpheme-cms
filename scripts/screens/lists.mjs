@@ -16,9 +16,6 @@ import {
   saveOrClose,
 } from './support/shared.mjs';
 
-/** An inset list divider is M3's (Lists, Specs: "Divider inset left padding 16dp", "Divider inset right padding 24dp"): on the component gallery's inset list sample (#developer/parts/ui, the card
- * "Leading", `.mo-list__dividers-inset`) the line between two items starts 16 px from the list's start edge and ends 24 px from its end edge (+-1 px), left to right and right to left,
- * on a phone and a computer, light and dark; the middle-inset sample has the same insets and a full-width list has none. */
 async function checkListDividerInset(width) {
   const touch = width < 600;
   for (const dir of ['ltr', 'rtl']) {
@@ -43,7 +40,6 @@ async function checkListDividerInset(width) {
           const line = getComputedStyle(li, '::before');
           const rtl = getComputedStyle(ul).direction === 'rtl';
           const box = li.getBoundingClientRect();
-          // The line's painted start and end: the item's edges less the margins, read in the list's own direction.
           const left = parseFloat(rtl ? line.marginRight : line.marginLeft);
           const right = parseFloat(rtl ? line.marginLeft : line.marginRight);
           return { kind, rtl, start: left, end: right, width: box.width };
@@ -60,7 +56,6 @@ async function checkListDividerInset(width) {
   }
 }
 
-/** The rows of a List and Expandable list are Material's: no list marker (list-style, ::marker), in the editor and in the Preview (where the page's text style, prose, must not reach them) and on the site. */
 async function checkListMarkers(width) {
   const path = BUILT_PAGE;
   const markers = () =>
@@ -92,11 +87,6 @@ async function checkListMarkers(width) {
   await page.close();
 }
 
-/** One left edge for a List (375, 768 and 1280 px), on the site (the demo's Blocks page, /blocks/lists/) and typed in place in the editor. A List in the plain design
- * (its rows on the page, no drawn container) starts its rows' own content, the leading icon or else the text, on the page's text edge, and on a compact screen (below 600 px) is full
- * width: the row's layer (hover, pressed, focus ring, selected) is 16 dp wider than the text column on each side (owner, 16 Nov 2026: "Full width on compact screens"; M3 Lists
- * "edge-to-edge in compact windows", Specs "leading space 16dp"); from medium the layer is on the text column. The page does not scroll sideways. A list in the segmented design (the theme's segmented list) has its container on the text edge and its icon one 16 dp padding in. Real
- * geometry, a half pixel of rounding allowed. */
 async function checkListLeftEdge(width) {
   const label = `${width}px list left edge`;
   const page = await browser.newPage({ viewport: { width, height: width < 600 ? 800 : 900 }, locale: 'en-US' });
@@ -105,10 +95,8 @@ async function checkListLeftEdge(width) {
     const root = document.querySelector(rootSelector);
     const text = root.querySelector('p').getBoundingClientRect().left;
     const out = { text, wide: document.documentElement.scrollWidth - window.innerWidth, view: window.innerWidth, rows: [], cards: [] };
-    // The card based blocks keep the normal side margin on a compact screen: only the Default list is edge to edge.
     for (const el of root.querySelectorAll('.mo-block-cards__card, .mo-block-pricecards__plan, .mo-block-testimonials__testimonial')) {
       const box = el.getBoundingClientRect();
-      // The cards of a carousel run off the window on purpose.
       if (box.left >= window.innerWidth - 1 || el.closest('.mo-carousel')) continue;
       out.cards.push({ name: el.className.split(' ')[0], left: box.left, right: box.right });
     }
@@ -133,7 +121,6 @@ async function checkListLeftEdge(width) {
     for (const c of got.cards)
       if (c.left < got.text - 0.5 || c.right > got.view - (got.text - 0.5))
         problems.push(`${label}: ${where} a ${c.name} reaches ${c.left} to ${c.right}, outside the side margin of ${got.text}`);
-    // On a compact screen the Default list's rows go from edge to edge of the window; every card based list keeps the margin.
     if (width < 600 && where === 'on the site')
       for (const r of got.rows)
         if (r.kind === 'plain' && (Math.abs(r.container) > 0.5 || Math.abs(r.right - got.view) > 0.5))
@@ -141,8 +128,6 @@ async function checkListLeftEdge(width) {
             `${label}: ${where} a Default list's row is from ${r.container} to ${r.right}, not the whole window of ${got.view}px`,
           );
     for (const r of got.rows) {
-      // Plain design: the row's layer starts 16 dp before the text's edge at every width (M3 Lists › Specs, 21 Nov 2026); Segmented design: its container is on the text's edge.
-      // M3's printed offsets are Material's; another theme sets its own (a border, a padding), so only Material is held to them.
       if (!isMaterialTheme()) continue;
       const want = r.kind === 'plain' ? got.text - 16 : got.text;
       if (Math.abs(r.container - want) > 0.5)
@@ -163,7 +148,6 @@ async function checkListLeftEdge(width) {
     await page.waitForSelector('main .mo-prose ul.mo-block-list');
     await animationsSettled(page);
     verify('on the site', await page.evaluate(measure, 'main .mo-prose'));
-    // Edge to edge, the layer of a Default list's row pointed at has M3's hover shape, 12 dp, like at every width (the 16 Nov 2026 rule "No border radius when full width" went on 21 Nov 2026).
     if (width < 600) {
       const row = page.locator('main .mo-prose ul.mo-block-list:not(.mo-list__segmented) a.mo-list__item-container').first();
       await row.hover();
@@ -185,8 +169,6 @@ async function checkListLeftEdge(width) {
   await page.close();
 }
 
-/** The setting Columns of List, List and Expandable list (standard/columns.ts): on (the default, and what a block from before has) the rows sit in as many columns as fit the list's
- * width, at least 344px each, never more than three; off (`data-columns="one"`) one column at most 720px wide. In the editor and in the Preview, at 375, 768 and 1280. */
 async function checkListColumns(width) {
   const label = `${width}px list columns`;
   const rows = [
@@ -245,8 +227,6 @@ async function checkListColumns(width) {
   await page.close();
 }
 
-/** The hover action row is not drawn over a control of the block: a mouse over the first row of an Expandable list or Questions and answers shows no row over the row's chevron, at 768
- * and 1280 (the block shows its row once it is active). The drag handle, in the block's top left corner, shows only on the active block: it takes no pointer on a block that is only pointed at. */
 async function checkChevronUnderHoverRow(width) {
   const label = `${width}px chevron under the hover row`;
   const src = [
@@ -274,7 +254,6 @@ async function checkChevronUnderHoverRow(width) {
     return !!row && row.left < i.x + i.width && row.right > i.x && row.top < i.y + i.height && row.bottom > i.y;
   }, icon);
   if (over) problems.push(`${label}: the hover row lies over the first row's chevron`);
-  // The drag handle (in the block's top left corner) takes no pointer while a mouse only points at the block, and nothing of it lies over the chevron.
   const handle = await page.evaluate((i) => {
     const el = document.querySelector('.ProseMirror .mo-site-block > .mo-site-block-handle');
     const under = document.elementFromPoint(i.x + i.width / 2, i.y + i.height / 2);
@@ -283,7 +262,6 @@ async function checkChevronUnderHoverRow(width) {
   if (handle.hits !== 'none')
     problems.push(`${label}: the drag handle takes the pointer while the block is only pointed at (${handle.hits})`);
   if (handle.covers) problems.push(`${label}: the drag handle lies over the first row's chevron`);
-  // And a click on the chevron opens the row.
   await first.locator('.mo-list__item-expand-icon').click();
   await page
     .waitForFunction(() => document.querySelector('.mo-editor-inline-list-host div.mo-list__item-expand')?.hasAttribute('open'), null, {
@@ -295,9 +273,6 @@ async function checkChevronUnderHoverRow(width) {
   await page.close();
 }
 
-/** Rows that fold out, typed in place (Expandable list, Questions and answers): the chevron opens and closes any row as on the site, Enter or Space on the focused
- * head does too, a tap on the head's own surface (not the title, not the chevron) folds nothing, and typing in the page's text does not collapse an open row.
- * What is folded is a view state: the page does not change (Undo stays off). */
 async function checkChevronRows(width) {
   const label = `${width}px rows that fold`;
   const phone = width < 600;
@@ -331,7 +306,6 @@ async function checkChevronRows(width) {
     [0, 'Expandable list'],
     [1, 'Questions and answers'],
   ]) {
-    // The cursor is out of every block: no row's settings panel narrows the page while a row is tapped.
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
       () =>
@@ -366,12 +340,9 @@ async function checkChevronRows(width) {
       problems.push(`${label} ${name}: a row that is not active has aria-expanded ${await state()}, not false`);
     const box = await head.boundingBox();
     if (box && box.height < 48) problems.push(`${label} ${name}: the row's head is ${box.height} px high, under 48`);
-    // The chevron opens the row, a second tap closes it.
     await row.locator('.mo-list__item-expand-icon').click();
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the chevron does not open the row and show its text`));
     if ((await state()) !== 'true') problems.push(`${label} ${name}: the open row has aria-expanded ${await state()}`);
-    // The chevron selects the block, and its active row shows the icon slot before the title: measure the open row with the cursor out of the block
-    // (the fold is a view state and stays), as the row looks when it is read.
     await page.locator('.ProseMirror > p').first().click();
     await page.waitForFunction(
       () =>
@@ -380,8 +351,6 @@ async function checkChevronRows(width) {
       null,
       { timeout: 8000 },
     );
-    // The open row is round on all four corners, as large as the list's ends; its closed neighbours keep the small inner corners; the body text
-    // starts where the title does (the connected button group's selected item, Material 3's Button groups and Lists specs).
     const corners = await page
       .waitForFunction(
         ([h]) => {
@@ -419,32 +388,27 @@ async function checkChevronRows(width) {
       if (Math.abs(corners.title - corners.body) > 1)
         problems.push(`${label} ${name}: the open row's text starts at ${corners.body}, its title at ${corners.title}`);
     }
-    // The whole height of the head at the chevron is its target (not only the 24 px glyph).
     const icon = await row.locator('.mo-list__item-expand-icon').boundingBox();
     const top = await head.boundingBox();
     await page.mouse.click(icon.x + icon.width / 2, top.y + 3);
     await shut().catch(() => problems.push(`${label} ${name}: a second tap on the chevron does not close the row`));
-    // Enter and Space on the focused head.
     await toggle.focus();
     await page.keyboard.press('Enter');
     await shown().catch(() => problems.push(`${label} ${name}: Enter on the focused row does not open it`));
     await page.keyboard.press('Space');
     await page.waitForTimeout(500);
     await shut().catch(() => problems.push(`${label} ${name}: Space on the focused row does not close it`));
-    // A tap on the head's own surface, outside the title and the chevron, opens the row, and a second tap closes it (owner, 26 Nov 2026).
     const edge = await head.boundingBox();
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shown().catch(() => problems.push(`${label} ${name}: a tap on the row's surface does not open it`));
     await page.mouse.click(edge.x + 2, edge.y + edge.height / 2);
     await shut().catch(() => problems.push(`${label} ${name}: a second tap on the row's surface does not close it`));
-    // Typing in the page's text does not collapse an open row.
     await row.locator('.mo-list__item-expand-icon').click();
     await shown();
     await page.locator('.ProseMirror > p').first().click();
     await page.keyboard.type('abc');
     await page.waitForTimeout(400);
     if ((await state()) !== 'true') problems.push(`${label} ${name}: typing in the page's text collapsed the open row`);
-    // A tap on the title opens a row the chevron closed, and types there.
     await row.locator('.mo-list__item-expand-icon').click();
     await shut();
     await row.locator('textarea').first().click();
@@ -452,7 +416,6 @@ async function checkChevronRows(width) {
     await row.locator('.mo-list__item-expand-icon').click();
     await shut();
   }
-  // The page is the same: no step of the fold is an edit, so Undo is still off (the typing above is the only change; check on a fresh page below).
   const fresh = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   fresh.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(fresh, site, { [BUILT_PAGE]: src });
@@ -460,7 +423,6 @@ async function checkChevronRows(width) {
   await fresh.waitForSelector('.mo-editor-inline-list-host div.mo-list__item-expand', { timeout: 30_000 });
   const undoBefore = await fresh.locator('.mo-editor-tools button[aria-label="Undo"]').first().isDisabled();
   for (let h = 0; h < 2; h++) {
-    // The cursor is out of every block first: the settings panel of the block just tapped narrows the page, and a tap that lands as it closes is lost.
     await fresh.locator('.ProseMirror > p').first().click();
     await fresh.waitForFunction(
       () =>
@@ -484,7 +446,6 @@ async function checkChevronRows(width) {
   await page.close();
 }
 
-/** A block put in a list item, or after a list, is a block of the page (never indented in the list), and Backspace at the start of a list item leaves the list. */
 async function checkListsAndBlocks(width) {
   const label = `${width}px text lists`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -510,16 +471,13 @@ async function checkListsAndBlocks(width) {
     problems.push(`${label}: typing "- " does not start a list (${await tops()})`);
     return page.close();
   }
-  // Backspace at the start of the second item takes it out of the list: a paragraph between two lists.
   await page.locator('.ProseMirror li > p').nth(1).click();
   await page.keyboard.press('Home');
-  // The editor reads the moved cursor from the page a moment later.
   await page.waitForTimeout(150);
   await page.keyboard.press('Backspace');
   const left = (await tops()).join();
   if (left !== 'ul,p,ul') problems.push(`${label}: Backspace at the start of a list item gives ${left}, not ul,p,ul`);
   await page.keyboard.press('Control+z');
-  // A list item is not a heading, so the Text style menu has no heading rows in a list (they are hidden, not disabled), and no Quote.
   await page.locator('.ProseMirror li > p').nth(0).click();
   await openStyleMenu(page);
   const offered = await page
@@ -527,7 +485,6 @@ async function checkListsAndBlocks(width) {
     .evaluateAll((rows) => rows.map((x) => x.textContent.trim()).filter((n) => /^(Main heading|Heading|Subheading|Quote)\b/.test(n ?? '')));
   if (offered.length) problems.push(`${label}: the Text style menu offers ${offered.join(', ')} in a list item`);
   await page.keyboard.press('Escape');
-  // A text size picked in a list keeps the list: the text of the item gets the size (a span), and Body medium takes it away.
   await page.locator('.ProseMirror li > p').nth(0).click();
   const pick = async (name) => {
     const direct = page.locator(`.mo-editor-tools [aria-label="${name}"]:visible`);
@@ -544,7 +501,6 @@ async function checkListsAndBlocks(width) {
   await pick('Body medium');
   if (await page.locator('.ProseMirror ul li span.mo-type-body-small').count())
     problems.push(`${label}: Body medium in a list item leaves its size`);
-  // A block inserted in the first item ends the list there, at the top level, and the rest follows it.
   await page.locator('.ProseMirror li > p').nth(0).click();
   await page.keyboard.press('End');
   await pressInsert(page, 'click');
@@ -568,7 +524,6 @@ async function checkListsAndBlocks(width) {
 
 async function checkLiveList(width, height, { name, hint, items }) {
   const label = `${width}px inline ${name}`;
-  // The Image grid draws the images of Files with their tags: a site with no file records (the starter's) has none to draw.
   if (name === 'imagegrid' && !has('src/data/files'))
     return void console.log(`${label}: skipped, the site has no images with tags, which the demo has.`);
   const phone = width < 600;
@@ -594,14 +549,11 @@ async function checkLiveList(width, height, { name, hint, items }) {
   if (await page.locator('dialog[open]').count()) problems.push(`${label}: Insert opened a sheet`);
   if (!(await page.locator(`.mo-site-block-inline ${items}`).count())) problems.push(`${label}: the block shows none of the demo's items`);
   if (name === 'imagegrid') {
-    // The filter's chips are drawn in the card and do nothing: a tap on one filters nothing.
     const chips = page.locator('.mo-site-block-inline [data-imagegrid-filter] [data-tag]');
     if (!(await chips.count()) || !(await chips.first().isVisible())) problems.push(`${label}: the filter's chips are not drawn`);
     else if ((await chips.first().evaluate((c) => getComputedStyle(c).pointerEvents)) !== 'none')
       problems.push(`${label}: a chip is not inert`);
   }
-  // The gear opens the settings: they have no Heading and no Subheading (B8, a heading above a block is the text's), and still hold the rest.
-  // On a phone the bar's gear; on a computer the block's own menu in the bar's ⋮.
   if (phone) await pressTool(page, 'Edit');
   else await pressMore(page, 'Edit');
   await page.waitForTimeout(500);
@@ -628,7 +580,6 @@ async function checkLiveList(width, height, { name, hint, items }) {
   await page.close();
 }
 
-/** The dynamic List (the owner's flow): the dynamic icon in the contextual menu opens the dynamic settings (a bottom sheet on a phone, the side panel on a computer) with `Rows from`; picking a list turns the block into a "Dynamic list" with its state line, `Edit list` and an `Undo` that brings the typed rows back; the toolbar then has no row actions and stays inside the screen. */
 async function checkDynamicList(width, height) {
   const label = `${width}px dynamic list`;
   const phone = width < 600;
@@ -646,7 +597,6 @@ async function checkDynamicList(width, height) {
   await page.waitForSelector('.mo-editor-inline-list-row-active [data-field="title"]');
   await page.keyboard.type('Typed row');
   await page.waitForTimeout(300);
-  // The block's tools are on the one bar (44 x 44 dp buttons, never scrolling) or in its ⋮ menu (rows of 44 dp).
   const bar = async () => {
     const { bar: buttons, more, names } = await barTools(page);
     const box = await page.evaluate(() => {
@@ -666,11 +616,10 @@ async function checkDynamicList(width, height) {
   await pressTool(page, 'Fill from a list');
   const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
-  await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
+  await panel.getByRole('switch', { name: 'Dynamic list' }).click();
   await panel.locator('button.mo-text-field__input').first().click();
   await page.getByText('Testimonials', { exact: true }).locator('visible=true').last().click();
   await page.waitForTimeout(500);
-  // A phone's bottom sheet covers the block: closed, the block shows its state (the side panel on a computer stays open).
   if (phone) await page.locator('dialog[open] [aria-label="Close"]').first().click();
   await page.waitForTimeout(400);
   const text = await page.locator('.mo-site-block-preview').first().textContent();
@@ -689,8 +638,6 @@ async function checkDynamicList(width, height) {
   await page.close();
 }
 
-/** *Dynamic list* (B9): in a List's dynamic settings *Rows from* shows only with the switch *Dynamic list* On: Off (typed rows) it is not there; On it shows with no "None" choice;
- * Off again it hides and the typed rows are back. The same on Expandable list. A phone's settings are a bottom sheet, a computer's the side panel. */
 async function checkDynamicSwitch(width, height) {
   const label = `${width}px dynamic list switch`;
   const phone = width < 600;
@@ -735,7 +682,6 @@ async function checkDynamicSwitch(width, height) {
     if (await toggle.isChecked()) problems.push(`${label} (${block}): the switch is not Off again`);
     if (await panel.getByText('Rows from', { exact: true }).count())
       problems.push(`${label} (${block}): Rows from stays with Dynamic list Off`);
-    // Off again gives the typed rows back (they were only set aside while the list was On).
     await page.keyboard.press('Escape').catch(() => {});
     const back = await page.evaluate(() =>
       [...document.querySelectorAll('.mo-site-block [data-field="title"]')].map((x) => (x.value ?? x.textContent ?? '').trim()),
@@ -745,8 +691,6 @@ async function checkDynamicSwitch(width, height) {
   }
 }
 
-/** A stored list keeps its typed rows through Dynamic list On and Off (QA, 26 Nov 2026): the demo's Lists page opened in the editor, its first List switched On and
- * Off again, and its rows (Scheduled, Draft, Hidden) are still there, not one empty row. */
 async function checkDynamicSwitchStored(width, height) {
   const label = `${width}px dynamic list switch on a stored list`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -771,7 +715,6 @@ async function checkDynamicSwitchStored(width, height) {
   await animationsSettled(page);
   await title.focus();
   await animationsSettled(page);
-  // The panel of the bar's Fill from a list, and the block's own settings (Edit): the switch is in both, and each writes to the block as it changes.
   for (const way of ['Fill from a list', 'Edit']) {
     await (way === 'Edit' ? pressMore(page, 'Edit') : pressTool(page, way));
     const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
@@ -794,7 +737,6 @@ async function checkDynamicSwitchStored(width, height) {
   await page.close();
 }
 
-/** The field picker of a dynamic List: with the demo's own list "Highlights" as its source, the rows show its items, each part of a row has a button with the field now shown, a tap on the bottom line (the button or the row's own line) opens the choice of the list's fields (a bottom sheet on a phone, a menu in the side panel on a computer), and a pick shows in the rows and in the button (it is read from the block's `map`). */
 async function checkDynamicPicker(width, height) {
   const label = `${width}px dynamic list field picker`;
   const phone = width < 600;
@@ -813,7 +755,7 @@ async function checkDynamicPicker(width, height) {
   await pressTool(page, 'Fill from a list');
   const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
   await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
-  await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
+  await panel.getByRole('switch', { name: 'Dynamic list' }).click();
   await panel.locator('button.mo-text-field__input').first().click();
   await page.getByText('Highlights', { exact: true }).locator('visible=true').last().click();
   await page.waitForTimeout(500);
@@ -840,7 +782,6 @@ async function checkDynamicPicker(width, height) {
     problems.push(`${label}: the button does not say "Supporting text: Title" after the pick (${after.join('|')})`);
   if ((await lines())[0] !== 'Edit on your phone')
     problems.push(`${label}: the bottom line of the first row is "${(await lines())[0]}", not its title`);
-  // A tap on the row's own bottom line opens the same choice.
   await block.locator('.mo-list__item-supporting').first().click();
   await page
     .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
@@ -851,7 +792,6 @@ async function checkDynamicPicker(width, height) {
   await page.close();
 }
 
-/** The list's menu (OwnList.tsx `List menu`) opens with `Edit list` and `Delete list` at every width, with a mouse and with touch: the top bar and the title row both draw the button, and the menu anchors to the one that was clicked, not the hidden one. */
 async function checkListMenuOpens(width, height, touch) {
   const label = `${width}px list menu${touch ? ' (touch)' : ''}`;
   virtualFile('src/data/menus/_list.json', JSON.stringify({ version: 1, label: 'Menus', fields: ['title'] }));
@@ -873,7 +813,6 @@ async function checkListMenuOpens(width, height, touch) {
   else if (!(await page.getByRole('menuitem', { name: 'Delete list' }).first().isVisible()))
     problems.push(`${label}: the menu has no Delete list`);
   else if (!touch && width >= 600) {
-    // The menu is a popover at its button (CSS anchor positioning): on the screen, 8 dp or more from every edge, and touching the button's column.
     const at = await page.evaluate(() => {
       const menu = document.querySelector('.mo-editor-menu');
       const button = [...document.querySelectorAll('button[aria-label="List menu"]')].find((b) => b.getClientRects().length);
@@ -897,7 +836,6 @@ async function checkListMenuOpens(width, height, touch) {
   await page.close();
 }
 
-/** What the page shows of the Edit list sheet, for a message that names it when a wait or a count in checkOwnList fails (a diagnostic: it waits for nothing). */
 const ownListState = async (page) => {
   try {
     const seen = await page.evaluate(() => ({
@@ -914,16 +852,13 @@ const ownListState = async (page) => {
   }
 };
 
-/** The page of a list the owner made (#list/<id>, OwnList.tsx): the testimonials' list page and item page with the list's own fields. A list with a definition and two entries opens with two rows, no horizontal overflow; the active row has the dotted outline and no background, `Add list row` shows under an active list and is gone when the cursor leaves, the toolbar has Add above and Add below, Enter in the title goes to the text, and only the fields the list has are there (no icon slot, no link slot). */
 async function checkOwnList(width, height) {
   const label = `${width}px own list`;
   const phone = width < 600;
-  // The list and a page that reads it, in memory (the editor reads them as if they were in the site's folder, which a check never writes to).
   const list = 'src/data/services';
   virtualFile(`${list}/_list.json`, JSON.stringify({ version: 1, label: 'Services', fields: ['title', 'text', 'href', 'image', 'tags'] }));
   virtualFile(`${list}/web-design.json`, JSON.stringify({ order: 1, title: 'Web design', text: 'Sites that last' }));
   virtualFile(`${list}/hosting.json`, JSON.stringify({ order: 2, title: 'Hosting' }));
-  // A page that reads the list, so `Delete list` is refused.
   virtualFile(
     'src/content/pages/zz-reads-services.md',
     '---\ntitle: "Reads services"\n---\n\n# Reads services\n\n<div data-block="list" data-props="{&quot;from&quot;:&quot;services&quot;}"></div>\n',
@@ -943,7 +878,6 @@ async function checkOwnList(width, height) {
       .first()
       .waitFor({ timeout: 15000 })
       .catch(() => problems.push(`${label}: the list page has no rows`));
-    // The same list page as the testimonials: rows with Move up and Move down, `Add item`, no typed-in-place rows.
     if (await page.locator('.mo-editor-inline-list-row').count()) problems.push(`${label}: the list page still has typed-in-place rows`);
     for (const row of ['Web design', 'Hosting'])
       if (!(await page.getByText(row, { exact: true }).count())) problems.push(`${label}: no row "${row}"`);
@@ -951,7 +885,6 @@ async function checkOwnList(width, height) {
     if (!(await page.getByLabel('Add item').count())) problems.push(`${label}: no Add item button`);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       problems.push(`${label}: the list page scrolls sideways`);
-    // A row opens its own page, as a testimonial does: every field of the list is the theme's text field with its label in the border.
     await page.getByText('Web design', { exact: true }).first().click();
     await page
       .getByLabel('Title', { exact: true })
@@ -977,10 +910,8 @@ async function checkOwnList(width, height) {
     if (!own || own !== theirs) problems.push(`${label}: a list's text field is not the testimonials' (${own} / ${theirs})`);
     await page.evaluate(() => (location.hash = '#list/services'));
     await page.getByText('Hosting', { exact: true }).first().waitFor({ timeout: 10000 });
-    // The list's menu: `Edit list` opens the sheet with the name, the six switches and `Delete list`; `Delete list` is refused while a page reads the list.
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    // From 600 dp it is the pane beside the page, below it the sheet (a dialog).
     const sheet = (
       phone ? page.locator('dialog[open]') : page.locator('.mo-editor-side-sheet:not([hidden])').locator('visible=true')
     ).filter({
@@ -989,7 +920,6 @@ async function checkOwnList(width, height) {
     await sheet
       .waitFor({ timeout: 5000 })
       .catch(async () => problems.push(`${label}: Edit list did not open its sheet (${await ownListState(page)})`));
-    // The list was made in the first format (fields as kind names): it reads as it did. Each of its five fields has the owner's own `Shown` switch (on) and `Remove field`; and `Add field` is there.
     const switches = await sheet.locator('input[type="checkbox"]').count();
     if (switches !== 5) problems.push(`${label}: Edit list has ${switches} switches, not 5`);
     const removes = await sheet.getByRole('button', { name: 'Remove field' }).count();
@@ -997,7 +927,6 @@ async function checkOwnList(width, height) {
     if (!(await sheet.getByRole('button', { name: 'Add field' }).count())) problems.push(`${label}: Edit list has no Add field`);
     if (!(await sheet.getByRole('button', { name: 'Delete list' }).count())) problems.push(`${label}: Edit list has no Delete list`);
     if (!(await sheet.getByLabel('Name').count())) problems.push(`${label}: Edit list has no name field`);
-    // Remove field waits for the Save, like adding a field: it asks, takes the field out of the sheet, commits nothing, and leaving without saving undoes it.
     const removeBody = async () => {
       await sheet
         .getByRole('button', { name: 'Remove field' })
@@ -1030,7 +959,6 @@ async function checkOwnList(width, height) {
     await page.getByText('Hosting', { exact: true }).first().waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'List menu' }).first().click();
     await page.getByRole('menuitem', { name: 'Edit list' }).first().click();
-    // The pane or sheet takes a moment to open: wait for its fifth field before counting.
     await sheet
       .getByRole('button', { name: 'Remove field' })
       .nth(4)
@@ -1069,10 +997,8 @@ async function checkOwnList(width, height) {
   }
 }
 
-/** The text of a committed file: the commit proxy gets it base64 encoded. */
 const decoded = (content) => Buffer.from(content ?? '', 'base64').toString() || '{}';
 
-/** `New list` on the Lists screen: the button opens the dialog (the name only; on a phone a dialog with `Cancel` and `Create` as text buttons, from 600 dp a side sheet with `Cancel` outlined and `Create` filled; no initial focus); a name that is taken is refused; `Create` makes a list with no fields, which opens saying so with `Add field`; two body text fields are added, a row is typed in both and both values are saved and shown; the list shows under Lists and in Rows from. No horizontal overflow. */
 async function checkNewList(width, height, label) {
   label = `${label} new`;
   const phone = width < 600;
@@ -1110,7 +1036,6 @@ async function checkNewList(width, height, label) {
         createBg: create && getComputedStyle(create).backgroundColor,
       };
     });
-    // Material 3: the focus is on the dialog's first control when it opens (a phone's dialog). The side sheet from 600 dp is unchanged.
     if (phone) {
       const inside = await page
         .waitForFunction(() => !!document.activeElement?.closest('dialog[open]'), null, { timeout: 3000 })
@@ -1124,7 +1049,6 @@ async function checkNewList(width, height, label) {
     else if (width >= 600 && state.cancelBg === state.createBg) problems.push(`${label}: Cancel and Create look alike (${state.cancelBg})`);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       problems.push(`${label}: the dialog scrolls sideways`);
-    // A name that is taken (the blog's collection, which every site has) is refused.
     await dialog.getByLabel('Name').fill('Blog');
     await dialog.getByRole('button', { name: 'Create' }).click();
     await dialog
@@ -1136,16 +1060,13 @@ async function checkNewList(width, height, label) {
     await page
       .waitForFunction(() => location.hash === '#list/zz-fresh-list', null, { timeout: 15000 })
       .catch(() => problems.push(`${label}: Create did not open the new list (${'#' + new URL(page.url()).hash})`));
-    // The list starts empty: its page says so and has `Add field`; the definition has no field.
     await page
       .getByText('This list has no fields yet. Add the first one.')
       .waitFor({ timeout: 15000 })
       .catch(() => problems.push(`${label}: the new list's page does not say it has no fields`));
     if (await page.locator('.mo-editor-inline-list-row').locator('visible=true').count())
       problems.push(`${label}: an empty list shows a row`);
-    // Making the list commits nothing: it is kept as a waiting version until the final Save.
     if (commits.length) problems.push(`${label}: Create committed (${commits.length} commits) before the final Save`);
-    // Two body texts: the empty page's Add field, then Body text; the second through Edit list (the empty page's button is gone once there is a field).
     const pick = async (n, name = 'Body text') => {
       await page
         .getByRole('menuitem', { name })
@@ -1174,11 +1095,9 @@ async function checkNewList(width, height, label) {
       problems.push(`${label}: Edit list does not show two fields with a switch each`);
     await edit.locator('[aria-label="Close"]').first().click();
     await page.waitForTimeout(300);
-    // Two fields added and still nothing committed; the line under the title says the version is kept, and the bar has Save changes.
     if (commits.length) problems.push(`${label}: a field was committed before the Save (${commits.length} commits)`);
     const line = await page.evaluate(() => document.body.innerText);
     if (!/Saving…|Saved|Not saved/.test(line)) problems.push(`${label}: no line says whether the waiting version is kept`);
-    // Leaving asks first, as it does for a page: Save or Discard; Esc stays.
     await page.evaluate(() => (location.hash = '#lists'));
     await page
       .getByRole('button', { name: 'Discard' })
@@ -1187,10 +1106,8 @@ async function checkNewList(width, height, label) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     if (await page.evaluate(() => location.hash !== '#list/zz-fresh-list')) problems.push(`${label}: Esc did not stay on the unsaved list`);
-    // The Save: exactly one commit, with the list and both fields.
     const save = async () => {
       await page.locator('.mo-editor-save-bar').getByRole('button', { name: /^Save/ }).click();
-      // The first Save asks whether to send notifications.
       await page
         .getByRole('button', { name: 'Cancel' })
         .click({ timeout: 3000 })
@@ -1205,7 +1122,6 @@ async function checkNewList(width, height, label) {
     const definition = JSON.parse(decoded(made?.content) || '{}');
     if (definition.fields?.length !== 2 || definition.fields.some((f) => f.kind !== 'text'))
       problems.push(`${label}: the commit does not have the list with both fields (${made?.content})`);
-    // The list is the testimonials' page now: `Add item` opens an item's page with both fields as text fields; Save writes one file with both values.
     await page.getByLabel('Add item').first().click();
     await page
       .getByLabel('Body text 2', { exact: true })
@@ -1228,7 +1144,6 @@ async function checkNewList(width, height, label) {
       .catch(() => problems.push(`${label}: the item does not show in the list`));
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       problems.push(`${label}: the list page scrolls sideways with two fields`);
-    // It shows under Lists and in Rows from.
     await page.evaluate(() => (location.hash = '#lists'));
     await page
       .getByText('ZZ Fresh list')
@@ -1239,7 +1154,6 @@ async function checkNewList(width, height, label) {
     const allPaths = commits.flatMap((c) => c.changes.map((x) => x.path));
     if (!allPaths.some((p) => p.endsWith('src/data/zz-fresh-list/_list.json')))
       problems.push(`${label}: the Save did not commit the definition (${allPaths})`);
-    // Rows from offers it: a list typed on a new page, its dynamic settings, the choice of lists.
     await page.evaluate(() => (location.hash = '#new/pages'));
     await page.waitForSelector('.ProseMirror');
     await page.click('.ProseMirror');
@@ -1253,7 +1167,7 @@ async function checkNewList(width, height, label) {
     await pressTool(page, 'Fill from a list');
     const panel = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').filter({ hasText: 'Dynamic list' }).first();
     await panel.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the dynamic settings did not open`));
-    await panel.getByRole('switch', { name: 'Dynamic list' }).click(); // Rows from shows only with Dynamic list On
+    await panel.getByRole('switch', { name: 'Dynamic list' }).click();
     await panel.locator('button.mo-text-field__input').first().click();
     await page
       .getByText('ZZ Fresh list', { exact: true })
@@ -1261,11 +1175,8 @@ async function checkNewList(width, height, label) {
       .last()
       .waitFor({ timeout: 5000 })
       .catch(() => problems.push(`${label}: the new list is not offered under Rows from`));
-    // Picked, the block's parts name the list's fields: with no title field the first body text is the top line and the second the bottom line; the
-    // bottom line can be set to the first body text (this block only), and no image or other kind is offered for it.
     await page.getByText('ZZ Fresh list', { exact: true }).locator('visible=true').last().click();
     const part = (name) => page.getByRole('button', { name: new RegExp(`^${name}:`) }).first();
-    // On a phone the dynamic settings are a sheet over the block: close it to reach the parts.
     if (phone)
       await page
         .locator('dialog[open] [aria-label="Close"]')
@@ -1286,7 +1197,6 @@ async function checkNewList(width, height, label) {
     await field.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: the Supporting text choice did not open`));
     await field.locator('button.mo-text-field__input').first().click();
     const offered = await page.evaluate(() => {
-      // The open choice is labelled with the field's name (Field shown), as a menu or a sheet of options.
       const choices = [...document.querySelectorAll('[aria-label="Field shown"]')].flatMap((m) =>
         [...m.querySelectorAll('[role="menuitem"], [role="option"], [role="menuitemradio"], li')].map((o) => o.textContent.trim()),
       );
@@ -1294,9 +1204,7 @@ async function checkNewList(width, height, label) {
     });
     if (!offered.includes('Body text') || !offered.includes('Body text 2') || offered.includes('Image'))
       problems.push(`${label}: the Supporting text offers the wrong fields (${offered})`);
-    // A field added and then an item saved: one commit with the definition and the item (nothing was committed for the field).
     await page.evaluate(() => (location.hash = '#list/zz-fresh-list'));
-    // The page typed above is not saved: leaving it asks.
     await page
       .getByRole('button', { name: 'Discard' })
       .click({ timeout: 3000 })
@@ -1327,7 +1235,6 @@ async function checkNewList(width, height, label) {
   }
 }
 
-/** A list row's heading is the same colour as the section's heading and text, on every section colour, light and dark, on a phone and a computer; its icon and arrow too (and the supporting text on a coloured section; on Surface it is the quieter, as the section's other secondary text). */
 async function checkListRowColors() {
   for (const scheme of ['light', 'dark']) {
     for (const width of [375, 1280]) {
@@ -1370,13 +1277,11 @@ async function checkListRowColors() {
   }
 }
 
-/** The marks of a check list in a text (`- [x]`) keep 3:1 (WCAG, a graphic) against their section, on every section colour, light and dark, in the editor and on the site. */
 async function checkChecklistMarks() {
   for (const scheme of ['light', 'dark']) {
     for (const width of [375, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
       page.on('pageerror', (e) => problems.push(`${width}px ${scheme} check list: ${e.message}`));
-      // The editor: one page with a check list in a section of each colour.
       const path = 'src/content/pages/check-list-marks.md';
       const text = ['surface', 'primary', 'secondary', 'tertiary']
         .map(
@@ -1404,7 +1309,6 @@ async function checkChecklistMarks() {
           problems.push(
             `${width}px ${scheme} check list in the editor: the check mark on a ${color} section has contrast ${ratio.toFixed(2)}:1, below 3`,
           );
-      // The site: the markup the site's text has, in each section class.
       await page.goto(`${site}/`);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
@@ -1429,14 +1333,11 @@ async function checkChecklistMarks() {
   }
 }
 
-/** The List "expand" kind on the built site (the Expandable list marked as a FAQ on /blocks/), 375 and 1280 px: a <ul class="mo-list mo-list__expand"> of <li><details name><summary> items (a row of 48 px or more, a corner of 16 px on the list), the closed caret has no container and the open one turns over and gets one while the headline keeps its colour (Material's "Expandable list" tokens), one row open at a time, Space on the focused summary opens it and the focus ring is 3 px, nothing scrolls sideways. */
 async function checkExpandList(width, height) {
   const label = `${width}px List expand`;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  // The segmented design (the segmented Expandable list) has the 16 px corner on its list; the plain design is the rows on the page, and
-  // edge to edge on a phone with no corner (checkListLeftEdge), so it is not the one measured here.
   const list = page.locator('ul.mo-list.mo-list__expand.mo-block-accordion__segmented:has(> li:nth-child(2))').first();
   if (!(await list.count())) {
     problems.push(`${label}: no segmented List with expand and two items on the Blocks pages`);
@@ -1477,7 +1378,6 @@ async function checkExpandList(width, height) {
     problems.push(`${label}: the open caret has not turned over (${open.iconRotate})`);
   if (open.headColor !== closed.headColor)
     problems.push(`${label}: the headline changes colour when open (${closed.headColor} to ${open.headColor})`);
-  // One at a time (the same name), and the keyboard: Space on the focused summary of the second item opens it and closes the first.
   await second.locator('summary').focus();
   await page.keyboard.press('Space');
   await page.waitForTimeout(700);
@@ -1490,11 +1390,7 @@ async function checkExpandList(width, height) {
   await page.close();
 }
 
-/** Owner, 14 Nov 2026: "Content is always open. All other sections are closed on load." A page's and a post's form, new and
- * saved, opens with Content open and with no heading to fold it, and every other section (settings, search engines,
- * social media, history) folded, on a phone and a computer (width, height). */
 async function checkSectionsOnLoad(width, height) {
-  // A saved page and post: the site's first of each (the demo's, the starter's).
   const saved = ['pages', 'blog'].flatMap((list) => {
     const dir = `src/content/${list}`;
     const first = existsSync(dir)
@@ -1536,9 +1432,6 @@ async function checkSectionsOnLoad(width, height) {
   }
 }
 
-/** `Show more` and the text button under the last row (`button`) of a list with a row limit stand on one row (375, 768 and 1280 px), on the demo's Lists page
- * (/blocks/lists/, "List with a row limit"): the same top, side by side without overlap, no 2 rem of space under each (the row has the spacing once), and the
- * row wraps when it is too narrow for both (owner, 17 Nov 2026: "If there is two buttons they should be on a row"). */
 async function checkListButtonsRow(width) {
   const label = `${width}px list buttons row`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -1590,8 +1483,6 @@ async function checkListButtonsRow(width) {
   await page.close();
 }
 
-/** An open item of a plain Expandable list has the segmented design's item surface, and a closed one has none (375, 768 and 1280 px, the demo's Lists page): no line is
- * drawn above an open item or under it (owner, 17 Nov 2026: "A plain design list item that is open should have a bg color"). */
 async function checkOpenPlainExpand(width) {
   const label = `${width}px open plain expand item`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -1631,7 +1522,6 @@ async function checkOpenPlainExpand(width) {
     if (li.open && li.bg !== segmentedSurface)
       problems.push(`${label}: the open item's surface is ${li.bg}, not the segmented design's ${segmentedSurface}`);
     if (!li.open && li.bg !== clear) problems.push(`${label}: closed item ${i + 1} has a surface (${li.bg})`);
-    // The line above the open item is its own (clear), and its surface covers the line of the item under it (a shadow of its colour).
     if (li.open && li.line !== clear) problems.push(`${label}: the open item has a line above it (${li.line})`);
     if (li.open && !li.shadow.includes(segmentedSurface.replace('rgb(', '').replace(')', '')))
       problems.push(`${label}: the open item does not cover the line of the item under it (${li.shadow})`);
@@ -1640,9 +1530,6 @@ async function checkOpenPlainExpand(width) {
   await page.close();
 }
 
-/** The look of the lists in columns (900 and 1280 px, the demo's Lists page): the dividers of a plain Expandable list are between its rows, none above the first row's items and none against
- * an open item, and the corners of a segmented list are the list's (16 px) on its first and last rows' items and small between rows, in each number of columns (owner, 17 Nov 2026:
- * "There are dividers that shouldn't be there and corners that does not have the right radius"). */
 async function checkListColumnsLook(width) {
   const label = `${width}px lists in columns`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -1668,7 +1555,6 @@ async function checkListColumnsLook(width) {
   });
   if (!columns) problems.push(`${label}: no segmented List with three rows and Columns on`);
   else {
-    // Rows by column: two columns (item 1, 3 / item 2) from 760 px, three (one row) from 1128 px.
     const big = '16px';
     const small = '4px';
     const want =
@@ -1714,11 +1600,6 @@ async function checkListColumnsLook(width) {
   await page.close();
 }
 
-/** A list item is as many lines as it has text (Material 3, Lists: Specs, "One-line lists" 56 dp, "Two-line lists" 72 dp; Guidelines, "Label text only" and "Label text with
- * supporting text"; owner, 25 Nov 2026: "List items only with one line should not be styled like it has two"). In the editor's lists (the pages list, the posts list, Settings, the main
- * menu's lists, the start screen's "Continue" rows) every item measured in a real browser: with no text under its headline it is 56 dp (the density's step added) and has no empty
- * supporting element (a blank or non-breaking space is none), its headline and its trailing icon or count are in the middle of it (a pixel allowed); with a supporting text it is
- * at least 72 dp and its trailing part is in the middle of its first two lines, not higher. */
 async function checkListItemLines(width, height) {
   const label = `${width}px list item lines`;
   const phone = width < 600;
@@ -1783,17 +1664,11 @@ async function checkListItemLines(width, height) {
   await page.close();
 }
 
-/** The pages and posts lists (B18, plan 0.19.7): each page or post is one row (`.mo-list__item-container`) in an M3 Expressive segmented list
- * (`.mo-list__segmented`, 2 dp gap, 16 dp outer and 4 dp inner corners, no inset dividers), with a square leading image of 8 dp corners, or (no image)
- * the first letters of its title in an Avatar of the same size (Task 24, 0.19.8) and no grey tile, one supporting line naming its versions
- * (`Published`, `Published · Draft`, `Draft`, `Scheduled …`), no trailing icon unless Hidden (`visibility_off`, named `Hidden`), and in the menu tree
- * the drop-down rightmost (`aria-expanded`, named `Show subpages of …`). */
 async function checkPageRowsList(width, height) {
   const label = `${width}px pages and posts rows`;
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  // A site is not the demo: the menu tree needs a page with subpages, which only the demo's menu has. A site whose menu has none gets one made here, in memory.
   const MENU_FILE = 'src/data/menu.json';
   let menu = { enabled: true, items: [] };
   try {
@@ -1856,7 +1731,6 @@ async function checkPageRowsList(width, height) {
             (el.querySelector('.mo-editor-library-under-status') ?? el.querySelector('.mo-list__item-supporting'))?.textContent?.trim() ??
             '',
           icons: [...el.querySelectorAll('[role="img"][aria-label]')].map((i) => i.getAttribute('aria-label')),
-          // A segmented list draws no ::before divider line between rows.
           divider:
             li && li.previousElementSibling
               ? (() => {
@@ -1884,7 +1758,6 @@ async function checkPageRowsList(width, height) {
       if (ul.bottomInner != null && Math.abs(ul.bottomInner - 4) > 0.5)
         problems.push(`${label}, ${hash}: segmented list bottom inner radius is ${ul.bottomInner} px, not 4`);
     }
-    // Every placeholder avatar has the same light colour and the same letter colour (Task 24, owner 27 Nov 2026).
     const looks = new Set(rows.filter((r) => r.letters).map((r) => `${r.letters.bg} / ${r.letters.ink}`));
     if (looks.size > 1) problems.push(`${label}: ${hash} letters avatars have ${looks.size} different colours (${[...looks].join('; ')})`);
     const links = rows.map((r) => r.href).filter(Boolean);
@@ -1919,7 +1792,6 @@ async function checkPageRowsList(width, height) {
       problems.push(`${label}: "${name}" does not open to "Hide subpages of …" (${now}, ${after})`);
     break;
   }
-  // The menu tree: segmented lists, and a subpage's leading edge is 20 dp right of its parent's (an inline padding once replaced the container's own start padding, so the step was 4 dp).
   const asMenu = page.getByRole('button', { name: 'Show as menu' });
   if (await asMenu.count()) await asMenu.first().click();
   await page.waitForTimeout(500);
@@ -1948,11 +1820,8 @@ async function checkPageRowsList(width, height) {
     else if (Math.abs(edges.child - edges.parent - 20) > 1)
       problems.push(`${label}: a subpage's leading edge is ${edges.child - edges.parent} dp right of its parent's, not 20`);
   }
-  // With the Google button on, a tap on a score ring opens the page at "Search engines" (the ring needs an area of its own and must
-  // sit above the leading slot's tap area, or the tap goes to the row's link and the page opens at its top).
   await page.evaluate(() => (location.hash = '#list/pages'));
   await page.waitForSelector('main .mo-editor-section .mo-list__item-container', { state: 'attached', timeout: 30_000 }).catch(() => {});
-  // The flat list (not the menu tree above): its rows can be selected, which puts a tap area over the leading slot.
   await page
     .getByRole('button', { name: 'Show as a list' })
     .click({ timeout: 3000 })
@@ -1984,7 +1853,6 @@ async function checkPageRowsList(width, height) {
   } else problems.push(`${label}: no score ring shows with the Google button on`);
   if (madeMenu) removeVirtualFile(MENU_FILE);
   await page.close();
-  // In Danish (the editor follows the browser's language) the lines name the versions in Danish. The demo has no page with a waiting draft, so "Udgivet · Kladde" (the two words joined by " · " in `versionsOf`) is tested by hand.
   const da = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'da-DK' });
   da.on('pageerror', (e) => problems.push(`${label} (da-DK): ${e.message}`));
   await openEditor(da, site);
@@ -2003,9 +1871,6 @@ async function checkPageRowsList(width, height) {
   await da.close();
 }
 
-/** The store gallery's accessibility ring (#appearance/theme-store; M3 Progress indicators, Specs: "Thickness: Default (4dp)" and "Track thickness: Fixed (4dp)"):
- * the fixture store (STORE_CATALOG in scripts/built-site.mjs, which a Preview gets with `/editor/?store=scores`) has one theme with a score and one without. The scored
- * one shows a ring with that value and a stroke of 4 px at 1x (track and indicator); the unscored one shows none. */
 async function checkStoreGalleryRing(width, height, scheme) {
   const label = `${width}px ${scheme} store gallery ring`;
   const phone = width < 600;

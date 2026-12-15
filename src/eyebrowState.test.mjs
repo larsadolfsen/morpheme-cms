@@ -1,4 +1,3 @@
-// Tests for src/eyebrowState.mjs: where the labels are in the document, and the keys in a label. Run: node --test packages/editor/lib/*.test.mjs packages/editor/src/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema } from '@milkdown/kit/prose/model';
@@ -18,7 +17,6 @@ const schema = new Schema({
   },
 });
 const node = (type, text, attrs) => schema.node(type, attrs, text ? [schema.text(text)] : []);
-// A label (0–7), its heading (7–14) and a paragraph (14–17).
 const labelled = () => schema.node('doc', null, [node('eyebrow', 'Label'), node('heading', 'Title'), node('paragraph', 'x')]);
 const stateAt = (doc, pos) => EditorState.create({ doc, selection: TextSelection.create(doc, pos) });
 
@@ -48,7 +46,6 @@ test('Enter elsewhere is not the label’s', () =>
     false,
   ));
 
-// A view as the menu uses it: its state, and dispatch.
 const viewOf = (state) => ({
   state,
   dispatch(tr) {

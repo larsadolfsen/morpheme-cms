@@ -1,6 +1,3 @@
-// The themes the Theme store lists for a search, a state filter and an order (pure).
-// Exposes filterThemes(list, { query, state, sort, installed, compare }); used by ThemeStoreScreen.tsx.
-
 /**
  * @template {{ id: string, name: string, words: string }} T
  * @param {T[]} list

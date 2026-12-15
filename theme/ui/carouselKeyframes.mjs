@@ -1,5 +1,3 @@
-// Which samples of a carousel item's shape the scroll-driven keyframes keep (carouselLayout.ts, drive()). Plain JavaScript so it is tested without a build (carouselKeyframes.test.mjs).
-
 /**
  * The samples a straight line between them does not give: `values[n]` is the item's channels (shift, inset, fade) with the row scrolled to sample n. A line is run from the last kept sample
  * (the anchor) as far as every sample between stays within `tolerance` of it; the sample before the first one that does not fit is kept. The two ends are always kept.
@@ -16,7 +14,6 @@ export function keptSamples(values, tolerance) {
   let low = new Array(channels).fill(-Infinity);
   let high = new Array(channels).fill(Infinity);
   for (let n = 2; n < values.length; n++) {
-    // The sample before n is now between the anchor and n.
     const m = n - 1;
     for (let c = 0; c < channels; c++) {
       const run = m - anchor;

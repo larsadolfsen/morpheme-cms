@@ -1,4 +1,3 @@
-// Tests for theme/ui/longPressRules.mjs: mouse ignored, a move of more than 10 px cancels, the click after a fired press is swallowed, a tap selects while selecting. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canPress, secondFinger, movedAway, clickAfter, edgeScroll } from './longPressRules.mjs';

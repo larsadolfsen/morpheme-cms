@@ -17,7 +17,6 @@ const view =
   };
 const answer = (status, body) => async () => ({ status, text: async () => body });
 const BASE = 'https://staging.example.test';
-/** Answers by address: `routes` maps a path to a status (200 by default) or an Error to throw; the version file answers V. */
 const route =
   (routes = {}) =>
   async (url) => {
@@ -130,7 +129,6 @@ test('check.yml: the gate job runs on the Release PR only and `check` waits for 
   assert.match(y, /needs: \[[^\]]*release-gate[^\]]*\]/);
 });
 
-// next trails main by commits (plan 2026-11-22-release-gate-unshipped-commits.md)
 const EMPTY_CS = '---\n---\n';
 const trailing = (files, o = {}) => ({
   npmView: view({ gitHead: OTHER }),
@@ -186,7 +184,6 @@ test('trailing: any shipped or release-relevant path blocks and is named', async
 });
 
 test('trailing: a deleted shipped file and a rename from docs/ into src/ block', async () => {
-  // Both names of a rename are listed, so the new name blocks; a deletion lists the old name.
   assert.equal((await trail([{ path: 'lib/gone.mjs' }])).ok, false);
   const r = await trail([{ path: 'docs/a.md' }, { path: 'src/a.md' }]);
   assert.match(r.problems[0], /changed src\/a\.md since/);

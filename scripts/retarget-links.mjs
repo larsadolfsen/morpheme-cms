@@ -1,9 +1,3 @@
-// One-off helper, run by an agent per site and committed as a normal change (not a command of bin/morpheme.mjs): rewrites a
-// site's own links to a renamed public address (`/blog/kategori/x/` to `/blog/tags/x/`) in src/content/** and src/data/**.  // language-ok: an old public address
-// The Worker (worker/movedAddresses.js) redirects the old address anyway, so this is optional; it saves one hop.
-// Run in the site's folder: node node_modules/@morphemecms/cms/scripts/retarget-links.mjs [--dry-run] [--only <old prefix>]... [--domain <domain>]
-// The renames come from MOVED_PREFIXES in worker/movedAddresses.js, the list the Worker redirects with: one source.
-// Idempotent: a second run finds nothing to replace. Depends on lib/retarget.mjs and worker/movedAddresses.js.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { retargetPrefix } from '../lib/retarget.mjs';
@@ -29,9 +23,7 @@ export function domainOf(root) {
     try {
       const m = /\bdomain:\s*['"`]([^'"`]+)['"`]/.exec(readFileSync(join(root, file), 'utf8'));
       if (m) return m[1];
-    } catch {
-      /* no such file */
-    }
+    } catch {}
   }
   return '';
 }

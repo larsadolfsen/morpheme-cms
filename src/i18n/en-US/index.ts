@@ -1,5 +1,3 @@
-// The editor's texts in English (United States), by the part of the editor they are in: the reference the other
-// languages translate (Messages); ../index.ts picks one.
 import { advanced } from './advanced';
 import { app } from './app';
 import { apps } from './apps';

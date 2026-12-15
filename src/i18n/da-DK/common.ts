@@ -9,10 +9,8 @@ export const common: Messages['common'] = {
   progressAt: (label, percent) => `${label} ${percent} %`,
   cancel: 'Annuller',
   close: 'Luk',
-  /** The handle at the top of a sheet on a phone (SheetTitle), for screen readers. */
   sheetTaller: 'Gør arket højere',
   sheetSmaller: 'Gør arket lavere',
-  /** The frame around a block as it looks on the site (Preview). */
   preview: 'Forhåndsvisning',
   edit: 'Rediger',
   remove: 'Fjern',
@@ -120,7 +118,6 @@ export const common: Messages['common'] = {
     blockSettings: 'Blokindstillinger',
     apps: 'Apps',
     editorParts: 'Komponenter',
-    /** Under Indstillinger: the redirects and the site's own parts (#seo, Library.tsx Seo). */
     seo: 'Søgemaskineoptimering',
     redirects: 'Videresendelser',
     account: 'Konto',

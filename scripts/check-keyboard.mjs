@@ -1,12 +1,3 @@
-// The keyboard check of the built editor (WCAG 2.2 AA: 2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 2.4.11, 3.2.1; plan `docs/superpowers/plans/2026-11-20-0-19-3-keyboard.md`).
-// It walks every editor screen with Tab at 1280 and 390 px (scripts/keyboard.mjs) and the main flows A to I by keyboard (scripts/keyboard-flows.mjs; A, B and
-// F also at 375 px), and fails on a problem that scripts/keyboard-allowlist.json does not hold and on an entry that no longer matches, so the list only shrinks.
-// In CI the same walk and flows run inside the `screens` shards (units `screens 390`, `screens 1280` and `checkKeyboardFlows`, scripts/screens/start-screens.mjs);
-// this command is the same check on its own, for working on it. Run on the built site: npm run build, then npm run check:keyboard (it runs from .morpheme/demo/site).
-//   --flows        only the flows            --screens  only the Tab walk
-//   --only a,b     only these screens (`settings,global/header`), or these flows with --flows (`A,F`); a part run does not look for stale entries
-//   --list         prints what is found as allowlist entries (reasons "TODO"), to write or check the list; changes nothing.
-// KEYBOARD_TRACE=1 prints each flow's steps.
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -27,7 +18,6 @@ const only = value('only')?.split(',').filter(Boolean) ?? null;
 const doScreens = !flag('flows');
 const doFlows = !flag('screens');
 
-/** Where the editor's screens start: the start screen, and the places whose screens are a step further down; their `#` links are followed two steps. */
 const STARTS = [
   '',
   'settings',
@@ -51,7 +41,6 @@ const found = new Set();
 const ran = new Set();
 
 if (doScreens) {
-  // The widths and the language of the units `screens 390` and `screens 1280`, so a finding is the same here and in the shards.
   for (const [width, height] of [
     [1280, 900],
     [390, 844],
@@ -93,7 +82,6 @@ if (doFlows) {
       problems.push(...(flag('list') ? [] : judge(findings, place, viewportOf(width))));
     }
   }
-  // The site, not the editor (`--only site` runs it alone).
   if (!only || !doScreens || only.includes(SITE_FLOW)) {
     for (const width of [1280, 375]) {
       const { findings, errors } = await runSiteFlow(browser, site, width);
@@ -112,7 +100,6 @@ if (flag('list')) {
   console.log(JSON.stringify(entriesOf(found), null, 2));
   process.exit(0);
 }
-// A whole run also finds the entries of a screen or flow that was never run (a screen that is gone): they are stale too.
 if (!only && doScreens && doFlows) {
   for (const key of allowedKeys(readAllowlist()).keys()) {
     const place = key.split('\t')[1];

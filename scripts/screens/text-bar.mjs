@@ -16,19 +16,15 @@ import {
 import { previewReference } from './support/icon-pack.mjs';
 import { barOrMore, barTools, menusSettled, openStyleMenu, pressInsert } from './support/shared.mjs';
 
-/** The bar has no divider (owner decision, 14 Nov) and Undo, Redo and Insert block stand at its right end in that order, then the ⋮ when there is one: `names` are the bar's buttons left to right,
- * `ends` the right edge of the last button and `edge` the bar's. Returns a problem text, or ''. */
 function rightEndProblem(names, ends, edge, hasDivider) {
   if (hasDivider) return 'the bar has a divider';
   const tail = names.at(-1) === 'More' ? names.slice(-4, -1) : names.slice(-3);
   if (tail.join() !== 'Undo,Redo,Insert block') return `Undo, Redo, Insert block are not the right end of the bar (${names.join(', ')})`;
-  // M3: a minimum outside padding of 16 dp: the bar's 8 dp padding and the last tool's 8 dp gap (less the box's 1 px edge).
   if (edge - ends < 14 || edge - ends > 17)
     return `the last button is ${(edge - ends).toFixed(1)} px from the bar's right edge, not about 15 (16 dp less the 1 px edge)`;
   return '';
 }
 
-/** The icons of the menus that are open (`[role=menu]`) that are not 20 x 20 px: a list of "<row>: <w> x <h>". */
 async function menuIconProblems(page) {
   await menusSettled(page);
   return page.evaluate(() => {
@@ -42,7 +38,6 @@ async function menuIconProblems(page) {
   });
 }
 
-/** The theme's small icon button in dp, as the editor measures it (MarkdownEditor.tsx, textBar.mjs ICON): Material 40, another theme its own. */
 const iconSizeOf = (page) =>
   page.evaluate(() => {
     const probe = document.createElement('span');
@@ -53,7 +48,6 @@ const iconSizeOf = (page) =>
     return w;
   });
 
-/** The text's one bar (docs/superpowers/specs/2026-11-13-contextual-toolbar-row-design.md, PR 1). On a phone, with the cursor in text: one bar, 44 dp tall, every button 44 x 44 dp, never scrolling, no divider, the text tools at the left (Bold, Italic, Text style, List: as many as fit beside the right group) and Undo, Redo, Insert block and the ⋮ at the right end (354 dp wide at 375 px, 352 inside: all four text tools on the bar and the ⋮ reads Alignment, Link, Color; at 360 px Lists is the first row in the ⋮); the ⋮ is a pop-up menu (not a sheet) inside the visible screen, with rows of 44 dp, which keeps the cursor and closes on Escape; Undo works; the bar has the same height idle; the Text style menu has at most 8 rows of 44 dp, a page's first heading offers Main heading, a blog post Heading and Subheading, a list item no heading rows and no Quote, a heading no list rows and no Quote. On a computer all tools are on the bar and there is no ⋮. */
 async function checkTextBar(width = 360) {
   const page = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   const label = `${width}px text bar`;
@@ -78,7 +72,6 @@ async function checkTextBar(width = 360) {
         buttonBox: button && button.getBoundingClientRect().toJSON(),
         height: bar.getBoundingClientRect().height,
         barWidth: bar.clientWidth,
-        // What the tools get (planBar): the client width less the bar's side padding.
         innerWidth: bar.clientWidth - parseFloat(getComputedStyle(bar).paddingLeft) - parseFloat(getComputedStyle(bar).paddingRight),
         names: buttons.map((b) => b.name),
         buttons,
@@ -95,13 +88,10 @@ async function checkTextBar(width = 360) {
   const inText = await readBar();
   const ended = rightEndProblem(inText.names, inText.lastRight, inText.barRight - 1, inText.divider);
   if (ended) problems.push(`${label}: ${ended}`);
-  // The bar is 354 dp wide at 375 px (352 inside its 1 dp edges, 10.5 dp from each edge), the page's margin less 5.5 dp each side, at every phone width.
-  // The text's box is an outlined card in the page's 16 dp grid margin (batch 9): 343 dp at 375 px, 341 inside its 1 dp edges.
   if (width === 375 && Math.abs(inText.barWidth - 341) > 0.6)
     problems.push(`${label}: the bar is ${inText.barWidth} px inside its edges, not 341`);
   if (width === 375 && Math.abs(inText.outer - 341) > 2.6) problems.push(`${label}: the bar is ${inText.outer} px wide, not 341`);
   const slots = Math.floor((inText.innerWidth + 8) / 48);
-  // M3's docked toolbar is 64 dp high (md.comp.toolbar.docked).
   if (inText.height < 64 || inText.height > 66)
     problems.push(`${label}: the bar is ${inText.height} px tall, not 64 (plus its 1 px edges)`);
   if (inText.scrolls || inText.pageScrolls) problems.push(`${label}: the bar or the page scrolls sideways`);
@@ -109,7 +99,6 @@ async function checkTextBar(width = 360) {
     problems.push(
       `${label}: a button of the bar is not M3's 40 dp icon button (or wider) (${inText.buttons.map((b) => `${b.name} ${b.width}x${b.height}`).join(', ')})`,
     );
-  // The ⋮ is Material Symbols' more_vert (three dots in a column, 24 dp: M3's small icon button), drawn by the icon system, not Phosphor's.
   const dots = await page.evaluate(() => {
     const svg = document.querySelector('.mo-editor-tools [aria-label="More"] svg');
     const r = svg?.getBoundingClientRect();
@@ -140,8 +129,6 @@ async function checkTextBar(width = 360) {
   if (inText.names.indexOf('Insert block') !== inText.names.length - 2)
     problems.push(`${label}: Insert block is not right before the ⋮ (${inText.names.join(', ')})`);
   {
-    // The text tools stand at the left in the owner's order (Bold, Italic, Text style, List), as many as the width budget lets in beside Undo, Redo,
-    // Insert block and the ⋮ (planBar, src/textBar.mjs); the first one that does not fit is in the ⋮.
     const labels = { bold: 'Bold', italic: 'Italic', style: 'Text style', list: 'List' };
     const plan = planBar({
       width: inText.innerWidth,
@@ -155,14 +142,12 @@ async function checkTextBar(width = 360) {
     if (got.join() !== want.join()) problems.push(`${label}: the bar has ${got.join()} at the left, not ${want.join()}`);
   }
   if (inText.groups.join() !== 'Text tools,Page tools') problems.push(`${label}: the groups are ${inText.groups.join()}`);
-  // Undo works.
   const typed = await page.locator('.ProseMirror').innerText();
   await page.keyboard.type(' more');
   await page.locator('.mo-editor-tools [aria-label="Undo"]').click();
   const undone = await page.locator('.ProseMirror').innerText();
   if (undone.length >= typed.length + ' more'.length) problems.push(`${label}: Undo on the bar did not take back the typing`);
   await page.locator('.ProseMirror').click();
-  // The ⋮ is a pop-up menu under its button, inside the screen, rows of 44 dp, and the cursor stays.
   const more = page.locator('.mo-editor-tools [aria-label="More"]');
   await more.click();
   await page.waitForSelector('[role=menu][aria-label="More"]', { timeout: 3000 });
@@ -193,12 +178,10 @@ async function checkTextBar(width = 360) {
   if (!menu.rows.some((x) => x.name === 'Align left'))
     problems.push(`${label}: the ⋮ menu's alignment row does not read just "Align left" (${menu.rows.map((x) => x.name)})`);
   if (menu.rows.some((x) => /^Insert/.test(x.name))) problems.push(`${label}: Insert block is in the ⋮ menu, not on the bar`);
-  // The ⋮ order (owner decision, 14 Nov): Alignment, Link, Color. Link is never on the phone bar.
   if (inText.names.includes('Link')) problems.push(`${label}: Link is on the bar; it belongs in the ⋮ (${inText.names.join(', ')})`);
   const rowAt = (n) => menu.rows.findIndex((x) => x.name === n);
   if (!(rowAt('Align left') >= 0 && rowAt('Align left') + 1 === rowAt('Link') && rowAt('Link') + 1 === rowAt('Color')))
     problems.push(`${label}: the ⋮ does not read Alignment, Link, Color in that order (${menu.rows.map((x) => x.name).join(', ')})`);
-  // On the bar the order is Bold, Italic, Text style, List (what fits, in that order).
   const wantFirst = ['Bold', 'Italic', 'Text style'];
   const gotFirst = inText.names.filter(
     (n) => ['Bold', 'Italic', 'Link'].includes(n) || n.startsWith('Text style') || n === 'List' || n.startsWith('List:'),
@@ -208,7 +191,6 @@ async function checkTextBar(width = 360) {
   if (!menu.kept) problems.push(`${label}: the ⋮ took the cursor out of the text`);
   await page.keyboard.press('Escape');
   if (await page.locator('[role=menu][aria-label="More"]').count()) problems.push(`${label}: Escape did not close the ⋮ menu`);
-  // A row of the ⋮ opens its own menu under the ⋮ button (the ⋮ menu closes); a tap on the ⋮ closes that menu and does not draw the ⋮ menu behind it.
   await more.click();
   await page
     .locator('[role=menu][aria-label="More"] [role^=menuitem]')
@@ -229,7 +211,6 @@ async function checkTextBar(width = 360) {
     .waitForSelector('[role=menu][aria-label="More"]', { timeout: 3000 })
     .catch(() => problems.push(`${label}: the ⋮ does not open its menu again`));
   await page.keyboard.press('Escape');
-  // With the keyboard open (a short screen) the menu stays inside what is visible and scrolls.
   await page.setViewportSize({ width, height: 420 });
   await page.waitForTimeout(300);
   await more.click();
@@ -248,7 +229,6 @@ async function checkTextBar(width = 360) {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width, height: 740 });
   await page.waitForTimeout(200);
-  // The Text style menu: one button, at most 8 rows of 44 dp, a page's first heading is Main heading.
   const rowsOf = async () => {
     await menusSettled(page);
     return page.evaluate(() =>
@@ -266,11 +246,8 @@ async function checkTextBar(width = 360) {
     problems.push(`${label}: the Text style menu has ${style.length} rows or one is under 44 dp`);
   if (!style.some((x) => x.name === 'Main heading') || style.some((x) => x.name === 'Subheading'))
     problems.push(`${label}: a page's first heading should offer Main heading only (${style.map((x) => x.name).join(', ')})`);
-  // A divider under the headings and another between the body styles and Quote, the same divider part.
   const styleIcons = await menuIconProblems(page);
   if (styleIcons.length) problems.push(`${label}: icons in the Text style menu are not 20 x 20 px (${styleIcons})`);
-  // The body styles draw an A with a number, the smallest the highest (Body small A3, medium A2, large A1); the bar's Text style button shows Aa
-  // (Material's match_case) while a body style is on; the other rows keep their own icons.
   const rowIcons = await page.evaluate(() =>
     Object.fromEntries(
       [...document.querySelectorAll('[role=menu] [role^=menuitem]')].map((x) => [
@@ -289,7 +266,6 @@ async function checkTextBar(width = 360) {
     const button = document.querySelector('.mo-editor-tools > * [aria-label^="Text style"], .mo-editor-tools [aria-label^="Text style"]');
     return button ? (button.querySelector('svg')?.getAttribute('data-icon') ?? 'none') : null;
   });
-  // At a width where Text style is in the ⋮ menu there is no bar button to read.
   if (buttonIcon !== null && buttonIcon !== 'match_case')
     problems.push(`${label}: the Text style button shows ${buttonIcon}, not Aa (match_case)`);
   for (const name of ['Main heading', 'Quote'])
@@ -306,7 +282,6 @@ async function checkTextBar(width = 360) {
     );
   for (const name of ['Body small', 'Body medium', 'Body large', 'Quote'])
     if (!style.some((x) => x.name === name)) problems.push(`${label}: the Text style menu lacks ${name}`);
-  // In a heading: no Quote, no list rows (on the bar's ⋮ or the List menu).
   await page
     .locator('[role=menu] [role^=menuitem]')
     .filter({ hasText: /^Main heading$/ })
@@ -323,14 +298,10 @@ async function checkTextBar(width = 360) {
   if ((await readBar()).names.some((n) => n === 'List' || n.startsWith('List:')))
     problems.push(`${label}: the List button is on the bar in a heading`);
   await page.keyboard.press('Escape');
-  // Idle: the cursor leaves the text; the fixed tools only, no divider, the same bar height, nothing scrolls.
   await page.evaluate(() => document.activeElement?.blur());
-  // The contextual tools slide out first (a ghost copy of them, which is not the bar's tools): idle is what is left when it is gone.
   await page.waitForFunction(() => !document.querySelector('.mo-editor-tools-ghost'), null, { timeout: 4000 });
   await page.waitForTimeout(100);
   const idle = await readBar();
-  // Idle: Preview, then Undo, Redo, Insert block at the right end, no divider and no ⋮ (a new page: no View on site).
-  // The helping-lines button is a spare tool: it is on the idle bar when there is room, else in the ⋮.
   const idleNames = idle.names.filter((n) => n !== 'Hide helping lines' && n !== 'Show helping lines');
   if (idleNames.join() !== 'Preview,Undo,Redo,Insert block')
     problems.push(`${label}: idle the bar has ${idle.names.join()}, not Preview, Undo, Redo, Insert block (and the helping-lines button)`);
@@ -339,7 +310,6 @@ async function checkTextBar(width = 360) {
   if (Math.abs(idle.height - inText.height) > 0.6)
     problems.push(`${label}: the bar is ${idle.height} px tall idle and ${inText.height} in text`);
   if (width !== 360) return void (await page.close());
-  // The bar's tools rest in one colour (the menu buttons too), and a menu button is never in the accent.
   await page.click('.ProseMirror');
   const colours = await page.evaluate(() => [
     ...new Set(
@@ -350,7 +320,6 @@ async function checkTextBar(width = 360) {
   ]);
   if (colours.length > 1) problems.push(`${width}px text toolbar: its tools rest in ${colours.length} colours (${colours.join(', ')})`);
   await page.close();
-  // A blog post: the first heading offers Heading and Subheading (H2, H3), no Main heading.
   const blog = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   blog.on('pageerror', (e) => problems.push(`${label} (blog): ${e.message}`));
   await openEditor(blog, site);
@@ -367,7 +336,6 @@ async function checkTextBar(width = 360) {
   await blog.close();
 }
 
-/** The editor's floating parts are placed by CSS anchor positioning (Menu and the tooltip in ui.tsx): a bar menu (Text style, at 375 touch, 768 and 1280) and a tooltip (768 and 1280, with the mouse) are open as popovers, inside the screen and next to the button that opened them. */
 async function checkAnchoredParts(width, height, touch) {
   const label = `${width}px anchored parts${touch ? ' (touch)' : ''}`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
@@ -383,7 +351,6 @@ async function checkAnchoredParts(width, height, touch) {
     const inside = m.left >= 7.5 && m.top >= 7.5 && m.right <= w - 7.5 && m.bottom <= h - 7.5;
     return { inside, next: (below >= -1 && below <= 12) || (above >= -1 && above <= 12), below, above };
   };
-  // The bar menu.
   await openStyleMenu(page);
   await page.waitForSelector('[role=menu]');
   await menusSettled(page);
@@ -404,7 +371,6 @@ async function checkAnchoredParts(width, height, touch) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   if (await page.locator('[role=menu]:popover-open').count()) problems.push(`${label}: Escape did not close the bar menu`);
-  // The tooltip, with the mouse.
   if (!touch) {
     const button = page.locator('.mo-editor-tools [aria-label="Bold"]:visible').first();
     await button.hover();
@@ -426,10 +392,6 @@ async function checkAnchoredParts(width, height, touch) {
   await page.close();
 }
 
-/** The bar moves with the theme's springs only (PR 3 of the contextual toolbar plan; spec section 4): the cursor going into the text slides the contextual tools in from the left
- * and pushes the main tools right (both animate, spatial fast: the theme's duration and curve, no own), the cursor leaving slides them out
- * (a ghost copy that is gone once it has finished) and the main tools back, a block after the text is a fade in place (effects), the bar's height
- * never moves, and with prefers-reduced-motion nothing is animated at all. `reduced`: the visitor asked for reduced motion. */
 async function checkBarSlide(width, reduced = false, height = 800) {
   const phone = width < 600;
   const label = `${width}px bar slide${reduced ? ' (reduced motion)' : ''}`;
@@ -448,7 +410,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
   const scheme = await page.evaluate(() => document.documentElement.dataset.motionScheme);
   const spring = SPRINGS[isMotionScheme(scheme) ? scheme : DEFAULT_SCHEME];
   const want = { spatial: springCss(spring.spatial.fast), effects: springCss(spring.effects.default) };
-  // Every animation the bar starts is recorded with its keyframes and timing.
   await page.evaluate(() => {
     window.__bar = [];
     const animate = Element.prototype.animate;
@@ -486,7 +447,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
   const isTheme = (a, kind) =>
     a.timing.duration === want[kind].duration && a.timing.easing === want[kind].easing && a.timing.easing.startsWith('linear(');
 
-  // The cursor leaves the text: the contextual tools slide out (a ghost copy) and the main tools slide back.
   await page.click('.ProseMirror');
   await page.waitForTimeout(600);
   await taken();
@@ -515,7 +475,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
   }
   steady(before, 'rest');
 
-  // The cursor goes into the text: the contextual tools slide in and push the main tools right.
   await taken();
   await page.click('.ProseMirror');
   await page.waitForFunction(() => document.querySelector('.mo-editor-tools-context'), null, { timeout: 4000 });
@@ -548,7 +507,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
   if (!rest.mainAtEnd) problems.push(`${label}: the fixed tools are not at the right end of the bar`);
   if (rest.transform !== 'none') problems.push(`${label}: the main tools keep a transform after the slide (${rest.transform})`);
 
-  // A block after the text: no second slide, the contextual tools fade in place with the theme's effects spring.
   await page.keyboard.type('Hello');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
@@ -572,7 +530,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
       problems.push(
         `${label}: the fade is not the theme's effects spring (${JSON.stringify(fades.map((a) => a.timing))}, wanted ${JSON.stringify(want.effects)})`,
       );
-    // A cross-fade: the new tools go from opacity 0 to 1 and a ghost copy of the old ones from 1 to 0, neither with a transform (the ghost is out of the row's flow).
     const fadeIn = fades.find((a) => !a.ghost && a.keyframes[0].opacity === 0 && a.keyframes.at(-1).opacity === 1);
     const fadeOut = fades.find((a) => a.ghost && a.keyframes[0].opacity === 1 && a.keyframes.at(-1).opacity === 0);
     if (!fadeIn) problems.push(`${label}: the new tools do not fade in (0 to 1) when the bar goes from the text to a block`);
@@ -584,9 +541,6 @@ async function checkBarSlide(width, reduced = false, height = 800) {
   await page.close();
 }
 
-/** The text bar is a width budget (src/textBar.mjs, owner requirement 14 Nov): at each width the bar does not overflow its box, leaves no gap as wide as the
- * next tool, draws every button at its declared width (TOOL_WIDTH), and the ⋮ menu holds exactly the text tools that are not on the bar. Returns
- * which text tools stand on the bar, for the report. */
 async function checkTextBarFit(width) {
   const label = `${width}px text bar fit`;
   const page = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: width < 600, isMobile: width < 600, locale: 'en-US' });
@@ -612,7 +566,6 @@ async function checkTextBarFit(width) {
       right: b.getBoundingClientRect().right,
     }));
     return {
-      // The inside width planBar gets: the client width less the bar's side padding.
       inner: el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight),
       barRight: el.getBoundingClientRect().right,
       scrolls: el.scrollWidth > el.clientWidth + 2,
@@ -662,7 +615,6 @@ async function checkTextBarFit(width) {
     problems.push(`${label}: the ⋮ menu holds ${inMenu.join() || 'no text tool'}, not the tools off the bar (${rest.join() || 'none'})`);
   if (!hasMore && rest.length) problems.push(`${label}: tools are off the bar and there is no ⋮ (${rest.join()})`);
   if (hasMore && !rest.length && !inMenu.length) {
-    // A ⋮ with no text tool in it is only allowed while Section settings or another row is in it.
   }
   if (rest.length && free >= toolWidth(rest[0], {}, icon) - 0.6)
     problems.push(`${label}: a gap of ${free} dp on the bar, the next tool (${rest[0]}) is ${toolWidth(rest[0], {}, icon)} dp`);
@@ -670,9 +622,6 @@ async function checkTextBarFit(width) {
   await page.close();
 }
 
-/** On a computer (1280 px, a bar of 478 dp) the text tools are at the left and Undo, Redo, Insert block at the right end, no divider, 44 dp tall. A page's
- * Preview (one save while writing, 3.3) does not fit beside all seven text tools: it is in the ⋮, which then takes a slot, so Color is in the ⋮ too;
- * every tool is on the bar or in the ⋮, and the ⋮ holds only what does not fit. */
 async function checkTextBarWide() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`1280px text bar: ${e.message}`));
@@ -697,7 +646,6 @@ async function checkTextBarWide() {
   });
   const endedWide = rightEndProblem(got.names, got.lastRight, got.barRight - 1, got.divider);
   if (endedWide) problems.push(`1280px text bar: ${endedWide}`);
-  // Every icon in the bar's menus is 20 x 20 px: Text style, List, Alignment and Color.
   for (const name of ['Text style', 'List', 'Alignment', 'Color']) {
     if (!got.names.some((n) => n === name || n.startsWith(`${name}:`))) continue;
     await page.locator(`.mo-editor-tools [aria-label^="${name}"]`).first().click();
@@ -729,7 +677,6 @@ async function checkTextBarWide() {
   for (const name of want)
     if (!got.names.some((n) => n === name || n.startsWith(`${name}:`)) && !rows.includes(name))
       problems.push(`1280px text bar: no ${name} on the bar or in the ⋮ (${got.names.join(', ')} | ${rows.join(', ')})`);
-  // 478 dp holds Bold, Italic, Text style, List and Alignment beside the fixed tools and the ⋮ (48 dp pitch); Link is the first row of the ⋮.
   for (const name of ['Bold', 'Italic', 'Text style', 'List', 'Alignment', 'Undo', 'Redo', 'Insert block'])
     if (!got.names.some((n) => n === name || n.startsWith(`${name}:`)))
       problems.push(`1280px text bar: ${name} is not on the bar (${got.names.join(', ')})`);
@@ -745,11 +692,6 @@ async function checkTextBarWide() {
   await page.close();
 }
 
-/** Preview and View on site are in the text's one bar (docs/superpowers/specs/2026-11-14-one-save-while-writing-design.md, 3.3 and 10; PR 4), on a
- * saved page: idle, Preview is a 44 dp button right before Undo; in the text it stays on the bar where every tool fits (1280) and is a row of the
- * ⋮ where the text tools fill the bar (375); View on site is always the ⋮'s last row and opens the page on the site; the page actions (the top
- * bar, the title row) have neither. Ctrl+S never opens the browser's save dialog (the key is taken) and sends the autosave at once, without
- * waiting for the moment after the last change. */
 async function checkPreviewInBar(width) {
   const phone = width < 600;
   const label = `${width}px Preview in the bar`;
@@ -777,7 +719,6 @@ async function checkPreviewInBar(width) {
     await page.waitForTimeout(200);
     return rows;
   };
-  // The page actions have no Preview and no View on site (only the bar, its ⋮ and, until PR 5, the floating bar may).
   const outside = await page.evaluate(() =>
     [...document.querySelectorAll('button, a')]
       .filter((el) => el.getClientRects().length && !el.closest('.mo-editor-tools, .mo-editor-save-bar, [role=menu], dialog'))
@@ -785,7 +726,6 @@ async function checkPreviewInBar(width) {
       .filter((name) => name === 'Preview' || name === 'View on the website'),
   );
   if (outside.length) problems.push(`${label}: the page actions still have ${outside.join(', ')}`);
-  // Idle: Preview, a 44 dp button, right before Undo.
   const idle = await names();
   if (idle[idle.indexOf('Undo') - 1] !== 'Preview') problems.push(`${label}: idle, Preview is not right before Undo (${idle.join(', ')})`);
   const size = await page
@@ -799,7 +739,6 @@ async function checkPreviewInBar(width) {
     const rows = await moreRows();
     if (rows.at(-1) !== 'View on the website') problems.push(`${label}: View on site is not the ⋮'s last row (${rows.join(', ')})`);
     if (rows.includes('Preview')) problems.push(`${label}: idle, Preview is in the ⋮ as well as on the bar`);
-    // View on site opens the page's address on the site in a new tab (window.open is recorded here: the site's own host is not served).
     await page.evaluate(() => {
       window.__opened = [];
       window.open = (...args) => (window.__opened.push(args), null);
@@ -810,7 +749,6 @@ async function checkPreviewInBar(width) {
     if (opened.length !== 1 || !String(opened[0][0]).includes('/zz-check-page') || opened[0][1] !== '_blank')
       problems.push(`${label}: View on site did not open the page in a new tab (${JSON.stringify(opened)})`);
   }
-  // In the text: on the bar while every text tool fits, else in the ⋮ (after Section settings, before View on site), as on a phone's bar.
   await page.click('.ProseMirror p');
   await page.keyboard.press('End');
   await page.waitForSelector('.mo-editor-tools button[aria-label="Bold"]', { timeout: 5000 }).catch(() => {});
@@ -825,7 +763,6 @@ async function checkPreviewInBar(width) {
     problems.push(`${label}: Preview comes before Section settings in the ⋮ (${rows.join(', ')})`);
   if (rows.at(-1) !== 'View on the website')
     problems.push(`${label}: in the text View on site is not the ⋮'s last row (${rows.join(', ')})`);
-  // Ctrl+S: the browser's own save is never asked (the key's default is prevented), and the autosave goes out at once (not after 1.9 s).
   await page.click('.ProseMirror p');
   await page.keyboard.press('End');
   await page.evaluate(() => {
@@ -844,13 +781,11 @@ async function checkPreviewInBar(width) {
   await page.close();
 }
 
-/** `Discard` and `Discard draft` in the page form's Danger section (375, 768, 1280), never in the bar: the bar holds Save (outlined) and Publish in one row; the section's row (`Discard` after an edit, `Discard draft` with a saved draft) asks first (no control focused, Cancel keeps everything), and the confirm goes back to the published version: the saved draft is removed in a commit, undo starts again, the message shows, and the buttons are as with no changes. */
 async function checkDiscardInBar(width) {
   const phone = width < 600;
   const label = `${width}px Discard in the bar`;
   const page = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  // Made for this unit only: a draft left in the site would show in the start screen's drafts card of the other checks.
   virtualFile('src/content/pages/zz-discard-plain.md', `---\ntitle: "Discard plain"\n---\n\n# Discard plain\n\nPublished text.\n`);
   virtualFile('src/content/pages/zz-discard-waiting.md', `---\ntitle: "Discard waiting"\n---\n\n# Discard waiting\n\nPublished text.\n`);
   virtualFile(
@@ -889,7 +824,6 @@ async function checkDiscardInBar(width) {
     commits.length = 0;
     await page.goto(`${site}/editor/#${path}`);
     await page.waitForSelector('.ProseMirror p', { timeout: 30_000 });
-    // Published with no changes and no draft: no bar. With a draft: Discard enabled before any edit.
     if (!draft) {
       if (await bar.count()) problems.push(`${at}: a published page with no changes has a bar`);
       await page.click('.ProseMirror p');
@@ -900,26 +834,21 @@ async function checkDiscardInBar(width) {
     const names = (await rows()).map((b) => b.name).filter((n) => n !== 'Preview');
     const want = draft ? ['Publish'] : ['Save', 'Publish'];
     if (names.join() !== want.join()) problems.push(`${at}: the bar has ${names.join(', ')}, not ${want.join(', ')}`);
-    // The row that discards is in Danger: `Discard draft` for a saved draft, `Discard` for unsaved edits.
     const rowName = draft ? 'Discard draft' : 'Discard';
-    // Danger is folded on load: open it first.
     const toggle = danger.locator('button.mo-list__item-expand-button');
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     const discard = danger.getByRole('button', { name: rowName, exact: true });
     if (!(await discard.count())) problems.push(`${at}: Danger has no ${rowName}`);
     else if (await discard.isDisabled()) problems.push(`${at}: ${rowName} is disabled though there is something to discard`);
-    // One row, nothing clipped, 48 dp targets.
     const geometry = await rows();
     if (geometry.some((b) => Math.abs(b.y - geometry[0].y) > 1)) problems.push(`${at}: the buttons wrap (${JSON.stringify(geometry)})`);
     if (geometry.some((b) => b.x < 0 || b.right > width + 0.5)) problems.push(`${at}: a button is clipped (${JSON.stringify(geometry)})`);
-    // As high as the other buttons of the bar (the editor's density gives every button 40 dp; a bigger one would be a variant of its own).
     const save = geometry.find((b) => b.name === 'Save');
     const publish = geometry.find((b) => b.name === 'Publish');
     if (save && publish && Math.abs(save.h - publish.h) > 0.5) problems.push(`${at}: Save is ${save.h} dp high, Publish ${publish.h}`);
     const order = geometry.map((b) => b.name).filter((n) => n !== 'Preview');
     if (order.join() !== want.join()) problems.push(`${at}: the buttons run ${order.join(', ')}`);
 
-    // Cancel keeps everything, and the focus is on the dialog's first control when it opens (Material 3).
     await tap(discard);
     await dialog.waitFor({ timeout: 5000 });
     if (!(await dialog.innerText()).includes('goes back to its published version'))
@@ -936,7 +865,6 @@ async function checkDiscardInBar(width) {
     if (commits.length) problems.push(`${at}: Cancel committed`);
     if (!draft && !(await text()).includes('typed here')) problems.push(`${at}: Cancel lost the edit`);
 
-    // Discard: the published text, the draft removed, a message, and the buttons as with no changes.
     await tap(discard);
     await dialog.waitFor({ timeout: 5000 });
     await tap(dialog.getByRole('button', { name: rowName, exact: true }));
@@ -956,7 +884,6 @@ async function checkDiscardInBar(width) {
       if (commits.length !== 1 || !removed.length || !removed.every((x) => x.delete || x.deleted || x.content == null))
         problems.push(`${at}: Discard did not remove the draft in one commit (${JSON.stringify(commits)})`);
     } else if (commits.length) problems.push(`${at}: Discard of unsaved edits committed`);
-    // Undo starts again: Ctrl+Z does not bring the typed text back.
     await page.click('.ProseMirror p');
     await page.keyboard.press('Control+z');
     if (/typed here|waiting text/.test(await text())) problems.push(`${at}: undo brought the discarded text back`);
@@ -968,8 +895,6 @@ async function checkDiscardInBar(width) {
   await page.close();
 }
 
-/** The ⋮ by keyboard (Modern Web Guidance's menu button; M3 prints no keys for it): Alt+F10 puts the focus on the bar, Enter on the ⋮ opens its menu under it (its top within 8 px under the button, inside the screen)
- * and the focus goes to the menu's first row that can take it (Bold is disabled while nothing is marked), the arrow keys, Home and End move between the rows, Escape closes it and the ⋮ has the focus again. */
 async function checkMoreByKeyboard(width) {
   const label = `${width}px the ⋮ by keyboard`;
   const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
@@ -988,7 +913,6 @@ async function checkMoreByKeyboard(width) {
   });
   if (!ring) problems.push(`${label}: the first tool has no focus ring after Alt+F10`);
   if (!(await page.locator('.mo-editor-tools [aria-label="More"]').count())) {
-    // No ⋮ on a bar that fits everything (a computer): nothing to open.
     await page.close();
     return;
   }
@@ -1037,7 +961,6 @@ async function checkMoreByKeyboard(width) {
   await page.close();
 }
 
-/** Ctrl+S where the draft cannot save itself (R2 caching off: the Worker answers 409 off) runs what Save does: the page is committed. */
 async function checkSaveKeyNoAutosave() {
   const label = '1280px Ctrl+S without autosave';
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
@@ -1066,7 +989,6 @@ async function checkSaveKeyNoAutosave() {
   await page.close();
 }
 
-/** A Divider behaves like a block: the bar button puts it in, a tap selects it (its card, named Divider, pressed, with Remove, Add below and Add above on the bar and no Settings or Link), the arrow keys go onto it and off it, and Backspace removes it. */
 async function checkDividerBlock(width) {
   const label = `${width}px Divider as a block`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -1103,11 +1025,9 @@ async function checkDividerBlock(width) {
     problems.push(`${label}: the Divider button did not put in one Divider block (${JSON.stringify(got)})`);
   await page.click('.mo-editor-divider .mo-site-block-card');
   got = await state();
-  // The bar slides from the text tools to the block's: read it once the old tools have left.
   await page.waitForTimeout(600);
   const names = await bar();
   if (got.pressed !== 'true' || !got.focus) problems.push(`${label}: a tap did not select the Divider (${JSON.stringify(got)})`);
-  // On the bar, or in the ⋮ where the bar has no room.
   for (const want of ['Remove', 'Add below', 'Add above'])
     if (!names.includes(want) && !(await barOrMore(page, want).count()))
       problems.push(`${label}: no ${want} on the bar while the Divider is selected (${names.join(', ')})`);
@@ -1126,7 +1046,6 @@ async function checkDividerBlock(width) {
   await page.close();
 }
 
-/** The helping-lines button (the grid on/off icons): it hides and shows the resting dotted lines of sections and blocks, keeps the focus, hover and selection lines, names its action (the name changes with the state) and keeps the choice for the viewer. */
 async function checkHelpingLines(width) {
   const label = `${width}px helping lines`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -1140,7 +1059,6 @@ async function checkHelpingLines(width) {
   });
   await page.waitForSelector('.ProseMirror');
   await page.click('.ProseMirror');
-  // The first heading of a page is its main heading, and the first section has no line above it: three sections follow, so one rests with a line.
   const typed = ['Intro', '## Alpha', 'Alpha text', '## Beta', 'Beta text', '## Gamma', 'Gamma text', '## Delta', 'Delta text'];
   for (const line of typed) {
     await page.keyboard.type(line);
@@ -1194,7 +1112,6 @@ async function checkHelpingLines(width) {
     problems.push(`${label}: the focused section's line is gone with the helping lines hidden (${got.focused})`);
   const stored = await page.evaluate(() => localStorage.getItem('mo-editor-guides'));
   if (stored !== 'off') problems.push(`${label}: the choice is not kept for the viewer (${stored})`);
-  // The editor opened again (a second page of the same browser) starts with the lines hidden.
   const reopenedContext = await browser.newContext({
     storageState: await page.context().storageState(),
     viewport: { width, height: 900 },
@@ -1216,7 +1133,6 @@ async function checkHelpingLines(width) {
       problems.push(`${label}: the button is not named Show helping lines while the lines are hidden`);
     await page.keyboard.press('Escape');
   }
-  // A block's dotted frame follows the same switch: gone at rest, back on hover and after Show.
   await page.keyboard.type('Epsilon');
   await page.keyboard.press('Enter');
   await pressInsert(page, 'click');
@@ -1244,11 +1160,9 @@ async function checkHelpingLines(width) {
   await page.close();
 }
 
-/** Every Preview action of a page (the text bar's button, its row in the `⋮`, the Save bar's button) draws one icon, the monitor with a phone (Material Symbols' `devices`, Phosphor's `devices`, Lucide's `monitor-smartphone`; owner, 16 Nov 2026: "Use the monitor-cellphone icon for preview everywhere"). The Pack in use's file is the reference (Material Symbols unless the site or its theme chose another). */
 async function checkPreviewIcon(width) {
   const label = `${width}px Preview icon`;
   const touch = width < 600;
-  // The icon of the pack in use (Material Symbols unless the site or its theme chose another): its own file is the reference.
   const reference = previewReference(PACK_FOLDER, ROOT);
   if (!reference) return problems.push(`${label}: ${PACK_FOLDER}/devices.svg has no path`);
   const page = await browser.newPage({ viewport: { width, height: 812 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
@@ -1287,7 +1201,6 @@ async function checkPreviewIcon(width) {
   await page.close();
 }
 
-/** The text's toolbar and field read as one closed box on a phone, empty, with the keyboard open and stuck at the top of the screen: the toolbar has a border on its top edge and on each side, and rounded top corners that keep the border. */
 async function checkToolbarBox() {
   for (const [width, height] of [
     [360, 740],
@@ -1302,7 +1215,6 @@ async function checkToolbarBox() {
     await page.waitForSelector('.mo-editor-tools');
     const read = () =>
       page.evaluate(() => {
-        // The outline is the text's card (batch 9): the first box from the bar outwards that draws a border.
         let bar = document.querySelector('.mo-editor-tools');
         for (let i = 0; i < 6 && bar.parentElement && !(parseFloat(getComputedStyle(bar).borderTopWidth) >= 1); i++)
           bar = bar.parentElement;
@@ -1326,7 +1238,6 @@ async function checkToolbarBox() {
         problems.push(`${width}x${height}px text toolbar (${name}): a top corner is not rounded (${got.radius})`);
     };
     for (const [name, fn] of Object.entries(states)) check(name, await fn());
-    // Stuck at the top of the screen, while scrolling through a long text.
     await page.click('.ProseMirror');
     for (let i = 0; i < 40; i++) {
       await page.keyboard.type('Some text on a line');
@@ -1335,9 +1246,6 @@ async function checkToolbarBox() {
     await page.evaluate(() => window.scrollBy(0, 400));
     await page.waitForTimeout(200);
     check('stuck', await read());
-    // The text box's side lines run up behind the stuck toolbar: outside its rounded corner, beside the curve, the page's own
-    // colour shows, never a line past the corner.
-    // (On the short screen the page has scrolled past the end of the box: scroll back until the toolbar is stuck at the top.)
     await page.evaluate(() => {
       const bar = document.querySelector('.mo-editor-tools');
       if (bar.getBoundingClientRect().top < 0) window.scrollBy(0, bar.getBoundingClientRect().top - 1);
@@ -1350,7 +1258,6 @@ async function checkToolbarBox() {
     });
     const pixel = async (x, y) => {
       const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 }, scale: 'css' });
-      // The first pixel of the image: the IDAT chunks hold the zlib data, a filter byte and then the colour (whatever the filter, the first pixel of the first row is as written).
       const chunks = [];
       for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at))
         if (png.toString('latin1', at + 4, at + 8) === 'IDAT') chunks.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at)));
@@ -1368,9 +1275,6 @@ async function checkToolbarBox() {
   }
 }
 
-/** The cursor stays clear of the text bar (stuck at the top) and the Save bar (and the keyboard) on a phone: with the keyboard open (the window shorter), the
- * arrow keys step up and down through paragraphs, a divider and a Cards block, and after every step the cursor (or the selected divider or block) is
- * between the two bars (src/caretScroll.mjs, keepCaret in MarkdownEditor.tsx). ProseMirror alone left it 5 px from the window's top edge, under the bar. */
 async function checkCaretClearOfBars() {
   const label = '390px cursor clear of the bars';
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -1416,7 +1320,6 @@ async function checkCaretClearOfBars() {
       await page.keyboard.press(key);
       await page.waitForTimeout(450);
       const { r, top, save } = await bands();
-      // A block taller than the band cannot be between the bars: its top then is (the caret in one of its fields is the browser's to keep).
       if (r && r.bottom - r.top < save - top - 16 && (r.top < top - 1 || r.bottom > save + 1))
         problems.push(
           `${label}: ${key} step ${i + 1}: the cursor is at ${Math.round(r.top)}-${Math.round(r.bottom)} px, behind a bar (free: ${Math.round(top)}-${Math.round(save)})`,

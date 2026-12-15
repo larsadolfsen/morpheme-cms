@@ -1,6 +1,3 @@
-// "Dynamic list" (B9): the switch over `Rows from` stores nothing of its own, so a list stored before it (`from: 'posts'`) is On with its list chosen,
-// and nothing new is written to a file. The switch on a screen is checked by scripts/screens/lists.mjs (checkDynamicSwitch).
-// Run: node --test src/standard/rows/dynamicList.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

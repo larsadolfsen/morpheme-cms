@@ -56,7 +56,6 @@ test('Section settings (or a block menu) keeps the ⋮ on the bar even when ever
   assert.deepEqual(tight.more.context, ['down', 'link', 'gear']);
 });
 
-// The width budget (14 Nov owner requirement): no count per screen width, the most tools that fit, in order, no gap.
 const WIDE = ['bold', 'italic', 'style', 'list', 'align', 'link', 'color', 'divider'];
 const widthOf = (ids) => ids.reduce((n, id) => n + toolWidth(id), 0);
 
@@ -83,7 +82,6 @@ test('from 280 to 1400 dp: nothing past the budget, order kept, ⋮ only when ne
 test('the bar holds as many tools as fit: 352 dp holds three text tools, 464 dp holds five', () => {
   assert.deepEqual(planBar({ width: 352, context: WIDE, fixed: FIXED }).bar.context, ['bold', 'italic', 'style']);
   assert.deepEqual(planBar({ width: 464, context: WIDE, fixed: FIXED }).bar.context, ['bold', 'italic', 'style', 'list', 'align']);
-  // At 560 dp all eight fit without a ⋮ (the eight and three tools), so the ⋮ takes no room.
   assert.equal(planBar({ width: 560, context: WIDE, fixed: FIXED }).overflow, false);
   assert.equal(planBar({ width: 559, context: WIDE, fixed: FIXED }).bar.context.length, 6);
 });
@@ -100,7 +98,6 @@ test('with wider chevron buttons the budget still holds, the order never skips a
       const next = plan.more.context[0];
       if (next) assert.ok(plan.free < toolWidth(next), `${width}: gap ${plan.free} dp before ${next}`);
     }
-    // 352 dp: Bold, Italic, Text style (60) fit; List (60) does not and goes to the ⋮ with everything after it.
     const plan = planBar({ width: 352, context: WIDE, fixed: FIXED });
     assert.deepEqual(plan.bar.context, ['bold', 'italic', 'style']);
   } finally {
@@ -108,7 +105,6 @@ test('with wider chevron buttons the budget still holds, the order never skips a
   }
 });
 
-// A page's Preview (one save while writing, 3.3): a main tool before Undo, Redo, Insert block, the first to go into the ⋮ when the contextual tools fill the bar.
 test('Preview stands before the fixed tools while everything fits, idle on a phone and in text on a computer', () => {
   const idle = planBar({ width: 352, context: [], fixed: FIXED, spare: ['preview'] });
   assert.deepEqual(idle.bar, { context: [], fixed: ['preview', ...FIXED] });
@@ -125,7 +121,6 @@ test('Preview goes into the ⋮ first when the contextual tools fill the bar, an
   assert.deepEqual(phone.bar, without.bar);
   assert.deepEqual(phone.more, { context: without.more.context, fixed: ['preview'] });
   assert.equal(phone.overflow, true);
-  // With the ⋮ on the bar anyway (View on site in it), just too narrow for Preview beside all the text tools: it alone moves.
   const all = widthOf(TEXT) + widthOf(FIXED) + BUTTON;
   const tight = planBar({ width: all + BUTTON - 1, context: TEXT, fixed: FIXED, spare: ['preview'], more: true });
   assert.deepEqual(tight.bar, { context: TEXT, fixed: FIXED });

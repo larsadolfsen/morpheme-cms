@@ -16,10 +16,8 @@ test('levelOf, topLevel, bump, compare', () => {
   assert.equal(compare('0.18.1', '0.18.1'), 0);
 });
 
-// Today: main is 0.18.1 = latest, and fixes with patch or empty changesets keep working.
 test('main today passes: version = latest 0.18.1, patch changeset', () => assert.deepEqual(checkVersion(s({ nonEmpty: true })), []));
 test('main today passes with only empty changesets', () => assert.deepEqual(checkVersion(s({})), []));
-// feature/tailwind sets 0.19.0.
 test('feature/tailwind into main: 0.19.0, one minor above 0.18.1', () =>
   assert.deepEqual(checkVersion(s({ version: '0.19.0', nonEmpty: true })), []));
 test('feature/tailwind first PR into feature/tailwind', () =>
@@ -30,7 +28,6 @@ test('two steps above fails', () => {
   assert.equal(checkVersion(s({ version: '0.18.3' })).length, 1);
   assert.equal(checkVersion(s({ version: '0.20.0' })).length, 1);
 });
-// A feature's first pull request (owner, 20 Nov 2026: features are built side by side); a pull request into main stays one step.
 const first = (o) => s({ base: 'feature/x', baseVersion: '0.18.1', ...o });
 test("a feature's first pull request: any 0.19.y above latest 0.18.1 passes", () => {
   for (const version of ['0.18.2', '0.18.9', '0.19.0', '0.19.1', '0.19.2']) assert.deepEqual(checkVersion(first({ version })), [], version);

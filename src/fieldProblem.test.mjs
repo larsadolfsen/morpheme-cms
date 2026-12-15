@@ -1,7 +1,3 @@
-// A text, number or string field is marked by the browser's own validity (`:user-invalid`) from fieldProblem (src/check.ts), the
-// same checks Save makes through problemAt, so a field is never marked while Save passes or the reverse. Both must therefore come
-// from the one function: problemAt does not make the checks again, and the text field takes the editor's check as its validity.
-// The marking on a screen is checked by scripts/editor-screens.mjs (checkUserInvalid). Run: node --test src/fieldProblem.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

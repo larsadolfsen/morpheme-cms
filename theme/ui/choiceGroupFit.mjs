@@ -1,12 +1,5 @@
-// Which form a choice group (ChoiceGroup.tsx) takes, by measuring: the connected button group when every button fits its
-// label on one line at an equal share of the width, else the list of radio buttons. A pure function, so the rule is tested
-// on its own (choiceGroupFit.test.mjs). Exposes fitsAsButtons, MAX_BUTTONS and HYSTERESIS.
-
-/** Material's cap for a connected button group: six or more choices are a list. */
 export const MAX_BUTTONS = 5;
 
-/** The extra width (px, 8 dp) the switch back from the list to the buttons needs, so a width at the edge never flips the
- * form back and forth while a sheet animates. */
 export const HYSTERESIS = 8;
 
 /**
@@ -20,7 +13,6 @@ export const HYSTERESIS = 8;
 export function fitsAsButtons(widths, width, gap, wasButtons = false) {
   const n = widths.length;
   if (n === 0 || n > MAX_BUTTONS || !(width > 0)) return false;
-  // Every button gets the same width (Material: "increasing the button widths inside"), so the widest decides.
   const needed = Math.max(...widths) * n + (n - 1) * gap;
   return needed <= width - (wasButtons ? 0 : HYSTERESIS);
 }

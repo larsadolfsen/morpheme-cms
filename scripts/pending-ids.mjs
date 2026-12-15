@@ -1,13 +1,4 @@
-// Findings of scripts/check-language.mjs that are known and not fixed yet, as `path:token` entries: a Danish id word,
-// or `text:<the first 60 characters of a Danish string literal>`. The check passes while every finding is listed here
-// and fails on a finding that is not, and on an entry that no longer matches one (so a finished batch deletes its rows).
-// Each group names the row of docs/superpowers/specs/2026-11-10-english-ids-design.md and the batch that owns it.
-// Row 18 (the starter, batch G) has no entries: English source batch 6 already renamed it. The legacy keys of
-// src/movedRoutes.mjs, the da-DK language files and worker/say.test.mjs stay Danish on purpose and are not listed here.
-// List every current finding: node scripts/check-language.mjs --list-ids. Delete this file when the list is empty.
-// Skipped by the id and text rules itself (lib/danish.mjs isIdCheckSkipped): its entries are Danish on purpose.
 export const PENDING_IDS = [
-  // No spec row, batch: whoever touches the file. Comments (and one theme.json text) that name an old Danish screen or word in quotes.
   'demo/src/site/colors.ts:indstillinger',
   'demo/src/site/colors.ts:farver',
   'lib/dynamic-colors.ts:farver',
@@ -25,7 +16,6 @@ export const PENDING_IDS = [
   'theme/components/Logo.astro:virksomheden',
   'theme/templates/NotFound.astro:priser',
   'theme/theme.json:ikoner',
-  // Text, not ids: Danish string literals with no Danish letter (the stop-word rule), and the Danish id words inside them. A later English-source session converts them.
   "lib/csp.mjs:text:Content-Security-Policy: ingen <head> i ${missing.join(', ')",
   'lib/cspSources.mjs:adresse',
   'lib/cspSources.mjs:text:${file}: "${kind}" er ikke en af ${KINDS.join(\', \')}.',

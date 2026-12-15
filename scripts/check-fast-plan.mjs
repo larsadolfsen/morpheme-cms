@@ -1,27 +1,15 @@
-// The plan of `npm run check:fast`: from the changed paths, which checks run and which are skipped, and why (plan
-// docs/superpowers/plans/2026-11-18-build-and-check-speed.md, A11; skill checks, "While you work"). Pure, no I/O: scripts/check-fast.mjs reads
-// git and runs the plan; scripts/check-fast-plan.test.mjs tests it. It reuses the engines that decide CI's levels: `isDocsOnly` and
-// `needsStarterDemo` (scripts/ci-changes.mjs) and `areasArg` (scripts/screens/support/areas.mjs, over lib/affected.mjs).
-//
-// WHEN IN DOUBT, RUN IT. A check leaves the plan only when every changed path is one the check cannot read (the lists below); an unknown
-// path, an empty list, a path with `..`, a package or config file and any error give the full list. One exception, by the owner's brief
-// ("no full run"): when the change reaches every screens area, the screens run the core set only and the plan says what it left to
-// `npm run check:screens` and CI.
 import { isDocsOnly, needsStarterDemo } from './ci-changes.mjs';
 import { areasArg, RULES } from './screens/support/areas.mjs';
 import { ruleFor } from '../lib/affected.mjs';
 
-/** The folders `npm test` looks in (package.json "test"). */
 export const TEST_FOLDERS = ['defaults', 'lib', 'scripts', 'site', 'src', 'theme', 'worker'];
 const TEST_FILE = /\.test\.mjs$/;
 
-/** Paths no static check reads: agent files, changesets, root notes. (`docs/` is read by language, token-names, css-tokens and density.) */
 const NOTHING_READS = [/^\.claude\//, /^\.agents\//, /^\.changeset\//, /^(README|CLAUDE|AGENTS|SECURITY)\.md$/, /^LICENSE$/];
 
-/** What each static check reads. A check runs unless every changed path is outside its list. `null`: always runs (it is quick and scans everything). */
 const STATIC = [
   { name: 'check:language', reads: null },
-  { name: 'check:token-names', reads: null }, // scans every tracked file for an old token name
+  { name: 'check:token-names', reads: null },
   {
     name: 'check:css-tokens',
     reads: /\.(css|mjs|ts|tsx)$|^(docs\/css-tokens\.md|scripts\/css-tokens-allowlist\.json)$|^(starter|theme|src|demo)\//,
@@ -40,7 +28,6 @@ const STATIC = [
   },
 ];
 
-/** What `tsc -p tsconfig.types.json` reads (its `include`, without tests), and the files that change what it does. */
 const TYPES_READS =
   /^(astro\.mjs|tsconfig\.types\.json|package(-lock)?\.json|scripts\/releases\.mjs|(lib|site|src|theme)\/.+\.(mjs|d\.mts|d\.ts|ts|json))$/;
 
@@ -54,7 +41,6 @@ const clean = (paths) =>
         )
         .filter(Boolean)
     : [];
-/** A path the screens map (scripts/screens/support/areas.mjs) has no rule for: in doubt, every check reads it. */
 const unknown = (p) => !ruleFor(p, RULES);
 const unsafe = (p) => /(^|\/)\.\.(\/|$)/.test(p);
 

@@ -1,5 +1,3 @@
-// The Vite plugin behind `import self from '@app/self'` (app contract 3): the id of the app whose folder the importing
-// file is in. Exposes appSelf. Depends on appIdOf (lib/appId.mjs).
 import { appIdOf } from '../lib/appId.mjs';
 
 const SELF = '@app/self';

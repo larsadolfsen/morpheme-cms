@@ -1,5 +1,3 @@
-// The shared texts of "Image grid" ("Blocks"): the filter's clear button, the line for a grid with no image left, the filter's name for screen
-// readers and the count that is announced and the texts of the image viewer, to begin with in the site's language (siteT).
 import { siteT, t } from '../../i18n';
 import { defineShared } from '../../shared';
 

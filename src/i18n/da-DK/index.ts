@@ -1,4 +1,3 @@
-// The editor's texts in Danish (Denmark), translated from the English (../en-US/).
 import type { Messages } from '../en-US';
 import { advanced } from './advanced';
 import { app } from './app';

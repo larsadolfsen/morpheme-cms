@@ -1,5 +1,3 @@
-// "Cookie list" on the site (view.ts): the cookies of the list "Cookies" from the site (@site/standard) and the shared
-// texts, with those saved over them.
 import { standard } from '@site/standard';
 import { siteT } from '../../i18n';
 import type { Load } from '../view';

@@ -86,13 +86,11 @@ test('largestCopy is the address and width of the widest candidate of a srcset',
 });
 
 test('a drag moves a zoomed image by the distance of the pointer', () => {
-  // An image 800 wide at 100 to 900 in a viewport 0 to 400 wide.
   assert.equal(panned(0, -30, -100, 800, 0, 400), -30);
   assert.equal(panned(-30, 50, -100, 800, 0, 400), 20);
 });
 
 test('a drag stops where an edge of the image meets the edge of the viewport', () => {
-  // The image starts at -100 and ends at 700: it can move 100 towards the end of the viewport and 300 towards its start.
   assert.equal(panned(0, 9999, -100, 800, 0, 400), 100);
   assert.equal(panned(0, -9999, -100, 800, 0, 400), -300);
   assert.equal(panned(100, 50, -100, 800, 0, 400), 100, 'at the edge it stays');
@@ -106,7 +104,6 @@ test('an image that is not larger than the viewport on an axis does not pan on i
 });
 
 test('a drag leaves no gap, wherever the viewport is in the window', () => {
-  // The viewport 200 to 600; the image 300 to 1100 (zoomed round its start).
   const base = 300;
   const size = 800;
   const edge = (pan) => [base + pan, base + pan + size];
@@ -117,7 +114,6 @@ test('a drag leaves no gap, wherever the viewport is in the window', () => {
 });
 
 test('a gap the zoom left is never made wider, and the drag does not jump to close it', () => {
-  // The viewport 0 to 400; the image 40 to 840 (a gap of 40 at the start): the pan stays within what leaves the gap no wider.
   assert.equal(panned(0, 30, 40, 800, 0, 400), 0, 'it cannot move away from the start edge');
   assert.equal(panned(0, -30, 40, 800, 0, 400), -30, 'it can move towards closing the gap');
   assert.equal(panned(0, -9999, 40, 800, 0, 400), -440, 'and then stops at the end edge');
@@ -142,7 +138,6 @@ test('a touchpad pinch changes the zoom by the same ratio in both directions, fr
 });
 
 test('moving the point a zoom grows from does not move the image', () => {
-  // An image 400 wide from 0, zoomed 3 times round 100: its start edge is 0 + 0 + 100 * (1 - 3) = -200.
   const edge = (pan, origin, scale) => pan + origin * (1 - scale);
   const to = 300;
   const pan = reanchored(0, 3, 100, to);
@@ -151,39 +146,32 @@ test('moving the point a zoom grows from does not move the image', () => {
 });
 
 test('a pinch leaves no gap: an image larger than the viewport covers it, a smaller one stays inside it', () => {
-  // The viewport 0 to 400; an image 800 wide grown round its start (fraction 0, pivot 0): it can move 0 to -400.
   assert.equal(pinchPan(50, 0, 0, 800, 0, 400), 0);
   assert.equal(pinchPan(-900, 0, 0, 800, 0, 400), -400);
   assert.equal(pinchPan(-120, 0, 0, 800, 0, 400), -120);
-  // Round its end (fraction 1, pivot 800 with no pan, at the viewport's far edge when the image is 800 wide from 0): the start edge is pivot + pan - size.
   assert.equal(pinchPan(900, 800, 1, 800, 0, 400), 0, 'the start edge stops at the viewport start');
   assert.equal(pinchPan(-900, 800, 1, 800, 0, 400), -400, 'and the end edge at the viewport end');
-  // An image 200 wide in the viewport 0 to 400, grown round its middle (fraction .5, pivot 100): it stays between the edges.
   assert.equal(pinchPan(-500, 100, 0.5, 200, 0, 400), 0);
   assert.equal(pinchPan(500, 100, 0.5, 200, 0, 400), 200);
   assert.equal(pinchPan(30, 100, 0.5, 200, 0, 400), 30);
 });
 
 test('a shrinking pinch pulls a gap closed, which a drag never does', () => {
-  // The viewport 0 to 400; an image that was 800 wide and moved 300 towards the end, now 500 wide, round its start: its start edge must be at or before 0.
   assert.equal(pinchPan(300, 0, 0, 500, 0, 400), 0);
   assert.equal(panned(300, 0, 0, 800, 0, 400), 300, 'a drag leaves a gap as it is');
 });
 
 test('an image in a box of another proportion is drawn smaller than the box, centred: the picture is what zooms', () => {
-  // A portrait image (640 by 853) in a box 640 wide and 676 high (the Lightbox on a computer): the height decides, and bars are left at the sides.
   const portrait = containFit(640, 853, 640, 676);
   assert.ok(Math.abs(portrait.height - 676) < 1e-9);
   assert.ok(Math.abs(portrait.width - 507.1) < 0.1);
   assert.ok(Math.abs(portrait.x - (640 - portrait.width) / 2) < 1e-9);
   assert.equal(portrait.y, 0);
-  // A landscape image (1280 by 720) in a box 390 wide and 600 high (a phone): the width decides, and the bars are above and below.
   const landscape = containFit(1280, 720, 390, 600);
   assert.equal(landscape.width, 390);
   assert.ok(Math.abs(landscape.height - 219.375) < 1e-9);
   assert.equal(landscape.x, 0);
   assert.ok(Math.abs(landscape.y - (600 - 219.375) / 2) < 1e-9);
-  // An image of the box's own proportions fills it; a small one is drawn larger (contain scales up too).
   assert.deepEqual(containFit(400, 300, 800, 600), { x: 0, y: 0, width: 800, height: 600 });
   assert.deepEqual(containFit(100, 100, 300, 200), { x: 50, y: 0, width: 200, height: 200 });
   assert.deepEqual(
@@ -194,7 +182,6 @@ test('an image in a box of another proportion is drawn smaller than the box, cen
 });
 
 test('the limit is the picture’s: a portrait image in a wide box zooms, the box would have said it cannot', () => {
-  // The largest copy is 640 px wide. In a box 640 wide the portrait picture is 507 wide: it can be drawn 1.26 times larger. Measured by the box it could not (640 over 640).
   const picture = containFit(640, 853, 640, 676);
   assert.ok(Math.abs(zoomLimit(640, picture.width) - 1.262) < 0.001);
   assert.equal(zoomLimit(640, 640), 1);

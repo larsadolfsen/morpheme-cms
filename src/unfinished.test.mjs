@@ -1,8 +1,3 @@
-/**
- * Tests for the list of unfinished pages and posts.
- * Exposes test cases for `unfinishedOf`.
- * Depends on `node:test`, `node:assert/strict`, and `./unfinished.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { unfinishedOf } from './unfinished.mjs';

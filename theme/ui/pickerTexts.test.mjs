@@ -1,5 +1,3 @@
-// Tests of the date and time pickers' texts (pickerTexts.ts, defaults/i18n/da-DK/themeUi.ts) and how a site's language
-// reads a typed day: Danish keeps its texts and 24.12.2026; English shows English and reads 12/24/2026 (en-US order).
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { translate } from '../../lib/translate.mjs';
@@ -9,7 +7,6 @@ import { datePickerTextsIn, timePickerTextsIn } from './pickerTexts.ts';
 import { expectDanish } from './fixtures/i18n/da-DK/pickerTexts.mjs';
 import { dayFromTyped, timeFromTyped } from './dates.ts';
 
-// The standard parts' Danish: every file of the folder (its index.ts imports them without extensions).
 const folder = new URL('../../defaults/i18n/da-DK/', import.meta.url);
 const defaultsDaDK = Object.assign(
   {},

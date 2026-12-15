@@ -36,7 +36,6 @@ export const blocks: Messages['blocks'] = {
   expand: {
     label: 'Udvidelig liste',
     hint: 'Vis listepunkter, der folder ud og ind.',
-    /** Read by name for any block (pageEmptyRows.ts): the rows and one row, in the sentence about an empty block. */
     items: 'Rækker',
     item: 'række',
     only: 'Kun én åben',
@@ -52,7 +51,6 @@ export const blocks: Messages['blocks'] = {
     rowButtonPage: 'Knappens side',
     removeRowButton: 'Fjern knap',
     rowButtonText: 'Knapetiket',
-    /** The link in an open row, without the row's heading (in the site's language). */
     readMore: 'Læs mere',
     more: 'Læs mere om {topic}',
     opening: 'Begyndelsen af teksten på siden.',
@@ -85,7 +83,6 @@ export const blocks: Messages['blocks'] = {
     testimonials: 'Udtalelser',
     dynamic: 'Dynamisk',
     named: (label: string) => `Dynamisk ${label.toLowerCase()}`,
-    /** The state line of a dynamic block: "From Services · tag home · 3 items". */
     from_line: (list: string, tags: string[], count: number) =>
       [
         `Fra ${list}`,
@@ -94,7 +91,6 @@ export const blocks: Messages['blocks'] = {
       ].join(' · '),
     dynamicTip: 'Udfyld fra en liste',
     typedHidden: 'Dine skrevne rækker er gemt, men vises ikke.',
-    /** The parts of a row a dynamic block can fill with a field of its list. */
     parts: { title: 'Etikettekst', text: 'Hjælpetekst', icon: 'Ikon', href: 'Link', tags: 'Tags at filtrere på' },
     removedField: 'Fjernet felt',
     noField: 'Ingen',
@@ -130,7 +126,6 @@ export const blocks: Messages['blocks'] = {
     newRow: 'Ny række',
     rowOf: (n: number, total: number) => `Række ${n} af ${total}`,
     foldRow: 'Udvid række',
-    /** The design of a list: rows on the page, or each row on its own surface (a card). */
     design: 'Design',
     designStandard: 'Standard',
     designPlain: 'Standard',
@@ -187,7 +182,6 @@ export const blocks: Messages['blocks'] = {
     stepOf: (n: number, total: number) => `Trin ${n} af ${total}`,
   },
   buttons: {
-    /** The sample of a button style in its settings, while the button has no text of its own (choiceSamples.tsx). */
     sample: 'Knap',
     label: 'Knapper',
     hint: 'Opfordr til handling med knapper.',
@@ -204,13 +198,11 @@ export const blocks: Messages['blocks'] = {
     href: 'Side',
     hrefHint: 'Når knappen fører til en side.',
     kind: 'Variant',
-    /** The kinds of a button, as Material 3 names them (buttonKinds). */
     kinds: { filled: 'Fyldt', tonal: 'Tonet', elevated: 'Hævet', outlined: 'Med ramme', text: 'Tekst' },
     icon: 'Ikon',
     iconHint: 'Pilen vises efter teksten, de øvrige ikoner foran.',
     arrow: 'Pil',
     calendar: 'Kalender',
-    /** The floating toolbar of Buttons typed in place. */
     addAbove: 'Tilføj over',
     addBelow: 'Tilføj under',
     settingsAction: 'Indstillinger',
@@ -222,7 +214,6 @@ export const blocks: Messages['blocks'] = {
     options: 'Knapindstillinger',
     addButton: 'Tilføj knap',
     newButton: 'Ny knap',
-    /** A button typed in place: its place, for screen readers (button 2 of 4). */
     buttonOf: (n: number, total: number) => `Knap ${n} af ${total}`,
   },
   cookies: {
@@ -585,7 +576,6 @@ export const blocks: Messages['blocks'] = {
     next: 'Næste billede',
     zoomIn: 'Zoom ind',
     zoomOut: 'Zoom ud',
-    /** The carousel's own next and previous buttons (a computer's pointer or focus shows them). */
     previousItems: 'Forrige',
     nextItems: 'Næste',
     position: '{index} af {total}',
@@ -615,7 +605,6 @@ export const blocks: Messages['blocks'] = {
     featuredToggle: ['Til', 'Fra'] as [string, string],
     badge: 'Mærkat',
     badgeHint: 'Hvis feltet er tomt, vises intet mærkat.',
-    /** The floating toolbar and the cards of Price cards typed in place. */
     addAbove: 'Tilføj over',
     addBelow: 'Tilføj under',
     settingsAction: 'Indstillinger',
@@ -626,7 +615,6 @@ export const blocks: Messages['blocks'] = {
     addFeature: 'Tilføj punkt',
     newFeature: 'Nyt punkt',
     newButton: 'Knapetiket',
-    /** A card typed in place: its place, for screen readers (card 2 of 4). */
     cardOf: (n: number, total: number) => `Kort ${n} af ${total}`,
     example: [
       {

@@ -1,7 +1,3 @@
-// `New list` (docs/superpowers/plans/2026-11-12-new-list.md, batch 7; the owner's decision of 13 November): the dialog the `New list` button on the
-// `Lists` screen opens, with only the list's name. `Create` makes the list's waiting version (src/listDraft.ts; the owner's decision of 14 November: nothing
-// is committed until the final `Save` on the list's page) with no fields and opens the new list's page, where the owner adds fields one at a time (`Add field`). The parts are ui.tsx's and the dialog is the editor's one pattern (ask.tsx): `Cancel` outlined, the main choice filled,
-// no initial focus. The rules are lib/ownList.mjs (`idOf` refuses a name that is taken).
 import { useEffect, useId, useRef, useState } from 'react';
 import { config } from '@site/editor';
 import { Button, Dialog, TextField, atLeastNow } from './ui';
@@ -17,8 +13,6 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
   const dialog = useRef<HTMLDialogElement>(null);
   const [label, setLabel] = useState('');
   const [problem, setProblem] = useState('');
-  // From medium (600 dp) the new list's name is asked in the pane beside the page (owner, 15 Nov 2026: a form is a pane, not a dialog), below it in
-  // the dialog; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -38,7 +32,6 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
       setInPane(false);
     }
   }, [open]);
-  // The dialog or the pane goes (the page is told when the pane has gone, as it is when the dialog closes).
   const closeIt = () => {
     if (inPane) {
       pane.close();
@@ -46,7 +39,6 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
     } else dialog.current?.close();
   };
 
-  /** Every id and folder in use: the collections, and the folders of the data folder. */
   const taken = () => {
     const prefix = `${config.folders.data}/`;
     const folders = files.filter((f) => f.path.startsWith(prefix)).map((f) => f.path.slice(prefix.length).split('/')[0]);

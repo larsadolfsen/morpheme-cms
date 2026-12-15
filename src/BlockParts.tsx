@@ -1,16 +1,3 @@
-// "Parts" › "UI components" (#developer/parts/ui), "Parts" › "Blocks" (#developer/parts/blocks) and "Parts" › a list of kinds
-// ("Promotion", #developer/parts/list/<id>): how the site looks, every part in every version, to see and agree on it.
-// "UI components" also has the active theme's coverage (summary, mark on each part, filter by style) and the site frame's parts.
-// "UI components" has the theme's UI components (its buttons and icon buttons, text fields and checkboxes …,
-// packages/editor/theme/ui/, through @site/editor) in every kind, size and state; "Blocks" every block, the standard
-// ones (packages/editor/src/standard/), which every theme styles, and then the apps', each in its own group; a list of
-// kinds each of its kinds as the site draws an entry of it, the list's own (the pop-up, the bars) and the apps' (a
-// pop-up, once for each of its states), the kind a group. A block's versions are the
-// options of its choices side by side (a field with `segments`: the designs of "Cards"), the first choice's all, each
-// other's but the one a new block has (its default, else the empty one: the backgrounds of "Cards", with the first's empty
-// option). All of it is drawn with the
-// made-up site of examples.ts, never the site's own, with the search, the order and the filter of "Editor"
-// (PartsShown.tsx). Nothing here is saved.
 import { useMemo } from 'react';
 import Screen from './Screen';
 import { PartGroup, Part, PartsShown } from './PartsShown';
@@ -28,7 +15,6 @@ import { t } from './i18n';
 const { screens } = t.parts;
 const back = { href: '#developer/parts', label: t.common.parts.editorParts };
 
-// The fields filled in with the plain image where they have none (a card's, a list's items').
 function imaged(fields: Field[], props: BlockProps): BlockProps {
   const filled = { ...props };
   for (const f of fields) {
@@ -40,8 +26,6 @@ function imaged(fields: Field[], props: BlockProps): BlockProps {
   return filled;
 }
 
-// A block's versions: one for each option of its first choice side by side and for each other option of the others
-// than the one a new block has, else only itself.
 function versionsOf(block: SiteBlock): PreviewVariant[] {
   const [first, ...rest] = block.fields.filter((f) => f.type === 'select' && f.segments && !f.only);
   if (!first?.options) return [{ label: '', props: {} }];
@@ -52,7 +36,6 @@ function versionsOf(block: SiteBlock): PreviewVariant[] {
         .filter((o) => o.value !== String(c.default ?? ''))
         .map((o) => ({ label: o.label, props: { [c.name]: o.value }, hint: o.hint })),
     ),
-    // A choice shown only for another one with `versions`: each option, with the choice it belongs to set (Cards: Carousel · Hero).
     ...block.fields
       .filter((f) => f.type === 'select' && f.versions && f.only)
       .flatMap((c) => {
@@ -69,7 +52,6 @@ function versionsOf(block: SiteBlock): PreviewVariant[] {
   ];
 }
 
-/** A block in each of its versions, filled in as an example, under its name (and the version's). */
 function BlockShown({ block, data }: { block: SiteBlock; data: BlockData }) {
   const example = exampleOf(block, data);
   return versionsOf(block).map((v) => (
@@ -79,11 +61,8 @@ function BlockShown({ block, data }: { block: SiteBlock; data: BlockData }) {
   ));
 }
 
-// The standard blocks (not HTML, which has no look of its own).
 const standardBlocks = siteBlocks.filter((b) => standardTypes.has(b.type));
 
-/** "Parts" › "UI components" (#developer/parts/ui): the theme's UI components in every kind, size and state. The groups and their
- * parts are ComponentGallery's (src/ComponentGallery.tsx), which the site's UI components page (`componentsPath`) draws as well. */
 export function ComponentParts() {
   return (
     <Screen title={screens.components} back={back}>
@@ -100,8 +79,6 @@ export function ComponentParts() {
   );
 }
 
-/** "Parts" › "Blocks" (#developer/parts/blocks): every block, the standard ones and then the apps', each a group of its
- * own, in all its versions. */
 export function BlocksParts() {
   const data = useMemo(exampleData, []);
   const blocks = [...standardBlocks, ...apps.flatMap((app) => siteBlocks.filter((b) => b.app === app.id))];
@@ -126,12 +103,8 @@ export function BlocksParts() {
   );
 }
 
-/** The lists of kinds ("Promotion"), each a screen of "Parts". */
 export const kindLists = () => collections.filter((c): c is FolderCollection => c.kind === 'folder' && !!c.kinds && !!c.fields?.length);
 
-/** "Parts" › a list of kinds ("Promotion", #developer/parts/list/<id>): each of its kinds as the site draws it, its own
- * (FolderCollection.draws: the pop-up, the bars) and the apps' (AppKind: Mailchimp's signup, once for each of its
- * states), each a group of its own, as a new one of the kind with the made-up texts (kindExample). */
 export function KindParts({ id }: { id: string }) {
   const data = useMemo(exampleData, []);
   const list = kindLists().find((c) => c.id === id);

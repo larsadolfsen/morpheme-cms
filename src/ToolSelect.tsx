@@ -1,6 +1,3 @@
-// A settings field filled from a tool of the app's MCP server (`options.from` in app.json, contract 5): it asks the Worker for the
-// items (/api/mcp-client/<app>/options), which calls the tool with the credentials the owner connected, and shows them as a menu.
-// Exposes ToolSelect({ field, id, inField, value, onChange }). Uses Select (ui.tsx). The chosen value is stored in the app's settings like any other.
 import { useEffect, useState } from 'react';
 import { Select, SupportingText, type InField } from './ui';
 import type { Field } from './schema';
@@ -35,7 +32,6 @@ export function ToolSelect({
     };
   }, [app, tool, label, key]);
   const options = Array.isArray(loaded) ? loaded : [];
-  // The value saved stays shown while the list loads or fails.
   const shown = value && !options.some((o) => o.value === value) ? [{ label: value, value }, ...options] : options;
   return (
     <>

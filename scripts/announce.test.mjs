@@ -1,4 +1,3 @@
-// Tests of the pure parts of the screen reader check (scripts/announce.mjs, scripts/allowlist.mjs). Run: node --test scripts/announce.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -120,7 +119,6 @@ test('every block has its Blocks page in the walk, and the pages left are walked
 });
 
 test("a link or text in a text area is the site owner's; the text area and the editor's islands in it are not", () => {
-  // A small stand-in for the DOM: an element with its attributes and parent, and `closest` as the browser has it.
   const el = (attrs = {}, parent = null) => ({
     attrs,
     parentElement: parent,

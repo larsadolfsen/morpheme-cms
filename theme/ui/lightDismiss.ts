@@ -1,9 +1,3 @@
-// A tap outside a modal <dialog> (on its scrim) closes it: the platform's own light dismiss, `closedby="any"` (Modern Web
-// Guidance, guide `dialog`). The browser closes the dialog natively, as it does for Escape, and a dialog's exit is CSS (dialog.css,
-// side-sheet.css, bottom-sheet.css), so Material 3's motion plays with no script. Where `closedby` is missing (Safari) the guide's
-// fallback does the same: it tests the pointer's position,
-// not event.target (the <dialog> is also the target for its own padding), needs the press and the release outside, so a
-// text-selection drag that ends on the scrim closes nothing, and calls the control's close().
 export function lightDismiss(dialog: HTMLDialogElement, close: () => unknown) {
   if ('closedBy' in HTMLDialogElement.prototype) {
     dialog.closedBy = 'any';

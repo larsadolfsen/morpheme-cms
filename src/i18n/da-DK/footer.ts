@@ -1,4 +1,3 @@
-// What the editor's footer and its "System status" screen say (EditorFooter.tsx, ServiceStatus.tsx).
 import type { Messages } from '../en-US';
 
 export const footer: Messages['footer'] = {

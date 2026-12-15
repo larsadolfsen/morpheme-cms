@@ -1,13 +1,9 @@
-// Every token of the type scale in ui.css (the classes that read them are in type.css) against Material 3's table
-// (https://m3.material.io/styles/typography/type-scale-tokens, md.sys.typescale.<role>-<size>): size, line height and tracking
-// in px, weight and the font, and the 15 emphasized styles against md.sys.typescale.emphasized.<role>-<size>. Values as M3 publishes them, not rounded.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 import { readdirSync } from 'node:fs';
-/** A stylesheet and the token files it imports (tokens/<origin>/*.css, docs/theme-token-files.md), as one text. */
 const withTokens = (name, origin) =>
   [
     read(name),
@@ -18,11 +14,10 @@ const withTokens = (name, origin) =>
   ].join('\n');
 const css = withTokens('./ui.css', 'ui');
 const typeCss = readFileSync(new URL('./type.css', import.meta.url), 'utf8');
-const root = css; // the type scale's tokens are in tokens/ui/ref.css
+const root = css;
 const token = (name) => root.match(new RegExp(`--${name}: ([^;]+);`))?.[1];
 const px = (value) => (value.endsWith('rem') ? parseFloat(value) * 16 : parseFloat(value));
 
-// role-size: [size, line height, weight, tracking]
 const M3 = {
   'display-large': [57, 64, 400, -0.25],
   'display-medium': [45, 52, 400, 0],
@@ -41,7 +36,6 @@ const M3 = {
   'label-small': [11, 16, 500, 0.5],
 };
 
-/** md.sys.typescale.<style>.font: brand for display, headline and title-large, plain for the other 8 (docs/m3-tokens/md.sys.typescale.emphasized.json). */
 const typeface = (style) => (/^(display|headline)-|^title-large$/.test(style) ? 'brand' : 'plain');
 
 for (const [style, [size, lineHeight, weight, tracking]] of Object.entries(M3)) {
@@ -54,7 +48,6 @@ for (const [style, [size, lineHeight, weight, tracking]] of Object.entries(M3)) 
   });
 }
 
-// role-size: [size, line height, weight, tracking] (docs/m3-tokens/md.sys.typescale.emphasized.json)
 const EMPHASIZED = {
   'display-large': [57, 64, 500, -0.25],
   'display-medium': [45, 52, 500, 0],

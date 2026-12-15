@@ -1,5 +1,3 @@
-// Tests leadsOf (leads.mjs): the front-page leads of the blocks, keyed by block type, an app's over a standard one.
-// Run: node --test src/standard/leads.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { leadsOf } from './leads.mjs';

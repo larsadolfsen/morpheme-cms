@@ -1,5 +1,3 @@
-// "Parts" (#developer/parts): the editor's parts (Parts.tsx), what each is for and the texts in the examples, and the standard
-// blocks and the apps' (BlockParts.tsx), all with the made-up site of examples.ts.
 export const parts = {
   intro: (file: string) =>
     `The components only the editor has, looking the way they do everywhere. The components are in ${file}; change one there and it changes everywhere. The buttons, text fields, lists, sheets, and the other components the theme has too are the theme’s and are under Theme. Light or dark is selected under Account.`,
@@ -64,7 +62,6 @@ export const parts = {
     sectionList:
       'The sections of a long form as an "on this page" list on a card: plain text, the section in view in the primary color, and the form’s name over it. It stays in view at the end of the form on a large screen; on a smaller screen it is not shown.',
   },
-  /** Over the parts: the search, and the groups to show one of (as Material 3 sorts its components). */
   filter: {
     search: 'Search the components',
     group: {
@@ -80,7 +77,6 @@ export const parts = {
     },
     none: 'No components match the search',
   },
-  /** The texts in the examples. */
   sample: {
     domain: 'example.com',
     status: 'Status',
@@ -112,7 +108,6 @@ export const parts = {
     newest: 'Newest first',
     oldest: 'Oldest first',
     aSheet: 'A sheet',
-    /** NewChoice: the kinds of a new pop-up. */
     newPopup: 'New pop-up',
     standardKind: 'Standard',
     standardKindHint: 'With an image, text, and a button.',
@@ -144,8 +139,6 @@ export const parts = {
     rows: 'Rows',
     versionNow: 'The current version',
   },
-  /** The form fields (fields.tsx), one of each type with the settings it can have: what each type is
-   * for, and the fields and values in the examples. */
   fields: {
     intro: (file: string) =>
       `The fields of the forms and settings, one of each type with the choices it can have. The fields are in ${file} and are built of the parts above. Nothing here is saved.`,
@@ -213,7 +206,6 @@ export const parts = {
     pages: 'Pages',
     aPage: 'page',
     aSection: 'section',
-    /** What the examples are filled in with. */
     values: {
       email: 'contact@example.com',
       heading: 'A heading',
@@ -222,7 +214,6 @@ export const parts = {
       answer: 'A session lasts 60 minutes.',
     },
   },
-  /** The made-up site the parts and blocks are shown with (examples.ts), never the site's own. */
   examples: {
     pages: ['First page', 'Second page', 'Third page'],
     tags: ['First tag', 'Second tag'],
@@ -254,10 +245,8 @@ export const parts = {
     payment: { bank: 'The Bank', reg: '1234', account: '1234567890' },
     booking: { heading: 'Book a time', text: 'A short text about how to book.' },
     labels: { book: 'Book a time', call: 'Call' },
-    /** What a kind of entry an app adds (a pop-up) is drawn with. */
     entry: { name: 'An example', heading: 'A heading', text: 'A short text that tells a little more.' },
   },
-  /** "Style" pages (#style/<name>, Tokens.tsx): the theme's design tokens, each with what it is used for. */
   tokens: {
     intro: 'The values the theme sets now. They change with the theme.',
     groups: {
@@ -269,7 +258,6 @@ export const parts = {
       spacing: 'Spacing steps',
       density: 'Density steps',
     },
-    /** The spacing page (#style/spacing): a step's size, and the density steps, Material 3's scale (0 default, then -1 to -3). */
     spacing: {
       step: (px: number) => `${px}px`,
       density: (level: number) => (level === 0 ? 'Density 0' : `Density −${-level}`),
@@ -300,7 +288,6 @@ export const parts = {
       snackbar: 'Snackbars',
       searchBar: 'Search',
     },
-    /** Material 3's corner radius scale, its steps by name (m3.material.io/styles/shape/corner-radius-scale). */
     steps: {
       none: 'None',
       extraSmall: 'Extra small',
@@ -313,21 +300,16 @@ export const parts = {
       extraExtraLarge: 'Extra extra large',
       full: 'Full',
     },
-    /** A corner's step and its size ("Medium (12px)"). */
     step: (step: string, size: string) => `${step} (${size})`,
     elevation: {
-      /** Material 3's elevation levels, 0 (on the page) to 5. */
       level: (n: number) => `Level ${n}`,
-      /** A level nothing has (under it, where the list of what has it would be). */
       unused: 'Not used',
-      /** A shadow that is none of the levels: the theme's own. */
       own: 'Own shadow',
       classSurface: "A surface: the level's color and elevation shadow",
       classElevated: "Elevated: only the level's shadow",
       shadow: 'Panels',
       blockShadow: 'Blocks',
     },
-    /** The UI parts' shadows at rest, by Material 3's names, listed under their level ("Panels, blocks, and …"). */
     partShadows: {
       buttonFilled: 'Filled buttons',
       buttonTonal: 'Tonal buttons',
@@ -356,49 +338,34 @@ export const parts = {
       buttonToggleSelected: 'Selected toggle buttons',
       chipSelected: 'Selected filter chips',
       chip: 'Chips',
-      /** A part in a state: pointed at with the mouse, or dragged. */
       hovered: (part: string) => `${part} (hovered)`,
       dragged: (part: string) => `${part} (dragged)`,
     },
-    /** The two typefaces and Material 3's type roles (m3.material.io/styles/typography/type-scale-tokens), each with what the
-     * theme draws in it, and under it its size, line height, and weight as the theme sets them. */
     type: {
       typefaceBrand: 'Brand typeface',
       typefacePlain: 'Plain typeface',
-      /** Material 3's type scale (m3.material.io/styles/typography/type-scale-tokens): its roles and sizes, a step by
-       * both ("Title large"), and under it its variables and their values. */
       roles: { display: 'Display', headline: 'Headline', title: 'Title', body: 'Body', label: 'Label' },
       sizes: { large: 'large', medium: 'medium', small: 'small' },
       step: (role: string, size: string) => `${role} ${size}`,
       values: (token: string, size: string, lineHeight: string, weight: string, tracking: string) =>
         `${token}: ${size}, line height ${lineHeight}, weight ${weight}, letter spacing ${tracking}`,
     },
-    /** A token's name and its value, under the row's name. */
     value: (token: string, value: string) => `${token}: ${value}`,
-    /** A token the theme does not set, with the one it gets instead. */
     from: (token: string, value: string, from: string) => `${token}: ${value} (as ${from})`,
   },
-  /** "Parts" (#developer/parts) and its screens: the editor's parts, the theme's UI components, the blocks (the standard
-   * ones and the apps') and the lists of kinds ("Promotion"). */
   screens: {
     editor: 'Editor',
     components: 'Theme components',
     blocks: 'Blocks',
     componentsIntro: "The theme's buttons, fields, lists, and other parts in all their kinds and states. The theme gives them their look.",
-    /** Theme coverage on "UI components": which parts the active theme styles, which it leaves to Material. */
     coverage: {
-      /** A part's status badge. */
       status: { own: 'Own style', partly: 'Partly own', material: 'Material' },
-      /** The summary line under the intro. */
       summary: (theme: string, own: number, total: number) =>
         `${theme} styles ${own} of ${total} parts fully. ${total - own} still use Material in part or in full.`,
-      /** Label before the list of pieces the theme does not style. */
       missing: 'Left to Material:',
-      /** Title of the filter group by status. */
       filter: 'Style',
       all: 'All',
     },
-    /** The site frame's parts, last group on "UI components". */
     frame: {
       title: 'Site frame',
       headerMenu: "The top app bar's menu items and the button that opens a sub-menu.",
@@ -408,24 +375,19 @@ export const parts = {
       logo: 'The logo: its mark, name and role.',
     },
     blocksIntro: "The standard blocks and the apps' blocks in all their versions. The theme gives them their look.",
-    /** A list of kinds ("Promotion"), by the list's name for one. */
     kindsIntro: (one: string) => `Every kind of ${one}, the apps' too, in all its states. The theme gives them their look.`,
     search: 'Search the components',
     none: 'No components match the search',
-    /** The theme's buttons (packages/editor/theme/ui/), first under "UI components". */
     ui: 'Buttons',
     button:
       "Filled for the main action, tonal, elevated, outlined, and text only, in 5 sizes, round or square, turned off and on, with an icon and gray when it can't be used.",
     iconButton: 'Button with an icon: standard, filled, tonal, and outlined, in 5 sizes and 3 widths, round or square, turned off and on.',
-    /** The name of an example that has no caption of its own (the gallery's groups), for screen readers: "Example 2". */
     example: (n: number) => `Example ${n}`,
-    /** The names of the rows of buttons and chips in the gallery, for screen readers. */
     rows: { kinds: 'Kinds', sizes: 'Sizes', states: 'States' },
     sizes: { xsmall: 'Extra small', small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large' },
     shapes: { round: 'Round', square: 'Square' },
     widths: { narrow: 'Narrow', default: 'Default', wide: 'Wide' },
     toggle: { off: 'Off', on: 'On' },
-    /** The subheadings of a part: one for each size or kind it shows. */
     subs: {
       widths: 'Widths',
       toggle: (shape: string) => `Toggle, ${shape.toLowerCase()}`,
@@ -435,7 +397,6 @@ export const parts = {
     errorOutlined: 'Error, outlined',
     errorFilled: 'Error, filled',
     disabled: "Can't be used",
-    /** The theme's form controls (TextField, Checkbox), under "UI components". */
     fields: 'Fields',
     textField:
       "Field to write in, outlined or filled: empty, filled in, with a line under it, with an error, with only a placeholder and gray when it can't be used, and with an icon, a button to clear it, text before and after, the error's icon, a password, a counter, several lines, and only to read.",
@@ -467,7 +428,6 @@ export const parts = {
     checkboxSupporting: 'How the website is used.',
     checkboxParent: 'All cookies',
     checkboxError: 'Check the box to continue.',
-    /** The theme's chips (Chip), a group of their own under "UI components". */
     chips: 'Chips',
     chip: "Assist (a link to something related), filter (one of a few choices, the selected one marked), input and suggestion: elevated (on an image), selected, with an icon or an image, with a button that removes it, while it is dragged, only shown, and gray when it can't be used.",
     chipSet: 'Chips side by side in a group: on as many lines as they need, or on one line that scrolls sideways.',
@@ -479,7 +439,6 @@ export const parts = {
     withAvatar: 'With image',
     dragged: 'Dragged',
     remove: (label: string) => `Remove ${label}`,
-    /** The theme's dialog, bottom sheet and carousel (packages/editor/theme/ui/), and what is in the examples. */
     containment: {
       title: 'Dialogs, sheets and carousel',
       dialog:
@@ -552,13 +511,11 @@ export const parts = {
       card: (n: number) => `Card ${n}`,
       show: (n: number) => `Show card ${n}`,
     },
-    /** The theme's navigation parts (NavigationParts.tsx): the header's. */
     navigation: {
       title: 'Navigation',
       topAppBar:
         "The bar at the top of a page: only the surface with the website's own header, or the button at the start, the headline, and the buttons at the end, small, medium, or large, or with the search field. It gets another surface when the page scrolls under it.",
       stuck: 'When the page scrolls',
-      /** The top app bar's kinds and what is in them (TopAppBar.tsx). */
       appBar: {
         kinds: { search: 'Search', small: 'Small', 'medium-flexible': 'Medium', 'large-flexible': 'Large' },
         subtitle: 'Subtitle',
@@ -598,13 +555,10 @@ export const parts = {
       },
       navigationDrawer:
         'The menu that opens over the page on a phone: the pages, one with sub-pages unfolded, the open one marked. The standard one stands beside the page, with sections, icons and counts, and in two levels: sections with an arrow, and a list under a back row.',
-      /** The standard drawer's made-up sections and items (NavigationParts.tsx). */
       drawerSections: ['Mail', 'Account'],
       drawerItems: ['Inbox', 'Messages', 'Favorites', 'Trash', 'Profile'],
-      /** The back row of the drawer's second level (NavigationParts.tsx). */
       drawerBack: ['Main menu'],
       tabs: 'Tabs in a row: only the text, as under the bar, or primary with an icon and secondary, with a line under the open one. To swipe sideways or across the whole width.',
-      /** The tabs' made-up views (Tabs.tsx). */
       views: ['Overview', 'Prices', 'Reviews', 'Contact', 'Map', 'Videos'],
       viewList: 'Views',
       fab: "The screen's main action in a large button: only the icon, or the icon and the text, in 3 sizes and 6 colors.",
@@ -624,7 +578,6 @@ export const parts = {
       sizes: { fab: 'Regular', medium: 'Medium', large: 'Large' },
       extendedSizes: { small: 'Small', medium: 'Medium', large: 'Large' },
     },
-    /** The theme's buttons that do more than one thing (ActionParts.tsx). */
     actions: {
       title: 'Actions',
       buttonGroup:
@@ -655,8 +608,6 @@ export const parts = {
       close: 'Close',
       fabKinds: { primary: 'Primary', secondary: 'Secondary', tertiary: 'Tertiary' },
     },
-    /** The theme's switches, radio buttons, sliders, dividers and side sheets (SelectionParts.tsx), and what is in the
-     * examples. */
     selection: {
       title: 'Switches, choices and side sheets',
       switch: 'Turns something on or off, with its name before it: off, on, with icons in the handle, and gray when it can’t be changed.',
@@ -691,7 +642,6 @@ export const parts = {
       apply: 'Apply',
       cancel: 'Cancel',
     },
-    /** The theme's parts that tell the visitor something (CommunicationParts.tsx), and what is in the examples. */
     communication: {
       title: 'Messages and progress',
       badge: 'A small mark on an icon, an icon button or a menu item: a dot for something new, or a number.',
@@ -744,8 +694,6 @@ export const parts = {
       cancelText: 'Cancel at the latest 24 hours before, else the time is paid.',
       readMore: 'Read more',
     },
-    /** The rest of the theme's navigation parts (NavigationBar.tsx, NavigationRail.tsx, Search.tsx, Toolbar.tsx in
-     * packages/editor/theme/ui/), under "UI components". */
     navigationRest: {
       title: 'Bars and search',
       navigationBar:
@@ -793,7 +741,6 @@ export const parts = {
       book: 'Book a time',
       call: 'Call',
     },
-    /** The theme's cards and lists (Card.tsx, List.tsx in packages/editor/theme/ui/), under "UI components". */
     cardsAndLists: {
       title: 'Cards and lists',
       card: "A surface with what belongs together: outlined, elevated, or filled, also while it's dragged. It can have media or an icon, a headline, a subhead, supporting text, and buttons. The whole card can be a link, but then it has no buttons.",
@@ -836,7 +783,6 @@ export const parts = {
         sendsTo: 'Beside it on a wide screen',
       },
     },
-    /** The theme's date and time pickers (PickerParts.tsx; DatePicker.tsx, TimePicker.tsx in packages/editor/theme/ui/). */
     pickers: {
       title: 'Date and time',
       datePicker:

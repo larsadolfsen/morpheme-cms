@@ -1,23 +1,9 @@
-// Progress indicators (m3.material.io/components/progress-indicators, .mo-linear-progress-indicator and
-// .mo-circular-progress-indicator in ../styles/ui/progress-indicators.css): how far something has come (`value`, 0 to 1: determinate), as a
-// line that fills up (LinearProgressIndicator) or a ring (CircularProgressIndicator, where there is no room for a
-// line), the active indicator on its track; without `value` (indeterminate), that it is on its way, as stretches that
-// run along the line or round the ring. M3 Expressive's shape (`shape`: flat, the default, or wavy, the active
-// indicator a wave that flows along it) and its thick track (`thick`) are Material's names; how they look is the
-// theme's (--linear-progress-indicator-*, --circular-progress-indicator-*). The wave is drawn here as an SVG path (a
-// line, not an icon), Material's: 3px high and 40px long on a line (24px while indeterminate), nine waves round a ring
-// (six round a thick one).
-// Screen readers read a progress bar named by `label`, with its value in percent when it is known. With reduced motion
-// the indeterminate ones move slowly, the wave stands still and a value changes at once. The value is the custom
-// property --mo-comp-progress-indicator-progress on the element, so a script can change it (with aria-valuenow).
 import type { CSSProperties } from 'react';
 
-/** A progress indicator's shapes, as M3 Expressive names them. */
 export type ProgressIndicatorShape = 'flat' | 'wavy';
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-// What a progress bar is to screen readers, and its value for the CSS (with the wave's measures for a wavy one).
 function progressbar(value: number | undefined, label: string, wave?: Record<string, string | number>) {
   const known = value !== undefined;
   const style = { ...(known ? { '--mo-comp-progress-indicator-progress': clamp(value) } : {}), ...wave } as CSSProperties;
@@ -36,15 +22,11 @@ const classes = (part: string, indeterminate?: boolean, shape: ProgressIndicator
     .filter(Boolean)
     .join(' ');
 
-/** A linear progress indicator's classes: determinate or not, its shape and a thick track. */
 export const linearProgressIndicatorClass = (indeterminate?: boolean, shape?: ProgressIndicatorShape, thick?: boolean) =>
   classes('mo-linear-progress-indicator', indeterminate, shape, thick);
-/** A circular progress indicator's classes: determinate or not, its shape and a thick track. */
 export const circularProgressIndicatorClass = (indeterminate?: boolean, shape?: ProgressIndicatorShape, thick?: boolean) =>
   classes('mo-circular-progress-indicator', indeterminate, shape, thick);
 
-// The line's wave, in px: its height (amplitude) and length (wavelength), and a path of it long enough for any line,
-// from one wavelength before its start (where it flows in from), in quadratic curves, a peak and a trough each.
 const AMPLITUDE = 3;
 const WAVELENGTH = { determinate: 40, indeterminate: 24 };
 const LENGTH = 4096;
@@ -53,7 +35,6 @@ function linePath(wavelength: number) {
   const turns = Math.ceil((LENGTH + wavelength) / half);
   return `M${-wavelength} 0q${half / 2} ${-2 * AMPLITUDE} ${half} 0${` t${half} 0`.repeat(turns - 1)}`;
 }
-// How much longer the wave is than the line it runs along (for its dashes, which CSS measures along the path).
 function stretch(wavelength: number) {
   const half = wavelength / 2;
   let length = 0;
@@ -71,8 +52,6 @@ const lines = {
   indeterminate: { d: linePath(WAVELENGTH.indeterminate), stretch: stretch(WAVELENGTH.indeterminate) },
 };
 
-// The ring's wave in its 48 wide box: nine waves round it (a thick one six, longer for its thicker line), its radius
-// in from the box's edge for its height and thickness, as a path of points (pathLength 100, as the ring's).
 function ringPath(r: number, amplitude: number, waves: number) {
   const points = Array.from({ length: 180 }, (_, i) => {
     const angle = (i / 180) * 2 * Math.PI;
@@ -142,8 +121,6 @@ export function CircularProgressIndicator({
 }: { value?: number; label: string; shape?: ProgressIndicatorShape; thick?: boolean; className?: string } & Record<string, unknown>) {
   const indeterminate = value === undefined;
   const wavy = shape === 'wavy';
-  // A flat ring is drawn by the CSS in pixels (its centre, radius and stroke, so the stroke is its thickness in dp at every size); a
-  // wavy one in a box 48 wide, its stroke inside it (a thick one further in). The lengths along it in percent (pathLength).
   const ring = wavy ? { cx: 24, cy: 24, r: thick ? 17.5 : 19, pathLength: 100, fill: 'none' } : { pathLength: 100, fill: 'none' };
   return (
     <span

@@ -1,24 +1,9 @@
-// Only Material 3's colour roles are used (spec `docs/superpowers/specs/2026-11-20-section-colours-design.md`, *The check*).
-// In theme/styles/**/*.css, src/*.css and the CSS in src/*.tsx it fails on
-//   mix            a color-mix() that is not a state layer (its percentage is one of the --mo-sys-state-*-opacity tokens, any second
-//                  colour), not a shadow (a *shadow property, or a file of the elevation shadows: tokens/ui/ref.css and
-//                  tokens/material/ref.css, which M3 leaves to the platform) and not the scrim token's own declaration;
-//   role-redeclare a colour role (--mo-sys-color-<role>) declared as anything but another variable (one var() reference, or one with another as its fallback).
-//   section-roles inside a section's scope (a rule whose selector names .mo-text-section or data-section-…) a role may be declared only as the
-//                  role of M3's pair for that kind of section (SECTION_ROLES: Primary, Secondary and Tertiary are their container and its on-colour,
-//                  an image the inverse set); spec docs/superpowers/specs/2026-11-21-section-colours-m3-roles-design.md.
-// The third rule of the spec, a fixed colour value outside the token reference files, is `check:colors` (kind `fixed-colour`, same
-// scope, its own allowlist), so it is not counted twice here.
-// The allowlist (scripts/color-roles.allow.mjs) has one entry per file and rule: { file, rule, max, why }. A finding above `max`, or a
-// file with fewer findings than `max`, fails, so the list only shrinks. Run by npm run check (check:source).
-// `node scripts/check-color-roles.mjs --list` prints the current counts as allowlist lines. Tested in check-color-roles.test.mjs.
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-/** The colour roles' names, from the package's own list (defaults/colors.ts). */
 export function roleNames(colorsTs) {
   return new Set(
     [...colorsTs.slice(colorsTs.indexOf('export const colorRoles')).matchAll(/^\s*'?([a-z-]+)'?:\s*'[a-zA-Z]+',?$/gm)].map((m) => m[1]),
@@ -30,15 +15,12 @@ export function inScope(paths) {
   return paths.filter((f) => (/^theme\/styles\/.*\.css$/.test(f) || /^src\/[^/]*\.(css|tsx)$/.test(f)) && !/\.test\./.test(f));
 }
 
-// The elevation shadows are the platform's (the elevation spec): their files may mix the shadow colour freely.
 const SHADOW_FILES = /^theme\/styles\/tokens\/(ui|material)\/ref\.css$/;
 
-/** The text with its comments blanked (same length, so offsets stay). */
 function blank(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 }
 
-/** Every color-mix( call: { start, text } (balanced parentheses). */
 function mixes(text) {
   const out = [];
   for (let i = text.indexOf('color-mix('); i !== -1; i = text.indexOf('color-mix(', i + 1)) {
@@ -53,7 +35,6 @@ function mixes(text) {
   return out;
 }
 
-/** The property a position in the text belongs to ('' if none): the words after the last `;`, `{`, `}` or backtick. */
 function propertyAt(text, pos) {
   const before = text.slice(0, pos);
   const cut = Math.max(before.lastIndexOf(';'), before.lastIndexOf('{'), before.lastIndexOf('}'), before.lastIndexOf('`'));
@@ -61,7 +42,6 @@ function propertyAt(text, pos) {
 }
 
 const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
-/** The pairs of a section's roles (design 2021-11-21): the role a part reads → the M3 role it takes, per kind of section. Tested against docs/m3-tokens. */
 export const SECTION_ROLES = {
   ...Object.fromEntries(
     ['primary', 'secondary', 'tertiary'].map((c) => [
@@ -101,7 +81,6 @@ export const SECTION_ROLES = {
   },
 };
 
-/** The selector split at its top-level commas. */
 const parts = (selector) => {
   const out = [];
   let depth = 0;
@@ -117,7 +96,6 @@ const parts = (selector) => {
   return [...out, selector.slice(from)];
 };
 
-/** The kind of section one selector is the scope of: 'primary' | 'secondary' | 'tertiary' | 'image', 'mixed' when it names more than one, '' when it is no section's scope. */
 export function sectionKind(selector) {
   if (!/mo-text-section|data-section-(color|picture)/.test(selector)) return '';
   const kinds = new Set();
@@ -145,7 +123,6 @@ export function findings(file, source, roles) {
       inRole.push([m.index, m.index + m[0].length]);
     }
   }
-  // A role in a section's scope is the role of M3's pair for that kind of section.
   for (const block of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const kinds = parts(block[1]).map((p) => sectionKind(p.trim()));
     if (!kinds.some(Boolean)) continue;
@@ -163,18 +140,17 @@ export function findings(file, source, roles) {
     }
   }
   for (const mix of mixes(text)) {
-    if (inRole.some(([a, b]) => mix.start >= a && mix.start < b)) continue; // counted once, with its role
+    if (inRole.some(([a, b]) => mix.start >= a && mix.start < b)) continue;
     const flat = mix.text.replace(/\s+/g, ' ');
     const property = propertyAt(text, mix.start);
-    if (/-opacity\b/.test(flat) && /--mo-sys-state-[\w-]*opacity/.test(flat)) continue; // a state layer
-    if (/shadow/.test(property) || SHADOW_FILES.test(file)) continue; // the platform's
-    if (property === '--mo-sys-color-scrim-overlay') continue; // the scrim token names M3's 32 %
+    if (/-opacity\b/.test(flat) && /--mo-sys-state-[\w-]*opacity/.test(flat)) continue;
+    if (/shadow/.test(property) || SHADOW_FILES.test(file)) continue;
+    if (property === '--mo-sys-color-scrim-overlay') continue;
     out.push({ rule: 'mix', line: lineOf(text, mix.start), text: flat });
   }
   return out;
 }
 
-/** Compares counts ({ 'file|rule': n }) with the allowlist. Returns the problems (fail). */
 export function compare(counts, allow) {
   const problems = [];
   const entries = new Map();

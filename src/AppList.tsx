@@ -1,31 +1,3 @@
-// "Settings" › "Apps" (#apps): the apps installed (src/apps/, apps.ts: the site's own and those from the app store,
-// with one from the store not yet built as "Installing…"), each with who made it under its name and, from the store,
-// that it has a newer version or is turned off (liveStatus, also in "Appstore"), with search (by name, who made it and what it does), the order (A–Z, Z–A, kept in this
-// browser) and headings by the first letter, as the lists under "Content" have. "Settings" › "Appstore"
-// (#settings/appstore): all apps, those in the app store (store.ts) and the site's own, installed or not, with search (by name, what they
-// do, who made them and the words they are found by), the same order and a funnel by category (only apps: the themes are in "Theme store", ThemeStoreScreen.tsx; the search row and the
-// store notices both screens share are StoreSearchRow.tsx, StoreStatus.tsx and storeSort.tsx). An app's page
-// (#apps/<app>) is the same for every app and without examples: its name, who made it, whether it is installed (or turned
-// off, with the switch "Enabled" right below its description on the Settings tab, AppEnabledSwitch.tsx), its
-// version (from the store) and what it does, "Install" (or "Update to …"); installed, it has two tabs: "Settings"
-// (#apps/<app>: its settings form, saved with "Save changes" in their file, config.apps.settings, also on the screen
-// under "Settings" with its kind, "Analytics" or "Promotion"; AppFormPage.tsx; then what it shows itself, what it
-// adds (AppAdds.tsx: its blocks, the lists it brings: "Prices", each opening its list, and its kinds of the site's lists:
-// a Mailchimp popup; each with its switch at the end of its row and opening a sheet with where it is used and the same
-// switch, as under "Block settings", and a kind's button to a new one, while it is on), its notifications with their
-// switches, and "Uninstall", AppSettingsTab.tsx) and "Information" (#apps/<app>/about, AppInfoTab.tsx: its images, what
-// it does more fully ("About the app"), what it needs of the site ("Permissions", needsOf in store.ts: its code on every page,
-// the addresses it loads from and sends forms to, its part of the Worker, a step in the build), the cookies it sets (and
-// whether the cookie banner asks first), who made it (a row to their page, #apps/developer/<name>, with all their apps),
-// and where it is used); one not installed has no tabs; installing, updating and uninstalling are each saved at once in its own commit,
-// as a block turned on or off under "Block settings". The button pressed shows the loading indicator while it runs (busyAction.mjs). One of the site's own is installed or uninstalled in the site's
-// file of apps; one from the store is copied into the site, or deleted from it, with it (appChanges in store.ts), and
-// its page before it is installed is drawn from the store's catalog (StoreAppPage). Installed, its blocks and kinds are
-// under "Block settings" (under its name), its blocks under "Insert" and its kinds under "+" of their list. An app in
-// use (one of its blocks on a page, an entry of its kind or in its list) cannot be uninstalled, as a block on a page
-// cannot be turned off; its page says where it is used, so uninstalling never changes the site. Of the types
-// redirects and links only one app is active (lib/appTypes.mjs): installing or turning on another asks first, then
-// turns the active one off (it stays installed, with its settings and data), in the same commit.
 import { useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import {
@@ -96,12 +68,8 @@ import { busyFor } from './busyAction.mjs';
 
 export const appHref = (app: SiteApp) => `#apps/${app.id}`;
 
-/** Whether a screen (PartScreen.apps, or Part.apps of a part with parts) has the settings of apps of a category; an older
- * id in its list (`payment`) counts as its new one (categoryOf), as it does in an app's own category. */
 export const inKinds = (screen: { apps?: AppCategory[] }, kind: AppCategory) => !!screen.apps?.some((k) => categoryOf(k).category === kind);
 
-/** The screen with an app's settings, by its kind, if any: one under "Settings" ("Analytics", partScreens) or a
- * part of "Business" with parts ("Payment", companyParts); its address and its name. */
 export function settingsHome(app: SiteApp): { route: string; label: string } | undefined {
   const kind = categoryOf(app.category).category;
   if (!kind) return undefined;
@@ -111,16 +79,12 @@ export function settingsHome(app: SiteApp): { route: string; label: string } | u
   return company && { route: `company/${company.id}`, label: company.label };
 }
 
-/** Where an app's settings are: on the screen with its kind (#analytics/google-analytics, #company/payment/mobilepay),
- * else on the Settings tab of its page (#apps/<id>); null without settings. */
 export function settingsRoute(app: SiteApp): string | null {
   if (!app.settings) return null;
   const home = settingsHome(app);
   return home ? `${home.route}/${app.id}` : `apps/${app.id}`;
 }
 
-/** An app's settings as a part, a form of its own (CompanyForm.tsx): its fields in its file, under its name, going back
- * to the screen with its category, or to its page. */
 export function appSettingsPart(app: SiteApp): Part | null {
   if (!app.settings) return null;
   const home = settingsHome(app);
@@ -137,8 +101,6 @@ export function appSettingsPart(app: SiteApp): Part | null {
   };
 }
 
-/** The settings of the apps installed of a screen's kinds (PartScreen.apps, or Part.apps of a part with parts), after
- * its own parts. */
 export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]): Part[] {
   if (!screen.apps) return [];
   const installed = installedApps(files);
@@ -151,7 +113,6 @@ export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]):
     .sort((a, b) => byText(a.label, b.label));
 }
 
-/** The entries of an app's kind in a list (a Mailchimp pop-up), by their title, each opening it. */
 export function entriesOf(app: SiteApp, list: string, files: RepoFile[]): { href: string; title: string }[] {
   const c = collections.find((x) => x.id === list);
   if (c?.kind !== 'folder' || !c.kinds) return [];
@@ -167,7 +128,6 @@ export function entriesOf(app: SiteApp, list: string, files: RepoFile[]): { href
     });
 }
 
-/** The lists an app brings ("Prices"), each with how many entries it has, opening it. */
 export const listsOf = (app: SiteApp, files: RepoFile[]) =>
   (app.lists ?? []).map((l) => ({
     key: l.id,
@@ -177,9 +137,6 @@ export const listsOf = (app: SiteApp, files: RepoFile[]) =>
     count: files.filter((f) => f.path.startsWith(`${l.folder}/`) && f.path.endsWith('.json')).length,
   }));
 
-/** Where an app is in use: the pages and posts with one of its blocks (also a hidden one), the entries
- * of its kinds (a Mailchimp popup), by their title, and the lists it brings that have entries ("Prices"), each
- * with the icon of what is used there (the first of its blocks on a page) and opening it. */
 export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: string; icon: Icon }[] {
   const pages = new Map<string, { title: string; icon: Icon }>();
   for (const b of siteBlocks.filter((x) => x.app === app.id))
@@ -191,8 +148,6 @@ export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: 
   return [...[...pages].map(([path, p]) => ({ href: `#${path}`, ...p })), ...entries, ...lists];
 }
 
-/** An app's kinds of the site's lists (a pop-up), each by its own name ("Mailchimp popup", "Calendly booking sheet") and
- * opening the list, with the list's id, its name for one and for more. */
 export function kindsOf(app: SiteApp) {
   return Object.entries(app.kinds ?? {}).flatMap(([list, kind]) => {
     const c = collections.find((x) => x.id === list);
@@ -215,12 +170,8 @@ export function kindsOf(app: SiteApp) {
 
 const statusOf = (installed: boolean) => (installed ? t.apps.installed : t.apps.notInstalled);
 
-/** What an installed app's row and page head say instead of "Installed": "Disabled" while it is turned off, else "Update
- * available" when it has a newer version; undefined when neither. */
 const liveStatus = (off: boolean, update: boolean) => (off ? t.apps.deactivated : update ? t.apps.updateFound : undefined);
 
-/** The store's catalog (store.ts) for a screen: null while it is read, 'failed' when it could not be; `skip`: not read
- * (the page of one of the site's own apps). */
 function useCatalog(env: Env, skip = false): ShownApp[] | null | 'failed' {
   const [catalog, setCatalog] = useState<ShownApp[] | null | 'failed'>(null);
   useEffect(() => {
@@ -237,18 +188,14 @@ function useCatalog(env: Env, skip = false): ShownApp[] | null | 'failed' {
   return catalog;
 }
 
-// The apps updated while the editor is open, by their id, to their version: their page and the list say so until the
-// site's build has it (and the editor reloads with it, deploy.ts keepCurrent).
 const updated = new Map<string, string>();
 const versionOf = (app: SiteApp) => updated.get(app.id) ?? app.store?.version ?? '';
 
-/** The newer version of an app from the store, when the store has one. */
 const updateOf = (app: SiteApp, catalog: ShownApp[] | null | 'failed') => {
   const found = app.store && Array.isArray(catalog) ? catalog.find((a) => a.id === app.id) : undefined;
   return found && newer(found.version, versionOf(app)) ? found : undefined;
 };
 
-/** An icon of the store's catalog (Phosphor's name) in front of a row. */
 const storeIcon = (name?: string) => <LeadingIcon>{name && <AnyIcon name={name} size={24} />}</LeadingIcon>;
 
 export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?: Role }) {
@@ -259,9 +206,6 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
   const [query, setQuery] = useKept('apps-search', '');
   const [sort, pickSort] = useSort();
 
-  // The apps installed: the site's own and those from the store; and one from the store in the file of apps that the
-  // site's build does not have yet, from the catalog (by its id until it is read). One that is not installed is under
-  // "Appstore".
   const rows = [
     ...apps
       .filter((a) => installed.includes(a.id))
@@ -289,13 +233,11 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         };
       }),
   ];
-  // By the name, who made it and what it does.
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = rows
     .filter((a) => !role || a.role === role)
     .filter((a) => words.every((w) => `${a.label} ${a.publisher} ${a.hint}`.toLowerCase().includes(w)))
     .sort((a, b) => (sort === 'za' ? -1 : 1) * byText(a.label, b.label));
-  // Under the first letter of their names (headed, from HEADINGS_FROM apps).
   const groups = headed(shown, (a) => letterOf(a.label));
   const title = role ? t.apps.sections[role === 'connector' ? 'connectors' : 'plugins'] : t.common.parts.apps;
 
@@ -312,7 +254,6 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
         groups.map((g) => (
           <Group key={g.key ?? 'all'} title={g.key ?? undefined}>
             {g.items.map((a) => (
-              // Who made it under its name.
               <ListItem
                 key={a.id}
                 href={`#apps/${a.id}`}
@@ -336,8 +277,6 @@ export function Apps({ env, files, role }: { env: Env; files: RepoFile[]; role?:
 
 const backToStore = { href: `#${STORE_ROUTE}`, label: t.apps.find };
 
-/** All apps, as "Appstore" lists them: those in the store's catalog, and the site's own (not from the store), drawn
- * from the site's code; each with all its words (for the search) and its icon. */
 function allApps(catalog: ShownApp[] | null | 'failed') {
   const store = Array.isArray(catalog) ? catalog : [];
   return [
@@ -358,21 +297,15 @@ function allApps(catalog: ShownApp[] | null | 'failed') {
   ];
 }
 
-/** What an app's page says about its role under Permissions: the service a connector connects to, or no outside access for
- * a plugin; null for an app the catalog does not have (nothing is known of its role). */
 function connectsOf(app: { role?: unknown; category?: unknown; service?: unknown; needs?: AppNeeds; mcp?: unknown }) {
   if (!('needs' in app) || !app.needs) return null;
   if (roleOf(app) !== 'connector') return { connector: false, service: '' };
   return { connector: true, service: serviceOf(app), mcp: mcpOf(app.mcp) };
 }
 
-/** The address of a developer's page, by their name. */
 const developerHref = (name: string) => `#${DEVELOPER_ROUTE}/${slugify(name)}`;
 
-/** An app's row in "Appstore" and on a developer's page: its icon, its name, what it does, and whether it is installed,
- * opening its page. */
 function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[number]; installed: boolean; off: boolean }) {
-  // A connector says which service it connects to.
   const service = roleOf(app) === 'connector' ? serviceOf(app) : '';
   const connects = service ? t.apps.connectsTo(service) : '';
   return (
@@ -387,8 +320,6 @@ function AppRow({ app, installed, off }: { app: ReturnType<typeof allApps>[numbe
   );
 }
 
-/** A developer's page (#apps/developer/<name>): their name, and all their apps and themes (in the store and the site's
- * own), each opening its page. */
 export function DeveloperPage({ slug, env, files }: { slug: string; env: Env; files: RepoFile[] }) {
   const installed = installedApps(files);
   const { off } = appsState(files);
@@ -439,7 +370,6 @@ export function DeveloperPage({ slug, env, files }: { slug: string; env: Env; fi
   );
 }
 
-/** Who made an app or a theme, under "Developer", as a row to their page with all they have made. */
 export function DeveloperRow({ name }: { name: string }) {
   return (
     <Group title={t.apps.developer}>
@@ -448,16 +378,10 @@ export function DeveloperRow({ name }: { name: string }) {
   );
 }
 
-/** "Appstore" (#settings/appstore, under "Settings"): all apps, those in the app store and the site's own, each
- * with what it does and whether it is installed, opening its page (the themes are in "Theme store", ThemeStore.tsx).
- * With search (by name, what it does, who made it and the words it is found by, in both languages), the order and the
- * filters by category and by whether it is installed, each picked one as a chip. */
 export function StorePage({ env, files, section }: { env: Env; files: RepoFile[]; section?: Section }) {
   return <StoreSections env={env} files={files} section={section} />;
 }
 
-/** The list of one section of the Appstore (Connectors or Plugins): the apps of that role, with the switch of sections
- * (`header`) above the search. */
 export function RoleStore({ env, files, role, header }: { env: Env; files: RepoFile[]; role: Role; header: ReactNode }) {
   return <StoreRound>{(again) => <StoreScreen env={env} files={files} again={again} role={role} header={header} />}</StoreRound>;
 }
@@ -483,7 +407,6 @@ function StoreScreen({
   const [query, setQuery] = useKept('store-search', '');
   const [sort, pickSort] = useSort();
   const [kept, setCategory] = useKept<AppCategory | ''>('store-category', '');
-  // A category kept from before the categories were these (`payment`) is read as its new one; one that is gone is none.
   const category = categoryOf(kept).category ?? '';
   const stateFilter = useStateFilter('store');
 
@@ -517,7 +440,6 @@ function StoreScreen({
         groups={[categoryGroup, stateFilter.group]}
         chips={[categoryChip, stateFilter.chip]}
       />
-      {/* The site's own are shown also when the store cannot be read. */}
       <StoreNotice connected={connected} read={catalog} mayChange={key?.mayChange ?? false} again={again} />
       {catalog === null ? null : !appGroups.length ? (
         <EmptyNote>{t.common.noMatch}</EmptyNote>
@@ -536,8 +458,6 @@ function StoreScreen({
 
 const recordOf = (app: ShownApp): StoreRecord => ({ version: app.version, ref: app.version, files: app.files });
 
-/** The cookies an app sets (its cookies.json among its files from the store), in the site's language; none when it
- * has no such file. */
 function cookiesIn(files: { path: string; content: string | Uint8Array }[]): AppCookie[] {
   const file = files.find((f) => f.path === 'cookies.json');
   try {
@@ -548,25 +468,17 @@ function cookiesIn(files: { path: string; content: string | Uint8Array }[]): App
   }
 }
 
-/** Saves the changes to an app's folder (appChanges) and to the cookie list (cookieChanges) in one commit, and gives
- * the editor the site's files it changed: the file of apps and the cookie list. `change`: what it changed (deploy.ts). */
 async function saveApp(env: Env, message: string, change: string, changes: Change[], apps: RepoFile | undefined) {
   const oids = await env.commit(message, changes, change);
   const site = changes.filter((c) => c.path === config.apps.installed || inCookieList(c.path));
   const saved = site.flatMap((c) => (typeof c.content === 'string' ? [{ path: c.path, oid: oids[c.path], text: c.content }] : []));
   const removed = site.filter((c) => c.content === null).map((c) => c.path);
-  // Only taken out of the list (an update): the file of apps, as it is, with them.
   const [first, ...more] = saved.length ? saved : apps ? [apps] : [];
   if (first) env.onSaved(first, { files: more, removed });
 }
 
-// Whether the apps were updated on their own while the editor is open (autoUpdate): once.
 let autoUpdated = false;
 
-/** Updates the apps installed from the store on their own, once while the editor is open (App.tsx): each with a newer
- * version in the store, in its own commit, with a message linking to its page, where what is new stands. One whose
- * files were changed in the site is left for "Update to …" on its page, which says they are written over. A version
- * with a higher first number (breaking) is not updated to: a message says it is there, once for each such version. */
 export async function autoUpdate(env: Env, files: RepoFile[]) {
   if (autoUpdated) return;
   autoUpdated = true;
@@ -577,7 +489,6 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
     const next = catalog.find((a) => a.id === app.id);
     if (!next || !newer(next.version, versionOf(app))) continue;
     try {
-      // As the site has it now (another tab, or an update the site's build does not have yet, may have come first).
       const current = await env.folder(appFolder(app.id));
       const record = recordIn(current, appFolder(app.id)) ?? app.store!;
       if (!newer(next.version, record.version)) continue;
@@ -602,21 +513,13 @@ export async function autoUpdate(env: Env, files: RepoFile[]) {
         kind: 'updates',
       });
     } catch (e) {
-      // Tried again the next time the editor opens.
       console.warn(`${app.id}:`, e);
     }
   }
 }
 
-// Whether the build's installs were committed while the editor is open (commitBuildInstalls): once.
 let buildInstalled = false;
 
-/** Commits what the site's update build installed from the store (scripts/build-install.mjs), once while the editor is open
- * (App.tsx): the build's themes and apps are in the live site, the site's git has the old ones until this runs. All in one
- * commit (each install on its own would start its own build on Cloudflare), written as the store's versions (appChanges,
- * themeChanges) with worker/apps.js, for each item the site still has as the store's own, older than the install and with no
- * file changed in the site (firstStart in lib/buildInstall.mjs); an item the site has already updated, uninstalled or changed
- * is left. A failure is tried again the next time the editor opens. One notification for each item. */
 export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
   if (buildInstalled) return;
   buildInstalled = true;
@@ -625,14 +528,12 @@ export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
   const list = parseInstalls(text);
   const workers = parseWorkers(text);
   const file = files.find((f) => f.path === config.apps.installed);
-  // The site's files as the installs so far leave them: the file of apps and the cookie list are changed by each app.
   let state = files;
   const done: typeof list = [];
   const all: Change[] = [];
   for (const install of list) {
     try {
       const root = install.kind === 'theme' ? themeFolder(install.id) : appFolder(install.id);
-      // As the site has it now (another tab may have come first).
       const current = await env.folder(root);
       const record = recordIn(current, root);
       if (firstStart(install, record, record ? changedFiles(install.id, record, current, root) : [], newer) !== 'commit') continue;
@@ -656,7 +557,6 @@ export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
       state = applyChanges(state, changes);
       done.push(install);
     } catch (e) {
-      // Left out of the commit; tried again the next time the editor opens.
       console.warn(`${install.id}:`, e);
     }
   }
@@ -682,8 +582,6 @@ export async function commitBuildInstalls(env: Env, files: RepoFile[]) {
   }
 }
 
-/** Asks before an app of a one-app type (redirects, links) is activated while another one is: says the ids of the
- * apps to turn off (none when nothing is asked), or null when the user cancels. */
 async function confirmRivals(
   app: { id: string; label: string; category?: string; subcategory?: string },
   files: RepoFile[],
@@ -698,11 +596,7 @@ async function confirmRivals(
 
 type StoreAction = 'install' | 'update' | 'uninstall';
 
-/** Installing, updating and uninstalling an app from the store, each saved at once in its own commit: its folder
- * copied from the store, or deleted, with the site's file of apps (appChanges in store.ts). Each says true when it
- * was saved. */
 function useStoreActions(env: Env, files: RepoFile[]) {
-  // Which action runs, on which app; `asking` while a dialog waits for the user (busyAction.mjs shows only the pressed button).
   const [running, setRunning] = useState<{ id: string; action: StoreAction; asking: boolean } | null>(null);
   const saving = !!running;
   const file = files.find((f) => f.path === config.apps.installed);
@@ -710,12 +604,9 @@ function useStoreActions(env: Env, files: RepoFile[]) {
   async function change(
     id: string,
     action: StoreAction,
-    // `kind`: the notification it is when it is saved (an update is "Apps updated", as one on its own).
     text: { busy: string; done: string; commit: string; change: string; kind?: 'saved' | 'updates' },
     next: () => Promise<Parameters<typeof appChanges>[2]>,
-    // Whether to go on, with the app's files in the site now (an update asks, when some were changed).
     go: (current: RepoFile[]) => Promise<boolean> = async () => true,
-    // The apps of the same one-app type to turn off, in the same commit.
     rivals: string[] = [],
   ): Promise<boolean> {
     setRunning({ id, action, asking: false });
@@ -726,10 +617,8 @@ function useStoreActions(env: Env, files: RepoFile[]) {
         env.notify(null);
         return false;
       }
-      // `go` cleared the message (and its dialog stopped the button being busy): saving goes on.
       setRunning({ id, action, asking: false });
       env.notify({ text: text.busy });
-      // The file of apps with the rivals already off, for the text only: same oid, and `file` is what is saved over.
       const withRivals = file && rivals.length ? { ...file, text: appsFileText(withRivalsOff(readAppsFile(file.text), rivals)) } : file;
       const cookies = cookieChanges(id, wanted ? cookiesIn(wanted.files) : null, files);
       await saveApp(env, text.commit, text.change, [...appChanges(id, current, wanted, withRivals), ...cookies], file);
@@ -802,16 +691,12 @@ function useStoreActions(env: Env, files: RepoFile[]) {
         },
         async () => null,
       );
-      // A connector's credentials go with it (worker/mcp-client.js); an app without a connection answers 404, which is fine.
       if (done) void fetch(`/api/mcp-client/${id}`, { method: 'DELETE' }).catch(() => undefined);
       return done;
     },
   };
 }
 
-/** Before an app or a theme is updated from `from` to `version`: what is new in it since (`notes`, its release notes),
- * that it can break something (a higher first number, breaking), and, when files in its folder were changed in the site
- * (`changed`), that they are written over. Without any of them, it is updated at once. */
 export async function askUpdate(
   name: string,
   from: string,
@@ -830,11 +715,8 @@ export async function askUpdate(
   return !!answer;
 }
 
-/** What is new in the last versions up to the one shown (an app's release notes), the newest first, on its page. */
 const newsOf = (notes: Record<string, string> | undefined, version: string) => notesSince(notes, '0', version).slice(0, 3);
 
-/** The top of an app's page: its icon, its name, who made it, whether it is installed, its version (from the store),
- * and what it does. */
 function AppHead({
   icon,
   label,
@@ -865,7 +747,6 @@ function AppHead({
   );
 }
 
-/** An app's images from the store (readScreenshots), once its entry in the catalog is read; none until then. */
 function useStoreImages(env: Env, app: ShownApp | undefined) {
   const [images, setImages] = useState<{ src: string; label: string }[]>([]);
   useEffect(() => {
@@ -885,8 +766,6 @@ function useStoreImages(env: Env, app: ShownApp | undefined) {
   return images;
 }
 
-/** The page of an app in the store that is not installed, or installed but not yet built (#apps/<app>), from the
- * catalog: as an app's page in the site, what it adds without switches, and "Install" (or "Uninstall"). */
 export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: RepoFile[] }) {
   const catalog = useCatalog(env);
   const { saving, busy, install, uninstall } = useStoreActions(env, files);
@@ -895,7 +774,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
   const images = useStoreImages(env, app);
 
   const row = (a: StoreAdd, key: string) => <ListItem key={key} leading={storeIcon(a.icon)} headline={a.label} supporting={a.hint} />;
-  // Its kinds under the name of the list they are added to ("Promotion").
   const kinds = app?.adds.kinds ?? [];
   const listName = (list: string) => collections.find((c) => c.id === list)?.label ?? list;
 
@@ -946,7 +824,6 @@ export function StoreAppPage({ id, env, files }: { id: string; env: Env; files: 
         ) : (
           <EmptyNote>{catalog === 'failed' ? t.apps.storeFailed : t.apps.notInStore}</EmptyNote>
         ))}
-      {/* Installed but not yet built, it can be uninstalled again, also without the catalog. */}
       {pending ? (
         <div>
           <Button
@@ -973,8 +850,6 @@ type AppProps = { app: SiteApp; env: Env; files: RepoFile[] };
 
 type AppTab = 'settings' | 'information';
 
-/** The tabs of an installed app's page, in the top bar: Settings (#apps/<id>) and Information (#apps/<id>/about). A form
- * with unsaved changes asks first, as for every address (App.tsx). */
 const tabsOf = (app: SiteApp, tab: AppTab): TabChoice<AppTab> => ({
   kind: 'secondary',
   label: t.apps.tabs,
@@ -986,11 +861,7 @@ const tabsOf = (app: SiteApp, tab: AppTab): TabChoice<AppTab> => ({
   onChange: (v) => (location.hash = v === 'settings' ? appHref(app) : `${appHref(app)}/${INFO_KEY}`),
 });
 
-/** An app's page, the same for every app: it installs the app. Installed, it has the tabs Settings (its settings form,
- * what it adds, "Uninstall") and Information; `page`: the field of its settings whose page is open (Field.page).
- * One that is not installed has no tabs. */
 export function AppPage({ app, env, files, tab, page }: AppProps & { tab: AppTab; page?: string }) {
-  // One that is not installed is found under "Appstore".
   if (!installedApps(files).includes(app.id))
     return (
       <Screen title={app.label} wide back={backToStore}>
@@ -999,7 +870,6 @@ export function AppPage({ app, env, files, tab, page }: AppProps & { tab: AppTab
     );
   const part = appSettingsPart(app);
   const content = (fields?: ReactNode) => <AppContent app={app} env={env} files={files} tab={tab} fields={fields} />;
-  // With settings, the Save bar and the question about unsaved changes (FormFrame); the form is kept on both tabs.
   return part ? (
     <AppFormPage app={app} part={part} env={env} files={files} page={page} tabs={tabsOf(app, tab)} back={backToApps}>
       {content}
@@ -1011,8 +881,6 @@ export function AppPage({ app, env, files, tab, page }: AppProps & { tab: AppTab
   );
 }
 
-/** A screen of an app's own under its page (#apps/<id>/<key>, AppDefinition.screens), while it is installed: its title,
- * back to the app's page, and what the app shows on it. */
 export function AppScreenPage({ app, id, env }: { app: SiteApp; id: string; env: Env }) {
   const screen = app.screens![id];
   return (
@@ -1024,10 +892,6 @@ export function AppScreenPage({ app, id, env }: { app: SiteApp; id: string; env:
   );
 }
 
-/** What every app's page has, in this order: its name, who made it, whether it is installed, its version (from the
- * store) and what it does; "Install" (or, from the store, "Update" when it has a newer version); then, installed on
- * the Settings tab, its settings form (`fields`) and what AppSettingsTab has, else what AppInfoTab has (what it adds,
- * not installed, with the images, what it needs, its cookies, who made it and where it is used). */
 function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; fields?: ReactNode }) {
   const notify = env.notify;
   const [toggling, setToggling] = useState<'install' | 'uninstall' | 'switch' | null>(null);
@@ -1035,17 +899,13 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const saving = !!toggling || store.saving;
   const catalog = useCatalog(env);
   const update = updateOf(app, catalog);
-  // Its release notes as the store has them: also those of a version the site's build does not have yet.
   const inStore = Array.isArray(catalog) ? catalog.find((a) => a.id === app.id) : undefined;
   const installed = installedApps(files);
   const on = installed.includes(app.id);
   const off = on && appsState(files).off.includes(app.id);
-  // Where it is used: while it is, it cannot be uninstalled.
   const uses = on ? usesOf(app, files) : [];
   const stuck = uses.length > 0;
 
-  // Installed or uninstalled, saved at once in its own commit. One in use cannot be uninstalled. One from the store
-  // is deleted from the site (it can be installed again from the store).
   async function install(yes: boolean) {
     if (!yes && stuck) return notify({ text: t.apps.stuck, error: true });
     if (!yes && !(await ask(t.apps.askUninstall(app.label), t.apps.uninstall))) return;
@@ -1061,7 +921,6 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
     setToggling(yes ? 'install' : 'uninstall');
     notify({ text: yes ? t.apps.installing : t.apps.uninstalling });
     try {
-      // With its cookies added to the cookie list, or those it added taken out.
       const changes = [
         { path: config.apps.installed, content: text, oid: file?.oid || null },
         ...cookieChanges(app.id, yes ? (asWritten(app).cookieList ?? []) : null, files),
@@ -1076,7 +935,6 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
     }
   }
 
-  // Turned on or off, saved at once in its own commit: the app stays installed with its folder, settings and version.
   async function turn(enabled: boolean) {
     const file = files.find((f) => f.path === config.apps.installed);
     let text = appsFileText(withOff(appsState(files), app.id, !enabled));
@@ -1160,7 +1018,6 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           }
           uses={uses}
         >
-          {/* Not installed, what it adds is listed here; installed, it is on the Settings tab. */}
           {!on && <AppAdds app={app} env={env} files={files} on={false} />}
         </AppInfoTab>
       )}

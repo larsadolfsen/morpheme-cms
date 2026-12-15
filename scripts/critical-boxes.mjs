@@ -1,14 +1,6 @@
-// The first paint keeps its boxes and its looks: on a page, every element in the first viewport has the same box (within 1 px) and the
-// same computed style (the properties below) with only the critical CSS (the full sheet's link blocked) as after the full sheet has
-// applied. A rule the critical CSS lacks changes the size or the look of a part of the first screen when the sheet lands, and the page
-// shifts or flashes (lib/criticalExtract.mjs). The page's scripts run in both, so a state a script sets (the current dot, `mo-js`) is
-// there before the full sheet arrives, as it is for a visitor. The fonts are loaded in both, so a font swap is not counted. An element
-// that is below the fold in part keeps its place and width, not its height.
 import { chromium } from 'playwright';
 import { serveBuilt } from './built-site.mjs';
 
-/** The pages measured: the home page, a page with a header menu, two block pages with scripts and images, the testimonials with their
- * dots and clamped text, and three of the heaviest pages. */
 export const BOX_PAGES = [
   '/',
   '/contact/',
@@ -18,13 +10,10 @@ export const BOX_PAGES = [
   '/blocks/tables/',
   '/blocks/section-colours/',
 ];
-/** The widths measured and the height of the screen at each (a phone and a computer). */
 export const BOX_SCREENS = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ];
-/** The computed properties that make a difference on the first paint besides the size (the box, compared on its own): display, position,
- * overflow, how an image fills its box, opacity, visibility, transform, the mask and the colours. */
 export const STYLE_PROPERTIES = [
   'display',
   'position',
@@ -44,10 +33,7 @@ export const STYLE_PROPERTIES = [
   'font-weight',
   'mask-image',
 ];
-/** The colour schemes measured: the theme's light and dark tokens. */
 export const BOX_SCHEMES = ['light', 'dark'];
-/** Properties of an element that a script changes after the first paint by design, so the two states differ: `[selector, property]`
- * with the reason. None today: a difference is a rule the critical CSS lacks. */
 export const SCRIPTED = /** @type {{ selector: string, property: string, reason: string }[]} */ ([]);
 
 /** The elements of the page in document order with their box and computed style. `where` is the element's place in the document, the

@@ -6,14 +6,13 @@ import { join } from 'node:path';
 import { blobId } from '../lib/git.mjs';
 import { bindingMessages, installForBuild, installMessages, writeInstalls, INSTALLS_PATH } from './build-install.mjs';
 
-const NEXT = { theme: 8, apps: [8] }; // a fake contract of these tests: the store's answers do not follow this package's own numbers
+const NEXT = { theme: 8, apps: [8] };
 const FOLDERS = { themes: 'src/themes', apps: 'src/apps' };
 const T = 'theme_fa395ad84690acbd';
 const A = 'app_0123456789abcdef';
 const enc = (s) => new TextEncoder().encode(s);
 const KEY = { MORPHEME_STORE_KEY: 'k', MORPHEME_STORE_URL: 'https://store.test' };
 
-/** A site with an installed theme (and app) as the store left it: files plus their store.json. */
 async function site(items) {
   const dir = mkdtempSync(join(tmpdir(), 'build-install-'));
   for (const { root, id, version, files, record = true } of items) {
@@ -29,7 +28,6 @@ async function site(items) {
   return dir;
 }
 
-/** A fake store: the release answers, the catalog and the files by blob id. */
 async function store({ releases = {}, themes = [], apps = [], files = {} }) {
   const blobs = new Map();
   for (const text of Object.values(files)) blobs.set(await blobId(enc(text)), text);
@@ -108,7 +106,7 @@ test('an item with no accepted version is named and nothing is written', async (
     const s = await store({
       releases: { [`${T}/1.0.0`]: { api: 7 }, [`${A}/1.0.0`]: { api: 7 } },
       themes: [await themeEntry('2.0.0', 'new')],
-      apps: [], // the app has no version for the target
+      apps: [],
       files: { f: 'new' },
     });
     const r = await installForBuild({ cwd: dir, folders: FOLDERS, next: NEXT, env: KEY, fetch: s.fetch });
@@ -255,7 +253,6 @@ test('an app whose newest accepted release is at an older contract the target st
       files: [{ path: 'index.ts', oid: await blobId(enc('y')) }],
     };
     const s = await store({ releases: { [`${A}/1.0.0`]: { api: 6 } }, files: { a: 'y' } });
-    // The store answers `?app=n` with the versions at exactly n (the strictest reading): only n = 7 has this app.
     const fetch = async (url, init) => {
       if (url.includes('/store/catalog')) {
         const n = new URL(url).searchParams.get('app');

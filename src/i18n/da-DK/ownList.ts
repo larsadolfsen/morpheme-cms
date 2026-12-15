@@ -1,4 +1,3 @@
-// De lister, ejeren selv laver (lib/ownList.mjs, src/ownLists.ts, src/OwnListSheet.tsx), på dansk (../en-US/ownList.ts).
 import type { Messages } from '../en-US';
 
 export const ownList: Messages['ownList'] = {

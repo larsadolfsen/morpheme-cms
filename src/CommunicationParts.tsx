@@ -1,10 +1,3 @@
-// "Parts" › "UI components" (BlockParts.tsx), the group "Communication": the theme's parts that tell the visitor something
-// (packages/editor/theme/ui/, through @site/editor) as the site draws them, with made-up texts: badges (a dot, the four status tones and a number,
-// on an icon, an icon button and a navigation drawer's item), the loading indicator with and without its container,
-// the progress indicators with a value and without (flat and wavy, and thick), snackbars (one line, two lines, with
-// an action, with a longer action, with a close button and with links) and tooltips (plain and rich, shown open). Only
-// drawn: what the site does with them in a browser (a tooltip shown on hover, a snackbar at the bottom) is its
-// scripts'.
 import { useState, type ReactNode } from 'react';
 import {
   SiteBadge,
@@ -31,7 +24,6 @@ import { t } from './i18n';
 const say = t.parts.screens.communication;
 const eg = t.parts.screens.example;
 
-// A made-up example under its name.
 const Example = ({ name, children }: { name: string; children: ReactNode }) => (
   <div className="mo-editor-comm-example">
     {children}
@@ -39,7 +31,6 @@ const Example = ({ name, children }: { name: string; children: ReactNode }) => (
   </div>
 );
 
-// The skeleton loader's example: a list row and a block, with a button that switches between loading and loaded.
 function SkeletonExample() {
   const [loading, setLoading] = useState(true);
   return (

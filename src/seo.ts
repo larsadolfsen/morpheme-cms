@@ -1,45 +1,26 @@
-// The SEO rating at the top of "Search engines" on a page and a blog post (EntryForm.tsx): a few
-// checks of the text and the Google fields, each fine or not, with what is fine or wrong in one sentence
-// (CheckList in ui.tsx), like the SEO audits of Google Lighthouse that can be judged from the page's own
-// content. It never keeps the form from being saved. Pure functions of the form's values and the Markdown
-// of its text, so they are easy to try on their own. What is used when a Google field is empty is what
-// Base.astro does: the title, else the "Excerpt", else the site's own.
 import { siteLocale, t } from './i18n';
 import { isVague, vagueLinksOf } from './vagueLink';
 import { images, altUseOk, outsideCode, paragraphs, plain, LABEL, DEST } from './seoImages';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';
 import { searchedAs } from './googleResult.mjs';
 
-/** What the rating looks at: a blog post (whose title is its H1) or a page (whose H1 is in its text). */
 export type SeoInput = {
   post: boolean;
   title: string;
-  /** The text, as Markdown (without the front matter). */
   body: string;
   seoTitle?: string;
   seoDescription?: string;
-  /** "Excerpt", used when there is no meta description. */
   description?: string;
-  /** What is used instead of an empty meta description on a page without a "Excerpt" (a fixed page's
-   * introduction), in a few words; without it, the site's own description. */
   descriptionFrom?: string;
-  /** The H1 of a page that has it in a field of its own (a fixed page: "Heading (H1)"), not in its text. */
   h1?: string;
-  /** "Main keyword". */
   keyword?: string;
-  /** "No index" (noindex). */
   noindex?: boolean;
-  /** "Canonical URL": the address of the page Google should count as the original. */
   canonical?: string;
-  /** What the editor knows (env.relations): the pages and fixed pages by their address, the blog posts by their
-   * name, to see if the canonical page is among them. */
   relations?: { pages?: { value: string }[]; fixed?: { value: string }[]; blog?: { value: string }[] };
 };
 
 export type SeoCheck = { ok: boolean; text: string; fix?: string };
 
-/** The input of a page's or a post's rating from its fields (as in its form or its file) and its text: the same in its
- * form (EntryForm.tsx) and in the list of them all ("SEO rating", SeoScores.tsx). */
 export function seoInputOf(values: Record<string, unknown>, body: string, post: boolean, relations: SeoInput['relations']): SeoInput {
   const text = (name: string) => String(values[name] ?? '');
   return {
@@ -56,28 +37,16 @@ export function seoInputOf(values: Record<string, unknown>, body: string, post: 
   };
 }
 
-/** The rating of a page or a post as it is saved, from its file (front matter and text): the lists of them (SeoScores.tsx,
- * and the pages and posts with "Show SEO rating", Library.tsx). */
 export function fileRating(text: string, post: boolean, relations: SeoInput['relations']): SeoCheck[] {
   const { yaml, body } = splitFrontmatter(text);
   return seoRating(seoInputOf(readFields(yaml), body, post, relations));
 }
 
-/** The fields under "Search engines", in every form that has them (EntryForm.tsx, DataForm.tsx): the Google texts, the
- * keywords, the canonical address, noindex and nofollow. */
 export const SEO_FIELDS = ['seoTitle', 'seoDescription', 'keyword', 'keywords', 'canonical', 'noindex', 'nofollow'];
 
-/** The fields under "Social media", after them: the image, the title and the description when the page is shared
- * (a fixed page and a tag have only the image). */
 export const SHARE_FIELDS = ['shareImage', 'shareTitle', 'shareDescription'];
 
-/** What a page shows when a link to it is shared (Facebook, LinkedIn, a message), worked out as Base.astro writes its
- * og: tags: the Open Graph title, else the meta title, else the page's own with the site's name after it (the front
- * page's without; a page without a title: only the site's name, as `searchedAs` has it); the description when shared,
- * else the meta description, else the page's own (`description`: its "Excerpt", a fixed page's introduction), else the site's; the Open Graph image, else the page's own
- * (`image`: "Image at the top", else the first image in the text), else the site's. */
 export type ShareInput = {
-  /** The page's own title as the site has it: a page's H1, a post's title, a fixed page's heading, a tag's name. */
   title: string;
   front?: boolean;
   seoTitle?: string;
@@ -87,7 +56,6 @@ export type ShareInput = {
   shareImage?: string;
   description?: string;
   image?: string;
-  /** The site's name, description and image (`sharing` in @site/editor). */
   site: { name: string; description: string; image: string };
 };
 
@@ -100,33 +68,26 @@ export const sharedAs = (input: ShareInput) => {
   };
 };
 
-/** The first image in a text (its address), not one in the text of a block in it (on its line of HTML),
- * as the site picks it (firstImage in packages/editor/site/images.mjs). */
 export const firstImage = (body: string): string | undefined =>
   body.replace(/^<div data-block=.*$/gm, '').match(/!\[[^\]]*\]\(([^)\s]+)\)/)?.[1];
 
-/** The longest a meta title is shown, and the length a meta description is best between. */
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 120;
 export const DESCRIPTION_MAX = 160;
 
 const H1 = /^ {0,3}#(?!#)[ \t]+\S/;
 const HEADING = /^ {0,3}#{1,6}([ \t]|$)/;
-/** The H1 headings of a text (ATX lines "# …", not in fenced code), as plain text, with their line numbers. */
 export function h1s(body: string): { text: string; at: number }[] {
   return outsideCode(body)
     .filter(({ line }) => H1.test(line))
     .map(({ line, at }) => ({ text: plain(line.replace(/^ {0,3}#[ \t]+/, '').replace(/[ \t]+#+[ \t]*$/, '')), at }));
 }
 
-/** Whether the first line of a text that is not blank is an H1. */
 export function h1First(body: string): boolean {
   const first = body.split(/\r?\n/).find((line) => line.trim());
   return !!first && H1.test(first);
 }
 
-/** The first paragraph of a text, as plain text: the first lines together that are not a heading, a block
- * (HTML), an image alone, a line across or fenced code. Empty when there is none. */
 export function firstParagraph(body: string): string {
   const lines = outsideCode(body);
   const text = (line: string) =>
@@ -143,51 +104,38 @@ export function firstParagraph(body: string): string {
   return plain(paragraph.join(' '));
 }
 
-/** The number of characters in a text, as Google counts them (an emoji is one). */
 export const lengthOf = (text: string) => [...text.trim()].length;
 
-/** Whether a word or words are in a text, whatever the case. */
 export const hasWord = (text: string, word: string) =>
   !!word.trim() && plain(text).toLocaleLowerCase().includes(word.trim().replace(/\s+/g, ' ').toLocaleLowerCase());
 
 const LINK = new RegExp(String.raw`(?<![\\!])\[${LABEL}\]${DEST}`, 'g');
 const A = /(?<!\\)<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi;
 
-/** The links in a text (`[…](…)`, and `<a>` in its HTML), each by its text, as plain text. */
 export function links(body: string): string[] {
   return paragraphs(body).flatMap((p) => [...[...p.matchAll(LINK)].map((m) => plain(m[1])), ...[...p.matchAll(A)].map((m) => plain(m[1]))]);
 }
 
-// Link texts that say nothing about where the link goes (Lighthouse's "Links do not have descriptive text"): the list of the site's language.
-/** Whether a link's text is only a vague phrase ("click here", "Read more →"), whatever the case and punctuation. */
 export const vague = (text: string) => isVague(text, vagueLinksOf(siteLocale));
 
-/** An address as the editor keeps a page's: from / to /, without what is after # or ?. */
 const pathOf = (address: string) => {
   const path = address.trim().replace(/[?#].*$/, '');
   return path ? `/${path}/`.replace(/\/{2,}/g, '/') : '';
 };
 
-/** Whether the canonical address is a page, a fixed page or a blog post the editor knows; null when it cannot
- * say: no address, nothing known, or an address on another site (https://…). */
 export function canonicalFound(canonical: string, relations: SeoInput['relations']): boolean | null {
   const path = pathOf(canonical);
   if (!path || !relations || /^([a-z][a-z\d+.-]*:|\/\/)/i.test(canonical.trim())) return null;
   return [...(relations.pages ?? []), ...(relations.fixed ?? []), ...(relations.blog ?? [])].some((o) => pathOf(o.value) === path);
 }
 
-/** The checks, in the order they are shown: at most ten. First whether Google may show the page at all (noindex and
- * Canonical URL, only when they are set), then its H1, its meta title and description and its keyword, and last
- * the images and links of its text (only when it has some). */
 export function seoRating(input: SeoInput): SeoCheck[] {
   const r = t.forms.seoRating;
   const { post } = input;
   const checks: SeoCheck[] = [];
-  // Hidden from search engines: only said when it is so, as most pages are not.
   if (input.noindex) checks.push({ ok: false, text: r.noindex(post), fix: r.fixNoindex(post) });
   const canonical = canonicalFound(input.canonical ?? '', input.relations);
   if (canonical === false) checks.push({ ok: false, text: r.noCanonical, fix: r.fixCanonical });
-  // A page's H1 is in its text, just one and at the top; a post's is its title, a fixed page's its own field.
   const ownH1 = input.h1 !== undefined;
   const headings = post || ownH1 ? [] : h1s(input.body);
   if (!post && !ownH1) {
@@ -225,7 +173,6 @@ export function seoRating(input: SeoInput): SeoCheck[] {
   );
   const keyword = input.keyword?.trim();
   if (keyword) {
-    // In the H1 (not asked of a page without one, which is said above), and in the first paragraph.
     const h1 = post ? input.title : ownH1 ? input.h1 : headings[0]?.text;
     if (h1 != null) {
       const inH1 = hasWord(h1, keyword);

@@ -1,7 +1,3 @@
-// The theme's UI parts (packages/editor/theme/ui/, Material 3's names), which the editor draws with too:
-// on its own screens (packages/editor/src/ui.tsx, which takes nothing of the theme from anywhere else) and on "Parts" ›
-// "UI components" (BlockParts.tsx). Only the theme's parts, nothing of the editor, so the editor's parts can be made of them as
-// it loads.
 export { default as SiteButton, buttonShapes, buttonSizes } from '@theme/ui/Button';
 export { default as SiteIconButton, iconButtonSizes, iconButtonWidths } from '@theme/ui/IconButton';
 export {
@@ -38,8 +34,6 @@ export {
   standardListClass as siteStandardListClass,
   segmentedListClass as siteSegmentedListClass,
 } from '@theme/ui/List';
-/** The theme's navigation parts (the header's), for "Parts" › "UI components" (NavigationParts.tsx). */
-/** The app bar (Material 3's name); SiteTopAppBar is the same, its old name, kept until a later THEME_API removes it. */
 export { default as SiteAppBar, default as SiteTopAppBar } from '@theme/ui/AppBar';
 export {
   Menu as SiteMenu,
@@ -50,7 +44,6 @@ export {
   menuClass as siteMenuClass,
 } from '@theme/ui/Menu';
 export { placeMenu as sitePlaceMenu } from '@theme/ui/dropdownMenu.script';
-/** The text field menu (Material 3's name); SiteExposedDropdownMenu is the same, its old name, kept until a later THEME_API removes it. */
 export { default as SiteTextFieldMenu, default as SiteExposedDropdownMenu } from '@theme/ui/TextFieldMenu';
 export {
   NavigationDrawer as SiteNavigationDrawer,
@@ -67,14 +60,11 @@ export {
 } from '@theme/ui/NavigationDrawer';
 export { Tabs as SiteTabs, Tab as SiteTab, tabsClass as siteTabsClass, tabClass as siteTabClass } from '@theme/ui/Tabs';
 export { Fab as SiteFab, ExtendedFab as SiteExtendedFab, fabKinds, fabSizes, extendedFabSizes } from '@theme/ui/Fab';
-/** The theme's action parts (button groups, choice groups, split buttons, the FAB menu), for "Parts" › "UI components"
- * (ActionParts.tsx). */
 export { default as SiteButtonGroup, buttonGroupKinds, buttonGroupSelections } from '@theme/ui/ButtonGroup';
 export { default as SiteChoiceGroup, type Choice as SiteChoice } from '@theme/ui/ChoiceGroup';
 export { default as SiteSplitButton, splitButtonKinds } from '@theme/ui/SplitButton';
 export { default as SiteFabMenu, fabMenuKinds } from '@theme/ui/FabMenu';
 export { setUpFabMenu } from '@theme/ui/fabMenu.script';
-/** The theme's selection parts, dividers and side sheets, for "Parts" › "UI components" (SelectionParts.tsx). */
 export { default as SiteSwitch } from '@theme/ui/Switch';
 export { default as SiteSettingRow } from '@theme/ui/SettingRow';
 export { default as SiteRadioButton, RadioGroup as SiteRadioGroup } from '@theme/ui/RadioButton';
@@ -83,7 +73,6 @@ export { default as SiteDivider } from '@theme/ui/Divider';
 export { default as SiteSideSheet } from '@theme/ui/SideSheet';
 export { sideSheetClass as siteSideSheetDialogClass } from '@theme/ui/SideSheet';
 export { sideSheet as siteSideSheet, standardSideSheet as siteStandardSideSheet, left as siteSheetLeft } from '@theme/ui/sideSheetControl';
-/** The theme's communication parts, for "Parts" › "UI components" (CommunicationParts.tsx). */
 export { default as SiteBadge } from '@theme/ui/Badge';
 export { default as SiteAvatar, avatarClass as siteAvatarClass } from '@theme/ui/Avatar';
 export { default as SiteLoadingIndicator } from '@theme/ui/LoadingIndicator';
@@ -94,9 +83,7 @@ export {
 export { default as SiteSkeletonLoader, SkeletonRegion as SiteSkeletonRegion } from '@theme/ui/SkeletonLoader';
 export { default as SiteSnackbar } from '@theme/ui/Snackbar';
 export { default as SiteTooltip } from '@theme/ui/Tooltip';
-/** The ripple on the theme's parts when pressed (Material 3's pressed state), on the editor's screens too. */
 export { default as siteRipples } from '@theme/ui/ripple.script';
-/** The rest of the theme's navigation parts, for "Parts" › "UI components" (NavigationRestParts.tsx). */
 export { default as SiteNavigationBar, NavigationBarItem as SiteNavigationBarItem } from '@theme/ui/NavigationBar';
 export {
   default as SiteNavigationRail,
@@ -112,7 +99,6 @@ export {
 } from '@theme/ui/Search';
 export type { SearchViewItem, SearchKind } from '@theme/ui/Search';
 export { default as SiteToolbar } from '@theme/ui/Toolbar';
-/** The theme's date and time pickers, for "Parts" › "UI components" (PickerParts.tsx). */
 export { default as SiteDatePicker, datePickerTexts } from '@theme/ui/DatePicker';
 export { default as SiteDatePickerContainer } from '@theme/ui/DatePickerContainer';
 export { default as SiteTimePicker, timePickerTexts } from '@theme/ui/TimePicker';

@@ -1,29 +1,11 @@
-// The version is set when a feature starts (owner, 19 Nov 2026; plan docs/superpowers/plans/2026-11-19-version-at-feature-start.md).
-// A feature's first pull request sets `version` in package.json to the number the feature is released as; Changesets only collects the notes.
-// This file holds the rule and what the release steps need of it. Cheap: no browser, no build. Tested by version-rule.test.mjs.
-//
-//   node scripts/version-rule.mjs check <base branch> <head branch>   CI, job `static` (replaces the old series check, release-line.mjs)
-//   node scripts/version-rule.mjs next                                 publish.yml, job `next`: prints the test version to stage, or nothing
-//
-// The check, on a pull request into `main` and on a feature's first pull request (into `feature/*`, package.json's version differs from the base's):
-//  - on a pull request into `main` (the merge gate), `version` above npm's `latest` is exactly one step above it (next patch, or next minor `.0`)
-//    and not published yet;
-//  - on a feature's first pull request, `version` above `latest` is not published and at most in the next minor's line (latest 0.18.1: 0.18.x or
-//    0.19.y, never 0.20.0): features are built side by side, so the version may be above the next one (owner, 20 Nov 2026);
-//  - `version` below `latest` fails;
-//  - `version` equal to `latest` with a non-empty changeset fails ("set the feature's version"), but only once the new flow is running
-//    (latest at STRICT_FROM or later). Until then (latest 0.18.x) Changesets still computes the number from the changesets, so a fix with a patch
-//    changeset keeps working until feature/tailwind sets 0.19.0. A merge into main is a pull request, so this is the merge gate.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const PACKAGE = '@morphemecms/cms';
-/** From this `latest` on, a version equal to `latest` with a non-empty changeset fails (0.19.0 is the first version set when its feature started). */
 export const STRICT_FROM = '0.19.0';
 const ORDER = ['none', 'patch', 'minor', 'major'];
 
-/** The level a changeset's front matter gives @morphemecms/cms: none (an empty changeset), patch, minor or major. */
 export function levelOf(text) {
   const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
   let level = 'none';
@@ -34,14 +16,12 @@ export function levelOf(text) {
   return level;
 }
 
-/** The highest level among changesets (texts). */
 export function topLevel(texts) {
   return texts.map(levelOf).reduce((a, b) => (ORDER.indexOf(b) > ORDER.indexOf(a) ? b : a), 'none');
 }
 
 const parts = (v) => v.split('-')[0].split('.').map(Number);
 
-/** The version after applying `level` to `version` (changesets' bump); no change for `none`. */
 export function bump(version, level) {
   const [major, minor, patch] = parts(version);
   if (level === 'major') return `${major + 1}.0.0`;
@@ -50,7 +30,6 @@ export function bump(version, level) {
   return `${major}.${minor}.${patch}`;
 }
 
-/** -1, 0 or 1. */
 export function compare(a, b) {
   const [x, y] = [parts(a), parts(b)];
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
@@ -80,8 +59,6 @@ export function checkVersion({ base, version, baseVersion, latest, published, no
     return [];
   }
   if (firstOfFeature) {
-    // Features are built side by side (owner, 20 Nov 2026), so a feature's version may be above the next one: any version above latest, not
-    // published, in the line of latest or the next minor's line (0.18.1: 0.18.x or 0.19.y, never 0.20.0).
     const [major, line] = parts(minor);
     const [vMajor, vLine] = parts(version);
     if (vMajor > major || (vMajor === major && vLine > line))
@@ -96,25 +73,18 @@ export function checkVersion({ base, version, baseVersion, latest, published, no
   return [];
 }
 
-/** The newest version heading of CHANGELOG.md (the last release), '' when there is none. */
 export function changelogTop(text) {
   return /^## (\S+)/m.exec(text)?.[1] ?? '';
 }
 
-/** CHANGELOG.md with the newest version heading renamed to `version`. */
 export function renameTop(text, version) {
   return text.replace(/^## \S+/m, `## ${version}`);
 }
 
-/** True when package.json's version is the one the last release wrote (nothing set a new one): Changesets still computes the number then. */
 export function versionUnset(version, changelogText) {
   return changelogTop(changelogText) === version;
 }
 
-/**
- * The test version `next` stages: the version the feature set (or, while none is set, the one the changesets compute) plus `-next-<time>`;
- * '' when only empty changesets are pending.
- */
 export function nextVersion({ version, changelog, changesets, time }) {
   const top = topLevel(changesets);
   if (top === 'none') return '';

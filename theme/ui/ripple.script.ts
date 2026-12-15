@@ -1,14 +1,3 @@
-// The ripple, Material 3's pressed state (m3.material.io/foundations/interaction/states/applying-states, .mo-ripple in
-// ../styles/ui/ripple.css): pressed, a part grows a wave of its content's colour from where it was pressed (from its middle with
-// the keyboard) until the wave covers it, and the wave fades when it is let go. On the parts that are pressed (PARTS),
-// in the part's shape or, on a navigation item, its active indicator's; not on one that cannot be used. A touch waits a
-// moment first, so a finger that scrolls the page does not ripple. One listener on the document, so it also works on
-// what is drawn later (the editor's screens). Run on every page by the theme's Base.astro (blockScripts,
-// packages/editor/site/blockScripts.ts) and by the editor (App.tsx). How it looks is the theme's (--ripple-*); with
-// reduced motion the wave does not grow, it only fades in and out.
-
-/** The parts that ripple when pressed: the buttons, icon buttons and FABs, chips, menu items, tabs and segments, the
- * navigation's items, list items and cards that link or are tapped, and the pickers' days, years and buttons. */
 const PARTS = [
   '.mo-button',
   '.mo-icon-button',
@@ -35,16 +24,12 @@ const PARTS = [
   '.mo-time-picker__period-button',
 ].join(', ');
 
-// Material's: the wave starts at a fifth of the part's longer side and grows past its corners with a soft edge, and
-// stays at least this long, so a quick tap is seen.
 const START = 0.2;
 const SOFT_EDGE = 0.35;
 const SOFT_EDGE_MIN = 75;
 const PADDING = 10;
 const MINIMUM_PRESS_MS = 225;
-// How long a touch waits before it ripples: a scroll that starts within it cancels the touch.
 const TOUCH_DELAY_MS = 150;
-// How long a wave stays after it is let go, when it has no transition to wait for.
 const FADE_MS = 1000;
 
 let started = false;
@@ -56,7 +41,6 @@ export default function ripples() {
   document.addEventListener('click', keyboardClick, true);
 }
 
-/** The part that is pressed at `target`, the nearest one (an icon button in a list item); none when it cannot be used. */
 function partAt(target: EventTarget | null) {
   const part = target instanceof Element ? target.closest<HTMLElement>(PARTS) : null;
   if (!part) return null;
@@ -65,8 +49,6 @@ function partAt(target: EventTarget | null) {
   return part;
 }
 
-/** Where a part's ripple is drawn: an input chip's on the whole chip, a navigation item's on its active indicator (the
- * icon's, where the indicator is only the box of the icon and the label), else on the part. */
 function surfaceOf(part: HTMLElement) {
   if (part.matches('.mo-chip > .mo-is-action')) return part.parentElement ?? part;
   const indicator = part.querySelector<HTMLElement>(':scope > :is(.mo-nav-bar__indicator, .mo-nav-rail__indicator)');
@@ -75,7 +57,6 @@ function surfaceOf(part: HTMLElement) {
   return indicator.querySelector<HTMLElement>(':scope > :is(.mo-nav-bar__icon, .mo-nav-rail__icon)') ?? part;
 }
 
-/** Starts a wave on `surface`, from the point pressed (else its middle), and gives what lets it go. */
 function press(surface: HTMLElement, x?: number, y?: number) {
   const box = surface.getBoundingClientRect();
   const longer = Math.max(box.width, box.height);
@@ -107,7 +88,6 @@ function press(surface: HTMLElement, x?: number, y?: number) {
   };
 }
 
-/** Fades a wave out and takes it away, and its layer with the last one, so the part is as it was. */
 function letGo(wave: HTMLElement, layer: HTMLElement) {
   const gone = () => {
     wave.remove();
@@ -138,7 +118,6 @@ function pointerDown(down: PointerEvent) {
     removeEventListener('pointercancel', end, true);
     removeEventListener('contextmenu', end, true);
     part.removeEventListener('pointerleave', end);
-    // A tap let go within the delay still ripples; a scroll (pointercancel) does not.
     if (e.type === 'pointerup') start();
     release?.();
   };
@@ -148,8 +127,6 @@ function pointerDown(down: PointerEvent) {
   if (!touch) part.addEventListener('pointerleave', end);
 }
 
-// A part used from the keyboard (Enter, Space) ripples from its middle. A click from a pointer has its detail, and one
-// from a script or a <label> is on a part without the keyboard's focus.
 function keyboardClick(e: MouseEvent) {
   if (e.detail !== 0) return;
   const part = partAt(e.target);

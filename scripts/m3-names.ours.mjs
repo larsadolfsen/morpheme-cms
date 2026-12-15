@@ -1,6 +1,3 @@
-// The names of the Material theme and the editor that Material 3 has no token or class for, each with the reason (spec 2026-11-20-material-3-names-design.md, rule 4).
-// Made in batch 1 of 0.19.6: the entries of scripts/m3-tokens.ours.mjs that are still declared, then patterns (an entry ending with * is a prefix), then the classes.
-// check:m3-names reads it; batch 8 of 0.19.6 makes an unlisted name fail and takes scripts/m3-tokens.ours.mjs over.
 export const ours = {
   tokens: [
     {

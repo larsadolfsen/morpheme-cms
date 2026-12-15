@@ -1,4 +1,3 @@
-// Tests for src/dashboardStore.ts: the response handling of GET /api/dashboard and the placements to show. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadDashboard, placementsOf, saveDashboard, DashboardSaveError } from './dashboardStore.ts';

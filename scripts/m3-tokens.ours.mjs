@@ -1,7 +1,3 @@
-// The `--mo-comp-*` tokens of the Material theme that map to no Material 3 token, neither by name nor by scripts/m3-tokens.renames.mjs, and so are ours (batch A of
-// plans/2026-11-21-0-19-5-measured-m3-check.md). `npm run check:m3-tokens` fails on a new token of that kind that is not listed here, and on an entry here that now maps to an M3
-// token or is no longer declared, so the list only shrinks: a rename-map entry or a deleted token removes its line. Each line says why M3 has no token for it;
-// the generic reasons ("review in the component batch") are looked at again when the component's batch fixes its tokens. 0.20.0's scripts/m3-names.ours.mjs takes this list over.
 export const ours = [
   {
     token: '--mo-comp-skeleton-*',

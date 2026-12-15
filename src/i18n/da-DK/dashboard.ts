@@ -1,4 +1,3 @@
-// The widgets on the start screen (DashboardGrid.tsx) and their edit mode (DashboardEdit.tsx), as in Danish (../en-US/dashboard.ts).
 import type { Messages } from '../en-US';
 
 export const dashboard: Messages['dashboard'] = {

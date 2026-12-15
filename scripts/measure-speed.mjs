@@ -1,24 +1,3 @@
-// Measures speed on the built demo, for the numbers in docs/performance-baseline.md. NOT part of `npm run check`, CI or the
-// published package: it takes minutes and its numbers depend on the machine. Run it from the demo (after `npm run build`):
-//
-//   cd .morpheme/demo/site && node ../../../scripts/measure-speed.mjs [--runs 3] [--profile mobile|desktop] [--network fast|slow] [--only <text>] [--json out.json] [--css file.css]
-//
-// Two profiles: "mobile" is 375 px wide, touch, with the CPU slowed 4x (a mid-range phone), "desktop" is 1280 px with no
-// slowing. The mobile profile runs twice on the pages of the site: "fast" (the local network, as before) and "slow" (the network
-// slowed as Lighthouse's mobile default, through CDP: 150 ms round trip, 1.6 Mbit/s down, 750 kbit/s up, so the load shows what a
-// visitor on a phone connection waits for). The editor is measured on the fast network only. Each scenario opens a page of the site or a screen of the editor (answered from the files here, no sign-in, nothing
-// changes), then does scripted interactions with real input (open menu, open a sheet, type in a field, scroll). Every
-// scenario runs `--runs` times and the table shows the median.
-//
-// What is measured, in the page itself (PerformanceObserver):
-//   LCP   largest contentful paint (ms), at the end of the load
-//   CLS   cumulative layout shift, without shifts after input
-//   TBT   total blocking time: the sum of each long task's time over 50 ms, from first contentful paint to the settled page
-//   long  long tasks (over 50 ms) while the page loads: count and the longest (ms)
-//   LoAF  the longest long animation frame while the page loads (ms)
-//   INP   per interaction, the longest event duration (input to the next paint) of the interaction (ms); INP is over 200 ms = poor
-//   task  the longest long task during the interaction (ms)
-// Chromium only (long tasks, LoAF, event timing); `CHROMIUM_PATH` picks another Chromium.
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serveBuilt } from './built-site.mjs';
@@ -31,18 +10,16 @@ const ONLY_PROFILE = option('--profile', '');
 const ONLY_NETWORK = option('--network', '');
 const ONLY = option('--only', '');
 const JSON_OUT = option('--json', '');
-const EXTRA_CSS = option('--css', ''); // a CSS file added to every page: to try a fix before it is written into the source
+const EXTRA_CSS = option('--css', '');
 
 const PROFILES = {
   mobile: { width: 375, height: 812, touch: true, cpu: 4 },
   desktop: { width: 1280, height: 800, touch: false, cpu: 1 },
 };
 
-// Lighthouse's mobile default, for CDP's Network.emulateNetworkConditions (bytes per second): 1.6 Mbit/s down, 750 kbit/s up.
 const SLOW_NETWORK = { offline: false, latency: 150, downloadThroughput: (1600 * 1000) / 8, uploadThroughput: (750 * 1000) / 8 };
 const NETWORKS = { fast: 'network not throttled', slow: 'network slow (150 ms, 1.6 Mbit/s down, 750 kbit/s up)' };
 
-// Runs in every page before its own scripts: collects what the browser reports.
 const COLLECT = () => {
   const m = (window.__speed = { lcp: 0, cls: 0, tasks: [], loaf: [], events: [], fcp: 0 });
   const watch = (type, onEntry, extra = {}) => {
@@ -64,7 +41,6 @@ const median = (list) => {
 };
 const round = (n) => (n == null ? '-' : Math.round(n * 100) / 100);
 
-/** The scenarios. `open`: where; `ready`: what shows when it is loaded; `acts`: interactions, each [name, async (page) => void]. */
 const SITE_SCENARIOS = [
   {
     name: 'site: home',
@@ -76,7 +52,6 @@ const SITE_SCENARIOS = [
     ],
   },
   {
-    // The Blocks page was one page of 36 blocks until it was split into a page for each component; the Lists page has the most (12).
     name: 'site: lists page',
     url: '/blocks/lists/',
     ready: 'main',
@@ -161,7 +136,7 @@ async function typeInSearch(page) {
 async function typeInPage(page) {
   await page.locator('.ProseMirror').first().click();
   await page.keyboard.type('Speed test typing in the page.', { delay: 60 });
-  await page.keyboard.press('Control+z'); // the text is never saved; undo leaves the page as it was
+  await page.keyboard.press('Control+z');
 }
 async function editorSheet(page) {
   await page.locator('button[aria-label="Insert block"]:visible').first().click({ timeout: 5000 });
@@ -174,7 +149,6 @@ async function scroll(page) {
   }
 }
 
-/** Does one interaction and reads what happened in the page meanwhile. */
 async function act(page, [name, run]) {
   await page.evaluate(() => (window.__speed.mark = performance.now()));
   let failed = null;
@@ -183,13 +157,12 @@ async function act(page, [name, run]) {
   } catch (e) {
     failed = String(e.message).split('\n')[0];
   }
-  await page.waitForTimeout(700); // the events and the next paint are reported a little later
+  await page.waitForTimeout(700);
   const got = await page.evaluate(() => {
     const m = window.__speed;
     const events = m.events.filter((e) => e.at >= m.mark);
     return { events, tasks: m.tasks.filter((t) => t.at >= m.mark), loaf: m.loaf.filter((t) => t.at >= m.mark) };
   });
-  // INP of an interaction: its longest event (those with an interaction id are the real interactions).
   const real = got.events.filter((e) => e.id > 0);
   return {
     name,
@@ -229,13 +202,12 @@ async function measure(browser, site, profile, network, scenario) {
   page.on('pageerror', (e) => errors.push(e.message));
   if (scenario.hash === undefined) await page.goto(`${site}${scenario.url}`, { waitUntil: 'load', timeout: 120_000 });
   else {
-    // The editor: the same fake Worker as the screens check, then the screen (a hash change after the first load).
     await openEditor(page, site);
     await page.evaluate(() => (window.__speed.loadFrom = performance.now()));
     if (scenario.hash) await page.evaluate((h) => (location.hash = h), scenario.hash);
   }
   await page.waitForSelector(scenario.ready, { state: 'attached', timeout: 60_000 });
-  await page.waitForTimeout(2500); // settle: late scripts, images, fonts
+  await page.waitForTimeout(2500);
   const load = await page.evaluate(() => {
     const m = window.__speed;
     const from = m.fcp || 0;
@@ -252,7 +224,6 @@ async function measure(browser, site, profile, network, scenario) {
   const acts = [];
   for (const a of scenario.acts) {
     acts.push(await act(page, a));
-    // Back to the screen as it was: close what opened.
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   }
@@ -266,7 +237,6 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 });
 const results = [];
-// The runs: the mobile profile on the slow network too, for the pages of the site.
 const RUN_SETS = [
   { profile: 'mobile', network: 'fast' },
   { profile: 'mobile', network: 'slow' },

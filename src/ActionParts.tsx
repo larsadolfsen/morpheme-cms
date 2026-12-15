@@ -1,9 +1,3 @@
-// "Parts" › "UI components" (BlockParts.tsx), the group "Actions": the theme's buttons that do more than one thing
-// (packages/editor/theme/ui/, through @site/editor) as the site draws them: button groups in both kinds with toggles on
-// and off, in every size and in both shapes, choice groups (a button's style, side by side, forced to the list with a sample of each, and in a narrow frame), split buttons in their
-// kinds and sizes, closed and with the menu open, and FAB menus in their colour sets, from FABs of each size, closed
-// and open. Only drawn: nothing opens or turns on here but a choice group's choice (that is the site's ui/*.script.ts),
-// and the links lead nowhere.
 import {
   SiteButton,
   SiteButtonGroup,
@@ -29,7 +23,6 @@ const { sizes, shapes } = t.parts.screens;
 const say = t.parts.screens.actions;
 const row = 'mo-editor-sample-row';
 const eg = t.parts.screens.example;
-// Icons the site draws (icon.tsx).
 const channelIcons = ['call', 'mail', 'forum'];
 const modeIcons = ['light_mode', 'dark_mode'];
 const wayIcons = ['call', 'mail', 'calendar_today'];
@@ -43,7 +36,6 @@ const ways = () =>
 const fabItems = say.ways.map((way, i) => ({ icon: wayIcons[i], label: way, href: '' }));
 const buttonStyles = ['filled', 'tonal', 'elevated', 'outlined', 'text'] as const;
 
-/** A button's style as a choice group, each style with a small button of it as its sample: by measuring (`form` auto), or forced. */
 function StyleChoice({ styles, form }: { styles: readonly (typeof buttonStyles)[number][]; form?: 'list' }) {
   const [value, setValue] = useState<string>(styles[0]);
   return (

@@ -1,6 +1,3 @@
-// Tests that every .mjs module imported by TypeScript or Astro files in the package is included in tsconfig.types.json.
-// This is required because TypeScript reads no types from JavaScript in node_modules, so a site's tsc fails without a .d.mts.
-
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

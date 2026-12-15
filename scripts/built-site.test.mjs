@@ -1,5 +1,3 @@
-// The made-up status of the screens check must not depend on the installed package: a pre-release (next) build has a
-// version compareVersions refuses, which hides the Update button the check clicks.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compareVersions } from '../lib/cms-version.mjs';

@@ -1,24 +1,4 @@
 #!/usr/bin/env node
-// m3-tokens.mjs: a tokens-only copy of the Material 3 design tokens published on m3.material.io.
-//
-// Usage: node scripts/m3-tokens.mjs docs/m3-tokens [--delay=1000] [--contexts] [--md]
-//
-// Run by hand when M3 changes, never in CI (plans/2026-11-20-0-19-5-material-3-tokens.md, The token copy).
-// By default each token keeps its reference, its public M3 value (Audience 3P) in light and dark, and its
-// Expressive value where the Expressive motion scheme differs. --contexts keeps every other context the data
-// has (platforms, contrast levels, 1P), and --md writes a Markdown table per set; both make the copy large.
-//
-// How it works (no browser needed; Node 22, built-in fetch):
-//   1. m3.material.io's HTML names its Angular bundle (static/angular/main.<hash>.js). The bundle holds
-//      the content version (`carbonVersion`) and the route table: slug -> page content file id.
-//   2. Each page content file (/_dsm/content/m3/<version>/<id>.json) is read only to find its token
-//      modules (RESOURCE chunks); no page text is kept.
-//   3. Each token module (/_dsm/data/dsdb-m3/<version>/<TYPE>.<id>.json) is fetched. These hold the
-//      token sets, tokens, values, context tags and the per-context reference trees with resolved values.
-//   4. Writes <outDir>/<set>.json per token set and <outDir>/index.json (and <outDir>/md/<set>.md with --md).
-//
-// Requests are sequential with a delay between them. The raw module files are not stored: they carry
-// the names and e-mail addresses of the people who edited the tokens.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -46,7 +26,6 @@ async function get(url, as = 'json') {
   return as === 'json' ? res.json() : res.text();
 }
 
-// A JS single-quoted string literal body -> its value.
 const unescapeJs = (s) =>
   s.replace(/\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (m, e) => {
     if (e[0] === 'u' && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16));
@@ -54,7 +33,6 @@ const unescapeJs = (s) =>
     return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e;
   });
 
-// ---------- 1. bundle: version and routes ----------
 async function readBundle() {
   const html = await get(ORIGIN + '/', 'text');
   const main = html.match(/static\/angular\/main\.[0-9a-f]+\.js/);
@@ -72,7 +50,6 @@ async function readBundle() {
   return { bundle: main[0], version, routes };
 }
 
-// ---------- 2. pages: token module references only ----------
 function moduleRefs(page) {
   const refs = [];
   for (const s of page.sections || [])
@@ -85,7 +62,6 @@ function moduleRefs(page) {
   return refs;
 }
 
-// ---------- values ----------
 const round = (n, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
 const hex = (c) => {
   const h =
@@ -108,7 +84,6 @@ const hex = (c) => {
     : h;
 };
 const dim = (l) => ({ value: round(l.value || 0), unit: l.unit === 'DIPS' ? 'dp' : (l.unit || '').toLowerCase() || null });
-// A literal value -> { value, unit } (value may be a string, number or object); a reference -> { ref }.
 function literal(v) {
   if (!v) return null;
   if (v.tokenName) return { ref: v.tokenName };
@@ -120,7 +95,6 @@ function literal(v) {
   if (v.fontTracking) return dim(v.fontTracking);
   if (v.shape) {
     const f = (v.shape.family || '').replace('SHAPE_FAMILY_', '').toLowerCase();
-    // Per-corner sizes (e.g. a "top" shape) sit beside defaultSize; keep every size the data gives.
     const sizes = Object.entries(v.shape).filter(([k, x]) => k !== 'family' && x && typeof x === 'object');
     if (!sizes.length) return { value: f, unit: null, shape: f };
     if (sizes.length === 1 && sizes[0][0] === 'defaultSize') return { value: dim(v.shape.defaultSize).value, unit: 'dp', shape: f };
@@ -166,7 +140,6 @@ const show = (l) => {
   return String(l.value);
 };
 
-// ---------- 3. merge modules ----------
 function merge(modules) {
   const sets = new Map(),
     tokens = new Map(),
@@ -199,7 +172,6 @@ function build(db) {
     }
     return o;
   };
-  // M3 baseline: every context group at its default, except Audience = 3P (the public Material 3).
   const target = (theme, motion) => {
     const o = {};
     for (const g of tagGroups.values()) o[g.displayName] = tags.get(g.defaultTag)?.displayName;
@@ -270,7 +242,7 @@ function build(db) {
       token: t.tokenName,
       type: t.tokenValueType || null,
       group: groupPath(t.displayGroup),
-      value: direct.length === 1 ? literal(direct[0]) : null, // the token's own value (reference or literal)
+      value: direct.length === 1 ? literal(direct[0]) : null,
       resolved: {},
       chain: null,
       contexts: [],
@@ -292,14 +264,12 @@ function build(db) {
         if (theme === 'Light') entry.chain = r.chain;
       }
     }
-    // Expressive wins where a token has an Expressive value (skill material-3); kept only where it differs.
     const expressive = {};
     for (const theme of ['Light', 'Dark']) {
       const r = resolvedFor(theme, 'Expressive');
       if (r && JSON.stringify(r.lit) !== JSON.stringify(entry.resolved[theme.toLowerCase()])) expressive[theme.toLowerCase()] = r.lit;
     }
     if (Object.keys(expressive).length) entry.expressive = expressive;
-    // Every context the data resolves; a context's chain is given only where it differs from the baseline chain.
     if (tr.length)
       for (const x of tr) {
         const c = { when: describe(x.contextTags), value: literal(x.resolvedValue) || literal(leafValue(x.referenceTree)) };
@@ -336,7 +306,6 @@ function build(db) {
   return out;
 }
 
-// ---------- 4. write ----------
 const mdCell = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 function markdown(set, version) {
   const lines = [
@@ -363,7 +332,7 @@ function markdown(set, version) {
 const started = Date.now();
 const { bundle, version, routes } = await readBundle();
 console.log(`version ${version}, ${routes.length} pages`);
-const refs = new Map(); // module key -> pages
+const refs = new Map();
 const pageErrors = [];
 for (const r of [...new Map(routes.map((x) => [x.file, x])).values()]) {
   try {
@@ -376,8 +345,6 @@ for (const r of [...new Map(routes.map((x) => [x.file, x])).values()]) {
     pageErrors.push({ page: r.slug, error: e.message });
   }
 }
-// The system-wide modules (COLOR, MOTION, SHAPE, OPACITY …) of each design system seen, even when no page
-// shows them; an empty or missing one is harmless.
 for (const sys of new Set([...refs.keys()].filter((k) => !k.startsWith('TOKEN_TABLE.')).map((k) => k.split('.')[1])))
   for (const type of TOKEN_MODULES.slice(1)) if (!refs.has(`${type}.${sys}`)) refs.set(`${type}.${sys}`, []);
 console.log(`${refs.size} token modules (referenced by pages, plus system-wide ones)`);
@@ -404,7 +371,7 @@ await fs.mkdir(path.join(outDir, writeMd ? 'md' : ''), { recursive: true });
 const counts = {};
 for (const s of [...sets.values()].sort((a, b) => a.set.localeCompare(b.set))) {
   counts[s.set] = s.tokens.length;
-  const { tokens: list, ...head } = s; // one token per line keeps the files small and diffable
+  const { tokens: list, ...head } = s;
   await fs.writeFile(
     path.join(outDir, `${s.set}.json`),
     JSON.stringify(head, null, 1).replace(/\n}$/, `,\n "tokens": [\n${list.map((t) => '  ' + JSON.stringify(t)).join(',\n')}\n ]\n}\n`),

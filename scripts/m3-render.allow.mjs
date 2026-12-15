@@ -1,16 +1,4 @@
-// What `npm run check:m3-render` (scripts/check-m3-render.mjs) finds that differs from Material 3, listed so the check is green while 0.19.5 fixes it one component
-// at a time. An entry is `{ set, attr, mode?, got, want, class, batch | why }`, matched on set, attribute, mode (colours only), what the sample has and what Material 3 has.
-// The check fails on a difference that is not here and on an entry that no longer differs, so a fix removes its line in the same pull request.
-// Classes: 'fix' (to fix in the named batch of 0.19.5: buttons, icon buttons, lists, text fields, menus, chips, cards, dialogs and sheets, app bars and
-// navigation, search, the rest), 'owner' (kept by the owner, 21 Nov 2026 or later: CS2, CS3; `why` names the decision) and 'wcag' (a criterion measured in
-// theme/accessibility.json; `why` names it). The list is empty at release.
-// First run, 21 Nov 2026 (batch B of 0.19.5).
 export const allow = [
-  // ---- to fix in batch: dialogs and sheets
-  // ---- to fix in batch: icon buttons
-  // ---- to fix in batch: text fields
-  // ---- to fix in batch: the rest
-  // ---- kept by the owner: the error tone of the Button (TB6)
   {
     set: 'md.comp.button.outlined',
     attr: 'label-text.color',
@@ -19,7 +7,7 @@ export const allow = [
     want: 'on-surface-variant',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.outlined',
     attr: 'icon.color',
@@ -28,7 +16,7 @@ export const allow = [
     want: 'on-surface-variant',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.filled',
     attr: 'container.color',
@@ -37,7 +25,7 @@ export const allow = [
     want: 'primary',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.outlined',
     attr: 'label-text.color',
@@ -46,7 +34,7 @@ export const allow = [
     want: 'on-surface-variant',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.outlined',
     attr: 'icon.color',
@@ -55,7 +43,7 @@ export const allow = [
     want: 'on-surface-variant',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.filled',
     attr: 'container.color',
@@ -64,7 +52,7 @@ export const allow = [
     want: 'primary',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.filled',
     attr: 'label-text.color',
@@ -73,7 +61,7 @@ export const allow = [
     want: 'on-primary',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
   {
     set: 'md.comp.button.filled',
     attr: 'icon.color',
@@ -82,5 +70,5 @@ export const allow = [
     want: 'on-primary',
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
-  }, // 1x
+  },
 ];

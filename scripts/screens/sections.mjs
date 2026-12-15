@@ -6,10 +6,8 @@ import { BUILT_PAGE, DIST, PAGE_SOURCE, browser, problems, site } from './suppor
 import { onTestPage, ratioOf } from './support/shared.mjs';
 import { shortfall } from './support/statement.mjs';
 
-/** The Preview (the devices icon) draws a section's background from the page's text as saved, also when the built site does not have the section yet (it is rebuilt after a save), and with the colour the editor shows. */
 async function checkPreviewSection() {
   const path = BUILT_PAGE;
-  // (A text of its own: a site's page need not have a heading to put the section on.)
   const text =
     '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n<div data-section="tertiary"></div>\n\n## Tinted\n\nTinted text.\n';
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, locale: 'en-US' });
@@ -29,7 +27,6 @@ async function checkPreviewSection() {
   await page.close();
 }
 
-/** The Preview shows a skeleton for an image that is still on its way: the frame's page is worked as soon as it is parsed, not at its `load`, which waits for every image (loading-states spec, FAIL 10 of QA round 3). */
 async function checkPreviewImageSkeleton() {
   const image = '/images/uploads/2026/10/earth-from-space.webp';
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\n![A photo](${image})\n\nText.\n`;
@@ -38,7 +35,6 @@ async function checkPreviewImageSkeleton() {
   await openEditor(page, site, { [BUILT_PAGE]: text });
   await page.goto(`${site}/editor/#${BUILT_PAGE}`);
   await page.waitForSelector('.ProseMirror', { timeout: 30_000 });
-  // From here the image is held back until it is let go (the Preview's page asks for it only when it is opened).
   let release;
   const held = new Promise((resolve) => (release = resolve));
   await page.route(`**${image}*`, async (route) => {
@@ -64,7 +60,6 @@ async function checkPreviewImageSkeleton() {
   await page.close();
 }
 
-/** A filled card with a video, a headline and a text, in a section on Primary, Secondary or Tertiary (card colour: the same container colour, or none), reads 4.5:1 on its own surface in light and dark mode, on a phone and a computer: its text, the video's title and the play button (3:1) take the container's on-colour, not the section's. */
 async function checkSectionCardContrast() {
   const lum = ([r, g, b]) => {
     const [R, G, B] = [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -102,7 +97,6 @@ async function checkSectionCardContrast() {
         return [...document.querySelectorAll('[data-case]')].flatMap((box) => {
           const card = box.querySelector('.mo-card');
           const bg = rgba(getComputedStyle(card).backgroundColor);
-          // The card's surface is opaque here (a container), or a veil of the section's on-colour: the section's colour under it.
           const under = rgba(getComputedStyle(box).backgroundColor);
           const surface = bg[3] === 255 ? bg : bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));
           return [
@@ -131,7 +125,6 @@ async function checkSectionCardContrast() {
   }
 }
 
-/** A page whose H1 section has a background (a colour) has it start right under the navigation bar (gap 0 ±1px), on the site and in the Preview at 390 and 600; a page whose H1 section has none keeps its space under the bar, also with an image left in an old marker (a page's H1 has no image). */
 async function checkH1SectionGap() {
   const path = BUILT_PAGE;
   const source = PAGE_SOURCE;
@@ -181,7 +174,6 @@ async function checkH1SectionGap() {
   }
 }
 
-/** A full-width section has the whole width only as its background: on the built site and in the Preview, its content has the same left edge as the page's text, inside the centred container, at 840, 1200 and 1600, and nothing overflows sideways at 375. */
 async function checkFullSection() {
   const path = BUILT_PAGE;
   const text = PAGE_SOURCE.replace(/(\n)(## [^\n]+)/, '$1<div data-section="tertiary" data-width="full"></div>\n\n$2');
@@ -204,7 +196,6 @@ async function checkFullSection() {
     ])
       if (Math.abs(b.left - m.column.left) > 0.5)
         problems.push(`${label}: the section's ${name} starts at ${b.left}, not at the page text's ${m.column.left}`);
-    // The column is centred in the window, and a section's lines are shorter than the column (66ch) while the column is wider.
     if (Math.abs(m.column.left - (m.width - m.column.right)) > 1) problems.push(`${label}: the page column is not centred`);
     if (m.width > 600 && m.p.width >= m.column.width - 1)
       problems.push(`${label}: the section's text runs the whole column (${Math.round(m.p.width)}px)`);
@@ -229,7 +220,6 @@ async function checkFullSection() {
     verify(`${w}px Preview full section`, await frame.evaluate(measure));
   }
   await page.close();
-  // On a phone the Preview is as wide as the screen: the section's background is the window, and nothing scrolls sideways.
   const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   await openEditor(phone, site, { [path]: text });
   await phone.goto(`${site}/editor/#${path}`);
@@ -242,11 +232,8 @@ async function checkFullSection() {
   await phone.close();
 }
 
-/** A label above a heading (`<p class="mo-type-label-medium">`, lib/eyebrow.mjs) on the demo's front page, About and App store pages, at 375, 768 and 1280 px, light and dark: the label sits 8 px above its heading
- * (0.5rem, the same everywhere), so the space of the section the heading belongs to never comes between them (the front page puts the label in the section after it, Home.astro). */
 async function checkLabelGap() {
   const labelGap = 8;
-  // Only the demo has these pages and labels: a site without them (the starter) has nothing to measure.
   const probe = await browser.newPage({ locale: 'en-US' });
   const response = await probe.goto(new URL('/about/', site).href).catch(() => null);
   const hasLabels = !!response && response.status() < 400 && (await probe.locator('main .mo-type-label-medium').count()) > 0;
@@ -280,7 +267,6 @@ async function checkLabelGap() {
     }
 }
 
-/** A section on an image (no colour): the text, the placeholder, the icons and the arrow of a list row typed in place are the theme's colour for text on an image, as on the site, and read on the inverse-surface panel behind the text (4.5:1 for text, 3:1 for an icon), on a dark and on a bright photo, light and dark mode, on a phone and a computer. The contrast is taken against the scrim as drawn (the shade over the photo's average colour at the height of the part), so a part drawn in the page's own colours instead (dark on the dark scrim) fails. */
 async function checkSectionOnImage() {
   const path = BUILT_PAGE;
   const list =
@@ -292,7 +278,6 @@ async function checkSectionOnImage() {
         const label = `${width}px ${scheme} section on a ${photo} image`;
         const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme, locale: 'en-US' });
         page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-        // The photos are the demo's (the package carries them): a site that does not have them gets them here.
         await page.route(`**${image}`, (route) => {
           const own = join(DIST, image);
           const file = existsSync(own) ? own : fileURLToPath(new URL(`../../demo/public${image}`, import.meta.url));
@@ -303,9 +288,7 @@ async function checkSectionOnImage() {
         await page.goto(`${site}/editor/#${path}`);
         await page.waitForSelector('.ProseMirror > [data-section-picture]', { timeout: 30_000 });
         await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
-        // The list row is the active one: the row typed in place, with its icon and arrow.
         await page
-          // (At the field's left end: a block pointed at shows its row over its top right.)
           .click('.mo-site-block-inline [data-field="title"]', { position: { x: 8, y: 8 } })
           .catch(() => problems.push(`${label}: the list row cannot be typed in place`));
         await page.mouse.move(0, 0);
@@ -348,7 +331,6 @@ async function checkSectionOnImage() {
       }
 }
 
-/** A section of the whole width (`width` full) reaches the text field's left, right and top edges; one of the text's width stays inset. */
 async function checkFullWidthSection() {
   for (const width of [375, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 740 }, locale: 'en-US' });
@@ -395,8 +377,6 @@ async function checkFullWidthSection() {
   }
 }
 
-/** The dotted line at the start of a text section (never the first one) runs edge to edge of the text field, while the text keeps its page
- * margin; a coloured section's box is unchanged (inset, with corners). At 375 and 1280 px. */
 async function checkSectionLine() {
   for (const width of [375, 1280]) {
     const label = `${width}px section line`;
@@ -413,7 +393,6 @@ async function checkSectionLine() {
       const f = field.getBoundingClientRect();
       const border = (n) => parseFloat(getComputedStyle(field)[n]);
       const start = pm.querySelector('[data-section-part="start"]');
-      // The line is the element's ::before (editor.css): its left edge and width are read from it.
       const own = start.getBoundingClientRect();
       const before = getComputedStyle(start, '::before');
       const left = own.left + parseFloat(getComputedStyle(start).borderLeftWidth) + parseFloat(before.left);
@@ -432,7 +411,6 @@ async function checkSectionLine() {
         shift: textLeft(start) - textLeft(intro),
         first: start === pm.firstElementChild,
       };
-      // With a section colour the box is as before: inset, with corners.
       for (const el of [...pm.children]) {
         el.setAttribute('data-section-color', 'primary');
         el.setAttribute('data-section-box', 'only');
@@ -454,7 +432,6 @@ async function checkSectionLine() {
   }
 }
 
-/** A coloured section's background runs down to the next section's divider, or to the end of the text when it is the last (the space below its text is inside the colour, not a white band), in the editor, and in the Preview where the panel has no margin below (375 px with touch, and a computer). */
 async function checkSectionBackground(width, touch) {
   const path = BUILT_PAGE;
   const page = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
@@ -498,7 +475,6 @@ async function checkSectionBackground(width, touch) {
   await page.close();
 }
 
-/** A tap below the last section, or between two sections, puts the cursor on a free line there (an empty paragraph that is not saved unless typed in), and typing adds text after the section, not in a heading (375 px with touch, and a computer). */
 async function checkTapBelowSection(width, touch) {
   const label = `${width}px tap below a section`;
   const page = await browser.newPage({ viewport: { width, height: 740 }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
@@ -526,7 +502,6 @@ async function checkTapBelowSection(width, touch) {
   };
   const lines = async () => (await parts()).map((p) => `${p.tag}:${p.text}`).join(' | ');
   await page.evaluate(() => document.querySelector('.ProseMirror').scrollIntoView({ block: 'center' }));
-  // Between the sections: the white between "First" and the heading "Two".
   let all = await parts();
   const first = all.findIndex((p) => p.text === 'First');
   await tapAt((all[first].bottom + all[first + 1].top) / 2);
@@ -534,7 +509,6 @@ async function checkTapBelowSection(width, touch) {
   let got = await lines();
   if (got !== 'H1:Title | H2:One | P:First | P:Between | H2:Two | P:Second')
     problems.push(`${label}: typing between two sections gave ${got}`);
-  // Below the last section.
   all = await parts();
   await tapAt(all.at(-1).bottom + 8);
   await page.keyboard.type('After');
@@ -544,7 +518,6 @@ async function checkTapBelowSection(width, touch) {
   await page.close();
 }
 
-/** A page's first paragraph has no size of its own (owner, 27 Nov 2026): in the editor it is drawn in the same text style as the paragraph below it (Body medium, not the lead's), with no `data-lead` and no 52ch measure; the page editor's own `data-look="page-intro"` is gone too. At 375 and 1280. */
 async function checkEditorLead() {
   const path = BUILT_PAGE;
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nThe intro of the page.\n\nThe second paragraph.\n\n## Alpha\n\nAlpha body.\n`;
@@ -568,13 +541,11 @@ async function checkEditorLead() {
   }
 }
 
-/** Focus is shown on what has it, not on the whole text: with the cursor in text, the text field has no outline and only the section the cursor is in (the page's top part before the first H2, or an H2 section) shows its focus by horizontal dotted lines only (data-section-focus, sectionFrame.ts: its own line above it and a line under it, no sides), 3:1 on every section colour; the first section has no line above it; a block is no part of a section; a block in focus shows its own outline instead, and with the cursor gone there is no frame. At 375, 768 and 1280, light and dark. */
 async function checkFocusFrame() {
   const path = BUILT_PAGE;
   const list =
     '<div data-block="list" data-props="{&quot;items&quot;:[{&quot;icon&quot;:&quot;clock&quot;,&quot;title&quot;:&quot;List heading&quot;,&quot;text&quot;:&quot;Hej&quot;,&quot;href&quot;:&quot;/about/&quot;}]}"></div>';
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nTop part text.\n\n<div data-section="tertiary"></div>\n\n## Alpha\n\nAlpha body.\n\n${list}\n\n## Beta\n\nBeta body.\n`;
-  // The frame of each top-level part: whether its ::after is drawn, and its colour's contrast on the part's own background.
   const read = (colors) => `(() => { ${ratioOf}
     const pm = document.querySelector('.ProseMirror');
     const parts = [...pm.children].filter((e) => !e.classList.contains('mo-editor-section-picture'));
@@ -607,9 +578,7 @@ async function checkFocusFrame() {
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
       const tap = (selector, position) =>
         width < 600 ? page.locator(selector).first().tap({ position }) : page.locator(selector).first().click({ position });
-      // Cursor in a section's text: the whole text has no outline and only that section has the frame.
       await tap('.ProseMirror > p:has-text("Alpha body")', { x: 6, y: 6 });
-      // Wait for the tapped section itself: focusing the editor first puts the cursor where it was (the top text), which is marked too.
       await page
         .waitForFunction(
           () =>
@@ -622,8 +591,6 @@ async function checkFocusFrame() {
       let got = await page.evaluate(read(true));
       if (got.editorOutline !== 'none')
         problems.push(`${label}: the text field has an outline (${got.editorOutline}) with the cursor in text`);
-      // Alpha's own line above it is in the focus colour and 2px dotted, the next section's line (Beta, right below Alpha) takes the colour as the line
-      // under it, and nothing is drawn at the sides or below Alpha's last text (the next section's line is there); the block between is no part of it.
       for (const r of got.rows) {
         const isBlock = r.isBlock;
         if (r.inAlpha && !isBlock && !r.focus) problems.push(`${label}: "${r.text}" is in the focused section but is not marked`);
@@ -647,7 +614,6 @@ async function checkFocusFrame() {
       for (const [color, c] of Object.entries(got.contrast))
         if (c.frame < 3)
           shortfall('1.4.11', 'section-edges', `${label}: the frame on a ${color} section is ${c.frame?.toFixed(2)}:1, under 3:1`);
-      // Cursor in the page's top text: the top part has the frame, the sections do not.
       await tap('.ProseMirror > p:has-text("Top part")', { x: 6, y: 6 });
       await page
         .waitForFunction(() => document.querySelector('.ProseMirror > p[data-section-focus]')?.textContent.includes('Top part'), null, {
@@ -663,7 +629,6 @@ async function checkFocusFrame() {
           problems.push(`${label}: "${r.text}" has a section line above it`);
       }
       if (got.rows.some((r) => r.text === 'T' && r.part)) problems.push(`${label}: the first section has a line above it`);
-      // The last section has nothing below it: a 2px dotted line under its last text, none at the sides.
       await tap('.ProseMirror > p:has-text("Beta body")', { x: 6, y: 6 });
       await page
         .waitForFunction(() => document.querySelector('.ProseMirror > p[data-section-bottom]')?.textContent.includes('Beta body'), null, {
@@ -674,7 +639,6 @@ async function checkFocusFrame() {
       const bottomRow = got.rows.find((r) => r.text.startsWith('Beta body'));
       if (!bottomRow?.drawn || bottomRow.afterLine !== 'dotted' || bottomRow.afterWidth !== '2px' || bottomRow.side !== '0px')
         problems.push(`${label}: the line under the last section is not 2px dotted without sides (${JSON.stringify(bottomRow)})`);
-      // A block in focus: its own outline shows it, no section frame, and the line stands 3:1 on every section colour.
       await tap('.mo-site-block-inline [data-field="title"]', { x: 8, y: 8 });
       await page
         .waitForFunction(
@@ -688,7 +652,6 @@ async function checkFocusFrame() {
       got = await page.evaluate(read(true));
       if (got.rows.some((r) => r.drawn)) problems.push(`${label}: a section frame is drawn while a block has the focus`);
       for (const [color, c] of Object.entries(got.contrast)) {
-        // A block in focus draws M3's focus indicator (a solid ring, batch 9), not a dotted line.
         if (c.blockBorder !== 'solid')
           problems.push(`${label}: the focused block has no focus ring on a ${color} section (${c.blockBorder})`);
         else if (c.block < 3)
@@ -698,7 +661,6 @@ async function checkFocusFrame() {
             `${label}: the focused block's outline on a ${color} section is ${c.block?.toFixed(2)}:1, under 3:1`,
           );
       }
-      // The cursor leaves: no focus, no frame.
       await page.evaluate(() => document.activeElement?.blur());
       await page.waitForFunction(() => !document.querySelector('.ProseMirror').matches(':focus-within'), null, { timeout: 10_000 });
       got = await page.evaluate(read(false));

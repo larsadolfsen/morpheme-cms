@@ -1,16 +1,3 @@
-// Writes theme/styles/tokens/<origin>/registry.css: an `@property` rule for each sys, ref and `--mo-comp-block-*` token (the block tokens were `--mo-sys-block-*` before the names batch) that has a plain default (docs/theme-token-files.md,
-// "Registered tokens"). A token registered with a syntax (`<color>`, `<length>`, `<number>`, `<time>`) drops a value that does not fit it, so a theme that sets
-// `--mo-sys-color-primary: banana` or `--mo-sys-shape-corner-large: 3 apples` gets today's default instead of a property that is invalid at computed time
-// (a plain `var()` with a fallback cannot do it: the faulty value is a valid custom property, so its fallback never applies).
-//
-// The initial value is the token's own default: the literal in its `:root` rule in the first token folder that declares it (base, then ui, blocks, lists,
-// cards, type, material, so a theme that imports only base.css never gets Material's value), and for the colour roles the standard colours (`defaultColors`,
-// light mode). A length is written in px because `initial-value` cannot hold a font-relative unit (rem included): the rule would be dropped whole.
-//
-// A token is registered only when that is safe: one literal `:root` declaration of a single type, no declaration anywhere in the repository that the syntax
-// would reject (`none`, `auto`, a list), and no font-relative unit (a registered length is resolved where it is declared, not where it is read).
-// Run: node scripts/gen-token-registry.mjs (writes the files); `--check` fails if they are out of date (npm run check:token-registry).
-// Depends on: postcss, esbuild (to read defaults/colors.ts), git.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +8,6 @@ import postcss from 'postcss';
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const ORIGINS = ['base', 'ui', 'blocks', 'lists', 'cards', 'type', 'material'];
 const TOKENS = 'theme/styles/tokens';
-/** Plain tokens that stay unregistered on purpose: the breakpoint table (lib/breakpoints.mjs) is read in rem by the Preview, and a registered length computes to px. */
 const PLAIN = /^--mo-ref-breakpoint-/;
 
 /** The CSS type a literal default has, with the value to write as `initial-value`: `{ syntax, value }`, or null when the token is not registered. @param {string} v */
@@ -35,7 +21,7 @@ export function typeOf(v) {
     return { syntax: '<color>', value: s };
   let m = /^(-?[\d.]+)(px|rem)$/.exec(s);
   if (m) return { syntax: '<length>', value: `${trim(m[2] === 'rem' ? Number(m[1]) * 16 : Number(m[1]))}px` };
-  if (s === '0') return null; // a bare 0 is a number or a length, and the token's readers decide which: not registered
+  if (s === '0') return null;
   m = /^(-?[\d.]+)(ms|s)$/.exec(s);
   if (m) return { syntax: '<time>', value: s };
   if (/^-?[\d.]+$/.test(s)) return { syntax: '<number>', value: s };
@@ -66,7 +52,6 @@ function cssFiles(dir) {
   return out;
 }
 
-/** Every token's declarations in the token folders: `{ name: { origin: [{ value, rootRule }] } }`. */
 function declarations() {
   const found = {};
   for (const o of ORIGINS) {
@@ -82,7 +67,6 @@ function declarations() {
   return found;
 }
 
-/** Every value any tracked file writes for a name (`--name: value`), to be sure the syntax does not reject one. */
 function written(names) {
   const files = execFileSync('git', ['ls-files', 'theme', 'src', 'lib', 'site', 'pages', 'defaults', 'demo', 'starter'], {
     cwd: root,
@@ -100,7 +84,6 @@ function written(names) {
   return all;
 }
 
-/** The standard colours' light values by role name. */
 async function standardColors() {
   const out = join(tmpdir(), `morpheme-colors-${process.pid}.mjs`);
   const { build } = await import('esbuild');
@@ -115,7 +98,6 @@ async function standardColors() {
   return (await import(pathToFileURL(out).href)).defaultColors.light;
 }
 
-/** The registry of every origin: `{ origin: [{ name, syntax, value }] }`. */
 export async function registry() {
   const found = declarations();
   const written_ = written(new Set(Object.keys(found)));
@@ -131,7 +113,6 @@ export async function registry() {
     if (!(written_[name] ?? []).every((v) => relative(v) || fits(t.syntax, v))) continue;
     byOrigin[origin].push({ name, ...t });
   }
-  // The colour roles are written into the page's <head> by colorsCss (lib/colors.ts), declared in no stylesheet; base.css reads them.
   for (const [role, value] of Object.entries(colors)) {
     const name = `--mo-sys-color-${role}`;
     if (!byOrigin.base.some((x) => x.name === name)) byOrigin.base.push({ name, syntax: '<color>', value });

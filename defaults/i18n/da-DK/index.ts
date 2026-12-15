@@ -1,5 +1,3 @@
-// The standard parts' English texts in Danish (English text -> Danish text): joins the per-file dictionaries below.
-// Exposes defaultsDaDK. Read by src/i18n/index.ts (the Danish editor, inSiteLanguage) and src/checkSite.ts (untranslated).
 import { blockTexts } from './blockTexts';
 import { collections } from './collections';
 import { colors } from './colors';

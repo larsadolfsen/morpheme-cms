@@ -1,7 +1,3 @@
-// The cells of a block typed in place as a grid (the Table's InlineTable.tsx): rows of one-line texts, as plain functions that return new rows
-// (the old ones are not changed). A cell past the last row or column is the next, empty one: typing in it makes the row or the column. The
-// grid is at least one row and one column. No dependencies, no browser.
-
 /** @typedef {string[][]} Grid */
 
 const width = (/** @type {Grid} */ rows) => Math.max(1, ...rows.map((r) => r.length));

@@ -1,13 +1,3 @@
-// Colour discipline for everything the package ships: colours come from Material 3's roles (the theme's --mo-* tokens), never from
-// a fixed value. Static and fast (no browser); run by npm run check. `node scripts/check-colors.mjs --report` prints every finding
-// grouped by cause (also the ones the allow-list lets through, with its reason) and exits 0.
-//
-// Fails on:
-//   fixed-colour   a hex, rgb()/hsl()/oklch()/hwb()/lab() literal or a named colour (not transparent, currentColor)
-//   undefined-role a var(--mo-…) that nothing defines and that has no fallback
-//   role-pair      a text role on a background role that is not its M3 pair (on-surface on primary, outline as text …)
-//   state-layer    a state layer (color-mix … N%, transparent) that is not one of M3's: 8, 10, 12, 16, 38
-// An allow-list entry (scripts/check-colors.allow.mjs) needs a reason; keep it small.
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { allow } from './check-colors.allow.mjs';
@@ -28,16 +18,13 @@ const re = {
   named: new RegExp(`(?<![\\w\\-.#@$/'"\`])${named}(?![\\w-])`, 'g'),
 };
 
-// Roles: M3's, from the package's own list, plus the ones the CSS defines itself.
 const roleFile = readFileSync(root + 'defaults/colors.ts', 'utf8');
 const textOf = new Map(files.map((f) => [f, readFileSync(root + f, 'utf8')]));
 const defined = new Set();
 for (const t of textOf.values()) {
   for (const m of t.matchAll(/(--mo-[\w-]+)['"]?\s*:/g)) defined.add(m[1]);
-  // A value that code sets on an element (a style object's key, or setProperty): a runtime value of a component, like --mo-comp-slider-start.
   for (const m of t.matchAll(/setProperty\(\s*['"`](--mo-[\w-]+)['"`]/g)) defined.add(m[1]);
 }
-// The roles' own list (defaults/colors.ts colorRoles): the theme writes each one as --mo-sys-color-<name> from the site's colours.
 const generated = new Set(
   [...roleFile.slice(roleFile.indexOf('export const colorRoles')).matchAll(/^\s*'?([a-z-]+)'?:\s*'[a-zA-Z]+',?$/gm)].map(
     (m) => '--mo-sys-color-' + m[1],
@@ -45,7 +32,6 @@ const generated = new Set(
 );
 const roleNames = [...defined, ...generated];
 
-// M3's pairs: the text role that belongs on each background role.
 const pairs = {};
 for (const c of ['primary', 'secondary', 'tertiary', 'error']) {
   pairs[c] = [`on-${c}`];
@@ -70,13 +56,11 @@ for (const s of [
 }
 pairs['inverse-surface'] = ['inverse-on-surface', 'inverse-primary'];
 const isOn = (r) => /^(on-|inverse-on-)/.test(r);
-// A role that is never text (a surface, an outline).
 const notText = (r) =>
   /^(surface|background|outline|scrim|shadow|inverse-surface)/.test(r) ||
   /-container(-(lowest|low|high|highest))?$/.test(r) ||
   /-fixed(-dim)?$/.test(r);
 
-// The block variables are aliases of the roles (theme/styles/base.css).
 const alias = {
   'block-text': 'on-surface',
   'block-muted': 'on-surface-variant',
@@ -99,7 +83,6 @@ const add = (kind, file, line, text, fix) => {
   problems.push({ kind, file, line, text: text.trim().slice(0, 150), fix, allowed: entry?.reason });
 };
 
-// Comments are not colours; neither are the data: URLs of icons (their fill is a mask) nor the words of a text.
 function strip(file, source) {
   let s = source.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   if (/\.(tsx?|mjs|js|astro)$/.test(file)) s = s.replace(/(^|[\s;,{(])\/\/.*$/gm, '$1');
@@ -120,7 +103,6 @@ for (const file of files) {
     }
     if (!/^src\/i18n\//.test(file))
       for (const m of line.matchAll(/var\((--mo-[\w-]+)\s*([,)])/g)) {
-        // A reference palette tone (--mo-ref-palette-primary40) is made at build from the site's source colour (lib/ref-palette.ts), so no stylesheet defines it.
         if (m[2] === ')' && !roleNames.includes(m[1]) && !/^--mo-(elevation|space|shape)-$/.test(m[1]) && !/^--mo-ref-palette-/.test(m[1]))
           add('undefined-role', file, n, line, `${m[1]} is defined nowhere`);
       }
@@ -131,7 +113,6 @@ for (const file of files) {
       }
   });
 
-  // Role pairs: a text colour and a background in one CSS rule, or in one class string.
   if (css) {
     const flat = lines.join('\n');
     for (const m of flat.matchAll(/\{([^{}]*)\}/g)) {
@@ -167,7 +148,6 @@ for (const file of files) {
   }
 }
 
-// The role a colour value names: var(--mo-x), an alias, or either as the fallback of a component variable.
 function roleOf(value) {
   const v = value.trim();
   let m = /^var\((--[\w-]+)\)$/.exec(v) || /^var\(--[\w-]+,\s*var\((--[\w-]+)\)\)$/.exec(v);

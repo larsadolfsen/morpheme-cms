@@ -1,24 +1,8 @@
-// What CI decides from a pull request's diff (.github/workflows/check.yml, jobs `changes` and `check`; skill checks, "What CI runs").
-// Depends on node:process only; tested by scripts/ci-changes.test.mjs.
-//   node scripts/ci-changes.mjs docs-only <head ref>   reads the changed paths (one per line) on stdin and prints docs_only=true|false
-//   node scripts/ci-changes.mjs classify <head ref> [<base>]  the same, and also starter_demo=true|false (whether `starter` and `demo` must run)
-//                                                      level=feature|line|full (from the base branch; a feature/* head into a version line is full), and light=true|false (the feature and line levels: the light check)
-//                                                      and areas=all|none|<area>,<area> (the screens areas the light check runs besides the core set; scripts/screens/support/areas.mjs)
-//                                                      and format=all|changed (whether Prettier checks every file or only the changed ones; see formatScope)
-//   node scripts/ci-changes.mjs verdict <docs_only> [<starter_demo> [<level: feature|line|full> [<run head sha> <current head sha>]]]  reads `needs` (JSON, as Actions gives it) on stdin; exits 1 when `check` must be red; prints cancelled=true and exits 0 when a newer push (the two head shas differ) cancelled the run
 import { argv, stdin, exit } from 'node:process';
 import { areasArg } from './screens/support/areas.mjs';
 
-/** The Release PR (changesets into CHANGELOG.md and the version) always runs everything. */
 export const RELEASE_BRANCH = 'changeset-release/main';
 
-/**
- * What a docs-only pull request may touch. Each entry was checked against what the heavy jobs read (screens, screens-extra,
- * demo, starter): none of them reads these. `static` runs on every pull request, so it still reads them (check:language
- * scans docs/, .claude/ and the root notes; npm test reads docs/app-contract.md; Prettier ignores *.md).
- * Left out on purpose: release-notes/ (check:release-notes, the notes tests and the editor's bundled notes read it) and
- * CHANGELOG.md (src/bundledNotes.ts imports it into the editor build). Root notes are listed by name, so no new one is skipped by accident.
- */
 const DOCS_ONLY = [/^\.claude\/skills\/.+/, /^docs\/.+/, /^\.changeset\/[^/]+\.md$/, /^(README|CLAUDE|AGENTS|SECURITY)\.md$/];
 
 /**
@@ -33,21 +17,6 @@ export function isDocsOnly(paths, headRef = '') {
   return changed.every((p) => !p.includes('..') && DOCS_ONLY.some((re) => re.test(p)));
 }
 
-/**
- * What `starter` and `demo` do not read, besides the docs-only paths. Both jobs work on the package as it ships: `starter` packs
- * it (npm pack, `files` in package.json) and installs it in a copy of starter/; `demo` builds the editor and the demo over the
- * starter (scripts/demo-build.mjs, wrangler.jsonc). So every path the package ships, package.json, package-lock.json, wrangler.jsonc
- * and the scripts they run (bin/morpheme.mjs, check-starter.mjs, starter.mjs, check-demo.mjs, demo-*.mjs, fixtures/ and every
- * script the commands list) are NOT here: they run the jobs. Each entry below was checked with grep to be read by neither job:
- *  - .claude/, .agents/ and .changeset/: agent skills and changeset files; nothing imports them.
- *  - other workflows (publish.yml): not run by Check, not imported by the package.
- *  - *.test.* files: only `npm test` (job `static`) runs them (an exception: scripts/ci-changes.test.mjs, see RUN_ALL).
- *  - the static-only checks `npm run check` runs by itself, which no script, command or module imports: check-language.mjs,
- *    check-phosphor.mjs, check-web.mjs, check-editor-colors.mjs, check-colors.mjs, check-colors.allow.mjs, check-css-values.mjs,
- *    check-css-values.allow.mjs, check-density.mjs and the allowlist web-allowlist.json.
- * Left out on purpose (they run both jobs): release-notes/ and CHANGELOG.md (bundled into the editor's build), the root config
- * files, every other file under scripts/, lib/fixtures/ and lib/sandbox/fixtures/ (only tests use them, but not proven here).
- */
 const NO_STARTER_DEMO = [
   ...DOCS_ONLY,
   /^\.claude\/.+/,
@@ -60,7 +29,6 @@ const NO_STARTER_DEMO = [
   /^scripts\/(phosphor|web)-allowlist\.json$/,
 ];
 
-/** What always runs everything: the workflow and this classifier with its test (a mistake in them must not hide itself). */
 const RUN_ALL = [/^\.github\/workflows\/check\.yml$/, /^scripts\/ci-changes(\.test)?\.mjs$/];
 
 /**
@@ -77,24 +45,15 @@ export function needsStarterDemo(paths, headRef = '') {
   return !changed.every((p) => !p.includes('..') && NO_STARTER_DEMO.some((re) => re.test(p)));
 }
 
-/** A version line's branch (`0.18`): its pull requests get the line check. */
 const VERSION_LINE = /^0\.\d+$/;
-/** A feature branch (`feature/css-split`): its pull requests get the feature check. */
 const FEATURE_BRANCH = /^feature\/\S+$/;
-/** The heavy jobs the feature level skips; the 8 `screens` shards still run. They run in full on a pull request into `main`. */
 export const LIGHT_SKIPPED = ['screens-extra', 'demo', 'starter', 'starter-smoke'];
-/**
- * The heavy jobs each level skips (plan A4). The line level runs `demo` and `starter-smoke` (the starter packs, builds, and the editor opens,
- * edits, saves and publishes on it) and skips the 4 `starter` shards and `screens-extra`; the full level runs everything but the smoke
- * test, which its 4 starter shards already contain.
- */
 export const SKIPPED_AT = {
   feature: LIGHT_SKIPPED,
   line: ['screens-extra', 'starter'],
   full: ['starter-smoke'],
 };
 
-/** A level as `verdict` takes it: the word, or the old light flag (`true` is the feature level, `false` the full one). Unknown: full. */
 const levelOf = (light) => (light === true ? 'feature' : light in SKIPPED_AT ? light : 'full');
 
 /**
@@ -139,10 +98,6 @@ export function screensAreas(paths, base = '', headRef = '') {
   }
 }
 
-/**
- * What decides how Prettier formats: its settings, its ignore file and the packages (the version of Prettier and its plugins). A change to
- * one of these can change the result for files the pull request did not touch, so the whole repository is checked again.
- */
 const FORMAT_SETTINGS = [
   /(^|\/)\.prettier(rc|ignore)/,
   /(^|\/)prettier\.config\./,
@@ -171,9 +126,7 @@ export function formatScope(paths, base = '', headRef = '') {
   }
 }
 
-/** The jobs that are skipped on a docs-only pull request. `static` and `changes` always run. */
 export const HEAVY = ['screens', 'screens-extra', 'm3-render', 'demo', 'starter', 'starter-smoke'];
-/** The heavy jobs that are also skipped when no changed file can affect them (needsStarterDemo is false). */
 export const FILTERED = ['demo', 'starter', 'starter-smoke'];
 
 /**
@@ -200,7 +153,6 @@ export function verdict(needs, docsOnly, starterDemo = true, level = 'full') {
     const expected = skip ? 'skipped' : 'success';
     if (r !== expected) problems.push(`${name}: ${r ?? 'missing'}, must be ${expected}`);
   }
-  // The release gate runs on the Release PR only (skipped elsewhere): a failed or cancelled gate is red. Absent in older `needs`: ignored.
   const gate = result('release-gate');
   if (gate !== undefined && gate !== 'success' && gate !== 'skipped')
     problems.push(`release-gate: ${gate}, must be success (or skipped outside the Release PR)`);

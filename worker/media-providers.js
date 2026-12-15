@@ -1,15 +1,3 @@
-// The media providers of the installed apps (`mediaProviders` in app.json, contract 5, lib/mediaProviders.mjs): the Worker makes
-// the request an app declares, so the app runs no code that reaches the network and its key never reaches the browser.
-// Exposes handleMediaProviders and forgetProviderKeys. The credentials are in D1 (the binding CONSENT), per app and provider,
-// sealed with MCP_VAULT_KEY like a connector's; the sign-in check, the declarations and fetch are given, so the tests run in Node.
-//   GET    /api/media-providers                                  [{ app, id, label, icon, needsKey, connected }]
-//   PUT    /api/media-providers/<app>/<id>/key                   { key }: saves the key (needs the right to save the site)
-//   DELETE /api/media-providers/<app>/<id>/key                   deletes the key
-//   GET    /api/media-providers/<app>/<id>/search?query&page     { items, totalPages }: lib/mediaProviders.mjs MediaItem
-//   GET    /api/media-providers/<app>/<id>/image?url             the image's bytes, from a listed host only
-//   POST   /api/media-providers/<app>/<id>/track  { url }        the provider's download tracking call, a listed host only
-// A call goes to a listed host only (the `csp` of the app), over https, follows no redirect, and ends with an error after
-// TIMEOUT_MS or over MAX_JSON / MAX_IMAGE bytes.
 import { allowedUrl, mediaItemsFrom, requestOf } from '../lib/mediaProviders.mjs';
 import { open, seal } from './mcp-client.js';
 
@@ -41,7 +29,6 @@ async function keyOf(env, app, provider) {
   return typeof value === 'string' && value ? value : null;
 }
 
-/** Deletes the keys of every app that is not installed with media providers any more. */
 export async function forgetProviderKeys(env, declared) {
   if (!env.CONSENT) return;
   await tables(env.CONSENT);
@@ -50,7 +37,6 @@ export async function forgetProviderKeys(env, declared) {
     if (!declared[app]) await env.CONSENT.prepare('DELETE FROM media_provider_keys WHERE app = ?').bind(app).run();
 }
 
-/** A response's bytes, an error over `max` (never cut). */
 async function bytesOf(res, max) {
   if (Number(res.headers.get('content-length')) > max) throw new Error('too big');
   const reader = res.body?.getReader();
@@ -141,7 +127,6 @@ export async function handleMediaProviders(request, env, deps) {
       if (request.method !== 'GET') return json({ error: 'method' }, 405);
       const target = allowedUrl(url.searchParams.get('url'), hosts);
       if (!target) return json({ error: 'host not allowed' }, 400);
-      // An image needs no key: the provider's image hosts are open, and the key goes to the API host alone.
       const res = await fetched(ask, target, {});
       const type = res.headers.get('content-type') ?? '';
       if (!res.ok || !/^image\/(jpeg|png|webp|avif|gif)/.test(type)) return json({ error: 'not an image' }, 502);
@@ -155,7 +140,6 @@ export async function handleMediaProviders(request, env, deps) {
       const body = await request.json().catch(() => null);
       const target = allowedUrl(body?.url, hosts);
       if (!target) return json({ error: 'host not allowed' }, 400);
-      // The key goes only to the host the search goes to.
       const sameHost = new URL(target).hostname === new URL(requestOf(decl, { query: 'x', page: 1 }).url).hostname;
       const res = await fetched(ask, target, sameHost ? headers : {});
       return json({ ok: res.ok });

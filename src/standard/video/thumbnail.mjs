@@ -1,4 +1,3 @@
-// The video block's own thumbnail (its `thumbnail` field, an image of the site), or '' when it has none, and its alternative text.
 import { resolveAlt } from '../../imageAlt.mjs';
 
 /** @param {Record<string, any>} props */

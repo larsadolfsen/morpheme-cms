@@ -1,6 +1,3 @@
-// The demo's developer manual (docs/manual/, written by the docs sessions): each file becomes a demo page under /developer/, in the
-// demo's build copy only (run by scripts/demo-build.mjs before check-content). Nothing is committed and nothing is packed: demo/,
-// starter/ and the npm package never carry the manual. With no docs/manual folder, nothing is added.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { posix, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +13,6 @@ export function addressOf(file) {
   return parts.length ? `${ROOT}${parts.join('/')}/` : ROOT;
 }
 
-/** The page's title: its first `# ` heading (never one inside a code block). */
 export function titleOf(md) {
   let fence = false;
   for (const line of md.split('\n')) {
@@ -37,7 +33,6 @@ export function rewriteLinks(md, file, files) {
   });
 }
 
-/** The demo page for a manual file: the CMS's page format (front matter, then Markdown), Published, hidden from search engines. */
 export function pageOf(md, file, files) {
   const title = JSON.stringify(titleOf(md));
   return `---\ntitle: ${title}\npath: ${JSON.stringify(addressOf(file))}\nnoindex: true\n---\n\n${rewriteLinks(md, file, files)}`;

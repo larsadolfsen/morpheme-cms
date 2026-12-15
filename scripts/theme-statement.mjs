@@ -1,7 +1,3 @@
-// The accessibility statement of a theme in a site's checks (lib/accessibility.mjs): `statementOf(theme)` reads its accessibility.json, `activeStatement()` the
-// theme in use's (`src/data/theme.json`). Run from the site's root, as the checks are. The standard theme, Material (id `saturn`), is this package's `theme/`; another
-// theme is `src/themes/<theme>/` (what `themeFolder` in site/theme.mjs says; it is not imported here, so the unit tests, which run outside a site, can load this file).
-// The statement is a measured result, never a gate: no check fails on it (spec 2026-11-25-themes-classified-design.md).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,5 +23,4 @@ export function statementOf(theme) {
 export const activeTheme = () => JSON.parse(readFileSync(join(process.cwd(), 'src/data/theme.json'), 'utf8')).theme;
 export const activeStatement = () => statementOf(activeTheme());
 
-/** Whether the theme in use is Material, the standard theme. Only Material follows Material 3's values exactly (owner, 21 Nov 2026): that is M3 fidelity, a hard check for Material only, not WCAG. */
 export const isMaterialTheme = () => activeTheme() === STANDARD_THEME;

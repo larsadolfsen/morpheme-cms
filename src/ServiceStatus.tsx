@@ -1,6 +1,3 @@
-// "System status" (#status), opened from the editor's footer: the services a site needs (GitHub, Cloudflare), a group
-// each with its components and their status, and a link to the provider's own status page (/api/status, statusReport.ts).
-// Exposes STATUS_ROUTE and the screen. Uses Screen, Group, ListItem and EmptyNote from ui.tsx and the theme's Badge.
 import { useEffect, useState } from 'react';
 import Screen from './Screen';
 import { EmptyNote, Group, ListItem } from './ui';
@@ -14,7 +11,6 @@ import { materialIcon } from './icon';
 export const STATUS_ROUTE = 'status';
 
 export default function ServiceStatus() {
-  // undefined while it loads, null when it can't be fetched.
   const [report, setReport] = useState<StatusReport | null>();
   useEffect(() => {
     let on = true;

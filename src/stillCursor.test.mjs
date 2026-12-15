@@ -1,4 +1,3 @@
-// Tests for src/stillCursor.mjs: the word around the cursor as positions in the document. Run: node --test packages/editor/lib/*.test.mjs packages/editor/src/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema } from '@milkdown/kit/prose/model';
@@ -13,7 +12,6 @@ const schema = new Schema({
     image: { group: 'inline', inline: true },
   },
 });
-// "How ", an image, " saving works": the text starts at 1, the image is at 5, "saving" is 7–13.
 const doc = schema.node('doc', null, [
   schema.node('paragraph', null, [schema.text('How '), schema.node('image'), schema.text(' saving works')]),
 ]);

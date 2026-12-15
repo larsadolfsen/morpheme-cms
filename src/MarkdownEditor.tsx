@@ -1,12 +1,3 @@
-// The text of a page or blog post: Milkdown (packages/editor/src/markdown.mjs) with a small toolbar. When the tools do
-// not fit on one line, an arrow at its end shows the rest on a second row (useToolbarLines.ts).
-// The text is shown in the site's own style (the "mo-prose" classes of the pages). On pages the site's
-// blocks (src/apps/<app>/blocks/) can be put in the text with a button; each is a card with the block as it looks
-// on the site, which opens a menu (hide on the site, move; below medium also Ret, Fjern; from medium a tap opens the
-// side panel instead), with a free line kept between
-// two cards to write in. A fixed page's sections are such a text too (SectionsField.tsx), so both look
-// and work the same. The last tool, "Section settings", opens the section's sheet (BlockDialog.tsx). A page's or post's text (EntryForm.tsx)
-// also has `Preview` among the bar's main tools and `View on site` in its `⋮` (docs/superpowers/specs/2026-11-14-one-save-while-writing-design.md).
 import {
   type CSSProperties,
   forwardRef,
@@ -101,7 +92,6 @@ import { allOf, hideChoice, range, removeChoice, groupMove } from './blockSelect
 import { ask } from './ask';
 import { canPress, edgeScroll, movedAway } from '@theme/ui/longPressRules.mjs';
 import { canLabel, toggleLabel } from './eyebrowState.mjs';
-// The icons of the card's menu (Phosphor, as everywhere in the editor), as SVG: the card is not React.
 import {
   AaIcon,
   AddBlockIcon,
@@ -122,60 +112,36 @@ import arrowUpIcon from '@material-symbols/svg-400/outlined/arrow_upward.svg?raw
 import arrowDownIcon from '@material-symbols/svg-400/outlined/arrow_downward.svg?raw';
 import trashIcon from '@material-symbols/svg-400/outlined/delete.svg?raw';
 import { TextLargeIcon, TextMediumIcon, TextSmallIcon } from './TextSizeIcons';
-// ProseMirror's own styles: keep its invisible helpers (around images, at the end of lines) out of the layout.
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 
-// parts: the text in parts, for a fixed page's sections (partsOf in markdown.mjs). h1: the text of the page's H1 (its first
-// heading, without marks), null without one, undefined before the editor is made; setH1: makes it say so (a new H1 at the
-// top without one), kept out of the text's undo, which takes back what was typed in the text (titleH1.mjs: the page's title
-// written into it, EntryForm.tsx).
 export type MarkdownHandle = {
   markdown: () => string | null;
   parts: () => ReturnType<typeof partsOf> | null;
   h1: () => string | null | undefined;
   setH1: (text: string) => void;
-  /** Whether the text has nothing but its H1 and blocks: no other text, so a title typed may write the H1. */
   bare: () => boolean;
-  /** Scrolls to the block (its number among the text's blocks) and marks it as wrong, as a field is (`.mo-editor-wrong`), until the next try. */
   showBlock: (at: number) => void;
-  /** Leaves the empty rows out of the block (its number), or of every block without one (emptyRows.mjs); a block left with no row it must have is removed. */
   removeEmptyRows: (at?: number) => void;
 };
 
-// addImage: asks for an image (the gallery, Media.tsx); its address on the site. Its description is
-// asked in the sheet. Without it there is no image button. blocks: asks which block to put in and its fields (BlockDialog);
-// without it there is no block button; with it a free line is kept between two blocks, and before
-// and after them (spacing in markdown.mjs). short: a smaller field, for a short text. h1: a page's text, where the
-// first heading is the page's H1 by itself (firstHeading.mjs); a blog post's H1 is its title.
 type Props = {
   value: string;
   onChange: () => void;
   addImage?: () => Promise<string | null>;
   blocks?: BlockAsk;
-  /** The sheet an image or HTML is changed in, when there are no blocks (a blog post). */
   sheet?: BlockAsk;
   short?: boolean;
   h1?: boolean;
-  /** A new page or text: opens as plain text with the cursor at the start, never in a heading. */
   startFocused?: boolean;
-  /** A page (`h1`): the text of its H1 changed (typed, pasted, undone), with what it was; null without one (titleH1.mjs). */
   onH1?: (now: string | null, before: string | null) => void;
-  /** How each part of the text looks on the site (looksOf in sections.mjs), shown so (editor.css). */
   looks?: (items: LookItem[]) => (string | null)[];
-  /** The headings (H2) are the names of sections (a fixed page's, the front page's: sections.mjs), which the site
-   * draws as text: no colour for them. */
   sections?: boolean;
-  /** Whether the text has the section frame and the colour button (pages and posts). Without it: on unless `sections`.
-   * The front page sets `sections` (its H2s are names drawn by the theme, no word colours) and `frame` (its sections take their colour). */
   frame?: boolean;
-  /** A page's or post's `Preview` (pagePreview.tsx): a main tool of the bar, before Undo, and in its `⋮` when the contextual tools fill it. */
   onPreview?: () => void;
-  /** The page's address on the site, for `View on site` in the bar's `⋮` (its last group); none for a page that is not on the site yet. */
   viewOnSite?: string;
 };
 
-// A part of the text at the top level, for `looks`.
 export type LookItem = { kind: 'block'; type: string } | { kind: 'heading' | 'gap' | 'other' } | { kind: 'p'; image: boolean };
 
 const lookItem = (node: Node): LookItem =>
@@ -189,14 +155,10 @@ const lookItem = (node: Node): LookItem =>
           ? { kind: 'gap' }
           : { kind: 'p', image: node.content.content.some((n) => n.type.name === 'image') };
 
-// An empty paragraph: a free line between two blocks, which the arrows on a card skip.
 const isGap = (node: Node) => node.type.name === 'paragraph' && node.content.size === 0;
 
-// A card: a block, or an image (in a paragraph of its own).
 const isCard = (node: Node | null | undefined) => !!node && (node.type.name === 'siteBlock' || node.type.name === 'image');
 
-// Whether deleting back (or forward) from the cursor reaches a card: one is selected, right before
-// (after) the cursor, or before (after) the text the cursor is at the start (end) of.
 function nextToCard(state: EditorState, back: boolean) {
   const { selection } = state;
   if (selection instanceof NodeSelection) return isCard(selection.node);
@@ -208,9 +170,6 @@ function nextToCard(state: EditorState, back: boolean) {
   return isCard(next) || isCard(back ? next?.lastChild : next?.firstChild);
 }
 
-// Deleting next to a card is ProseMirror's, as with a hardware keyboard (the card is selected, then
-// removed). The keyboards of phones delete without a key (only beforeinput), and the browser then
-// deleted the card, or what is in it, without ProseMirror knowing.
 const cardDeletes = $prose(
   () =>
     new Plugin({
@@ -230,7 +189,6 @@ const cardDeletes = $prose(
     }),
 );
 
-// The free line the cursor is in, which opens up to write in (editor.css; the others are thin).
 const gapHere = $prose(
   () =>
     new Plugin({
@@ -243,9 +201,6 @@ const gapHere = $prose(
     }),
 );
 
-// The cursor stays in the free band between the text bar (which sticks at the top) and the Save bar or the keyboard at the bottom, with
-// the page scrolling by itself: ProseMirror's own scroll knows only the window's edges (caretScroll.mjs). A text in a box that scrolls
-// itself (a sheet) keeps ProseMirror's scroll. A selected block or divider is kept in the band the same way.
 const keepCaret = $prose(
   () =>
     new Plugin({
@@ -257,7 +212,7 @@ const keepCaret = $prose(
           for (let box = view.dom.parentElement; box && box !== document.body && box !== document.documentElement; box = box.parentElement)
             if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return false;
           const rect = node instanceof HTMLElement ? node.getBoundingClientRect() : view.coordsAtPos(selection.head);
-          if (!rect.top && !rect.bottom) return false; // no layout (hidden or detached): ProseMirror's scroll
+          if (!rect.top && !rect.bottom) return false;
           const tools = document.querySelector<HTMLElement>('.mo-editor-tools-bar')?.getBoundingClientRect();
           const save = document.querySelector<HTMLElement>('.mo-editor-save-bar')?.getBoundingClientRect();
           const top = tools && tools.bottom > 0 ? tools.bottom : 0;
@@ -271,9 +226,6 @@ const keepCaret = $prose(
     }),
 );
 
-// A tap in the white below the last block of a text, below a section's last part, or between two sections (the text's own padding, no node there), puts the cursor in a
-// free line there: the empty paragraph that is already after the part, or a new one that exists only in the editor (markdownOf leaves
-// an empty paragraph out of the saved text, so nothing is written unless something is typed in it).
 const tapBelow = $prose(
   () =>
     new Plugin({
@@ -293,10 +245,7 @@ const tapBelow = $prose(
             if (!at) return false;
             let h2 = false;
             doc.forEach((node) => void (h2 ||= node.type.name === 'heading' && node.attrs.level === 2));
-            // The end of the text (when it has sections), or the end of a section: the next part is the heading that starts another.
             if (at.next ? !sections(at.next) : !h2) {
-              // Below the last block, a text with no section: the cursor goes to the end of that block when it is text, not to a gap after it
-              // (a gap has no text around it, so the text tools such as Align are off there).
               if (at.next || !at.node.isTextblock) return false;
               view.dispatch(
                 view.state.tr.setSelection(Selection.near(view.state.doc.resolve(at.pos + at.node.nodeSize - 1), -1)).scrollIntoView(),
@@ -321,7 +270,6 @@ const tapBelow = $prose(
     }),
 );
 
-// A tap on the box of a check list item (its ::before, in the padding left of the text; editor.css) checks or unchecks it.
 const checkToggle = $prose(
   () =>
     new Plugin({
@@ -343,7 +291,6 @@ const checkToggle = $prose(
     }),
 );
 
-// action: keyboard, whether the choice was made with the keyboard (Enter or Space).
 type CardItem = {
   icon: string;
   label: string;
@@ -352,8 +299,6 @@ type CardItem = {
   row?: 'up' | 'down' | 'visibility' | 'settings';
 };
 
-// The part of the text at the top level before or after the one at index i (a block, or a paragraph
-// with an image), skipping the free lines between; null at the start or end, and at the page's H1, which nothing is moved above.
 function neighbour(doc: Node, i: number, by: -1 | 1) {
   let j = i + by;
   while (doc.maybeChild(j) && isGap(doc.child(j))) j += by;
@@ -361,15 +306,10 @@ function neighbour(doc: Node, i: number, by: -1 | 1) {
   return next && !(next.type.name === 'heading' && next.attrs.level === 1) ? j : null;
 }
 
-// The index at the top level of the part at `pos` (a node view's getPos()), null when it is gone.
 const placeOf = (view: EditorView, pos: number | undefined) => (pos === undefined ? null : view.state.doc.resolve(pos).index(0));
 
-// The element of the part at the top level at index k.
 const partDOM = (view: EditorView, k: number) => view.nodeDOM(view.state.doc.resolve(0).posAtIndex(k)) as HTMLElement | null;
 
-// Swaps the part at the top level at index i with the one before or after it; free lines between
-// stay. The parts glide from where they were to where they are now. Returns the moved part's new
-// index, or null when it cannot move.
 function move(view: EditorView, i: number, by: -1 | 1): number | null {
   const { doc } = view.state;
   const j = neighbour(doc, i, by);
@@ -378,8 +318,6 @@ function move(view: EditorView, i: number, by: -1 | 1): number | null {
   const [first, last] = by < 0 ? [j, i] : [i, j];
   const nodes: Node[] = [];
   for (let k = first; k <= last; k++) nodes.push(doc.child(k));
-  // Where each part is now, to let it glide from there; by the node, as the text may be tidied after
-  // the move (a section's heading goes with its card).
   const tops = new Map<Node, number>();
   doc.forEach((child, _, k) => {
     const top = partDOM(view, k)?.getBoundingClientRect().top;
@@ -389,7 +327,6 @@ function move(view: EditorView, i: number, by: -1 | 1): number | null {
   const from = $start.posAtIndex(first);
   const to = $start.posAtIndex(last) + doc.child(last).nodeSize;
   const tr = view.state.tr.replaceWith(from, to, Fragment.from([nodes[nodes.length - 1], ...nodes.slice(1, -1), nodes[0]]));
-  // The cursor goes after the moved part, not on a block, which the next key would replace.
   view.dispatch(tr.setSelection(Selection.near(tr.doc.resolve(by < 0 ? from + node.nodeSize : to))));
   let at = -1;
   view.state.doc.forEach((child, _, k) => {
@@ -401,19 +338,16 @@ function move(view: EditorView, i: number, by: -1 | 1): number | null {
       el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], motionTiming('spatial'));
   });
   if (at < 0) return null;
-  // Where it went, in view (one step: past one block, paragraph, heading or image).
   const moved = partDOM(view, at);
   requestAnimationFrame(() => moved?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   return at;
 }
 
-// Selects the card at the top level at index k again (after it moved, it is a new card), so its tools are on the bar still and it can be moved again at once.
 type CardHost = HTMLElement & {
   select?: () => void;
   leave?: () => void;
   refresh?: () => void;
   describe?: (focus?: EditFocus) => void;
-  /** A block typed in place: the row that is active in it, null when none is. */
   activeRow?: () => number | null;
 };
 function reopen(view: EditorView, k: number) {
@@ -422,8 +356,6 @@ function reopen(view: EditorView, k: number) {
   (host?.select ?? host?.refresh)?.call(host);
 }
 
-// Moves the selected blocks one place together (Move up, Move down), as `groupMove` plans it: the part they move past goes to their other side, and the
-// parts glide as in `move`. The blocks stay selected, at their new places.
 function moveGroup(view: EditorView, plan: Extract<ReturnType<typeof groupMove>, { ok: true }>, by: -1 | 1) {
   const { doc } = view.state;
   const { first, last, past } = plan;
@@ -440,8 +372,6 @@ function moveGroup(view: EditorView, plan: Extract<ReturnType<typeof groupMove>,
   const $start = doc.resolve(0);
   const from = $start.posAtIndex(a);
   const to = $start.posAtIndex(b) + doc.child(b).nodeSize;
-  // The selected blocks are the same ones of the blocks in order, one further when the part they moved past is a block (found again by their rank, as the
-  // text may be tidied after the move: a section's heading goes with its card).
   const before = blockPlaces(doc);
   const ranks = blockSelection.places().map((p) => before.indexOf(p) + (doc.child(past).type.name === 'siteBlock' ? by : 0));
   blockSelection.own(() =>
@@ -459,25 +389,18 @@ function moveGroup(view: EditorView, plan: Extract<ReturnType<typeof groupMove>,
   });
 }
 
-// The blocks at the top level of the text, in order: their type and whether they are hidden.
 const blocksOf = (doc: Node) => {
   const blocks: { type: string; hidden: boolean }[] = [];
   doc.forEach((n) => void (n.type.name === 'siteBlock' && blocks.push({ type: n.attrs.type, hidden: n.attrs.props?.hidden === true })));
   return blocks;
 };
 
-// "Move up" and "Move down" for the part at the top level at index i, where it can be moved: not past
-// the start or end, nor past a block the template locks (locked: their types). The moved card stays selected,
-// so it can be moved again at once.
 const moves = (view: EditorView, place: () => number | null, locked: string[] = []): CardItem[] => {
   if (place() === null) return [];
   const step = (by: -1 | 1) => (keyboard: boolean) => {
-    // The block's place now, at the press: the row's buttons outlive a move, so a place read when the row was drawn is the old one.
     const i = place();
     if (i === null) return;
     const name = cardName(view, i);
-    // The text may draw the moved block again (a new node view starts with no row active): it starts with the row that was active, by its props, which the
-    // moved node keeps (`fresh`, as for a block made by Change type). A view that was kept never reads it, so it is dropped again.
     const part = partDOM(view, i);
     const was =
       ((part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null)?.activeRow?.() ?? null;
@@ -489,13 +412,10 @@ const moves = (view: EditorView, place: () => number | null, locked: string[] = 
     reopen(view, at);
     const spot = spotOf(view.state.doc, at);
     announce(spot && name ? t.text.blockMoved(name, spot.place, spot.of) : name || t.common[by < 0 ? 'moveUp' : 'moveDown']);
-    // The row's button is drawn again and gone, so the focus goes to the block that moved (its card), where Move up and Move down can be pressed again.
     if (keyboard) {
-      // The text draws the moved block again a moment later, so the focus is put on its card as soon as the card is there.
       let tries = 0;
       const put = () => {
         const part = partDOM(view, at);
-        // A block with a button for a card takes it; a block typed in place (its card is a div) its first field.
         const card =
           part?.querySelector<HTMLElement>('.mo-site-block-card-button') ??
           part?.querySelector<HTMLElement>('button.mo-site-block-card') ??
@@ -506,7 +426,6 @@ const moves = (view: EditorView, place: () => number | null, locked: string[] = 
       put();
     }
   };
-  // Why it cannot move that way, or undefined: shown disabled in the block's action row, not left out (the buttons keep their places).
   const why = (by: -1 | 1) => {
     const i = place();
     if (i === null) return undefined;
@@ -528,18 +447,14 @@ const moves = (view: EditorView, place: () => number | null, locked: string[] = 
   return [item(-1), item(1)];
 };
 
-// The places of the blocks (siteBlock) at the top level of the text, in order.
 const blockPlaces = (doc: Node) => {
   const places: number[] = [];
   doc.forEach((child, _, index) => void (child.type.name === 'siteBlock' && places.push(index)));
   return places;
 };
 
-// Where the card at part k stands among the cards of the text (blocks and images), for what a screen reader is told: its number and how many there are (null for
-// a part that is no card).
 const spotOf = (doc: Node, k: number | null) => {
   if (k === null) return null;
-  // The cards of the text: its blocks and its images (an image can stand in a line of its own).
   const places: number[] = [];
   doc.forEach(
     (child, _, index) =>
@@ -548,18 +463,15 @@ const spotOf = (doc: Node, k: number | null) => {
   const i = places.indexOf(k);
   return i < 0 ? null : { place: i + 1, of: places.length };
 };
-// The part (its index at the top level) whose element holds `dom`.
 const partOf = (view: EditorView, dom: HTMLElement) => {
   let found: number | null = null;
   view.state.doc.forEach((_, __, k) => void (found === null && partDOM(view, k)?.contains(dom) && (found = k)));
   return found;
 };
-// The name of a card as a person is told it: the kind of block, not its number among its kind ("Image 2 of 3" is "Image").
 const cardName = (view: EditorView, k: number) => {
   const card = partDOM(view, k)?.querySelector<HTMLElement>('.mo-site-block-card-button, .mo-site-block-inline');
   return card?.dataset.base || card?.getAttribute('aria-label') || '';
 };
-// What is said after a removal: the removal, and where the focus went (said when the page has drawn again).
 function announceRemoved(text: string) {
   setTimeout(() => {
     const at = document.activeElement;
@@ -568,14 +480,8 @@ function announceRemoved(text: string) {
   }, 150);
 }
 
-// The place the selection last changed at, where a range (Shift+click) starts.
 let lastPicked: number | null = null;
 
-// A block of the page that can be selected with others (docs/superpowers/specs/2026-11-13-touch-selection-design.md, section 6): a round mark at its top left
-// (an empty circle, a filled one with a check while it is selected) that a mouse sees on the block pointed at and every block shows once some block is
-// selected; a tap or a click on the block toggles it while blocks are selected; a touch held still on its card for half a second starts selecting (not in the
-// text typed in the block: the phone's own press there selects a word), Space on the focused card too, and Shift+click adds a range. Selecting makes the text
-// read-only (blockSelecting). Returns `toggle` (what a tap does), `start` (select this one), and how to let go of it.
 function blockSelectable(view: EditorView, dom: HTMLElement, card: HTMLElement, top: () => number | null, inline: boolean) {
   const mark = dom.appendChild(document.createElement('span'));
   mark.className = 'mo-site-block-mark';
@@ -614,7 +520,6 @@ function blockSelectable(view: EditorView, dom: HTMLElement, card: HTMLElement, 
   };
   const off = blockSelection.subscribe(sync);
   sync();
-  // A tap or a click while blocks are selected toggles the block (not what it does otherwise): nothing in it takes the focus or opens.
   const picking = (e: Event) =>
     blockSelection.places().length > 0 && !(e.target instanceof Element && e.target.closest('.mo-site-block-handle'));
   dom.addEventListener('mousedown', (e) => picking(e) && e.preventDefault(), true);
@@ -640,14 +545,12 @@ function blockSelectable(view: EditorView, dom: HTMLElement, card: HTMLElement, 
     e.stopPropagation();
     toggle(e.shiftKey);
   });
-  // Space on the focused card.
   card.addEventListener('keydown', (e) => {
     if (e.key !== ' ' || e.target !== card) return;
     e.preventDefault();
     if (blockSelection.places().length) toggle(e.shiftKey);
     else start();
   });
-  // Shift+Arrow extends the selection from the focused card to the block above or below, and the focus goes there.
   card.addEventListener('keydown', (e) => {
     if (!e.shiftKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.target !== card) return;
     const here = top();
@@ -661,7 +564,6 @@ function blockSelectable(view: EditorView, dom: HTMLElement, card: HTMLElement, 
     partDOM(view, next)?.querySelector<HTMLElement>('.mo-site-block-card-button, .mo-site-block-card')?.focus();
   });
   card.addEventListener('keyup', (e) => e.key === ' ' && e.target === card && e.preventDefault());
-  // A touch or a pen held still on the card, not on text typed in it.
   let press: { id: number; x: number; y: number; timer: number } | null = null;
   const typed = (target: EventTarget | null) =>
     target instanceof Element &&
@@ -702,8 +604,6 @@ function blockSelectable(view: EditorView, dom: HTMLElement, card: HTMLElement, 
   };
 }
 
-// While blocks are selected the text is read-only (no cursor, no keyboard), and any change of the text that is not the selection's own (Undo, a block dragged)
-// ends the selection, whose places would be wrong. A change that is the selection's own tells the bar to read the blocks again.
 const blockSelecting = $prose(
   () =>
     new Plugin({
@@ -712,7 +612,6 @@ const blockSelecting = $prose(
         let was = view.state.doc;
         const off = blockSelection.subscribe(() => {
           view.setProps({});
-          // The text lets go of the keyboard (a phone's stays shut), but a focused card keeps it: Space, Shift+Arrow and Escape work from it.
           const active = document.activeElement as HTMLElement | null;
           if (blockSelection.places().length && !active?.matches('.mo-site-block-card, .mo-site-block-card-button')) active?.blur?.();
         });
@@ -729,10 +628,6 @@ const blockSelecting = $prose(
     }),
 );
 
-// The text bar's tools for the selected blocks (blockBar.ts): the count with a cross first, and in the `⋮` Duplicate (with one block selected, and not where
-// the template allows no more of it), Hide or Show (Hide when any selected block is shown, Show when all are hidden), Remove (after a question that names
-// the blocks, and the ones the page needs, which stay selected) and Select all. A block the template locks, or the last shown one of a block the page must
-// have, is not hidden or removed. `sheet`: the blocks the page can have and its template.
 function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: number[]): BlockBarState | null {
   const doc = view.state.doc;
   const rules = sheet?.template;
@@ -754,7 +649,6 @@ function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: num
         hidden,
         locked,
         stays: locked || last,
-        // A block that is always shown on the page has no Hide.
         noHide: !!block?.shown,
         more: max === undefined || all.filter((b) => b.type === type).length < max,
         name: String(block?.nameOf?.(node.attrs.props) ?? block?.label ?? type),
@@ -799,12 +693,10 @@ function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: num
         for (const place of [...remove.targets].reverse()) tr.delete(at(place), at(place) + doc.child(place).nodeSize);
         blockSelection.own(() => view.dispatch(tr));
         announceRemoved(t.text.blocksRemoved(remove.targets.length));
-        // The blocks that stay are still selected, at their new places.
         blockSelection.set(remove.skipped.map((p) => p - remove.targets.filter((d) => d < p).length));
       },
     });
   rows.push({ icon: selectAllBlocksIcon, label: t.text.selectAllBlocks, action: () => blockSelection.set(allOf(blockPlaces(doc))) });
-  // Move up and Move down move the selection together: disabled, with the reason, when the blocks are not next to each other or cannot go further.
   const parts: { gap: boolean; locked: boolean }[] = [];
   doc.forEach((child) =>
     parts.push({ gap: isGap(child), locked: child.type.name === 'siteBlock' && !!rules?.locked?.includes(child.attrs.type) }),
@@ -836,8 +728,6 @@ function selectionBar(view: EditorView, sheet: BlockAsk | undefined, places: num
   };
 }
 
-// The handle's disabled state while two or more blocks are selected: shown, not hidden (M3: "Disabled components can't be focused, dragged, or pressed"),
-// with its reason as `aria-description` (screen readers) and `title` (mouse hover); M3 prints no other way to say why.
 function dimHandle(handle: Element | null) {
   if (!handle) return;
   const off = blockSelection.places().length > 1;
@@ -851,9 +741,6 @@ function dimHandle(handle: Element | null) {
   }
 }
 
-/** Gives the blocks of one kind on the page the names `Image 2 of 3`: the name a block is made with (its card's `aria-label`) stays the base, and a kind that
- * is on the page once keeps it. A card that is drawn again with its base name is numbered again; `data-numbered` holds the name this gave it. Keeps the
- * handle's name (`Drag Image 2 of 3 to move it`) in step. A page of thirty HTML blocks is not thirty buttons that read `HTML code`. */
 function numberBlocks(root: HTMLElement) {
   const found: { card: HTMLElement; handle: Element | null; base: string }[] = [];
   for (const dom of root.querySelectorAll<HTMLElement>('.mo-site-block:not(.mo-site-picture)')) {
@@ -878,12 +765,6 @@ function numberBlocks(root: HTMLElement) {
   }
 }
 
-// The handle of a block: a button at the block's top right that moves it by dragging, as the start screen's cards are moved (DashboardEdit.tsx): the
-// block is raised with the theme's elevation and follows the finger, a line shows where it will land, and it goes there when the finger is lifted (the parts
-// glide, `move`). At once, not after a hold: the handle is a drag control. Not past a block the template locks (`locked`: their types); near the top or
-// bottom of the screen the page scrolls by itself. Keyboard and screen reader users move a block with Move up and Move down (not this button, tabindex -1).
-// A tap does nothing, or toggles the block while blocks are selected; a touch held still on it for half a second selects the block (`select`), and a move of
-// more than 10 px before that starts the drag. The block's own place in the text is `top()`.
 function blockHandle(
   view: EditorView,
   dom: HTMLElement,
@@ -898,10 +779,8 @@ function blockHandle(
   handle.tabIndex = -1;
   handle.setAttribute('aria-label', t.text.dragBlock(name));
   handle.innerHTML = blockHandleIcon;
-  // With two or more blocks selected the handle is disabled (the M3 disabled state): shown, not hidden, with its reason for screen readers and the mouse.
   const several = () => blockSelection.places().length > 1;
   dimHandle(handle);
-  // The parts of the text at the top level (not the free lines), with where each is and whether the template locks it.
   const parts = () => {
     const found: { index: number; el: HTMLElement; locked: boolean }[] = [];
     view.state.doc.forEach((child, _, index) => {
@@ -920,7 +799,6 @@ function blockHandle(
   const unmark = () => {
     for (const el of marked.splice(0)) el.classList.remove('mo-site-part-drop-above', 'mo-site-part-drop-below');
   };
-  // Where it would land now: the places to move, and the line at the part it goes next to.
   const plan = () => {
     const i = top();
     const list = parts();
@@ -969,7 +847,6 @@ function blockHandle(
     dom.classList.remove('mo-site-block-dragging');
     unmark();
   };
-  // The finger is down but has not moved (yet): a tap, a long press that selects, or the start of the drag.
   let pending: { id: number; x: number; y: number; timer: number; long: boolean } | null = null;
   const settle = () => {
     if (pending) clearTimeout(pending.timer);
@@ -986,7 +863,6 @@ function blockHandle(
   handle.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    // Disabled while several blocks are selected: it does nothing (no drag, no long press, no tap).
     if (several()) return;
     handle.setPointerCapture(e.pointerId);
     settle();
@@ -1013,7 +889,6 @@ function blockHandle(
     if (run?.id !== e.pointerId) return;
     const { steps } = plan();
     stop();
-    // One part at a time, as Move up and Move down do (the free lines between stay); the block's place follows it.
     let at = top();
     for (let n = 0; n < Math.abs(steps) && at !== null; n++) at = move(view, at, steps < 0 ? -1 : 1);
   });
@@ -1022,11 +897,6 @@ function blockHandle(
   return handle;
 }
 
-// A card (a block or an image) in the text that is not typed in place: tapping it selects it, and its tools are on the text's one bar
-// (blockBar.ts): its Edit as the gear, and the rest of its items (Hide, Move up, Move down, Remove) in the bar's `⋮`. It stays selected until a tap
-// or the focus goes elsewhere (not to the bar, its menus or a sheet) or Escape. `items`: its items as they are when it is selected; `tap`
-// runs first on a tap (from medium it opens the card's side panel). `tools`: its own tools on the bar (an image's Change image, Crop, Alt text,
-// Remove), and `remove`: what Delete or Backspace does while it is selected. Returns how to leave it.
 function cardBar(
   view: EditorView,
   dom: HTMLElement,
@@ -1038,7 +908,6 @@ function cardBar(
 ) {
   const owner = {};
   let selected = false;
-  // What Delete or Backspace does on the card itself: its Remove.
   const removal =
     own.remove ??
     (() =>
@@ -1047,7 +916,6 @@ function cardBar(
         ?.action(true));
   const show = () => {
     const all = items().filter((it): it is CardItem => !!it);
-    // The row (blockRow.ts) has Move up, Move down, Hide or Show and, Settings (when it has any: the item with `row: 'settings'`); the bar's `⋮` has the rest.
     const split = splitRow(all);
     blockBar.show(owner, {
       name,
@@ -1066,7 +934,6 @@ function cardBar(
     leave();
   };
   const escape = (e: KeyboardEvent) => {
-    // Delete or Backspace on the selected card itself does what its Remove does.
     if ((e.key === 'Delete' || e.key === 'Backspace') && document.activeElement === card) {
       e.preventDefault();
       leave();
@@ -1089,7 +956,6 @@ function cardBar(
     if (!selected) {
       selected = true;
       card.setAttribute('aria-pressed', 'true');
-      // Said once, when the card becomes selected (a block's number among the blocks; an image has none).
       const spot = spotOf(view.state.doc, partOf(view, dom));
       announce(spot ? t.text.blockSelected(name, spot.place, spot.of) : t.text.selected(name));
       document.addEventListener('pointerdown', away, true);
@@ -1102,8 +968,6 @@ function cardBar(
   (dom as CardHost).refresh = () => selected && show();
   card.setAttribute('aria-pressed', 'false');
   card.addEventListener('mousedown', (e) => e.preventDefault());
-  // While a finger is on the card, the text cannot be written in: a phone does not put the cursor in
-  // the text next to the card and open the keyboard (and a keyboard that is open closes).
   card.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' || view.props.editable?.(view.state) === false) return;
     const before = view.props.editable;
@@ -1120,7 +984,6 @@ function cardBar(
     document.addEventListener('pointercancel', unlock, { capture: true, once: true });
     timer = window.setTimeout(unlock, 1000);
   });
-  // Delete or Backspace on the focused card removes it, selected or not (a sheet closed on it leaves it focused and deselected).
   card.addEventListener('keydown', (e) => {
     if ((e.key !== 'Delete' && e.key !== 'Backspace') || e.defaultPrevented || document.activeElement !== card) return;
     e.preventDefault();
@@ -1128,7 +991,6 @@ function cardBar(
     removal();
   });
   card.addEventListener('click', () => {
-    // The card takes the focus first (a mouse press does not give it), so a sheet it opens gives the focus back to it.
     card.focus({ preventScroll: true });
     tap?.();
     select();
@@ -1139,11 +1001,7 @@ function cardBar(
   };
 }
 
-// The live side sheet from medium (BlockDialog.tsx, LiveBlock): the block, image or section heading it was opened for, followed
-// through every change of the text (liveSheet.mjs, mapRange) so its changes go to it, and Undo or Redo is shown in the sheet. One
-// per editor; null when no live sheet is open.
 const liveKey = new PluginKey<{ from: number; to: number } | null>('liveSheet');
-// Told after each change of an editor's text while its live sheet is open.
 const liveWatch = new WeakMap<EditorView, () => void>();
 const liveTracking = $prose(
   () =>
@@ -1161,9 +1019,6 @@ const liveTracking = $prose(
     }),
 );
 
-/** The link of a live sheet to the node at `pos`: read: the sheet's values of the node, null when it is not the one any more (its
- * type changed); attrsOf: the node's attributes with the sheet's values, null when they cannot be written. Each write is one
- * setNodeMarkup in the sheet's undo step (stepOf). */
 function liveLink(
   view: EditorView,
   pos: number,
@@ -1173,7 +1028,6 @@ function liveLink(
   const first = view.state.doc.nodeAt(pos);
   if (!first) return null;
   view.dispatch(view.state.tr.setMeta(liveKey, { from: pos, to: pos + first.nodeSize }).setMeta('addToHistory', false));
-  // The attributes as the sheet last saw or wrote them: only another change (Undo, Redo) is told to it.
   let seen = JSON.stringify(first.attrs);
   let follower: ((props: BlockProps | null) => void) | null = null;
   const here = () => {
@@ -1198,7 +1052,6 @@ function liveLink(
       const attrs = now && attrsOf(now.node, props);
       if (!now || !attrs) return;
       const made = now.node.type.create(attrs).attrs;
-      // Nothing changed: the step still ends here when it is a new one.
       if (JSON.stringify(made) === JSON.stringify(now.node.attrs)) return void (step.fresh && view.dispatch(closeHistory(view.state.tr)));
       seen = JSON.stringify(made);
       view.dispatch(stepOf(view.state.tr.setNodeMarkup(now.pos, undefined, attrs), step));
@@ -1219,14 +1072,12 @@ function liveLink(
   };
 }
 
-// The links of the live sheet of a block, an image and a section's heading.
 const liveBlock = (view: EditorView, pos: number, type: string) =>
   liveLink(
     view,
     pos,
     (node) => (node.type.name === 'siteBlock' && node.attrs.type === type ? (node.attrs.props as BlockProps) : null),
     (node, props) => {
-      // A hidden block stays hidden (the sheet does not show `hidden`).
       const { hidden: _, ...shown } = props;
       return { ...node.attrs, props: node.attrs.props?.hidden === true ? { ...shown, hidden: true } : shown };
     },
@@ -1246,8 +1097,6 @@ const liveSection = (view: EditorView, pos: number) =>
     (node, props) => sectionAttrs(node.attrs, props as Parameters<typeof sectionAttrs>[1]),
   );
 
-// The address of an image from its sheet: with its format and crop after it, and marked when it is decorative
-// (crop.mjs).
 const imageSrc = (props: BlockProps) =>
   joinPicture(
     String(props.src),
@@ -1255,14 +1104,11 @@ const imageSrc = (props: BlockProps) =>
     (props.crop as number[] | null | undefined) ?? null,
     props.decorative === true,
   );
-// What an image's sheet shows of it: its address, description, format, crop and whether it is decorative.
 const imageProps = (node: Node): BlockProps => {
   const { src, format, crop, decorative } = splitPicture(node.attrs.src);
   return { src, alt: node.attrs.alt ?? '', format, crop, decorative };
 };
 
-// The parts of the text that open a block's sheet (a block's card, an image's), for the sheet's hidden copy (sheetCopy.mjs): each one's
-// type and props as its sheet gets them, its index among them, and how to open its sheet with a copy's values (set by its card).
 const imagePropsOf = (node: Node): BlockProps => {
   const { src, format, crop, decorative } = splitPicture(node.attrs.src);
   return { src, alt: node.attrs.alt ?? '', format, crop, decorative };
@@ -1273,14 +1119,12 @@ const sheetPartOf = (node: Node): { type: string; props: BlockProps } | null =>
     : node.type.name === 'image'
       ? { type: IMAGE, props: imagePropsOf(node) }
       : null;
-/** The index among the sheet's parts of the one at pos. */
 const sheetIndexAt = (doc: Node, pos: number) => {
   let index = 0;
   doc.nodesBetween(0, pos, (n, at) => void (at < pos && sheetPartOf(n) && index++));
   return index;
 };
 const reopens = new WeakMap<object, (values: BlockProps) => void>();
-/** The part at the index (sheetIndexAt), with how to open its sheet with a copy's values; null when there is none. */
 function sheetTarget(view: EditorView, index: number): SheetTarget | null {
   let found: { pos: number; type: string; props: BlockProps } | null = null;
   let i = 0;
@@ -1296,7 +1140,6 @@ function sheetTarget(view: EditorView, index: number): SheetTarget | null {
   return open ? { index, type, props, open } : null;
 }
 
-// The media of an item as the top of its sheet shows it: the image, the icon, or the video's mark.
 function mediaPreview(row: Record<string, unknown>, kind: string) {
   if (['image', 'avatar', 'square', 'landscape'].includes(kind)) {
     const src = safeImageSrc(shownAt(splitPicture(String(row.image ?? '')).src));
@@ -1306,10 +1149,6 @@ function mediaPreview(row: Record<string, unknown>, kind: string) {
   return row.icon ? <Icon name={String(row.icon)} size={48} /> : undefined;
 }
 
-// An image in the text as a card like a block's, cut to its format, with a menu to change it
-// (another image, its description for screen readers, its format), move it with its paragraph and
-// remove it.
-// sheet: where it is changed (the sheet of the blocks, BlockDialog.tsx).
 function imageCard(
   node: Node,
   view: EditorView,
@@ -1324,7 +1163,6 @@ function imageCard(
   card.type = 'button';
   card.className = 'mo-site-block-card';
   card.setAttribute('aria-label', t.text.image);
-  // Cut to its format as on the site (crop.mjs): in a box of the format.
   const { src, format, crop, decorative } = splitPicture(node.attrs.src);
   if (node.attrs.alt && !decorative) card.setAttribute('aria-description', node.attrs.alt);
   const cut = format ? cropStyle(format, crop) : null;
@@ -1339,9 +1177,6 @@ function imageCard(
   img.alt = '';
   if (cut) img.style.cssText = cut.img;
   if (node.attrs.title) img.title = node.attrs.title;
-  // Its sheet (Settings, and from medium a tap); `focus`: open at its Alt text field (Alt text). From medium the sheet is live: it changes the
-  // image at once (liveImage), and answers null.
-  // start: a hidden copy's values to open the sheet with (sheetTarget).
   const describe = async (focus?: EditFocus, start?: BlockProps) => {
     const at = getPos();
     const live = () => (at === undefined ? null : liveImage(view, at));
@@ -1357,14 +1192,11 @@ function imageCard(
     const pos = getPos();
     if (pos === undefined) return;
     view.dispatch(view.state.tr.delete(pos, pos + node.nodeSize));
-    // The sheet that held Remove is closed and the card is gone: the focus goes back to the text, not to the page.
     view.focus();
     announceRemoved(t.text.blockRemoved(t.text.image));
   };
-  // The image's tools (Change image, Crop, Alt text, Remove) are in its sheet, not on the bar (B12); a tap opens the sheet on any screen (B11).
   (dom as CardHost).describe = (focus) => void describe(focus);
   reopens.set(dom, (values) => void describe(undefined, values));
-  // From medium the sheet is the live side panel, so the row has no Settings there.
   const inPanelNow = () => editsInPanel(atLeastNow('medium'), true);
   const close = cardBar(
     view,
@@ -1372,7 +1204,6 @@ function imageCard(
     card,
     t.text.image,
     () => {
-      // Remove is a tool on the bar now, not in the ⋮.
       return [
         !inPanelNow() && { icon: blockSettingsIcon, label: t.common.edit, action: () => void describe(), row: 'settings' as const },
         ...moves(view, () => placeOf(view, getPos()), sheet()?.template?.locked),
@@ -1384,7 +1215,6 @@ function imageCard(
   return { dom, update: () => false, stopEvent: () => true, ignoreMutation: () => true, destroy: close };
 }
 
-// The arrow keys from the text next to a Divider select it (its card takes the focus): Down or Right at the end of a text, Up or Left at its start.
 const dividerArrows = $prose(
   () =>
     new Plugin({
@@ -1410,8 +1240,6 @@ const dividerArrows = $prose(
     }),
 );
 
-// The Divider (`---`, the `hr` node) as a block: a card with its own name, selected by a tap or the keyboard, with the block bar's Add above, Add below,
-// Move up, Move down and Remove (it has no Settings and no Link). It is stored as `---` in the text, not as a block.
 function dividerCard(node: Node, view: EditorView, getPos: () => number | undefined) {
   const dom = document.createElement('div');
   dom.className = 'mo-site-block mo-editor-divider';
@@ -1430,7 +1258,6 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
     announceRemoved(t.text.blockRemoved(t.text.divider));
     view.focus();
   };
-  // Add above or below: an empty paragraph next to the Divider, with the cursor in it (the Insert block button then puts a block there).
   const add = (below: boolean) => () => {
     const pos = getPos();
     if (pos === undefined) return;
@@ -1439,7 +1266,6 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView());
     view.focus();
   };
-  // The card has the focus once it is selected (a tap or a click), so Delete and Backspace remove it (cardBar) and the arrows leave it for the text next to it.
   card.addEventListener('click', () => card.focus());
   card.addEventListener('keydown', (e) => {
     const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight';
@@ -1472,8 +1298,6 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
   return { dom, update: () => false, stopEvent: () => true, ignoreMutation: () => true, destroy: close };
 }
 
-// The link where the cursor is, or in the selection: where it is (all of it, when the cursor is in it)
-// and its address; null when there is none.
 function linkAt(state: EditorView['state']) {
   const type = state.schema.marks.link;
   const { from, to, empty, $from } = state.selection;
@@ -1482,7 +1306,6 @@ function linkAt(state: EditorView['state']) {
     state.doc.nodesBetween(from, to, (n) => void (href ||= type.isInSet(n.marks)?.attrs.href ?? ''));
     return href ? { from, to, href } : null;
   }
-  // The text with the same link around the cursor.
   type Run = { from: number; to: number; mark: Mark };
   const start = $from.start();
   let run: Run | null = null;
@@ -1498,9 +1321,6 @@ function linkAt(state: EditorView['state']) {
   return found && { from: found.from, to: found.to, href: String(found.mark.attrs.href) };
 }
 
-// The toolbar's and the selection's "Link": the link sheet (LinkSheet.tsx), then the selection, or
-// the link the cursor is in, gets the address, or loses its link; with nothing selected, the page's
-// name (or the address) is put in as the link.
 async function editLink(view: EditorView) {
   const link = linkAt(view.state);
   const answer = await askLink(link?.href ?? '');
@@ -1518,10 +1338,6 @@ async function editLink(view: EditorView) {
   view.dispatch(answer.href ? tr.addMark(from, to, type.create({ href: answer.href })) : tr);
 }
 
-/** What applies where the cursor is, or to all of the selection: 'strong', 'emphasis', 'link',
- * 'h2', 'h3', 'large', 'medium' (a paragraph, not in a list or quote), 'small', 'bullet', 'ordered' and 'quote'; with a colour
- * (text-colors.mjs) 'textColor' and the colour's class ('mo-has-accent-color'). For the toolbar and the selection's menu,
- * 'section' and 'section-<colour>' in a top-level H1 or H2 (sectionState.mjs), which mark them. */
 export function activeOf(state: EditorView['state']): Set<string> {
   const { selection, storedMarks, schema } = state;
   const { $from, from, to, empty } = selection;
@@ -1535,17 +1351,14 @@ export function activeOf(state: EditorView['state']): Set<string> {
   const ancestors = Array.from({ length: $from.depth }, (_, i) => $from.node(i + 1).type.name);
   if ($from.parent.type.name === 'heading') on.add(`h${$from.parent.attrs.level}`);
   if (canLabel(state)) on.add('labelable');
-  // Body medium is the plain paragraph (and a paragraph stored as body-medium, which draws the same).
   if (['bodyLarge', 'bodyMedium', 'bodySmall'].includes($from.parent.type.name))
     on.add({ bodyLarge: 'large', bodyMedium: 'medium', bodySmall: 'small' }[$from.parent.type.name as 'bodyLarge']);
   if ($from.parent.type.name === 'eyebrow') on.add('label');
-  // The alignment of the block at the top of the text the cursor is in (lib/text-align.mjs); 'alignable' when it can have one.
   if ($from.depth === 1 && alignable($from.parent)) {
     on.add('alignable');
     if ($from.parent.attrs.align === 'center' || $from.parent.attrs.align === 'right') on.add(`align-${$from.parent.attrs.align}`);
   }
   if (ancestors.includes('bullet_list')) on.add(isCheckItem(state) ? 'check' : 'bullet');
-  // The size of the text of a list item (the mark textSize): small, large, or medium when it has none.
   if (inListItem(state)) {
     const size = sizeOfList(state);
     on.add(size ?? 'medium');
@@ -1563,14 +1376,12 @@ export function activeOf(state: EditorView['state']): Set<string> {
   return on;
 }
 
-// Whether the cursor is in a list item of any kind: a list item is not a heading, so the heading controls are not offered there.
 function inListItem(state: EditorView['state']) {
   const { $from } = state.selection;
   for (let d = $from.depth; d > 0; d--) if ($from.node(d).type.name === 'list_item') return true;
   return false;
 }
 
-// Whether the cursor is in an item of a check list (a list item with a box, `- [ ]`).
 function isCheckItem(state: EditorView['state']) {
   const { $from } = state.selection;
   for (let d = $from.depth; d > 0; d--) {
@@ -1580,7 +1391,6 @@ function isCheckItem(state: EditorView['state']) {
   return false;
 }
 
-// The colour where the cursor is, or the first in the selection (text-colors.mjs); null without one.
 function colorAt(state: EditorView['state']): string | null {
   const type = state.schema.marks.textColor;
   const { from, to, empty, $from } = state.selection;
@@ -1590,7 +1400,6 @@ function colorAt(state: EditorView['state']): string | null {
   return color;
 }
 
-/** Gives the selection one of the site's colours (text-colors.mjs), or takes its colour away (null). */
 export function paint(view: EditorView, color: string | null) {
   const { state } = view;
   const type = state.schema.marks.textColor;
@@ -1601,9 +1410,6 @@ export function paint(view: EditorView, color: string | null) {
   view.focus();
 }
 
-// An icon given as raw SVG (the block's tools, contextualMenu.ts), as the component a bar button wants: drawn at 20 dp, once per SVG.
-// The width in dp of a text tool on the bar (Alt text): its label in the theme's label font (Label Large: 14 px, weight 500) and M3's 12 dp on each side
-// of a text button's label, rounded up; measured once per label (the language decides it), never from the drawn bar (no layout loop).
 const textWidths = new Map<string, number>();
 function textButtonWidth(label: string): number {
   let width = textWidths.get(label);
@@ -1631,7 +1437,6 @@ function rawIcon(svg: string): IconComponent {
   return icon;
 }
 
-// The icon of each text style and list kind, for the bar's Text style and List menus (the names are STYLE_KINDS, styleKind.mjs).
 const KIND_ICONS = {
   large: { node: TextLargeIcon },
   medium: { node: TextMediumIcon },
@@ -1643,36 +1448,29 @@ const KIND_ICONS = {
   ordered: { node: materialIcon('format_list_numbered') },
 };
 
-// The icon of a button when its style is not on: the general text (T) and list icons.
 const GENERIC_ICONS = {
   text: { node: materialIcon('text_fields') },
   list: { node: materialIcon('format_list_bulleted') },
 };
 
-// The alignments of a paragraph or a smaller heading (lib/text-align.mjs), each with its icon and name; left is the text's own.
 const ALIGN_FACES = {
   left: { node: materialIcon('format_align_left') },
   center: { node: materialIcon('format_align_center') },
   right: { node: materialIcon('format_align_right') },
 };
 type Align = keyof typeof ALIGN_FACES;
-/** The keys of the bar's tools that have one: the text engine's own (the same as in textActions.ts), shown in their tooltips. */
 const TOOL_KEYS: Record<string, string | undefined> = { bold: 'Mod+B', italic: 'Mod+I', undo: 'Mod+Z', redo: 'Mod+Shift+Z' };
 
 const alignLabel = (align: Align) => ({ left: t.text.alignLeft, center: t.text.alignCenter, right: t.text.alignRight })[align];
 
-// The alignment where the cursor is, from activeOf's names: left when the block has none.
 const alignIn = (active: Iterable<string>): Align => {
   const on = new Set(active);
   return on.has('align-center') ? 'center' : on.has('align-right') ? 'right' : 'left';
 };
 
-// Whether a block at the top of the text can be aligned: a paragraph, a body style or an H3 or smaller heading (not a heading that
-// starts a section, a list, a quote or a label), so the line before it stays before it on the site.
 const alignable = (node: Node) =>
   ['paragraph', 'bodyLarge', 'bodyMedium', 'bodySmall'].includes(node.type.name) || (node.type.name === 'heading' && node.attrs.level >= 3);
 
-/** Aligns every top-level block the selection touches that can be aligned; left takes the alignment away. */
 export function alignSelection(view: EditorView, align: Align) {
   const { state } = view;
   const { from, to } = state.selection;
@@ -1688,10 +1486,8 @@ export function alignSelection(view: EditorView, align: Align) {
 
 type KindGroup = 'style' | 'list';
 
-// The levels of the top-level headings of a document, in order.
 const levelsOf = (doc: EditorView['state']['doc']): number[] => topHeadings(doc).map(({ node }) => node.attrs.level);
 
-// Whether a heading that starts a section (H1 or H2) is selected, or a part of one.
 function inSectionHeading(state: EditorView['state']) {
   let found = false;
   const { from, to } = state.selection;
@@ -1699,12 +1495,9 @@ function inSectionHeading(state: EditorView['state']) {
   return found;
 }
 
-// Whether the cursor is in a label above a heading (eyebrow.mjs), which has no bold, italic, link or colour.
 const inLabel = (state: EditorView['state']) =>
   ['eyebrow', 'bodyLarge', 'bodyMedium', 'bodySmall'].includes(state.selection.$from.parent.type.name);
 
-// The Change to actions of the active block in the editor's action registry (src/actions.ts: the command palette finds them): one block is active at a
-// time, so one set is registered. A block that becomes active replaces the set of the one before; a block that is not the owner cannot take it away.
 let changeToRegistered: { owner: object; key: string; dispose: () => void } | null = null;
 function setChangeToActions(owner: object, list: ReturnType<typeof changeToActions> | null) {
   const key = list?.map((a) => a.id).join() ?? '';
@@ -1717,7 +1510,6 @@ function setChangeToActions(owner: object, list: ReturnType<typeof changeToActio
   changeToRegistered = list?.length ? { owner, key, dispose: actions.register(list) } : null;
 }
 
-// A message with Undo (after Change type): the theme's snackbar, its action a text button. Drawn once (it is not React once shown).
 function undoSnackbar(text: string, undo: () => void) {
   const host = document.createElement('div');
   const root = createRoot(host);
@@ -1731,14 +1523,8 @@ function undoSnackbar(text: string, undo: () => void) {
   snackbar({ text, element: el });
 }
 
-// The blocks just put in that are typed in place, by their props, with the row each starts with active (blockCard starts it): 0 for a block
-// from Insert, the row that was active for a block made by Change type (and for the block it was, should Undo bring it back).
 const fresh = new WeakMap<object, number>();
 
-// A block in the text as a card: the block as it looks on the site (its draw, src/apps/<app>/blocks/), in a thin frame;
-// for screen readers its name and what is in it (describe in blocks.ts). Tapping it opens a row of
-// icons on it to edit, hide or show, move and remove it. cards: how to draw the previews of the
-// text again, when what they show from elsewhere has changed.
 function blockCard(
   first: Node,
   view: EditorView,
@@ -1747,23 +1533,17 @@ function blockCard(
   cards: Set<() => void>,
   pick: () => (() => Promise<string | null>) | undefined,
 ) {
-  // The block's node: a block typed in place (inline) is changed without being drawn again (update), so the node follows.
   let node = first;
   const ask = asker();
   const block = node.attrs.type === HTML ? htmlBlock : ask?.list.find((b) => b.type === node.attrs.type);
   let hidden = node.attrs.props.hidden === true;
-  // A block gone from the site by itself (a notice whose time is over) is greyed like a hidden one.
   const over = !!block?.over?.(node.attrs.props);
-  // A block typed in place (InlineList.tsx): its card is not a button to tap but the block itself, with its menu on a handle.
   const inline = typedInPlace(block) && node.attrs.type !== HTML;
   const spec = block?.inline;
-  const Inline = block?.inlineView!; // drawn only when `inline` (typedInPlace: it has a view)
+  const Inline = block?.inlineView!;
   const dom = document.createElement('div');
   dom.className = hidden || over ? 'mo-site-block mo-site-block-hidden' : 'mo-site-block';
   dom.contentEditable = 'false';
-  // The frame is the dotted outline with the block's preview in it. A block typed in place is its own group, named by the block. Any other block's
-  // preview is only drawn (`aria-hidden`, `inert`) and its card, the button to tap, lies over it and holds no text, so nothing the button shows
-  // can differ from its name (WCAG 2.5.3, axe `label-content-name-mismatch`: a table's text in the button could never be in its name).
   const frame = dom.appendChild(document.createElement('div'));
   frame.className = inline ? 'mo-site-block-card mo-site-block-inline' : 'mo-site-block-card';
   const card = inline ? frame : document.createElement('button');
@@ -1773,8 +1553,6 @@ function blockCard(
   } else card.setAttribute('role', 'group');
   const name = block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type;
   card.setAttribute('aria-label', name);
-  // An eye struck through in the corner of a hidden block (for screen readers it says so in the description). A block typed in place stays the same
-  // node view when it is hidden or shown, so its action row (blockRow.ts) stays open and says Show or Hide.
   const paintHidden = () => {
     dom.classList.toggle('mo-site-block-hidden', hidden || over);
     frame.querySelector(':scope > .mo-site-block-hidden-badge')?.remove();
@@ -1788,39 +1566,27 @@ function blockCard(
   shown.className = ask?.data.page
     ? 'mo-site-block-preview mo-site-block-section mo-is-not-prose'
     : 'mo-site-block-preview mo-is-not-prose';
-  // What is typed in place is for screen readers too; the image of any other block is not.
-  // `inert` as well, so nothing inside it takes focus (WCAG 4.1.2, axe `aria-hidden-focus`).
   if (!inline) {
     shown.setAttribute('aria-hidden', 'true');
     shown.inert = true;
     frame.appendChild(card);
   }
   const root = createRoot(shown);
-  // Typed in place: which row is active (null: none, the block shows its live look), and the field to put the cursor in.
   let active: number | null = null;
   let focus: Focus | null = null;
-  // A grid (the Table): the column of the active cell.
   let col: number | null = null;
-  // A folding block (Questions and answers, Expandable list): the rows the owner opened or closed with the chevron, by row. A view state only: it is
-  // not in the block's content, the Markdown or undo, and typing redraws the block without losing it. A row not here is open while it is the active one.
   const folds: Record<number, boolean> = {};
-  // Its tools in the text's one bar (blockBar.ts), made below: shown while a row is active.
   let bar: { refresh: (shown: boolean) => void; destroy: () => void } | null = null;
   let syncRow: (open: boolean) => void = () => {};
   let mediaIsSet: (row: number) => boolean = () => true;
-  // A block whose item link is picked straight from its link button (no sheet of the item): the row's link slot calls it.
   let linkTo: ((row: number) => void) | null = null;
-  // The row whose icon picker is open instead of its settings.
   let iconOf: number | null = null;
-  // The media sheet of that row (MediaPanel.tsx): its media and actions, the kinds of media (nothing set yet and no kind chosen, or Change media), the media's own picker, or Alt text.
   let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
   const settings = () => {
     iconOf = null;
     dynOpen = false;
     syncRow(true);
   };
-  // A block that can read a list ("Rows from"): the dynamic block is selected (its contextual menu shows) and its dynamic settings are in
-  // the panel or sheet (`dynOpen`); `dropped`: its typed rows were just set aside by switching to a list, and Undo brings them back.
   let dynSelected = false;
   let dynOpen = false;
   let dropped = false;
@@ -1828,13 +1594,11 @@ function blockCard(
   let syncDynamic: () => void = () => {};
   let undoDynamic: () => void = () => {};
   let pickPart: (part: string) => void = () => {};
-  // A block with no list (Notice, Video): its props are its one item.
   const single = !!spec?.single;
   const rows = () => (single ? [node.attrs.props as Row] : ((node.attrs.props[spec?.item ?? 'items'] as Row[] | undefined) ?? []));
   const setItems = (items: Row[], patch?: Record<string, unknown>, step = false) => {
     const here = at();
     if (here && single) {
-      // The typed fields of the one item are put in the props; one that is emptied is left out, as the text of the block would be.
       const props: BlockProps = { ...node.attrs.props };
       for (const [name, value] of Object.entries(items[0] ?? {})) {
         if (value === '' || value === undefined) delete props[name];
@@ -1849,7 +1613,6 @@ function blockCard(
         else props[name] = value;
       }
       const tr = view.state.tr.setNodeMarkup(here.pos, undefined, { ...node.attrs, props });
-      // Its own undo step (a paste that makes items): typing before it or after it is not undone with it.
       view.dispatch(step ? closeHistory(tr) : tr);
       if (step) view.dispatch(closeHistory(view.state.tr));
     }
@@ -1859,7 +1622,6 @@ function blockCard(
     if (active !== null) dynOpen = false;
     if ('focus' in c) focus = c.focus ?? null;
     if ('col' in c) col = c.col ?? null;
-    // Rows added or removed move the rows: what was opened by index no longer fits.
     if (c.items && c.items.length !== rows().length) for (const k of Object.keys(folds)) delete folds[Number(k)];
     if (c.items || c.props) setItems(c.items ?? rows(), c.props, c.step);
     else draw();
@@ -1870,7 +1632,6 @@ function blockCard(
     if (inline) {
       card.setAttribute('aria-description', hidden ? t.text.hiddenOnPage : '');
       card.setAttribute('aria-label', block?.nameOf?.(node.attrs.props) ?? block?.label ?? node.attrs.type);
-      // A List that reads a list ("Rows from"): its rows from the list are drawn as they are on the site, none are typed here.
       const dynamic = editorRows(node.attrs.props, ask.data);
       if (dynamic) {
         active = null;
@@ -1925,8 +1686,6 @@ function blockCard(
                 );
             }}
             onIcon={(row) => {
-              // The row's media, also on a row that is not active: the row becomes the active one and its media sheet opens at once, not the settings: on
-              // its media when it is set, else on the kinds of media (unless a kind is already chosen, as the List default icon, or was just chosen on the slot: its own picker).
               iconOf = row;
               mediaMode = mediaIsSet(row) ? 'panel' : 'kinds';
               if (active !== row) change({ active: row, focus: null });
@@ -1941,7 +1700,6 @@ function blockCard(
     }
     const lines = block ? describe(block, node.attrs.props, ask.data) : [];
     card.setAttribute('aria-description', [hidden ? t.text.hiddenOnPage : '', ...lines].filter(Boolean).join('. '));
-    // Without an image of it, what is in it, in lines.
     const image = preview(node.attrs.type, node.attrs.props, ask.data) ?? (
       <div className="mo-site-block-lines">
         {lines.map((line, i) => (
@@ -1951,9 +1709,6 @@ function blockCard(
     );
     flushSync(() => root.render(image));
   };
-  // A block just put in (a new List) starts with its first row active and the cursor in it (known by its props, which the new node keeps).
-  // The sheet it came from is closing and gives the focus back to what had it: start once it has closed (its `close` event, or a dialog that
-  // leaves the page), never by a timer's guess: a start while it is still open loses the focus to the button that opened it.
   const startAt = inline ? fresh.get(node.attrs.props) : undefined;
   let stopStart = () => {};
   if (startAt !== undefined) {
@@ -1986,31 +1741,24 @@ function blockCard(
     const pos = getPos();
     return pos === undefined ? null : { pos, $pos: view.state.doc.resolve(pos) };
   };
-  // Where the card is at the top of the text, to move it.
   const top = () => {
     const pos = getPos();
     return pos === undefined ? null : view.state.doc.resolve(pos).index(0);
   };
-  // What the template (collections.ts) says of this block: a locked one is only edited, and the last shown one of a block
-  // the page must have cannot be hidden or removed (stays).
   const keeps = () => {
     const rules = asker()?.template;
     const type = node.attrs.type;
     const locked = !!rules?.locked?.includes(type);
     const shownOfType = blocksOf(view.state.doc).filter((b) => b.type === type && b.hidden === false).length;
-    // (Not written with "!" before "hidden", which Tailwind would take for a class for the site.)
     const last = hidden === false && !!rules?.required?.includes(type) && shownOfType <= 1;
     return { rules, locked, stays: locked || last };
   };
-  // From medium the sheet is live: it changes the block at once (liveBlock), and answers null.
-  // values: a hidden copy's values to open the sheet with (sheetTarget).
   const edit = async (values?: BlockProps) => {
     const start = at();
     const live = () => (start ? liveBlock(view, start.pos, node.attrs.type) : null);
     const keep = start ? { at: sheetIndexAt(view.state.doc, start.pos), start: values } : undefined;
     const props = await asker()?.edit(node.attrs.type, node.attrs.props, false, live, undefined, keep);
     const here = at();
-    // The block's fields as changed; still hidden if it was.
     if (props && here)
       view.dispatch(
         view.state.tr.setNodeMarkup(here.pos, undefined, { ...node.attrs, props: hidden ? { ...props, hidden: true } : props }),
@@ -2028,17 +1776,12 @@ function blockCard(
     view.dispatch(view.state.tr.delete(here.pos, here.pos + node.nodeSize));
     announceRemoved(t.text.blockRemoved(name));
   };
-  // Change type (lib/changeTo.mjs, docs/superpowers/specs/2026-11-14-paste-and-change-to-design.md): the block made into another list block, where
-  // it is, in one step of its own; its items' titles and texts move over and what the new block cannot show stays in its props (a Table keeps the
-  // other block's items, the other block the Table's rows, and the way back matches them by title). It stays active at the same row, and a
-  // snackbar offers Undo.
   const changeBlock = (to: string, label: string) => {
     const here = at();
     if (!here) return;
     const byPath = new Map((asker()?.data.site.pages ?? []).map((p) => [p.path, p.title]));
     const before = node.attrs.props;
     const props = changeTo(node.attrs.type, to, before, (item) => (typeof item.href === 'string' ? byPath.get(item.href) : undefined));
-    // The same row stays active: a Table's rows count its header row, which is no item.
     const item = Math.max(0, (active ?? 0) - (node.attrs.type === 'table' && before.header !== false ? 1 : 0));
     fresh.set(props, item + (to === 'table' && props.header !== false ? 1 : 0));
     fresh.set(before, active ?? 0);
@@ -2046,7 +1789,6 @@ function blockCard(
     view.dispatch(closeHistory(view.state.tr));
     undoSnackbar(t.text.changedTo(label), () => undoHistory(view.state, view.dispatch));
   };
-  // The blocks this one can become (targets: by `from` and the template), with their names and icons; none for any other block.
   const changeTargets = () => {
     const { rules, stays } = keeps();
     const have: Record<string, number> = {};
@@ -2056,19 +1798,12 @@ function blockCard(
       return target ? [{ type, label: target.label, icon: target.icon }] : [];
     });
   };
-  // The menu's Change type, with those blocks as its next level.
   const changeRow = (): CardRow | undefined => {
     const submenu = changeTargets().map((b) => ({ icon: b.icon, label: b.label, action: () => changeBlock(b.type, b.label) }));
     return submenu.length ? { icon: changeToIcon, label: t.text.changeTo, action: () => {}, submenu } : undefined;
   };
 
-  // The choices that can be made here: no "Edit" without fields (but to where it is edited instead,
-  // Block.edit), no move past the start or end. By the template (collections.ts): a locked block is
-  // only edited, and the last shown one of a block the page must have cannot be hidden or removed.
-  // From medium the block's fields are in the side panel: a tap opens it, and the menu has no pen (Remove stays in the menu).
   const inPanelNow = () => !inline && editsInPanel(atLeastNow('medium'), !!block?.fields.length);
-  // The block's own menu: Edit, Hide or Show, Move up and down, Remove. A block typed in place has these in the text bar's `⋮` (blockBar.ts); any other block
-  // opens them as a row on its card.
   const menuItems = () => {
     const { rules, locked, stays } = keeps();
     return [
@@ -2076,7 +1811,6 @@ function blockCard(
         ? (!inline || (typeof spec?.blockSettings === 'function' ? spec.blockSettings(node.attrs.props) : spec?.blockSettings)) &&
           !inPanelNow() && { icon: blockSettingsIcon, label: t.text.blockSettings, action: () => edit(), row: 'settings' as const }
         : block?.edit && { icon: editElsewhereIcon, label: block.edit.text, action: () => leaveTo(`#${block.edit!.to}`) },
-      // A block typed in place that reads a list of the site (Testimonials, Blog posts): the page of the list is in its menu too.
       inline && block?.fields.length && block.edit
         ? { icon: editElsewhereIcon, label: block.edit.text, action: () => leaveTo(`#${block.edit!.to}`) }
         : undefined,
@@ -2094,43 +1828,32 @@ function blockCard(
       stays ? undefined : { icon: trashIcon, label: t.common.remove, action: remove, danger: true },
     ];
   };
-  // Selected with other blocks (a mark, a tap, a long press), and moved by dragging its handle, unless the template locks it.
   const selectable = blockSelectable(view, dom, card, top, inline);
   if (!keeps().locked) blockHandle(view, dom, name, top, keeps().rules?.locked, { tap: () => selectable.toggle(), long: selectable.start });
-  // Typed in place: its tools are in the text's one bar (blockBar.ts), and its own menu is in the bar's `⋮`.
   if (inline) {
     const rowFieldsOf = (names: string[]) =>
       (single ? block!.fields : (block?.fields.find((f) => f.name === spec!.item)?.fields ?? [])).filter((f) => names.includes(f.name));
-    // The settings (link and small heading) and the icon picker, which the row's icon slot opens.
-    // A block with only a `link` (a List's row) opens the page picker straight from the link button; no sheet of the row comes first.
     const itemNames = spec!.settings ?? [];
     const linkName = spec!.settings ? undefined : spec!.link;
     const slotNames = spec!.media ?? (spec!.icon ? [spec!.icon] : []);
     const itemFields = rowFieldsOf(itemNames);
-    // The icon slot of a List opens the icon picker; a card's media sheet has the media fields (what it shows, the icon picker open at once), and the first card's has the
-    // block's one media choice for every card too (`blockMedia`).
     const iconFields = rowFieldsOf(slotNames.filter((n) => n !== spec!.itemMedia)).map((f) => ({ ...f, iconsOpen: true }));
     const blockNames = spec!.blockMedia ?? [];
     const blockFields = (block?.fields ?? []).filter((f) => blockNames.includes(f.name));
-    // The block's own values that the item's fields depend on (a card's icon, image or video by the block's media).
     const blockValue = () => ({
       ...Object.fromEntries(blockNames.map((n) => [n, node.attrs.props[n] ?? blockFields.find((f) => f.name === n)?.default ?? ''])),
-      // An item's media choice (the Carousel) depends on the block's layout (its aspect ratio only in the multi-aspect ratio layout).
       ...(spec!.itemMedia
         ? layoutOf(node.attrs.props) === 'multi-aspect-ratio'
           ? { layout: 'uncontained', multiAspectRatio: 'true' }
           : { layout: layoutOf(node.attrs.props) }
         : {}),
     });
-    // The row's other values are under them, read only (a button's text for its style's sample, choiceSamples.tsx); a save writes the
-    // named fields alone (setFields).
     const valueOf = (row: Row, names: string[]) => ({
       ...blockValue(),
       ...row,
       ...Object.fromEntries(
         names.map((n) => {
           const field = rowFieldsOf([n])[0];
-          // A list (a card's buttons) is none, not an empty text; a switch is off.
           return [n, row[n] ?? field?.default ?? (field?.type === 'list' ? [] : field?.type === 'boolean' ? false : '')];
         }),
       ),
@@ -2140,17 +1863,14 @@ function blockCard(
         ? [
             {
               ...list[0],
-              // A switch or a list (a block's tags) is kept as it is, a text as text.
               ...Object.fromEntries(names.map((n) => [n, typeof v[n] === 'boolean' || Array.isArray(v[n]) ? v[n] : String(v[n] ?? '')])),
             },
           ]
         : names.reduce(
-            // A switch or a list (a price card's Highlighted and button) is kept as it is, a text as text.
             (items, n) =>
               setField(items, i, n, typeof v[n] === 'boolean' || Array.isArray(v[n]) ? v[n] : String(v[n] ?? ''), spec!.fields[0]),
             list,
           );
-    // The row's link: the sheet with the pages opens at once; a pick (or No page) is written to the row, closing it changes nothing.
     const pickLink = async (i: number) => {
       const field = linkName ? rowFieldsOf([linkName])[0] : undefined;
       if (!field || !linkName) return;
@@ -2159,7 +1879,6 @@ function blockCard(
       setItems(setFields(rows(), i, [linkName], { [linkName]: picked }));
     };
     if (linkName) linkTo = (row) => void pickLink(row);
-    // The block's props with its own media choice changed (from the first card's sheet) and the items changed, in one step.
     const setBlockAndItems = (items: Row[], v: BlockProps) => {
       const here = at();
       if (!here) return;
@@ -2167,20 +1886,15 @@ function blockCard(
       const props = { ...node.attrs.props, ...own, [spec!.item]: items };
       view.dispatch(view.state.tr.setNodeMarkup(here.pos, undefined, { ...node.attrs, props }));
     };
-    // A block with no link, settings or icon (Steps) has no item sheet: no Link action, and no gear unless it has block settings.
     const compact = () => !atLeastNow('medium');
-    // The active row has something in it (the row actions are for a row, not for the empty one being started).
-    // A grid (the Table): a row or a column of the active cell is added (before or after) or deleted; the cursor stays in the cell.
     const gridActions = (g: NonNullable<typeof spec>['grid'] & object, saved: string[][]): BarAction[] => {
       if (active === null) return [];
-      // A new table has no rows yet: it is one empty cell, so the first row and column come from the menu too.
       const list = saved.length ? saved : [['']];
       const [r, c] = [active, col ?? 0];
       const width = list[0]?.length ?? 1;
       const own = node.attrs.props.columns;
       const go = (cells: string[][], row: number, column: number, columns: unknown = own) =>
         change({ items: cells as unknown as Row[], props: { columns }, active: row, col: column, focus: { row, field: String(column) } });
-      // The alignment of the column of the active cell (`null`: automatic, by the cells); it stays in step as columns are added and deleted.
       const chosen = c < width ? chosenAlign(own, width)[c] : null;
       const aligned = (value: 'left' | 'center' | 'right' | null, kind: BarAction['kind'], label: string): BarAction => ({
         kind,
@@ -2223,7 +1937,6 @@ function blockCard(
     const itemActions = (): BarAction[] => {
       const list = rows();
       if (spec!.grid) return gridActions(spec!.grid, list as unknown as string[][]);
-      // A card's link is the bar's Link, also while the card is still empty (its sheet has the page and the buttons).
       if (
         !single &&
         !isDynamic() &&
@@ -2233,7 +1946,6 @@ function blockCard(
         (active >= list.length || isEmptyRow(list[active]))
       )
         return [{ kind: 'link', label: spec!.texts.link ?? '', action: settings }];
-      // A block with no list and one main link (Video): its Change link opens the sheet at that field, with its text selected.
       if (single && spec!.texts.changeLink && active !== null)
         return [
           {
@@ -2262,8 +1974,6 @@ function blockCard(
         ...(i < list.length - 1 ? [{ kind: 'down' as const, label: t.common.moveDown, action: () => go(moveBy(list, i, 1), i + 1) }] : []),
       ];
     };
-    // The dynamic settings: where the rows come from (the block's `Rows from`, tags and How many, its own fields), live in the panel or sheet.
-    // Only a block with `Rows from` has them. Switching to a list sets the typed rows aside (they stay in the file) and offers Undo.
     const dynamicNames = ['dynamic', 'from', 'tags', 'howMany', 'button'];
     const dynamicFields = (block?.fields ?? []).filter((f) => dynamicNames.includes(f.name));
     const canDynamic = dynamicFields.some((f) => f.name === 'from');
@@ -2288,19 +1998,16 @@ function blockCard(
             else next[f.name] = value;
           }
           const now = sourceOf(next.from);
-          // Another list has other tags and other fields: the tags and the choice of fields start over.
           if (was !== now) {
             delete next.tags;
             delete next.map;
           }
-          // Typed rows set aside by turning the switch On stay offered for Undo while another list is picked.
           if (!was && now) dropped = rows().some((r) => !isEmptyRow(r));
           if (!now) dropped = false;
           setProps(next);
         },
       };
     };
-    // Updates the panel when it shows these settings (not another block's row).
     syncDynamic = () => {
       if (dynOpen) asker()?.row(dynamicSpec(), false);
     };
@@ -2319,8 +2026,6 @@ function blockCard(
       setProps(rest);
       syncDynamic();
     };
-    // A part of a row (top line, bottom line, icon, link) set to a field of the list: the choice is in the panel or sheet (a select, as the list is),
-    // and changes the block at once. The block keeps only a choice the list does not make itself (`map`).
     pickPart = (part: string) => {
       const info = rowParts(node.attrs.props)?.find((p) => p.part === part);
       if (!info) return;
@@ -2357,8 +2062,6 @@ function blockCard(
         dynSelected = true;
         draw();
       });
-    // A block that reads a list has the dynamic settings behind the gear; a block with nothing to set on an item has the block's own
-    // settings behind it (the FAQ list), or no gear (Steps). From medium the settings are in the side panel, so no gear there.
     const gear = () =>
       !compact()
         ? undefined
@@ -2372,7 +2075,6 @@ function blockCard(
     const owner = {};
     bar = {
       refresh(shown) {
-        // Change to is in the command palette while the block is active (src/actions.ts), with the same limits as the menu.
         setChangeToActions(owner, shown ? changeToActions(changeTargets(), changeBlock, t.text.changeToBlock, [t.text.changeTo]) : null);
         if (!shown) return blockBar.hide(owner);
         const action = gear();
@@ -2392,20 +2094,13 @@ function blockCard(
         blockBar.hide(owner);
       },
     };
-    // After a move the block's row is drawn again from its new place (Move up is disabled at the top).
     (dom as CardHost).refresh = () => bar?.refresh(active !== null || dynSelected);
     (dom as CardHost).activeRow = () => active;
-    // The settings of the active row (its icon and link), live: from medium in the side panel while a row is active, below it in a bottom
-    // sheet that Edit opens (`open`: a row's slot or Edit; else only an open sheet is updated).
     syncRow = (open) => {
       const sheet = asker();
-      // A block with no item settings (a List) has the panel only for a slot's picker (the icon or image): no row settings.
       if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
         sheet.row(specOf(active), open || !compact());
     };
-    // The media sheet of a row (B6, B11, B12): the media as it is, with Change media and Change icon or Change image (for an image also Crop, Alt text and
-    // Remove) under it; the kinds of media as a radio list when nothing is set yet or after Change media.
-    // The kind of media is the block's one choice (the Cards), or the item's own (the Carousel: empty is an image).
     const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
     const kindOf = (i = 0) =>
       spec!.itemMedia
@@ -2440,7 +2135,6 @@ function blockCard(
         value: k,
         options: (kindField.options ?? [])
           .map((o) => ({ label: o.label, value: spec!.itemMedia && o.value === '' ? 'image' : o.value }))
-          // An item that is not a card has an image or a video (the Carousel); an icon or none is for a card.
           .filter((o) => !spec!.itemMedia || r.card === true || (o.value !== 'icon' && o.value !== 'none')),
         onChange: (value: string) => {
           if (spec!.itemMedia) setItems(setFields(rows(), i, [spec!.itemMedia], { [spec!.itemMedia]: value === 'image' ? '' : value }));
@@ -2458,14 +2152,12 @@ function blockCard(
           fields: iconFields,
           onChange: (v: BlockProps) => {
             setItems(setFields(rows(), i, slotNames, v));
-            // A picked image or video shows in the panel again, with its actions; a picked icon stays in the picker, where its color is chosen.
             if (v.image || v.video) mediaMode = 'panel';
             if (mediaMode === 'panel') again();
           },
           media: { actions: [{ label: t.forms.changeMedia, action: () => reopen('kinds') }] },
         };
       const image = isImageKind(k);
-      // The format an image is cut to: the block's one ratio (the Cards), or in the Carousel the block's ratio (a card's image; the multi-aspect ratio layout: a card's image is cut to the item's aspect, a plain item shows the whole image, uncut); a plain item's image fills it, nothing to cut.
       const ratioNow =
         k !== 'image' || spec!.grid
           ? ''
@@ -2474,15 +2166,13 @@ function blockCard(
             : layoutOf(node.attrs.props) === 'multi-aspect-ratio'
               ? r.card === true
                 ? aspectProp(r.aspect)
-                : '' // a plain item shows the whole image: nothing is cut
+                : ''
               : r.card === true
                 ? ratioProp(node.attrs.props)
                 : '';
-      // The Alt text view is the panel with the Alt text field under it: the media's actions stay.
       const altView = mediaMode === 'alt';
       return {
         ...base,
-        // The Alt text view also has the item's aspect ratio in the multi-aspect ratio layout (its `only` hides it elsewhere).
         fields: altView ? iconFields.filter((f) => f.name === 'alt' || (!!spec!.itemMedia && f.name === 'aspect')) : [],
         onChange: altView ? (v: BlockProps) => setItems(setFields(rows(), i, slotNames, v)) : () => {},
         media: {
@@ -2495,14 +2185,12 @@ function blockCard(
                   action: async () => {
                     const chosen = await pick()?.();
                     if (!chosen) return;
-                    // A new image starts as the middle part in the block's ratio (no words), with no alt text of its own.
                     putRow(i, { image: chosen, alt: '' });
                     reopen('alt');
                   },
                 }
               : k === 'video'
-                ? // A video's link and its Thumbnail (the Video block's own field) are in the picker view.
-                  { label: t.blocks.video.changeUrl, action: () => reopen('pick') }
+                ? { label: t.blocks.video.changeUrl, action: () => reopen('pick') }
                 : { label: t.forms.changeIcon, action: () => reopen('pick') },
             ...(image && ratioNow
               ? [
@@ -2520,7 +2208,6 @@ function blockCard(
                   },
                 ]
               : []),
-            // A video has Alt text only while it has a thumbnail (the Video block's rule).
             ...(image || (k === 'video' && !!r.thumbnail) ? [{ label: t.blocks.picture.alt, action: () => reopen('alt') }] : []),
             ...(image ? [{ label: t.common.remove, kind: 'text' as const, action: () => putRow(i, { image: '', alt: '' }) }] : []),
           ],
@@ -2535,7 +2222,6 @@ function blockCard(
           headline: spec!.texts.icon ?? '',
           fields: i === 0 ? [...blockFields, ...iconFields] : iconFields,
           value: valueOf(row, slotNames),
-          // The icon picker closes when an icon is picked; the media fields stay open for the next choice.
           closes: !spec!.media,
           onChange: (v: BlockProps) => {
             if (!spec!.media) iconOf = null;
@@ -2550,15 +2236,12 @@ function blockCard(
         onChange: (v: BlockProps) => setItems(setFields(rows(), i, itemNames, v)),
       };
     };
-    // Leaving the block (a tap or the focus elsewhere, but not in its toolbar, its menu or its settings): the row being edited is done,
-    // its settings close, and a row with nothing in it is dropped.
     const inside = (target: EventTarget | null) =>
       target instanceof Element &&
       (dom.contains(target) ||
         !!target.closest('.mo-editor-tools, .mo-editor-menu, .mo-editor-side-sheet, dialog[open], [data-keeps-block]'));
     const away = (e: Event) => {
       if ((active === null && !dynSelected) || inside(e.target)) return;
-      // A dynamic block has no row being typed in: the focus going back to the text (as a sheet opens or closes) is not leaving it, only a tap elsewhere is.
       if (e.type === 'focusin' && active === null) return;
       active = null;
       col = null;
@@ -2568,7 +2251,6 @@ function blockCard(
       dynOpen = false;
       asker()?.row(null);
       const list = rows();
-      // A grid loses the empty rows and columns at its end (what was started in the next one and left); a list its empty rows.
       const kept = spec!.grid ? (trimmed(list as unknown as string[][]) as unknown as Row[]) : single ? list : withoutEmpty(list);
       const cut = spec!.grid ? columnsCut(node.attrs.props.columns, (kept as unknown as string[][])[0].length) : undefined;
       if (
@@ -2586,8 +2268,6 @@ function blockCard(
       document.removeEventListener('focusin', away, true);
     };
   }
-  // A mouse pointing at the block shows its action row over its top (blockRow.ts), taking no space; a touch never points, and a block being dragged or
-  // chosen with others shows none.
   const pointer = {};
   dom.addEventListener('pointerenter', (e) => {
     if (e.pointerType !== 'mouse' || dom.classList.contains('mo-site-block-dragging') || blockSelection.places().length) return;
@@ -2599,16 +2279,12 @@ function blockCard(
     blockBar.point(pointer, { host: dom, items: split.row });
   });
   dom.addEventListener('pointerleave', () => blockBar.unpoint(pointer));
-  // A block typed in place has its tools on the bar through `bar` (rows); any other block is selected by a tap (cardBar).
   const close = inline ? () => {} : cardBar(view, dom, card, name, menuItems, () => inPanelNow() && void edit());
   reopens.set(dom, (values) => void edit(values));
-  // A changed block is drawn anew (update false); taps on the card and its menu are not ProseMirror's.
   return {
     dom,
-    // Typed in place: the same block with other rows is kept (the cursor stays in the row); anything else is drawn again.
     update: (next: Node) => {
       if (next.type !== node.type || next.attrs.type !== node.attrs.type) return false;
-      // A card that is not typed in place is drawn again by any change, except hiding or showing it: the same card stays, selected, so its action row stays open.
       if (!inline) {
         const { hidden: was, ...before } = node.attrs.props ?? {};
         const { hidden: now, ...after } = next.attrs.props ?? {};
@@ -2644,7 +2320,6 @@ function blockCard(
       bar?.destroy();
       if (inline) asker()?.row(null);
       cards.delete(draw);
-      // Not while React may be drawing (the editor goes with its form).
       queueMicrotask(() => root.unmount());
     },
   };
@@ -2665,39 +2340,27 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   h1Changed.current = onH1;
   const sheeted = useRef(blocks ?? sheetProp);
   sheeted.current = blocks ?? sheetProp;
-  // The text is loaded: the sheet's hidden copy of this page (sheetCopy.mjs) can be offered, once the form knows the page (`copy`).
   const [ready, setReady] = useState(false);
   const copyKey = (blocks ?? sheetProp)?.copy;
   useEffect(() => {
     const view = ready && editor.current?.action((ctx) => ctx.get(editorViewCtx));
     if (view && copyKey) sheeted.current?.offer((index) => sheetTarget(view, index));
   }, [ready, copyKey]);
-  // The Library's picker for an image's Change image (imageCard).
   const picking = useRef(addImage);
   picking.current = addImage;
   const looked = useRef(looks);
   looked.current = looks;
-  // What applies where the cursor is (activeOf), marked in the toolbar.
   const [active, setActive] = useState<string[]>([]);
-  // Whether the cursor is in the text (the field has the focus): else the text style button shows the generic H icon (styleKind.mjs).
   const [inText, setInText] = useState(false);
-  // The heading levels the toolbar offers on a page (headingChoices): [1] while the text has no H1, then [2, 3].
   const [choices, setChoices] = useState<number[]>([1]);
-  // The words there have no colour (a label above a heading, the name of a section): the Color tool is off.
   const [noColor, setNoColor] = useState(false);
-  // A sheet that the bar opened (Settings, a link, Insert) is open: it blurs the text, but the bar keeps its text tools until it closes.
   const [holding, setHolding] = useState(false);
-  // The focus is in the bar (Alt+F10, or Tab to it): the bar keeps its text tools while it is there, as it does while a sheet from it is open.
   const [inBar, setInBar] = useState(false);
-  // The button that opened a menu with the kinds of text (Text style, List), while it is open.
   const [kindsAt, setKindsAt] = useState<{ at: HTMLElement; group: KindGroup } | null>(null);
-  // The `⋮` button, and the menu under it while it is open; the Alignment and Color menus of its rows open under it too.
   const moreButton = useRef<HTMLButtonElement>(null);
   const [moreAt, setMoreAt] = useState<HTMLElement | null>(null);
-  // The ⋮ menu's next level (a row's submenu: Change type), shown in place of its rows with a back row; null: its own rows.
   const [moreLevel, setMoreLevel] = useState<CardRow | null>(null);
   useEffect(() => void (!moreAt && setMoreLevel(null)), [moreAt]);
-  // The first row of the level that was opened or gone back to has the focus, so the keyboard goes on from there.
   const levelShown = useRef(false);
   useEffect(() => {
     if (!levelShown.current && !moreLevel) return;
@@ -2705,18 +2368,13 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     document.querySelector<HTMLElement>('.mo-editor-menu [role^="menuitem"]')?.focus({ preventScroll: true });
   }, [moreLevel]);
   const [colorAt, setColorAt] = useState<HTMLElement | null>(null);
-  // The bar's width, in dp, measured with a ResizeObserver (never a timer): how many tools fit (textBar.mjs).
   const [barWidth, setBarWidth] = useState(0);
-  // The theme's small icon button in dp (textBar.mjs, ICON): a theme may draw it larger than Material's 40 dp, and the bar plans with the drawn size.
   const [iconSize, setIconSize] = useState(40);
-  // The alignment button that opened its menu, while it is open.
   const [alignAt, setAlignAt] = useState<HTMLElement | null>(null);
   useEffect(() => {
     alignAt?.setAttribute('aria-expanded', 'true');
     return () => alignAt?.setAttribute('aria-expanded', 'false');
   }, [alignAt]);
-  // The previews of the blocks, drawn again when what they show from elsewhere changes: the lists,
-  // the testimonials, the rest of the site, the page's address or a fixed page's other fields.
   const cards = useRef(new Set<() => void>());
   const data = blocks?.data;
   useEffect(
@@ -2726,8 +2384,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
 
   useEffect(() => {
     let cancelled = false;
-    // Tell the form as soon as the text changes (Milkdown's own listener waits 200 ms); not for the
-    // free lines put in as the text is loaded.
     let loaded = false;
     const marking = $prose(
       () =>
@@ -2745,7 +2401,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
                 focus();
                 const next = headingChoices(levelsOf(view.state.doc));
                 setChoices((was) => (was.join() === next.join() ? was : next));
-                // On a page the first heading is the H1 by itself (firstHeading.mjs); the Heading button stands for it.
                 const now = [...activeOf(view.state)].map((name) => (h1 && name === 'h1' ? 'h2' : name)).sort();
                 setActive((was) => (was.join() === now.join() ? was : now));
                 setNoColor(inLabel(view.state) || (!!sections && inSectionHeading(view.state)));
@@ -2754,7 +2409,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           },
         }),
     );
-    // On a page, a change of its H1's text is told too (onH1), with what it was.
     const onEdit = $prose(
       () =>
         new Plugin({
@@ -2793,7 +2447,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           () => picking.current,
         ),
     );
-    // The look of each part on the site, as data-look on it.
     const looking = $prose(
       () =>
         new Plugin({
@@ -2814,7 +2467,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           },
         }),
     );
-    // The blocks of one kind are told apart by their names (`HTML code 2 of 30`), after every change and every time a card draws its name again.
     const numbering = $prose(
       () =>
         new Plugin({
@@ -2826,8 +2478,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           },
         }),
     );
-    // The text area has a name for screen readers (WCAG 4.1.2, axe `aria-input-field-name`).
-    // The first time the text gets focus on a page it is told where the formatting tools are (Alt+F10), as its description; not on each focus after.
     let hinted = false;
     const naming = $prose(
       () =>
@@ -2866,20 +2516,16 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       .use(history)
       .use(liveTracking)
       .use(clipboard);
-    // A page (h1) keeps its first heading as its H1 and has no other H1 (firstHeading.mjs); a blog post's H1 is its title.
     if (h1) made = made.use(firstHeading);
     (spaced ? made.use(spacing) : made).create().then((created) => {
       if (cancelled) return created.destroy();
       editor.current = created;
-      // The free lines between the blocks of the text as it is loaded, and the cursor in the first,
-      // so a key pressed before the text is tapped does not replace the first block.
       if (spaced)
         created.action((ctx) => {
           const view = ctx.get(editorViewCtx);
           view.dispatch(view.state.tr.setMeta('addToHistory', false));
           view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc)).setMeta('addToHistory', false));
         });
-      // A new page: the cursor at the start, in plain text, never an H1.
       if (startFocused)
         created.action((ctx) => {
           const view = ctx.get(editorViewCtx);
@@ -2894,7 +2540,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       editor.current?.destroy();
       editor.current = null;
     };
-    // The editor is made once per file; the parent gives each file its own key.
   }, []);
 
   useImperativeHandle(ref, () => ({
@@ -2929,7 +2574,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         const view = ctx.get(editorViewCtx);
         let tr = view.state.tr;
         let n = -1;
-        // From the end, so the places of the blocks before it stay.
         const blocks: { pos: number; node: Node; at: number }[] = [];
         view.state.doc.forEach((node, pos) => node.type.name === 'siteBlock' && blocks.push({ pos, node, at: ++n }));
         for (const { pos, node, at: i } of blocks.reverse()) {
@@ -2952,9 +2596,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     editor.current?.action(callCommand(command.key, payload));
   }
 
-  // Makes the text where the cursor is a heading ('h1', 'h2', 'h3'), a paragraph ('medium'), a list
-  // ('bullet', 'ordered') or a quote ('quote'), whatever it is now: a list becomes the other kind of
-  // list, and the text of a list or a quote comes out of it to be something else.
   function setKind(kind: string) {
     editor.current?.action((ctx) => {
       const view = ctx.get(editorViewCtx);
@@ -2970,7 +2611,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       const outOfQuotes = () => {
         for (let i = 0; i < 10 && is('quote') && lift(view.state, view.dispatch); i++);
       };
-      // A size picked in a list item keeps the list: the text of the items has the size (a mark, lib/text-sizes.mjs).
       if (['small', 'medium', 'large'].includes(kind) && (is('bullet') || is('check') || is('ordered'))) {
         sizeListText(view, kind);
         return view.focus();
@@ -2979,8 +2619,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         toggleLabel(view);
         return view.focus();
       }
-      // The text styles that are a block of their own (Body large and Body small): a paragraph or a heading made into it,
-      // or back. Body medium is the plain paragraph.
       const ownBlocks = ['bodyLarge', 'bodyMedium', 'bodySmall', 'eyebrow'];
       if (kind === 'large' || kind === 'small') {
         outOfLists();
@@ -2988,7 +2626,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         if (is('h1') || is('h2') || is('h3')) callCommand(turnIntoTextCommand.key)(ctx);
         const { $from } = view.state.selection;
         if ($from.parent.type.name !== 'heading') {
-          // Its alignment goes with it.
           const align = $from.parent.attrs.align ?? null;
           view.dispatch(view.state.tr.setNodeMarkup($from.before(), schema.nodes[kind === 'small' ? 'bodySmall' : 'bodyLarge'], { align }));
         }
@@ -2999,7 +2636,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         view.dispatch(view.state.tr.setNodeMarkup($from.before(), schema.nodes.paragraph, { align: $from.parent.attrs.align ?? null }));
         if (kind === 'medium') return view.focus();
       }
-      // The items of the bulleted list the cursor is in get a box (checked false) or lose it (null): a check list.
       const mark = (checked: boolean | null) => {
         const { state } = view;
         const { $from } = state.selection;
@@ -3014,7 +2650,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           }
         }
       };
-      // A list picked again, while the cursor is in it, takes the text out of the list.
       if (kind === 'check' || kind === 'bullet' || kind === 'ordered') {
         if (is(kind)) {
           outOfLists();
@@ -3022,7 +2657,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         }
       }
       if (kind === 'check') {
-        // A check list is a bulleted list whose items have a box (`- [ ]`).
         if (!is('bullet')) setKind('bullet');
         mark(false);
         return view.focus();
@@ -3069,7 +2703,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     editor.current?.action((ctx) => paint(ctx.get(editorViewCtx), name));
   }
 
-  // Runs what a sheet from the bar asks (Settings, a link, Insert): the bar keeps its text tools while it is open.
   async function holdWhile<T>(task: Promise<T>) {
     setHolding(true);
     try {
@@ -3079,13 +2712,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     }
   }
 
-  // The sheet with the settings of the section the cursor is in (its colour and width, and an H2's image), then those set.
   async function sectionSettings() {
     let current: ReturnType<typeof sectionHeading> = null;
     editor.current?.action((ctx) => void (current = sectionHeading(ctx.get(editorViewCtx).state)));
     const at = current as ReturnType<typeof sectionHeading>;
     if (!at) return;
-    // From medium the sheet is live: it changes the heading at once (liveSection), and answers null.
     const view = editor.current?.action((ctx) => ctx.get(editorViewCtx));
     const live = view && (() => liveSection(view, at.pos));
     const answered = await holdWhile(Promise.resolve((blocks ?? sheetProp)?.section(at, { image: at.level === 2, width: true, live })));
@@ -3097,9 +2728,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     });
   }
 
-  // A new image from the gallery. From medium the image goes in at once and its sheet opens live beside it with the Alt text field focused, with no
-  // Insert (Undo or Remove takes it out). Below medium the short sheet for its alt text comes first (Skip keeps the image without a text of its own: the
-  // Library's text is used), then the image goes in as Original. The crop view does not open by itself (image tools spec, decision 5 and 9.1).
   async function image() {
     const src = await holdWhile(addImage!());
     if (!src) return;
@@ -3108,7 +2736,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       run(insertImageCommand, { src, alt: '' });
       const view = editor.current?.action((ctx) => ctx.get(editorViewCtx));
       if (!view) return;
-      // The image just put in: the one with this address nearest the cursor, which is after it.
       let at = -1;
       const cursor = view.state.selection.from;
       view.state.doc.descendants((n, pos) => {
@@ -3122,9 +2749,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       decorative: false,
     };
     run(insertImageCommand, { src: imageSrc({ src, decorative: own.decorative }), alt: own.alt.trim() });
-    // The sheet closes as it answers, and the browser then puts the focus back in the text with the caret at the start of it, which the text takes
-    // as its selection a moment later. Once no sheet is open the text takes the focus again with its caret after the image, so the next thing typed
-    // or put in comes after the image.
     const view = editor.current?.action((ctx) => ctx.get(editorViewCtx));
     if (!view) return;
     const caret = view.state.selection.from;
@@ -3144,7 +2768,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     closed.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
   }
 
-  // The Divider (written `---`): a rule where the cursor is, at the top level of the text, with an empty paragraph after it for the cursor.
   function divider() {
     editor.current?.action((ctx) => {
       const view = ctx.get(editorViewCtx);
@@ -3162,18 +2785,13 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     });
   }
 
-  // Puts the chosen block where the cursor is (a paragraph is split around it), or after the block
-  // that is selected. With no text after it, an empty paragraph follows, where the cursor goes, so
-  // the next text or block comes after it instead of replacing it.
   async function block() {
-    // The blocks and images in the text now, for how many of a type there may be (the template).
     let have: string[] = [];
     editor.current?.action((ctx) => {
       const doc = ctx.get(editorViewCtx).state.doc;
       have = blocksOf(doc).map((b) => b.type);
       doc.descendants((n) => void (n.type.name === 'image' && have.push(IMAGE)));
     });
-    // live: from medium a block with fields comes back at once (`open`), and its sheet opens live beside it once it is in.
     const chosen = await holdWhile(blocks!.choose({ image: !!addImage, have, live: true }));
     if (!chosen) return;
     if (chosen.type === IMAGE) return image();
@@ -3182,14 +2800,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       const { state } = view;
       const node = siteBlockSchema.type(ctx).create({ type: chosen.type, props: chosen.props });
       if (typedInPlace(blocks!.list.find((b) => b.type === chosen.type))) fresh.set(chosen.props, 0);
-      // At the top level of the text, never inside a list item or a quote (a block there is drawn indented and written indented).
-      // `end`: where the new block ends, when the cursor must be moved past it (-1: it is in text already).
       let { tr, end } = insertBlock(state, node);
       if (end >= 0) {
         if (!tr.doc.resolve(end).nodeAfter?.isTextblock) tr = tr.insert(end, state.schema.nodes.paragraph.create());
         tr = tr.setSelection(TextSelection.create(tr.doc, end + 1));
       }
-      // A section whose heading is written above its card gets one, its name, selected to write over.
       const chosenBlock = blocks!.list.find((b) => b.type === chosen.type);
       if (chosenBlock?.lead?.heading) {
         let at = -1;
@@ -3217,18 +2832,13 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     });
   }
 
-  // The one bar (textBar.mjs): the text tools while the cursor is in the text (or a sheet of the bar is open), a divider, then the main tools
-  // (Insert, Undo, Redo, Section settings). It never scrolls: the tools that do not fit are in the `⋮` menu.
-  // A block typed in place that is active (blockBar.ts) has its tools on the bar instead of the text's.
   const activeBlock = useSyncExternalStore(blockBar.subscribe, blockBar.get);
-  // Blocks selected with each other (blockSelection.ts): their tools are on the bar instead of any one block's.
   const picked = useSyncExternalStore(blockSelection.subscribe, blockSelection.get);
   const selecting = picked.places.length > 0;
   const selectionState = selecting
     ? (editor.current?.action((ctx) => selectionBar(ctx.get(editorViewCtx), sheeted.current, picked.places)) ?? null)
     : null;
   const block_ = selectionState ?? activeBlock;
-  // Escape ends it, Ctrl or Cmd+A selects all the blocks, and Back (a phone's gesture or button) ends it and stays on the page, as in the lists (useSelection.ts).
   useEffect(() => {
     if (!selecting) return;
     const key = (e: KeyboardEvent) => {
@@ -3251,19 +2861,15 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       if ((window.history.state as { blockSelection?: boolean } | null)?.blockSelection) window.history.back();
     };
   }, [selecting]);
-  // Nothing is selected when the editor opens or goes.
   useEffect(() => {
     blockSelection.clear();
     return () => blockSelection.clear();
   }, []);
-  // The text bar by keyboard (the ARIA toolbar pattern; owner decision 20 Nov 2026): Alt+F10 in the text, or on a selected block, moves the focus to the bar's
-  // first tool; the arrow keys, Home and End move between its tools, which are one Tab stop; Escape goes back to where the focus was, with the cursor where it was.
   useEffect(() => {
     const bar = toolbar.current;
     const box = bar?.closest<HTMLElement>('.mo-editor-text-box');
     if (!bar || !box) return;
     let origin: HTMLElement | null = null;
-    // While the bar is used by keyboard (from Alt+F10 until Escape, Tab, or a pointer), a tool that gives the focus to the text (a style chosen, a sheet closed) gets it back.
     let kept: HTMLElement | null = null;
     const tools = () =>
       [...bar.querySelectorAll<HTMLButtonElement>('button:not([disabled]):not([aria-disabled=true])')].filter(
@@ -3278,13 +2884,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       if (e.altKey && e.key === 'F10' && !e.ctrlKey && !e.metaKey) {
         const at = document.activeElement;
         if (!(at instanceof HTMLElement) || !(box.contains(at) || at.closest('.mo-editor-side-sheet')) || bar.contains(at)) return;
-        // Not from a menu or a dialog: from the text, a block's card and the settings sheet beside them.
         if (at.closest('dialog, [role=menu]')) return;
         e.preventDefault();
         origin = at;
         kept = bar;
         setInBar(true);
-        // The bar draws its text tools in the frame after the focus is in the bar, so the first tool is looked for then.
         requestAnimationFrame(() => go(tools()[0]));
         return;
       }
@@ -3311,9 +2915,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         last = e.target;
         for (const b of bar.querySelectorAll<HTMLElement>('button')) b.tabIndex = b === e.target ? 0 : -1;
       }
-      // Not `setInBar(true)` here: a Tab into the bar from outside the text must not start the text's tools (the bar would lay itself out again under the focus).
     };
-    // The text took the focus from a tool used by keyboard: the tool has it again.
     const back = (e: FocusEvent) => {
       const text = box.querySelector('.ProseMirror');
       if (kept && last?.isConnected && e.target instanceof globalThis.Node && text?.contains(e.target)) {
@@ -3323,7 +2925,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       }
     };
     const pointer = () => (kept = null);
-    // A sheet opened from the bar by keyboard: when it closes and the focus has nowhere to go, it goes back to that tool, or to the text.
     let sheetFrom: HTMLElement | null = null;
     const into = (e: FocusEvent) => {
       if (kept && e.target instanceof Element && e.target.closest('dialog, .mo-editor-side-sheet')) sheetFrom = last;
@@ -3339,7 +2940,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     });
     gone.observe(document.body, { subtree: true, childList: true });
     document.addEventListener('focusin', into, true);
-    // The tools come and go with the context: one of them is always the Tab stop.
     const watch = new MutationObserver(() => {
       const all = tools();
       if (all.length && !all.some((b) => b.tabIndex === 0)) all[0].tabIndex = 0;
@@ -3358,7 +2958,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     };
     const focusout = (e: FocusEvent) => {
       if (!(e.relatedTarget instanceof globalThis.Node && bar.contains(e.relatedTarget))) setInBar(false);
-      // A tool that takes itself away (Remove) leaves the focus nowhere: it goes to the text.
       if (kept && !e.relatedTarget) rescue();
     };
     document.addEventListener('keydown', keys, true);
@@ -3375,10 +2974,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       bar.removeEventListener('focusout', focusout);
     };
   }, []);
-  // A menu of the bar is open (opened by keyboard, its row has the focus, so the text and the bar have not): the bar keeps its text tools, as it does under a sheet.
   const barMenuOpen = !!(moreAt || kindsAt || alignAt || colorAt);
   const inTextNow = !block_ && (inText || holding || inBar);
-  // A menu opened from the idle bar (no text tools) keeps the idle rows.
   const textBeforeMenu = useRef(false);
   if (!barMenuOpen) textBeforeMenu.current = inTextNow;
   const textContext = inTextNow || (!block_ && barMenuOpen && textBeforeMenu.current);
@@ -3403,8 +3000,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     check: { label: t.text.checkList, icon: KIND_ICONS.check.node },
     ordered: { label: t.text.orderedList, icon: KIND_ICONS.ordered.node },
   };
-  // In the Text style menu the body styles draw an A with a number (the smallest has the highest: A3, A2, A1); the bar's own button shows Aa
-  // for every body style and while no style is on (owner decisions, 14 Nov).
   const BODY_ROW_ICONS: Record<string, IconComponent> = { small: BodyA3Icon, medium: BodyA2Icon, large: BodyA1Icon };
   const rowIcon = (row: string) => BODY_ROW_ICONS[row] ?? STYLE_FACES[row].icon;
   const styleFace = STYLE_FACES[styleKey]
@@ -3423,11 +3018,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       ? ['bold', 'italic', 'style', ...(lists.length ? ['list'] : []), 'align', 'link', 'color', 'divider']
       : [];
   const blockMenu = block_?.menu ?? [];
-  // Undo, Redo and Insert block (never in the ⋮) stand at the right end of the bar in every place, then the ⋮ (owner decision, 14 Nov). Section
-  // settings is a row of the ⋮ (always there while it applies). A page's Preview stands before Undo while every tool fits, else it is in the ⋮;
-  // View on site is always in the ⋮, in its last group (one save while writing, 3.3).
   const fixedIds = ['undo', 'redo', ...(hasInsert ? ['insert'] : [])];
-  // Helping lines (the dotted lines that show sections and blocks): a main tool beside Preview, hidden or shown for this viewer (kept in the browser).
   const [guides, setGuides] = useState(() => {
     try {
       return localStorage.getItem('mo-editor-guides') !== 'off';
@@ -3439,15 +3030,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     setGuides((on) => {
       try {
         localStorage.setItem('mo-editor-guides', on ? 'off' : 'on');
-      } catch {
-        // the choice lasts until the page closes
-      }
+      } catch {}
       return !on;
     });
   };
   const spareIds = ['guides', ...(onPreview ? ['preview'] : [])];
-  // The text's actions for the command palette (textActions.ts): the functions the bar runs, called through a ref so they are always the latest, and the
-  // names the bar draws. Registered while the editor is mounted (one editor owns them: a second one on the same screen leaves them to the first).
   const textApi = useRef<TextApi>(null!);
   textApi.current = {
     bold: () => run(toggleStrongCommand),
@@ -3514,14 +3101,12 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       labels,
     ).filter((a) => !actions.get(a.id));
     const dispose = list.length ? actions.register(list) : () => {};
-    // After the palette has closed, an action takes the focus back to the text first.
     editorCtx.setFocus(() => editor.current?.action((ctx) => ctx.get(editorViewCtx).focus()));
     return () => {
       dispose();
       editorCtx.clear();
     };
   }, [canInsertBlock, canInsertImage, canPreview, canViewOnSite]);
-  // Where the user is, for the palette (editorCtx.ts): the text's actions apply while no block is active; what applies at the cursor; the heading levels.
   const noBlock = !block_;
   const activeNames = active.join();
   const levelNames = headingLevels.join();
@@ -3530,7 +3115,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   }, [noBlock, settingsShown, activeNames, levelNames]);
   useLayoutEffect(() => {
     const bar = toolbar.current!;
-    // The bar's inside width (planBar, textBar.mjs): the client width less the docked bar's own side padding, which the tools do not get.
     const measure = () => {
       const style = getComputedStyle(bar);
       setBarWidth(bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0));
@@ -3546,14 +3130,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     watch.observe(bar);
     return () => watch.disconnect();
   }, []);
-  // A menu of one of the ⋮ menu's rows is open under the ⋮ button.
   const underMore = [kindsAt?.at, alignAt, colorAt].some((at) => !!at && at === moreButton.current);
-  // The text tools (Alt text) are as wide as their label in this language: planned and drawn at that width.
   const textWidths = Object.fromEntries(
     (block_?.actions ?? []).filter((a) => a.text).map((a) => [`block:${a.kind}`, textButtonWidth(a.label)]),
   );
   const plan = planBar({
-    // The count with its cross is two buttons wide (TOOL_WIDTH in textBar.mjs).
     width: barWidth,
     context: contextIds,
     fixed: fixedIds,
@@ -3562,9 +3143,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     widths: textWidths,
     icon: iconSize,
   });
-  // The bar's motion (barMotion.mjs): the contextual tools slide in from the left and push the main tools right when a context starts, slide out
-  // when it ends, and fade in place from one context to another. FLIP: the new layout is measured, then the old place is animated from, with the
-  // theme's springs only (motionTiming) and none at all for a visitor who asked for reduced motion. The bar's height and the dividers never move.
   const contextKey = block_ ? (block_.count ? 'block:selection' : `block:${block_.name}`) : textContext ? 'text' : '';
   const slideRow = useRef<HTMLDivElement>(null);
   const contextBox = useRef<HTMLDivElement>(null);
@@ -3578,10 +3156,8 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     const mainLeft = main.offsetLeft;
     const was = slid.current;
     const kind = was ? barSlideKind(was.key, contextKey) : 'none';
-    // Not under a screen's move (src/transitions.ts): a new page's bar finds its text context there, and the move is the whole motion.
     if (was && kind !== 'none' && !motionReduced() && !inTransition()) {
       const spatial = motionTiming('spatial', 'fast');
-      // A slide that is not over is reversed from where it is: its place now counts, not its end.
       const visibleShift = new DOMMatrixReadOnly(getComputedStyle(main).transform).m41;
       for (const running of main.getAnimations()) running.cancel();
       const pushed = mainLeft - was.mainLeft;
@@ -3594,8 +3170,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         const gone = () => ghost.remove();
         ghost.animate([{ transform: 'none' }, { transform: `translateX(${-ghost.offsetWidth}px)` }], spatial).finished.then(gone, gone);
       }
-      // From one context to another the bars cross-fade: the tools that left (the ghost, out of the row's flow, so nothing below or beside moves)
-      // fade out as the new tools fade in, with the theme's effects spring.
       if (kind === 'change') {
         const effects = motionTiming('effects');
         if (context) context.animate([{ opacity: 0 }, { opacity: 1 }], effects);
@@ -3606,7 +3180,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         }
       }
     }
-    // What the contextual tools looked like, to slide them out once the context ends (a copy: they are gone by then).
     let ghost: HTMLElement | null = null;
     if (context) {
       ghost = context.cloneNode(true) as HTMLElement;
@@ -3616,7 +3189,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     }
     slid.current = { key: contextKey, mainLeft, ghost };
   });
-  // What a tool does and how it looks; the bar draws it as a button, the `⋮` menu as a row.
   const blockTool = (id: string) => {
     if (id === 'count') return { label: block_!.count!.label, icon: CloseIcon, action: block_!.count!.action };
     if (id === 'gear') return { label: block_!.edit!.label, icon: rawIcon(barIcons.gear), action: block_!.edit!.action };
@@ -3627,7 +3199,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
         action: block_!.dynamic!.action,
         pressed: block_!.dynamic!.on,
       };
-    // One of the active block's row actions (Add above, Move down, the Table's column actions ...).
     const row = block_!.actions.find((a) => a.kind === id)!;
     return {
       label: row.label,
@@ -3651,7 +3222,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     disabled?: boolean;
     reason?: string;
   } => {
-    // The block's tools are named 'block:<kind>' (not the text's 'link').
     if (id.startsWith('block:')) return blockTool(id.slice(6));
     switch (id) {
       case 'bold':
@@ -3681,7 +3251,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     }
   };
   const menuOf = (id: string) => ({ style: 'style', list: 'list' })[id] as KindGroup | undefined;
-  // A button of the bar. Text style, List, Alignment and Color open a menu under them; the others act.
   const barButton = (id: string) => {
     if (id === 'style' || id === 'list') {
       const group = menuOf(id)!;
@@ -3739,7 +3308,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       />
     );
   };
-  // A row of the `⋮` menu. Text style, Alignment and Color open their own menu, under the `⋮` button.
   const moreRows = (id: string) => {
     const under = (open: () => void) => () => {
       open();
@@ -3775,17 +3343,14 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       </MenuItem>
     );
   };
-  // In the `⋮` menu the context's tools come first, then a divider, then the main tools.
   const MORE_ORDER = ['bold', 'italic', 'style', 'list', 'align', 'link', 'color', 'divider'];
   const moreContext = [...plan.more.context].sort((a, b) => MORE_ORDER.indexOf(a) - MORE_ORDER.indexOf(b));
-  // Preview comes after Section settings.
   const moreMain = [
     ...plan.more.fixed.filter((id) => id !== 'preview' && id !== 'guides'),
     ...(settingsShown ? ['settings'] : []),
     ...plan.more.fixed.filter((id) => id === 'guides'),
     ...plan.more.fixed.filter((id) => id === 'preview'),
   ];
-  // The ⋮ menu's groups, each after a divider: the context's tools, the main tools, the block's own menu, then View on site.
   const moreGroups = moreContext.length + moreMain.length + blockMenu.length;
 
   return (
@@ -3793,7 +3358,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       <span className="mo-visually-hidden" role="status" aria-live="polite">
         {selecting ? t.text.blocksSelected(picked.places.length) : ''}
       </span>
-      {/* The top edge of the text's box: it draws its own border and rounded corners, so the box's side lines start under it and never run past it when it sticks; no shadow. Stays at the top of the screen while scrolling through the text (under the safe area, as the top bar scrolls away). One row, 44 dp high: the text tools, a divider and the main tools; the `⋮` at its end has what does not fit (textBar.mjs). */}
       <Toolbar ref={toolbar} label={t.text.tools} className="mo-editor-tools mo-editor-tools-bar">
         <div ref={slideRow} className="mo-editor-tools-slide">
           {plan.bar.context.length > 0 && (
@@ -3814,8 +3378,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
                 label={t.text.more}
                 popup={!!moreAt || underMore}
                 onClick={(e) => {
-                  // A tap on the ⋮ while one of its rows' menus (Text style, Alignment, Color) is open closes that menu and does not open the ⋮
-                  // menu behind it; else it opens or closes the ⋮ menu, with none of the others open.
                   if (underMore) {
                     setKindsAt(null);
                     setAlignAt(null);
@@ -3841,7 +3403,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       >
         {moreLevel ? (
           <>
-            {/* The next level: back to the menu's rows (Left arrow too), then the submenu's rows. */}
             <MenuItem icon={rawIcon(changeToIcon)} back label={t.text.backToMenu(moreLevel.label)} onClick={() => setMoreLevel(null)}>
               {moreLevel.label}
             </MenuItem>
@@ -3897,7 +3458,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           </MenuItem>
         ))}
       </Menu>
-      {/* The site's colours (text-colors.mjs), each named in its colour, as it is in the text (its class), and "No color" in the text's own, last. */}
       <Menu popup="start" anchor={colorAt} label={t.text.color} onClose={() => setColorAt(null)}>
         {TEXT_COLORS.map((name) => (
           <MenuItem key={name} selected={active.includes(colorClass(name))} onClick={() => color(name)}>
@@ -3908,7 +3468,6 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
           <span className="mo-editor-on-surface">{t.text.noColor}</span>
         </MenuItem>
       </Menu>
-      {/* Text style: the heading levels the text may have, a divider, then the body sizes, Label and Quote; the rows that do not apply (a heading in a list item, a list or Quote in a heading) are hidden (styleMenu.mjs). */}
       <Menu
         popup="start"
         anchor={kindsAt?.at ?? null}

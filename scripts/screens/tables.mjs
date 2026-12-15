@@ -3,7 +3,6 @@ import { openEditor } from '../built-site.mjs';
 import { browser, problems, shots, site } from './support/context.mjs';
 import { barTools, onTestPage, pressInsert, pressMore, pressTool, saveOrClose } from './support/shared.mjs';
 
-/** A Table typed in the text: the table shows only its real header and cells (no "Next row", "Next column" or "Add row" element), the first cell is active (dotted line), the header row is a `th`, and rows and columns are added and deleted only from the contextual menu (add row above and below, add column before and after, delete row and column, each an icon button with a label), on a phone and a computer; when the cursor leaves, the table keeps the cells that were typed and the menu is gone. */
 async function checkInlineTable(width, height) {
   const label = `${width}px inline table`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -48,18 +47,15 @@ async function checkInlineTable(width, height) {
     await page.waitForTimeout(300);
   };
   const one = await state();
-  // One typed cell: a header row with one cell, nothing added around it.
   if (one.rows !== 1 || one.cells !== 1) problems.push(`${label}: expected 1 row of 1 cell, got ${one.rows} rows and ${one.cells} cells`);
   if (one.header !== 1) problems.push(`${label}: expected a header row of 1 th cell, got ${one.header}`);
   if (one.extra || one.faded) problems.push(`${label}: the table has "Next row", "Next column" or "Add row" in it`);
   if (one.outline !== 'dotted') problems.push(`${label}: the active cell has outline ${one.outline}, not dotted`);
-  // Row above and Row below are on a phone's bar, the column tools may be in its ⋮ (Insert block, Undo and Redo have their places).
   const tableTools = await barTools(page);
   for (const name of ['Add row above', 'Add row below', 'Add column before', 'Add column after'])
     if (!tableTools.names.includes(name)) problems.push(`${label}: the bar and its ⋮ have no "${name}"`);
   for (const name of ['Delete row', 'Delete column'])
     if ((await barTools(page)).names.includes(name)) problems.push(`${label}: "${name}" is offered for a one-cell table`);
-  // The menu makes the first column and the first body row of a one-cell table.
   await press('Add column after');
   const column = await state();
   if (column.cells !== 2) problems.push(`${label}: "Add column after" left ${column.cells} cells, not 2`);
@@ -76,7 +72,6 @@ async function checkInlineTable(width, height) {
       `${label}: expected 3 rows and 9 cells after "Add row above" and "Add column before", got ${more.rows} and ${more.cells}`,
     );
   if (more.extra || more.faded) problems.push(`${label}: the table has "Next row", "Next column" or "Add row" in it after adding`);
-  // Delete row and Delete column are on the bar when there is room, else in its ⋮ menu.
   const tools = await barTools(page);
   for (const name of ['Delete row', 'Delete column'])
     if (!tools.names.includes(name)) problems.push(`${label}: the bar and its ⋮ have no "${name}"`);
@@ -89,13 +84,10 @@ async function checkInlineTable(width, height) {
   if (less.rows !== 2 || less.cells !== 4)
     problems.push(`${label}: after the deletes expected 2 rows and 4 cells, got ${less.rows} and ${less.cells}`);
   await page.screenshot({ path: join(shots, `inline-table-${width}.png`) });
-  // Two typed body rows (they stay when the block is not active) for the stripes below.
   await press('Add row below');
   await page.keyboard.type('Row');
   await press('Add row below');
   await page.keyboard.type('More');
-  // The header's square corners never poke out past the box's rounded border: the box is a block that clips (overflow not visible) with a radius,
-  // and no table class collides with a Tailwind utility (display: inline-table made the box a table that did not clip).
   const box = await page.evaluate(() => {
     const e = document.querySelector('.mo-editor-inline-table-box');
     const c = getComputedStyle(e);
@@ -103,13 +95,11 @@ async function checkInlineTable(width, height) {
   });
   if (box.display !== 'block' || box.overflowX === 'visible' || box.overflowY === 'visible' || !(box.radius > 0))
     problems.push(`${label}: the table's box does not clip its header to the rounded corner (${JSON.stringify(box)})`);
-  // The gear has "Striped rows" (off), and turning it on gives every second body row a background that the others and the header do not have.
   const rowBg = () =>
     page.evaluate(() =>
       [...document.querySelectorAll('.mo-editor-inline-table-box tbody tr')].map((r) => getComputedStyle(r).backgroundColor),
     );
   const plain = await rowBg();
-  // The table's settings: the block's Edit, in the bar's ⋮ menu.
   await pressMore(page, 'Edit');
   const stripes = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').getByRole('switch', { name: 'Striped rows' });
   await stripes.waitFor({ timeout: 4000 }).catch(() => problems.push(`${label}: the table's settings have no "Striped rows" switch`));
@@ -123,12 +113,10 @@ async function checkInlineTable(width, height) {
   if (new Set(plain).size !== 1) problems.push(`${label}: rows have different backgrounds before "Striped rows" is on (${plain})`);
   if (striped.length < 2 || striped[0] === striped[1])
     problems.push(`${label}: with "Striped rows" on, the second body row has no background of its own (${striped})`);
-  // Back in the table: a click in its first cell makes the block active again.
   await page.locator('.mo-editor-inline-table-box th textarea').first().click();
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({
-    // The ghost copy of the tools that left is sliding out for a moment: it is not the bar's tools.
     menu: [...document.querySelectorAll('.mo-editor-tools [aria-label="Add row above"]')].filter(
       (b) => !b.closest('.mo-editor-tools-ghost'),
     ).length,
@@ -137,18 +125,15 @@ async function checkInlineTable(width, height) {
     cols: document.querySelectorAll('.mo-editor-inline-table-box thead th').length,
   }));
   if (after.menu || after.extra) problems.push(`${label}: the menu or an add element stays after the cursor left the table`);
-  // The added rows and columns are empty, so the table keeps only what was typed; the kept cells are the same on every redraw.
   if (after.rows < 1 || after.cols < 1)
     problems.push(`${label}: the table lost its cells after leaving (${after.rows} rows of ${after.cols})`);
   await page.close();
 }
 
-/** A Table's column alignment (375 and 1280 px): a column of numbers is right-aligned, header and cells, and a text column left, in the editor typed in place and on the built site (/blocks/); the bar's Align column left, Center column, Align column right and Align column automatically change the column of the active cell (the pressed one shown), and the choice is saved with the block (`columns`, a second save writes the same text). */
 async function checkTableAlign(width, height) {
   const label = `${width}px table alignment`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  // The built site: the demo's Table has a column of numbers (Editors) and text columns.
   const built =
     (await onTestPage(page, label)) &&
     (await page.evaluate(() => {
@@ -189,7 +174,6 @@ async function checkTableAlign(width, height) {
     await pressTool(page, name);
     await page.waitForTimeout(250);
   };
-  // The table is made with the menu (no Next row or Next column in it): Text | Number, and two rows under them.
   await page.keyboard.type('Text');
   await menu('Add column after');
   await page.keyboard.type('Number');
@@ -213,8 +197,6 @@ async function checkTableAlign(width, height) {
   if (!start(auto.textHead)) problems.push(`${label}: the editor's text column is not left-aligned (${auto.textHead})`);
   if (!end(auto.numberHead) || !end(auto.numberCell) || !end(auto.numberField))
     problems.push(`${label}: the editor's number column is not right-aligned (${JSON.stringify(auto)})`);
-  // The bar changes the column of the active cell.
-  // The pressed alignment: the bar's buttons (aria-pressed) on a computer, the rows of its ⋮ menu (aria-checked) on a phone.
   const bar = async () => {
     const { bar: buttons, more } = await barTools(page);
     return Object.fromEntries(
@@ -247,14 +229,12 @@ async function checkTableAlign(width, height) {
   await press('Align column automatically');
   if (!end((await aligns()).numberCell))
     problems.push(`${label}: Align column automatically did not bring back the right alignment of numbers`);
-  // Centre the text column and save: the choice is in the saved text, and a second save writes the same.
   await cellField(0, 0).click();
   await press('Center column');
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(300);
   const saved = async () => {
     const before = commits.length;
-    // A page with nothing changed has no Save to press: nothing is written a second time.
     if (!(await page.locator('button', { hasText: /^Save$/ }).count())) return [];
     await page
       .locator('button', { hasText: /^Save$/ })
@@ -272,7 +252,6 @@ async function checkTableAlign(width, height) {
   await page.close();
 }
 
-/** The Table's outer box has the same corner radius as a card (the Cards block's `.mo-card`: both read the theme's --mo-comp-elevated-card-container-shape), with its header clipped to it, on the built site at 375 and 1280 px. */
 async function checkTableRadius(width, height) {
   const label = `${width}px table radius`;
   const page = await browser.newPage({ viewport: { width, height } });

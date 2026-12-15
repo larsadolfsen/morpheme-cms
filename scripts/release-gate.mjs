@@ -1,21 +1,3 @@
-// The release gate (owner, 18 Nov 2026): `latest` is staged, and the Release PR is green, only when the `next` test version was built from
-// exactly the code being released AND staging runs that `next` version. It only checks: it never stages, approves or publishes anything.
-//
-//   node scripts/release-gate.mjs           in publish.yml, job `release`, step `stage`, before `npm stage publish --tag latest`
-//   node scripts/release-gate.mjs --check   in check.yml, job `release-gate`, on the Release PR (branch changeset-release/main) only
-//
-// Both run the same checks, in a checkout whose HEAD is the Release PR's merge commit (a pull_request run checks out the merge of the PR
-// into main, so HEAD^1 is the main commit that is about to be released; after the merge HEAD^1 is the same commit):
-//   (a) `npm view @morphemecms/cms@next gitHead` equals HEAD^1. The Release PR adds only the version and the changelog, so the `next` build
-//       of that main commit is the code that will be `latest`. It may also be an ancestor of HEAD^1 when every path changed since is
-//       on UNSHIPPED (docs, agent files, an empty changeset): such commits change nothing in the package, so the bytes staging ran are
-//       the bytes released (plan 2026-11-22-release-gate-unshipped-commits.md). Anything else, or any git error, blocks.
-//   (b) GET <STAGING_URL>/__staging/version answers 200 with the exact installed version as plain text (trimmed; written at build time by
-//       morpheme-staging). A static file proves the build and the deploy, not that pages render, so also:
-//   (c) GET <STAGING_URL>/ and GET <STAGING_URL>/editor/ each answer 200 (the editor may answer its sign-in page). Redirects are whatever
-//       fetch does by itself. Each failure is its own problem line naming the URL and the status.
-// The staging address is the repository variable STAGING_URL (Settings > Secrets and variables > Actions > Variables), for example
-// https://staging.example.com. It is not kept in the repository; an empty one fails the gate with a clear message.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +5,6 @@ export const PACKAGE = '@morphemecms/cms';
 export const VERSION_PATH = '/__staging/version';
 export const PAGE_PATHS = ['/', '/editor/'];
 
-/** Paths the package never ships. `package.json` `files` must not reach any of them (tested). Fails closed: a path not named blocks. */
 export const UNSHIPPED = ['docs/**', '.claude/**', '.agents/**', 'AGENTS.md', 'CLAUDE.md', '.changeset/*.md (empty front matter only)'];
 
 /**
@@ -153,20 +134,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let parent = '';
   try {
     parent = execFileSync('git', ['rev-parse', 'HEAD^1'], { encoding: 'utf8' }).trim();
-  } catch {
-    // Left empty: the gate fails with its message.
-  }
+  } catch {}
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const isAncestor = (head, tip) => {
     try {
       execFileSync('git', ['merge-base', '--is-ancestor', head, tip], { stdio: 'pipe' });
       return true;
     } catch (error) {
-      if (error.status === 1) return false; // not an ancestor; any other status is a git error and fails the gate
+      if (error.status === 1) return false;
       throw new Error(String(error.stderr || error.message).trim());
     }
   };
-  // `--no-renames` lists both names of a rename, so a move out of docs/ into src/ shows both.
   const changedFiles = (head, tip) =>
     git('diff', '--name-only', '--no-renames', '-z', head, tip)
       .split('\0')
@@ -176,7 +154,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         try {
           return { path, content: git('show', `${tip}:${path}`) };
         } catch {
-          return { path }; // deleted at the tip: blocks
+          return { path };
         }
       });
   const countAhead = (head, tip) => Number(git('rev-list', '--count', `${head}..${tip}`).trim());

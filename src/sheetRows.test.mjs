@@ -1,5 +1,3 @@
-// The rows of a sheet are the theme's list items (ListItem, or Option, which is one): no hand-made row class for a
-// choice in a sheet (optionClass, the theme's menu item class on a button).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

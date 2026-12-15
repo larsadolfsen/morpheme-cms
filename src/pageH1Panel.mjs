@@ -1,6 +1,3 @@
-// The preview's copy of the coloured H1 panel of a page (theme/layouts/PageLayout.astro): the heading and the text up to the first
-// H2 in one section (data-editor="h1-section"). Exposes setH1Panel, which makes, changes or takes away that panel in the page's
-// document, whatever the page on the site has. Depends on lib/text-sections.mjs (sectionClass); used by pagePreview.tsx.
 import { sectionClass } from '../lib/text-sections.mjs';
 
 /** Puts the page's header (the layout's `article > header`) in a panel with these settings (h1Section in lib/without-h1.mjs: a colour
@@ -16,7 +13,6 @@ export function setH1Panel(doc, settings, introHtml) {
     old.querySelector('[data-editor="intro"]')?.remove();
     old.replaceWith(...Array.from(old.childNodes));
   }
-  // The layout's header has no space above a panel with a background (PageLayout.astro), and the usual space without one.
   const background = Boolean(settings?.color);
   header.classList.toggle('mo-page-header', !background);
   header.classList.toggle('mo-flush-top', background);

@@ -1,8 +1,3 @@
-/**
- * Tests for the pages and posts read from their files' front matter.
- * Exposes test cases for `entriesOf`.
- * Depends on `node:test`, `node:assert/strict`, and `./entries.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { entriesOf } from './entries.mjs';

@@ -1,6 +1,3 @@
-// The arithmetic of the Lightbox (Lightbox.tsx, lightboxControl.ts), as pure functions so node --test can run them: which image the swipe track shows,
-// the next index and the count that is announced.
-
 /**
  * The index of the image a swipe track shows: its scroll position over the width of one image, rounded, kept among the images. The track of a
  * right-to-left page scrolls into negative positions: only the distance counts.
@@ -91,7 +88,6 @@ export function largestCopy(srcset) {
   return largest;
 }
 
-/** The width in pixels of the largest copy of an image: that of `largestCopy`, or its natural width when the srcset has none. */
 export function copyWidth(srcset, naturalWidth) {
   return largestCopy(srcset)?.width ?? naturalWidth;
 }
@@ -123,7 +119,6 @@ export function zoomLimit(naturalWidth, shownWidth) {
  */
 export function panned(start, delta, base, size, viewStart, viewSize) {
   if (!(size > viewSize)) return 0;
-  // The pans that leave the image's start edge at or before the viewport's start (the greatest) and its end edge at or after the viewport's end (the least).
   const most = viewStart - base;
   const least = viewStart + viewSize - (base + size);
   return Math.min(Math.max(start + delta, Math.min(least, start)), Math.max(most, start));
@@ -182,7 +177,6 @@ export const reanchored = (pan, scale, from, to) => pan + (from - to) * (1 - sca
  * @returns {number} The pan (px).
  */
 export function pinchPan(wanted, pivot, fraction, size, viewStart, viewSize) {
-  // The image's start edge is `pivot + pan - fraction * size`, its end edge that plus `size`: the pans that put them at the viewport's edges.
   const atStart = viewStart + fraction * size - pivot;
   const atEnd = viewStart + viewSize - (1 - fraction) * size - pivot;
   return Math.min(Math.max(wanted, Math.min(atStart, atEnd)), Math.max(atStart, atEnd));

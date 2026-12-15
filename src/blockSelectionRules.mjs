@@ -1,16 +1,7 @@
-/**
- * What selecting several blocks of a page decides, as plain functions: which blocks are selected (their places at the top level of the text),
- * what Hide or Show does to a mix of shown and hidden blocks, and which blocks a Remove or a Hide must leave alone (a block the template locks, or
- * the last shown one of a block the page must have: `stays`). Exposes `toggle`, `range`, `allOf`, `hideChoice` and `removeChoice`.
- * Used by MarkdownEditor.tsx (the page's blocks) through blockSelection.ts. Tested in blockSelectionRules.test.mjs.
- */
-
-/** The places with `place` added, or taken out when it is there, in the order of the text. */
 export function toggle(places, place) {
   return places.includes(place) ? places.filter((p) => p !== place) : [...places, place].sort((a, b) => a - b);
 }
 
-/** The places with every block from `from` to `to` (either way round) added; `blocks`: the places of all the blocks, in order. Without a known `from`, only `to`. */
 export function range(places, blocks, from, to) {
   const b = blocks.indexOf(to);
   if (b < 0) return places;
@@ -19,7 +10,6 @@ export function range(places, blocks, from, to) {
   return [...new Set([...places, ...blocks.slice(first, last + 1)])].sort((x, y) => x - y);
 }
 
-/** Every block (select all). */
 export const allOf = (blocks) => [...blocks];
 
 /**

@@ -1,4 +1,3 @@
-// Tests the width rule of check-side.mjs (side-width.mjs: widthProblem) and how it reads the text's classes from built HTML.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { textClasses, widthProblem } from './side-width.mjs';

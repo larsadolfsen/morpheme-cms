@@ -1,5 +1,3 @@
-// Tests for scripts/check-fast-plan.mjs: what `npm run check:fast` runs for a change.
-// Run: node --test scripts/check-fast-plan.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planFast, selectTests } from './check-fast-plan.mjs';

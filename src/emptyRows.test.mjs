@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { blockHtml } from '../lib/blocks.mjs';
 import { firstEmptyRow, leaveOut, withoutEmptyRows } from './emptyRows.mjs';
 
-// The blocks as the registry describes them: List and Expandable list have required rows, Gallery does not; Notice has no rows.
 const facts = {
   list: { key: 'items', required: true, name: 'List', word: 'row', items: 'rows' },
   expand: { key: 'items', required: true, name: 'Expandable list', word: 'row', items: 'rows' },

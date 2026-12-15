@@ -1,8 +1,3 @@
-// `npm run release:version`, run by the Release PR (changesets/action). The version is set when a feature starts
-// (docs/superpowers/plans/2026-11-19-version-at-feature-start.md): `changeset version` writes the notes and CHANGELOG.md, then this puts package.json's
-// version back to the number the feature set and renames the new CHANGELOG.md section to it. While no version is set (package.json equals the newest
-// CHANGELOG.md section, the last release), Changesets' own number stands. Then the release notes and the starter, as before.
-// `--root <dir>` runs it in another copy of the repository (a test); never committed or released from here.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

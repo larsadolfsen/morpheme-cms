@@ -1,14 +1,7 @@
-// What the "Image grid" shows and how its tag filter works, as pure functions (the script of theme/blocks/imagegrid/ only wires them): which
-// images, in which order and how many (`gridImages`), the tags to filter by, which images a choice of tags shows (an image shows only if it has
-// all the chosen tags), which tags a visitor can still add without an empty grid, and the chosen tags in the page's address (`#tags=sea,food`).
-// Used by view.ts, load.ts and the theme's script; node --test runs it (filter.test.mjs).
-
 /** @typedef {{ src: string; tags: string[] }} Tagged An image of the grid, with the slugs of its tags. */
 
-/** How many images a block shows when `Show at most` is empty. */
 export const DEFAULT_MAX = 100;
 
-/** The orders a block has, the first the default. */
 export const ORDERS = ['newest', 'oldest', 'library', 'random'];
 
 /** The month an image was uploaded in, "2026-10" (its folder, /images/uploads/<year>/<month>/), or '' outside such a folder. @param {string} src */
@@ -33,7 +26,6 @@ export function ordered(images, order = 'newest', random = Math.random) {
     }
     return list;
   }
-  // By month, newest first or oldest first; images of one month by name.
   const name = (a, b) => (a.src < b.src ? -1 : a.src > b.src ? 1 : 0);
   const month = (a, b) => (monthOf(a.src) < monthOf(b.src) ? -1 : monthOf(a.src) > monthOf(b.src) ? 1 : 0);
   return list.sort(order === 'oldest' ? (a, b) => month(a, b) || name(a, b) : (a, b) => month(b, a) || name(a, b));

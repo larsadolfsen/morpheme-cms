@@ -1,15 +1,3 @@
-// Contrast (WCAG 2.x AA) of every block's text, icons and control borders against what is painted behind them, on the
-// built site and in the editor (typed in place: resting, and each block selected), light and dark, on a phone and a
-// computer, with every installed theme. Run on the demo: npm run build && npm run check:contrast (in .morpheme/demo/site/:
-// node ../../../bin/morpheme.mjs check:contrast).
-//
-// A test page is made of the demo's Blocks page once on each section colour (surface, primary, secondary, tertiary), built
-// to a folder of its own, so every block and every variant of it that changes a colour is on one page. The site's pages
-// (home, contact, about …) are scanned too. Each text, icon and outlined control gets its computed colour against the
-// effective background: the backgrounds of its ancestors, composited over each other (alpha handled) down to the page's.
-// 4.5:1 for text, 3:1 for large text (24 px, or 18.66 px bold), icons and the border of a control (outlined button, field).
-// A background that is an image or a gradient cannot be read: the pair is listed as "manual", never as a failure.
-// The focus ring of every control is M3's focus indicator colour against what is behind the control (3:1). Placeholders and disabled controls: placeholders are checked (4.5:1), disabled controls are exempt (WCAG 1.4.3).
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,9 +14,6 @@ import { statementOf, statementPlace } from './theme-statement.mjs';
 
 const ROOT = `${process.cwd()}/`;
 const PAGE = 'src/content/pages/contrast-test.md';
-// CONTRAST_SECTIONS=surface,tint,accent: the section colours of an older version (v0.16.0 has no primary, secondary or tertiary).
-// CONTRAST_TARGET_ONLY=1 (the command `morpheme accessibility`): only the target size of each interactive part, which is all the file holds (colour is the site owner's, not the theme's).
-// It reads one section colour and the light scheme, the editor at rest, and skips text, icons, edges, focus ring and placeholder, so it ends in minutes.
 const TARGET_ONLY = process.env.CONTRAST_TARGET_ONLY === '1';
 const SECTIONS = process.env.CONTRAST_SECTIONS
   ? process.env.CONTRAST_SECTIONS.split(',')
@@ -40,12 +25,9 @@ const SIZES = [
   [1280, 900],
 ];
 const SCHEMES = TARGET_ONLY ? ['light'] : ['light', 'dark'];
-// CONTRAST_THEMES=saturn,mercury: only these themes (default: the theme in use, and with --all every installed theme).
 const all = process.argv.includes('--all');
 const themes = process.env.CONTRAST_THEMES ? process.env.CONTRAST_THEMES.split(',') : all ? installedThemes() : [activeTheme()];
 const reportFile = process.env.CONTRAST_REPORT;
-// CONTRAST_DENSITY=-1: the editor is checked at Small density, data-density on <html>. -2 and -3 (a theme's own step, which no editor setting
-// offers yet) are forced on the site and in the editor through --mo-sys-density-base, so the denser parts keep their colours too.
 const density = process.env.CONTRAST_DENSITY;
 const setDensity = (d) => {
   const root = document.documentElement;
@@ -53,7 +35,6 @@ const setDensity = (d) => {
   else root.style.setProperty('--mo-sys-density-base', d);
 };
 
-/** Browser side (a string for page.evaluate): scans `root` and gives one record per pair of colours. */
 const scan = `(root) => {
   const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   // A CSS colour as [r, g, b, a] (the browser's own parsing: rgb(), oklch(), color-mix() … all come out as pixels).
@@ -255,9 +236,6 @@ const scan = `(root) => {
   return records;
 }`;
 
-/** The page's records, as the unique pairs with how often each one is on the page. */
-/** Material 3's text/ground pairs by role (owner, 21 Nov 2026: text on its own on-colour is readable by design, so the scan only checks that the pairing is right):
- *  [text role, ground roles]. Only text and icons are left out; edges, placeholders and any text on another ground are still measured. */
 const PAIRED = [
   ...['primary', 'secondary', 'tertiary', 'error'].flatMap((c) => [
     [`on-${c}`, [c]],
@@ -287,7 +265,6 @@ const PAIRED = [
 ];
 let pairs = new Set();
 let pairedSkipped = 0;
-/** The pairs of the page's own roles, as `fg|bg` in the scan's hex, read in the page (a role's value is the same in a section, which only maps roles to roles). */
 async function loadPairs(page) {
   const list = await page.evaluate((table) => {
     const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -336,8 +313,6 @@ function unique(records, view) {
   return [...map.values()];
 }
 
-// The test page: the Blocks pages on each section colour, one after the other.
-// (The site's own Blocks pages if it has them, else the demo's, which the package carries: a site is not the demo.)
 const siteBlocks = join(ROOT, 'src/content/pages/blocks.md');
 const sitePages = join(ROOT, 'src/content/pages');
 const hasComponentPages = existsSync(sitePages) && readdirSync(sitePages).some((f) => /^blocks-.+\.md$/.test(f));
@@ -346,7 +321,6 @@ const body = hasComponentPages
   : existsSync(siteBlocks)
     ? readFileSync(siteBlocks, 'utf8').replace(/^---[\s\S]*?---\n/, '')
     : demoBlocksTestBody();
-// Every kind of button the block offers, whatever the Blocks page shows.
 const kinds = `## Button kinds\n\n${blockHtml('buttons', {
   items: ['filled', 'tonal', 'outlined', 'text'].map((kind) => ({
     label: kind,
@@ -356,7 +330,6 @@ const kinds = `## Button kinds\n\n${blockHtml('buttons', {
     icon: 'arrow_forward',
   })),
 })}\n`;
-// A section runs from its marker to the next H1 or H2, so each heading gets the marker.
 const on = (c) => `${body}\n${kinds}`.replace(/^(#{1,2} )/gm, `<div data-section="${c}"></div>\n\n$1`);
 const testPage = `---\ntitle: "Contrast test"\ndescription: "Made by check:contrast, never saved."\n---\n\n${SECTIONS.map(on).join('\n\n')}\n`;
 
@@ -376,12 +349,8 @@ const manualSeen = new Set();
 const started = Date.now();
 const themeFile = join(ROOT, 'src/data/theme.json');
 const themeBefore = readFileSync(themeFile, 'utf8');
-/** Waits until nothing is animating or transitioning: a pair read halfway through a transition is a colour between two (8 failures at 375 px light on 21 Nov 2026,
- *  colours halfway between a section's two colours, gone on a second run), so every scan waits for `document.getAnimations()` to finish first. */
 async function settled(page) {
   await page.evaluate(async () => {
-    // An animation that never ends (a loading indicator) is not waited for, and no wait lasts longer than 3 s.
-    // Nor one tied to a scroll position (a carousel's items): it has no end in time.
     const finite = (a) =>
       a.effect?.getComputedTiming().endTime !== Infinity && !(typeof ScrollTimeline === 'function' && a.timeline instanceof ScrollTimeline);
     const until = Date.now() + 3000;
@@ -408,7 +377,6 @@ try {
           for (const [width, height] of SIZES) {
             const phone = width < 600;
             const ctx = { viewport: { width, height }, colorScheme: scheme, hasTouch: phone, isMobile: phone, locale: 'en-US' };
-            // The site.
             const page = await browser.newPage(ctx);
             await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' }).catch(() => {});
             for (const path of pages) {
@@ -418,7 +386,6 @@ try {
                 content: '*,*::before,*::after{transition:none!important;animation:none!important}',
               });
               if (density && Number(density) < -1) await page.evaluate(setDensity, density);
-              // Scrolled through once (what fades in when seen has faded in), and every fold open, so what is inside is read too.
               await page.evaluate(async () => {
                 for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
                   scrollTo(0, y);
@@ -434,9 +401,7 @@ try {
               results.push(...unique(records, `${theme} site ${scheme} ${width}${path === '/contrast-test/' ? '' : ` ${path}`}`));
             }
             await page.close();
-            // The theme's parts are measured on the site (the UI components page and the site's pages); the editor's own drawing is not the theme's.
             if (TARGET_ONLY) continue;
-            // The editor, typed in place: at rest, then each block selected.
             const editor = await browser.newPage(ctx);
             editor.on('pageerror', () => {});
             await openEditor(editor, site);
@@ -446,7 +411,6 @@ try {
             await editor.addStyleTag({
               content: '*,*::before,*::after{transition:none!important;animation:none!important}',
             });
-            // The editor opens slowly now and then (fonts and photos from hosts that answer late): once more, rather than a scan of nothing.
             if (!(await editor.$('.ProseMirror'))) {
               await editor.reload();
               await editor.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 120_000 });
@@ -485,8 +449,6 @@ try {
 
 const failed = results.filter((r) => !r.manual && r.ratio < r.min);
 
-// A theme's values are measured, never judged (lib/accessibility.mjs, `kindOf`; spec 2026-11-25-themes-classified-design.md): each theme gets its checks and its score, printed
-// here. With CONTRAST_WRITE=1 (the command `morpheme accessibility`) the result is written to the theme's accessibility.json; a partial run (CONTRAST_SECTIONS) never writes.
 const version = JSON.parse(readFileSync(join(fileURLToPath(new URL('..', import.meta.url)), 'package.json'), 'utf8')).version;
 const summaries = [];
 for (const theme of themes) {
@@ -504,8 +466,6 @@ const manual = results.filter((r) => r.manual);
 const checked = results.filter((r) => !r.manual);
 if (reportFile) writeFileSync(reportFile, JSON.stringify(results, null, 1));
 
-// Failures grouped by cause: the block, its design (card, button …), the section colour, the part and the colours, with the
-// views each is in (the full list of pairs is in the file CONTRAST_REPORT names).
 const design = (v) =>
   v
     .split(/\s+/)

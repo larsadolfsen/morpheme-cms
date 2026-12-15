@@ -8,11 +8,9 @@ export const theme: Messages['theme'] = {
   closeMenu: 'Luk menu',
   subpagesOf: (label) => `Undersider til ${label}`,
   close: 'Luk',
-  /** The action bar at the bottom of a phone's screen (ActionBar.astro), for screen readers. */
   actions: 'Handlinger',
   cookies: 'Cookies',
   cookieSettings: 'Cookieindstillinger',
-  /** The footer's colour scheme setting (Footer.astro): the group's name, and its three choices; Auto follows the system. */
   colorScheme: 'Farvetema',
   schemeLight: 'Lys',
   schemeAuto: 'Auto',

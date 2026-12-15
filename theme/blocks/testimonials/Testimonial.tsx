@@ -1,11 +1,3 @@
-// One testimonial, word for word, on an outlined card (Card.tsx in ../../ui/, .mo-block-testimonials__testimonial in ../blocks.css): the
-// standard block "Testimonials" (Slider.tsx, List.tsx), and a site's own testimonials (this site's front page). A long
-// text is cut after seven lines with a "Read more" button that unfolds it in place: on the site by script.ts (only with
-// JavaScript; without it the whole text is shown), in the editor here. `full` always shows everything, with the anchor the testimonials page has it by. Its
-// tags (none unless shown) are chips (Chip), each a link to the tag's page when it has one. `short` shows the first two lines and
-// links to the whole text on the testimonials page. "Read more" and "Show less" are the block's shared texts. Before
-// the name its image, round, or without one the theme's mark, with the name's first letter as `data-initial` for a
-// theme that shows it (the standard theme's and Material's avatars; a theme with a logo as its mark leaves it out).
 import { useLayoutEffect, useRef, useState } from 'react';
 import Card from '@theme/ui/Card';
 import { Svg } from '@morphemecms/cms/src/icon';
@@ -29,7 +21,6 @@ export default function Testimonial({
   className?: string;
 }) {
   const onSite = useOnSite();
-  // In the editor: whether it is unfolded, and whether its text is cut (measured once it is drawn).
   const [open, setOpen] = useState(false);
   const [cut, setCut] = useState(true);
   const text = useRef<HTMLQuoteElement>(null);
@@ -77,7 +68,6 @@ export default function Testimonial({
               ? {
                   maxHeight: 'calc(1.625em * 7)',
                   overflow: 'hidden',
-                  // Faded at the bottom only when it is cut.
                   ...(cut ? { maskImage: 'linear-gradient(to bottom, #000 55%, transparent)' } : {}),
                 }
               : undefined

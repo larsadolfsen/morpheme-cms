@@ -1,6 +1,3 @@
-// The logic of `check:m3-render` (scripts/check-m3-render.mjs), with no browser, so it is tested alone (scripts/check-m3-render.test.mjs): the Material 3 values
-// of a sample read from the token copy (docs/m3-tokens/) and docs/m3-tokens/printed.json, the comparison with what the browser measured, and the allowlist
-// (scripts/m3-render.allow.mjs). Plan: docs/superpowers/plans/2026-11-21-0-19-5-measured-m3-check.md, section 2.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const COPY = join(root, 'docs/m3-tokens');
 
-/** One pixel of tolerance on sizes (the plan); a colour must be the role. */
 export const TOLERANCE = 1;
 
 const cache = new Map();
@@ -24,7 +20,6 @@ export function loadSet(set, dir = COPY) {
   return cache.get(key);
 }
 
-/** The token's value in `mode` (light or dark), the Expressive one where the token has both (skill material-3). */
 export function value(token, mode = 'light') {
   if (!token) return undefined;
   const side = token.expressive ?? token.resolved;
@@ -32,13 +27,11 @@ export function value(token, mode = 'light') {
   return v;
 }
 
-/** A length, size, opacity, weight or other plain number of a token, or undefined. */
 export function num(token, mode) {
   const v = value(token, mode)?.value;
   return typeof v === 'number' ? v : undefined;
 }
 
-/** A shape: a number of dp, or `full` for a circular corner. */
 export function shape(token, mode) {
   const v = value(token, mode);
   if (!v) return undefined;
@@ -46,20 +39,17 @@ export function shape(token, mode) {
   return typeof v.value === 'number' ? v.value : undefined;
 }
 
-/** A typography token's four numbers. */
 export function type(token, mode) {
   const v = value(token, mode)?.value;
   if (!v || typeof v !== 'object') return undefined;
   return { fontSize: v.fontSize?.value, lineHeight: v.lineHeight?.value, fontWeight: v.fontWeight, tracking: v.fontTracking?.value };
 }
 
-/** The colour role a colour token ends in (`md.sys.color.on-primary` -> `on-primary`). */
 export function role(token) {
   const hit = token?.chain?.find((c) => c.startsWith('md.sys.color.'));
   return hit ? hit.slice('md.sys.color.'.length) : undefined;
 }
 
-/** The first token of the sets (in order) that has the name. */
 export function find(sets, name) {
   for (const s of sets) {
     const t = loadSet(s).get(name);
@@ -68,25 +58,18 @@ export function find(sets, name) {
   return undefined;
 }
 
-/** The names of the colour roles. */
 export const roleNames = () => [...loadSet('md.sys.color').keys()];
 
-/** The values Material 3 prints only on a page (docs/m3-tokens/printed.json). */
 export function printed(file = join(COPY, 'printed.json')) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).values : [];
 }
 
-// ---- What each family of samples is, in Material 3's words ----
-
-/** Our button sizes are Material 3's (xsmall, small the default, medium, large, xlarge), one for one. */
 export const BUTTON_SIZE = { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large', xlarge: 'xlarge' };
-/** Our icon button sizes: `small` is the default one, the others have Material 3's names. */
 export const ICON_BUTTON_SIZE = { xsmall: 'xsmall', small: 'small', medium: 'medium', large: 'large', xlarge: 'xlarge' };
 
 const has = (m, c) => m.classes.includes(c);
 const pick = (m, prefix, list, fallback) => list.find((s) => has(m, `${prefix}${s}`)) ?? fallback;
 
-/** What a measured root is: `{ family, sets, kind, state, label }`, or undefined when no family measures it. `m`: what the page measured (see `measure` in check-m3-render.mjs). */
 export function resolve(m) {
   const state = [m.disabled && 'disabled', m.selected === true && 'selected', m.selected === false && 'unselected'].filter(Boolean);
   const kindOf = (k) => ['filled', 'tonal', 'elevated', 'outlined'].find((x) => has(m, `mo-is-${x}`)) ?? k;
@@ -130,8 +113,6 @@ export function resolve(m) {
   }
   if (m.root === 'mo-card') {
     const kind = kindOf('outlined');
-    // A selected card (`mo-is-selected`): Cards, Specs prints no selected container colour for any kind, and Selection only says "a change in
-    // surface color" with no role, so its colour is not compared with the resting container (as for any state).
     return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state: has(m, 'mo-is-selected') ? [...state, 'selected'] : state };
   }
   if (m.root === 'mo-fab' || m.root === 'mo-extended-fab') {
@@ -157,7 +138,6 @@ export function resolve(m) {
   return undefined;
 }
 
-/** Samples whose own tokens restyle the components inside them (a button in a split button, a text field in a picker): measured when their own family has an adapter. */
 export const RESTYLES = [
   'md.comp.split-button',
   'md.comp.button-group',
@@ -173,7 +153,6 @@ export const RESTYLES = [
   'md.comp.tabs',
 ];
 
-/** The roots (a class) the page looks for, and the mark's family each must stand under. The mark is a prefix of the family's set names, or `none`. */
 export const ROOTS = {
   'mo-button': 'md.comp.button',
   'mo-icon-button': 'md.comp.icon-button',
@@ -220,15 +199,11 @@ export const ROOTS = {
   'mo-time-picker': 'md.comp.time-picker',
 };
 
-/** A mark agrees with a root's family: equal, or a more exact set of it (`md.comp.sheet.bottom` stands for `md.comp.sheet`). */
 export const agrees = (mark, family) => mark === family || mark.startsWith(`${family}.`) || family.startsWith(`${mark}.`);
-
-// ---- What to compare ----
 
 const NUMERIC = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= TOLERANCE;
 const round = (n) => (typeof n === 'number' ? Math.round(n * 100) / 100 : n);
 
-/** The checks of one sample: `{ attr, got, want, token, color? }`, from what the page measured (`m`), what the sample is (`r`) and the mode. Colours: `got` and `want` are roles. */
 export function expectations(m, r, mode = 'light') {
   const out = [];
   const add = (attr, got, want, token, extra = {}) => {
@@ -285,9 +260,6 @@ export function expectations(m, r, mode = 'light') {
     corner('container.shape', m.radius, sh);
     if (r.kind === 'outlined') length('outline.width', m.border.w, 'outlined.outline.width');
     if (live) {
-      // An outlined button, unselected: M3 prints no container colour for it (Buttons, Specs, Color: only the outline and the label), and
-      // docs/m3-tokens/md.comp.button.outlined.json has `selected.container.color` and `selected.disabled.container.color` but no
-      // unselected container colour. The fallback to the shared md.comp.button unselected container (surface-container) would be wrong for it.
       const outlinedOff = r.kind === 'outlined' && sel === 'unselected' && toggled;
       if (!outlinedOff && (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind)))
         colour('container.color', m.bgRoles, toggled ? `${sel}.container.color` : 'container.color');
@@ -341,7 +313,6 @@ export function expectations(m, r, mode = 'light') {
   return out;
 }
 
-/** Compares what the page measured (`m`) with Material 3's: the differences of one sample in one mode, `{ id, attr, got, want, token }`. */
 export function compare(m, r, mode) {
   const found = [];
   for (const e of expectations(m, r, mode)) {
@@ -355,7 +326,6 @@ export function compare(m, r, mode) {
   return found;
 }
 
-/** The set a token name belongs to: the longest prefix that is a set of the copy. */
 function setOf(token) {
   const parts = token.split('.');
   for (let i = parts.length - 1; i >= 3; i--) {
@@ -365,10 +335,8 @@ function setOf(token) {
   return parts.slice(0, 4).join('.');
 }
 
-/** The key of a difference, as the allowlist names it. */
 export const keyOf = (f) => [f.set, f.attr, f.mode ?? '', `got=${f.got}`, `want=${f.want}`].join('|');
 
-/** Counts differences by key: `Map<key, { finding, count, examples }>`; `where`: how to name the sample where it stood. */
 export function tally(list, where) {
   const map = new Map();
   for (const f of list) {
@@ -381,7 +349,6 @@ export function tally(list, where) {
   return map;
 }
 
-/** The allowlist against what was found: `{ unlisted, stale, bad }` (differences not listed, entries that no longer differ, entries without a class or a batch/reason). */
 export function judge(found, allow) {
   const listed = new Map(allow.map((a) => [keyOf(a), a]));
   const unlisted = [...found.keys()].filter((k) => !listed.has(k));
@@ -390,7 +357,6 @@ export function judge(found, allow) {
   return { unlisted, stale, bad };
 }
 
-/** The component batches of 0.19.5 (the plan's list); an entry of class `fix` names one of them. */
 export const BATCHES = [
   'buttons',
   'icon buttons',
@@ -405,7 +371,6 @@ export const BATCHES = [
   'the rest',
 ];
 
-/** The batch a set belongs to (the component batches of the plan). */
 export function batchOf(set) {
   const s = set.replace(/^md\.comp\./, '');
   if (/^(button|split-button|button-group|segmented)/.test(s)) return 'buttons';

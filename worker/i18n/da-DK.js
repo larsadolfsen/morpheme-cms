@@ -1,7 +1,4 @@
-// The Danish of the Worker's messages to the owner and of its commit messages: the English text as written in the code, as the key.
-// Exposes daDK (read by worker/say.js). No dependencies, so the Worker can use it.
 export const daDK = {
-  // The sign-in (worker/oauth.js).
   'GitHub login is not set up yet (GITHUB_CLIENT_ID/SECRET are missing).':
     'GitHub-login er ikke sat op endnu (mangler GITHUB_CLIENT_ID/SECRET).',
   'Unknown login.': 'Ukendt login.',
@@ -10,7 +7,6 @@ export const daDK = {
   'Login failed: {reason}': 'Login mislykkedes: {reason}',
   'Back to the editor': 'Tilbage til editoren',
   'Signing in…': 'Logger ind…',
-  // The assistants' sign-in (worker/mcp-oauth.js).
   'This sign-in can’t be finished': 'Loginet kan ikke gennemføres',
   'Assistants are not set up on this site yet.': 'Assistenter er ikke sat op på denne hjemmeside endnu.',
   'This assistant isn’t known here, or its return address doesn’t match. Connect it again from the assistant.':
@@ -31,12 +27,9 @@ export const daDK = {
   'The consent page sent no request to answer.': 'Godkendelsessiden sendte ingen forespørgsel at svare på.',
   'This browser did not keep the sign-in. Connect it again from the assistant.':
     'Denne browser beholdt ikke login. Forbind igen fra assistenten.',
-  // The page on the editor's old address (worker/editor-host.js). {address} is the link to the new address.
   'The editor has moved': 'Editoren er flyttet',
   'The editor has moved to {address} …': 'Editoren er flyttet til {address} …',
-  // The commit of the scheduled pages and posts (worker/publish.js, lib/scheduled.mjs).
   'Publish scheduled: {names}': 'Udgiv planlagt: {names}',
-  // The commit of an autosaved draft that was saved to git (worker/autosave.js). {name} is the page file's path.
   'Draft: {name}': 'Kladde: {name}',
   'Move {count} scheduled to waiting versions': 'Flyt {count} planlagte til ventende versioner',
   'blog post': 'blogindlæg',
