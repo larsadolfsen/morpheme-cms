@@ -4,15 +4,39 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 
 ## Guarantees
 
-- **Name:** the heading right above the block names the list of cards, with `aria-labelledby`. The block stores no name of its own
-- **Link card:** a card with a `url` has the link role and is one tab stop. Enter follows the link
-- **Action area:** in a block with `moreText`, the card has no role, and its text button is the tab stop
-- **Container:** a card without a `url` has no role and isn't a tab stop. Its buttons are, in order
-- **Images:** an image's alt text is its `description`. An image marked `decorative` gets an empty `alt`, which screen readers skip. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
-- **Contrast:** the base theme meets WCAG 2.2 AA for the card's container, text, and outline colors. If you make a theme, keep the same contrast, and a visible focus indicator on every card with a `url`
+- **Name:** the heading right above the block names the list of cards, with `aria-labelledby`. The block doesn't store a name of its own
+- **Actionable card:** a card with a `url` has the link role. It's one tab stop, and Enter follows the link
+- **Non-actionable card:** a card without a `url` is purely a container, so it has no role and isn't a tab stop. Every button in it is a tab stop, in order
+- **Action area:** in a block with `moreText`, the card has no role. Its text button is the tab stop
+- **Images:** the alt text of an image is its `description`. A decorative image gets an empty `alt`, so screen readers skip it. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
+
+## Keep it when you extend it
+
+A block built on the card keeps these guarantees when it follows these rules:
+
+1. Use the card's classes and markup, so the roles and tab stops come with them
+2. Name the list with the heading right above the block
+3. Put a link on the whole card or buttons inside it, never both
+4. Give every image its alt text, or mark it decorative. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
+
+```html
+<li>
+  <div class="mo-filled-card mo-block-cards__card">
+    <div class="mo-filled-card__body">
+      <div class="mo-filled-card__headline">Ada Lovelace</div>
+    </div>
+    <div class="mo-filled-card__actions">
+      <a class="mo-button mo-is-text" href="/team/ada/">Read more</a>
+    </div>
+  </div>
+</li>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
 - [Accessibility](https://m3.material.io/components/cards/accessibility) of cards in Material 3
 

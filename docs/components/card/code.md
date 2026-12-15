@@ -1,6 +1,6 @@
 # Card
 
-The markup, classes, and tokens of a card
+The markup, classes, and tokens of a card, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -54,15 +54,93 @@ A card in a block with `moreText` set to "Read more":
 
 Each variant page has the full markup and the tokens a theme fills.
 
+## Use a card in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes, and its CSS is scoped to its own blocks. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Save a block with a card `componentType`, or let the site read one from a content type with `source`. See [Data](data.md)
+2. Render each entry with the card's classes, as in the markup above
+3. Put any extra style in a class of the app's own block, and read only `--mo-` tokens in it
+
+## Use a card in a theme
+
+A theme changes a card by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the variant, from its page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-outlined-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+  --mo-comp-outlined-card-outline-color: var(--mo-sys-color-primary);
+}
+```
+
+## Build a block on the card
+
+A new block can reuse the card's classes, so every theme styles it. A team member block is an app block that stores people as entries and shows each one as a filled card.
+
+1. Create the app's block folder, `src/apps/team/blocks/team-member/`
+2. Store the block as an `ItemList` whose entries are `Person` items. The card reads `name`, `description`, and `image`, so the role goes in `description`:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "t7k2",
+  "componentType": "FilledCard",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "@id": "e9p1",
+      "position": 1,
+      "item": {
+        "@type": "Person",
+        "name": "Ada Lovelace",
+        "description": "Founder",
+        "image": { "@id": "m5c8" },
+        "url": "/team/ada/"
+      }
+    }
+  ]
+}
+```
+
+3. Render each entry with the filled card's classes, and a class of the block's own for anything extra:
+
+```html
+<h2 id="team">Team</h2>
+<ul class="mo-block-cards mo-block-team" aria-labelledby="team">
+  <li>
+    <a class="mo-filled-card mo-block-cards__card" href="/team/ada/">
+      <div class="mo-filled-card__body">
+        <div class="mo-filled-card__headline">Ada Lovelace</div>
+        <div class="mo-filled-card__supporting mo-block-team__role">Founder</div>
+      </div>
+    </a>
+  </li>
+</ul>
+```
+
+```css
+.mo-block-team__role {
+  color: var(--mo-sys-color-on-surface-variant);
+}
+```
+
+4. Name the templates the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
+- [Apps](../../develop/apps.md), for what an app adds and how its code runs
+- [Themes](../../develop/themes.md), for how a theme sets tokens
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/cards/specs) of cards in Material 3
 
 ## What's missing
 
-None.
+- The file names inside an app's `blocks/<type>/` folder, and how a block declares the templates it may go on
 
 ## Open questions
 

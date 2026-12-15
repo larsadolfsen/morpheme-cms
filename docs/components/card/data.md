@@ -2,35 +2,50 @@
 
 What a card stores and reads: its names, values, and fields
 
-## Names and values
+A card block is one `ItemList` document. This page lists every name it stores and the fields a card reads.
+
+## Block
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `ElevatedCard`, `FilledCard`, or `OutlinedCard` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `cardMedia` | `Thumbnail`, a small avatar, or `Image`, the full image | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `moreText` | The label of the text button that opens each card's `url`, like `Read more` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `columnSpan` | How many grid columns each card spans, like `4` or `2`. The default is `4` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `breakpoints` | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `shield` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `divider` | On the `ListItem`: a line above the entry's buttons | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `name` | On the `item`: the headline, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `disambiguatingDescription` | On the `item`: the subhead, one short line | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | On the `item`: the supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `image` | On the `item`: a reference to a media record, like `{ "@id": "m1fa" }` | schema.org, [Thing](https://schema.org/Thing) |
-| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `url` | On the `item`: a path, like `/speed/` | schema.org, [Thing](https://schema.org/Thing) |
-| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `@type` | Text | Yes | `ItemList` |
+| `@id` | ID | Yes | A short ID from the editor, like `b4m9`. It never changes, and it's also the `id` column |
+| `componentType` | Text | Yes | `ElevatedCard`, `FilledCard`, or `OutlinedCard` |
+| `itemListElement` | List of `ListItem` | One of this or `source` | The entries, in order |
+| `source` | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/` |
+| `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
+| `cardMedia` | Text | No | `Thumbnail`, a small avatar, or `Image`, the full image |
+| `moreText` | Text | No | The label of the text button that opens each card's `url`, like `Read more` |
+| `columnSpan` | Number | No | How many grid columns each card spans. The default is `4` |
+| `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
+
+The `type` column of the block's row is `ItemList`. See [Rows](../../foundations/data-model.md#rows) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+
+## Entry
+
+Every entry is a `ListItem` with an `item` that holds its content.
+
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `@type` | `ListItem` | Text | Yes | `ListItem` |
+| `@id` | `ListItem` | ID | Yes | A short ID, like `e1a7` |
+| `position` | `ListItem` | Number | Yes | The entry's place in the list, starting at `1` |
+| `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
+| `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `shield` |
+| `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
+| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `divider` | `ListItem` | Boolean | No | A line above the entry's buttons |
+| `name` | `item` | Text | See below | The headline, as plain text |
+| `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |
+| `description` | `item` | Text | No | The supporting text, as plain text |
+| `image` | `item` | Reference | See below | A reference to a media record, like `{ "@id": "m1fa" }` |
+| `video` | `item` | `VideoObject` | See below | The video |
+| `url` | `item` | Path | No | A path, like `/speed/` |
+| `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
+
+An `item` needs at least one of `name`, `image`, or `video`.
 
 ## Example
 
@@ -105,6 +120,8 @@ A card whose `item` has only an `image` or a `video` shows only its media. Set `
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Saving](../../develop/data.md#saving), for how a block is saved
+- [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
 
 ## What's missing
 
