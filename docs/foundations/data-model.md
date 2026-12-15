@@ -291,7 +291,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-two fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -306,6 +306,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `nesting` | On the `menu` global: how a page's sub-pages show, `DrillDown`, `FoldOut`, or `Panel` | schema.org has no field for how a menu shows its levels |
 | `tabs` | On the `menu` global: `Header` or `Rail`, where its top-level items show as tabs | schema.org has no field for how a menu groups its items |
 | `openFrom` | On the `menu` global: `Left` or `Right`, the side the modal navigation rail opens from on a compact window | schema.org has no field for the side a menu opens from |
+| `scrollEffect` | On a block: how it moves as the page scrolls, `None`, `Reveal`, or `Parallax` | schema.org has no field for how an element moves on scroll |
+| `readingProgress` | On the header: `true` shows a bar that fills as the page scrolls | schema.org has no field for how the header behaves on scroll |
 | `scrollBehavior` | On the header: how it behaves when the page scrolls, `Sticky`, `Static`, or `HideOnScroll` | schema.org has no field for how an element behaves on scroll |
 | `lightbox` | On the `ItemList`: `true` opens an entry's image full size in a full-screen dialog when a visitor chooses it, with the other entries' images one swipe away | schema.org has no field for how a list opens its images |
 | `sidebar` | On a template: `true` when its pages can show the sidebar | schema.org has no field for where a page may show an aside |

@@ -6,6 +6,7 @@ What a text field's markup and keys do for people who use a screen reader, a key
 
 - **Name:** a text field's name is its label. A trailing icon button has its own name, like "Show password" or "Hide password"
 - **Messages:** supporting text comes before error text in what a screen reader reads. An error message has the `alert` role
+- **Errors after use:** a field shows its error only after the visitor has used it, with the CSS `:user-invalid`, not while the page loads. Required-field feedback follows the same rule
 - **Keys:** Tab moves to the field
 - **Forced colors:** under `forced-colors: active`, a text field keeps its outline or its bottom line in `CanvasText`, its error state shows the error icon and text, and the focus ring is `Highlight`
 

@@ -202,6 +202,7 @@ The site, as JSON in the `data` column of its row:
 
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
 - **Colors and tokens:** `colorSource` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes them into each page's `<head>` as CSS custom properties
+- **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
 - **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
 

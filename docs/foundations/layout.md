@@ -57,7 +57,7 @@ Most components place their entries on the column grid, which has 4 columns at c
 
 ## Breakpoints
 
-Compact comes first. The block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, and `numberOfItemsShown` set what a compact window shows, and `breakpoints` holds only the changes. A change starts at its breakpoint and holds for every larger one until a later change replaces it.
+Compact comes first. The block's `componentType`, `columnSpan`, `cardMedia`, `listMedia`, `scrollEffect`, and `numberOfItemsShown` set what a compact window shows, and `breakpoints` holds only the changes. A change starts at its breakpoint and holds for every larger one until a later change replaces it.
 
 In the example at the top of this page:
 
@@ -69,7 +69,7 @@ The data stays the same, because every component reads the same entries.
 
 ### Header, footer, and sidebar
 
-The header, footer, and sidebar globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that window size up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
+The header, footer, and sidebar globals, and the menu, have `breakpoints` too, with the same rule: compact is the base, and `breakpoints` holds only the changes. A change can set the global's `componentType` and its `text`, and the header's `scrollBehavior` and `readingProgress`. On the menu, a change can set `nesting`, `tabs`, and `openFrom`. A change to `text` replaces the whole text from that window size up, so a larger window can place other blocks. A header with a small app bar at compact and a medium flexible app bar from medium, with an extra block from medium:
 
 ```json
 {
