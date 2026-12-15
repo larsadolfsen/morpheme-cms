@@ -11,6 +11,12 @@ description: Use before you open a pull request, and when you review one - "conv
 - A choice of the starter, the demo or the base theme is never Morpheme's choice. Write "a site" or "a theme", never "the site" or "our menu", unless you mean one named site or theme.
 - Docs and code describe what any site can do. Never write what one site's content or setup looks like into them.
 
+## Interfaces
+
+- Interfaces let the CMS and apps perform standardized actions. Each is a contract that the CMS defines and an implementation connects to.
+- A developer extends Morpheme by implementing an interface, never by changing the CMS: a new sign-in option implements the sign-in interface, a new storage service the storage interface, a new host the deploy interface, and a backup destination the backup interface.
+- The CMS talks only to the contract. The implementation connects to the interface and doesn't run on Morpheme's server.
+
 ## Follow the documentation
 
 - The documentation on morpheme.dev (`docs/`) is the rule. Follow it. A change to it needs a discussion with the owner first, with the reason, before you write it.
