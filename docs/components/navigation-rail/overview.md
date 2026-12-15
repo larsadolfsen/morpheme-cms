@@ -3,7 +3,7 @@
 A navigation rail is the sidebar: it holds the main destinations in a column at the side of the screen, like the site's main menu and the editor's navigation
 
 - Use a navigation rail for the main destinations, in two variants: collapsed, expanded
-- The expanded navigation rail is the sidebar. It replaces the navigation drawer, which Morpheme doesn't have
+- The expanded navigation rail is the sidebar. It replaces the navigation drawer, which Morpheme doesn't have. As [a block](expanded.md#as-a-block), an editor can place it anywhere, like in the aside
 - On the site: the main menu, stored once as the `menu` global. A modal expanded rail on a narrow screen, and a rail beside the content from a medium screen up
 - In the editor: the main navigation, collapsed on a medium screen and expanded on a wide one
 - Its menu button expands it

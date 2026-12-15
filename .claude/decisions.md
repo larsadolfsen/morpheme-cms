@@ -47,8 +47,8 @@ A `FilledCard` block with 1 entry, as JSON in the `data` column of its row:
 - Every Material 3 component that the site or the editor draws has a page under Components. Segmented buttons don't, because the theme doesn't build them: Material 3 Expressive no longer recommends them and points to the connected button group instead.
 - Promotions show across the site too, so they move from Content to Globals.
 - The site's main menu on a narrow screen is a modal expanded navigation rail, as Material 3 Expressive recommends instead of the navigation drawer. The site setting `mobileNavigation` can show the mobile menu as tabs under the header instead. Tabs scroll only when they don't fit.
-- The editor uses the navigation rail on medium and wide screens, and the modal expanded rail on a narrow one. Morpheme doesn't use the navigation bar, on the site or in the editor.
-- Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it.
+- The editor uses the navigation rail on medium and wide screens, and the modal expanded rail on a narrow one. The site menu and the editor use the rail, not the navigation bar. The navigation bar (the flexible one) is documented for themes and apps, on compact and medium windows.
+- Morpheme has no navigation drawer. Material 3 Expressive replaces it with the expanded navigation rail, so the base theme doesn't draw it. A menu block built on the expanded rail (`ExpandedNavigationRail`) can go anywhere a block goes, like the aside.
 - In Material 3, a grid is a layout, not a component, so it's described under layouts.
 - Each component's page has four tabs, each its own file: Overview, Data, Code, and Accessibility. They follow m3.material.io's tabs, with Data and Code in place of its Specs and Guidelines, because morpheme.dev is a developer guide.
 - A Tabs block links a few related pages as primary tabs, each with a label and an icon.

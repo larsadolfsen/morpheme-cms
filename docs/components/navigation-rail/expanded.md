@@ -52,6 +52,29 @@ The HTML of the level of a page with sub-pages:
 </nav>
 ```
 
+## As a block
+
+The expanded navigation rail is also a block, so an editor can place a menu anywhere a block goes, like in the aside, a side sheet. This is what a navigation drawer is in other design systems, and Morpheme has no separate component for it.
+
+- **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
+- **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
+- **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
+- **Window sizes:** `breakpoints` changes `nesting` and `tabs` per window size, like on the menu. See [Layout](../../foundations/layout.md#breakpoints)
+- **Place:** it isn't modal and has no menu button, since the block holds the menu where the editor puts it. In a [modal side sheet](../side-sheet/modal.md), the sheet opens it
+- **Look:** the same markup and tokens as above, without `mo-is-modal`
+
+The block's data, as JSON in a page's `text` as `::block{#menu-aside}`:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "menu-aside",
+  "componentType": "ExpandedNavigationRail",
+  "source": "site:menu",
+  "nesting": "FoldOut"
+}
+```
+
 ## Tokens
 
 To restyle the expanded navigation rail, set these tokens in your theme's `styles/global.css`. The values below are Material 3's, which the base theme uses, from the token sets `md.comp.nav-rail`, `md.comp.nav-rail.expanded`, and `md.comp.nav-rail.item`.
