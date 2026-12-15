@@ -4,14 +4,34 @@ What a button group's markup and keys do for people who use a screen reader, a k
 
 ## Guarantees
 
-- The group has the `group` role and is named by the heading right above the block, with `aria-labelledby`. It isn't a tab stop. Each button is a native link and its own tab stop. Enter follows it.
-- A button's name is its label, from the `item`'s `name`.
-- A button's target grows to 48 by 48 CSS pixels where there's room, and never overlaps the next button's target.
-- The base theme meets WCAG 2.2 AA for each button's text, container, and outline colors. If you make a theme, keep that contrast and a visible focus indicator on every button.
+- **Group:** the group has the `group` role and is named by the heading right above the block, with `aria-labelledby`. It isn't a tab stop
+- **Buttons:** each button is a native link and its own tab stop. Enter follows it
+- **Name:** a button's name is its label, from the `item`'s `name`
+- **Target size:** a button's target grows to 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
+
+## Keep it when you extend it
+
+A block built on the button group keeps these guarantees when it follows these rules:
+
+1. Use the button group's classes and elements, so the roles and tab stops come with them
+2. Name the group with the heading right above the block
+3. Give every button a label, or an icon button a name
+4. Keep the gap between buttons, so their targets don't overlap
+
+```html
+<h2 id="next-steps">Next steps</h2>
+<div role="group" aria-labelledby="next-steps" class="mo-button-group mo-is-standard">
+  <a class="mo-button mo-is-filled" href="/get-started/">Get started</a>
+  <a class="mo-button mo-is-outlined" href="/pricing/">Pricing</a>
+</div>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Accessibility](https://m3.material.io/components/button-groups/accessibility) of button groups in Material 3
 
 ## What's missing

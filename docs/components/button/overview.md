@@ -2,33 +2,60 @@
 
 A button starts an action, like opening a page or answering the cookie banner
 
+- Use a button for an action that has a label, such as Buy or Get started
 - Five variants: elevated, filled, tonal, outlined, text
-- Stored as an entry's `potentialAction`, with the variant in `componentType`
-- On the site: entries' actions, the header's button, and the cookie banner's answers
+- A button is stored as an entry's `potentialAction`, with the variant in `componentType`
+- A button with a `target` is a link, and a button without one acts on the page
 
 ## Variants
 
-| Variant | `componentType` |
-| :--- | :--- |
-| [Elevated button](elevated.md) | `ElevatedButton` |
-| [Filled button](filled.md) | `FilledButton` |
-| [Tonal button](tonal.md) | `FilledTonalButton` |
-| [Outlined button](outlined.md) | `OutlinedButton` |
-| [Text button](text.md) | `TextButton` |
+There are five button variants. Each reads the same data, so the variant you use depends on emphasis alone.
+
+| Variant | `componentType` | Emphasis |
+| :--- | :--- | :--- |
+| [Filled button](filled.md) | `FilledButton` | High: the main action |
+| [Tonal button](tonal.md) | `FilledTonalButton` | Medium: a secondary action |
+| [Elevated button](elevated.md) | `ElevatedButton` | Medium: a button that needs separation from a busy background |
+| [Outlined button](outlined.md) | `OutlinedButton` | Medium: a secondary action with a boundary |
+| [Text button](text.md) | `TextButton` | Low: a tertiary action |
 
 Changing `componentType` changes only how the button looks. Material 3 also gives each button a size, from extra small to extra large, and a round or square shape. The site uses small round buttons, and the editor uses every size and shape.
 
-## Where Morpheme uses it
+## When to use a button
 
-- **Site:** Buttons show the actions in an entry's `potentialAction`, each entry of a [button group](../button-group/overview.md), a Buttons block with one button, like the header's, and the cookie banner's answers.
-- **Editor:** Buttons start every action on the editor's screens, sheets, and dialogs.
+1. Use a button for an action with a text label
+2. Use an [icon button](../icon-button/overview.md) when an icon alone says what the action does, such as share or close
+3. Use a [button group](../button-group/overview.md) for a row of related buttons
+4. Use a link in the page's text for a reference inside a sentence
+
+## Anatomy
+
+A button has a container and a label. The icon is optional.
+
+| Part | Field | Shown as |
+| :--- | :--- | :--- |
+| Container | `componentType` | The variant's surface: filled, tonal, elevated, outlined, or none |
+| Label | `name` | The text inside the button |
+| Icon | `icon` | An icon before the label |
+| Target | `target` | The address the button opens |
+
+## Example
+
+An action on a product, as a filled button that links to a page:
+
+```json
+{
+  "@id": "a3p4",
+  "name": "Buy Pro",
+  "target": "/buy/pro/",
+  "componentType": "FilledButton"
+}
+```
 
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Data model](../../foundations/data-model.md), for `potentialAction` and `componentType`
-- [Button group](../button-group/overview.md), for a block of buttons
-- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/buttons/overview), [Specs](https://m3.material.io/components/buttons/specs), [Guidelines](https://m3.material.io/components/buttons/guidelines), and [Accessibility](https://m3.material.io/components/buttons/accessibility) of buttons in Material 3
 
 ## What's missing

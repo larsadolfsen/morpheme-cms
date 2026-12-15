@@ -2,17 +2,20 @@
 
 What a button stores and reads: its names, values, and fields
 
-## Names and values
+A button is one action in an `item`'s `potentialAction`. This page lists every name it stores.
+
+## Action
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `potentialAction` | A list of actions on an `item` | schema.org, [potentialAction](https://schema.org/potentialAction) |
-| `@id` | A short ID from the editor, like `a1k3`, on each action. Never changes | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `name` | The label, as plain text, like `Buy Pro` | schema.org, [Action](https://schema.org/Action) |
-| `target` | A path, like `/buy/pro/`, or a full address | schema.org, [Action](https://schema.org/Action) |
-| `componentType` | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `@id` | ID | Yes | A short ID from the editor, like `a1k3`. It never changes |
+| `name` | Text | Yes | The label, as plain text, like `Buy Pro` |
+| `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address. With it, the button is a link |
+| `componentType` | Text | Yes | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
+
+The action sits in the `potentialAction` list of an `item`. See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -41,7 +44,7 @@ The buttons of an entry, as JSON in its `item`:
 
 ## Fields
 
-A button in the site's data is one action in an `item`'s `potentialAction`:
+A button reads these fields of its action:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -49,10 +52,13 @@ A button in the site's data is one action in an `item`'s `potentialAction`:
 | `target` | An action in `potentialAction` | The button is a link to it |
 | `componentType` | An action in `potentialAction` | The variant |
 
+A button with only one entry is a block of its own. See [Button group](../button-group/data.md).
+
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Data model](../../foundations/data-model.md), for `potentialAction` and `componentType`
+- [Button group](../button-group/data.md), for a block of buttons
 
 ## What's missing
 

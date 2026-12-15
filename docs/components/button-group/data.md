@@ -2,24 +2,36 @@
 
 What a button group stores and reads: its names, values, and fields
 
-## Names and values
+## Block
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b2g6`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | With two or more entries, `StandardButtonGroup` or `ConnectedButtonGroup`. With one entry, that entry's own `componentType`, like `FilledButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `componentType` | On the `ListItem`: the button's kind, `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `arrow_forward` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `name` | On the `item`: the button's label, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `url` | On the `item`: a path, like `/pricing/`, or a `tel:` or `mailto:` address | schema.org, [Thing](https://schema.org/Thing) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `ItemList`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `ItemList` |
+| `@id` | ID | Yes | A short ID from the editor, like `b2g6`. It never changes, and it's also the `id` column |
+| `componentType` | Text | Yes | With two or more entries, `StandardButtonGroup` or `ConnectedButtonGroup`. With one entry, that entry's own `componentType`, like `FilledButton` |
+| `itemListElement` | List of `ListItem` | One of this or `source` | The entries, in order |
+| `source` | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/` |
+| `numberOfItems` | Number | No | How many entries the site reads from `source`, like `3` |
+
+## Entry
+
+Every entry is a `ListItem` with an `item`.
+
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `@type` | `ListItem` | Text | Yes | `ListItem` |
+| `@id` | `ListItem` | ID | Yes | A short ID, like `e1a7` |
+| `position` | `ListItem` | Number | Yes | The entry's place in the list, starting at `1` |
+| `componentType` | `ListItem` | Text | Yes | The button's kind: `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` |
+| `icon` | `ListItem` | Text | For an icon button | The name of a Material Symbols icon, like `arrow_forward` |
+| `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
+| `name` | `item` | Text | Yes | The button's label, as plain text |
+| `url` | `item` | Path or URL | No | A path, like `/pricing/`, or a `tel:` or `mailto:` address |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
 
 ## Example
 

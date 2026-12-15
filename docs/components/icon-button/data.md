@@ -2,16 +2,20 @@
 
 What an icon button stores and reads: its names, values, and fields
 
-## Names and values
+An icon button is an entry of a [Buttons](../button-group/data.md) block, alone or in a group. This page lists every name it stores.
 
-An icon button is an entry of a [Buttons](../button-group/data.md) block, alone or in a group. Store these names and values exactly:
+## Entry
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `componentType` | On the `ListItem`: `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `call` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `name` | On the `item`: its accessible name, like `Call us`, which the tooltip shows too | schema.org, [Thing](https://schema.org/Thing) |
-| `url` | On the `item`: where it goes, like `tel:+4512345678` | schema.org, [Thing](https://schema.org/Thing) |
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `componentType` | `ListItem` | Text | Yes | `StandardIconButton`, `FilledIconButton`, `FilledTonalIconButton`, or `OutlinedIconButton` |
+| `icon` | `ListItem` | Text | Yes | The name of a Material Symbols icon, like `call` |
+| `name` | `item` | Text | Yes | Its accessible name, like `Call us`, which the tooltip shows too |
+| `url` | `item` | Path or URL | No | Where it goes, like `tel:+4512345678` |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) for `componentType` and `icon`.
 
 ## Example
 
@@ -39,9 +43,21 @@ A Buttons block with one icon button that calls the business, as JSON in the `da
 }
 ```
 
+## Fields
+
+An icon button reads these fields of its entry:
+
+| Field | On | Shown as |
+| :--- | :--- | :--- |
+| `icon` | `ListItem` | The icon |
+| `name` | `item` | The accessible name and the tooltip |
+| `url` | `item` | The button is a link to it |
+| `componentType` | `ListItem` | The variant |
+
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
+- [Button group](../button-group/data.md), for the block that holds an icon button
 
 ## What's missing
 

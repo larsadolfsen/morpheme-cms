@@ -72,7 +72,7 @@
 - [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet sits along the lower edge, and the page behind it still works
 - [Button](components/button/overview.md): A button starts an action, like opening a page or answering the cookie banner
 - [Button: Data](components/button/data.md): What a button stores and reads: its names, values, and fields
-- [Button: Code](components/button/code.md): The markup, classes, and tokens of a button
+- [Button: Code](components/button/code.md): The markup, classes, and tokens of a button, and how to use and extend them in an app or a theme
 - [Button: Accessibility](components/button/accessibility.md): What a button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Elevated button](components/button/elevated.md): An elevated button, with `componentType: ElevatedButton`, is a button on a tonal container with a shadow
 - [Filled button](components/button/filled.md): A filled button, with `componentType: FilledButton`, is a button on a container in the primary color, for the most important action
@@ -81,7 +81,7 @@
 - [Tonal button](components/button/tonal.md): A tonal button, with `componentType: FilledTonalButton`, is a button on a container in the secondary container color
 - [Button group](components/button-group/overview.md): A button group block shows each entry of an `ItemList` as a button that links to a page, in one of two variants: standard or connected
 - [Button group: Data](components/button-group/data.md): What a button group stores and reads: its names, values, and fields
-- [Button group: Code](components/button-group/code.md): The markup, classes, and tokens of a button group
+- [Button group: Code](components/button-group/code.md): The markup, classes, and tokens of a button group, and how to use and extend them in an app or a theme
 - [Button group: Accessibility](components/button-group/accessibility.md): What a button group's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Connected button group](components/button-group/connected.md): A connected button group block, with `componentType: ConnectedButtonGroup`, shows its entries as buttons joined in one row, with small corners between them
 - [Standard button group](components/button-group/standard.md): A standard button group block, with `componentType: StandardButtonGroup`, shows each entry as a button, with a gap between the buttons
@@ -165,7 +165,7 @@
 - [Form: Accessibility](components/form/accessibility.md): What a form's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Icon button](components/icon-button/overview.md): An icon button is a button with only an icon, like share or close
 - [Icon button: Data](components/icon-button/data.md): What an icon button stores and reads: its names, values, and fields
-- [Icon button: Code](components/icon-button/code.md): The markup, classes, and tokens of an icon button
+- [Icon button: Code](components/icon-button/code.md): The markup, classes, and tokens of an icon button, and how to use and extend them in an app or a theme
 - [Icon button: Accessibility](components/icon-button/accessibility.md): What an icon button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Filled icon button](components/icon-button/filled.md): A filled icon button sets its icon on a primary-color container, so it stands out most in a group of actions
 - [Outlined icon button](components/icon-button/outlined.md): An outlined icon button draws an outline around its icon, with no container

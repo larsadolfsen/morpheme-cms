@@ -4,14 +4,31 @@ What a button's markup and keys do for people who use a screen reader, a keyboar
 
 ## Guarantees
 
-- A button's name is its label. An icon in a button is decorative and has no name of its own.
-- Each button is one tab stop. A button with a `target` is a native link: Enter follows it, and Space scrolls the page. A button that acts on the page is a `button` element, which Space or Enter activates.
-- A button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target.
-- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every button.
+- **Name:** a button's name is its label. An icon in a button is decorative and has no name of its own
+- **Link:** a button with a `target` is a native link. It's one tab stop, Enter follows it, and Space scrolls the page
+- **Action:** a button that acts on the page is a `button` element. It's one tab stop, and Space or Enter activates it
+- **Target size:** a button's target is at least 48 by 48 CSS pixels where there's room, and never overlaps the next button's target
+
+## Keep it when you extend it
+
+A block built on the button keeps these guarantees when it follows these rules:
+
+1. Use the button's classes and elements, so the roles and tab stops come with them
+2. Give every button a visible label, or use an [icon button](../icon-button/accessibility.md) with a name
+3. Use an `a` element for a `target` and a `button` element for an action, never a `div`
+4. Keep the gap between buttons, so their targets don't overlap
+
+```html
+<a class="mo-button mo-is-filled" href="/buy/pro/">Buy Pro</a>
+<button type="button" class="mo-button mo-is-outlined">No, thanks</button>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Accessibility](https://m3.material.io/components/buttons/accessibility) of buttons in Material 3
 
 ## What's missing
