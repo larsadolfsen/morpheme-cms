@@ -9,7 +9,7 @@ Its names in the markup and the theme:
 | Name | Value |
 | :--- | :--- |
 | Class | `mo-list`, with `mo-block-list` on the block |
-| Variant classes | Standard list: none<br>Segmented list: `mo-is-segmented` |
+| Variant classes | Standard list: none<br>Segmented list: `mo-list__segmented` |
 | Tokens | `--mo-comp-list-*` |
 
 ## Markup
@@ -40,7 +40,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Read the block's `componentType` and each entry. See [Data](data.md)
 2. Render a `ul` with `mo-list` and `mo-block-list`, named by the heading right above the block with `aria-labelledby`
 3. Render each entry as an `li`, with an `a` element when it has a `url`
-4. Add `mo-is-segmented` for a segmented list
+4. Add `mo-list__segmented` for a segmented list
 5. Draw only what the entry has: leading media, label, supporting text, and trailing part
 
 ## Use a list in a theme

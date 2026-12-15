@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-app-bar` |
+| Class | `mo-top-app-bar` |
 | Variant classes | Search app bar: `mo-is-search`<br>Small app bar: `mo-is-small`<br>Medium flexible app bar: `mo-is-medium-flexible`<br>Large flexible app bar: `mo-is-large-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*`, `--mo-comp-app-bar-small-*`, `--mo-comp-app-bar-medium-flexible-*`, `--mo-comp-app-bar-large-flexible-*` |
 
@@ -17,15 +17,15 @@ Its names in the markup and the theme:
 The header is a `header` element, so it's the page's banner landmark. The main menu inside it is a `nav` element:
 
 ```html
-<header class="mo-app-bar mo-is-small">
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+<header class="mo-top-app-bar mo-is-small">
+  <a class="mo-top-app-bar__headline" href="/">Harbor Café</a>
   <nav aria-label="Main menu">
     <ul>
       <li><a href="/menu/" aria-current="page">Menu</a></li>
       <li><a href="/contact/">Contact</a></li>
     </ul>
   </nav>
-  <div class="mo-app-bar__trailing">
+  <div class="mo-top-app-bar__trailing">
     <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>
@@ -38,10 +38,10 @@ Each variant page has the full markup and the tokens a theme fills.
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the `header` global, the main menu, and the site's `name`. See [Data](data.md)
-2. Render a `header` element with `mo-app-bar` and the variant class for its `componentType`
-3. Put the title in `mo-app-bar__headline`, a link to the home page
+2. Render a `header` element with `mo-top-app-bar` and the variant class for its `componentType`
+3. Put the title in `mo-top-app-bar__headline`, a link to the home page
 4. Render the main menu in a `nav` named "Main menu", with `aria-current="page"` on the open page's link
-5. Render each block in `hasPart` in `mo-app-bar__trailing`, at most two actions
+5. Render each block in `hasPart` in `mo-top-app-bar__trailing`, at most two actions
 6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
 
 ## Use the app bar in a theme

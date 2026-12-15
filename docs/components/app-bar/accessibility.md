@@ -19,15 +19,15 @@ A block or part built on the app bar keeps these guarantees when it follows thes
 4. Keep the title, the links, and the actions in reading order
 
 ```html
-<header class="mo-app-bar mo-is-small">
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+<header class="mo-top-app-bar mo-is-small">
+  <a class="mo-top-app-bar__headline" href="/">Harbor Café</a>
   <nav aria-label="Main menu">
     <ul>
       <li><a href="/menu/" aria-current="page">Menu</a></li>
       <li><a href="/contact/">Contact</a></li>
     </ul>
   </nav>
-  <div class="mo-app-bar__trailing">
+  <div class="mo-top-app-bar__trailing">
     <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>

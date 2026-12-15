@@ -7,7 +7,7 @@ A search app bar, with `componentType: SearchAppBar`, is a header that's one wid
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `SearchAppBar` |
-| Class | `mo-app-bar` `mo-is-search` |
+| Class | `mo-top-app-bar` `mo-is-search` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-search-bar-*` |
 
 ## How it works

@@ -6,7 +6,7 @@ A full-screen dialog covers the screen for a longer form, with a close button an
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-full-screen-dialog` |
+| Class | `mo-dialog mo-is-full-screen` |
 | Tokens | `--mo-comp-full-screen-dialog-*` |
 
 ## Example
@@ -14,7 +14,7 @@ A full-screen dialog covers the screen for a longer form, with a close button an
 The HTML of a full-screen dialog:
 
 ```html
-<dialog class="mo-full-screen-dialog" aria-labelledby="new-event-title">
+<dialog class="mo-dialog mo-is-full-screen" aria-labelledby="new-event-title">
   <header class="mo-dialog__header">
     <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close">
       <svg aria-hidden="true">…</svg>

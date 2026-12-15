@@ -6,7 +6,7 @@ An expanded navigation rail is a wider column that shows each destination's icon
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-nav-rail` `mo-is-expanded` |
+| Class | `mo-nav-rail` with `data-expanded` |
 | Tokens | `--mo-comp-nav-rail-*`, `--mo-comp-nav-rail-expanded-*`, `--mo-comp-nav-rail-item-*` |
 
 ## Example
@@ -14,7 +14,7 @@ An expanded navigation rail is a wider column that shows each destination's icon
 The HTML of an expanded navigation rail:
 
 ```html
-<nav class="mo-nav-rail mo-is-expanded" aria-label="Editor">
+<nav class="mo-nav-rail" data-expanded aria-label="Editor">
   <a class="mo-nav-rail__item" href="/editor/pages/" aria-current="page"><svg aria-hidden="true">…</svg>Pages</a>
   <p class="mo-nav-rail__section">Site</p>
   <a class="mo-nav-rail__item" href="/editor/settings/"><svg aria-hidden="true">…</svg>Settings</a>
@@ -34,7 +34,7 @@ The HTML of the level of a page with sub-pages:
 
 ```html
 <div class="mo-nav-rail__scrim"></div>
-<nav id="site-menu" class="mo-nav-rail mo-is-expanded mo-is-modal" aria-label="Main menu">
+<nav id="site-menu" class="mo-nav-rail mo-nav-rail__modal" data-expanded aria-label="Main menu">
   <div class="mo-nav-rail__header">
     <button type="button" class="mo-icon-button mo-is-standard" aria-label="Back to Main menu"><svg aria-hidden="true">…</svg></button>
     <a class="mo-nav-rail__headline" href="/menu/">Menu</a>

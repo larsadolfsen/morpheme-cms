@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-table`, in an outlined card, `mo-outlined-card` |
+| Class | `mo-block-table`, in an outlined card, `mo-card mo-is-outlined` |
 | Variant classes | None |
 | Tokens | None of its own: `--mo-comp-divider-*`, `--mo-comp-list-list-item-*`, and `--mo-comp-list-focus-indicator-color` |
 
@@ -18,7 +18,7 @@ The table is a native `table` in an outlined card that scrolls sideways on a nar
 
 ```html
 <div
-  class="mo-outlined-card mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
+  class="mo-card mo-is-outlined mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid"
   role="region"
   aria-label="Plans"
   tabindex="0"
@@ -111,7 +111,7 @@ A new block can reuse the data table's classes, so every theme styles it. A pric
 3. Render the entries with the data table's classes, and a class of the block's own for anything extra:
 
 ```html
-<div class="mo-outlined-card mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
+<div class="mo-card mo-is-outlined mo-is-not-prose mo-is-in-text mo-block-table mo-block-table__grid mo-block-price-list" role="region" aria-label="Prices" tabindex="0">
   <table>
     <thead>
       <tr>

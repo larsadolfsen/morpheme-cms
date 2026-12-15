@@ -38,9 +38,9 @@ There are two text field variants. Each reads the same data, so the variant you 
 An outlined text field for a page's title:
 
 ```html
-<label class="mo-outlined-text-field">
-  <span class="mo-outlined-text-field__label">Title</span>
-  <input class="mo-outlined-text-field__input" name="name" value="Vegan lasagne">
+<label class="mo-text-field mo-is-outlined">
+  <span class="mo-text-field__label">Title</span>
+  <input class="mo-text-field__input" name="name" value="Vegan lasagne">
 </label>
 ```
 

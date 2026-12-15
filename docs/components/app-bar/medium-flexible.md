@@ -7,7 +7,7 @@ A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a lar
 | Name | Value |
 | :--- | :--- |
 | `componentType` | `MediumFlexibleAppBar` |
-| Class | `mo-app-bar` `mo-is-medium-flexible` |
+| Class | `mo-top-app-bar` `mo-is-medium-flexible` |
 | Tokens | `--mo-comp-app-bar-*`, `--mo-comp-app-bar-medium-flexible-*` |
 
 ## HTML
@@ -15,12 +15,12 @@ A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a lar
 The site renders it as this HTML:
 
 ```html
-<header class="mo-app-bar mo-is-medium-flexible">
+<header class="mo-top-app-bar mo-is-medium-flexible">
   <button type="button" class="mo-icon-button mo-is-standard" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
     <svg aria-hidden="true">…</svg>
   </button>
-  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
-  <div class="mo-app-bar__trailing">
+  <a class="mo-top-app-bar__headline" href="/">Harbor Café</a>
+  <div class="mo-top-app-bar__trailing">
     <a class="mo-button mo-is-filled" href="/book/">Book a table</a>
   </div>
 </header>

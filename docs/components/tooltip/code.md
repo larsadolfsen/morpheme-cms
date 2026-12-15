@@ -10,7 +10,7 @@ The HTML of a plain tooltip on an icon button:
 <button type="button" class="mo-icon-button mo-is-standard" aria-label="Copy link" aria-describedby="tip-copy">
   <svg aria-hidden="true">…</svg>
 </button>
-<span id="tip-copy" class="mo-plain-tooltip" role="tooltip" popover="hint">Copy link</span>
+<span id="tip-copy" class="mo-tooltip mo-is-plain" role="tooltip" popover="hint">Copy link</span>
 ```
 
 ## Names
@@ -19,7 +19,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | Plain tooltip: `mo-plain-tooltip`<br>Rich tooltip: `mo-rich-tooltip` |
+| Class | Plain tooltip: `mo-tooltip mo-is-plain`<br>Rich tooltip: `mo-tooltip mo-is-rich` |
 | Variant classes | None |
 | Tokens | `--mo-comp-plain-tooltip-*`, `--mo-comp-rich-tooltip-*` |
 
@@ -37,7 +37,7 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render the tooltip as an element with `mo-plain-tooltip` or `mo-rich-tooltip` and `role="tooltip"`
+1. Render the tooltip as an element with `mo-tooltip mo-is-plain` or `mo-tooltip mo-is-rich` and `role="tooltip"`
 2. Point to it from the element it describes with `aria-describedby`
 3. Show it on hover and on focus, and hide it with Escape
 

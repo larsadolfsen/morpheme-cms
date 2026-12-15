@@ -6,7 +6,7 @@ A filter chip narrows what a list shows, like the entries with one tag
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-filter-chip` |
+| Class | `mo-chip mo-is-filter` |
 | Tokens | `--mo-comp-filter-chip-*` |
 
 ## Example
@@ -15,8 +15,8 @@ The HTML of a filter chip:
 
 ```html
 <div class="mo-chip-set" role="group" aria-label="Tags">
-  <button class="mo-filter-chip" type="button" aria-pressed="true">recipes</button>
-  <button class="mo-filter-chip" type="button" aria-pressed="false">vegan</button>
+  <button class="mo-chip mo-is-filter" type="button" aria-pressed="true">recipes</button>
+  <button class="mo-chip mo-is-filter" type="button" aria-pressed="false">vegan</button>
 </div>
 ```
 

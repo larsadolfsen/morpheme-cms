@@ -18,7 +18,7 @@ A block or part built on the expandable list keeps these guarantees when it foll
 4. Use no motion when a person asks for less
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-is-not-prose mo-list__expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">

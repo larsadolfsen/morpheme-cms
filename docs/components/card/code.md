@@ -8,7 +8,7 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-elevated-card`<br>Filled card: `mo-filled-card`<br>Outlined card: `mo-outlined-card` |
+| Class | `mo-block-cards` on the list, and on each card: Elevated card: `mo-card mo-is-elevated`<br>Filled card: `mo-card mo-is-filled`<br>Outlined card: `mo-card mo-is-outlined` |
 | Variant classes | None |
 | Tokens | `--mo-comp-elevated-card-*`, `--mo-comp-filled-card-*`, `--mo-comp-outlined-card-*` |
 
@@ -26,10 +26,10 @@ The cards are items of a `ul`, named by the heading right above the block:
 <h2 id="features">Features</h2>
 <ul class="mo-block-cards" aria-labelledby="features">
   <li>
-    <a class="mo-outlined-card mo-block-cards__card" href="/speed/">
-      <div class="mo-outlined-card__body">
-        <div class="mo-outlined-card__headline">Fast</div>
-        <div class="mo-outlined-card__supporting">Pages are served from the edge.</div>
+    <a class="mo-card mo-is-outlined mo-block-cards__card" href="/speed/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Fast</div>
+        <div class="mo-card__supporting">Pages are served from the edge.</div>
       </div>
     </a>
   </li>
@@ -40,12 +40,12 @@ A card in a block with `moreText` set to "Read more":
 
 ```html
 <li>
-  <div class="mo-outlined-card mo-block-cards__card">
-    <div class="mo-outlined-card__body">
-      <div class="mo-outlined-card__headline">Fast</div>
-      <div class="mo-outlined-card__supporting">Pages are served from the edge.</div>
+  <div class="mo-card mo-is-outlined mo-block-cards__card">
+    <div class="mo-card__body">
+      <div class="mo-card__headline">Fast</div>
+      <div class="mo-card__supporting">Pages are served from the edge.</div>
     </div>
-    <div class="mo-outlined-card__actions">
+    <div class="mo-card__actions">
       <a class="mo-button mo-is-text" href="/speed/">Read more</a>
     </div>
   </div>
@@ -112,10 +112,10 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 <h2 id="team">Team</h2>
 <ul class="mo-block-cards mo-block-team" aria-labelledby="team">
   <li>
-    <a class="mo-filled-card mo-block-cards__card" href="/team/ada/">
-      <div class="mo-filled-card__body">
-        <div class="mo-filled-card__headline">Ada Lovelace</div>
-        <div class="mo-filled-card__supporting mo-block-team__role">Founder</div>
+    <a class="mo-card mo-is-filled mo-block-cards__card" href="/team/ada/">
+      <div class="mo-card__body">
+        <div class="mo-card__headline">Ada Lovelace</div>
+        <div class="mo-card__supporting mo-block-team__role">Founder</div>
       </div>
     </a>
   </li>

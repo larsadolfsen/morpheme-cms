@@ -8,8 +8,8 @@ Its names in the markup and the theme:
 
 | Name | Value |
 | :--- | :--- |
-| Class | `mo-list mo-is-expand`, with `mo-block-accordion` on the block |
-| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-is-segmented` |
+| Class | `mo-list mo-list__expand`, with `mo-block-accordion` on the block |
+| Variant classes | Standard expandable list: none<br>Segmented expandable list: `mo-list__segmented` |
 | Tokens | `--mo-comp-list-expand-*` |
 
 ## Markup
@@ -17,7 +17,7 @@ Its names in the markup and the theme:
 Each row is a native `details` with a `summary`, in a `ul`. When `singleOpen` is `true`, every `details` in the list has the same `name`, so the browser keeps one row open at a time. When it's `false`, the `details` have no `name`, and any number of rows can be open. This example has `singleOpen` set to `true`:
 
 ```html
-<ul class="mo-list mo-is-not-prose mo-is-expand mo-block-accordion">
+<ul class="mo-list mo-is-not-prose mo-list__expand mo-block-accordion">
   <li>
     <details class="mo-list__item-expand" name="expand-0">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
@@ -77,7 +77,7 @@ An expandable list has no tokens of its own. It takes the List - Expand tokens:
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
 1. Read the block's `componentType`, `singleOpen`, and each entry. See [Data](data.md)
-2. Render a `ul` with `mo-list`, `mo-is-expand`, and `mo-block-accordion`
+2. Render a `ul` with `mo-list`, `mo-list__expand`, and `mo-block-accordion`
 3. Render each entry as an `li` with a `details` element and a `summary` that holds the `name`
 4. Put the `description` in the part that opens, and give the `details` elements the same `name` when `singleOpen` is `true`
 
@@ -116,7 +116,7 @@ A new block can reuse the expandable list's classes, so every theme styles it. A
 3. Render each entry with the expandable list's classes, and a class of the block's own for anything extra:
 
 ```html
-<ul class="mo-list mo-is-expand mo-block-accordion mo-block-faq">
+<ul class="mo-list mo-list__expand mo-block-accordion mo-block-faq">
   <li>
     <details class="mo-list__item-expand" name="faq">
       <summary class="mo-list__item-container mo-list__item-expand-summary">
