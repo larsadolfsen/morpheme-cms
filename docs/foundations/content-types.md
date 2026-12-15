@@ -139,6 +139,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Notice | `SpecialAnnouncement` | `notice` | [Banner](../components/banner/overview.md) |
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
+- **Same format as a page:** the header, footer, and sidebar store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
 - **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Layout](layout.md#header-footer-and-sidebar)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID

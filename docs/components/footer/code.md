@@ -42,8 +42,8 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the `footer` global and the `organization` row. See [Data](data.md)
 2. Render a `footer` element with `mo-footer` at the end of every page
-3. Put the business's name and the `description` in `mo-footer__name` and `mo-footer__text`
-4. Render one `nav` for each entry in `hasPart`, named by its heading with `aria-labelledby`, and each link in a `mo-list`
+3. Put the business's name and the text before the first heading in `mo-footer__name` and `mo-footer__text`
+4. Render one `nav` for each heading with a list block in `text`, named by that heading with `aria-labelledby`, and each link in a `mo-list`
 5. Add the cookie settings button only when the cookie banner has something to ask
 
 ## Use the footer in a theme

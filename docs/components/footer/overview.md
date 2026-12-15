@@ -3,7 +3,7 @@
 The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 
 - Use the footer for what every page ends with: who the business is, how to reach it, and practical links
-- The site has one footer, stored once as the `footer` global, with its links in `hasPart`
+- The site has one footer, stored once as the `footer` global, with its content in `text`, like a page
 - The footer reads the business's name and contact details from the `organization` row
 - The footer uses only Material 3 parts and their tokens
 
@@ -20,9 +20,9 @@ The footer closes every page with the business's name, how to reach it, the site
 | :--- | :--- | :--- |
 | Container | None | A surface container with extra-large top corners |
 | Name | `name` on `organization` | The business's name, as a headline |
-| Description | `description` | A short text under the name |
+| Text | `text` | A short text under the name |
 | Contact list | `address`, `telephone`, `email` on `organization` | A list with leading icons |
-| Link column | `hasPart` | A heading from `name` and its links from `hasPart` |
+| Link column | `text` | A heading, with a list block of links right below it |
 | Cookie settings | None | A text button, shown only when the cookie banner has something to ask |
 | Color scheme | None | A connected button group: Light, Auto, and Dark |
 
@@ -34,12 +34,7 @@ The footer, as JSON in the `data` column of its row:
 {
   "@type": "WPFooter",
   "@id": "footer",
-  "description": "Coffee and lunch by the old harbor since 1998.",
-  "hasPart": [
-    { "@type": "SiteNavigationElement", "@id": "g3f9", "name": "Practical information", "hasPart": [
-      { "@type": "SiteNavigationElement", "@id": "n6d1", "name": "Delivery", "url": "/delivery/" }
-    ] }
-  ]
+  "text": "Coffee and lunch by the old harbor since 1998.\n\n## Practical information\n\n::block{#g3f9}"
 }
 ```
 

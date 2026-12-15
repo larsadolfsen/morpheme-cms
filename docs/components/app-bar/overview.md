@@ -32,7 +32,7 @@ The header is a global, a `WPHeader`. Its `componentType` says which app bar sho
 | Navigation button | None | The menu button, shown on a narrow screen |
 | Title | `name` on the site | A link to the home page, beside the site's logo |
 | Main menu | The main menu | Links, or the menu button on a narrow screen |
-| Actions | `hasPart` | At most two, at the end of the bar |
+| Actions | `text` | At most two blocks, at the end of the bar |
 
 ## Where Morpheme uses it
 
@@ -48,7 +48,7 @@ The header, as JSON in the `data` column of its row:
   "@type": "WPHeader",
   "@id": "header",
   "componentType": "SmallAppBar",
-  "hasPart": [{ "@id": "b2k5" }]
+  "text": "::block{#b2k5}"
 }
 ```
 
