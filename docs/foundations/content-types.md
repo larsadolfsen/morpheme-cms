@@ -202,6 +202,7 @@ The site, as JSON in the `data` column of its row:
 
 - **The theme:** you choose it in the editor, so changing it needs no code change and no new deploy. A theme's files stay in code, and only the choice is data
 - **Colors and tokens:** `colorSource` and `tokenValues` change the theme's look for this site, with no code and no deploy. The site writes them into each page's `<head>` as CSS custom properties
+- **Installable:** the site writes `/manifest.webmanifest` from the `WebSite` and the business: `name`, `short_name`, `start_url` as `/`, `display` as `standalone`, `icons` from the business's `logo`, and `theme_color` and `background_color` from the light scheme's `primary` and `surface`. A browser then offers to install the site. It has no service worker, so it works only online
 - **Time zone:** `timeZone` in the site's `src/site/config.ts` is an IANA zone, like `Europe/Oslo`. Without it, the site uses the zone of its language's country. Scheduled publishing, `Event` times without an offset, and every date the site shows use it, so a visitor in another zone sees the site's time
 - **The business:** the footer, the header's phone button, and the JSON-LD read it, so its details are stored once
 - **Morpheme's own fields:** `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `messagesKeptDays`, and `mobileNavigation`, which the JSON-LD leaves out
@@ -244,6 +245,15 @@ A `Review` can have a `reviewRating`, a `Rating` with `ratingValue` from 1 to 5 
   "reviewRating": { "@type": "Rating", "ratingValue": 5, "bestRating": 5 }
 }
 ```
+
+### Event times
+
+An `Event`'s `startDate` and `endDate` are ISO 8601 dates and times, with an offset like `+01:00` or without one:
+
+- **Without an offset:** the time is in the site's `timeZone`. See [The site and the business](#the-site-and-the-business)
+- **Shown as:** a `time` element with `datetime`, written in the site's zone with its short name, like "Fri 18 December, 18:00 CET". A visitor in another zone sees the same time, so a bookable hour is never misread
+- **An event for people elsewhere:** the writer can choose another IANA zone for the event, which is stored as the offset in `startDate`, and the page also shows the visitor's own time in a second line, like "12:00 in your time"
+- **Add to calendar:** an [assist chip](../components/chip/assist.md) downloads an `.ics` file with the same times, in UTC
 
 ## Price
 
