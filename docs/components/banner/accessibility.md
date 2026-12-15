@@ -4,13 +4,30 @@ What a banner's markup and keys do for people who use a screen reader, a keyboar
 
 ## Guarantees
 
-- The banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open.
-- The base theme meets WCAG 2.2 AA contrast for the banner's text on its container. If you make a theme, keep that contrast.
-- A banner past its `expires` time isn't written to the page at all.
+- **Landmark:** the banner is a `region` landmark named "Notice". It's never a live region, because it doesn't change while the page is open
+- **Expiry:** a banner past its `expires` time isn't written to the page at all
+
+## Keep it when you extend it
+
+A block or part built on the banner keeps these guarantees when it follows these rules:
+
+1. Use a `section` named "Notice", so the landmark comes with it
+2. Never make it a live region, because the notice does not change while the page is open
+3. Leave out a banner whose time is over
+
+```html
+<section class="mo-banner" aria-label="Notice">
+  <svg aria-hidden="true">…</svg>
+  <p class="mo-banner__text">We're closed on 24 December.</p>
+</section>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 
 ## What's missing
 

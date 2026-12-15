@@ -1,6 +1,6 @@
 # Menu
 
-The markup, classes, and tokens of a menu
+The markup, classes, and tokens of a menu, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -189,6 +189,29 @@ To change the menu in its standard colors in your theme, set these tokens in its
   --mo-comp-menus-standard-menu-item-selected-pressed-leading-icon-color: var(--mo-sys-color-on-tertiary-container);
   --mo-comp-menus-standard-menu-item-selected-pressed-trailing-icon-color: var(--mo-sys-color-on-tertiary-container);
   --mo-comp-menus-standard-icon-button-selected-pressed-state-layer-color: var(--mo-sys-color-on-tertiary-container);
+}
+```
+
+## Use a menu in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `button` with `aria-expanded` and `aria-controls` that names the list
+2. Render the list as a `ul` with `mo-menu`, and each item as a link or a button with `mo-menu__item`
+3. Add `mo-is-vibrant` for the tertiary container colors
+4. Open the menu on the button, and on hover for a menu in the header
+
+## Use a menu in a theme
+
+A theme changes a menu by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the menu, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-menus-container-shape: var(--mo-sys-shape-corner-extra-large);
 }
 ```
 

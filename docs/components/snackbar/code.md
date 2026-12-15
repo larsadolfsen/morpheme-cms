@@ -1,6 +1,6 @@
 # Snackbar
 
-The markup, classes, and tokens of a snackbar
+The markup, classes, and tokens of a snackbar, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -76,6 +76,30 @@ To change the snackbar in your theme, set these tokens in its `styles/global.css
   --mo-comp-snackbar-icon-pressed-state-layer-color: var(--mo-sys-color-inverse-on-surface);
   --mo-comp-snackbar-icon-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
   --mo-comp-snackbar-icon-pressed-icon-color: var(--mo-sys-color-inverse-on-surface);
+}
+```
+
+## Use a snackbar in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `div` with `mo-snackbar` and `role="status"` near the lower edge of the screen
+2. Put the message in a `p` with `mo-snackbar__supporting-text`
+3. Add the action as a text button after the message, when there is one
+4. Remove the snackbar after a time that lets people read it, and keep one with an action until it is dismissed
+
+## Use a snackbar in a theme
+
+A theme changes a snackbar by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the snackbar, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-snackbar-container-color: var(--mo-sys-color-inverse-surface);
+  --mo-comp-snackbar-container-shape: var(--mo-sys-shape-corner-small);
 }
 ```
 

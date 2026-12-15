@@ -1,6 +1,6 @@
 # FAB menu
 
-The markup, classes, and tokens of a FAB menu
+The markup, classes, and tokens of a FAB menu, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -92,6 +92,30 @@ To change the FAB menu in its primary colors in your theme, set these tokens in 
   --mo-comp-fab-menu-primary-close-button-pressed-state-layer-color: var(--mo-sys-color-on-primary);
   --mo-comp-fab-menu-primary-close-button-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
   --mo-comp-fab-menu-primary-close-button-pressed-icon-color: var(--mo-sys-color-on-primary);
+}
+```
+
+## Use a FAB menu in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `fab` global's actions. See [Extended FAB data](../extended-fab/data.md)
+2. Render a [FAB](../fab/code.md) with `aria-expanded` and `aria-controls` that names the list
+3. Render the list with one item for each action, as a link when it has a `target`
+4. Keep the list hidden until the FAB opens it, and make the FAB the close button while it is open
+
+## Use a FAB menu in a theme
+
+A theme changes a FAB menu by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the FAB menu, from its token list
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-fab-menu-primary-container-list-item-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-fab-menu-primary-container-list-item-icon-color: var(--mo-sys-color-on-tertiary-container);
 }
 ```
 

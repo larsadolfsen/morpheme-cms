@@ -1,6 +1,6 @@
 # Badge
 
-The markup, classes, and tokens of a badge
+The markup, classes, and tokens of a badge, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -33,6 +33,29 @@ A badge is a `span`, hidden from screen readers. The item it sits on says the sa
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a badge in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `span` with `mo-badge` and `mo-is-small` or `mo-is-large`, hidden with `aria-hidden="true"`
+2. Put the same count or status in text that is visually hidden, after the item's name
+3. Place the badge on the item it marks
+
+## Use a badge in a theme
+
+A theme changes a badge by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the badge, from its variant page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-badge-large-color: var(--mo-sys-color-tertiary);
+  --mo-comp-badge-large-label-text-color: var(--mo-sys-color-on-tertiary);
+}
+```
 
 ## Read more
 

@@ -1,6 +1,6 @@
 # Loading indicator
 
-The markup, classes, and tokens of a loading indicator
+The markup, classes, and tokens of a loading indicator, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -41,6 +41,28 @@ To change the loading indicator in your theme, set these tokens in its `styles/g
   --mo-comp-loading-indicator-container-height: 48px;
   --mo-comp-loading-indicator-container-width: 48px;
   --mo-comp-loading-indicator-container-shape: var(--mo-sys-shape-corner-full);
+}
+```
+
+## Use a loading indicator in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `span` with `mo-loading-indicator` and `role="progressbar"`
+2. Name what loads in `aria-label`, like "Loading colors"
+3. Show it only while something loads, and remove it when it is done
+
+## Use a loading indicator in a theme
+
+A theme changes a loading indicator by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the loading indicator, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-loading-indicator-active-indicator-color: var(--mo-sys-color-tertiary);
 }
 ```
 

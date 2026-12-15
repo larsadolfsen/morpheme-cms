@@ -2,17 +2,19 @@
 
 What a side sheet stores and reads: its names, values, and fields
 
-## Names and values
+## Global
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The sidebar is a `WPSideBar` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WPSideBar` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WPSideBar` | schema.org, [WPSideBar](https://schema.org/WPSideBar) |
-| `@id` | Always `sidebar`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `StandardSideSheet` or `ModalSideSheet` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `hasPart` | One block, by reference: `{ "@id": "b4m9" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WPSideBar`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WPSideBar` |
+| `@id` | ID | Yes | Always `sidebar`, because a site has one. It's also the `id` column |
+| `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
+| `hasPart` | Reference | Yes | One block, by reference: `{ "@id": "b4m9" }` |
+
+See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

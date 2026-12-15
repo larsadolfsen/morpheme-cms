@@ -1,6 +1,6 @@
 # Checkbox
 
-The markup, classes, and tokens of a checkbox
+The markup, classes, and tokens of a checkbox, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -124,11 +124,34 @@ To change the checkbox in your theme, set these tokens in its `styles/global.css
 }
 ```
 
+## Use a checkbox in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render an `input` of type `checkbox` inside its `label`, so a click on the text ticks it
+2. Add `mo-checkbox` to the `label`, and `mo-is-error` when the choice is invalid
+3. Set `aria-invalid="true"` and `aria-describedby` that names the error message
+
+## Use a checkbox in a theme
+
+A theme changes a checkbox by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the checkbox, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-checkbox-selected-container-color: var(--mo-sys-color-tertiary);
+  --mo-comp-checkbox-selected-icon-color: var(--mo-sys-color-on-tertiary);
+}
+```
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
-- [Specs](https://m3.material.io/components/checkbox/specs) of checkboxs in Material 3
+- [Specs](https://m3.material.io/components/checkbox/specs) of checkboxes in Material 3
 
 ## What's missing
 

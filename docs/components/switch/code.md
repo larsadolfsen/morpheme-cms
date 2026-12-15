@@ -1,6 +1,6 @@
 # Switch
 
-The markup, classes, and tokens of a switch
+The markup, classes, and tokens of a switch, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -117,11 +117,34 @@ To change the switch in your theme, set these tokens in its `styles/global.css`.
 }
 ```
 
+## Use a switch in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render an `input` of type `checkbox` with `role="switch"` inside its `label`
+2. Add `mo-switch` to the `label`
+3. Apply the change as soon as the switch changes
+
+## Use a switch in a theme
+
+A theme changes a switch by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the switch, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-switch-selected-track-color: var(--mo-sys-color-tertiary);
+  --mo-comp-switch-selected-handle-color: var(--mo-sys-color-on-tertiary);
+}
+```
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
-- [Specs](https://m3.material.io/components/switch/specs) of switchs in Material 3
+- [Specs](https://m3.material.io/components/switch/specs) of switches in Material 3
 
 ## What's missing
 

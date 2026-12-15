@@ -1,6 +1,6 @@
 # Bottom sheet
 
-The markup, classes, and tokens of a bottom sheet
+The markup, classes, and tokens of a bottom sheet, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -21,6 +21,29 @@ A modal bottom sheet is a `dialog` element, named by its headline. A standard on
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a bottom sheet in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the promotion global and its `componentType`. See [Data](data.md)
+2. Render a `div` named with `aria-label` and `mo-sheet`, `mo-is-bottom`, `mo-is-standard`, or a `dialog` with `mo-is-modal` for a modal bottom sheet
+3. Add a drag handle as a `button` with a name, and let Space or Enter change the sheet's height
+4. Open a modal sheet with `showModal()`, and place a standard one after the page's content
+
+## Use a bottom sheet in a theme
+
+A theme changes a bottom sheet by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the bottom sheet, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-sheet-bottom-docked-container-color: var(--mo-sys-color-surface-container);
+}
+```
 
 ## Read more
 

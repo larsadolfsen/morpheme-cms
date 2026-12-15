@@ -1,6 +1,6 @@
 # Banner
 
-The markup, classes, and tokens of a banner
+The markup, classes, and tokens of a banner, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -22,6 +22,30 @@ The banner is a `section` named "Notice":
 ```
 
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
+
+## Use the banner in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `notice` global. See [Data](data.md)
+2. Skip the banner when `expires` is in the past, so it is not written to the page
+3. Render a `section` with `mo-banner` and `aria-label="Notice"` at the top of every page
+4. Put the text in a `p` with `mo-banner__text`, after a decorative icon
+
+## Use the banner in a theme
+
+A theme changes the banner by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the colors the banner reads. It has no tokens of its own, so it follows the system tokens
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-sys-color-secondary-container: #e8def8;
+  --mo-sys-color-on-secondary-container: #1d192b;
+}
+```
 
 ## Read more
 

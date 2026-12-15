@@ -2,22 +2,24 @@
 
 What a dialog stores and reads: its names, values, and fields
 
-## Names and values
+## Promotion
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+A promotion is a `WebPageElement` global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
-| `@id` | A short ID from the editor, like `g1h2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | How it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet`, Material 3's names for the variants | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `name` | The headline, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | The supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `image` | A reference to a media record: `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
-| `potentialAction` | The buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
-| `openOn` | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `openAt` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WebPageElement` |
+| `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
+| `componentType` | Text | Yes | How it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet` |
+| `name` | Text | No | The headline, as plain text |
+| `description` | Text | No | The supporting text, as plain text |
+| `image` | Reference | No | A reference to a media record: `{ "@id": "m3q7z" }` |
+| `potentialAction` | List of actions | Yes | The buttons, each with `name`, `target`, and a button `componentType` |
+| `openOn` | Text | Yes | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it |
+| `openAt` | Number | With `time` or `scroll` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) and [WebPageElement](https://schema.org/WebPageElement).
 
 ## Example
 

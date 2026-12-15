@@ -6,15 +6,17 @@ What the Search block stores, and what search reads
 
 The Search block is a row of its own, a schema.org `SearchAction`, which the [header](../app-bar/data.md) lists in its `hasPart`. The site also publishes it as the `WebSite`'s `potentialAction`, so search engines can offer the site's search too.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `SearchAction` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `SearchAction` | schema.org, [SearchAction](https://schema.org/SearchAction) |
-| `@id` | A short ID from the editor, like `s2q8`. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `SearchBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `name` | The search bar's hint text, like `Search the menu` | schema.org, [Thing](https://schema.org/Thing) |
-| `target` | The address of the results, with the search words in `{q}`, like `/search/?q={q}` | schema.org, [Action](https://schema.org/Action) |
-| `query-input` | `required name=q` | schema.org, [SearchAction](https://schema.org/SearchAction) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `SearchAction`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `SearchAction` |
+| `@id` | ID | Yes | A short ID from the editor, like `s2q8`. It's also the `id` column |
+| `componentType` | Text | Yes | `SearchBar` |
+| `name` | Text | Yes | The search bar's hint text, like `Search the menu` |
+| `target` | Path | Yes | The address of the results, with the search words in `{q}`, like `/search/?q={q}` |
+| `query-input` | Text | Yes | `required name=q` |
+
+See [SearchAction](https://schema.org/SearchAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

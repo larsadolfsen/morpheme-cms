@@ -1,6 +1,6 @@
 # Extended FAB
 
-The markup, classes, and tokens of a Extended FAB
+The markup, classes, and tokens of an extended FAB, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -36,11 +36,36 @@ An extended FAB is an `a` element when it opens a page, and a `button` element w
 
 Each variant page has the full markup and the tokens a theme fills.
 
+## Use an extended FAB in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `fab` global and its first action's `name`, `target`, and `icon`. See [Data](data.md)
+2. Render an `a` element for a `target`, or a `button` element for something on the page, like a booking sheet
+3. Add `mo-extended-fab`, a size class, and a color class such as `mo-is-primary-container`
+4. Put the label in a `span` with `mo-extended-fab__label`, so it can collapse to the icon on scroll
+5. Put the element after the page's content and before the footer
+
+## Use an extended FAB in a theme
+
+A theme changes an extended FAB by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the size you change, from its page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-extended-fab-small-container-height: 64px;
+  --mo-comp-extended-fab-small-icon-size: 28px;
+}
+```
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
-- [Specs](https://m3.material.io/components/extended-fab/specs) of Extended FABs in Material 3
+- [Specs](https://m3.material.io/components/extended-fab/specs) of extended FABs in Material 3
 
 ## What's missing
 

@@ -1,6 +1,6 @@
 # Search
 
-The markup, classes, and tokens of a search
+The markup, classes, and tokens of a search, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -119,6 +119,30 @@ To change the search bar and search view in your theme, set these tokens in its 
   --mo-comp-search-view-contained-full-screen-bar-container-height: 56px;
   --mo-comp-search-view-contained-icon-label-gap: var(--mo-sys-measurement-space50);
   --mo-comp-search-view-container-surface-tint-layer-color: var(--mo-sys-color-surface-tint);
+}
+```
+
+## Use a search in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `SearchAction` row. See [Data](data.md)
+2. Render a `div` with `mo-search-bar` and `role="search"`, with an `input` of type `search`, `role="combobox"`, and `aria-controls` that names the results
+3. Ask the storage interface for results with `list` and the visitor's words in `query`, and never read the database directly
+4. Show each match with its `name` and `description`, linked to its `url`
+
+## Use a search in a theme
+
+A theme changes a search by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the search bar and view, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-search-bar-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-search-bar-container-shape: var(--mo-sys-shape-corner-large);
 }
 ```
 

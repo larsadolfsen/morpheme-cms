@@ -56,17 +56,17 @@
 - [Small app bar](components/app-bar/small.md): A small app bar, with `componentType: SmallAppBar`, has the title on the same row as the actions
 - [Badge](components/badge/overview.md): A badge marks something in the editor with a count or a dot, like new updates
 - [Badge: Data](components/badge/data.md): What a badge stores and reads: its names, values, and fields
-- [Badge: Code](components/badge/code.md): The markup, classes, and tokens of a badge
+- [Badge: Code](components/badge/code.md): The markup, classes, and tokens of a badge, and how to use and extend them in an app or a theme
 - [Badge: Accessibility](components/badge/accessibility.md): What a badge's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large badge](components/badge/large.md): A large badge holds a count or a short label of up to four characters, like 999+
 - [Small badge](components/badge/small.md): A small badge is a dot that says there's something new, without a count
 - [Banner](components/banner/overview.md): A banner shows a short notice at the top of every page until its time is over, like opening hours on a holiday
 - [Banner: Data](components/banner/data.md): What a banner stores and reads: its names, values, and fields
-- [Banner: Code](components/banner/code.md): The markup, classes, and tokens of a banner
+- [Banner: Code](components/banner/code.md): The markup, classes, and tokens of a banner, and how to use and extend them in an app or a theme
 - [Banner: Accessibility](components/banner/accessibility.md): What a banner's markup and keys do for people who use a screen reader, a keyboard, or larger text
-- [Bottom sheet](components/bottom-sheet/overview.md): A bottom sheet rises from the bottom of the screen with a promotion, the action bar, or a booking
+- [Bottom sheet](components/bottom-sheet/overview.md): A bottom sheet rises from the bottom of the screen with a promotion or a booking
 - [Bottom sheet: Data](components/bottom-sheet/data.md): What a bottom sheet stores and reads: its names, values, and fields
-- [Bottom sheet: Code](components/bottom-sheet/code.md): The markup, classes, and tokens of a bottom sheet
+- [Bottom sheet: Code](components/bottom-sheet/code.md): The markup, classes, and tokens of a bottom sheet, and how to use and extend them in an app or a theme
 - [Bottom sheet: Accessibility](components/bottom-sheet/accessibility.md): What a bottom sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Modal bottom sheet](components/bottom-sheet/modal.md): A modal bottom sheet opens over a scrim, and you close it before you can use the page again
 - [Standard bottom sheet](components/bottom-sheet/standard.md): A standard bottom sheet sits along the lower edge, and the page behind it still works
@@ -104,7 +104,7 @@
 - [Uncontained carousel](components/carousel/uncontained.md): An uncontained carousel, with `componentType: UncontainedCarousel`, shows every item at the same width in one scrolling row
 - [Checkbox](components/checkbox/overview.md): A checkbox turns one choice on or off, like a cookie category
 - [Checkbox: Data](components/checkbox/data.md): What a checkbox stores and reads: its names, values, and fields
-- [Checkbox: Code](components/checkbox/code.md): The markup, classes, and tokens of a checkbox
+- [Checkbox: Code](components/checkbox/code.md): The markup, classes, and tokens of a checkbox, and how to use and extend them in an app or a theme
 - [Checkbox: Accessibility](components/checkbox/accessibility.md): What a checkbox's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Chip](components/chip/overview.md): A chip is a small, rounded label for a tag, a filter, or a choice
 - [Chip: Data](components/chip/data.md): What a chip stores and reads: its names, values, and fields
@@ -123,13 +123,13 @@
 - [Modal date picker](components/date-picker/modal.md): A modal date picker shows a calendar in a dialog, on a phone
 - [Dialog](components/dialog/overview.md): A dialog asks for a decision or shows a promotion on a surface over the page
 - [Dialog: Data](components/dialog/data.md): What a dialog stores and reads: its names, values, and fields
-- [Dialog: Code](components/dialog/code.md): The markup, classes, and tokens of a dialog
+- [Dialog: Code](components/dialog/code.md): The markup, classes, and tokens of a dialog, and how to use and extend them in an app or a theme
 - [Dialog: Accessibility](components/dialog/accessibility.md): What a dialog's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Basic dialog](components/dialog/basic.md): A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions
 - [Full-screen dialog](components/dialog/full-screen.md): A full-screen dialog covers the screen for a longer form, with a close button and a confirming action at the top
 - [Divider](components/divider/overview.md): A divider is a thin line between parts of a list, a navigation rail, or a card
 - [Divider: Data](components/divider/data.md): What a divider stores and reads: its names, values, and fields
-- [Divider: Code](components/divider/code.md): The markup, classes, and tokens of a divider
+- [Divider: Code](components/divider/code.md): The markup, classes, and tokens of a divider, and how to use and extend them in an app or a theme
 - [Divider: Accessibility](components/divider/accessibility.md): What a divider's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Expandable list](components/expandable-list/overview.md): An expandable list shows each entry of an `ItemList` as a row that opens to show its text, in one of two variants: standard or segmented
 - [Expandable list: Data](components/expandable-list/data.md): What an expandable list stores and reads: its names, values, and fields
@@ -138,22 +138,22 @@
 - [Segmented expandable list](components/expandable-list/segmented.md): A segmented expandable list block, with `componentType: SegmentedExpandableList`, shows each entry as a row on its own rounded surface, with a small gap between rows
 - [Standard expandable list](components/expandable-list/standard.md): A standard expandable list block, with `componentType: StandardExpandableList`, shows each entry as a row on the page, with a line between rows, and an open row gets a surface of its own
 - [Extended FAB](components/extended-fab/overview.md): An extended FAB is a floating button with an icon and a label, like an app's booking button
-- [Extended FAB: Data](components/extended-fab/data.md): What a Extended FAB stores and reads: its names, values, and fields
-- [Extended FAB: Code](components/extended-fab/code.md): The markup, classes, and tokens of a Extended FAB
-- [Extended FAB: Accessibility](components/extended-fab/accessibility.md): What a Extended FAB's markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Extended FAB: Data](components/extended-fab/data.md): What an extended FAB stores and reads: its names, values, and fields
+- [Extended FAB: Code](components/extended-fab/code.md): The markup, classes, and tokens of a Extended FAB, and how to use and extend them in an app or a theme
+- [Extended FAB: Accessibility](components/extended-fab/accessibility.md): What an extended FAB's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large extended FAB](components/extended-fab/large.md): A large extended FAB is the tallest extended FAB, 96 pixels high, with a 36-pixel icon
 - [Medium extended FAB](components/extended-fab/medium.md): A medium extended FAB is the middle size of extended FAB, 80 pixels high, with a 28-pixel icon
 - [Small extended FAB](components/extended-fab/small.md): A small extended FAB is the shortest extended FAB, 56 pixels high, with a 24-pixel icon
 - [FAB](components/fab/overview.md): A FAB is the editor's floating button for the main action on a screen, like making something new
 - [FAB: Data](components/fab/data.md): What a FAB stores and reads: its names, values, and fields
-- [FAB: Code](components/fab/code.md): The markup, classes, and tokens of a FAB
+- [FAB: Code](components/fab/code.md): The markup, classes, and tokens of a FAB, and how to use and extend them in an app or a theme
 - [FAB: Accessibility](components/fab/accessibility.md): What a FAB's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [FAB](components/fab/fab.md): A FAB is the base size of floating action button, 56 pixels square, with a 24-pixel icon
 - [Large FAB](components/fab/large.md): A large FAB is a floating action button 96 pixels square, with a 36-pixel icon
 - [Medium FAB](components/fab/medium.md): A medium FAB is a floating action button 80 pixels square, with a 28-pixel icon
-- [FAB menu](components/fab-menu/overview.md): In the editor, a FAB menu lists what you can make on a screen, like a page or a post
+- [FAB menu](components/fab-menu/overview.md): A FAB menu lists the related actions of a FAB, like making a page or a post
 - [FAB menu: Data](components/fab-menu/data.md): What a FAB menu stores and reads: its names, values, and fields
-- [FAB menu: Code](components/fab-menu/code.md): The markup, classes, and tokens of a FAB menu
+- [FAB menu: Code](components/fab-menu/code.md): The markup, classes, and tokens of a FAB menu, and how to use and extend them in an app or a theme
 - [FAB menu: Accessibility](components/fab-menu/accessibility.md): What a FAB menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Footer](components/footer/overview.md): The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 - [Footer: Data](components/footer/data.md): What a footer stores and reads: its names, values, and fields
@@ -179,11 +179,11 @@
 - [Standard list](components/list/standard.md): A standard list block, with `componentType: StandardList`, shows each entry as a row with square corners, one below the other
 - [Loading indicator](components/loading-indicator/overview.md): A loading indicator shows that the editor is busy for a moment
 - [Loading indicator: Data](components/loading-indicator/data.md): What a loading indicator stores and reads: its names, values, and fields
-- [Loading indicator: Code](components/loading-indicator/code.md): The markup, classes, and tokens of a loading indicator
+- [Loading indicator: Code](components/loading-indicator/code.md): The markup, classes, and tokens of a loading indicator, and how to use and extend them in an app or a theme
 - [Loading indicator: Accessibility](components/loading-indicator/accessibility.md): What a loading indicator's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Menu](components/menu/overview.md): A menu opens a short list of pages or actions next to the thing that opened it
 - [Menu: Data](components/menu/data.md): What a menu stores and reads: its names, values, and fields
-- [Menu: Code](components/menu/code.md): The markup, classes, and tokens of a menu
+- [Menu: Code](components/menu/code.md): The markup, classes, and tokens of a menu, and how to use and extend them in an app or a theme
 - [Menu: Accessibility](components/menu/accessibility.md): What a menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Navigation rail](components/navigation-rail/overview.md): A navigation rail holds the main destinations in a column at the side of the screen: the site's main menu, and the editor's navigation
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
@@ -193,21 +193,21 @@
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
 - [Progress indicator](components/progress-indicator/overview.md): A progress indicator shows how far a task has come, like an upload
 - [Progress indicator: Data](components/progress-indicator/data.md): What a progress indicator stores and reads: its names, values, and fields
-- [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator
+- [Progress indicator: Code](components/progress-indicator/code.md): The markup, classes, and tokens of a progress indicator, and how to use and extend them in an app or a theme
 - [Progress indicator: Accessibility](components/progress-indicator/accessibility.md): What a progress indicator's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Circular progress indicator](components/progress-indicator/circular.md): A circular progress indicator shows progress as a ring that fills clockwise
 - [Linear progress indicator](components/progress-indicator/linear.md): A linear progress indicator shows progress as a line that fills from start to end
 - [Radio button](components/radio-button/overview.md): A radio button picks one option from a few, like an image's size
 - [Radio button: Data](components/radio-button/data.md): What a radio button stores and reads: its names, values, and fields
-- [Radio button: Code](components/radio-button/code.md): The markup, classes, and tokens of a radio button
+- [Radio button: Code](components/radio-button/code.md): The markup, classes, and tokens of a radio button, and how to use and extend them in an app or a theme
 - [Radio button: Accessibility](components/radio-button/accessibility.md): What a radio button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Search](components/search/overview.md): Search finds pages, posts, other items, and list entries on a site from a Search block in the header, and opens the editor's command palette
 - [Search: Data](components/search/data.md): What the Search block stores, and what search reads
-- [Search: Code](components/search/code.md): The markup, classes, and tokens of a search
+- [Search: Code](components/search/code.md): The markup, classes, and tokens of a search, and how to use and extend them in an app or a theme
 - [Search: Accessibility](components/search/accessibility.md): What a search's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Side sheet](components/side-sheet/overview.md): A side sheet holds extra content at the side of the screen, like the sidebar beside a page's text
 - [Side sheet: Data](components/side-sheet/data.md): What a side sheet stores and reads: its names, values, and fields
-- [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet
+- [Side sheet: Code](components/side-sheet/code.md): The markup, classes, and tokens of a side sheet, and how to use and extend them in an app or a theme
 - [Side sheet: Accessibility](components/side-sheet/accessibility.md): What a side sheet's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Modal side sheet](components/side-sheet/modal.md): A modal side sheet, with `componentType: ModalSideSheet`, opens over the content with a scrim, and you close it to use the content again
 - [Standard side sheet](components/side-sheet/standard.md): A standard side sheet, with `componentType: StandardSideSheet`, sits beside the content, so you can still use the content
@@ -220,11 +220,11 @@
 - [Standard slider](components/slider/standard.md): A standard slider sets one value, measured from the start of its track
 - [Snackbar](components/snackbar/overview.md): A snackbar confirms an action with a short message near the lower edge of the screen, like "Link copied"
 - [Snackbar: Data](components/snackbar/data.md): What a snackbar stores and reads: its names, values, and fields
-- [Snackbar: Code](components/snackbar/code.md): The markup, classes, and tokens of a snackbar
+- [Snackbar: Code](components/snackbar/code.md): The markup, classes, and tokens of a snackbar, and how to use and extend them in an app or a theme
 - [Snackbar: Accessibility](components/snackbar/accessibility.md): What a snackbar's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Split button](components/split-button/overview.md): A split button has a main action, and beside it a menu of other actions for the same thing
 - [Split button: Data](components/split-button/data.md): What a split button stores and reads: its names, values, and fields
-- [Split button: Code](components/split-button/code.md): The markup, classes, and tokens of a split button
+- [Split button: Code](components/split-button/code.md): The markup, classes, and tokens of a split button, and how to use and extend them in an app or a theme
 - [Split button: Accessibility](components/split-button/accessibility.md): What a split button's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Steps](components/steps/overview.md): Steps show each entry of an `ItemList` as a numbered step of a process, in order
 - [Steps: Data](components/steps/data.md): What steps store and read: their names, values, and fields
@@ -232,7 +232,7 @@
 - [Steps: Accessibility](components/steps/accessibility.md): What steps' markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Switch](components/switch/overview.md): A switch turns a setting on or off at once
 - [Switch: Data](components/switch/data.md): What a switch stores and reads: its names, values, and fields
-- [Switch: Code](components/switch/code.md): The markup, classes, and tokens of a switch
+- [Switch: Code](components/switch/code.md): The markup, classes, and tokens of a switch, and how to use and extend them in an app or a theme
 - [Switch: Accessibility](components/switch/accessibility.md): What a switch's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Data table](components/table/overview.md): A data table shows each entry of an `ItemList` as a row, with one column for each part the entries have
 - [Data table: Data](components/table/data.md): What a data table stores and reads: its names, values, and fields
@@ -265,7 +265,7 @@
 - [Floating toolbar](components/toolbar/floating.md): A floating toolbar is a rounded bar that floats over the content
 - [Tooltip](components/tooltip/overview.md): A tooltip names an icon button or adds a short note when you point at it
 - [Tooltip: Data](components/tooltip/data.md): What a tooltip stores and reads: its names, values, and fields
-- [Tooltip: Code](components/tooltip/code.md): The markup, classes, and tokens of a tooltip
+- [Tooltip: Code](components/tooltip/code.md): The markup, classes, and tokens of a tooltip, and how to use and extend them in an app or a theme
 - [Tooltip: Accessibility](components/tooltip/accessibility.md): What a tooltip's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Plain tooltip](components/tooltip/plain.md): A plain tooltip is a short label, like the name of an icon button
 - [Rich tooltip](components/tooltip/rich.md): A rich tooltip tells more, with an optional subhead, links, and text buttons

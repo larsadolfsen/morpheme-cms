@@ -2,9 +2,7 @@
 
 What a checkbox stores and reads: its names, values, and fields
 
-## Names and values
-
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+The site stores no data for a checkbox. Only its names in the markup and the theme are fixed. See [Code](code.md). A form field with `componentType: Checkbox` is a checkbox that the form stores. See [Form](../form/data.md).
 
 ## Read more
 

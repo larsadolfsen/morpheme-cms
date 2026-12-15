@@ -1,6 +1,6 @@
 # Dialog
 
-The markup, classes, and tokens of a dialog
+The markup, classes, and tokens of a dialog, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -27,6 +27,30 @@ A dialog is a `dialog` element, named by its headline. A basic dialog has the `a
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a dialog in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the promotion global and its `componentType`. See [Data](data.md)
+2. Render a `dialog` element with `mo-dialog`, `role="alertdialog"`, and `aria-labelledby` and `aria-describedby` for its headline and text. See [Basic dialog](basic.md) for the full markup
+3. Open it only once the page has loaded, never while the cookie banner or another dialog is open
+4. Move the focus to the first control when it opens, and back where it was when it closes
+
+## Use a dialog in a theme
+
+A theme changes a dialog by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the dialog, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-dialog-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-dialog-container-shape: var(--mo-sys-shape-corner-large);
+}
+```
 
 ## Read more
 

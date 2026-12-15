@@ -1,6 +1,6 @@
 # FAB
 
-The markup, classes, and tokens of a FAB
+The markup, classes, and tokens of a FAB, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -33,6 +33,30 @@ A FAB is a `button` element, or an `a` element when it opens a page, with its na
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a FAB in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `button` element, or an `a` element when the FAB opens a page
+2. Add `mo-fab`, a size class for medium or large, and a color class such as `mo-is-primary-container`
+3. Name the action in `aria-label`, and hide the icon with `aria-hidden="true"`
+4. Put the FAB after the screen's content in the source
+
+## Use a FAB in a theme
+
+A theme changes a FAB by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the size and color set you change, from its page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-fab-primary-container-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-fab-primary-container-icon-color: var(--mo-sys-color-on-tertiary-container);
+}
+```
 
 ## Read more
 
