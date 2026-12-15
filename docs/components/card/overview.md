@@ -1,16 +1,16 @@
 # Card
 
-Cards show each entry of a list as a card, with its media, text, and actions
+Cards display the entries of a list, with their media, text, and actions
 
-- Use a card block to show entries side by side, each on a single subject
+- Use cards to show related entries side by side
 - Three variants: elevated, filled, outlined
-- Every card reads the same entry data, so you can switch variants without losing content
-- A card links to its entry's page, or holds its own buttons
+- Every variant reads the same entry data
+- A card can link to its entry's page, or hold its own buttons
 - Cards sit on the grid and adapt to the window size
 
 ## Variants
 
-There are three card variants. They read the same data, so switching between them changes only how the cards look.
+There are three card variants. Each reads the same data, so the variant you use depends on style alone.
 
 | Variant | `componentType` |
 | :--- | :--- |
@@ -18,14 +18,16 @@ There are three card variants. They read the same data, so switching between the
 | [Filled card](filled.md) | `FilledCard` |
 | [Outlined card](outlined.md) | `OutlinedCard` |
 
-A list of posts can show as cards too. Each `item` is then a `BlogPosting`, or a reference to one by its `@id`.
+Cards can also display a list of posts. Each `item` is then a `BlogPosting`, or a reference to one by its `@id`.
 
 ## Add a card
+
+Cards are added in the editor or from code.
 
 1. In the editor, open the insert menu and choose **Cards**
 2. In the block's settings, choose a variant
 
-To add cards from code or with AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+To add cards from code or with an AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
 
 ## Read more
 
