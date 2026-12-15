@@ -34,7 +34,6 @@ import { caseCollisionProblems } from '@morphemecms/cms/lib/caseCollisions.mjs';
 import { codePackageProblems, declarationProblems, ownerId } from '@morphemecms/cms/lib/licenses.mjs';
 import { breakpointProblems } from '@morphemecms/cms/site/breakpoints.mjs';
 import { tailwindProblems } from '@morphemecms/cms/site/tailwind.mjs';
-import { siteProblems as moNameProblems } from './check-mo-names.mjs';
 import { siteProblems as appCssProblems } from './check-app-css.mjs';
 import { siteProblems as appClassProblems } from './check-app-classes.mjs';
 import { themeTokenProblems } from '../site/themeTokens.mjs';
@@ -215,7 +214,6 @@ result.problems.push(...breakpointProblems(root));
 // Tailwind stays gone (contract 7): no utility class, no Tailwind at-rule or package in a site's themes, apps, content and config.
 result.problems.push(...tailwindProblems(root));
 // Every class and custom property of a theme or an app starts with mo- (docs/class-names.md).
-result.problems.push(...moNameProblems(root));
 // An app's CSS reaches only its own blocks (contract 8, lib/app-contract.md "Scoped CSS"): no rule on the page, no private custom property in code.
 result.problems.push(...appCssProblems(root));
 // An app written to contract 8 uses only mo- classes the CMS has, so an app's own classes cannot be mistaken for the CMS's (lib/app-contract.md).

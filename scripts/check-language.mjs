@@ -139,13 +139,7 @@ const PICTURE_ALLOWED = [
   { token: /<\/?picture>/g, why: 'the HTML element of a responsive image (the prose fixture page draws one)' },
 ];
 for (const path of names) {
-  if (
-    !PICTURE_PATHS.test(path) ||
-    path === 'CHANGELOG.md' ||
-    path === 'scripts/mo-names-map.json' /* generated: lists stored class names such as picture-crop */ ||
-    /^release-notes\/i18n\/[^/]+\/\d/.test(path)
-  )
-    continue;
+  if (!PICTURE_PATHS.test(path) || path === 'CHANGELOG.md' || /^release-notes\/i18n\/[^/]+\/\d/.test(path)) continue;
   if (!existsSync(`${root}${path}`) || isBinary(`${root}${path}`)) continue;
   readFileSync(`${root}${path}`, 'utf8')
     .split('\n')
