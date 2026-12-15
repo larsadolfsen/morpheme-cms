@@ -1,6 +1,6 @@
 # Steps
 
-The markup, classes, and tokens of steps
+The markup, classes, and tokens of steps, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -59,6 +59,62 @@ Steps have no tokens of their own. If you make a theme, fill the tokens of the p
   --mo-comp-divider-color: var(--mo-sys-color-outline-variant);
   --mo-comp-divider-thickness: 1px;
 }
+```
+
+## Use a steps in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the block's entries in order. Each step's number is its `position`. See [Data](data.md)
+2. Render an `ol` with `mo-block-steps`
+3. Render each entry as an `li` with `mo-block-steps__step`, a hidden number, and a heading and text
+4. Keep the heading level that fits the page
+
+## Use a steps in a theme
+
+A theme changes a steps by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the parts steps are built from, because it has no tokens of its own
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-list-list-item-container-color: var(--mo-sys-color-surface-container-low);
+}
+```
+
+## Build a block on steps
+
+A new block can reuse the steps' classes, so every theme styles it. A recipe method block shows the steps of a recipe.
+
+1. Create the app's block folder, `src/apps/recipes/blocks/method/`
+2. Store the block as an `ItemList` whose entries are `HowToStep` items:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "m1e4",
+  "componentType": "Steps",
+  "itemListOrder": "https://schema.org/ItemListOrderAscending",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "e9s1", "position": 1, "item": { "@type": "HowToStep", "name": "Boil", "description": "Boil the pasta for ten minutes." } }
+  ]
+}
+```
+
+3. Render each step with the steps' classes, and a class of the block's own for anything extra:
+
+```html
+<ol class="mo-block-steps mo-block-method">
+  <li class="mo-block-steps__step">
+    <span aria-hidden="true" class="mo-block-steps__step-number">1</span>
+    <div class="mo-block-steps__step-body">
+      <h3 class="mo-block-steps__step-title">Boil</h3>
+      <p class="mo-block-steps__step-text">Boil the pasta for ten minutes.</p>
+    </div>
+  </li>
+</ol>
 ```
 
 ## Read more

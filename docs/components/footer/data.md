@@ -2,17 +2,19 @@
 
 What a footer stores and reads: its names, values, and fields
 
-## Names and values
+## Global
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The footer is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WPFooter` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WPFooter` | schema.org, [WPFooter](https://schema.org/WPFooter) |
-| `@id` | Always `footer`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `description` | A short text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `hasPart` | The link columns, each a `SiteNavigationElement` with `name` and `hasPart` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WPFooter`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WPFooter` |
+| `@id` | ID | Yes | Always `footer`, because a site has one. It's also the `id` column |
+| `description` | Text | No | A short text, as plain text |
+| `hasPart` | List of `SiteNavigationElement` | No | The link columns. Each has a `name` and its links in `hasPart`, and each link has a `name` and a `url` |
+
+See [WPFooter](https://schema.org/WPFooter) and [SiteNavigationElement](https://schema.org/SiteNavigationElement) on schema.org.
 
 ## Example
 

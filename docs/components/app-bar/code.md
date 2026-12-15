@@ -1,6 +1,6 @@
 # App bar
 
-The markup, classes, and tokens of an app bar
+The markup, classes, and tokens of an app bar, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -32,6 +32,31 @@ The header is a `header` element, so it's the page's banner landmark. The main m
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use the app bar in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `header` global, the main menu, and the site's `name`. See [Data](data.md)
+2. Render a `header` element with `mo-app-bar` and the variant class for its `componentType`
+3. Put the title in `mo-app-bar__headline`, a link to the home page
+4. Render the main menu in a `nav` named "Main menu", with `aria-current="page"` on the open page's link
+5. Render each block in `hasPart` in `mo-app-bar__trailing`, at most two actions
+6. On a narrow screen, show a menu button that opens the menu in a modal navigation rail
+
+## Use the app bar in a theme
+
+A theme changes the app bar by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the variant, from the variant page's token list
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-app-bar-small-container-height: 72px;
+}
+```
 
 ## Read more
 

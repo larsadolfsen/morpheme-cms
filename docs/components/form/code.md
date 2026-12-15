@@ -1,6 +1,6 @@
 # Form
 
-The markup, classes, and tokens of a form
+The markup, classes, and tokens of a form, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -43,6 +43,65 @@ Without JavaScript, the browser sends the form itself and loads a page that says
 ## Spam
 
 The hidden `website` field catches spam. People don't see it, but many bots fill in every field. A message with an answer in it is dropped, and the bot gets the same answer as a person.
+
+## Use a form in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the block and each field's `componentType` and `item`. See [Data](data.md)
+2. Render a `form` with `mo-form` that sends with `post` to `/api/forms/<@id>`
+3. Render each field with its component's markup, the `valueName` as the input's `name` and the `name` as its label
+4. Add `required` to each field with `valueRequired`
+5. Add the hidden `website` field, the privacy notice, and the send button last
+6. Send the form with `fetch` and show a snackbar. Without JavaScript, the browser sends the form itself
+
+## Use a form in a theme
+
+A theme changes a form by setting the tokens of its fields. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the field components the form uses. A form has no tokens of its own
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-outlined-text-field-container-shape: var(--mo-sys-shape-corner-small);
+}
+```
+
+## Build a block on the form
+
+A new block can send the same way as a form. A booking request block adds a date and a time to the form's fields.
+
+1. Create the app's block folder, `src/apps/shop/blocks/booking/`
+2. Store the block as an `ItemList` with `Form`'s fields, so it is saved as a `Message`:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "b4k7",
+  "componentType": "Form",
+  "name": "Request a table",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "q1d3", "position": 1, "componentType": "DockedDatePicker",
+      "item": { "@type": "PropertyValueSpecification", "name": "Date", "valueName": "date", "valueRequired": true } },
+    { "@type": "ListItem", "@id": "q2t5", "position": 2, "componentType": "TimePicker",
+      "item": { "@type": "PropertyValueSpecification", "name": "Time", "valueName": "time", "valueRequired": true } }
+  ]
+}
+```
+
+3. Render it with `mo-form` and a class of the block's own, and send it to `/api/forms/<@id>`:
+
+```html
+<form class="mo-form mo-block-booking" method="post" action="/api/forms/b4k7">
+  <label class="mo-outlined-text-field">
+    <span class="mo-outlined-text-field__label">Date</span>
+    <input class="mo-outlined-text-field__input" name="date" required>
+  </label>
+  <button class="mo-button mo-is-filled" type="submit">Request a table</button>
+</form>
+```
 
 ## Read more
 

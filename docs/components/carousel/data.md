@@ -2,32 +2,34 @@
 
 What a carousel stores and reads: its names, values, and fields
 
-## Names and values
+## Block and entries
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, or `FullScreenCarousel` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `url` | A path to a page with all the entries | schema.org, [Thing](https://schema.org/Thing) |
-| `breakpoints` | The changes from a breakpoint upward, like another `componentType` on wider screens | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `name` | On the `item`: the brief text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `disambiguatingDescription` | On the `item`: the subhead, one short line | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | On the `item`: the supporting text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `image` | On the `item`: a reference to a media record, like `{ "@id": "m1fa" }` | schema.org, [Thing](https://schema.org/Thing) |
-| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `url` | On the `item`: a path, like `/speed/` | schema.org, [Thing](https://schema.org/Thing) |
-| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Block | Text | Yes | `ItemList` |
+| `@type` | Block | Text | Yes | `ItemList` |
+| `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
+| `componentType` | Block | Text | Yes | `MultiBrowseCarousel`, `UncontainedCarousel`, `UncontainedMultiAspectRatioCarousel`, `HeroCarousel`, `CenterAlignedHeroCarousel`, or `FullScreenCarousel` |
+| `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `url` | `item` | Path | No | A path to a page with all the entries |
+| `breakpoints` | Block | Object | No | The changes from a breakpoint upward, like another `componentType` on wider screens |
+| `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
+| `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
+| `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
+| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Thing`, `Product`, or `BlogPosting`. An entry about a page or post holds only its `@id`, like `{ "@id": "p8x2k" }` |
+| `name` | `item` | Text | Yes | The brief text, as plain text |
+| `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |
+| `description` | `item` | Text | No | The supporting text, as plain text |
+| `image` | `item` | Reference | No | A reference to a media record, like `{ "@id": "m1fa" }` |
+| `video` | `item` | `VideoObject` | No | A `VideoObject` |
+| `url` | `item` | Path | No | A path, like `/speed/` |
+| `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 

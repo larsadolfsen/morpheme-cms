@@ -2,32 +2,34 @@
 
 What a data table stores and reads: its names, values, and fields
 
-## Names and values
+## Block and entries
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `DataTable` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `breakpoints` | The changes from a breakpoint upward | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Product` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `name` | On the `item`: a column, as plain text. A link when the `item` has a `url` | schema.org, [Thing](https://schema.org/Thing) |
-| `disambiguatingDescription` | On the `item`: a column, one short line | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | On the `item`: a column, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `image` | On the `item`: a reference to a media record, like `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
-| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `offers` | On the `item`: the price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` | schema.org, [Product](https://schema.org/Product) |
-| `additionalProperty` | On the `item`: one column each: a `PropertyValue` with the column header in `name` and the cell in `value` | schema.org, [additionalProperty](https://schema.org/additionalProperty). On a type that doesn't list it: Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `url` | On the `item`: a path, like `/products/basic/` | schema.org, [Thing](https://schema.org/Thing) |
-| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Block | Text | Yes | `ItemList` |
+| `@type` | Block | Text | Yes | `ItemList` |
+| `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
+| `componentType` | Block | Text | Yes | `DataTable` |
+| `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `breakpoints` | Block | Object | No | The changes from a breakpoint upward |
+| `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
+| `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
+| `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
+| `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Product` |
+| `name` | `item` | Text | Yes | A column, as plain text. A link when the `item` has a `url` |
+| `disambiguatingDescription` | `item` | Text | No | A column, one short line |
+| `description` | `item` | Text | No | A column, as plain text |
+| `image` | `item` | Reference | No | A reference to a media record, like `{ "@id": "m3q7z" }` |
+| `video` | `item` | `VideoObject` | No | A `VideoObject` |
+| `offers` | `item` | Object | No | The price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` |
+| `additionalProperty` | `item` | List of `PropertyValue` | No | One column each: a `PropertyValue` with the column header in `name` and the cell in `value` |
+| `url` | `item` | Path | No | A path, like `/products/basic/` |
+| `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 

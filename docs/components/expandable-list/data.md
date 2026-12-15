@@ -2,35 +2,37 @@
 
 What an expandable list stores and reads: its names, values, and fields
 
-## Names and values
+## Block and entries
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `StandardExpandableList` or `SegmentedExpandableList` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `listMedia` | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItemsShown` | How many entries show before the **Show more** button, like `3` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `singleOpen` | `true` when only one row is open at a time, the default. `false` lets any number of rows be open | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `columnSpan` | How many grid columns each row is wide. Without it, the full width | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `breakpoints` | The changes from a breakpoint upward, like `listMedia` or `numberOfItemsShown` for larger windows | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `icon` | On the `ListItem`: the name of a Material Symbols icon, like `bolt` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `iconColor` | On the `ListItem`: a Material 3 color role, like `tertiary` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `containerColor` | On the `ListItem`: a Material 3 color role, like `tertiary-container` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the content, with the most specific `@type` it is, like `Question` for a question with its answer in `description` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `name` | On the `item`: the label text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `disambiguatingDescription` | On the `item`: the overline, one short line | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | On the `item`: the text that opens, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `image` | On the `item`: a reference to a media record, like `{ "@id": "m3q7z" }` | schema.org, [Thing](https://schema.org/Thing) |
-| `video` | On the `item`: a `VideoObject` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `url` | On the `item`: a path, like `/pricing/` | schema.org, [Thing](https://schema.org/Thing) |
-| `potentialAction` | On the `item`: the buttons, each with `name`, `target`, and a button `componentType` | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Block | Text | Yes | `ItemList` |
+| `@type` | Block | Text | Yes | `ItemList` |
+| `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
+| `componentType` | Block | Text | Yes | `StandardExpandableList` or `SegmentedExpandableList` |
+| `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `listMedia` | Block | Text | No | `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail |
+| `numberOfItemsShown` | Block | Number | No | How many entries show before the **Show more** button, like `3` |
+| `singleOpen` | Block | Boolean | No | `true` when only one row is open at a time, the default. `false` lets any number of rows be open |
+| `columnSpan` | Block | Number | No | How many grid columns each row is wide. Without it, the full width |
+| `breakpoints` | Block | Object | No | The changes from a breakpoint upward, like `listMedia` or `numberOfItemsShown` for larger windows |
+| `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
+| `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `bolt` |
+| `iconColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary` |
+| `containerColor` | `ListItem` | Text | No | A Material 3 color role, like `tertiary-container` |
+| `item` | `ListItem` | Object | Yes | The content, with the most specific `@type` it is, like `Question` for a question with its answer in `description` |
+| `name` | `item` | Text | Yes | The label text, as plain text |
+| `disambiguatingDescription` | `item` | Text | No | The overline, one short line |
+| `description` | `item` | Text | No | The text that opens, as plain text |
+| `image` | `item` | Reference | No | A reference to a media record, like `{ "@id": "m3q7z" }` |
+| `video` | `item` | `VideoObject` | No | A `VideoObject` |
+| `url` | `item` | Path | No | A path, like `/pricing/` |
+| `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 

@@ -2,24 +2,26 @@
 
 What steps store and read: their names, values, and fields
 
-## Names and values
+## Block and entries
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `b4m9`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `Steps` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `itemListElement` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `itemListOrder` | `https://schema.org/ItemListOrderAscending` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `source` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `numberOfItems` | How many entries the site reads from `source`, like `3` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `position` | On the `ListItem`: the step's number, like `1` | schema.org, [ListItem](https://schema.org/ListItem) |
-| `item` | On the `ListItem`: the content, a `HowToStep` | schema.org, [HowToStep](https://schema.org/HowToStep) |
-| `name` | On the `item`: the step's heading, as plain text | schema.org, [Thing](https://schema.org/Thing) |
-| `description` | On the `item`: the step's text, as plain text | schema.org, [Thing](https://schema.org/Thing) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Block | Text | Yes | `ItemList` |
+| `@type` | Block | Text | Yes | `ItemList` |
+| `@id` | Block | ID | Yes | A short ID from the editor, like `b4m9`. Never changes. The `id` column |
+| `componentType` | Block | Text | Yes | `Steps` |
+| `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
+| `itemListOrder` | Block | Text | No | `https://schema.org/ItemListOrderAscending` |
+| `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
+| `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
+| `position` | `ListItem` | Number | Yes | The step's number, like `1` |
+| `item` | `ListItem` | Object | Yes | The content, a `HowToStep` |
+| `name` | `item` | Text | Yes | The step's heading, as plain text |
+| `description` | `item` | Text | No | The step's text, as plain text |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 

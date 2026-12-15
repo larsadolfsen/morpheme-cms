@@ -2,7 +2,7 @@
 
 A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
 
-- A block of entries in one scrolling row
+- Use a carousel for items that people browse sideways, like photos or features
 - Six variants: multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero, full-screen
 - Every carousel reads the same entry data, so you can switch variants without losing content
 
@@ -25,6 +25,62 @@ A carousel's variants are called layouts.
 2. In the block's settings, choose a variant.
 
 To add one from code or AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+
+## When to use a carousel
+
+1. Use a carousel for a row of items that people browse by scrolling sideways
+2. Use a [list](../list/overview.md) or a [card](../card/overview.md) grid when every item should be visible at once
+3. Use a hero carousel for a few large items, and a multi-browse carousel for many small ones
+
+## Anatomy
+
+| Part | Field | Shown as |
+| :--- | :--- | :--- |
+| Container | None | One scrolling row of items |
+| Item media | `image`, `video`, or `icon` and `iconColor` | The item. An image always fills its item |
+| Label | `name` | The brief text |
+| Subhead and text | `disambiguatingDescription`, `description` | Shown on an uncontained card |
+| Link | `url` | The whole item is a link |
+| Show all | None | A button after the carousel that opens every item in a grid |
+
+## Example
+
+A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "componentType": "MultiBrowseCarousel",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Thing",
+        "name": "Fast",
+        "description": "Pages are served from the edge.",
+        "image": {
+          "@id": "m1fa"
+        },
+        "url": "/speed/"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Thing",
+        "name": "Safe",
+        "description": "There's no plugin to attack.",
+        "image": {
+          "@id": "m2sa"
+        },
+        "url": "/security/"
+      }
+    }
+  ]
+}
+```
 
 ## Read more
 

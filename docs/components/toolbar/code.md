@@ -1,6 +1,6 @@
 # Toolbar
 
-The markup, classes, and tokens of a toolbar
+The markup, classes, and tokens of a toolbar, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -32,6 +32,28 @@ A toolbar has the `toolbar` role and a name:
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a toolbar in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `div` with `mo-toolbar`, `mo-is-docked` or `mo-is-floating`, `role="toolbar"`, and a name with `aria-label`
+2. Put the controls inside, as [buttons](../button/overview.md) or [icon buttons](../icon-button/overview.md)
+3. Keep the actions to what acts on what's on screen
+
+## Use a toolbar in a theme
+
+A theme changes a toolbar by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the variant, from the variant page's token list
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-toolbar-docked-container-color: var(--mo-sys-color-surface-container-high);
+}
+```
 
 ## Read more
 
