@@ -56,7 +56,7 @@ if (doScreens) {
     [1280, 900],
     [390, 844],
   ]) {
-    const page = await browser.newPage({ viewport: { width, height }, locale: 'da-DK' });
+    const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
     page.on('pageerror', (e) => problems.push(`${width}px: ${e.message}`));
     await openEditor(page, site);
     const seen = new Set(STARTS);

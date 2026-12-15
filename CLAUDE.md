@@ -84,7 +84,7 @@ Every decision follows a source. Read the source itself, never your memory of it
 ## Order of work
 
 1. morpheme.dev: the Markdown in `docs/`, describing the CMS as it should be. These pages are the specification for the cleanup.
-2. The cleanup: the code matches morpheme.dev. No site runs Morpheme yet, so no backwards compatibility is kept: remove every migration and compat shim; replace the demo with the test site (the starter plus one test page per component); remove the Danish translations; keep `release-notes/`, because end users read them; remove explanatory comments from code; make `docs/` hold only morpheme.dev pages (move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them, then delete `docs/superpowers/`).
+2. The cleanup: the code matches morpheme.dev. No site runs Morpheme yet, so no backwards compatibility is kept: remove every migration and compat shim; replace the demo with the test site (the starter plus one test page per component); keep `release-notes/`, because end users read them; remove explanatory comments from code; make `docs/` hold only morpheme.dev pages (move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them, then delete `docs/superpowers/`).
 3. The Docs app: the CMS lets any app add pages to a site, and a Docs app uses that to publish morpheme.dev as a Morpheme site in its own repository, reading `docs/` from the installed package.
 
 Version `1.0.0` comes when the new CMS is ready.

@@ -20,7 +20,6 @@ const NOTHING_READS = [/^\.claude\//, /^\.agents\//, /^\.changeset\//, /^(README
 
 /** What each static check reads. A check runs unless every changed path is outside its list. `null`: always runs (it is quick and scans everything). */
 const STATIC = [
-  { name: 'check:language', reads: null },
   { name: 'check:token-names', reads: null }, // scans every tracked file for an old token name
   {
     name: 'check:css-tokens',

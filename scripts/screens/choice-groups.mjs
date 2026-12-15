@@ -1,5 +1,5 @@
 import { openEditor } from '../built-site.mjs';
-import { block, browser, da, daBlocks, daText, has, problems, site } from './support/context.mjs';
+import { block, browser, enApps, has, problems, site } from './support/context.mjs';
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { pressTool, rowButton } from './support/shared.mjs';
 
@@ -121,10 +121,7 @@ const CHOICE_PAGE = [
 async function checkChoiceGroupFields(width, locale) {
   const label = `${width}px ${locale} choice group fields`;
   const touch = width < 600;
-  const say =
-    locale === 'da-DK'
-      ? { block: daText.blockSettings, settings: daBlocks.buttons.settingsAction, style: daBlocks.buttons.kind }
-      : { block: 'Block settings', settings: 'Settings', style: 'Variant' };
+  const say = { block: 'Block settings', settings: 'Settings', style: 'Variant' };
   const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   const path = 'src/content/pages/zz-choices.md';
@@ -138,10 +135,8 @@ async function checkChoiceGroupFields(width, locale) {
       .last();
   // A sheet is closed by its Cancel (nothing was changed), else by Escape (the side panel on a computer).
   const close = async () => {
-    const cancel = page.locator(
-      'dialog[open] .mo-is-side .mo-sheet__actions button, dialog[open] [aria-label="Close"], dialog[open] [aria-label="Luk"]',
-    );
-    const named = cancel.filter({ hasText: /^(Cancel|Annuller)$/ });
+    const cancel = page.locator('dialog[open] .mo-is-side .mo-sheet__actions button, dialog[open] [aria-label="Close"]');
+    const named = cancel.filter({ hasText: /^Cancel$/ });
     // On a phone the block's fields are a subpage: its back arrow is the first button of its app bar.
     const subpage = page.locator('dialog[open].mo-editor-block-page header button').first();
     if (await subpage.count()) await subpage.click();
@@ -257,11 +252,11 @@ async function checkChoiceGroupFields(width, locale) {
 }
 
 /** The samples of Buttons › Settings › Style (choiceSamples.tsx) are never cut off: a short label is shown whole on every row (it fits the sample's
- * width) and a long one is replaced by the editor's "Button", on a phone and a computer, in English and Danish. */
+ * width) and a long one is replaced by the editor's "Button", on a phone and a computer. */
 async function checkButtonStyleSamples(width, locale) {
   const touch = width < 600;
-  const word = locale === 'da-DK' ? daBlocks.buttons.sample : 'Button';
-  const say = locale === 'da-DK' ? { settings: daBlocks.buttons.settingsAction } : { settings: 'Settings' };
+  const word = 'Button';
+  const say = { settings: 'Settings' };
   const cases = [
     { text: 'Book', shown: 'Book' },
     { text: 'Book an appointment with us today', shown: word },
@@ -489,10 +484,9 @@ export function register(unit) {
   for (const width of [375, 1280]) unit(`connected buttons ${width}`, () => checkConnectedButtons(width));
   for (const width of [375, 1280]) unit(`choice-group button style options ${width}`, () => checkButtonStyleOptions(width));
   for (const width of [375, 1280])
-    for (const locale of ['en-US', 'da-DK']) unit(`choice-group parts ${width} ${locale}`, () => checkChoiceGroupParts(width, locale));
+    for (const locale of ['en-US']) unit(`choice-group parts ${width} ${locale}`, () => checkChoiceGroupParts(width, locale));
   for (const width of [375, 1280])
-    for (const locale of ['en-US', 'da-DK']) unit(`choice-group fields ${width} ${locale}`, () => checkChoiceGroupFields(width, locale));
+    for (const locale of ['en-US']) unit(`choice-group fields ${width} ${locale}`, () => checkChoiceGroupFields(width, locale));
   for (const width of [375, 1280])
-    for (const locale of ['en-US', 'da-DK'])
-      unit(`choice-group button samples ${width} ${locale}`, () => checkButtonStyleSamples(width, locale));
+    for (const locale of ['en-US']) unit(`choice-group button samples ${width} ${locale}`, () => checkButtonStyleSamples(width, locale));
 }

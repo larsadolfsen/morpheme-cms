@@ -14,8 +14,7 @@ export const RELEASE_BRANCH = 'changeset-release/main';
 
 /**
  * What a docs-only pull request may touch. Each entry was checked against what the heavy jobs read (screens, screens-extra,
- * demo, starter): none of them reads these. `static` runs on every pull request, so it still reads them (check:language
- * scans docs/, .claude/ and the root notes; npm test reads lib/app-contract.md; Prettier ignores *.md).
+ * demo, starter): none of them reads these. `static` runs on every pull request, so it still reads them (npm test reads lib/app-contract.md; Prettier ignores *.md).
  * Left out on purpose: release-notes/ (check:release-notes, the notes tests and the editor's bundled notes read it) and
  * CHANGELOG.md (src/bundledNotes.ts imports it into the editor build). Root notes are listed by name, so no new one is skipped by accident.
  */
@@ -42,8 +41,7 @@ export function isDocsOnly(paths, headRef = '') {
  *  - .claude/, .agents/ and .changeset/: agent skills and changeset files; nothing imports them.
  *  - other workflows (publish.yml): not run by Check, not imported by the package.
  *  - *.test.* files: only `npm test` (job `static`) runs them (an exception: scripts/ci-changes.test.mjs, see RUN_ALL).
- *  - the static-only checks `npm run check` runs by itself, which no script, command or module imports: check-language.mjs,
- *    check-phosphor.mjs, check-web.mjs, check-editor-colors.mjs, check-colors.mjs, check-colors.allow.mjs, check-css-values.mjs,
+ *  - the static-only checks `npm run check` runs by itself, which no script, command or module imports: check-phosphor.mjs, check-web.mjs, check-editor-colors.mjs, check-colors.mjs, check-colors.allow.mjs, check-css-values.mjs,
  *    check-css-values.allow.mjs, check-density.mjs and the allowlist web-allowlist.json.
  * Left out on purpose (they run both jobs): release-notes/ and CHANGELOG.md (bundled into the editor's build), the root config
  * files, every other file under scripts/, lib/fixtures/ and lib/sandbox/fixtures/ (only tests use them, but not proven here).
@@ -56,7 +54,7 @@ const NO_STARTER_DEMO = [
   /^\.github\/workflows\/(publish|cache-fill|daily-full|delete-stale-branches)\.yml$/,
   /^\.github\/stale-branches(-unmerged)?\.txt$/,
   /\.test\.(mjs|js|ts|tsx)$/,
-  /^scripts\/(check-language|check-phosphor|check-web|check-editor-colors|check-colors|check-colors\.allow|check-css-values|check-css-values\.allow|check-density)\.mjs$/,
+  /^scripts\/(check-phosphor|check-web|check-editor-colors|check-colors|check-colors\.allow|check-css-values|check-css-values\.allow|check-density)\.mjs$/,
   /^scripts\/(phosphor|web)-allowlist\.json$/,
 ];
 

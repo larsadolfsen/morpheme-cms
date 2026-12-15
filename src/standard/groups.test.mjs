@@ -33,7 +33,7 @@ test('the image and HTML blocks have a category', () => {
 });
 
 test('every category is named in each language, and each block has a short description', () => {
-  for (const lang of ['en-US', 'da-DK']) {
+  for (const lang of ['en-US']) {
     const names = read(`../i18n/${lang}/blockSettings.ts`).match(/groups: \{([^}]*)\}/)[1];
     for (const g of groups) assert.match(names, new RegExp(`\\b${g}: '[^']+'`), `${lang}: ${g}`);
     const hints = [...read(`../i18n/${lang}/blocks.ts`).matchAll(/^ {4}hint: '([^']*)',$/gm)].map((m) => m[1]);

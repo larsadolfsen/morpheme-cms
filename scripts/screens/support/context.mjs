@@ -9,10 +9,10 @@ import { iconPack } from '@morphemecms/cms/site/theme.mjs';
 import { packFolder } from '@morphemecms/cms/site/icons.mjs';
 import { glyphProblems } from './icon-pack.mjs';
 
-// The editor is opened in Danish (locale da-DK below), so the texts it shows are read from its Danish messages. They are
+// The texts the editor shows are read from its messages. They are
 // TypeScript, which Node does not run in node_modules (ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING), so esbuild bundles
 // them to plain JavaScript first, as the editor's own build does, and the result is imported from memory.
-const i18nDir = fileURLToPath(new URL('../../../src/i18n/da-DK/', import.meta.url));
+const i18nDir = fileURLToPath(new URL('../../../src/i18n/en-US/', import.meta.url));
 const bundled = await build({
   stdin: {
     contents: ['apps', 'app', 'cms', 'dashboard', 'common', 'library', 'text', 'blocks', 'forms']
@@ -29,33 +29,16 @@ const bundled = await build({
 });
 const texts = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`);
 export const {
-  apps: da,
-  app: daApp,
-  cms: daCms,
-  dashboard: daDashboard,
-  common: daCommon,
-  library: daLibrary,
-  text: daText,
-  blocks: daBlocks,
-  forms: daForms,
+  apps: enApps,
+  app: enApp,
+  cms: enCms,
+  dashboard: enDashboard,
+  common: enCommon,
+  library: enLibrary,
+  text: enText,
+  blocks: enBlocks,
+  forms: enForms,
 } = texts;
-
-// The same messages in English, for a check that reads the site's own texts: the site's page is in the site's language (`<html lang>`), not the
-// browser's, so a check on a site page picks its expected texts with `blocksOf(lang)` instead of writing them in one language.
-const enDir = fileURLToPath(new URL('../../../src/i18n/en-US/', import.meta.url));
-const enBundled = await build({
-  stdin: { contents: "export { blocks } from './blocks.ts';", resolveDir: enDir, loader: 'ts' },
-  bundle: true,
-  format: 'esm',
-  platform: 'neutral',
-  write: false,
-  logLevel: 'silent',
-});
-export const { blocks: enBlocks } = await import(
-  `data:text/javascript;base64,${Buffer.from(enBundled.outputFiles[0].text).toString('base64')}`
-);
-/** The block messages in a page's language (its `<html lang>`: `da-DK`, `en-US`, else English). */
-export const blocksOf = (lang) => (String(lang).toLowerCase().startsWith('da') ? daBlocks : enBlocks);
 
 // The theme's springs (lib/motion.ts, TypeScript too): what the bar's slide and fade must last and follow.
 const motionBundle = await build({

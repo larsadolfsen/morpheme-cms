@@ -14,26 +14,15 @@ import { chooseKind, pressInsert } from './support/shared.mjs';
 async function checkSearchViewParts(width, locale) {
   const label = `${width}px ${locale} search view`;
   const touch = width < 600;
-  const say =
-    locale === 'da-DK'
-      ? {
-          open: '\u00c5bn s\u00f8gevisningen',
-          groups: ['Seneste', 'Foresl\u00e5et'], // language-ok: the Danish group names the Parts page example must show
-          four: '4 resultater',
-          one: '1 resultat',
-          none: 'Intet passer til s\u00f8gningen',
-          word: 'fed',
-          shortcut: 'Ctrl+B',
-        }
-      : {
-          open: 'Open the search view',
-          groups: ['Recent', 'Suggested'],
-          four: '4 results',
-          one: '1 result',
-          none: 'Nothing fits the search',
-          word: 'bold',
-          shortcut: 'Ctrl+B',
-        };
+  const say = {
+    open: 'Open the search view',
+    groups: ['Recent', 'Suggested'],
+    four: '4 results',
+    one: '1 result',
+    none: 'Nothing fits the search',
+    word: 'bold',
+    shortcut: 'Ctrl+B',
+  };
   const page = await browser.newPage({ viewport: { width, height: 812 }, hasTouch: touch, isMobile: touch, locale });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
@@ -1015,7 +1004,7 @@ async function checkDividedAndPrimary(width, scheme) {
 
 export function register(unit) {
   for (const width of [375, 1280])
-    for (const locale of ['en-US', 'da-DK']) unit(`search view parts ${width} ${locale}`, () => checkSearchViewParts(width, locale));
+    for (const locale of ['en-US']) unit(`search view parts ${width} ${locale}`, () => checkSearchViewParts(width, locale));
   for (const width of [390, 1280])
     for (const scheme of ['light', 'dark'])
       unit(`divided search and docked toolbar ${width} ${scheme}`, () => checkDividedAndPrimary(width, scheme));

@@ -4,7 +4,6 @@
 // Run: npm run check:worker
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-import { config } from '../site/siteConfig.mjs';
 import { workerModules } from './worker-modules.mjs';
 
 const [
@@ -19,9 +18,8 @@ const expect = (ok, what) => ok || problems.push(what);
 const T0 = Date.parse('2026-11-04T10:00:00Z');
 const MINUTE = 60 * 1000;
 const PACKAGE = '@morphemecms/cms';
-const danish = String(config.locale).startsWith('da');
-const commitUpdate = (v) => (danish ? `Opdater Morpheme til ${v}` : `Update Morpheme to ${v}`);
-const commitUndo = (v) => (danish ? `Fortryd opdateringen af Morpheme til ${v}` : `Undo the update of Morpheme to ${v}`);
+const commitUpdate = (v) => `Update Morpheme to ${v}`;
+const commitUndo = (v) => `Undo the update of Morpheme to ${v}`;
 
 /** Workers KV, as much of it as the Worker uses; `reads` and `writes` count the calls. */
 function kvStore() {
@@ -301,12 +299,6 @@ const post = (version) =>
   expect(w.notices.length === 1 && w.notices[0].notice.error === true, 'undone did not give one notice with error');
   const notice = w.notices[0]?.notice;
   expect(notice?.type === 'updates' && notice.id === 'cms' && notice.text.includes('0.1.1'), 'beskeden havde ikke typen updates');
-  expect(
-    Object.keys(w.notices[0]?.texts ?? {})
-      .sort()
-      .join() === 'da-DK,en-US' && w.notices[0].texts['da-DK'][notice.text]?.includes('fortrudt'),
-    'beskeden havde ikke den danske tekst',
-  );
   // The test site's files are not on RUNNING (0.19.8), so the undo's files are put back as the site had them before the next check.
   Object.assign(w.files, base);
   // The failed version waits 24 hours, then it is tried again on a new branch.

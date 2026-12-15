@@ -90,7 +90,7 @@ test('a change that no screens unit reads runs the core set only', () => {
   assert.equal(areasArg(['worker/index.js']), 'none');
   assert.equal(areasArg(['docs/a.md', '.changeset/a.md']), 'none');
   assert.equal(areasArg(['src/store.test.mjs']), 'none');
-  assert.equal(areasArg(['scripts/check-language.mjs']), 'none');
+  assert.equal(areasArg(['scripts/check-phosphor.mjs']), 'none');
 });
 
 test('shared parts of the editor and the theme run everything', () => {
