@@ -110,3 +110,5 @@ Load the skill that fits before you start, and read it again after a compressed 
 | `modern-web-guidance` | you write HTML, CSS or client-side JavaScript |
 | `editor` | the editor's behavior, menus, window sizes or toolbars are decided or changed (internal spec, not on morpheme.dev) |
 | `release` | I ask for a release |
+| `decompose` | you start a feature, or a task touches more than one area |
+| `conventions` | you open a pull request or review one |
