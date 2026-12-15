@@ -7,7 +7,7 @@ The markup, classes, and tokens of a progress indicator, and how to use and exte
 The HTML of a linear progress indicator while a site builds:
 
 ```html
-<div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Publishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing" max="100" value="40"></progress>
 ```
 
 ## Names
@@ -22,10 +22,10 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A progress indicator has the `progressbar` role, a name that says what's in progress, and its value in `aria-valuenow`:
+A progress indicator is a native `progress` element, which has the `progressbar` role. It has a name that says what's in progress and its value in `value`, up to `max`:
 
 ```html
-<div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Publishing"></div>
+<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing"></progress>
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
@@ -34,9 +34,9 @@ Each variant page has the full markup and the tokens a theme fills.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `div` with `mo-progress-indicator`, `mo-is-linear` or `mo-is-circular`, and `role="progressbar"`
+1. Render a `progress` with `mo-progress-indicator`, and `mo-is-linear` or `mo-is-circular`
 2. Name what is in progress in `aria-label`
-3. Set `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` for a known value, and leave `aria-valuenow` out for an indeterminate one
+3. Set `max` and `value` for a known value, and leave `value` out for an indeterminate one
 
 ## Use a progress indicator in a theme
 

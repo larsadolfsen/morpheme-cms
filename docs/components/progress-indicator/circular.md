@@ -14,7 +14,7 @@ A circular progress indicator shows progress as a ring that fills clockwise
 The HTML of a circular progress indicator:
 
 ```html
-<div class="mo-progress-indicator mo-is-circular" role="progressbar" aria-label="Uploading lasagne.jpg" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<progress class="mo-progress-indicator mo-is-circular" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
 ```
 
 ## Tokens
