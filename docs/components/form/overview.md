@@ -5,7 +5,7 @@ A form lets visitors send you a message, with the fields you choose
 - A block of fields and a send button, built from Material 3's text field, checkbox, radio button, switch, slider, date picker, and time picker
 - You choose the fields, so the form asks only for what the site needs
 - Each sent form is saved as a private message, which only signed-in people with the right role can read
-- Email is an app's job: with an SMTP app installed, each new message is sent by email too
+- Email is an app's job: with an [email sender](../../develop/apps.md#an-email-sender) app installed, each new message is sent by email too
 - File upload is an app's job too: a form upload app adds a file field, and the files go to the site's [files](../../foundations/media.md) as private media
 
 ## Variants
