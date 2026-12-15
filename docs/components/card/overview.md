@@ -5,7 +5,7 @@ Cards display the entries of a list, with their media, text, and actions
 - Use cards to show related entries side by side
 - Three variants: elevated, filled, outlined
 - Every variant reads the same entry data
-- A card can link to its entry's page, or hold its own buttons
+- A card with a `url` is a link, and a card without one holds its own buttons
 - Cards sit on the grid and adapt to the window size
 
 ## Variants
@@ -20,14 +20,11 @@ There are three card variants. Each reads the same data, so the variant you use 
 
 Cards can also display a list of posts. Each `item` is then a `BlogPosting`, or a reference to one by its `@id`.
 
-## Add a card
+## Use a card
 
-Cards are added in the editor or from code.
+A card block is an `ItemList` whose `componentType` is one of the values above. Each entry of `itemListElement` is a card, and the `item` of an entry holds its content: `name` is the headline, `description` is the supporting text, `image` is the media, and `url` is the link.
 
-1. In the editor, open the insert menu and choose **Cards**
-2. In the block's settings, choose a variant
-
-To add cards from code or with an AI, save a block with one of the `componentType` values above. See [Saving](../../develop/data.md#saving).
+To add cards, save a block with these names. See [Data](data.md) for every name and an example, and [Saving](../../develop/data.md#saving) for how to save it.
 
 ## Read more
 
