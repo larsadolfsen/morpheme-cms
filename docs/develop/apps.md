@@ -166,6 +166,10 @@ An app draws with the theme's components, like `FilledCard`, and reads only the 
 
 Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. Price cards and testimonials are two of them.
 
+### A side sheet from an app
+
+An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
