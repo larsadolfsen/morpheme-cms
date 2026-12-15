@@ -109,3 +109,5 @@ Load the skill that fits before you start, and read it again after a compressed 
 | `material-3` | a change touches anything a person sees: the site, a theme or the editor |
 | `modern-web-guidance` | you write HTML, CSS or client-side JavaScript |
 | `release` | I ask for a release |
+| `decompose` | you start a feature, or a task touches more than one area |
+| `conventions` | you open a pull request or review one |
