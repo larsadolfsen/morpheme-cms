@@ -11,6 +11,10 @@ The editor is where a site's writers make and publish pages, posts, and the cont
 https://example.com/editor/
 ```
 
+## Components
+
+The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own-built UI only where no component exists, and then built from `Site*` parts.
+
 ## Sign in
 
 - **Sign-in:** a proven sign-in provider handles it, through the [sign-in interface](../../../docs/develop/apps.md#the-sign-in-interface), and Morpheme never keeps passwords of its own
