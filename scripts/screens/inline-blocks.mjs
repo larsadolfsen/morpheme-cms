@@ -67,10 +67,6 @@ async function checkInlineSingle(width, height, { name, hint, field, text, slot 
   await page.keyboard.press('Enter');
   await page.waitForTimeout(200);
   if ((await state()).value !== text) problems.push(`${label}: Enter changed the text`);
-  await page.click('.ProseMirror > p');
-  await page.waitForTimeout(300);
-  if ((await page.locator(`.mo-site-block-inline [data-field="${field}"]`).count()) && name === 'notice')
-    problems.push(`${label}: the notice still shows its field after the cursor left`);
   await page.close();
 }
 

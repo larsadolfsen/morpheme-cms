@@ -163,9 +163,9 @@ async function flowK(ctx) {
   }
   await reachTool(ctx, 'K: Insert block', { css: 'button', label: 'Insert block' });
   await press(ctx, 'Enter');
-  await page.keyboard.type('notice');
+  await page.keyboard.type('video');
   await settle(page);
-  await reach(ctx, 'K: the Notice result', { css: 'button.mo-list__item-container', text: 'Notice' });
+  await reach(ctx, 'K: the Video result', { css: 'button.mo-list__item-container', text: 'Video' });
   await press(ctx, 'Enter');
   await settle(page);
   const card = { css: 'button.mo-site-block-card' };

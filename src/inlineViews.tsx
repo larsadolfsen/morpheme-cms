@@ -8,7 +8,6 @@ import type { RowSpec } from './BlockDialog';
 import InlineCards from './InlineCards';
 import InlineCarousel from './InlineCarousel';
 import InlineTable from './InlineTable';
-import InlineNotice from './InlineNotice';
 import InlineVideo from './InlineVideo';
 import InlineSteps from './InlineSteps';
 import InlineExpand from './InlineExpand';
@@ -54,7 +53,6 @@ export const inlineViews: Record<string, ComponentType<InlineViewProps>> = {
   cards: InlineCards,
   carousel: InlineCarousel,
   table: InlineTable,
-  notice: InlineNotice,
   video: InlineVideo,
   steps: InlineSteps,
   expand: InlineExpand,

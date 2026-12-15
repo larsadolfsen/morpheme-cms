@@ -19,7 +19,7 @@ test('there are a few categories', () => {
 });
 
 test('the sheet shows basic blocks first, then the blocks that bring their own content, then developer', () => {
-  assert.deepEqual(groups, ['cards', 'lists', 'banners', 'buttons', 'media', 'content', 'developer']);
+  assert.deepEqual(groups, ['cards', 'lists', 'buttons', 'media', 'content', 'developer']);
 });
 
 test('every standard block has a category', () => {

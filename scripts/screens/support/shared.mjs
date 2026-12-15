@@ -424,11 +424,8 @@ export const liveLists = [
   { name: 'imagegrid', hint: 'Show images from Files in a grid.', items: '.mo-block-imagegrid__grid li' },
 ];
 
-/** The single blocks typed in place (Notice, Video): one item, no add button, no faded empty item. */
-export const inlineSingles = [
-  { name: 'notice', hint: 'Highlight a short message for visitors.', field: 'text', text: 'Hello **there**', slot: false },
-  { name: 'video', hint: 'Play a video from YouTube or Vimeo.', field: 'title', text: 'My film', slot: false },
-];
+/** The single blocks typed in place (Video): one item, no add button, no faded empty item. */
+export const inlineSingles = [{ name: 'video', hint: 'Play a video from YouTube or Vimeo.', field: 'title', text: 'My film', slot: false }];
 
 /** Waits until every animation and transition that ends has ended, and the fonts are loaded, so a check reads the settled geometry (a slower runner would catch the spring `transition: padding` of a button, or a row's layer, half way). Looping ones (`iterations: Infinity`, a spinner) and ones tied to a scroll position (`ScrollTimeline`) are left running, as they never finish in time; new animations that start while it waits are waited for too. Nothing is skipped or loosened: a check measures the same, once the page is at rest. */
 export async function animationsSettled(page) {
