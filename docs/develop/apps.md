@@ -72,7 +72,7 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 
 | Job | Active apps | Example |
 | :--- | :--- | :--- |
-| One app | One | A checkout, redirects, a sitemap, a [storage provider](#a-storage-provider) for content |
+| One app | One | A checkout, redirects, a sitemap, a [storage provider](#a-storage-provider) for content, a media provider for files, an [email sender](#an-email-sender) |
 | Several apps | Any number | Payment methods, like a card and a bank transfer, and [backup destinations](#a-backup-destination), like Dropbox |
 
 - **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
@@ -143,6 +143,8 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
 | `backupDestination` | no | Where backups go, for an app with the job `backup-destination`: its protocol, hosts, authentication, and requests. It needs no code. See [A backup destination](#a-backup-destination) |
 | `storageProvider` | no | The database it connects, for an app with the job `storage-provider`: its dialect, hosts, authentication, and requests. It needs no code. See [A storage provider](#a-storage-provider) |
+| `emailSender` | no | How the site sends email, for an app with the job `email-sender`: its hosts, authentication, and one request. It needs no code. See [An email sender](#an-email-sender) |
+| `mediaProvider` | no | Where the site's files live, for an app with the job `media-provider`: its hosts, authentication, and requests. It needs no code. See [Media providers](data.md#media-providers) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
@@ -308,6 +310,52 @@ The `storageProvider` field has four parts:
 - **Credentials:** a `secret` setting is left out of the `apps` [read scope](#reads). Only the storage code reads it
 - **One at a time:** a site has one content provider. Activating another doesn't move the content. See [Moving](data.md#storage-providers)
 
+### An email sender
+
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
+
+The `emailSender` field has three parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `hosts` | Every host the core may call for this app |
+| `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
+| `send` | One request template. It may use only `{from}`, `{to}`, the addresses in the app's `notify` setting, `{replyTo}`, `{subject}`, `{text}`, `{html}`, and `{token}` |
+
+```json
+{
+  "name": "Example mail",
+  "publisher": "Example Publisher",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "mail",
+  "description": "Sends the site's email through Example mail.",
+  "role": "connector",
+  "job": "email-sender",
+  "settings": [
+    { "name": "token", "label": "API token", "secret": true },
+    { "name": "notify", "label": "Send new messages to" }
+  ],
+  "emailSender": {
+    "hosts": ["api.mail.example.com"],
+    "auth": { "type": "credentials", "fields": ["token"] },
+    "send": {
+      "method": "POST",
+      "url": "https://api.mail.example.com/v1/send",
+      "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+      "body": "{\"from\":\"{from}\",\"to\":\"{to}\",\"reply_to\":\"{replyTo}\",\"subject\":\"{subject}\",\"text\":\"{text}\"}"
+    }
+  }
+}
+```
+
+- **One at a time:** a site has one email sender. Without one, the core sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
+- **Values are escaped:** Morpheme puts each value into the template as data, so a visitor's message can't change the request
+- **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
+- **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message to them. Morpheme shows the permissions and takes no responsibility for the platform
+- **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
@@ -344,7 +392,8 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 
 ## What's missing
 
-- Storage providers for media, whose storage isn't SQL, and SQL dialects other than `sqlite`.
+- SQL dialects other than `sqlite` for storage providers.
+- Whether a media provider needs a template to read a file back, for backups of files.
 
 ## Open questions
 
