@@ -1,6 +1,6 @@
 # Expanded navigation rail
 
-An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
+An expanded navigation rail is the sidebar: a wider column that shows each destination's icon beside its label, with room for sections
 
 ## Names and values
 
