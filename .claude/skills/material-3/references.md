@@ -46,7 +46,7 @@ Every m3.material.io page that the project reads or links, so you open the real 
 | [components/lists](https://m3.material.io/components/lists/overview) | [components/list](../../../docs/components/list/overview.md) |
 | [components/loading-indicator](https://m3.material.io/components/loading-indicator/overview) | [components/loading-indicator](../../../docs/components/loading-indicator/overview.md) |
 | [components/menus](https://m3.material.io/components/menus/overview) | [components/menu](../../../docs/components/menu/overview.md) |
-| [components/navigation-bar](https://m3.material.io/components/navigation-bar/overview) | none: baseline is not recommended and the flexible navigation bar is current, but Morpheme uses no navigation bar |
+| [components/navigation-bar](https://m3.material.io/components/navigation-bar/overview) | none: baseline is not recommended and the flexible navigation bar is current, but no Morpheme page describes it |
 | [components/navigation-drawer](https://m3.material.io/components/navigation-drawer/overview) | none: not recommended, use the [navigation rail](../../../docs/components/navigation-rail/overview.md) (expanded) |
 | [components/navigation-rail](https://m3.material.io/components/navigation-rail/overview) | [components/navigation-rail](../../../docs/components/navigation-rail/overview.md) |
 | [components/progress-indicators](https://m3.material.io/components/progress-indicators/overview) | [components/progress-indicator](../../../docs/components/progress-indicator/overview.md) |
