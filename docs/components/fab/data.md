@@ -2,13 +2,14 @@
 
 What a FAB stores and reads: its names, values, and fields
 
-## Names and values
+The site stores no data for a FAB. Only its names in the markup and the theme are fixed. See [Code](code.md).
 
-The site stores no data for it. Only its names in the markup and the theme are fixed.
+The editor builds each FAB from the screen it is on, so there is nothing to save. For a FAB on the site, see the [extended FAB](../extended-fab/data.md).
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
+- [Extended FAB data](../extended-fab/data.md), for the FAB the site stores
 
 ## What's missing
 

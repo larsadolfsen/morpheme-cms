@@ -2,17 +2,28 @@
 
 What an extended FAB stores and reads: its names, values, and fields
 
-## Names and values
+## Global
 
 The site's FAB is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WebPageElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WebPageElement` | schema.org, [WebPageElement](https://schema.org/WebPageElement) |
-| `@id` | Always `fab`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | With one action: `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`. With 2 to 6: `FabMenu` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `potentialAction` | The actions, in order, each with its own `@id`, `name`, `target`, and `icon`, the name of a Material Symbols icon | schema.org, [potentialAction](https://schema.org/potentialAction) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WebPageElement` |
+| `@id` | ID | Yes | Always `fab`, because a site has one. It's also the `id` column |
+| `componentType` | Text | Yes | With one action: `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`. With 2 to 6: `FabMenu` |
+| `potentialAction` | List of actions | Yes | The actions, in order |
+
+## Action
+
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `@id` | ID | Yes | A short ID, like `a9f3` |
+| `name` | Text | Yes | The label |
+| `target` | Path or URL | Yes | Where the action goes |
+| `icon` | Text | Yes | The name of a Material Symbols icon, like `calendar_today` |
+
+See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

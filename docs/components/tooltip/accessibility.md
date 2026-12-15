@@ -4,14 +4,30 @@ What a tooltip's markup and keys do for people who use a screen reader, a keyboa
 
 ## Guarantees
 
-- A tooltip shows on hover and on focus, and Escape hides it.
-- A plain tooltip, or a rich tooltip with only text, has the `tooltip` role. A rich tooltip with a link or a button doesn't, because a `tooltip` can't hold anything you interact with.
-- A plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs.
-- A rich tooltip with a link or a button stays open while the pointer or the focus is on it. Tab moves into it, from top to bottom, and on to the rest of the page, so the focus is never trapped.
+- **Show and hide:** a tooltip shows on hover and on focus, and Escape hides it
+- **Role:** a plain tooltip, or a rich tooltip with only text, has the `tooltip` role. A rich tooltip with a link or a button doesn't, because a `tooltip` can't hold anything you interact with
+- **Plain:** a plain tooltip repeats a name the element already has, so it adds nothing a screen reader needs
+- **Rich:** a rich tooltip with a link or a button stays open while the pointer or the focus is on it. Tab moves into it, from top to bottom, and on to the rest of the page, so the focus is never trapped
+
+## Keep it when you extend it
+
+A block or part built on the tooltip keeps these guarantees when it follows these rules:
+
+1. Point to the tooltip with `aria-describedby` from the element it describes
+2. Give the element its own name, because a plain tooltip only repeats it
+3. Show the tooltip on focus as well as on hover
+4. Never put a link or a button in a tooltip with the `tooltip` role
+
+```html
+<button type="button" aria-describedby="tip-copy">…</button>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Accessibility](https://m3.material.io/components/tooltips/accessibility) of tooltips in Material 3
 
 ## What's missing

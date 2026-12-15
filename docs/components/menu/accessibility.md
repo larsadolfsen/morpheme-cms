@@ -4,14 +4,31 @@ What a menu's markup and keys do for people who use a screen reader, a keyboard,
 
 ## Guarantees
 
-- Space or Enter opens a menu, and Escape closes it and puts the focus back on its button.
-- Up and Down step through the items, Home and End jump to the ends of the menu, and typing a letter jumps to the next item with that first letter. The left and right arrow keys open and close a submenu.
-- Each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them.
-- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every menu item.
+- **Open and close:** Space or Enter opens a menu, and Escape closes it and puts the focus back on its button
+- **Keys:** Up and Down step through the items, Home and End jump to the ends of the menu, and typing a letter jumps to the next item with that first letter. The left and right arrow keys open and close a submenu
+- **Names:** each item's name is its label. The site's submenu links stay in the tab order, so Tab still goes through them
+
+## Keep it when you extend it
+
+A block or part built on the menu keeps these guarantees when it follows these rules:
+
+1. Set `aria-expanded` and `aria-controls` on the button that opens the menu
+2. Give the button a name that says what the menu holds
+3. Return the focus to the button when the menu closes
+4. Give every item a visible label
+
+```html
+<button type="button" aria-expanded="false" aria-controls="menu-0" aria-label="Pages under Menu">
+  <svg aria-hidden="true">…</svg>
+</button>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Accessibility](https://m3.material.io/components/menus/accessibility) of menus in Material 3
 
 ## What's missing

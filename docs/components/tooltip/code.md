@@ -1,6 +1,6 @@
 # Tooltip
 
-The markup, classes, and tokens of a tooltip
+The markup, classes, and tokens of a tooltip, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -32,6 +32,29 @@ A tooltip has the `tooltip` role, and the element it describes points to it with
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use a tooltip in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render the tooltip as an element with `mo-plain-tooltip` or `mo-rich-tooltip` and `role="tooltip"`
+2. Point to it from the element it describes with `aria-describedby`
+3. Show it on hover and on focus, and hide it with Escape
+
+## Use a tooltip in a theme
+
+A theme changes a tooltip by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the tooltip, from its variant page
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-plain-tooltip-container-color: var(--mo-sys-color-inverse-surface);
+  --mo-comp-plain-tooltip-container-shape: var(--mo-sys-shape-corner-small);
+}
+```
 
 ## Read more
 

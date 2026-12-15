@@ -1,6 +1,6 @@
 # Divider
 
-The markup, classes, and tokens of a divider
+The markup, classes, and tokens of a divider, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -28,6 +28,29 @@ To change the divider in your theme, set these tokens in its `styles/global.css`
 :root {
   --mo-comp-divider-thickness: 1px;
   --mo-comp-divider-color: var(--mo-sys-color-outline-variant);
+}
+```
+
+## Use a divider in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read `divider` on the entry. See [Data](data.md)
+2. When it is `true`, render an `hr` element with `mo-divider` above the entry's buttons
+3. Use a `div` with `aria-hidden="true"` for a line that only decorates
+
+## Use a divider in a theme
+
+A theme changes a divider by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the divider, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-divider-color: var(--mo-sys-color-primary);
+  --mo-comp-divider-thickness: 2px;
 }
 ```
 

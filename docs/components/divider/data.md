@@ -2,13 +2,15 @@
 
 What a divider stores and reads: its names, values, and fields
 
-## Names and values
+## Entry
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store this name and value exactly. The site, themes, and apps read it by this name, and the storage interface stores it the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `divider` | `true` on a `ListItem` draws a line above the entry's buttons | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `divider` | `ListItem` | Boolean | No | `true` draws a line above the entry's buttons |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

@@ -2,19 +2,40 @@
 
 A checkbox turns one choice on or off, like a cookie category
 
-- On the site: the cookie categories in the cookie banner
-- In the editor: choosing several rows, and settings in forms
-- Not stored: a checkbox is part of a form or a setting
+- Use a checkbox for a choice that is on or off, or to pick several from a list
+- Each checkbox is independent, so ticking one never clears another
+- A checkbox is part of a form or a setting, and the site does not store it
+- The site uses checkboxes for the cookie categories in the cookie banner
 
-## Where Morpheme uses it
+## When to use a checkbox
 
-- **Site:** Checkboxes list the cookie categories under **Advanced** in the cookie banner.
-- **Editor:** Checkboxes choose more than one item, like rows to delete, and settings in forms.
+1. Use a checkbox to pick none, one, or several options from a list, such as cookie categories
+2. Use a [radio button](../radio-button/overview.md) to pick exactly one option from a few
+3. Use a [switch](../switch/overview.md) for a setting that takes effect at once
+4. Use a [chip](../chip/overview.md) for a filter that shows its choice as a tag
+
+## Anatomy
+
+| Part | Shown as |
+| :--- | :--- |
+| Container | The box that shows whether the choice is on |
+| Icon | The check mark, or a dash for a mixed choice |
+| Label | The text beside the box. A click on it changes the checkbox |
+
+## Example
+
+A checkbox for the statistics cookies in the cookie banner:
+
+```html
+<label class="mo-checkbox">
+  <input type="checkbox" name="statistics">
+  Statistics
+</label>
+```
 
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/checkbox/overview), [Specs](https://m3.material.io/components/checkbox/specs), [Guidelines](https://m3.material.io/components/checkbox/guidelines), and [Accessibility](https://m3.material.io/components/checkbox/accessibility) of checkboxes in Material 3
 
 ## What's missing

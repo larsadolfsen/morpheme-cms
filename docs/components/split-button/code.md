@@ -1,6 +1,6 @@
 # Split button
 
-The markup, classes, and tokens of a split button
+The markup, classes, and tokens of a split button, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -131,6 +131,31 @@ The extra large split button, from `md.comp.split-button.xlarge`:
   --mo-comp-split-button-xlarge-inner-corner-hovered-corner-size: var(--mo-sys-shape-corner-value-large-increased);
   --mo-comp-split-button-xlarge-inner-corner-pressed-corner-size: var(--mo-sys-shape-corner-value-large-increased);
   --mo-comp-split-button-xlarge-trailing-button-inner-corner-selected-corner-size: 50%;
+}
+```
+
+## Use a split button in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `div` with `mo-split-button`
+2. Render the main action as a [button](../button/code.md) with `mo-split-button__leading`, and the menu button with `mo-split-button__trailing`
+3. Give both buttons the same color and size classes, so they always match
+4. Name the menu button in `aria-label`, and set `aria-expanded` and `aria-controls`
+5. Render the other actions as a [menu](../menu/code.md)
+
+## Use a split button in a theme
+
+A theme changes a split button by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the size you change, from the token lists above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-split-button-small-container-height: 48px;
+  --mo-comp-split-button-small-between-space: var(--mo-sys-measurement-space50);
 }
 ```
 

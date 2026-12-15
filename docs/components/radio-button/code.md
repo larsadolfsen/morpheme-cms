@@ -1,6 +1,6 @@
 # Radio button
 
-The markup, classes, and tokens of a radio button
+The markup, classes, and tokens of a radio button, and how to use and extend them in an app or a theme
 
 ## Example
 
@@ -63,6 +63,29 @@ To change the radio button in your theme, set these tokens in its `styles/global
   --mo-comp-radio-button-unselected-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
   --mo-comp-radio-button-selected-pressed-icon-color: var(--mo-sys-color-primary);
   --mo-comp-radio-button-unselected-pressed-icon-color: var(--mo-sys-color-on-surface);
+}
+```
+
+## Use a radio button in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Render a `fieldset` with `mo-radio-group` and a `legend` that names the set
+2. Render each choice as an `input` of type `radio` inside its `label` with `mo-radio-button`
+3. Give every radio button in the set the same `name`
+
+## Use a radio button in a theme
+
+A theme changes a radio button by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the radio button, from the token list above
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-radio-button-selected-icon-color: var(--mo-sys-color-tertiary);
+  --mo-comp-radio-button-unselected-icon-color: var(--mo-sys-color-on-surface-variant);
 }
 ```
 
