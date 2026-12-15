@@ -124,7 +124,8 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 
 - **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](editor.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
-- **Providers:** GitHub is the first implementation. Another provider, like Google, is a new implementation, and nothing else in the CMS changes
+- **Providers:** GitHub is the first implementation. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
+- **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
 - **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
 
 ## app.json

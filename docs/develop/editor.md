@@ -49,7 +49,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 - **Insert menu:** adds a block. Each [component](blocks.md#components) is its own choice, such as Filled card or Data table
 - **Block settings:** a panel is only for a setting with no place on the page, such as a block's `componentType` or `numberOfItemsShown`. Anything you can see on the page is edited there. Settings open in a [standard side sheet](../components/side-sheet/standard.md) beside the page from medium up, so the page stays visible and shows the result as you change it. On compact they open in a [full-screen dialog](../components/dialog/full-screen.md)
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
-- **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the template allows another), Hide or Show on the site, Remove, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks
+- **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the template allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
 - **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject)
 
@@ -134,6 +134,7 @@ Each content type's **Templates** lists its [templates](../foundations/content-t
 
 ## What's missing
 
+- A guided first-run tour, planned for much later: steps that point at the insert menu, a block's handle, and the window-size switcher.
 - Live teamwork, planned after 1.0: you see who's editing the page, and the block or paragraph someone is editing is locked with their name until they leave it.
 
 ## Open questions
