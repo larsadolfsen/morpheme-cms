@@ -2,17 +2,19 @@
 
 What an app bar stores and reads: its names, values, and fields
 
-## Names and values
+## Global
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The header is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `WPHeader` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `WPHeader` | schema.org, [WPHeader](https://schema.org/WPHeader) |
-| `@id` | Always `header`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `hasPart` | The blocks at the end of the bar, in order, each by reference, like `{ "@id": "b2k5" }`. Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| Name | Type | Required | Value |
+| :--- | :--- | :--- | :--- |
+| `type` column | Text | Yes | `WPHeader`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Text | Yes | `WPHeader` |
+| `@id` | ID | Yes | Always `header`, because a site has one. It's also the `id` column |
+| `componentType` | Text | Yes | `SearchAppBar`, `SmallAppBar`, `MediumFlexibleAppBar`, or `LargeFlexibleAppBar` |
+| `hasPart` | List of references | No | The blocks at the end of the bar, in order, each by reference, like `{ "@id": "b2k5" }`. Only [Buttons](../button-group/data.md) and [Search](../search/data.md) blocks |
+
+See [WPHeader](https://schema.org/WPHeader) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

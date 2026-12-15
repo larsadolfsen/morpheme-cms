@@ -1,6 +1,6 @@
 # Tabs
 
-The markup, classes, and tokens of tabs
+The markup, classes, and tokens of tabs, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -24,6 +24,55 @@ Tabs that open pages are links in a `nav`, with the open page marked by `aria-cu
 ```
 
 Each variant page has the full markup and the tokens a theme fills.
+
+## Use tabs in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the `mobile-menu` global, or the tabs block's entries. See [Data](data.md)
+2. For tabs that open pages, render a `nav` with `mo-tabs` and `mo-is-primary`, and each tab as an `a` with `aria-current="page"` on the open page
+3. For tabs that switch views on one screen, use the `tablist`, `tab`, and `tabpanel` roles, with `aria-selected` and `aria-controls`
+4. Scroll the row sideways when the tabs don't fit, and scroll the chosen tab into view
+
+## Use tabs in a theme
+
+A theme changes tabs by setting their tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the variant, from the variant page's token list
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-primary-navigation-tab-active-indicator-color: var(--mo-sys-color-tertiary);
+}
+```
+
+## Build a block on tabs
+
+A new block can reuse the tabs' classes, so every theme styles it. A "Next steps" block links the pages of a guide.
+
+1. Create the app's block folder, `src/apps/shop/blocks/guide-steps/`
+2. Store the block as an `ItemList` whose entries refer to pages, like the tabs block:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "g2s6",
+  "componentType": "PrimaryTabs",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "t1a2", "position": 1, "name": "Prepare", "icon": "list", "item": { "@id": "p8x2k" } }
+  ]
+}
+```
+
+3. Render it with the tabs' classes, and a class of the block's own:
+
+```html
+<nav class="mo-tabs mo-is-primary mo-block-guide-steps" aria-label="Guide">
+  <a href="/guide/prepare/" aria-current="page">Prepare</a>
+</nav>
+```
 
 ## Read more
 

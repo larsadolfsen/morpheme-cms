@@ -48,7 +48,7 @@
 
 - [App bar](components/app-bar/overview.md): The app bar is the header of every page, with the site's name, its main menu, and a button
 - [App bar: Data](components/app-bar/data.md): What an app bar stores and reads: its names, values, and fields
-- [App bar: Code](components/app-bar/code.md): The markup, classes, and tokens of an app bar
+- [App bar: Code](components/app-bar/code.md): The markup, classes, and tokens of an app bar, and how to use and extend them in an app or a theme
 - [App bar: Accessibility](components/app-bar/accessibility.md): What an app bar's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Large flexible app bar](components/app-bar/large-flexible.md): A large flexible app bar, with `componentType: LargeFlexibleAppBar`, has the largest title on a row under the actions
 - [Medium flexible app bar](components/app-bar/medium-flexible.md): A medium flexible app bar, with `componentType: MediumFlexibleAppBar`, has a larger title on a row under the actions
@@ -94,7 +94,7 @@
 - [Outlined card](components/card/outlined.md): An outlined card block, with `componentType: OutlinedCard`, shows each entry as a card with an outline, without a shadow
 - [Carousel](components/carousel/overview.md): A carousel shows each entry of an `ItemList` as an item in one scrolling row, in one of six layouts
 - [Carousel: Data](components/carousel/data.md): What a carousel stores and reads: its names, values, and fields
-- [Carousel: Code](components/carousel/code.md): The markup, classes, and tokens of a carousel
+- [Carousel: Code](components/carousel/code.md): The markup, classes, and tokens of a carousel, and how to use and extend them in an app or a theme
 - [Carousel: Accessibility](components/carousel/accessibility.md): What a carousel's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Center-aligned hero carousel](components/carousel/center-aligned-hero.md): A center-aligned hero carousel, with `componentType: CenterAlignedHeroCarousel`, shows one large item centered between two small ones
 - [Full-screen carousel](components/carousel/full-screen.md): A full-screen carousel, with `componentType: FullScreenCarousel`, shows as a hero carousel from 840 dp wide and in landscape
@@ -157,11 +157,11 @@
 - [FAB menu: Accessibility](components/fab-menu/accessibility.md): What a FAB menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Footer](components/footer/overview.md): The footer closes every page with the business's name, how to reach it, the site's practical links, and the cookie and color settings
 - [Footer: Data](components/footer/data.md): What a footer stores and reads: its names, values, and fields
-- [Footer: Code](components/footer/code.md): The markup, classes, and tokens of a footer
+- [Footer: Code](components/footer/code.md): The markup, classes, and tokens of a footer, and how to use and extend them in an app or a theme
 - [Footer: Accessibility](components/footer/accessibility.md): What a footer's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Form](components/form/overview.md): A form lets visitors send you a message, with the fields you choose
 - [Form: Data](components/form/data.md): What a form stores, and how each sent form is saved as a message
-- [Form: Code](components/form/code.md): The markup, classes, and tokens of a form
+- [Form: Code](components/form/code.md): The markup, classes, and tokens of a form, and how to use and extend them in an app or a theme
 - [Form: Accessibility](components/form/accessibility.md): What a form's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Icon button](components/icon-button/overview.md): An icon button is a button with only an icon, like share or close
 - [Icon button: Data](components/icon-button/data.md): What an icon button stores and reads: its names, values, and fields
@@ -187,7 +187,7 @@
 - [Menu: Accessibility](components/menu/accessibility.md): What a menu's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Navigation rail](components/navigation-rail/overview.md): A navigation rail holds the main destinations in a column at the side of the screen: the site's main menu, and the editor's navigation
 - [Navigation rail: Data](components/navigation-rail/data.md): What a navigation rail stores and reads: its names, values, and fields
-- [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail
+- [Navigation rail: Code](components/navigation-rail/code.md): The markup, classes, and tokens of a navigation rail, and how to use and extend them in an app or a theme
 - [Navigation rail: Accessibility](components/navigation-rail/accessibility.md): What a navigation rail's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Collapsed navigation rail](components/navigation-rail/collapsed.md): A collapsed navigation rail is a narrow column that shows each destination's icon above its label
 - [Expanded navigation rail](components/navigation-rail/expanded.md): An expanded navigation rail is a wider column that shows each destination's icon beside its label, with room for sections
@@ -240,8 +240,8 @@
 - [Data table: Accessibility](components/table/accessibility.md): What a data table's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Tabs](components/tabs/overview.md): Tabs switch between pages or views, like the mobile menu under the header
 - [Tabs: Data](components/tabs/data.md): What tabs store and read: their names, values, and fields
-- [Tabs: Code](components/tabs/code.md): The markup, classes, and tokens of tabs
-- [Tabs: Accessibility](components/tabs/accessibility.md): What tabs' markup and keys do for people who use a screen reader, a keyboard, or larger text
+- [Tabs: Code](components/tabs/code.md): The markup, classes, and tokens of tabs, and how to use and extend them in an app or a theme
+- [Tabs: Accessibility](components/tabs/accessibility.md): What a tabs's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Primary tabs](components/tabs/primary.md): Primary tabs, with `componentType: PrimaryTabs`, link a few related pages, like the mobile menu under the header
 - [Secondary tabs](components/tabs/secondary.md): Secondary tabs, with `componentType: SecondaryTabs`, switch between related views inside one area of a screen
 - [Text field](components/text-field/overview.md): A text field is where you type a value, like a page's title
@@ -257,9 +257,9 @@
 - [Dial time picker](components/time-picker/dial.md): A dial time picker sets the hour and minute on a clock face, in a dialog
 - [Input time picker](components/time-picker/input.md): An input time picker sets the hour and minute as numbers you type
 - [Scroll time picker](components/time-picker/scroll.md): A scroll time picker sets the hour and minute in columns you scroll, inline in a form
-- [Toolbar](components/toolbar/overview.md): A toolbar holds the actions for what's on screen, like the action bar's buttons
+- [Toolbar](components/toolbar/overview.md): A toolbar holds the actions for what's on screen, like the actions on an image
 - [Toolbar: Data](components/toolbar/data.md): What a toolbar stores and reads: its names, values, and fields
-- [Toolbar: Code](components/toolbar/code.md): The markup, classes, and tokens of a toolbar
+- [Toolbar: Code](components/toolbar/code.md): The markup, classes, and tokens of a toolbar, and how to use and extend them in an app or a theme
 - [Toolbar: Accessibility](components/toolbar/accessibility.md): What a toolbar's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Docked toolbar](components/toolbar/docked.md): A docked toolbar runs along the bottom edge of the screen, from side to side
 - [Floating toolbar](components/toolbar/floating.md): A floating toolbar is a rounded bar that floats over the content

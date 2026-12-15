@@ -4,18 +4,34 @@ What a navigation rail's markup and keys do for people who use a screen reader, 
 
 ## Guarantees
 
-- The rail is a `navigation` landmark with a name. The open destination has `aria-current`.
-- Tab or the arrow keys move between destinations, and Enter follows a link.
-- The site's menu is a `navigation` landmark, named by its `name`.
-- In the modal rail, the focus starts on the first destination, stays in the rail, and goes back to the menu button when it closes. Escape closes it.
-- When a level opens, the focus moves to its first destination, and the back arrow's name says where it leads, like "Back to Main menu".
-- A destination that opens a level says so in its name, like "Dinner, with sub-pages".
-- Labels stay whole at up to twice the text size.
-- If you make a theme, keep the base theme's WCAG 2.2 AA contrast and a visible focus indicator on every destination.
+- **Landmark:** the rail is a `navigation` landmark with a name. The open destination has `aria-current`
+- **Keyboard:** Tab or the arrow keys move between destinations, and Enter follows a link
+- **Modal rail:** the focus starts on the first destination, stays in the rail, and goes back to the menu button when it closes. Escape closes it
+- **Levels:** when a level opens, the focus moves to its first destination, and the back arrow's name says where it leads, like "Back to Main menu". A destination that opens a level says so in its name, like "Dinner, with sub-pages"
+- **Text size:** labels stay whole at up to twice the text size
+
+## Keep it when you extend it
+
+A block or part built on the navigation rail keeps these guarantees when it follows these rules:
+
+1. Use a `nav` named by the menu's `name`, and mark the open destination with `aria-current`
+2. Keep the focus in a modal rail, and return it to the menu button when it closes
+3. Name the back arrow after where it leads
+4. Say in a destination's name when it opens a level
+
+```html
+<nav class="mo-nav-rail mo-is-expanded" aria-label="Main menu">
+  <a class="mo-nav-rail__item" href="/menu/" aria-current="page">Menu</a>
+  <a class="mo-nav-rail__item" href="/contact/">Contact</a>
+</nav>
+```
+
+Contrast and focus indicators are covered by [Accessibility](../../foundations/accessibility.md).
 
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Code](code.md), the other tabs of this page
+- [Accessibility](../../foundations/accessibility.md), for contrast, focus indicators, and the rest of what every component meets
 - [Accessibility](https://m3.material.io/components/navigation-rail/accessibility) of navigation rails in Material 3
 
 ## What's missing

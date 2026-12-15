@@ -1,6 +1,6 @@
 # Carousel
 
-The markup, classes, and tokens of a carousel
+The markup, classes, and tokens of a carousel, and how to use and extend them in an app or a theme
 
 ## Names
 
@@ -35,6 +35,62 @@ The carousel is a region with a name. Its items are a `ul`, each item a slide, a
 ```
 
 Each layout page has the full markup and the tokens a theme fills.
+
+## Use a carousel in an app
+
+An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
+
+1. Read the block's `componentType` and each entry. See [Data](data.md)
+2. Render a `div` with `mo-carousel`, the variant's classes, `role="region"`, and `aria-roledescription="carousel"`, named by the heading right above the block with `aria-label`
+3. Render the items in a `ul` with `mo-carousel__items`, each an `li` with `mo-carousel__item`, `aria-roledescription="slide"`, and a label like "1 of 2"
+4. Render an item with a `url` as an `a`
+5. Add a Show all button after the carousel that opens every item in a grid
+6. Turn off the size change and the parallax when the visitor prefers reduced motion
+
+## Use a carousel in a theme
+
+A theme changes a carousel by setting its tokens. A token it leaves out keeps the base theme's value. See [Themes](../../develop/themes.md#make-a-theme).
+
+1. Open `src/themes/<id>/styles/global.css`
+2. Set the tokens of the carousel, from the variant page's token list
+3. Save the theme. The site shows the change within seconds
+
+```css
+:root {
+  --mo-comp-carousel-item-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+## Build a block on the carousel
+
+A new block can reuse the carousel's classes, so every theme styles it. A team members block shows each person as one item.
+
+1. Create the app's block folder, `src/apps/shop/blocks/team/`
+2. Store the block as an `ItemList` whose entries are `Person` items:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "t5m2",
+  "componentType": "MultiBrowseCarousel",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "e1a3", "position": 1,
+      "item": { "@type": "Person", "name": "Mette", "description": "Head baker", "image": { "@id": "m3pe" } } }
+  ]
+}
+```
+
+3. Render each entry with the carousel's classes, and a class of the block's own for anything extra:
+
+```html
+<div class="mo-carousel mo-is-contained mo-is-multi-browse mo-block-team" role="region" aria-roledescription="carousel" aria-label="Team">
+  <ul class="mo-carousel__items" aria-label="Team">
+    <li class="mo-carousel__item" aria-roledescription="slide" aria-label="1 of 1">
+      <div class="mo-carousel__item-mask">…</div>
+    </li>
+  </ul>
+</div>
+```
 
 ## Read more
 

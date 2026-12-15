@@ -14,6 +14,21 @@ A form lets visitors send you a message, with the fields you choose
 | :--- | :--- |
 | Form | `Form` |
 
+## When to use a form
+
+1. Use a form when visitors should send you something, like a message, a booking request, or a sign-up
+2. Use a [button](../button/overview.md) with a link for a contact the visitor makes on their own, like an email address or a phone number
+3. Use a [text field](../text-field/overview.md) alone only inside a form, because a field with no send button sends nothing
+
+## Anatomy
+
+| Part | Field | Shown as |
+| :--- | :--- | :--- |
+| Fields | `itemListElement` | One component for each entry, chosen by its `componentType` |
+| Label | `name` on each `item` | The field's label |
+| Privacy notice | None | A line of text with a link to the privacy policy |
+| Send button | `name` | A filled button |
+
 ## Where Morpheme uses it
 
 - **Site:** A form block in a page, like a contact form or a sign-up form. A notice under the fields says what happens to the visitor's data, with a link to the privacy policy.
@@ -34,6 +49,25 @@ An app with the job `form-upload` adds a file field to the form:
 3. Choose the text of the send button
 
 To add one from code or AI, save a block with `componentType` set to `Form`. See [Data](data.md).
+
+## Example
+
+A contact form with two fields, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "ItemList",
+  "@id": "f6k2",
+  "componentType": "Form",
+  "name": "Send",
+  "itemListElement": [
+    { "@type": "ListItem", "@id": "q1n4", "position": 1, "componentType": "OutlinedTextField",
+      "item": { "@type": "PropertyValueSpecification", "name": "Email", "valueName": "email", "valueRequired": true } },
+    { "@type": "ListItem", "@id": "q2h8", "position": 2, "componentType": "OutlinedTextField",
+      "item": { "@type": "PropertyValueSpecification", "name": "Message", "valueName": "message", "valueRequired": true, "valueMaxLength": 2000 } }
+  ]
+}
+```
 
 ## Read more
 

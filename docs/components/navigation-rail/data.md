@@ -2,20 +2,23 @@
 
 What a navigation rail stores and reads: its names, values, and fields
 
-## Names and values
+## Global
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The main menu is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `SiteNavigationElement` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `SiteNavigationElement`, on the menu and on each item | schema.org, [SiteNavigationElement](https://schema.org/SiteNavigationElement) |
-| `@id` | Always `menu`, because a site has one. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `name` | The menu's name, like `Main menu`. On an item: its label, when it isn't the page's name | schema.org, [Thing](https://schema.org/Thing) |
-| `icon` | On an item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `restaurant`. The collapsed rail shows it | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `about` | On an item for a page on the site: the page, by reference, like `{ "@id": "p3m8q" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
-| `url` | On an item for an address outside the site: the full address, like `https://example.com/` | schema.org, [Thing](https://schema.org/Thing) |
-| `hasPart` | The items, in order. On an item: its sub-pages | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Menu, item | Text | Yes | `SiteNavigationElement` |
+| `@id` | Menu, item | ID | Yes | On the menu, always `menu`, because a site has one. It's also the `id` column |
+| `name` | Menu | Text | Yes | The menu's name, like `Main menu` |
+| `name` | Item | Text | No | The item's label, when it isn't the page's name |
+| `icon` | Item | Text | No | The name of a [Material Symbols](https://fonts.google.com/icons) icon, like `restaurant`. The collapsed rail shows it |
+| `about` | Item | Reference | One of this or `url` | The page on the site, like `{ "@id": "p3m8q" }` |
+| `url` | Item | Text | One of this or `about` | The full address outside the site, like `https://example.com/` |
+| `hasPart` | Menu, item | List of items | No | The items, in order. On an item: its sub-pages |
+
+See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

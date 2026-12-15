@@ -2,26 +2,28 @@
 
 What a form stores, and how each sent form is saved as a message
 
-## Names and values
+## Block and fields
 
 Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `ItemList` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `ItemList` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `@id` | A short ID from the editor, like `f6k2`. Never changes. The `id` column | JSON-LD, [IDs](../../foundations/data-model.md#ids) |
-| `componentType` | `Form` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `name` | The send button's text, like `Send` | schema.org, [Thing](https://schema.org/Thing) |
-| `itemListElement` | The fields, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` | schema.org, [ItemList](https://schema.org/ItemList) |
-| `componentType` | On the `ListItem`: the component that shows the field, like `OutlinedTextField`, `Checkbox`, `RadioButton`, `Switch`, `Slider`, `DockedDatePicker`, or `TimePicker` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
-| `item` | On the `ListItem`: the field, a `PropertyValueSpecification` | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `name` | On the `item`: the field's label, like `Email` | schema.org, [Thing](https://schema.org/Thing) |
-| `valueName` | On the `item`: the answer's name in the message, like `email` | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `valueRequired` | On the `item`: `true` when the visitor must fill it in | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `valueMaxLength` | On the `item`: the longest answer, like `2000` | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `minValue`, `maxValue`, `stepValue` | On a slider's `item`: its range and step | schema.org, [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) |
-| `valueOptions` | On a radio button field's `item`: its choices, each with its own `@id` and its label in `name`, like `{ "@id": "o1m4", "name": "Morning" }`. The form shows one radio button for each | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Block | Text | Yes | `ItemList`. See [Rows](../../foundations/data-model.md#rows) |
+| `@type` | Block | Text | Yes | `ItemList` |
+| `@id` | Block | ID | Yes | A short ID from the editor, like `f6k2`. Never changes. It's also the `id` column |
+| `componentType` | Block | Text | Yes | `Form` |
+| `name` | Block | Text | Yes | The send button's text, like `Send` |
+| `itemListElement` | Block | List of `ListItem` | Yes | The fields, in order. Each has its own `@id`, its `position`, and its `item` |
+| `componentType` | `ListItem` | Text | Yes | The component that shows the field: `OutlinedTextField`, `Checkbox`, `RadioButton`, `Switch`, `Slider`, `DockedDatePicker`, or `TimePicker` |
+| `item` | `ListItem` | `PropertyValueSpecification` | Yes | The field |
+| `name` | `item` | Text | Yes | The field's label, like `Email` |
+| `valueName` | `item` | Text | Yes | The answer's name in the message, like `email` |
+| `valueRequired` | `item` | Boolean | No | `true` when the visitor must fill it in |
+| `valueMaxLength` | `item` | Number | No | The longest answer, like `2000` |
+| `minValue`, `maxValue`, `stepValue` | `item` | Number | No | On a slider: its range and step |
+| `valueOptions` | `item` | List of options | Yes, for a radio button | The choices, each with its own `@id` and its label in `name`, like `{ "@id": "o1m4", "name": "Morning" }`. The form shows one radio button for each |
+
+See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) on schema.org.
 
 ## Example
 
@@ -95,14 +97,16 @@ A contact form with three fields, as JSON in the `data` column of its row:
 
 Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
 
-| Name | Value | Source |
-| :--- | :--- | :--- |
-| `type` column | `Message` | Morpheme, [Rows](../../foundations/data-model.md#rows) |
-| `@type` | `Message` | schema.org, [Message](https://schema.org/Message) |
-| `dateSent` | When the visitor sent it | schema.org, [Message](https://schema.org/Message) |
-| `isPartOf` | The page the form is on, like `{ "@id": "p8x2k" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
-| `about` | The form, like `{ "@id": "f6k2" }` | schema.org, [CreativeWork](https://schema.org/CreativeWork) |
-| `additionalProperty` | The answers, each a `PropertyValue` with the field's `valueName` as its `name`, and the answer as its `value` | Morpheme, [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) |
+| Name | On | Type | Required | Value |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` column | Message | Text | Yes | `Message` |
+| `@type` | Message | Text | Yes | `Message` |
+| `dateSent` | Message | Date and time | Yes | When the visitor sent it |
+| `isPartOf` | Message | Reference | Yes | The page the form is on, like `{ "@id": "p8x2k" }` |
+| `about` | Message | Reference | Yes | The form, like `{ "@id": "f6k2" }` |
+| `additionalProperty` | Message | List of `PropertyValue` | Yes | The answers. Each has the field's `valueName` as its `name`, and the answer as its `value` |
+
+See [Message](https://schema.org/Message) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
 A message, as JSON in the `data` column of its row:
 
