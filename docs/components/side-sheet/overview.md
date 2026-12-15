@@ -29,7 +29,6 @@ There are two side sheet variants. The variant you use depends on whether the pa
 | :--- | :--- | :--- |
 | Container | `componentType` | The surface at the side of the screen |
 | Content | `hasPart` | The blocks the side sheet shows, in order |
-| Divider | None | A divider between two blocks |
 | Heading | The first block's own heading | The name of the side sheet |
 
 ## Example
@@ -53,7 +52,7 @@ The sidebar, as JSON in the `data` column of its row:
 
 ## What's missing
 
-None.
+- A divider as a block of its own, so an editor can place one between two blocks. Today a [divider](../divider/overview.md) is only a setting on an entry.
 
 ## Open questions
 

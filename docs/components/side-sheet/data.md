@@ -12,7 +12,7 @@ The sidebar is a `WPSideBar` global. Store these names and values exactly. The s
 | `@type` | Text | Yes | `WPSideBar` |
 | `@id` | ID | Yes | Always `sidebar`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
-| `hasPart` | List of references | Yes | The blocks, in order, each by reference: `[{ "@id": "b4m9" }, { "@id": "b5k2" }]`. A divider is drawn between two blocks |
+| `hasPart` | List of references | Yes | The blocks, in order, each by reference: `[{ "@id": "b4m9" }, { "@id": "b5k2" }]`. |
 
 See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
@@ -39,7 +39,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `componentType` | `WPSideBar` | The side sheet variant |
-| `hasPart` | `WPSideBar` | The blocks it shows, in order, each by its `@id`, with a divider between them |
+| `hasPart` | `WPSideBar` | The blocks it shows, in order, each by its `@id` |
 
 ## Read more
 
@@ -48,7 +48,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 
 ## What's missing
 
-None.
+- A divider as a block of its own, so an editor can place one between two blocks. Today a [divider](../divider/overview.md) is only a setting on an entry.
 
 ## Open questions
 
