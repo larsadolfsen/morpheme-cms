@@ -142,9 +142,7 @@ export default function InlineList({
           <SiteList
             expand
             className={
-              segmented
-                ? 'mo-block-accordion mo-block-accordion__segmented mo-editor-inline-segmented'
-                : 'mo-block-accordion mo-editor-inline-segmented'
+              segmented ? 'mo-block-accordion mo-is-segmented mo-editor-inline-segmented' : 'mo-block-accordion mo-editor-inline-segmented'
             }
             data-columns={columnsAttr(props)}
           >

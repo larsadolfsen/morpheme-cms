@@ -14,6 +14,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `componentType` | Block | Text | Yes | `DataTable` |
 | `itemListElement` | Block | List of `ListItem` | One of this or `source` | The entries, in order. Each is a `ListItem` with its own `@id`, its `position`, and its `item` |
 | `sortable` | Block | Boolean | No | `true` lets a visitor sort the rows by any column. Without it, `false` |
+| `firstColumnHeader` | Block | Text | No | The header of the first column, like `Plan`. The first column holds each entry's `name` and is the row header of its row |
 | `breakpoints` | Block | Object | No | The changes from a breakpoint upward |
 | `source` | Block | Path | One of this or `itemListElement` | Where the site reads the entries from, like `/blog/`, instead of `itemListElement` |
 | `numberOfItems` | Block | Number | No | How many entries the site reads from `source`, like `3` |
@@ -26,7 +27,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `image` | `item` | Reference | No | A reference to a media record, like `{ "@id": "m3q7z" }` |
 | `video` | `item` | `VideoObject` | No | A `VideoObject` |
 | `offers` | `item` | Object | No | The price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` |
-| `additionalProperty` | `item` | List of `PropertyValue` | No | One column each: a `PropertyValue` with the column header in `name` and the cell in `value` |
+| `additionalProperty` | `item` | List of `PropertyValue` | No | One column each: a `PropertyValue` with the column header in `name` and the cell in `value`, a Text or a Number. A number aligns the column right and sorts it as numbers |
 | `url` | `item` | Path | No | A path, like `/products/basic/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
@@ -40,6 +41,7 @@ A `DataTable` block with 2 entries, as JSON in the `data` column of its row:
 {
   "@type": "ItemList",
   "componentType": "DataTable",
+  "firstColumnHeader": "Plan",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -95,11 +97,15 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 | Text | Each `additionalProperty`, with its `name` as the column header, in the order of the first entry | `item` |
 | Last | `potentialAction`, the buttons | `item` |
 
-A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`.
+The first column is the row header: its `name` names the row, and `firstColumnHeader` heads the column. A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`.
 
-Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`.
+Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`. The header cell of the first column is `firstColumnHeader`, and the other header cells are the `name` of each `additionalProperty`. A table without a header row has neither.
 
 A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Column span](../../foundations/layout/grids-spacing/grids.md#column-span).
+
+## Switch to cards
+
+A data table, a list, and cards read the same entries, so changing `componentType` from `DataTable` to a card type, like `FilledCard`, shows the same entries as cards. Each entry keeps all its own data, `name`, `description`, `offers`, and `additionalProperty`, and each display shows only the fields it needs, so a card needn't show an extra column. A data table turns them into columns: the header of an extra column is the `name` of its `additionalProperty`, and the header of the first column is `firstColumnHeader`, the only label the entries don't hold. A column's data type is the type of its `value`: a JSON number is a number, a string is text.
 
 ## Extra columns
 

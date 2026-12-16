@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromItemList, isItemList } from '../lib/itemList.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -69,7 +70,8 @@ export const styleChecks = [
 const propsOf = (text, type) =>
   [...text.matchAll(/data-block="([^"]+)" data-props="([^"]*)"/g)]
     .filter((m) => m[1] === type)
-    .map((m) => JSON.parse(m[2].replaceAll('&quot;', '"').replaceAll('&amp;', '&')));
+    .map((m) => JSON.parse(m[2].replaceAll('&quot;', '"').replaceAll('&amp;', '&')))
+    .map((props) => (isItemList(props) ? fromItemList(type, props) : props));
 
 export function styleProblems(text, dir = join(root, 'src/standard')) {
   const problems = [];
@@ -113,6 +115,7 @@ export const blockPages = {
   'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
+  'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };
 
 const pagesDir = join(root, 'demo/src/content/pages');
@@ -203,7 +206,7 @@ export function pageProblems({ index, pages }, registry = blockPages, check = { 
     if (!index.includes(`/blocks/${slug}/`))
       problems.push(`The Blocks index does not list the "${registry[slug].title}" page (/blocks/${slug}/).`);
   for (const [, type, props = ''] of examplesOf(index)) {
-    const hrefs = [...props.matchAll(/&quot;href&quot;:&quot;([^&]*)&quot;/g)].map((m) => m[1]);
+    const hrefs = [...props.matchAll(/&quot;(?:href|url)&quot;:&quot;([^&]*)&quot;/g)].map((m) => m[1]);
     if (type !== 'list' || !hrefs.length || hrefs.some((href) => !slugs.some((slug) => href === `/blocks/${slug}/`)))
       problems.push(`The Blocks index shows an example of "${type}"; it only lists the pages (a List of links).`);
   }

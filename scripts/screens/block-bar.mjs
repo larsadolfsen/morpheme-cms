@@ -1193,7 +1193,7 @@ async function checkSelectionBox() {
     if (small) problems.push(`${label}: ${small} selection boxes are smaller than 48 x 48`);
     await page.waitForTimeout(900);
     const look = await rows.nth(1).evaluate((r) => {
-      const own = r.closest('.mo-list__segmented > li') ?? r;
+      const own = r.closest('.mo-is-segmented > li') ?? r;
       const segmented = own !== r;
       const probe = document.createElement('div');
       probe.style.background = segmented
@@ -1326,7 +1326,7 @@ async function checkRowSwipeScrolls(width = 375) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   await page.evaluate(() => (location.hash = '#src/content/pages/blocks-lists.md'));
-  const rows = page.locator('.mo-site-block-card ul.mo-list__expand .mo-list__item-expand-summary');
+  const rows = page.locator('.mo-site-block-card ul.mo-is-expand .mo-list__item-expand-summary');
   await rows.first().waitFor({ timeout: 30_000 });
   await rows.first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);

@@ -218,7 +218,7 @@ async function flowE(ctx) {
   await reach(ctx, 'E: Change image', change);
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'E: after the library opens');
-  const choice = 'dialog[open] button.mo-card';
+  const choice = 'dialog[open] button:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)';
   await reach(ctx, 'E: an image in the library', { css: choice }, { max: 40 });
   await press(ctx, 'Enter');
   await settle(page, 800);
@@ -281,7 +281,9 @@ async function flowG(ctx) {
     await reach(
       ctx,
       `G: a row of ${label}`,
-      { css: 'a.mo-list__item-container, button.mo-list__item-container, button.mo-card.mo-has-media' },
+      {
+        css: 'a.mo-list__item-container, button.mo-list__item-container, button:is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card).mo-has-media',
+      },
       { max: 60 },
     );
   }

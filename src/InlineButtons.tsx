@@ -6,6 +6,7 @@ import InlineItems, { InlineIcon, InlineSlot } from './InlineItems';
 import type { InlineViewProps } from './inlineViews';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import { buttonClass } from '@theme/ui/Button';
+import { buttonGroupClass } from '@theme/ui/ButtonGroup';
 import { buttonsOf } from './standard/buttons/view';
 import type { Button } from './standard/buttons/fields';
 
@@ -24,7 +25,11 @@ export default function InlineButtons({ items, data, active, focus, onChange, on
         fields={['label']}
         add={t.blocks.buttons.addButton}
         onChange={onChange}
-        wrap={(list) => <div className="mo-block-buttons mo-editor-inline-buttons">{list}</div>}
+        wrap={(list) => (
+          <div role="group" className={`${buttonGroupClass('standard')} mo-editor-inline-buttons`}>
+            {list}
+          </div>
+        )}
         renderItem={({ item, index: i, here, next, editing, field }) => {
           if (next && !editing && shared.length > 0)
             return (

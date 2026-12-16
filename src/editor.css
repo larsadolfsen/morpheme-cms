@@ -97,6 +97,16 @@
   border-block-start-color: var(--mo-sys-color-primary);
   border-block-start-width: 2px;
 }
+/* The line under a focused section on a colour is the next section's line, in the focused section's own on-colour, as the line above it is. */
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-container);
+}
 .mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
   position: relative;
 }
@@ -768,7 +778,7 @@ html {
   width: calc(100% + 2 * var(--mo-comp-editor-frame-outset));
   margin-inline: calc(-1 * var(--mo-comp-editor-frame-outset));
   position: relative;
-  /* The outline is an outlined Card's: 1 px solid outline-variant, its corner radius and padding, the theme's tokens (the same fallbacks as .mo-card), so the action row, the items and the
+  /* The outline is an outlined Card's: 1 px solid outline-variant, its corner radius and padding, the theme's tokens (the same fallbacks as .mo-outlined-card), so the action row, the items and the
      add button line up inside it. */
   border-radius: var(--mo-sys-shape-corner-medium);
   border: var(--mo-comp-editor-frame-line) solid var(--mo-sys-color-outline-variant);

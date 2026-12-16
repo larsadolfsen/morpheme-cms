@@ -26,7 +26,7 @@ The table is a native `table` in an outlined card that scrolls sideways on a nar
   <table>
     <thead>
       <tr>
-        <th scope="col" class="mo-block-table__left">Name</th>
+        <th scope="col" class="mo-block-table__left">Plan</th>
         <th scope="col" class="mo-block-table__left">Description</th>
         <th scope="col" class="mo-block-table__right">Price</th>
         <th scope="col" class="mo-block-table__left">Unit</th>
@@ -34,13 +34,13 @@ The table is a native `table` in an outlined card that scrolls sideways on a nar
     </thead>
     <tbody>
       <tr>
-        <td class="mo-block-table__left"><a href="/products/basic/">Basic</a></td>
+        <th scope="row" class="mo-block-table__left"><a href="/products/basic/">Basic</a></th>
         <td class="mo-block-table__left">One site and a free domain.</td>
         <td class="mo-block-table__right">€9</td>
         <td class="mo-block-table__left">per month</td>
       </tr>
       <tr>
-        <td class="mo-block-table__left"><a href="/products/pro/">Pro</a></td>
+        <th scope="row" class="mo-block-table__left"><a href="/products/pro/">Pro</a></th>
         <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
         <td class="mo-block-table__right">€19</td>
         <td class="mo-block-table__left">per month</td>
@@ -73,7 +73,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the block's entries. Every part that any entry has is a column. See [Data](data.md)
 2. Render a `div` with `role="region"`, a name, and `tabindex="0"` around a native `table`
-3. Render each column header as a `th` with `scope="col"`, and each value as a `td`
+3. Render each column header as a `th` with `scope="col"`, the first column's cell as a `th` with `scope="row"`, and each other value as a `td`
 4. Link the `name` when the `item` has a `url`
 
 ## Use a data table in a theme
@@ -121,7 +121,7 @@ A new block can reuse the data table's classes, so every theme styles it. A pric
     </thead>
     <tbody>
       <tr>
-        <td class="mo-block-table__left">Basic</td>
+        <th scope="row" class="mo-block-table__left">Basic</th>
         <td class="mo-block-table__right">€9 per month</td>
       </tr>
     </tbody>

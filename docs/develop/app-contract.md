@@ -132,7 +132,7 @@ An app may import these paths of `@morphemecms/cms`, and no other. A hook or an 
 
 ## What's missing
 
-- `gateway.storage`, `gateway.media`, and the other contracts. Only `gateway.api.fetch` is built, and an app's own data has no gateway call yet.
+- `gateway.storage`, `gateway.media`, and the other contracts. `gateway.api.fetch` is built, and so is the file side of `gateway.media` (`put`, `delete`, `list`, `address`, `transform`, for the site's own code). An app's own data has no gateway call yet.
 - More capabilities than `browser`, which gives `ctx.capabilities.browser`, a headless browser for a connector that scans or renders other sites.
 - Which names of each imported module are part of the contract. Today the check reads the path only.
 - How long Morpheme keeps running an app written to an earlier contract after a new number.

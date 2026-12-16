@@ -12,9 +12,9 @@ const accordion = read('../blocks/expand/Accordion.tsx');
 const script = read('../blocks/expand/script.ts');
 
 test('every class of a folding item has a rule in list.css', () => {
-  const classes = new Set(list.match(/\bmo-list__(?:item-)?expand[a-z-]*/g));
+  const classes = new Set(list.match(/\bmo-(?:is-expand|list__item-expand[a-z-]*)/g));
   for (const c of [
-    'mo-list__expand',
+    'mo-is-expand',
     'mo-list__item-expand',
     'mo-list__item-expand-summary',
     'mo-list__item-expand-icon',
@@ -22,7 +22,7 @@ test('every class of a folding item has a rule in list.css', () => {
   ]) {
     assert.ok(classes.has(c), `List.tsx gives no ${c}`);
   }
-  for (const c of classes) assert.match(ui, new RegExp(`\\.${c}\\b`), `list.css has no rule for .${c}`);
+  for (const c of classes) assert.match(ui, new RegExp(`\\.${c}(?![\\w-])`), `list.css has no rule for .${c}`);
 });
 
 test('the item is a details with its summary as the item (keyboard and screen readers)', () => {
@@ -37,14 +37,11 @@ test("the state layers and the focus ring are the List's own tokens, the corner 
   assert.match(summary, /--mo-comp-list-item-hover-surface/);
   assert.match(summary, /--mo-comp-list-item-focus-indicator-color/);
   assert.match(summary, /outline: var\(--mo-sys-state-focus-indicator-thickness\) solid/);
-  assert.match(ui, /\.mo-list__expand\s*\{[^}]*--mo-comp-list-expand-container-shape, var\(--mo-sys-shape-corner-large\)/);
+  assert.match(ui, /\.mo-is-expand\s*\{[^}]*--mo-comp-list-expand-container-shape, var\(--mo-sys-shape-corner-large\)/);
 });
 
 test('the FAQ is drawn on the part, with no accordion rules of its own left', () => {
-  assert.match(
-    accordion,
-    /<List\s+expand\s+className=\{segmented \? 'mo-block-accordion mo-block-accordion__segmented' : 'mo-block-accordion'\}[^>]*>/,
-  );
+  assert.match(accordion, /<List\s+expand\s+className=\{segmented \? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'\}[^>]*>/);
   assert.match(accordion, /<ListItem[\s\S]*?\bexpand\b/);
   assert.doesNotMatch(accordion.replace(/^\/\/.*$/gm, ''), /<details|<summary/);
   for (const old of [

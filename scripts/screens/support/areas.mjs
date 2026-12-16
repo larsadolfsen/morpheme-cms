@@ -58,7 +58,7 @@ export const RULES = [
     'none',
   ],
   [/^worker\//, 'none'],
-  [/^(gateway\.mjs|lib\/gateway(\.test)?\.mjs)$/, 'none'],
+  [/^(gateway\.mjs|lib\/(gateway|mediaProvider)(\.test)?\.mjs)$/, 'none'],
   [
     /^scripts\/(check-phosphor|check-web|check-editor-colors|check-colors|check-colors\.allow|check-css-values|check-css-values\.allow|check-density|check-color-roles|color-roles\.allow)\.mjs$/,
     'none',

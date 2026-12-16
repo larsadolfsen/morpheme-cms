@@ -1581,9 +1581,11 @@ function blockCard(
   let mediaIsSet: (row: number) => boolean = () => true;
   let linkTo: ((row: number) => void) | null = null;
   let iconOf: number | null = null;
+  let typeOf: number | null = null;
   let mediaMode: 'panel' | 'kinds' | 'pick' | 'alt' = 'panel';
   const settings = () => {
     iconOf = null;
+    typeOf = null;
     dynOpen = false;
     syncRow(true);
   };
@@ -1618,7 +1620,10 @@ function blockCard(
     }
   };
   const change = (c: Change) => {
-    if ('active' in c) active = c.active ?? null;
+    if ('active' in c) {
+      if ((c.active ?? null) !== typeOf) typeOf = null;
+      active = c.active ?? null;
+    }
     if (active !== null) dynOpen = false;
     if ('focus' in c) focus = c.focus ?? null;
     if ('col' in c) col = c.col ?? null;
@@ -1687,6 +1692,7 @@ function blockCard(
             }}
             onIcon={(row) => {
               iconOf = row;
+              typeOf = null;
               mediaMode = mediaIsSet(row) ? 'panel' : 'kinds';
               if (active !== row) change({ active: row, focus: null });
               syncRow(true);
@@ -1837,6 +1843,8 @@ function blockCard(
     const linkName = spec!.settings ? undefined : spec!.link;
     const slotNames = spec!.media ?? (spec!.icon ? [spec!.icon] : []);
     const itemFields = rowFieldsOf(itemNames);
+    const typedNames = spec!.typed ?? [];
+    const typedFields = rowFieldsOf(typedNames);
     const iconFields = rowFieldsOf(slotNames.filter((n) => n !== spec!.itemMedia)).map((f) => ({ ...f, iconsOpen: true }));
     const blockNames = spec!.blockMedia ?? [];
     const blockFields = (block?.fields ?? []).filter((f) => blockNames.includes(f.name));
@@ -1964,6 +1972,20 @@ function blockCard(
         ...((itemNames.length || linkName) && spec!.barLink !== false
           ? [{ kind: 'link' as const, label: spec!.texts.link ?? '', action: itemNames.length ? settings : () => void pickLink(i) }]
           : []),
+        ...(typedNames.length
+          ? [
+              {
+                kind: 'type' as const,
+                label: spec!.texts.type ?? '',
+                action: () => {
+                  iconOf = null;
+                  typeOf = i;
+                  dynOpen = false;
+                  syncRow(true);
+                },
+              },
+            ]
+          : []),
         ...(spec!.max === undefined || list.length < spec!.max
           ? [
               { kind: 'above' as const, label: spec!.texts.addAbove, action: () => go(addAt(list, i, spec!.fields[0]), i) },
@@ -2013,6 +2035,7 @@ function blockCard(
     };
     const openDynamic = () => {
       iconOf = null;
+      typeOf = null;
       active = null;
       focus = null;
       dynSelected = true;
@@ -2031,6 +2054,7 @@ function blockCard(
       if (!info) return;
       const none = part !== 'title' ? [{ label: t.blocks.rows.noField, value: '' }] : [];
       iconOf = null;
+      typeOf = null;
       dynSelected = true;
       dynOpen = false;
       asker()?.row(
@@ -2098,7 +2122,7 @@ function blockCard(
     (dom as CardHost).activeRow = () => active;
     syncRow = (open) => {
       const sheet = asker();
-      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
+      if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null) || typeOf === active))
         sheet.row(specOf(active), open || !compact());
     };
     const kindField = spec!.itemMedia ? rowFieldsOf([spec!.itemMedia])[0] : blockFields[0];
@@ -2216,6 +2240,13 @@ function blockCard(
     };
     const specOf = (i: number) => {
       const row = rows()[i] ?? {};
+      if (typeOf === i)
+        return {
+          headline: spec!.texts.type ?? '',
+          fields: typedFields,
+          value: valueOf(row, typedNames),
+          onChange: (v: BlockProps) => setItems(setFields(rows(), i, typedNames, v)),
+        };
       if (iconOf === i && spec!.media && kindField) return mediaSpecOf(i);
       if (iconOf === i)
         return {
@@ -2246,6 +2277,7 @@ function blockCard(
       active = null;
       col = null;
       iconOf = null;
+      typeOf = null;
       focus = null;
       dynSelected = false;
       dynOpen = false;

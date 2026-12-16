@@ -268,7 +268,7 @@
     block-size: var(--mo-sys-typescale-body-medium-line-height);
   }
   .mo-editor-comm-skeleton .mo-skeleton.mo-is-rectangle,
-  .mo-editor-comm-skeleton .mo-card {
+  .mo-editor-comm-skeleton :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card) {
     block-size: calc(var(--mo-ref-space-800) * 2);
   }
   .mo-editor-comm-badges {

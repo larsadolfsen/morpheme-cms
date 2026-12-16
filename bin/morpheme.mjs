@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const COMMANDS = {
   images: ['responsive-images', 'video-thumbnails'],
+  setup: ['setup'],
   'after-build': ['scheduled-list', 'link-counts', 'page-colors'],
   'ci-build': ['ci-build'],
   'check:content': ['check-content'],
@@ -32,7 +33,7 @@ const COMMANDS = {
   locale: ['locale'],
 };
 
-const QUIET = new Set(['check-consent', 'check-store-connection']);
+const QUIET = new Set(['check-consent', 'check-store-connection', 'setup']);
 
 const [command, ...args] = process.argv.slice(2);
 if (!COMMANDS[command]) {
