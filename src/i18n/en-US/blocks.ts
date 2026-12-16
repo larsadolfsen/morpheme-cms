@@ -412,6 +412,7 @@ export const blocks = {
   },
   itemType: {
     label: 'Type',
+    action: 'Item type',
     about: 'What the entry is. A type adds fields, and a display shows them after the subhead.',
     thing: 'Thing',
     product: 'Product',

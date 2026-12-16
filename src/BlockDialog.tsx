@@ -366,6 +366,7 @@ export function useBlockDialog(
       ...(inline.settings ?? []),
       ...(inline.onItem ?? []),
       ...(inline.kept ?? []),
+      ...(inline.typed ?? []),
       ...(inline.link ? [inline.link] : []),
       ...(inline.icon ? [inline.icon] : []),
     ]);

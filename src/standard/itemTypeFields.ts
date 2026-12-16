@@ -37,3 +37,5 @@ export const itemTypeFields: Field[] = [
   { name: 'datePublished', label: texts.datePublished, type: 'date', only: only('datePublished') },
   { name: 'author', label: texts.author, type: 'string', only: only('author') },
 ];
+
+export const itemTypeNames = itemTypeFields.map((f) => f.name);

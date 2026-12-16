@@ -1,4 +1,4 @@
-import { itemTypeFields } from '../itemTypeFields';
+import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
@@ -20,12 +20,14 @@ export default defineBlock({
     blockMedia: ['media'],
     link: 'href',
     onItem: ['buttons', 'divider'],
+    typed: itemTypeNames,
     barLink: false,
     blockSettings: true,
     texts: {
       addAbove: t.blocks.cards.addAbove,
       addBelow: t.blocks.cards.addBelow,
       link: t.blocks.cards.link,
+      type: t.blocks.itemType.action,
       row: t.blocks.cards.cardMenu,
       icon: t.blocks.cards.media,
     },
