@@ -5,7 +5,7 @@
 */
 @layer components {
   /* A lightbox (Lightbox.tsx, lightboxControl.ts): a modal <dialog> and the dialog's container with images in a snapping track under its header
-     (only the close button). The container is see-through over the scrim, so the image floats on a dark layer (the scrim colour, which is
+     (the close button, and the + and - buttons at its other end). The container is see-through over the scrim, so the image floats on a dark layer (the scrim colour, which is
      the page's in dark mode, so the layer is dark in both): docs/material-deviations.md. On a compact window it fills the screen; from medium it is as
      large as the window less 56 dp on each side (M3: a dialog placed by hand keeps a 56 dp margin) with the dialog's 28 dp corner. */
   .mo-lightbox {
@@ -28,6 +28,12 @@
     align-items: center;
     min-height: 3.5rem;
     padding: 0.25rem;
+  }
+  /* The + and - icon buttons (M3, Desktop interaction, Zooming & panning: "Include dedicated + and - icon buttons") at the header's other end from the close button. */
+  .mo-lightbox__zoom {
+    display: flex;
+    align-items: center;
+    margin-inline-start: auto;
   }
   .mo-lightbox__content {
     display: flex;
@@ -53,6 +59,8 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    /* The double tap and the pinch are the Lightbox's (lightboxControl.ts), so the browser's own double-tap zoom and pinch zoom are off; a swipe along the track still scrolls it. */
+    touch-action: pan-x;
   }
   .mo-lightbox__track::-webkit-scrollbar {
     display: none;
@@ -65,6 +73,8 @@
     padding: 0 1rem;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    /* A zoomed image is cut at its slide, so it neither covers the header, the count or the next image, nor makes the track scroll. */
+    overflow: clip;
   }
   .mo-lightbox__figure {
     display: flex;
@@ -79,6 +89,24 @@
     min-height: 0;
     max-width: 100%;
     object-fit: contain;
+    /* The point a zoom grows from stays where it is (lightboxControl.ts sets it to the point tapped), also while the image zooms out again. */
+    transform-origin: var(--mo-comp-lightbox-zoom-origin-x) var(--mo-comp-lightbox-zoom-origin-y);
+  }
+  .mo-lightbox__image[data-zoomed] {
+    scale: var(--mo-comp-lightbox-zoom-scale);
+    /* The pan is in the window's pixels, not the zoomed image's, so it is not scaled with it. */
+    translate: var(--mo-comp-lightbox-pan-x) var(--mo-comp-lightbox-pan-y);
+  }
+  /* While an image is zoomed a drag pans it (lightboxControl.ts), so the track neither scrolls (a swipe to the next image) nor hands the drag to the page behind it:
+     the browser takes no touch for itself (`touch-action: none`: a pinch is the Lightbox's too), and a mouse drags with the grabbing hand (the guide `drag`: `cursor: grab`, no text selected). */
+  .mo-lightbox__track:has(.mo-lightbox__image[data-zoomed]) {
+    touch-action: none;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .mo-lightbox__modal[data-panning] .mo-lightbox__track {
+    cursor: grabbing;
   }
   /* A video: whole, in its own proportions, as large as the slide lets it be (never cropped, no bars). */
   .mo-lightbox__item:has(.mo-lightbox__video) {
@@ -179,6 +207,16 @@
     }
     .mo-lightbox__modal[open] .mo-lightbox__image {
       animation: lightbox-image-in var(--mo-sys-motion-spring-default-spatial);
+    }
+    /* The zoom and its pan back to the middle move on the default spatial spring; with reduced motion they have no motion. Closing resets it at once (data-zoom-instant, lightboxControl.ts). */
+    .mo-lightbox__image {
+      transition:
+        scale var(--mo-sys-motion-spring-default-spatial),
+        translate var(--mo-sys-motion-spring-default-spatial);
+    }
+    /* A drag or a pinch moves and scales the image with the fingers, at once. */
+    .mo-lightbox__modal:is([data-zoom-instant], [data-panning], [data-pinching]) .mo-lightbox__image {
+      transition: none;
     }
   }
   @keyframes lightbox-image-in {

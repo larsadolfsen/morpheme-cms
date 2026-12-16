@@ -4,7 +4,7 @@ import SelectionBar from './SelectionBar';
 import Screen from './Screen';
 import { useSelection } from './useSelection';
 import NotificationActions from './NotificationActions';
-import { SiteSideSheet, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
+import { SiteSideSheet, siteSheetLeft, siteSideSheet, siteSideSheetDialogClass } from './themeUi';
 import { apps } from './registry';
 import {
   clearNotifications,
@@ -116,11 +116,13 @@ export default function Notifications() {
       return;
     }
     let reopened = false;
-    void controls.current?.close().then(() => {
-      if (reopened) return;
-      setKept(false);
-      unselect();
-    });
+    controls.current?.close();
+    if (dialog.current)
+      void siteSheetLeft(dialog.current).then(() => {
+        if (reopened) return;
+        setKept(false);
+        unselect();
+      });
     return () => {
       reopened = true;
     };

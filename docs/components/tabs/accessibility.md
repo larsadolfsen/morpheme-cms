@@ -5,7 +5,7 @@ What a tabs's markup and keys do for people who use a screen reader, a keyboard,
 ## Guarantees
 
 - **Link tabs:** they are a `navigation` landmark named by the menu's `name`. Tab moves between them, and Enter follows one
-- **View tabs:** they use the `tablist`, `tab`, and `tabpanel` roles. The arrow keys move between tabs, and Space or Enter chooses one
+- **View tabs:** they are buttons in a `tablist` focus group, with a `tabpanel` for each. The arrow keys move between tabs and choose one as the focus arrives, unless showing the panel is slow or has side effects, and then Space or Enter chooses it. The focus always enters on the selected tab, and find in page opens the panel that has the text and selects its tab
 - **Text size:** tabs that scroll sideways keep each label whole, so a larger text size never cuts a label
 
 ## Keep it when you extend it
@@ -13,7 +13,7 @@ What a tabs's markup and keys do for people who use a screen reader, a keyboard,
 A block or part built on the tabs keeps these guarantees when it follows these rules:
 
 1. Use a `nav` for tabs that open pages, and mark the open page with `aria-current="page"`
-2. Use the `tablist`, `tab`, and `tabpanel` roles for tabs that switch views
+2. Use a `focusgroup="tablist nomemory"` of buttons, and a `tabpanel` named by its tab for each, for tabs that switch views
 3. Keep every label whole when the row scrolls sideways
 
 ```html

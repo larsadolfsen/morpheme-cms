@@ -1,5 +1,10 @@
 export const ours = [
   {
+    token: '--mo-comp-skeleton-*',
+    reason:
+      'M3 has no skeleton loader component, only the Skeleton loaders transition pattern, which prints no tokens, shapes or sizes; the shapes come from its shape scale, typescale and list item (PM decision, 8 Dec 2026).',
+  },
+  {
     token: '--mo-comp-list-item-image-size',
     reason:
       'The leading image of a list item: 56 dp (M3 Lists > Specs prints the image size on its specs page only, not as a token); a post list sets a larger one.',
@@ -7,7 +12,12 @@ export const ours = [
   {
     token: '--mo-comp-list-item-inset-end',
     reason:
-      'The divider inset on the right of a list item (M3 Lists > Specs: 24 dp; 16 dp on the left is --mo-comp-divider-inset); M3 prints it on its specs page only, not as a token.',
+      'The divider inset on the right of a list item (M3 Lists > Specs: "Divider inset right padding 24dp"); M3 prints it on its specs page only, not as a token.',
+  },
+  {
+    token: '--mo-comp-list-item-inset-start',
+    reason:
+      'The divider inset on the left of a list item (M3 Lists > Specs: "Divider inset left padding 16dp"); M3 prints it on its specs page only, not as a token.',
   },
   {
     token: '--mo-comp-divider-inset',
@@ -84,14 +94,14 @@ export const ours = [
       'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
-    token: '--mo-comp-button-text-hover',
+    token: '--mo-comp-button-outlined-selected-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
-    token: '--mo-comp-button-text-padding',
+    token: '--mo-comp-button-text-hover',
     reason:
-      'A padding as one CSS value (block and inline together); M3 prints its spaces as leading-space, trailing-space, top-space and bottom-space.',
+      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
   },
   {
     token: '--mo-comp-button-toggle-hover',
@@ -253,21 +263,6 @@ export const ours = [
     token: '--mo-comp-fab-primary-hover',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-hover',
-    reason:
-      'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-surface',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
-  },
-  {
-    token: '--mo-comp-fab-secondary-container-text',
-    reason:
-      'A colour of the part by our own name; M3 holds it as a `container.color` or `label-text.color` token of a state the check does not map yet.',
   },
   {
     token: '--mo-comp-fab-shadow',
@@ -504,6 +499,16 @@ export const ours = [
       "The part's outline or divider in our own words; M3 names it per state (outline, active-indicator) and the mapping is not read yet.",
   },
   {
+    token: '--mo-comp-search-view-max-height',
+    reason:
+      'M3 prints the docked container height on its Search specs page only (Measurements: "Min: 240dp, max: 2/3 of screen height"), not as a token.',
+  },
+  {
+    token: '--mo-comp-search-view-min-height',
+    reason:
+      'M3 prints the docked container height on its Search specs page only (Measurements: "Min: 240dp, max: 2/3 of screen height"), not as a token.',
+  },
+  {
     token: '--mo-comp-search-view-option-surface',
     reason:
       'A state of the part drawn as one mixed colour; M3 holds states as a state layer colour and opacity token (md.sys.state) per state.',
@@ -683,7 +688,27 @@ export const ours = [
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {
-    token: '--mo-comp-theme-page-fade',
+    token: '--mo-comp-theme-lateral-slide-end',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-lateral-slide-start',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-page-slide-direction',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-page-slide-distance',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-page-slide-end',
+    reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
+  },
+  {
+    token: '--mo-comp-theme-page-slide-start',
     reason: "The site theme's own page, logo and layout values (page gutter, section space, title size); a page is not an M3 component.",
   },
   {

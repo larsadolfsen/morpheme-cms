@@ -4,7 +4,7 @@ What a snackbar's markup and keys do for people who use a screen reader, a keybo
 
 ## Guarantees
 
-- **Reading:** a screen reader reads the snackbar's text when it appears, without moving the focus
+- **Reading:** `ariaNotify()` reads the snackbar's text when it appears, with "Actions available" after it when it has an action, and the focus doesn't move. The snackbars share one `region` named "Notifications"
 - **Action:** a snackbar with an action stays until it's dismissed or the action is used, so there's time to reach it. Escape dismisses a focused snackbar
 - **Time:** the site's snackbar gives enough time to read its links before it closes
 
@@ -12,13 +12,13 @@ What a snackbar's markup and keys do for people who use a screen reader, a keybo
 
 A block or part built on the snackbar keeps these guarantees when it follows these rules:
 
-1. Use `role="status"`, so the text is read without moving the focus
+1. Put it in the Notifications `region`, and read its text with `ariaNotify()`, so it is read without moving the focus
 2. Keep a snackbar with an action open until it is dismissed or the action is used
 3. Give the message enough time to be read
 4. Let Escape dismiss a focused snackbar
 
 ```html
-<div class="mo-snackbar" role="status">
+<div class="mo-snackbar" popover="manual">
   <p class="mo-snackbar__supporting-text">Link copied</p>
 </div>
 ```

@@ -44,7 +44,7 @@ The editor's main menu:
 | Style | The theme, colors, and icons |
 | Globals | Header, Menu, Mobile menu, Footer, Sidebar, FAB, [Saved blocks](#saved-blocks) |
 | Apps | Store, Connectors, Plugins, Themes |
-| Settings | The site's settings |
+| Settings | The site's settings, and Backups |
 
 - **Content types:** each one, like Blog from the [Blog](../../../docs/apps/blog.md) app, has its own menu, which comes and goes with its app
 
@@ -92,9 +92,22 @@ Each content type's **Templates** lists its [templates](../../../docs/foundation
 - **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good
 - **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/foundations/data-model.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
-- **History:** lists a page's recent saves, and you can restore any of them. How many it keeps is a site setting
+- **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
 - **Scheduled:** a published page with a future `datePublished` appears at that time
 - **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/foundations/data-model.md#drafts-and-history)
+
+## Backups
+
+**Settings › Backups** is for the people with the `backups` permission, which only an admin has by default. See [Backups](../../../docs/develop/backups.md).
+
+- **List:** every restore point, newest first, from the host and from each backup destination app. Each shows its name, its time, its size, and where it's kept
+- **Health:** each source shows when it last made a point, and a destination that failed shows the reason and when it last worked. The start screen warns the admin when no point is newer than two days
+- **Back up now:** makes a restore point, with a name you can give it, like "Before the redesign"
+- **Restore:** you pick a point and the editor names what it replaces. It asks you to type the site's name to confirm, and for the private key when the point is an encrypted export. While it runs, saving is off and the site keeps showing its published pages. When it's done the editor says so, and **Undo restore** puts the site back as it was
+- **Keys:** the screen shows the public key and when it was made. It never shows the private key. **Make a new key** asks first, because exports made with the old key still need the old private key
+- **Destinations:** the apps with the job `backup-destination`, each with its status, when its last backup arrived, and when its archive was last checked. A destination that needs a sign-in has **Connect**, which sends you to the service and back, and shows the hosts and scopes it asks for first. A link to **Apps** adds one
+- **Test restore:** the screen reminds the admin to run `morpheme backup verify` when none ran in 90 days, and says how
+- **History instead:** one page, global, or setting goes back through its own **History**, not through a restore. Use **Backups** when the whole site, or the database, is wrong
 
 ## Make it yours
 
@@ -109,6 +122,7 @@ Each content type's **Templates** lists its [templates](../../../docs/foundation
 - [Blocks](../../../docs/develop/blocks.md), for the components the insert menu offers
 - [Themes](../../../docs/develop/themes.md), for how the site's theme and the editor's theme are chosen
 - [Apps](../../../docs/develop/apps.md), for how an app adds pages, widgets and settings to the editor
+- [Backups](../../../docs/develop/backups.md), for the interface behind **Settings › Backups**
 
 ## What's missing
 

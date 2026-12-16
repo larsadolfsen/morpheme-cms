@@ -51,9 +51,9 @@ export function LinkList({
     setInPane(wide);
     if (!wide) dialog.current?.showModal();
   };
-  const close = async () => {
+  const close = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       setEditing(null);
       setInPane(false);
     } else dialog.current?.close();
@@ -106,11 +106,11 @@ export function LinkList({
           headline: editing.index == null ? t.forms.links.add : nameOf(String(value[editing.index]?.url ?? '')),
           headlineId: headingId,
           beforeClose: async () => {
-            await close();
+            close();
             return false;
           },
           opener: opener.current,
-          onBack: () => void close(),
+          onBack: () => close(),
           backLabel: t.common.back,
           children: (
             <form

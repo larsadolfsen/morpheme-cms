@@ -1,0 +1,303 @@
+/* How the site moves from one page to another: its cross-document view transitions, in one place (docs/superpowers/plans/2026-12-01-page-transitions.md,
+   rule 1; a block or a screen never writes its own). Springs only (rule 2): every duration and curve is the scheme's, written into the <head> by motionCss
+   (lib/motion.ts) and declared for a theme that has none in tokens/blocks/sys.css. Only opacity changes here, and nothing waits for the transition (rule 4).
+
+   Reduced motion (rule 3; M3, Applying transitions: "Use subtle fades instead of intense sliding or scaling animations", "Disable decorative effects like
+   parallax or shape morphing"): the page does not slide or scale, it only fades, as M3's Top level prints it ("The exiting screen quickly fades out and then
+   the entering screen fades in"): the old page fades out on the fast effects spring, then the new one fades in on the same spring, which starts when the
+   first has ended (its delay is the spring's duration), so no frame shows two half-seen pages (M3, Clean fades: "Fully fade out content before fading new
+   content in"). A browser without view transitions changes page at once.
+
+   Top level (M3, Transition patterns: "This pattern is used to navigate between top-level destinations"): a move between two destinations of the header
+   (the logo and the main menu's items; theme/ui/transitions.ts gives it the type `top-level`) is a clean fade for every visitor, out on the fast
+   effects spring and then in on the default effects spring, which starts when the first has ended. The content's colours change inside the fade. So does
+   any other move that is neither forward nor backward (the same depth), which has no type: no move keeps the browser's own cross-fade.
+
+   Forward and backward (M3, Transition patterns: "navigating between screens at consecutive levels of hierarchy", "A horizontal sliding motion indicates
+   moving forward or backward between screens"; Applying transitions, *Unified direction*: "Elements are grouped and move along a primary axis"): a link to a
+   deeper path is `forward` and browser Back or a shallower path is `backward` (theme/ui/transitions.ts). The new page slides in from the inline end and the
+   old one out towards the inline start, as one group on one slow spatial spring, by --mo-comp-theme-page-slide-start and -end (a distance with its sign, 1
+   and -1 for right-to-left text, declared in tokens/base/sys.css); Back reverses it. Both fade on the fast effects spring at the same time, at the start,
+   the fastest part of the slide (M3, Clean fades: "If a cross fade needs to occur, keep it quick and hide it during the fastest part of the transition");
+   the two have the same curve and length, so the pages' opacity always adds up to one. Never a bounce (M3, Simple style): on an expressive site motionCss
+   (lib/motion.ts) gives these two types the standard scheme's spatial springs. With reduced motion none of it slides, only the fade above applies.
+   The Carousel's Show all page (theme/ui/pageView.ts) is the same move inside one page: it opens as `forward` and closes as `backward` through
+   transitionDocument (theme/ui/transitions.ts), a view transition of the document, so the rules above are its rules too and it has none of its own.
+
+   Container transform (M3, Transition patterns: "This pattern is used to seamlessly transform an element to show more detail, like a Card expanding into a
+   details page", "Persistent elements are used to seamlessly connect the start and end state of the transition. The most common persistent element is a
+   container… It can also be an important element, like a hero image"; Applying transitions: "Use a container transform transition for hero moments rather
+   than a forward and backward transition"): a card whose link goes to a page that shows the card's image first (theme/ui/transitions.ts says how the two
+   match, and gives the move the type `container-transform`) moves that one image, named `mo-hero` on both pages, from its place in the card to its place in the
+   page, and back with Back, as one group on the site's own slow spatial spring (never the standard scheme's: the hero moment is M3's expressive one, plan
+   rule 8). The image's two snapshots, the card's and the page's, cross-fade on the fast effects spring (the same curve, so the two always add up to one) and are cut to fill
+   the group (they have different shapes). The rest of the page is the clean fade above (it neither slides nor scales: "Only important elements like hero images remain persistent throughout the
+   transition"). An image that has no partner on the other page (the page does not show it first) is not part of the move: it leaves with its page, as the page
+   does. With reduced motion nothing is named (theme/ui/transitions.ts), so the container's size does not move (M3: "Disable decorative effects like parallax or
+   shape morphing") and only the fade applies.
+
+   The same move inside one page (theme/ui/transitions.ts, transitionHero): the Lightbox (theme/ui/lightboxControl.ts) opens from the image of the item tapped, which
+   grows to its place in the dialog, and closes into the item of the image in view, which it shrinks back to. It is the same rules: the image is named `mo-hero` on
+   one side and then the other, the group moves on the slow spatial spring (a full screen is the slowest, plan rule 7), the two snapshots cross-fade, and the rest is the
+   clean fade. Where the item is off screen, cut off by its row or gone, nothing is named and it is the plain fade. The dialog is drawn in its end state when the
+   browser takes the new snapshot, so its own enter and exit (ui/dialog.css) and the enter of its parts (ui/lightbox.css) are off while the transition runs.
+
+   Lateral (M3, Transition patterns: "Lateral transitions use a sliding motion similar to a forward and backward pattern, but it does not use a fade or parallax effect.
+   Instead elements are grouped and slide in unison, creating a strong peer relationship", "commonly used with tabs, carousels and image galleries"): the Lightbox's Previous,
+   Next, arrow keys, Home and End (theme/ui/lightboxControl.ts through transitionDocument: `lateral-next` and `lateral-previous`) move its track of images.
+   The track is named `mo-lateral` while the move runs (by the type, below), so its old state and its new one are two pictures that slide as one group, the old one out and the new one in from the same
+   side, by the track's own width (--mo-comp-theme-lateral-slide-start and -end, mirrored for right-to-left text), on the slow spatial spring (a full screen, plan rule 7;
+   on an expressive site the standard scheme's, plan rule 8, from motionCss) and with no fade, as the two pictures are side by side and never overlap. The group is cut to the
+   track, so a picture never leaves it. The two buttons are named too, so they stay above the pictures (a group is drawn over the page) and only change their state, on a quick fade of the same spring in and out. The rest of the page does not move: its old state is not drawn and its new one is there at once (the count and the buttons change their text
+   and state), with no cross-fade of the browser's, and a mouse or touch press during the move is ignored by the browser (Chromium hit-tests the transition's own layers, not the page, for the whole move, whatever `pointer-events` they have), while keys and the next press after the move work. With reduced motion nothing
+   slides: the old picture fades out on the fast effects spring and then the new one in. A swipe is the browser's own scroll and starts no transition. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer fallback {
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal,
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal::backdrop {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal[open]::backdrop,
+    :root:active-view-transition-type(container-transform-in-page)
+      .mo-lightbox__modal[open]
+      :is(.mo-lightbox__header, .mo-lightbox__previous, .mo-lightbox__next, .mo-lightbox__count, .mo-lightbox__image) {
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(root) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(root),
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-old(mo-hero):only-child {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:not(:active-view-transition-type(forward, backward))::view-transition-new(root) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-default-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+    :root:active-view-transition-type(forward)::view-transition-old(root),
+    :root:active-view-transition-type(forward)::view-transition-old(mo-hero):only-child {
+      animation:
+        mo-transition-slide-out-to-start var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(forward)::view-transition-new(root) {
+      animation:
+        mo-transition-slide-in-from-end var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(backward)::view-transition-old(root),
+    :root:active-view-transition-type(backward)::view-transition-old(mo-hero):only-child {
+      animation:
+        mo-transition-slide-out-to-end var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    :root:active-view-transition-type(backward)::view-transition-new(root) {
+      animation:
+        mo-transition-slide-in-from-start var(--mo-sys-motion-spring-slow-spatial) both,
+        mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-group(mo-hero) {
+      overflow: clip;
+      animation: -ua-view-transition-group-anim-mo-hero var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    ::view-transition-old(mo-hero),
+    ::view-transition-new(mo-hero) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    ::view-transition-old(mo-hero) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-hero) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+    }
+  }
+  /* The Lightbox opens and closes over a page that stays (M3, Transition patterns, Container transform: "seamlessly transform an element to show more detail"; the page is not the element that moves). The type is `container-transform-in-page`, which only
+     transitionHero sets, so the card-to-page move between two documents (`container-transform`) keeps its cross-fade of the pages. The dialog, its scrim included, is its own named
+     picture: it alone fades in (opening) or out (closing), while the page is drawn once, undimmed by any fade of its own (the old picture of the page is not drawn: both pictures at full
+     opacity would add up to a brighter page). The tapped image is the named `mo-hero` and moves as one group. */
+  :root:active-view-transition-type(container-transform-in-page) .mo-lightbox__modal {
+    view-transition-name: mo-lightbox;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-new(root) {
+    animation: none;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-old(mo-lightbox) {
+    animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  :root:active-view-transition-type(container-transform-in-page)::view-transition-new(mo-lightbox) {
+    animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__track {
+    view-transition-name: mo-lateral;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__previous {
+    view-transition-name: mo-lateral-previous;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous) .mo-lightbox__next {
+    view-transition-name: mo-lateral-next;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(lateral-next, lateral-previous)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(mo-lateral),
+  ::view-transition-group(mo-lateral-previous),
+  ::view-transition-group(mo-lateral-next) {
+    animation: none;
+  }
+  ::view-transition-group(mo-lateral) {
+    overflow: clip;
+  }
+  ::view-transition-old(mo-lateral),
+  ::view-transition-new(mo-lateral) {
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(mo-lateral-previous),
+  ::view-transition-old(mo-lateral-next) {
+    animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  ::view-transition-new(mo-lateral-previous),
+  ::view-transition-new(mo-lateral-next) {
+    animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(mo-lateral) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-lateral) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(lateral-next)::view-transition-old(mo-lateral) {
+      animation: mo-transition-lateral-to-start var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-next)::view-transition-new(mo-lateral) {
+      animation: mo-transition-lateral-from-end var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-previous)::view-transition-old(mo-lateral) {
+      animation: mo-transition-lateral-to-end var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+    :root:active-view-transition-type(lateral-previous)::view-transition-new(mo-lateral) {
+      animation: mo-transition-lateral-from-start var(--mo-sys-motion-spring-slow-spatial) both;
+    }
+  }
+  @keyframes mo-transition-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mo-transition-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes mo-transition-slide-out-to-start {
+    to {
+      transform: translateX(var(--mo-comp-theme-page-slide-start));
+    }
+  }
+  @keyframes mo-transition-slide-out-to-end {
+    to {
+      transform: translateX(var(--mo-comp-theme-page-slide-end));
+    }
+  }
+  @keyframes mo-transition-slide-in-from-end {
+    from {
+      transform: translateX(var(--mo-comp-theme-page-slide-end));
+    }
+  }
+  @keyframes mo-transition-slide-in-from-start {
+    from {
+      transform: translateX(var(--mo-comp-theme-page-slide-start));
+    }
+  }
+  @keyframes mo-transition-lateral-to-start {
+    to {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-start));
+    }
+  }
+  @keyframes mo-transition-lateral-to-end {
+    to {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-end));
+    }
+  }
+  @keyframes mo-transition-lateral-from-end {
+    from {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-end));
+    }
+  }
+  @keyframes mo-transition-lateral-from-start {
+    from {
+      transform: translateX(var(--mo-comp-theme-lateral-slide-start));
+    }
+  }
+
+  /* Lateral for the content of tabs (M3, Transition patterns, Lateral: "tabs, carousels and image galleries"; the editor's tabs on a screen, src/transitions.ts moveTab; the
+     types tab-next and tab-previous, so a Lightbox over a page with tabs never slides the tabs): the panel is the one named group and slides as the Lightbox's track does (the
+     keyframes above, no fade, no bounce), on the default spatial spring, the standard scheme's whatever the site's (lib/motion.ts); with reduced motion only the fade, on the fast effects spring. */
+  :root:active-view-transition-type(tab-next, tab-previous) [role='tabpanel'] {
+    view-transition-name: mo-lateral-tabs;
+  }
+  :root:active-view-transition-type(tab-next, tab-previous)::view-transition-old(root) {
+    display: none;
+  }
+  :root:active-view-transition-type(tab-next, tab-previous)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(mo-lateral-tabs) {
+    animation: none;
+    overflow: clip;
+  }
+  ::view-transition-old(mo-lateral-tabs),
+  ::view-transition-new(mo-lateral-tabs) {
+    mix-blend-mode: normal;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-fade-out var(--mo-sys-motion-spring-fast-effects) both;
+    }
+    ::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-fade-in var(--mo-sys-motion-spring-fast-effects) var(--mo-sys-motion-spring-fast-effects-duration) both;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(tab-next)::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-lateral-to-start var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-next)::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-lateral-from-end var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-previous)::view-transition-old(mo-lateral-tabs) {
+      animation: mo-transition-lateral-to-end var(--mo-sys-motion-spring-default-spatial) both;
+    }
+    :root:active-view-transition-type(tab-previous)::view-transition-new(mo-lateral-tabs) {
+      animation: mo-transition-lateral-from-start var(--mo-sys-motion-spring-default-spatial) both;
+    }
+  }
+}

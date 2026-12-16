@@ -3,7 +3,8 @@ import Chip from '@theme/ui/Chip';
 import ChipSet from '@theme/ui/ChipSet';
 import Lightbox from '@theme/ui/Lightbox';
 import type { GridImage, ImageGridView } from '@morphemecms/cms/src/standard/imagegrid/view';
-import { previewStyle, useInText } from '@morphemecms/cms/src/standard/view';
+import { useInText } from '@morphemecms/cms/src/standard/view';
+import ImageFrame from '@theme/ui/ImageFrame';
 
 const FIRST_ROW = 4;
 
@@ -16,20 +17,21 @@ function Picture({ image, index, sizes }: { image: GridImage; index: number; siz
   const first = index < FIRST_ROW;
   return (
     <CardMedia ratio={image.width && image.height ? image.width / image.height : undefined}>
-      <picture>
-        <img
-          src={image.src}
-          srcSet={image.srcset}
-          sizes={image.srcset ? sizes : undefined}
-          width={image.width}
-          height={image.height}
-          alt={image.alt}
-          style={previewStyle(image.placeholder)}
-          loading={first ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchPriority={index === 0 ? 'high' : undefined}
-        />
-      </picture>
+      <ImageFrame width={image.width} height={image.height}>
+        <picture>
+          <img
+            src={image.src}
+            srcSet={image.srcset}
+            sizes={image.srcset ? sizes : undefined}
+            width={image.width}
+            height={image.height}
+            alt={image.alt}
+            loading={first ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={index === 0 ? 'high' : undefined}
+          />
+        </picture>
+      </ImageFrame>
     </CardMedia>
   );
 }
@@ -95,6 +97,8 @@ export default function ImageGrid({ view }: { view: ImageGridView }) {
             closeLabel={view.texts.close}
             previousLabel={view.texts.previous}
             nextLabel={view.texts.next}
+            zoomInLabel={view.texts.zoomIn}
+            zoomOutLabel={view.texts.zoomOut}
             data-position={view.texts.position}
           />
         )}

@@ -130,7 +130,10 @@ const shadows: Token[] = [
   },
 ];
 
-const typeface: Token = { token: '--mo-ref-typeface-plain', label: say.type.typeface };
+const typefaces: Token[] = [
+  { token: '--mo-ref-typeface-brand', label: say.type.typefaceBrand },
+  { token: '--mo-ref-typeface-plain', label: say.type.typefacePlain },
+];
 
 type Role = keyof typeof say.type.roles;
 type Size = keyof typeof say.type.sizes;
@@ -331,14 +334,16 @@ export function StylePage({ page }: { page: StyleKind }) {
       )}
       {page === 'typography' && (
         <Group title={say.groups.type}>
-          <TokenRow kind="font" value={cssValue(typeface)} label={typeface.label}>
-            {described(typeface, style, rootSize)}
-          </TokenRow>
+          {typefaces.map((x) => (
+            <TokenRow key={x.token} kind="font" value={cssValue(x)} label={x.label}>
+              {described(x, style, rootSize)}
+            </TokenRow>
+          ))}
           {typeScale.map(({ role, size, token }) => (
             <TokenRow
               key={token}
               kind="font"
-              value={cssValue(typeface)}
+              value={`var(${token}-font)`}
               weight={`var(${token}-weight)`}
               label={say.type.step(say.type.roles[role], say.type.sizes[size])}
             >

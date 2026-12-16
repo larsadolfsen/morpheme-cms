@@ -4,9 +4,10 @@ import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { defaultStates, nextOnTap, restAfterDrag, restingStops } from '@morphemecms/cms/lib/sheet-stops.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 import { modalSheetSize } from '@theme/ui/modalSheetSize';
+import { left } from '@theme/ui/sideSheetControl';
 import type { BottomSheetState } from '@theme/ui/BottomSheet';
 
-export type BottomSheetControls = { open: () => void; close: () => Promise<void> };
+export type BottomSheetControls = { open: () => void; close: () => void };
 export type StandardBottomSheetControls = { state: () => BottomSheetState; set: (state: BottomSheetState) => Promise<void> };
 
 export function followKeyboard(sheet: HTMLElement): () => void {
@@ -47,48 +48,34 @@ export function bottomSheet(sheet: HTMLDialogElement): BottomSheetControls {
   const panel = sheet.querySelector<HTMLElement>('[data-bottom-sheet-container]')!;
   const handle = sheet.querySelector<HTMLElement>('[data-bottom-sheet-handle]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wide = matchMedia(atLeast('medium'));
-  const kind = () =>
-    !wide.matches ? 'sheet' : panel.dataset.wide === 'side-sheet' ? 'side-sheet' : panel.dataset.wide === 'sheet' ? 'sheet' : 'dialog';
-  const away = () => (getComputedStyle(sheet).direction === 'rtl' ? '-100%' : '100%');
-  const enter = () => {
-    const k = kind();
-    return k === 'dialog' ? { opacity: [0, 1], scale: [0.98, 1] } : k === 'side-sheet' ? { x: [away(), '0%'] } : { y: ['100%', '0%'] };
-  };
-  const leave = () => {
-    const k = kind();
-    return k === 'dialog' ? { opacity: 0, scale: 0.98 } : k === 'side-sheet' ? { x: away() } : { y: '100%' };
-  };
-  let closing = false;
-  const size = modalSheetSize(sheet, panel, () => void close());
+  const size = modalSheetSize(sheet, panel, close);
   followKeyboard(sheet);
 
-  function open() {
-    if (sheet.open) return;
-    sheet.showModal();
-    document.documentElement.style.overflow = 'hidden';
-    size.open();
-    if (reduce) return;
-    animate(panel, enter(), motionSpring('spatial'));
-  }
-
-  async function close() {
-    if (!sheet.open || closing) return;
-    closing = true;
-    if (!reduce) await animate(panel, leave(), motionSpring('spatial', 'fast'));
-    sheet.close();
+  function settle() {
     panel.style.transform = '';
     panel.style.opacity = '';
     size.reset();
-    document.documentElement.style.overflow = '';
-    closing = false;
   }
 
-  sheet.querySelector('[data-bottom-sheet-close]')?.addEventListener('click', close);
-  sheet.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
+  function open() {
+    if (sheet.open) return;
+    settle();
+    sheet.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    size.open();
+  }
+
+  function close() {
+    if (sheet.open) sheet.close();
+  }
+
+  sheet.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    void left(sheet).then(() => {
+      if (!sheet.open) settle();
+    });
   });
+  sheet.querySelector('[data-bottom-sheet-close]')?.addEventListener('click', close);
   lightDismiss(sheet, close);
 
   let startY = 0;
@@ -133,8 +120,7 @@ export function standardBottomSheet(sheet: HTMLElement): StandardBottomSheetCont
   const wideQuery = matchMedia(atLeast('medium'));
   const asSideSheet = () => wideQuery.matches && sheet.dataset.wide === 'side-sheet';
 
-  function heightIn(s: BottomSheetState) {
-    if (s === 'hidden') return 0;
+  function heightIn(s: Exclude<BottomSheetState, 'hidden'>) {
     const was = { state: sheet.dataset.state, height: sheet.style.height };
     sheet.style.height = '';
     sheet.dataset.state = s;
@@ -152,12 +138,15 @@ export function standardBottomSheet(sheet: HTMLElement): StandardBottomSheetCont
     sheet.toggleAttribute('data-full', s === 'expanded' && max > 0 && sheet.offsetHeight >= max - 1);
   }
   const settleResize = (s: BottomSheetState) => resizeButton?.setAttribute('aria-expanded', String(s !== 'hidden' && s !== lowest()));
-  const shown = (s: BottomSheetState) => {
-    sheet.dataset.state = s;
-    sheet.style.height = '';
+  const marks = (s: BottomSheetState) => {
     handle?.setAttribute('aria-expanded', String(s === 'half-expanded' || s === 'expanded'));
     settleResize(s);
     settleFull(s);
+  };
+  const shown = (s: BottomSheetState) => {
+    sheet.dataset.state = s;
+    sheet.style.height = '';
+    marks(s);
   };
 
   async function set(to: BottomSheetState) {
@@ -165,7 +154,17 @@ export function standardBottomSheet(sheet: HTMLElement): StandardBottomSheetCont
       sheet.dataset.state = to;
       return;
     }
-    const from = state() === 'hidden' ? 0 : sheet.offsetHeight;
+    if (to === 'hidden') {
+      if (state() === 'hidden') return;
+      sheet.style.height = `${sheet.offsetHeight}px`;
+      sheet.dataset.state = 'hidden';
+      marks('hidden');
+      await left(sheet);
+      if (state() === 'hidden') sheet.style.height = '';
+      return;
+    }
+    if (state() === 'hidden') return shown(to);
+    const from = sheet.offsetHeight;
     const height = heightIn(to);
     if (reduce || from === height) return shown(to);
     sheet.dataset.state = 'expanded';

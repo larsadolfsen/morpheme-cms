@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { config, header } from '@site/editor';
-import { currentPlace, menuTree } from '../lib/menu.mjs';
-import { STORE_ROUTE } from './store';
-import { collectionOf } from './schema';
-import { collectionsFor, companyParts, groups, icons, lists, partScreens, settings } from './site';
-import { partOf } from './Library';
+import { config } from '@site/editor';
+import { menuPlaceOf, menuTreeOf } from './menuPlace';
+import { companyParts, groups, icons } from './site';
 import { AccountRow } from './AccountRow';
-import { childrenOf } from './menuChildren';
 import { t } from './i18n';
 import { useMenuOpen } from './menuOpen';
 import {
@@ -29,25 +25,8 @@ const iconOf = (section: string, id: string) => (section === 'company' && compan
 
 export function MainMenu({ route, files, user }: { route: string; files: RepoFile[] | null; user: Viewer | null }) {
   const { open, setOpen } = useMenuOpen();
-  const tree = useMemo(
-    () =>
-      menuTree(
-        groups,
-        (id: string) => partOf(id, files ?? []),
-        (id: string) => childrenOf(id, files ?? []),
-      ),
-    [files],
-  );
-  const collection = collectionOf(collectionsFor(files ?? []), route)?.collection;
-  const place = currentPlace(route, tree, {
-    open: collection?.id,
-    lists,
-    header,
-    partScreens: partScreens.map((s) => s.id),
-    cookies: config.lists.cookies,
-    store: STORE_ROUTE,
-    settings,
-  });
+  const tree = useMemo(() => menuTreeOf(files), [files]);
+  const place = menuPlaceOf(route, tree, files);
   const flat = groups.filter((g) => g.flat).map((g) => g.id);
   const sectionOf = place.section && !flat.includes(place.section) ? place.section : null;
   const [shown, setShown] = useState<string | null>(sectionOf);

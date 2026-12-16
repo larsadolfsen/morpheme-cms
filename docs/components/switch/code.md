@@ -8,7 +8,7 @@ The HTML of a switch:
 
 ```html
 <label class="mo-switch">
-  <input type="checkbox" role="switch" checked>
+  <input type="checkbox" switch checked>
   Show the main menu
 </label>
 ```
@@ -24,11 +24,13 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A switch is an `input` of type `checkbox` with the `switch` role, inside its `label`:
+A switch is an `input` of type `checkbox` with the `switch` attribute, inside its `label`:
 
 ```html
-<label class="mo-switch"><input type="checkbox" role="switch"> Cookie banner</label>
+<label class="mo-switch"><input type="checkbox" switch> Cookie banner</label>
 ```
+
+A browser without the `switch` attribute shows a checkbox. The theme loads `input-switch-polyfill` only when `'switch' in HTMLInputElement.prototype` is `false`, so a browser that has it loads nothing.
 
 ## Tokens
 
@@ -121,7 +123,7 @@ To change the switch in your theme, set these tokens in its `styles/global.css`.
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render an `input` of type `checkbox` with `role="switch"` inside its `label`
+1. Render an `input` of type `checkbox` with the `switch` attribute inside its `label`
 2. Add `mo-switch` to the `label`
 3. Apply the change as soon as the switch changes
 

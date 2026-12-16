@@ -1,0 +1,6 @@
+{
+  "id": "dialog-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A dialog slides in a little and fades in, and fades out when it closes"
+}

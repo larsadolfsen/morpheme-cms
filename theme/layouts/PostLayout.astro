@@ -7,6 +7,7 @@
 import { splitLead } from '@morphemecms/cms/lib/lead.mjs';
 import { altFor, firstImage, heroImage, picturesOf } from '@morphemecms/cms/site/images.mjs';
 import Base from '@theme/layouts/Base.astro';
+import { HERO_ID } from '@theme/ui/transitions';
 import Img from '@theme/components/Img.astro';
 import EndBlock from '@theme/components/EndBlock.astro';
 import RichText from '@theme/components/RichText.astro';
@@ -33,6 +34,8 @@ const imageAlt = post.data.image
 const onBlog = categories.filter(isBlogCategory);
 // Some posts also have their featured image (or another version of it) inside the text; never show it twice.
 const image = heroImage(post.data.image, post.body);
+// The page's first image is the one a post card's image moves into: the featured image (`#mo-hero` below), or, when the text shows it, the text's first image (rehypeResponsiveImages names it).
+const hero = Boolean(image || firstImage(post.body));
 
 // The image a share to Pinterest pins: the one chosen for sharing, else the post's own, with the site's address in front.
 const sharePicture = post.data.shareImage || post.data.image || firstImage(post.body);
@@ -60,6 +63,7 @@ const related = (await getPosts())
   seoDescription={post.data.seoDescription}
   canonical={post.data.canonical}
   image={post.data.image || firstImage(post.body)}
+  hero={hero}
   pictures={[post.data.image, ...picturesOf(post.body)]}
   imageAlt={post.data.image ? imageAlt : undefined}
   shareImage={post.data.shareImage}
@@ -96,6 +100,7 @@ const related = (await getPosts())
     {image && (
       <div data-editor="image" class="mo-post__image">
         <Img
+          id={HERO_ID}
           src={image}
           alt={imageAlt ?? ''}
           decorative={post.data.imageDecorative}

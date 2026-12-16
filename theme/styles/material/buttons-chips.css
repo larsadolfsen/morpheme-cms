@@ -22,11 +22,6 @@
     transform: none;
     border-radius: var(--mo-sys-shape-corner-medium);
   }
-  @media (hover: hover) {
-    :where(.mo-button).mo-is-outlined:hover {
-      background: var(--mo-sys-color-primary-hover);
-    }
-  }
   :where(.mo-button).mo-is-text:focus-visible {
     background: color-mix(in srgb, var(--mo-sys-color-primary) calc(var(--mo-sys-state-focus-state-layer-opacity) * 100%), transparent);
   }

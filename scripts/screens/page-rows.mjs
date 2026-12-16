@@ -205,7 +205,9 @@ async function checkBlockRow(width, options = {}) {
   }
   await page.mouse.move(0, 0);
   {
-    const handleBox = await page.locator('.mo-site-block-has-row > .mo-site-block-handle').boundingBox();
+    const handle = page.locator('.mo-site-block-has-row > .mo-site-block-handle');
+    await handle.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const handleBox = await handle.boundingBox();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
     await page.mouse.down();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2 + 30, { steps: 5 });
@@ -669,7 +671,7 @@ async function checkEmptyHint() {
         if (color) {
           const tool = page.getByRole('button', { name: 'Section settings', exact: true });
           const item = page.getByText('Section settings', { exact: true });
-          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet').count()); tries++) {
+          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').count()); tries++) {
             if (await tool.count()) await tool.first().click({ timeout: 5000 });
             else if (await page.getByRole('button', { name: 'More', exact: true }).count()) {
               await page.getByRole('button', { name: 'More', exact: true }).first().dispatchEvent('click');
@@ -679,7 +681,7 @@ async function checkEmptyHint() {
             }
             await page.waitForTimeout(500);
           }
-          const sheet = page.locator('dialog[open], .mo-editor-side-sheet').first();
+          const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').first();
           if (touch) {
             const start = await sheet.evaluate((d) => ({
               onPage: document.activeElement === d,

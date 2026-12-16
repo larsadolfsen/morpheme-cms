@@ -1,0 +1,6 @@
+{
+  "id": "move-up-bounce-back",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Move up and Move down on a block's row move it one place per press and keep it selected"
+}

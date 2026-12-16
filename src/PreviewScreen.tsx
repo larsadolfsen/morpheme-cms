@@ -6,6 +6,7 @@ import { ConnectedButtons } from './ui';
 import { SiteToolbar } from './themeUi';
 import { t } from './i18n';
 import { announce } from '../lib/announce';
+import { SKELETON_DELAY, startImageLoading } from '../lib/imageLoading.mjs';
 
 const HANDLE = 20;
 
@@ -15,6 +16,27 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
   const [at, setAt] = useState(() => siteBreakpoints(null));
   const [width, setWidth] = useState(() => widthOf(sizeAt(innerWidth, at), at));
   const drag = useRef<{ x: number; width: number } | null>(null);
+  const stopImages = useRef<(() => void) | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const worked = useRef<Document | null>(null);
+  useEffect(() => () => stopImages.current?.(), []);
+  const shown = Boolean(html) && room.width > 0;
+  useEffect(() => {
+    if (!shown) return;
+    let raf = 0;
+    const look = () => {
+      const doc = frame.current?.contentDocument;
+      if (doc && doc !== worked.current && doc.URL === 'about:srcdoc' && doc.readyState !== 'loading' && doc.body) {
+        worked.current = doc;
+        stopImages.current?.();
+        stopImages.current = startImageLoading({ document: doc, delay: SKELETON_DELAY, host: window });
+        return;
+      }
+      raf = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(raf);
+  }, [html, shown]);
 
   useEffect(() => {
     const el = stage.current;
@@ -104,6 +126,7 @@ export function PreviewScreen({ html, message, title }: { html: string | null; m
             <>
               {handle(-1)}
               <iframe
+                ref={frame}
                 title={title}
                 srcDoc={html}
                 sandbox="allow-same-origin"

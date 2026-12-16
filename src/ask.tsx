@@ -51,7 +51,6 @@ export function Ask() {
 
   const answer = (choice: string | null) => {
     question?.resolve(choice === null ? null : { choice, text });
-    setQuestion(null);
     dialog.current?.close();
   };
 

@@ -1,0 +1,6 @@
+{
+  "id": "drag-handle-disabled-opacity",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A block's drag handle is dimmed while several blocks are selected"
+}

@@ -28,17 +28,21 @@ Its names in the markup and the theme:
 
 ## Markup
 
-The site's submenus are links in a list, because a site's navigation is a disclosure, not an application menu. The editor's menus use the `menu` and `menuitem` roles:
+A site's submenus are links in a list, because navigation is a disclosure, not an application menu. A menu of commands is a `popover`. Its button is a command invoker with `commandfor` and `command="toggle-popover"`, so the browser opens and closes it and keeps `aria-expanded`. The popover comes right after its button, and inside it a `focusgroup="menu nomemory"` gives the items the `menuitem` role and the arrow keys, so the markup has no `role="menu"` or `role="menuitem"`:
 
 ```html
-<button type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="row-actions" aria-label="More">
+<button type="button" id="row-actions-button" aria-haspopup="menu" aria-label="More" commandfor="row-actions" command="toggle-popover">
   <svg aria-hidden="true">…</svg>
 </button>
-<ul id="row-actions" class="mo-menu" role="menu" popover>
-  <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Duplicate</button></li>
-  <li role="none"><button type="button" class="mo-menu__item" role="menuitem">Delete</button></li>
-</ul>
+<div id="row-actions" class="mo-menu" popover="auto">
+  <div focusgroup="menu nomemory" aria-labelledby="row-actions-button">
+    <button type="button" class="mo-menu__item">Duplicate</button>
+    <button type="button" class="mo-menu__item">Delete</button>
+  </div>
+</div>
 ```
+
+A submenu is a `popover="auto"` right after its item, inside the parent's focus group, and the browser places each menu with CSS anchor positioning and flips it where it doesn't fit.
 
 ## Tokens
 

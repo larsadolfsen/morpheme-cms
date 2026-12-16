@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-page-stays",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The page stays still behind the Lightbox as it opens and closes, and only the dark scrim fades"
+}

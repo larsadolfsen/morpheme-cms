@@ -1,0 +1,6 @@
+{
+  "id": "list-divider-inset",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A list’s inset divider starts 16 dp from the start and ends 24 dp from the end, as Material 3 prints"
+}

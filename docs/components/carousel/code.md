@@ -34,6 +34,8 @@ The carousel is a region with a name. Its items are a `ul`, each item a slide, a
 <div class="mo-block-carousel__show-all">…</div>
 ```
 
+The track scrolls natively and snaps to its slides with CSS scroll snap on its scrolling axis, with `overscroll-behavior-x: contain`, so a swipe at an end stays on the carousel. The previous and next controls and one marker for each slide are `button` elements, named by their destination, and they scroll the track. After the scrolling settles, a polite status region says which slide is shown, whether it came from a control, a marker, or a swipe. When a control that has focus is disabled at an end, the focus moves to the other control.
+
 Each layout page has the full markup and the tokens a theme fills.
 
 ## Use a carousel in an app

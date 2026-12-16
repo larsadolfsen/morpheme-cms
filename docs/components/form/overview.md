@@ -5,7 +5,7 @@ A form lets visitors send you a message, with the fields you choose
 - A block of fields and a send button, built from Material 3's text field, checkbox, radio button, switch, slider, date picker, and time picker
 - You choose the fields, so the form asks only for what the site needs
 - Each sent form is saved as a private message, which only signed-in people with the right role can read
-- Email is an app's job: with an SMTP app installed, each new message is sent by email too
+- Email is an app's job: with an [email sender](../../develop/apps.md#an-email-sender) app installed, each new message is sent by email too
 - File upload is an app's job too: a form upload app adds a file field, and the files go to the site's [files](../../foundations/media.md) as private media
 
 ## Variants
@@ -29,7 +29,7 @@ A form lets visitors send you a message, with the fields you choose
 | Privacy notice | None | A line of text with a link to the privacy policy |
 | Send button | `name` | A filled button |
 
-## Where Morpheme uses it
+## Where it's used
 
 - **Site:** A form block in a page, like a contact form or a sign-up form. A notice under the fields says what happens to the visitor's data, with a link to the privacy policy.
 - **Editor:** The **Messages** screen lists the site's messages newest first, each with its date, its page, its first answer, and a mark if it's unread. Open one to see all its answers, and delete it when a visitor asks you to.

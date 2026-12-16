@@ -27,6 +27,8 @@ if (!existsSync(join(DIST, 'ui', 'index.html'))) {
 }
 
 export const NONE = {
+  SkeletonLoader:
+    'M3 has no skeleton loader component, only the Skeleton loaders pattern on Motion > Transitions > Transition patterns; it prints no tokens or sizes.',
   Avatar: 'Material 3 has no avatar component; its page names a list item’s leading avatar only (Lists, Specs).',
 };
 

@@ -1,0 +1,6 @@
+{
+  "id": "editor-top-level-fade",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Moving between the screens of the main menu in the editor fades the old screen out and then the new screen in"
+}

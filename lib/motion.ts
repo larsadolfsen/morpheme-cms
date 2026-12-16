@@ -68,7 +68,24 @@ export function motionCss(scheme: MotionScheme): string {
   );
   const ease = springCss(springs.spatial.default).easing;
   const quick = springCss(springs.effects.default).easing;
-  return `:root{${declarations.join('')}--mo-sys-motion-ease:${ease};--mo-sys-motion-ease-quick:${quick};}`;
+  return `:root{${declarations.join('')}--mo-sys-motion-ease:${ease};--mo-sys-motion-ease-quick:${quick};}${commonTransitionCss(scheme)}`;
+}
+
+function commonTransitionCss(scheme: MotionScheme): string {
+  if (scheme !== 'expressive') return '';
+  const declarations = MOTION_SPEEDS.map((speed) => {
+    const { duration, easing } = springCss(SPRINGS.standard.spatial[speed]);
+    const name = motionVariable('spatial', speed);
+    return `${name}:${duration}ms ${easing};${name}-duration:${duration}ms;`;
+  });
+  const pages = ':root:active-view-transition-type(forward,backward)';
+  const peers = ':root:active-view-transition-type(lateral-next,lateral-previous)';
+  const tabs = ':root:active-view-transition-type(tab-next,tab-previous)';
+  return (
+    `${pages}::view-transition-old(root),${pages}::view-transition-new(root){${declarations.join('')}}` +
+    `${peers}::view-transition-old(mo-lateral),${peers}::view-transition-new(mo-lateral){${declarations.join('')}}` +
+    `${tabs}::view-transition-old(mo-lateral-tabs),${tabs}::view-transition-new(mo-lateral-tabs){${declarations.join('')}}`
+  );
 }
 
 export function motionSpring(kind: MotionKind, speed: MotionSpeed = 'default', scheme: MotionScheme = pageScheme()) {
@@ -84,6 +101,10 @@ export function pageScheme(): MotionScheme {
   if (typeof document === 'undefined') return DEFAULT_SCHEME;
   const scheme = document.documentElement.dataset.motionScheme;
   return isMotionScheme(scheme) ? scheme : DEFAULT_SCHEME;
+}
+
+export function inTransition(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.matches(':active-view-transition');
 }
 
 export function motionReduced(): boolean {

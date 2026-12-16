@@ -68,7 +68,7 @@ A theme that uses the standard list fills these tokens. The values come from the
 ## Read more
 
 - [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
-- [List](overview.md), for where Morpheme uses it, the [fields](data.md#fields) a list reads, and its [accessibility](accessibility.md)
+- [List](overview.md), for where it's used, the [fields](data.md#fields) a list reads, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) of lists in Material 3, for the variant's anatomy, measurements, and tokens
 
