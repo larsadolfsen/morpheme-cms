@@ -8,5 +8,8 @@ export const appTexts = {};
 // The MCP server of each connector (`mcp` in its app.json), for worker/mcp-client.js.
 export const appMcp = {};
 
+// What the gateway lets each app do (`hosts`, `secret` settings and `capabilities` in its app.json), for lib/gateway.mjs.
+export const appGateway = {};
+
 // The media providers of each app (`mediaProviders` in its app.json) and its hosts, for worker/media-providers.js.
 export const appMedia = {};

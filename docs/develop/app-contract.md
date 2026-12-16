@@ -36,14 +36,14 @@ Morpheme's own apps, like Blog, Cookie banner, and the Cookiescanner, get no mor
 
 - **When an app needs more:** the contract grows for everyone. A new gateway operation, a new read scope, or a new import is added here, and any developer's app may then use it
 - **Collected in core, read through the API:** some data is better collected by the CMS itself and offered to apps to read. The list of cookies is one: core keeps the cookies each installed app declares in its `cookies`, and an app like the [Cookie banner](../apps/cookie-banner.md) reads that list and never needs a scan of its own
-- **Needing a capability:** an app that needs something only the host has, like a headless browser for scanning a site, declares it in `capabilities`. The editor lists it when a person installs the app, and the context gives the app only what it declared. Any app may declare it
+- **Needing a capability:** an app that needs something only the host has, like a headless browser for scanning a site, declares it in `capabilities`, like `"capabilities": ["browser"]`. A plugin may not. The editor lists it when a person installs the app, and the context gives the app only what it declared. Any app may declare it
 
 ## What an app may use
 
 | What | How |
 | :--- | :--- |
 | Outside calls and storage | The [gateway](gateway.md): `gateway.storage` for the app's own data and the site's content, and `gateway.api.fetch` for every outside service |
-| Its own context | The `ctx` its `worker.js` is given: its settings, the `secret` settings it declared (never in the app's code), and the capabilities it declared. Nothing else of the site's `env` |
+| Its own context | The `ctx` its `worker.js` is given: `waitUntil`, `tools` for what only the site's server may do for it (saving to the site's repository, calling its connector's MCP server, notifying), and the `capabilities` it declared. Never the site's `env`, and never a secret: a `secret` setting is added by the gateway to the call it names |
 | Site data | The scopes it lists in [`reads`](apps.md#reads) |
 | Code of the CMS | The [imports](#imports) below |
 | Code of the theme | The theme's parts by Material 3's name, like `@theme/ui/Button` and `@theme/blocks/Panel`. A theme provides them for every app |
@@ -54,6 +54,10 @@ An app never imports a site's own files (`@site/…`, `@data/…`), because it w
 ## Imports
 
 An app may import these paths of `@morphemecms/cms`, and no other. A hook or an `after-build.ts` runs in the sandbox and may import only its own folder, `@app/self`, `@morphemecms/cms/lib/colors`, `@morphemecms/cms/lib/dynamic-colors`, and `@morphemecms/cms/lib/hooks`. `npm run check:imports` fails when this list and `lib/public-imports.mjs` differ.
+
+**The gateway.**
+
+- `@morphemecms/cms/gateway`
 
 **Blocks and their views.**
 
@@ -128,8 +132,8 @@ An app may import these paths of `@morphemecms/cms`, and no other. A hook or an 
 
 ## What's missing
 
-- The `gateway` import and the `ctx` of `worker.js` aren't built yet. Until they are, an app's server code still receives the site's `env`.
-- The name of each capability and what it gives, like a browser for scanning.
+- `gateway.storage`, `gateway.media`, and the other contracts. Only `gateway.api.fetch` is built, and an app's own data has no gateway call yet.
+- More capabilities than `browser`, which gives `ctx.capabilities.browser`, a headless browser for a connector that scans or renders other sites.
 - Which names of each imported module are part of the contract. Today the check reads the path only.
 - How long Morpheme keeps running an app written to an earlier contract after a new number.
 

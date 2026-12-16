@@ -17,6 +17,7 @@
     "README.md",
     "astro.mjs",
     "astro.d.mts",
+    "gateway.mjs",
     "client.d.ts",
     "bin",
     "defaults",
