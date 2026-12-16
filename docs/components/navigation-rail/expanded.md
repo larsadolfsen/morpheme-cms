@@ -59,7 +59,7 @@ The expanded navigation rail is also a block, so an editor can place a menu anyw
 - **Component:** an `ItemList` with `componentType: ExpandedNavigationRail`, like every [block](../../develop/blocks.md#components)
 - **Entries:** its own entries, each with a `name`, a `url` or a page, and an `icon`, in one level. Or `source: site:menu`, which shows the site's `menu` global with all its levels
 - **Levels:** with `site:menu`, the block takes its levels from the menu. `nesting` can be `DrillDown` or `FoldOut`, and `Panel` drills down, because a block has no header to open a panel in. `tabs` can be `Rail`, the tabs at the top of the block, and `Header` is the site's header only
-- **Window sizes:** `breakpoints` changes `nesting` and `tabs` per window size, like on the menu. See [Layout](../../foundations/layout.md#breakpoints)
+- **Window sizes:** `breakpoints` changes `nesting` and `tabs` per window size, like on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#block-breakpoints)
 - **Place:** it isn't modal and has no menu button, since the block holds the menu where the editor puts it. In a [modal side sheet](../side-sheet/modal.md), the sheet opens it
 - **Look:** the same markup and tokens as above, without `mo-is-modal`
 

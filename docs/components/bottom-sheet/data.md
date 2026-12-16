@@ -8,13 +8,13 @@ A promotion is a `WebPageElement` global. Store these names and values exactly. 
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | `StandardBottomSheet`, where the page behind it still works, or `ModalBottomSheet`, over a scrim |
 | `name`, `description`, `image`, `potentialAction`, `openOn`, `openAt` | | | As in a [dialog](../dialog/data.md#promotion) |
 
-See [WebPageElement](https://schema.org/WebPageElement) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [WebPageElement](https://schema.org/WebPageElement) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

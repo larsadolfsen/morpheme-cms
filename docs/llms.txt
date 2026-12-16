@@ -15,18 +15,38 @@
 - [Backups](develop/backups.md): The CMS makes and restores backups only through the backup gateway, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination, which the CMS's gateways connect to the outside
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
+- [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
+- [Content types](develop/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
+- [Media](develop/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
+- [Security](develop/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
+- [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 
 ## Foundations
 
 - [Material 3](foundations/material-3.md): Morpheme's components, names, and tokens build on Material 3, and Morpheme's design is its own
 - [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names
-- [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
-- [Content types](foundations/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
-- [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
-- [Layout](foundations/layout.md): A block's `componentType`, `columnSpan`, and `breakpoints` say which component shows its entries and how wide they are at each window size
+- [Layout overview](foundations/layout/layout-overview/overview.md): A page's layout arranges its bars, rails, and panes on a column grid that adapts at each breakpoint
+- [Layout overview: Parts of layout](foundations/layout/layout-overview/parts-of-layout.md): A layout is made of a window, a grid, a scaffold of bars, rails, and panes, and the way those panes are grouped and aligned
+- [Layout overview: Adaptive design](foundations/layout/layout-overview/adaptive-design.md): Adaptive design changes a layout's structure and components to fit the person, the device, and how the window is used
+- [Scaffold](foundations/layout/scaffold/overview.md): The scaffold is the page's frame: bars at the top and bottom, rails at the edges, and one to three panes between them
+- [Scaffold: Bars](foundations/layout/scaffold/bars.md): Bars frame the page: the app bar sits at the top, and a navigation bar can sit at the bottom on compact and medium
+- [Scaffold: Rails](foundations/layout/scaffold/rails.md): Rails fill the edges beside the panes, or float above them, and hold the navigation rail, toolbars, and other main controls
+- [Scaffold: Panes](foundations/layout/scaffold/panes.md): Panes hold all of a page's content, and a layout has one to three of them that change with the breakpoint
+- [Grids and spacing](foundations/layout/grids-spacing/overview.md): Grids and spacing place content on columns, group related things, and set how much is on screen at once
+- [Grids and spacing: Grids](foundations/layout/grids-spacing/grids.md): The layout grid has 4 columns on compact, 8 on medium and expanded, and 12 on large and extra-large, and a block says how many columns each entry spans
+- [Grids and spacing: Spacing](foundations/layout/grids-spacing/spacing.md): Space groups related content, draws the eye to what matters, and gives a layout its character
+- [Grids and spacing: Density](foundations/layout/grids-spacing/density.md): Density sets how much fits on screen, and a person can choose it as long as every target stays at least 48px
+- [Breakpoints](foundations/layout/breakpoints/overview.md): A breakpoint is a window width where a layout changes, and Morpheme has five: compact, medium, expanded, large, and extra-large
+- [Breakpoints: Compact](foundations/layout/breakpoints/compact.md): A compact layout is for windows under 600px wide, and it has one pane
+- [Breakpoints: Medium](foundations/layout/breakpoints/medium.md): A medium layout is for windows from 600 to 839px wide, and it is usually one pane
+- [Breakpoints: Expanded](foundations/layout/breakpoints/expanded.md): An expanded layout is for windows from 840 to 1199px wide, and two panes are usually best
+- [Breakpoints: Large and extra-large](foundations/layout/breakpoints/large-extra-large.md): Large layouts are for windows from 1200 to 1599px wide, and extra-large layouts for 1600px and up, which suit laptops and desktops
+- [Canonical layout examples](foundations/layout/canonical-examples/overview.md): Canonical layouts are tested starting points for a page's layout at every breakpoint: feed, list-detail, and supporting pane
+- [Canonical layout examples: Feed](foundations/layout/canonical-examples/feed.md): A feed arranges cards or list items in a grid for quick browsing of a lot of content, and it adds columns as the window grows
+- [Canonical layout examples: List-detail](foundations/layout/canonical-examples/list-detail.md): A list-detail layout pairs a list of items with the details of one item, and shows them together or one at a time
+- [Canonical layout examples: Supporting pane](foundations/layout/canonical-examples/supporting-pane.md): A supporting pane layout puts the main content in a primary pane and related content in a smaller pane that only means something beside it
+- [Bidirectionality and RTL](foundations/layout/bidirectionality-rtl.md): A layout works in left-to-right and right-to-left languages, by mirroring its order and using leading and trailing instead of left and right
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
-- [Security](foundations/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
-- [Performance](foundations/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
 ## Styles

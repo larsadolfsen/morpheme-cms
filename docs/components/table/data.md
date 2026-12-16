@@ -30,7 +30,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `url` | `item` | Path | No | A path, like `/products/basic/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -81,7 +81,7 @@ A `DataTable` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Fields
 
-A data table reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. A column shows only when an entry has its part, in this order:
+A data table reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes. A column shows only when an entry has its part, in this order:
 
 | Column | Field | On |
 | :--- | :--- | :--- |
@@ -95,16 +95,26 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 | Text | Each `additionalProperty`, with its `name` as the column header, in the order of the first entry | `item` |
 | Last | `potentialAction`, the buttons | `item` |
 
-A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`. See [Data table columns](../../foundations/layout.md#data-table-columns).
+A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`.
 
 Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`.
 
-A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout.md#grid).
+A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Column span](../../foundations/layout/grids-spacing/grids.md#column-span).
+
+## Extra columns
+
+A value for the Storage column, as JSON in the entry's `item`:
+
+```json
+{ "additionalProperty": [{ "@type": "PropertyValue", "@id": "x4s9", "name": "Storage", "value": "100 GB" }] }
+```
+
+Use `additionalProperty` only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, goes in that field.
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and where each part shows
 
 ## What's missing
 

@@ -8,7 +8,7 @@ What a card's markup and keys do for people who use a screen reader, a keyboard,
 - **Actionable card:** a card with a `url` has the link role. It's one tab stop, and Enter follows the link
 - **Non-actionable card:** a card without a `url` is purely a container, so it has no role and isn't a tab stop. Every button in it is a tab stop, in order
 - **Action area:** in a block with `moreText`, the card has no role. Its text button is the tab stop
-- **Images:** the alt text of an image is its `description`. A decorative image gets an empty `alt`, so screen readers skip it. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
+- **Images:** the alt text of an image is its `description`. A decorative image gets an empty `alt`, so screen readers skip it. See [Every image is an ImageObject](../../develop/media.md#every-image-is-an-imageobject)
 - **Forced colors:** under `forced-colors: active`, a card keeps its edge with `CanvasText`, because its container color is gone, and a card that's a link shows its focus ring in `Highlight`
 
 ## Keep it when you extend it
@@ -18,7 +18,7 @@ A block built on the card keeps these guarantees when it follows these rules:
 1. Use the card's classes and markup, so the roles and tab stops come with them
 2. Name the list with the heading right above the block
 3. Put a link on the whole card or buttons inside it, never both
-4. Give every image its alt text, or mark it decorative. See [Every image is an ImageObject](../../foundations/media.md#every-image-is-an-imageobject)
+4. Give every image its alt text, or mark it decorative. See [Every image is an ImageObject](../../develop/media.md#every-image-is-an-imageobject)
 
 ```html
 <li>

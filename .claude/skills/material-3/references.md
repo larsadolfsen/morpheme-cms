@@ -9,7 +9,27 @@ Every m3.material.io page that the project reads or links, so you open the real 
 | [foundations/content-design/overview](https://m3.material.io/foundations/content-design/overview) | [foundations/content-design.md](../../../docs/foundations/content-design.md) |
 | [foundations/content-design/style-guide](https://m3.material.io/foundations/content-design/style-guide) | [foundations/content-design.md](../../../docs/foundations/content-design.md) |
 | [foundations/design-tokens/overview](https://m3.material.io/foundations/design-tokens/overview) | [foundations/design-tokens.md](../../../docs/foundations/design-tokens.md) |
-| [foundations/layout/understanding-layout/spacing](https://m3.material.io/foundations/layout/understanding-layout/spacing) | [foundations/layout.md](../../../docs/foundations/layout.md) |
+| [foundations/layout/layout-overview/overview](https://m3.material.io/foundations/layout/layout-overview/overview) | [foundations/layout/layout-overview/overview.md](../../../docs/foundations/layout/layout-overview/overview.md) |
+| [foundations/layout/layout-overview/parts-of-layout](https://m3.material.io/foundations/layout/layout-overview/parts-of-layout) | [foundations/layout/layout-overview/parts-of-layout.md](../../../docs/foundations/layout/layout-overview/parts-of-layout.md) |
+| [foundations/layout/layout-overview/adaptive-design](https://m3.material.io/foundations/layout/layout-overview/adaptive-design) | [foundations/layout/layout-overview/adaptive-design.md](../../../docs/foundations/layout/layout-overview/adaptive-design.md) |
+| [foundations/layout/scaffold/overview](https://m3.material.io/foundations/layout/scaffold/overview) | [foundations/layout/scaffold/overview.md](../../../docs/foundations/layout/scaffold/overview.md) |
+| [foundations/layout/scaffold/bars](https://m3.material.io/foundations/layout/scaffold/bars) | [foundations/layout/scaffold/bars.md](../../../docs/foundations/layout/scaffold/bars.md) |
+| [foundations/layout/scaffold/rails](https://m3.material.io/foundations/layout/scaffold/rails) | [foundations/layout/scaffold/rails.md](../../../docs/foundations/layout/scaffold/rails.md) |
+| [foundations/layout/scaffold/panes](https://m3.material.io/foundations/layout/scaffold/panes) | [foundations/layout/scaffold/panes.md](../../../docs/foundations/layout/scaffold/panes.md) |
+| [foundations/layout/grids-spacing/overview](https://m3.material.io/foundations/layout/grids-spacing/overview) | [foundations/layout/grids-spacing/overview.md](../../../docs/foundations/layout/grids-spacing/overview.md) |
+| [foundations/layout/grids-spacing/grids](https://m3.material.io/foundations/layout/grids-spacing/grids) | [foundations/layout/grids-spacing/grids.md](../../../docs/foundations/layout/grids-spacing/grids.md) |
+| [foundations/layout/grids-spacing/spacing](https://m3.material.io/foundations/layout/grids-spacing/spacing) | [foundations/layout/grids-spacing/spacing.md](../../../docs/foundations/layout/grids-spacing/spacing.md) |
+| [foundations/layout/grids-spacing/density](https://m3.material.io/foundations/layout/grids-spacing/density) | [foundations/layout/grids-spacing/density.md](../../../docs/foundations/layout/grids-spacing/density.md) |
+| [foundations/layout/breakpoints/overview](https://m3.material.io/foundations/layout/breakpoints/overview) | [foundations/layout/breakpoints/overview.md](../../../docs/foundations/layout/breakpoints/overview.md) |
+| [foundations/layout/breakpoints/compact](https://m3.material.io/foundations/layout/breakpoints/compact) | [foundations/layout/breakpoints/compact.md](../../../docs/foundations/layout/breakpoints/compact.md) |
+| [foundations/layout/breakpoints/medium](https://m3.material.io/foundations/layout/breakpoints/medium) | [foundations/layout/breakpoints/medium.md](../../../docs/foundations/layout/breakpoints/medium.md) |
+| [foundations/layout/breakpoints/expanded](https://m3.material.io/foundations/layout/breakpoints/expanded) | [foundations/layout/breakpoints/expanded.md](../../../docs/foundations/layout/breakpoints/expanded.md) |
+| [foundations/layout/breakpoints/large-extra-large](https://m3.material.io/foundations/layout/breakpoints/large-extra-large) | [foundations/layout/breakpoints/large-extra-large.md](../../../docs/foundations/layout/breakpoints/large-extra-large.md) |
+| [foundations/layout/canonical-examples/overview](https://m3.material.io/foundations/layout/canonical-examples/overview) | [foundations/layout/canonical-examples/overview.md](../../../docs/foundations/layout/canonical-examples/overview.md) |
+| [foundations/layout/canonical-examples/feed](https://m3.material.io/foundations/layout/canonical-examples/feed) | [foundations/layout/canonical-examples/feed.md](../../../docs/foundations/layout/canonical-examples/feed.md) |
+| [foundations/layout/canonical-examples/list-detail](https://m3.material.io/foundations/layout/canonical-examples/list-detail) | [foundations/layout/canonical-examples/list-detail.md](../../../docs/foundations/layout/canonical-examples/list-detail.md) |
+| [foundations/layout/canonical-examples/supporting-pane](https://m3.material.io/foundations/layout/canonical-examples/supporting-pane) | [foundations/layout/canonical-examples/supporting-pane.md](../../../docs/foundations/layout/canonical-examples/supporting-pane.md) |
+| [foundations/layout/bidirectionality-rtl](https://m3.material.io/foundations/layout/bidirectionality-rtl) | [foundations/layout/bidirectionality-rtl.md](../../../docs/foundations/layout/bidirectionality-rtl.md) |
 
 ## Styles
 

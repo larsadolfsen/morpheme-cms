@@ -8,7 +8,7 @@ The Search block is a row of its own, a schema.org `SearchAction`, which the [he
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `SearchAction`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `SearchAction`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `SearchAction` |
 | `@id` | ID | Yes | A short ID from the editor, like `s2q8`. It's also the `id` column |
 | `componentType` | Text | Yes | `SearchBar` |
@@ -16,7 +16,7 @@ The Search block is a row of its own, a schema.org `SearchAction`, which the [he
 | `target` | Path | Yes | The address of the results, with the search words in `{q}`, like `/search/?q={q}` |
 | `query-input` | Text | Yes | `required name=q` |
 
-See [SearchAction](https://schema.org/SearchAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [SearchAction](https://schema.org/SearchAction) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -36,7 +36,7 @@ The Search block, as JSON in the `data` column of its row:
 ## What search reads
 
 - **Pages, posts, and other items with a page:** only published ones that are public, like recipes or products. The Search block asks the storage gateway, with `list` and the visitor's words in `query`, and the gateway returns the results. The block never reaches the database itself, so a visitor never finds a draft or a private document
-- **Entries with an address:** an entry in a list on a published, public page, when its `item` has a `url` of its own. An entry without a `url` has nowhere to send the visitor, so search leaves it out. An entry that [refers to a page](../../foundations/data-model.md#references) is found as that page, so a result never shows twice
+- **Entries with an address:** an entry in a list on a published, public page, when its `item` has a `url` of its own. An entry without a `url` has nowhere to send the visitor, so search leaves it out. An entry that [refers to a page](../../develop/data-model.md#references) is found as that page, so a result never shows twice
 - **Fields:** each one's `name`, `description`, and `text`
 - **Results:** each match shows its `name` and `description`, and links to its `url`
 - **Highlight:** a result with words in `text` links to its `url` with a text fragment, like `#:~:text=pricing%20plans`, so the browser scrolls to the match and highlights it. Each result's `description` shows the matched words in `mark`

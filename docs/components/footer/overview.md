@@ -42,7 +42,7 @@ The footer, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#globals), for the globals
+- [Content types](../../develop/content-types.md#globals), for the globals
 - [List](../list/overview.md) and [Button group](../button-group/overview.md), for the parts the footer is built from
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 

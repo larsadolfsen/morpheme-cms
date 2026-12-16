@@ -20,14 +20,14 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 
 | What | Where | Example |
 | :--- | :--- | :--- |
-| Pages, posts, blocks, globals, and media records | One SQLite database per site, one row per document | A post, with its fields as in the [data model](../foundations/data-model.md) |
+| Pages, posts, blocks, globals, and media records | One SQLite database per site, one row per document | A post, with its fields as in the [data model](data-model.md) |
 | Images and videos | The host's file storage | `lasagne.jpg` |
 | What visitors create, like the cookie banner's consent log | A database | A visitor's consent |
 
 - **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
 - **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy gateway](apps.md#the-deploy-gateway). Content never goes into git: it holds private data and changes all day
-- **Backups:** the site's [backup gateway](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](../foundations/data-model.md#drafts-and-history) is separate
+- **Backups:** the site's [backup gateway](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](data-model.md#drafts-and-history) is separate
 
 D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
 
@@ -42,7 +42,7 @@ D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/pla
 
 ## Rows
 
-Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](../foundations/data-model.md#rows) for the columns.
+Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](data-model.md#rows) for the columns.
 
 ## Storage gateway
 
@@ -57,7 +57,7 @@ Morpheme has one storage gateway for content and one media gateway for files, an
 | Storage | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
 
-Every read says who's asking: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
+Every read says who's asking: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](data-model.md#public-and-private).
 
 ### Operations
 
@@ -79,7 +79,7 @@ The storage and media gateways have ten operations between them. Each one takes 
 - **One error:** a conflict on `save`. Anything else is the service failing, and the caller shows it as an error
 - **All or nothing:** `save` and `publish` write a page and its blocks together, or not at all. On D1 that's `batch()`, and elsewhere a transaction
 - **Reading:** the live loader uses `get` and `list`, and fills in references. Nothing else reaches a service: no block, component, theme, or app queries the database itself
-- **Filter:** `list` takes the same `filter` a [collection](../foundations/content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
+- **Filter:** `list` takes the same `filter` a [collection](content-types.md#collections-categories-and-tags) stores: rules, each a field, a comparison, and a value, matching all or any. A collection page, a dynamic list, and the MCP server all filter this way, and the storage code turns it into the query of the provider's SQL dialect
 - **Every content type:** the same operations serve pages, posts, every app's content type, templates, collections, and saved blocks. A new content type needs no new operation
 - **Space:** when `usage` passes 80% of the limit, the editor tells the people with the `settings` permission, and offers a lower `revisionsKept` that brings the database to 50%. It saves only when one of them accepts, and nothing is deleted before that
 - **Search:** `list` with a `query` returns the search results. The storage code searches with the provider's own search, like a full-text index on SQLite, which `morpheme setup` creates and every save updates
@@ -171,21 +171,21 @@ The editor, the MCP server, and apps save through the storage gateway. Astro onl
 2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
 3. Leaves the live version in `published` alone, so the site doesn't change
 
-Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](../foundations/data-model.md#drafts-and-history).
+Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](data-model.md#drafts-and-history).
 
 Nothing writes content any other way, and an app saves its own content types through the storage gateway too.
 
 ## Images
 
-Images are resized by the media provider's `transform`, or, without one, when you upload them, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](../foundations/media.md#every-image-is-an-imageobject).
+Images are resized by the media provider's `transform`, or, without one, when you upload them, because Astro can't resize them while it renders a page. The site works out the sizes each image needs from the block's `columnSpan` and `breakpoints`. See [Every image is an ImageObject](media.md#every-image-is-an-imageobject).
 
 ## JSON-LD
 
-The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page with its own type, and its `BreadcrumbList`. Each `@id` becomes a full address, and each reference becomes the full object. Morpheme's own fields are left out. See [Published data](../foundations/data-model.md#published-data). A page with `noindex` gets no JSON-LD.
+The site writes one schema.org JSON-LD graph per page from the stored data: the `WebSite`, the organization, the page with its own type, and its `BreadcrumbList`. Each `@id` becomes a full address, and each reference becomes the full object. Morpheme's own fields are left out. See [Published data](data-model.md#published-data). A page with `noindex` gets no JSON-LD.
 
 ## Read more
 
-- [Data model](../foundations/data-model.md), for every field, type, and block that's stored
+- [Data model](data-model.md), for every field, type, and block that's stored
 - [Blocks](blocks.md), for how a block shows its entries
 - [Live content collections](https://docs.astro.build/en/guides/content-collections/) in Astro's docs, for `getLiveCollection()`, `getLiveEntry()`, and live loaders
 - [D1](https://developers.cloudflare.com/d1/) in Cloudflare's docs, for the SQLite database on Cloudflare

@@ -37,7 +37,7 @@ Every other theme gets an accessibility rating, which shows on its theme page. T
 
 - **Alt text:** an image's alt text is its `description`. The media record holds the default, and each use of the image can have its own, because alt text describes what the image is for where it appears
 - **Decorative images:** an image that only decorates is marked `decorative`, a setting on its media record that each use can change. The site then writes `alt=""`, which screen readers skip
-- **Missing alt text:** an image that isn't `decorative` and has no `description` also gets `alt=""`, and the site check reports it. See [Every image is an ImageObject](media.md#every-image-is-an-imageobject)
+- **Missing alt text:** an image that isn't `decorative` and has no `description` also gets `alt=""`, and the site check reports it. See [Every image is an ImageObject](../develop/media.md#every-image-is-an-imageobject)
 - **Headings:** keep headings in order, so an `h3` comes after an `h2`
 
 ## Read more
@@ -45,7 +45,7 @@ Every other theme gets an accessibility rating, which shows on its theme page. T
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), for the success criteria behind level AA, such as Target Size (Minimum)
 - [Themes](../develop/themes.md), for how a theme gets its accessibility rating
 - [CLI](../develop/cli.md), for the `morpheme accessibility` command
-- [Media](media.md#every-image-is-an-imageobject), for an image's `description` and `decorative`
+- [Media](../develop/media.md#every-image-is-an-imageobject), for an image's `description` and `decorative`
 
 ## What's missing
 
