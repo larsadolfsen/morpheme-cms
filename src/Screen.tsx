@@ -182,7 +182,7 @@ export default function Screen<T extends string>({
   const crumbs = back && back.href !== '#' ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
-    <TopAppBar progress={publishing ? t.app.buildProgress.label : undefined}>
+    <TopAppBar progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
         {menuButtonInTopBar && !back && (
           <MenuButton

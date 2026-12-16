@@ -4,6 +4,8 @@ import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 export type TopAppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
 export type TopAppBarAlign = 'start' | 'center';
 
+export type TopAppBarProgress = { label: string; value?: number; reading?: boolean };
+
 export const topAppBarKinds: TopAppBarKind[] = ['search', 'small', 'medium-flexible', 'large-flexible'];
 
 export const topAppBarClass = 'mo-top-app-bar';
@@ -41,7 +43,7 @@ export default function TopAppBar({
   trailing?: ReactNode;
   search?: ReactNode;
   collapsed?: boolean;
-  progress?: string;
+  progress?: TopAppBarProgress;
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
@@ -65,7 +67,14 @@ export default function TopAppBar({
           )}
       {kind && trailing && <div className="mo-top-app-bar__trailing">{trailing}</div>}
       {children}
-      {progress && <LinearProgressIndicator label={progress} className="mo-top-app-bar__progress" />}
+      {progress && (
+        <LinearProgressIndicator
+          label={progress.label}
+          value={progress.value}
+          aria-hidden={progress.reading || undefined}
+          className={['mo-top-app-bar__progress', progress.reading && 'mo-top-app-bar__reading'].filter(Boolean).join(' ')}
+        />
+      )}
     </header>
   );
 }

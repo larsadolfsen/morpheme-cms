@@ -95,6 +95,7 @@ import {
   setUpFabMenu,
   siteRipples,
 } from './themeUi';
+import type { TopAppBarProgress } from '@theme/ui/TopAppBar';
 import { locale, t } from './i18n';
 import { Announce, LoadAnnounce } from './useAnnounce';
 import { useRegisterFab } from './fabPresence';
@@ -3485,7 +3486,7 @@ export function LeadingToken({ kind, value, weight }: { kind: TokenKind; value: 
   );
 }
 
-export function TopAppBar({ children, progress }: { children: ReactNode; progress?: string }) {
+export function TopAppBar({ children, progress }: { children: ReactNode; progress?: TopAppBarProgress }) {
   const [stuck, setStuck] = useState(false);
   useScrollClearance('top', '.mo-editor-app-bar-inset');
   useEffect(() => {
