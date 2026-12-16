@@ -115,6 +115,7 @@ export const blockPages = {
   'image-grid': { title: 'Image grid', kind: 'special', types: ['imagegrid'] },
   video: { title: 'Video', kind: 'special', types: ['video'] },
   'section-colours': { title: 'Section colours', kind: 'sections', types: [] },
+  'item-types': { title: 'Item types', kind: 'sections', types: [] },
 };
 
 const pagesDir = join(root, 'demo/src/content/pages');
