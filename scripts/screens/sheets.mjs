@@ -426,7 +426,7 @@ async function checkComputerRestore(width = 1280, height = 900) {
   const described = await card.getAttribute('aria-description');
   if (described !== 'The Moon, restored') problems.push(`${label}: the restored value was not written to the image (${described})`);
   const dirty = await page
-    .locator('button', { hasText: /^Publish/ })
+    .locator('.mo-editor-screen-bar-actions button[aria-label="Publish"]')
     .first()
     .isVisible()
     .catch(() => false);
