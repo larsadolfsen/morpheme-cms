@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { headerOf, sortedNav } from './header.mjs';
 
 test('no file', () => {
-  assert.deepEqual(headerOf(undefined), { button: null, phone: true, menuSide: 'start' });
+  assert.deepEqual(headerOf(undefined), { button: null, phone: true, menuSide: 'start', readingProgress: false });
+  assert.equal(headerOf({ readingProgress: true }).readingProgress, true);
 });
 
 test('button off', () => {
@@ -32,7 +33,7 @@ test('wrong menu side', () => {
 });
 
 test('wrong shapes', () => {
-  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start' });
+  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start', readingProgress: false });
   assert.equal(headerOf({ button: 'x' }).button, null);
 });
 
