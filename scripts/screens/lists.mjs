@@ -1203,7 +1203,7 @@ async function checkListRowColors() {
         const out = {};
         for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML =
             '<div class="mo-prose"><h1>H1</h1><p>Text</p></div><div class="mo-list mo-block-list"><a class="mo-list__item-container" href="#"><span class="mo-list__item-leading mo-list__item-leading-icon"><svg viewBox="0 0 10 10"></svg></span><span class="mo-list__item-content"><span class="mo-list__item-headline">Heading</span><span class="mo-list__item-supporting">Text</span></span><span class="mo-list__item-trailing"><svg viewBox="0 0 10 10"></svg></span></a></div>';
           document.querySelector('main').append(section);
@@ -1272,7 +1272,7 @@ async function checkChecklistMarks() {
         const out = {};
         for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
           const section = document.createElement('section');
-          section.className = 'mo-text-section mo-is-' + color;
+          section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';
           document.querySelector('main').append(section);
           const mark = section.querySelector('input');
