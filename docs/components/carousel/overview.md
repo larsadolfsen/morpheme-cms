@@ -85,7 +85,7 @@ A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of it
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Card](../card/overview.md), for items with more text
 - [Design tokens](../../foundations/design-tokens.md), for how a Material 3 token name becomes a `--mo-` token
 - [Overview](https://m3.material.io/components/carousel/overview), [Specs](https://m3.material.io/components/carousel/specs), [Guidelines](https://m3.material.io/components/carousel/guidelines), and [Accessibility](https://m3.material.io/components/carousel/accessibility) of carousels in Material 3

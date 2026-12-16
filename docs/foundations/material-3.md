@@ -29,7 +29,7 @@ When Material 3 has no component for something, like the footer or steps, Morphe
 ## Read more
 
 - [Design tokens](design-tokens.md), for how each `--mo-` token is named
-- [Layout](layout.md), for `componentType`, the grid, and breakpoints
+- [Layout](layout/layout-overview/overview.md), for the scaffold, the grid, and breakpoints
 - [Material Design 3](https://m3.material.io), for how each component looks and when to use it
 
 ## What's missing

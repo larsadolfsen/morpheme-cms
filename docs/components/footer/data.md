@@ -4,15 +4,15 @@ What a footer stores and reads: its names, values, and fields
 
 ## Global
 
-The footer is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The footer is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WPFooter`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `WPFooter`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `WPFooter` |
 | `@id` | ID | Yes | Always `footer`, because a site has one. It's also the `id` column |
-| `text` | Text | No | The content, as Markdown, with each link column as a heading and a list block, like [a page's text](../../foundations/data-model.md#page-text) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `text` | Text | No | The content, as Markdown, with each link column as a heading and a list block, like [a page's text](../../develop/data-model.md#page-text) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
 See [WPFooter](https://schema.org/WPFooter) on schema.org.
 
@@ -32,12 +32,12 @@ The block `g3f9` is a list block, an `ItemList` whose entries are the links, eac
 
 ## Fields
 
-The footer is a `WPFooter` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are on the [business's row](../../foundations/content-types.md#the-site-and-the-business), `organization`, not the footer's:
+The footer is a `WPFooter` global. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are on the [business's row](../../develop/content-types.md#the-site-and-the-business), `organization`, not the footer's:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `text` | `WPFooter` | A short text under the business's name, and the link columns: each a heading with a list block of links right below it |
-| `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 
@@ -46,7 +46,7 @@ The editor edits the footer like a page. A link column is a heading and a block.
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#globals), for the globals
+- [Content types](../../develop/content-types.md#globals), for the globals
 
 ## What's missing
 

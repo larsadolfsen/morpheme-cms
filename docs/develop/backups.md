@@ -1,6 +1,6 @@
 # Backups
 
-The CMS makes and restores backups only through the backup interface, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
+The CMS makes and restores backups only through the backup gateway, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 
 ```ts
 export default defineSite({
@@ -26,9 +26,9 @@ History and backups answer different mistakes, so Morpheme keeps both.
 
 A restore point never replaces history, and history never replaces a restore point: a database that's lost takes its `revisions` table with it.
 
-## The backup interface
+## The backup gateway
 
-Morpheme defines the operations. The host's own restore points are built in, and every destination app adds a place for exports. A destination app runs no code: Morpheme's backup interface does the work for it. Like the [storage interface](data.md#storage-interface), nothing else in the CMS knows which one runs.
+Morpheme defines the operations. The host's own restore points are built in, and every destination app adds a place for exports. A destination app runs no code: Morpheme's backup gateway does the work for it. Like the [storage gateway](data.md#storage-gateway), nothing else in the CMS knows which one runs.
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ A restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 - **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
 - **All or nothing:** a restore puts back every document and every file, or none. While it runs, the site shows its last published pages from the edge cache, and saving is refused with a message
-- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../foundations/content-types.md#roles). Every restore is written to the site's history, with who made it
+- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](content-types.md#roles). Every restore is written to the site's history, with who made it
 - **Never silent:** the editor asks first, and names the point and what it replaces
 - **Choosing the host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services. Destination apps aren't named there: an app is active once installed, and a site can have several
 
@@ -66,7 +66,7 @@ The retention of D1 and Turso comes from Cloudflare's [Time Travel](https://deve
 
 ## Encrypted exports
 
-An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then its backup interface pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
+An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then its backup gateway pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
 
 - **Who holds the key:** the owner. The site holds only a public key, so it can write backups and can never read one. `morpheme backup key` makes the key pair on the owner's computer, stores the public key as the site's `backupPublicKey` setting, and prints the private key once, to keep in a password manager. Restoring from an export asks for it, and Morpheme never stores it
 - **How it's encrypted:** each archive gets its own random AES-256-GCM key, and the public key (RSA-OAEP) wraps that key, using the Web Crypto API on every host. A stolen token, bucket, or archive reveals nothing without the private key
@@ -80,8 +80,8 @@ An export is the same files as [`morpheme export`](cli.md), in one encrypted arc
 
 A destination is somewhere else, so the risk that remains is availability: a backup that never arrived, or one that can't be read when it's needed. Morpheme checks both.
 
-- **Arrived:** after each `put`, the interface calls `list` and looks for the archive by name and size. A missing or different archive counts as a failed backup
-- **Intact:** each archive's SHA-256 is written to the site's history when it's made. Once a month the interface calls `get` on the newest archive of each destination and compares the checksums, which needs no key
+- **Arrived:** after each `put`, the gateway calls `list` and looks for the archive by name and size. A missing or different archive counts as a failed backup
+- **Intact:** each archive's SHA-256 is written to the site's history when it's made. Once a month the gateway calls `get` on the newest archive of each destination and compares the checksums, which needs no key
 - **Test restore:** only the owner can open an archive, so the owner runs `morpheme backup verify` on their computer. It asks for the private key, restores the newest archive into a scratch database, `.morpheme/verify.sqlite`, and compares the counts of documents and files with the site's. The live site is never touched
 - **Told:** **Settings › Backups** shows each destination's last backup that arrived, and the start screen warns the admin when no backup arrived in two days, or when no test restore ran in 90 days
 
@@ -103,12 +103,12 @@ The first restore returns a restore point of the site as it was just before, her
 
 ## Read more
 
-- [Data](data.md), for the storage interface, and for history and revisions
+- [Data](data.md), for the storage gateway, and for history and revisions
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
-- [Data model](../foundations/data-model.md#drafts-and-history), for revisions and `revisionsKept`
-- [Roles](../foundations/content-types.md#roles), for the `backups` permission
+- [Data model](data-model.md#drafts-and-history), for revisions and `revisionsKept`
+- [Roles](content-types.md#roles), for the `backups` permission
 - [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
-- [Apps](apps.md#the-sign-in-interface), for the sign-in interface, which plugs in the same way
+- [Apps](apps.md#the-auth-gateway), for the auth gateway, which plugs in the same way
 
 ## What's missing
 

@@ -6,7 +6,7 @@ An icon button is an entry of a [Buttons](../button-group/data.md) block, alone 
 
 ## Entry
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -15,7 +15,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `name` | `item` | Text | Yes | Its accessible name, like `Call us`, which the tooltip shows too |
 | `url` | `item` | Path or URL | No | Where it goes, like `tel:+4512345678` |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) for `componentType` and `icon`.
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg) for `componentType` and `icon`.
 
 ## Example
 

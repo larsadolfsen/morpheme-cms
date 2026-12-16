@@ -69,7 +69,7 @@ The header, as JSON in the `data` column of its row:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Navigation rail](../navigation-rail/overview.md), for the main menu's data
-- [Content types](../../foundations/content-types.md#globals), for the globals
+- [Content types](../../develop/content-types.md#globals), for the globals
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Overview](https://m3.material.io/components/app-bars/overview), [Specs](https://m3.material.io/components/app-bars/specs), [Guidelines](https://m3.material.io/components/app-bars/guidelines), and [Accessibility](https://m3.material.io/components/app-bars/accessibility) of app bars in Material 3
 

@@ -4,13 +4,13 @@ What a divider stores and reads: its names, values, and fields
 
 ## Entry
 
-Store this name and value exactly. The site, themes, and apps read it by this name, and the storage interface stores it the same way on every service.
+Store this name and value exactly. The site, themes, and apps read it by this name, and the storage gateway stores it the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
 | `divider` | `ListItem` | Boolean | No | `true` draws a line above the entry's buttons |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -39,7 +39,7 @@ A divider above an entry's buttons, as JSON in its `ListItem`:
 
 ## Fields
 
-An entry asks for a divider with its `ListItem`'s `divider`, as [Data model](../../foundations/data-model.md#entries) describes:
+An entry asks for a divider with its `ListItem`'s `divider`, as [Data model](../../develop/data-model.md#entries) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |

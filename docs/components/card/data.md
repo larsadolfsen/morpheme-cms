@@ -6,7 +6,7 @@ A card block is one `ItemList` document. This page lists every name it stores an
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
@@ -22,7 +22,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `lightbox` | Boolean | No | `true` opens a card's image in the [lightbox](../dialog/full-screen.md#lightbox) when a visitor chooses it. Without it, the image does nothing. A card with a `url` follows its `url` instead |
 | `breakpoints` | Object | No | What changes from a breakpoint up, like `{ "expanded": { "cardMedia": "Image" } }` |
 
-The `type` column of the block's row is `ItemList`. See [Rows](../../foundations/data-model.md#rows) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+The `type` column of the block's row is `ItemList`. See [Rows](../../develop/data-model.md#rows) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Entry
 
@@ -89,14 +89,14 @@ An outlined card block with two entries, as JSON in the `data` column of its row
 
 ## Fields
 
-A card reads the entry's `ListItem` and its `item`. See [Data model](../../foundations/data-model.md).
+A card reads the entry's `ListItem` and its `item`. See [Data model](../../develop/data-model.md).
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `name` | `item` | The headline |
 | `disambiguatingDescription` | `item` | The subhead |
 | `description` | `item` | The supporting text |
-| `image` | `item` | The media: a thumbnail or the full image, as the block's `cardMedia` says. See [Breakpoints](../../foundations/layout.md#breakpoints) |
+| `image` | `item` | The media: a thumbnail or the full image, as the block's `cardMedia` says. See [Breakpoints](../../foundations/layout/breakpoints/overview.md#block-breakpoints) |
 | `video` | `item` | The media |
 | `icon`, `iconColor` | `ListItem` | The media: a Material Symbols icon in its color role |
 | `url` | `item` | The whole card links to it |
@@ -115,17 +115,17 @@ A card never drops data it doesn't show:
 
 Cards sit on the grid. By default a card spans 4 columns: one card per row on a compact window, two on a medium window, and three on an expanded window or wider.
 
-A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout.md#grid).
+A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ### Gallery
 
 A gallery is a card block with only images, on the grid, that opens each image full size. The insert menu offers it as **Gallery**, and it builds on the card, so a writer can change it to any other component and back without losing an image.
 
-- **Entries:** each is a `ListItem` whose `item` is an `ImageObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../foundations/media.md)
+- **Entries:** each is a `ListItem` whose `item` is an `ImageObject`, with its `description` as the alt text and `caption` as the line under the image. See [Media](../../develop/media.md)
 - **Grid:** the cards keep their image's own proportions and sit in the columns without gaps under the shorter ones. `columnSpan` is `2` in a new gallery, which gives 2 per row at compact and 4 at medium
 - **Lightbox:** `lightbox` is `true`, so choosing an image opens it in the [lightbox](../dialog/full-screen.md#lightbox), and the other images of the block follow in order
 - **Logos:** a row of customer or partner logos is the same block with `lightbox` set to `false` and each entry's `url` set to the customer's site
-- **Filter:** `filterBy` set to `keywords` adds filter chips above the images, and the lightbox then follows the images that show. See [Layout](../../foundations/layout.md#grid)
+- **Filter:** `filterBy` set to `keywords` adds filter chips above the images, and the lightbox then follows the images that show. See [Layout](../../foundations/layout/grids-spacing/grids.md#column-span)
 
 A gallery of two images, as JSON in the `data` column of its row:
 
@@ -156,7 +156,7 @@ A gallery of two images, as JSON in the `data` column of its row:
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Saving](../../develop/data.md#saving), for how a block is saved
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
 
