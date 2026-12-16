@@ -34,7 +34,7 @@ Every site has an MCP server at `/mcp`, so an assistant such as Claude can read 
 2. Add it to your assistant as a custom connector
 3. Sign in when the assistant asks
 
-You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../foundations/content-types.md#roles) allows. It stops working when you lose access to the site.
+You sign in as you do in the editor, and the assistant works as you: it can do only what your [role](../develop/content-types.md#roles) allows. It stops working when you lose access to the site.
 
 | Tool | Gives |
 | :--- | :--- |
@@ -71,7 +71,7 @@ Only a role with the `apps` permission can use these two tools. The site's color
 
 ## Published data
 
-Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../foundations/data-model.md#published-data).
+Every page publishes its content as schema.org JSON-LD, so search engines and AI answers read what the page is, not only its text. See [Published data](../develop/data-model.md#published-data).
 
 ## Names an AI already knows
 
@@ -86,7 +86,7 @@ Morpheme uses the names of the standards it follows, so an AI that knows those s
 ## Read more
 
 - [Your first site](first-site.md), for a site to build on
-- [Data model](../foundations/data-model.md), for every type and field a site stores
+- [Data model](../develop/data-model.md), for every type and field a site stores
 - [Data](../develop/data.md), for how a site, theme, or app reads and saves content
 - [llms.txt](https://llmstxt.org), for the format of the docs' index
 - [Model Context Protocol](https://modelcontextprotocol.io), for the protocol behind the site's MCP server

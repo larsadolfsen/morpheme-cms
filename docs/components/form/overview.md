@@ -6,7 +6,7 @@ A form lets visitors send you a message, with the fields you choose
 - You choose the fields, so the form asks only for what the site needs
 - Each sent form is saved as a private message, which only signed-in people with the right role can read
 - Email is an app's job: with an [email sender](../../develop/apps.md#an-email-sender) app installed, each new message is sent by email too
-- File upload is an app's job too: a form upload app adds a file field, and the files go to the site's [files](../../foundations/media.md) as private media
+- File upload is an app's job too: a form upload app adds a file field, and the files go to the site's [files](../../develop/media.md) as private media
 
 ## Variants
 
@@ -38,7 +38,7 @@ A form lets visitors send you a message, with the fields you choose
 
 An app with the job `form-upload` adds a file field to the form:
 
-- **Where files go:** to the site's [files](../../foundations/media.md), through the storage gateway's `upload`, as private media that only people with the `messages` permission can open
+- **Where files go:** to the site's [files](../../develop/media.md), through the storage gateway's `upload`, as private media that only people with the `messages` permission can open
 - **Linked:** each file belongs to its `Message`, and is deleted with it after the site's `messagesKeptDays`
 - **Limits:** the largest file size and the file types allowed are the app's settings
 
@@ -72,7 +72,7 @@ A contact form with two fields, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and private fields
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and private fields
 - [Text field](../text-field/overview.md), [Checkbox](../checkbox/overview.md), [Radio button](../radio-button/overview.md), [Switch](../switch/overview.md), [Slider](../slider/overview.md), [Date picker](../date-picker/overview.md), and [Time picker](../time-picker/overview.md), the components a form is built from
 
 ## What's missing

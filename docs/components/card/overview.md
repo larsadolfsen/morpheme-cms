@@ -61,7 +61,7 @@ A block that shows two entries as outlined cards:
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
 - [Blocks](../../develop/blocks.md), for the kinds of blocks and the components that show their entries
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 - [Cards](https://m3.material.io/components/cards/overview) in Material 3, for when to use cards and their variants
 
 ## What's missing
