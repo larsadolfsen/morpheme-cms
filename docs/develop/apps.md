@@ -159,6 +159,7 @@ People sign in to the editor and the MCP server only through the auth contract. 
 | `hosts` | no | Every host its server code may call through [`gateway.api.fetch`](gateway.md#the-api-contract). A call to any other host returns `denied`. Connectors only |
 | `csp` | no | The hosts a visitor's browser needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
+| `capabilities` | no | What only the host has and its server code needs, like a browser for scanning a site. The editor lists each one at install, and the app's `ctx` holds only these. See [App contract](app-contract.md) |
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
 | `contentTypes` | no | The content types it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Content types from apps](#content-types-from-apps) |
@@ -374,6 +375,8 @@ Each kind of code runs in one place, with one access level:
 - **Sandboxed:** hooks and `after-build.ts` run in a sandbox with time, memory and output limits. They import only from their own folder and the CMS's public modules
 - **Full:** blocks, pages, `editor.ts` and `worker.js` run without a sandbox. The store accepts full code only from first-party publishers
 
+Whatever the place, an app uses only what the [app contract](app-contract.md) lists, and Morpheme's own apps use no more than any other app.
+
 A failing app never fails the build. Its result is dropped, and the app's page in the editor shows the problem.
 
 ## Reads
@@ -396,6 +399,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 
 ## Read more
 
+- [App contract](app-contract.md), for the imports, the context, and the gateway an app may use
 - [Data](data.md), for how the content a block shows is stored and saved
 - [Blocks](blocks.md), for the kinds of blocks and the components that show their entries
 - [Design tokens](../foundations/design-tokens.md), for the names an app's CSS reads
