@@ -31,6 +31,15 @@ The header is a `header` element, so it's the page's banner landmark. The main m
 </header>
 ```
 
+While a task runs, such as publishing a save, an app bar holds a [linear progress indicator](../progress-indicator/linear.md) on its lower edge, and drops it when the task is done. Inside another component, the active indicator takes the text color and the track and stop indicator are left out:
+
+```html
+<header class="mo-app-bar mo-is-small">
+  <a class="mo-app-bar__headline" href="/">Harbor Café</a>
+  <progress class="mo-progress-indicator mo-is-linear mo-app-bar__progress" aria-label="Publishing your changes to the website"></progress>
+</header>
+```
+
 Each variant page has the full markup and the tokens a theme fills.
 
 ## Use the app bar in an app

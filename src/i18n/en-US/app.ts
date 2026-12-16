@@ -9,11 +9,6 @@ export const app = {
   siteNotUpdated: (changes: string) => `The website wasn’t updated (${changes}). Restore the previous version under History.`,
   buildProgress: {
     label: 'Publishing your changes to the website',
-    publishing: 'Saved. Publishing to the website.',
-    live: 'Live. The website has your changes.',
-    notLive: 'Not live. Your changes are saved, but the website’s build failed or took too long.',
-    seeBuild: 'See the build',
-    dismiss: 'Dismiss',
   },
   changes: {
     named: (kind: string, name: string) => `${kind} “${name}”`,
