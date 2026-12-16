@@ -23,7 +23,8 @@ The HTML of a modal side sheet:
 </dialog>
 ```
 
-- The sheet is a modal `dialog`, opened with `showModal()`, so Escape closes it and the page behind it is inert.
+- The sheet is a modal `dialog`, opened with `showModal()` or from a button with `command="show-modal"` and `commandfor`, so the page behind it is inert.
+- `closedby="any"` lets Escape and a tap on the scrim close it, and `overscroll-behavior: contain` on the sheet and its `::backdrop` keeps the page behind from scrolling.
 
 ## Tokens
 
@@ -67,7 +68,7 @@ An app can open it too, such as a shop's cart from the right. See [A side sheet 
 
 ## Read more
 
-- [Side sheet](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Side sheet](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/side-sheets/specs) and [Guidelines](https://m3.material.io/components/side-sheets/guidelines) of side sheets in Material 3, for the variant's color roles, measurements, and when to use it
 

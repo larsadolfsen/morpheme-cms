@@ -5,7 +5,7 @@ A FAB is the editor's floating button for the main action on a screen, like maki
 - Use a FAB for the one action a screen is mostly about
 - Three sizes: FAB, medium, large
 - A FAB has an icon and no label, so it always has a name
-- The site uses the extended FAB instead, because its action needs a label
+- A theme can use the extended FAB instead, because its action needs a label
 
 ## Variants
 

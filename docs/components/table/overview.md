@@ -9,7 +9,7 @@ A data table shows each entry of an `ItemList` as a row, with one column for eac
 
 ## Small windows
 
-On a compact window a wide table stays one table and scrolls sideways inside its region, with the first column kept in view. The writer can instead change the block at compact with `breakpoints`, to a list or to cards, which show the same entries. See [Breakpoints](../../foundations/layout.md#breakpoints).
+On a compact window a wide table stays one table and scrolls sideways inside its region, a named, focusable `region`, with the header row and the first column kept in view by `position: sticky`. A table in a narrow container, like the aside, changes with its container, not the window. The writer can instead change the block at compact with `breakpoints`, to a list or to cards, which show the same entries. See [Breakpoints](../../foundations/layout.md#breakpoints).
 
 ## Variants
 

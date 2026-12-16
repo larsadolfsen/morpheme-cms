@@ -29,7 +29,7 @@ A form lets visitors send you a message, with the fields you choose
 | Privacy notice | None | A line of text with a link to the privacy policy |
 | Send button | `name` | A filled button |
 
-## Where Morpheme uses it
+## Where it's used
 
 - **Site:** A form block in a page, like a contact form or a sign-up form. A notice under the fields says what happens to the visitor's data, with a link to the privacy policy.
 - **Editor:** The **Messages** screen lists the site's messages newest first, each with its date, its page, its first answer, and a mark if it's unread. Open one to see all its answers, and delete it when a visitor asks you to.

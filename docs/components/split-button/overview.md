@@ -5,7 +5,7 @@ A split button has a main action, and beside it a menu of other actions for the 
 - Use a split button for one main action that has other ways to do it
 - One main action, plus a menu of other actions like it
 - Four colors, as for a button: filled, tonal, elevated, outlined
-- Only the editor's parts gallery shows it, and the site doesn't use it
+- Only the editor's parts gallery shows it. A theme or an app can use it
 
 ## When to use a split button
 

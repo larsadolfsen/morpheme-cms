@@ -12,7 +12,7 @@ What a menu's markup and keys do for people who use a screen reader, a keyboard,
 
 A block or part built on the menu keeps these guarantees when it follows these rules:
 
-1. Set `aria-expanded` and `aria-controls` on the button that opens the menu
+1. Open the menu from a button with `commandfor` and `command="toggle-popover"`, so the browser keeps its expanded state
 2. Give the button a name that says what the menu holds
 3. Return the focus to the button when the menu closes
 4. Give every item a visible label

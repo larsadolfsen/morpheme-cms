@@ -22,7 +22,8 @@ The HTML of a modal bottom sheet:
 </dialog>
 ```
 
-- **Opening:** the sheet opens with `showModal()`, so Escape closes it and the page behind it is inert
+- **Opening:** the sheet opens with `showModal()`, or from a button with `command="show-modal"` and `commandfor`, so the page behind it is inert
+- **Closing:** `closedby="any"` lets Escape and a tap on the scrim close it. `overscroll-behavior: contain` on the sheet and its `::backdrop` keeps the page behind from scrolling
 
 ## Tokens
 
@@ -48,7 +49,7 @@ To change the modal bottom sheet in your theme, set these tokens in its `styles/
 
 ## Read more
 
-- [Bottom sheet](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Bottom sheet](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/bottom-sheets/specs) and [Guidelines](https://m3.material.io/components/bottom-sheets/guidelines) of bottom sheets in Material 3, for the variant's color roles, measurements, and when to use it
 

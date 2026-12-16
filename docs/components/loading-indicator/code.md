@@ -7,7 +7,7 @@ The markup, classes, and tokens of a loading indicator, and how to use and exten
 The HTML of a loading indicator while the editor loads a site's colors:
 
 ```html
-<span class="mo-loading-indicator" role="progressbar" aria-label="Loading colors"></span>
+<progress class="mo-loading-indicator" aria-label="Loading colors"></progress>
 ```
 
 ## Names
@@ -21,10 +21,10 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A loading indicator has the `progressbar` role with no value, so a screen reader reads it as busy. A contained one has the `mo-loading-indicator__contained` container:
+A loading indicator is a `progress` element with no `value`, which has the `progressbar` role, so a screen reader reads it as busy. A contained one has the `mo-loading-indicator__contained` container:
 
 ```html
-<span class="mo-loading-indicator mo-loading-indicator__contained" role="progressbar" aria-label="Refreshing page"></span>
+<progress class="mo-loading-indicator mo-loading-indicator__contained" aria-label="Refreshing page"></progress>
 ```
 
 ## Tokens
@@ -48,7 +48,7 @@ To change the loading indicator in your theme, set these tokens in its `styles/g
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `span` with `mo-loading-indicator` and `role="progressbar"`
+1. Render a `progress` with `mo-loading-indicator`
 2. Name what loads in `aria-label`, like "Loading colors"
 3. Show it only while something loads, and remove it when it is done
 

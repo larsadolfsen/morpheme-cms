@@ -7,7 +7,7 @@ The markup, classes, and tokens of a snackbar, and how to use and extend them in
 The HTML of the snackbar that confirms a copied link:
 
 ```html
-<div class="mo-snackbar" role="status">
+<div class="mo-snackbar" popover="manual">
   <p class="mo-snackbar__supporting-text">Link copied</p>
 </div>
 ```
@@ -23,14 +23,24 @@ Its names in the markup and the theme:
 
 ## Markup
 
-A snackbar is a live region with the `status` role, so a screen reader reads it without moving the focus. A snackbar about an error has the `alert` role:
+A snackbar is a `popover="manual"`, so it stays in the top layer until it is dismissed or its time is up, and a light dismiss never closes it. It goes in one container on the page, a `region` named "Notifications", and the page reads it out with `ariaNotify()`, so a screen reader hears it without the focus moving. The text it reads is the supporting text, with "Actions available" after it when the snackbar has an action:
 
 ```html
-<div class="mo-snackbar" role="status">
-  <p class="mo-snackbar__supporting-text">Page published</p>
-  <button type="button" class="mo-button mo-is-text">View</button>
+<div role="region" aria-label="Notifications">
+  <div id="published" class="mo-snackbar" popover="manual">
+    <p class="mo-snackbar__supporting-text">Page published</p>
+    <button type="button" class="mo-button mo-is-text">View</button>
+    <button type="button" class="mo-icon-button mo-is-standard" aria-label="Close" popovertarget="published" popovertargetaction="hide"><svg aria-hidden="true">…</svg></button>
+  </div>
 </div>
 ```
+
+```js
+snackbar.showPopover();
+document.ariaNotify('Page published. Actions available');
+```
+
+A snackbar doesn't show while a modal dialog is open, and shows when the dialog closes. Its action repeats one that is always available elsewhere.
 
 ## Tokens
 
@@ -83,7 +93,7 @@ To change the snackbar in your theme, set these tokens in its `styles/global.css
 
 An app draws with the theme's components and reads only design tokens. It uses no utility classes. See [Apps](../../develop/apps.md#what-an-app-adds).
 
-1. Render a `div` with `mo-snackbar` and `role="status"` near the lower edge of the screen
+1. Render a `div` with `mo-snackbar` and `popover="manual"` in the page's Notifications `region`, near the lower edge of the screen, and open it with `showPopover()`
 2. Put the message in a `p` with `mo-snackbar__supporting-text`
 3. Add the action as a text button after the message, when there is one
 4. Remove the snackbar after a time that lets people read it, and keep one with an action until it is dismissed

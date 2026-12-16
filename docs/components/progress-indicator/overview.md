@@ -5,7 +5,7 @@ A progress indicator shows how far a task has come, like an upload
 - Use a progress indicator to show how far a task has come
 - Two variants: linear, circular
 - A progress indicator is not stored, and it shows the state of a process
-- Without `aria-valuenow`, it is indeterminate and moves without a value
+- Without `value`, it is indeterminate and moves without a value
 
 ## Variants
 
@@ -36,7 +36,7 @@ There are two progress indicator variants. Each reads the same value, so the var
 A linear progress indicator while a site builds:
 
 ```html
-<div class="mo-progress-indicator mo-is-linear" role="progressbar" aria-label="Publishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<progress class="mo-progress-indicator mo-is-linear" aria-label="Publishing" max="100" value="40"></progress>
 ```
 
 ## Read more
