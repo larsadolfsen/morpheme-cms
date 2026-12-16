@@ -49,7 +49,7 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 ### Table on surface
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:false,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Surface&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 ### Image on surface
 
@@ -92,7 +92,7 @@ Body text on primary keeps its contrast, with a [link](/about/) and `inline code
 
 ### Table on primary
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:false,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Primary&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 
 <div data-section="secondary"></div>
@@ -132,7 +132,7 @@ Body text on secondary keeps its contrast, with a [link](/about/) and `inline co
 
 ### Table on secondary
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:false,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Secondary&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 
 <div data-section="tertiary"></div>
@@ -172,7 +172,7 @@ Body text on tertiary keeps its contrast, with a [link](/about/) and `inline cod
 
 ### Table on tertiary
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:true,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Tertiary&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:true}"></div>
 
 
 <div data-section="" data-picture="/images/uploads/2026/10/andromeda.webp" data-alt="A galaxy of stars"></div>
@@ -212,7 +212,7 @@ Body text on image keeps its contrast, with a [link](/about/) and `inline code`.
 
 ### Table on image
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:false,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Image&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 
 <div data-section="surface" data-picture="/images/uploads/2026/10/andromeda.webp" data-alt="A galaxy of stars"></div>
@@ -252,5 +252,5 @@ Body text on surface with image keeps its contrast, with a [link](/about/) and `
 
 ### Table on surface with image
 
-<div data-block="table" data-props="{&quot;header&quot;:true,&quot;striped&quot;:false,&quot;rows&quot;:[[&quot;Plan&quot;,&quot;Pages&quot;,&quot;On Surface with image&quot;],[&quot;Free&quot;,&quot;10&quot;,&quot;Yes&quot;],[&quot;Plus&quot;,&quot;100&quot;,&quot;Yes&quot;]]}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface with image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Surface with image&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
