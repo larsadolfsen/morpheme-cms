@@ -193,7 +193,7 @@
     /* Its text's layout (padding that follows the clip) stays inside it. */
     contain: layout;
     border-radius: var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius));
-    background: var(--mo-comp-carousel-item-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-carousel-item-container-color, var(--mo-comp-block-tint));
     clip-path: inset(
       0 var(--mo-comp-carousel-mask-inset, 0px) round var(--mo-comp-carousel-item-container-shape, var(--mo-comp-block-radius))
     );
