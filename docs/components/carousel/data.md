@@ -88,7 +88,7 @@ A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../fo
 
 A carousel keeps the `item`'s price and doesn't show it. The block stores no name: the carousel's accessible name is the heading right above it, with `aria-labelledby`.
 
-A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout.md#grid).
+A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 

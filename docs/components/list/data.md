@@ -91,7 +91,7 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 The block's `listMedia` sets what leads a row with an image: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail. `breakpoints` can change it for larger windows. The block's `numberOfItemsShown` sets how many rows show before a **Show more** button, and `breakpoints` can change it, like 3 rows on a phone and 6 on a computer.
 
-Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout.md#grid).
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 

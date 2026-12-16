@@ -102,7 +102,21 @@ Every component reads these same fields. The [data model](../foundations/data-mo
 - **Insert menu:** the editor offers each component as its own choice
 - **Switching:** changing `componentType` keeps every field of every entry. A field the new component doesn't show comes back when you switch back
 - **Gallery:** the insert menu also offers a [gallery](../components/card/data.md#gallery), a card block of images that open full size
+- **Unnamed variant:** when a component has a variant without a name of its own, its value starts with `Outlined`, like `OutlinedCard`
+- **Own component in code:** a variant can have its own component in the code, like the segmented list. It's still a variant, with one value and one page
 - **Images:** images are entries too. Cards that show only an image go in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
+
+## Where each part shows
+
+Each component shows the parts of an entry in its own places. A `-` means the component keeps the part but doesn't show it, so it shows again when you change back.
+
+| Component | Icon | Image or video | Avatar | `name` | `disambiguatingDescription` | `description` | Price | Unit | `url` | Buttons |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| List | Leading icon | Leading media | Leading avatar | Label text | Overline | Supporting text | Trailing text | - | Whole row | Trailing icon button, or a menu |
+| Expandable list | Leading icon | Leading media | Leading avatar | Label text | Overline | The folded-out text | - | - | In the folded-out part | In the folded-out part |
+| Card | Media | Media | Thumbnail, or full media | Headline | Subhead | Supporting text | - | - | Whole card | Action area, when the card has no `url` |
+| Carousel | Media | The item | Thumbnail, or the full item | Brief text | Subhead | Supporting text | - | - | Whole item | Action area, when the item has no `url` |
+| Data table | Media column | Media column | Circle in the media column | A column | A column | A column | A column | A column | On the `name` cell | Last column |
 
 ## Read entries
 

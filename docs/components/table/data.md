@@ -95,11 +95,21 @@ A data table reads the entry's `ListItem` and its `item`, as [Data model](../../
 | Text | Each `additionalProperty`, with its `name` as the column header, in the order of the first entry | `item` |
 | Last | `potentialAction`, the buttons | `item` |
 
-A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`. See [Data table columns](../../foundations/layout.md#data-table-columns).
+A column that's empty in every row is left out. The table's accessible name is the heading right above it, with `aria-labelledby`.
 
 Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`.
 
-A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout.md#grid).
+A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Column span](../../foundations/layout/grids-spacing/grids.md#column-span).
+
+## Extra columns
+
+A value for the Storage column, as JSON in the entry's `item`:
+
+```json
+{ "additionalProperty": [{ "@type": "PropertyValue", "@id": "x4s9", "name": "Storage", "value": "100 GB" }] }
+```
+
+Use `additionalProperty` only for values the CMS has no field for. A value that has a field, like `startDate` on an `Event` or the price in `offers`, goes in that field.
 
 ## Read more
 

@@ -12,7 +12,7 @@ The footer is a global. Store these names and values exactly. The site, themes, 
 | `@type` | Text | Yes | `WPFooter` |
 | `@id` | ID | Yes | Always `footer`, because a site has one. It's also the `id` column |
 | `text` | Text | No | The content, as Markdown, with each link column as a heading and a list block, like [a page's text](../../foundations/data-model.md#page-text) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
 See [WPFooter](https://schema.org/WPFooter) on schema.org.
 
@@ -37,7 +37,7 @@ The footer is a `WPFooter` global. [Content types](../../foundations/content-typ
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `text` | `WPFooter` | A short text under the business's name, and the link columns: each a heading with a list block of links right below it |
-| `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 

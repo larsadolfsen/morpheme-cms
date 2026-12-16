@@ -13,7 +13,7 @@ The sidebar is a `WPSideBar` global. Store these names and values exactly. The s
 | `@id` | ID | Yes | Always `sidebar`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | `StandardSideSheet` or `ModalSideSheet` |
 | `text` | Text | Yes | The content, as Markdown, with each block on a line of its own as `::block{#b4m9}`, like [a page's text](../../foundations/data-model.md#page-text) |
-| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `breakpoints` | Object | No | The changes from a window size upward. A change can set `componentType` and `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
 See [WPSideBar](https://schema.org/WPSideBar) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
@@ -38,7 +38,7 @@ The sidebar is a `WPSideBar` global. [Content types](../../foundations/content-t
 | :--- | :--- | :--- |
 | `componentType` | `WPSideBar` | The side sheet variant |
 | `text` | `WPSideBar` | The content: text and blocks, like a page |
-| `breakpoints` | `WPSideBar` | The changes from a window size upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout.md#header-footer-and-sidebar) |
+| `breakpoints` | `WPSideBar` | The changes from a window size upward, like another `componentType` or other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar) |
 
 The sidebar shows only on a template with `sidebar: true`. See [Templates](../../foundations/content-types.md#templates).
 

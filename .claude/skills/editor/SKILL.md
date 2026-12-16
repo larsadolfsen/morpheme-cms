@@ -62,7 +62,7 @@ You edit every window size, mobile first. A window-size switcher above the page 
 - **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
 - **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
 
-This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Layout](../../../docs/foundations/layout.md#breakpoints).
+This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
 
 - **Sidebar:** you can edit it, but it shows only on a template with `sidebar: true`. The template's settings have the switch
 

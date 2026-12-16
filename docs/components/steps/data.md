@@ -76,7 +76,7 @@ Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundati
 
 Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
 
-Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/layout.md#grid).
+Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 

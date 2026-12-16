@@ -198,7 +198,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
 - **Same format as a page:** the header, footer, and sidebar store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
-- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Layout](layout.md#header-footer-and-sidebar)
+- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Breakpoints](layout/breakpoints/overview.md#header-footer-and-sidebar)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
@@ -320,7 +320,7 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 - [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
 - [Media](media.md), for `ImageObject` and `VideoObject`
-- [Layout](layout.md), for where each component shows the price
+- [Blocks](../develop/blocks.md#where-each-part-shows), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 
 ## What's missing
