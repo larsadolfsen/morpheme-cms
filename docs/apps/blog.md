@@ -105,7 +105,7 @@ Removing the Blog app without another one archives the posts, and installing it 
 ## Read more
 
 - [Apps](../develop/apps.md), for how an app is built, installed, and replaced
-- [Content types](../foundations/content-types.md), for templates, collections, categories, and tags
+- [Content types](../develop/content-types.md), for templates, collections, categories, and tags
 - [BlogPosting](https://schema.org/BlogPosting) and [Blog](https://schema.org/Blog) on schema.org
 
 ## What's missing

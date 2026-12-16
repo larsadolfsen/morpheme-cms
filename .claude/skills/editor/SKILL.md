@@ -18,7 +18,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 ## Sign in
 
 - **Sign-in:** a proven sign-in provider handles it, through the [sign-in interface](../../../docs/develop/apps.md#the-sign-in-interface), and Morpheme never keeps passwords of its own
-- **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../../../docs/foundations/content-types.md#people), and your email and role are private. See [Public and private](../../../docs/foundations/data-model.md#public-and-private)
+- **Accounts and roles:** Morpheme has its own, and they decide who can write on the site. Your account is your [`Person`](../../../docs/develop/content-types.md#people), and your email and role are private. See [Public and private](../../../docs/develop/data-model.md#public-and-private)
 
 ## Write
 
@@ -29,7 +29,7 @@ The editor uses Morpheme components (`theme/ui`, `Site*`) wherever possible. Own
 - **Move:** a block has a handle. Drag it to move the block, or press Move up or Move down, which also work from the keyboard and tell a screen reader the block's new place, such as "Card moved to place 2 of 5"
 - **Block menu:** select one block or several, and a bar shows how many are selected with a way to clear them. Its menu has Duplicate (for one block, and only where the template allows another), Hide or Show on the site, Remove, Copy style and Paste style, Select all, and Change to, which turns a block into another view of the same entries. Remove asks first and names the blocks. Copy style takes a block's settings, such as its `componentType`, `columnSpan`, and the changes in `breakpoints`, and Paste style puts them on the selected blocks of the same kind. Neither touches the blocks' content
 - **First run:** while the site has no page or post, the start screen shows a card with the first things to do, such as writing a page or a post. It goes away when one exists, and you can close it
-- **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../../../docs/foundations/media.md#every-image-is-an-imageobject)
+- **Images:** an uploaded image goes to the host's file storage and gets a media record. The editor asks for its alt text, or for you to mark it as decorative. See [Every image is an ImageObject](../../../docs/develop/media.md#every-image-is-an-imageobject)
 
 ## Content
 
@@ -48,8 +48,8 @@ The editor's main menu:
 
 - **Content types:** each one, like Blog from the [Blog](../../../docs/apps/blog.md) app, has its own menu, which comes and goes with its app
 
-- **Templates:** a type's [templates](../../../docs/foundations/content-types.md#templates), and the pages an app adds once, like a checkout under Products
-- **Collections:** a type's [collections](../../../docs/foundations/content-types.md#collections-categories-and-tags), each with its own page
+- **Templates:** a type's [templates](../../../docs/develop/content-types.md#templates), and the pages an app adds once, like a checkout under Products
+- **Collections:** a type's [collections](../../../docs/develop/content-types.md#collections-categories-and-tags), each with its own page
 - **Categories:** only for a type that schema.org gives a category, in `category`, like `Product`, or `recipeCategory` on `Recipe`. A post has none
 - **Tags:** one list for the whole site, so a tag like "vegan" can be on posts and recipes alike
 
@@ -62,13 +62,13 @@ You edit every window size, mobile first. A window-size switcher above the page 
 - **Marked:** a field changed at the selected size is marked, and the switcher shows which sizes hold changes
 - **Reset:** a marked field has a Reset to inherited action, which removes the change and shows the value from the size below
 
-This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Layout](../../../docs/foundations/layout.md#breakpoints).
+This works for every block and for the header, footer, and sidebar, which you edit like a page: text and blocks, including their buttons and links. See [Breakpoints](../../../docs/foundations/layout/breakpoints/overview.md#block-breakpoints).
 
 - **Sidebar:** you can edit it, but it shows only on a template with `sidebar: true`. The template's settings have the switch
 
 ## Templates
 
-Each content type's **Templates** lists its [templates](../../../docs/foundations/content-types.md#templates), like **Recipes › Templates**.
+Each content type's **Templates** lists its [templates](../../../docs/develop/content-types.md#templates), like **Recipes › Templates**.
 
 - **Edit:** a template opens like a page, with one of its items filled in
 - **Default:** you choose one template per type as the default
@@ -90,11 +90,11 @@ Each content type's **Templates** lists its [templates](../../../docs/foundation
 - **Save:** keeps your changes, and a revision of them, without changing the live page. See [Saving](../../../docs/develop/data.md#saving)
 - **Someone else saved too:** when another writer saved the same page while you worked on it, the editor shows both versions and merges what it can, entry by entry. You choose only when you both changed the same entry
 - **Delete:** archives a page, so it leaves the site. Restore brings it back with its blocks and history. Only an archived page can be deleted for good
-- **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/foundations/data-model.md#status)
+- **Draft:** a new page is a `Draft` until you publish it. See [Status](../../../docs/develop/data-model.md#status)
 - **Publish:** puts your latest version on the site, and the change shows within seconds
 - **History:** every document you edit has a **History** action: a page, a post, a block's page, a global, a template, and **Settings** itself. It lists recent saves with who saved each, shows what changed in each one, and restores any of them as a new save. How many it keeps is the site's `revisionsKept`, 50 by default. Files aren't in history: a replaced image keeps its old file until you delete it for good
 - **Scheduled:** a published page with a future `datePublished` appears at that time
-- **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/foundations/data-model.md#drafts-and-history)
+- **Scheduled change:** on a live page, **Schedule** saves your changes to publish at a date and time you pick, like new prices from 1 January. The page lists its scheduled changes, and you can move or cancel each one. See [Drafts and history](../../../docs/develop/data-model.md#drafts-and-history)
 
 ## Backups
 
@@ -118,7 +118,7 @@ Each content type's **Templates** lists its [templates](../../../docs/foundation
 ## Read more
 
 - [Data](../../../docs/develop/data.md), for how pages, posts, and other content types are stored and saved
-- [Data model](../../../docs/foundations/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
+- [Data model](../../../docs/develop/data-model.md), for every field, and what `Draft`, `Published`, and `Archived` mean
 - [Blocks](../../../docs/develop/blocks.md), for the components the insert menu offers
 - [Themes](../../../docs/develop/themes.md), for how the site's theme and the editor's theme are chosen
 - [Apps](../../../docs/develop/apps.md), for how an app adds pages, widgets and settings to the editor
