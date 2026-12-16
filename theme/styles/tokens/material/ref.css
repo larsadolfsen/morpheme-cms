@@ -2,6 +2,7 @@
 
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* M3's elevation levels (m3.material.io/styles/elevation, as material-web draws them: a key and an ambient shadow),
@@ -54,6 +55,7 @@
   --mo-sys-shape-corner-large: var(--mo-sys-shape-corner-large);
 }
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* The elevation levels' colours (ui.css, resolved at :root) are the surface containers: declared again here, so an elevated

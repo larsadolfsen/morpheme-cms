@@ -2,12 +2,22 @@
 
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* The carousel's page indicator: the dots in the outline, the chosen one a longer pill (in the primary colour). */
   --mo-comp-carousel-dot-colour: var(--mo-sys-color-outline);
   /* The carousel's items: extra-large corners, none on a full-screen one. */
   --mo-comp-carousel-item-container-shape: var(--mo-sys-shape-corner-extra-large);
+  --mo-comp-carousel-item-hover-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-carousel-item-hover-state-layer-opacity: var(--mo-sys-state-hover-state-layer-opacity);
+  --mo-comp-carousel-item-focus-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-carousel-item-focus-state-layer-opacity: var(--mo-sys-state-focus-state-layer-opacity);
+  --mo-comp-carousel-item-pressed-state-layer-color: var(--mo-sys-color-on-surface);
+  --mo-comp-carousel-item-pressed-state-layer-opacity: var(--mo-sys-state-pressed-state-layer-opacity);
+  --mo-comp-carousel-item-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-carousel-item-focus-indicator-thickness: var(--mo-sys-state-focus-indicator-thickness);
+  --mo-comp-carousel-item-focus-indicator-outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
   --mo-comp-carousel-full-screen-radius: var(--mo-sys-shape-corner-none);
   --mo-comp-carousel-dot-selected-width: 1.5rem;
 }

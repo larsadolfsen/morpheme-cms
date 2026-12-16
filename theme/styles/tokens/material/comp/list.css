@@ -2,6 +2,7 @@
 
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* The List "expand" container (the questions and answers block): 16px (Material 3 lists page). */
@@ -25,6 +26,12 @@
   --mo-comp-list-list-item-leading-space: 1rem;
   --mo-comp-list-list-item-trailing-space: 1rem;
   --mo-comp-list-list-item-between-space: 0.75rem;
+  --mo-comp-list-list-item-leading-avatar-size: 2.5rem;
+  --mo-comp-list-list-item-leading-avatar-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-primary-container);
+  --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-list-list-item-label-text-color: var(--mo-sys-color-on-surface);
+  --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-list-list-item-container-shape: var(--mo-sys-shape-corner-none);
   --mo-comp-list-list-item-hovered-container-expressive-shape: var(--mo-sys-shape-corner-medium);
   --mo-comp-list-list-item-pressed-container-expressive-shape: var(--mo-sys-shape-corner-large);
@@ -53,6 +60,12 @@
   --mo-comp-list-segmented-hover-surface: var(--mo-sys-state-hover-state-layer-color);
   --mo-comp-list-segmented-pressed-surface: var(--mo-sys-state-pressed-state-layer-color);
   --mo-comp-list-segmented-disabled-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 10%, transparent);
+}
+:is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary, :where(.mo-text-section).mo-is-tertiary, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+/* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
+.mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'], [data-section-picture]:not([data-section-color])) {
+  --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-surface-container-high);
+  --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-primary);
 }
 /* The List "expand" kind (ui.css) of "List - Expand" and "FAQ list". Its plain design is the rows on the page with a line between them; its
      card design has each item on its own surface container, 2px apart, 16px outer and 4px inner corners, and a state layer on the item pointed at. */

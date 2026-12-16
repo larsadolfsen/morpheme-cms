@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CONTAINER_COLORS, sectionRoles } from '../lib/color-pairs.mjs';
+import { CONTAINER_COLORS, roleVar, sectionRoles } from '../lib/color-pairs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -127,9 +127,7 @@ export function findings(file, source, roles) {
     if (!kinds.some(Boolean)) continue;
     for (const d of block[2].matchAll(new RegExp(`--mo-sys-color-(${[...roles].join('|')})\\s*:\\s*([^;]*)`, 'g'))) {
       const value = d[2].replace(/\s+/g, ' ').trim();
-      const ok = kinds.every(
-        (k) => k && k !== 'mixed' && SECTION_ROLES[k]?.[d[1]] && value === `var(--mo-sys-color-${SECTION_ROLES[k][d[1]]})`,
-      );
+      const ok = kinds.every((k) => k && k !== 'mixed' && SECTION_ROLES[k]?.[d[1]] && value === roleVar(SECTION_ROLES[k][d[1]]));
       if (!ok)
         out.push({
           rule: 'section-roles',

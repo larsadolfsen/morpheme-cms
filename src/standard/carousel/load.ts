@@ -1,4 +1,5 @@
 import { videoOf } from '../../../lib/video-id.mjs';
+import { containerColorOf } from '../../containerColor';
 import { imageOf } from '../load';
 import type { Load } from '../view';
 import { loadButtons } from '../buttons/load';
@@ -25,7 +26,7 @@ export const load: Load<CarouselView> = async (props, { texts, index }) => {
     layout,
     header: headerOf(props),
     design: props.design || undefined,
-    color: props.design === 'filled' ? props.color || undefined : undefined,
+    color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
     more: texts.more ?? shared.values.more,
     items: await loadItems(props.items ?? [], layout, ratioProp(props)),
   };

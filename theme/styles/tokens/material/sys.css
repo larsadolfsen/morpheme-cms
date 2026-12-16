@@ -18,8 +18,17 @@
 :root {
   --mo-sys-density-base: 0;
 }
+/* The page's own surface, primary and text roles, kept where a section on a color or a card on a container color swaps them: what it reads from the page is read from here. */
+:root {
+  --mo-comp-block-page-surface: var(--mo-sys-color-surface);
+  --mo-comp-block-page-on-surface: var(--mo-sys-color-on-surface);
+  --mo-comp-block-page-on-surface-variant: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-block-page-primary: var(--mo-sys-color-primary);
+  --mo-comp-block-page-on-primary: var(--mo-sys-color-on-primary);
+}
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* State layers: on-surface (or primary) over the element, at M3's state opacities (hover 0.08, pressed 0.1; tokens/ui/ref.css). */
@@ -80,9 +89,11 @@
    files), so every part takes these roles. */
 :where(.mo-text-section).mo-is-primary > *,
 .mo-editor-text .ProseMirror > [data-section-color='primary'] {
-  --mo-sys-color-surface: var(--mo-sys-color-primary);
-  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary);
-  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary);
+  --mo-sys-color-surface: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-primary: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-primary);
 }
 :where(.mo-text-section).mo-is-secondary > *,
 .mo-editor-text .ProseMirror > [data-section-color='secondary'] {
@@ -237,18 +248,13 @@
   --mo-comp-card-supporting-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-card-icon-color: var(--mo-sys-color-primary);
 }
-/* The card's own text, muted text and accent take those roles, unless the card has a colour pair of its own (a cards block on Primary, Secondary or
-   Tertiary). */
+/* The card's own text, muted text and accent take those roles, unless the card has a colour pair of its own (a cards block on a container color). */
 :where(.mo-text-section).mo-is-colored
-  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(
-    :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary) *
-  ),
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(:is(.mo-block-cards, .mo-block-carousel).mo-is-colored *),
 .mo-editor-text
   .ProseMirror
   > :is([data-section-color]:not(:where([data-section-color='surface'])))
-  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(
-    :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary) *
-  ) {
+  :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(:is(.mo-block-cards, .mo-block-carousel).mo-is-colored *) {
   color: var(--mo-comp-card-headline-color);
   --mo-comp-block-text: var(--mo-comp-card-headline-color);
   --mo-comp-block-muted: var(--mo-comp-card-supporting-color);
@@ -259,7 +265,7 @@
    section with an image keeps the inverse set below. */
 :where(.mo-text-section).mo-is-primary:not(.mo-has-image) > *,
 .mo-editor-text .ProseMirror > [data-section-color='primary']:not([data-section-picture]) {
-  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary);
+  --mo-sys-state-focus-indicator-color: var(--mo-comp-block-page-on-primary);
 }
 :where(.mo-text-section).mo-is-secondary:not(.mo-has-image) > *,
 .mo-editor-text .ProseMirror > [data-section-color='secondary']:not([data-section-picture]) {

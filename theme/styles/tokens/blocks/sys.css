@@ -280,6 +280,7 @@
    are declared again on them, from those roles. */
 @layer components {
   :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+  :is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
   /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
   .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
     --mo-comp-block-text: var(--mo-sys-color-on-surface);
@@ -302,36 +303,394 @@
     --mo-comp-block-step-gap: 2.5rem;
   }
 }
-@layer components {
-  .mo-block-cards__primary .mo-block-cards__card {
-    /* What is read on the container (a text button, its icon, a video's title and play button, which read --mo-comp-block-text and --mo-comp-block-accent) follows it, also in a section on a colour, where these roles are swapped. */
-    --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-    --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-    --mo-sys-color-primary: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-    --mo-comp-block-text: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-    --mo-comp-block-muted: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-    --mo-comp-block-accent: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-  }
+/* A filled card on a container color: the matching pair (lib/color-pairs.mjs), its container and its roles. The page's own roles are read from --mo-comp-block-page-*, so a section's swap does not change them. The card is one of the parts whose tokens are declared again from the roles (the selector heads of the token files); these rules are not in a layer and are more specific than those heads, so the card's pair wins. */
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__primary .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__primary .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-primary);
+  --mo-comp-filled-card-container-color: var(--mo-comp-block-page-primary);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-primary);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-primary);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-primary);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-surface: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-primary: var(--mo-comp-block-page-on-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-primary);
 }
-@layer components {
-  .mo-block-cards__secondary .mo-block-cards__card {
-    /* What is read on the container (a text button, its icon, a video's title and play button, which read --mo-comp-block-text and --mo-comp-block-accent) follows it, also in a section on a colour, where these roles are swapped. */
-    --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-    --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-    --mo-sys-color-primary: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-    --mo-comp-block-text: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-    --mo-comp-block-muted: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-    --mo-comp-block-accent: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-  }
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__secondary .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-secondary);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-surface: var(--mo-sys-color-secondary);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary);
 }
-@layer components {
-  .mo-block-cards__tertiary .mo-block-cards__card {
-    /* What is read on the container (a text button, its icon, a video's title and play button, which read --mo-comp-block-text and --mo-comp-block-accent) follows it, also in a section on a colour, where these roles are swapped. */
-    --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-    --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-    --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-    --mo-comp-block-text: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-    --mo-comp-block-muted: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-    --mo-comp-block-accent: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-  }
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__tertiary .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-tertiary);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__error .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__error .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-error);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-error);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-error);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-error);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-error);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-error);
+  --mo-sys-color-surface: var(--mo-sys-color-error);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-error);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-error);
+  --mo-sys-color-primary: var(--mo-sys-color-on-error);
+  --mo-sys-color-on-primary: var(--mo-sys-color-error);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__primary-container .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-container .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-container);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-surface: var(--mo-sys-color-primary-container);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-container);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__secondary-container .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-container .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-container);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-container);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-surface: var(--mo-sys-color-secondary-container);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-container);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-container .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-container .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-tertiary-container);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-container);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-container);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-container);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary-container);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-container);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__error-container .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__error-container .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-error-container);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-error-container);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-error-container);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-error-container);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-error-container);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-surface: var(--mo-sys-color-error-container);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-error-container);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-dim .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-dim .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-dim);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-dim);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-comp-block-page-surface);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-bright .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-bright .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-bright);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-bright);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-lowest .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-lowest .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-lowest);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-lowest);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-low .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-low .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-low);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-low);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-container .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-high .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-high .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-high);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-high);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-highest .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-highest .mo-block-carousel__card
+) {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-comp-block-page-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-supporting-color: var(--mo-comp-block-page-on-surface-variant);
+  --mo-comp-card-icon-color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-highest);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__inverse-surface .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__inverse-surface .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-inverse-surface);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-inverse-on-surface);
+  --mo-comp-card-icon-color: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-color-surface: var(--mo-sys-color-inverse-surface);
+  --mo-sys-color-on-surface: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-color-primary: var(--mo-sys-color-inverse-primary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-inverse-surface);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__primary-fixed .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-fixed .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-primary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-fixed);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-primary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__primary-fixed-dim .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-fixed-dim .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-primary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-primary-fixed-dim);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-primary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-primary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed-dim);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__secondary-fixed .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-fixed .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-fixed);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-secondary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__secondary-fixed-dim .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-fixed-dim .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-secondary-fixed-dim);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-secondary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed-dim);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-fixed .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-fixed .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-fixed);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-fixed);
+}
+:is(
+  .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-fixed-dim .mo-block-cards__card,
+  .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-fixed-dim .mo-block-carousel__card
+) {
+  color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-fixed-dim);
+  --mo-comp-card-filled-line: transparent;
+  --mo-comp-card-headline-color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-comp-card-subhead-color: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-comp-card-supporting-color: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-comp-card-icon-color: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-fixed-dim);
 }

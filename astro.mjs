@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import { unified } from '@astrojs/markdown-remark';
-import rehypeRaw from 'rehype-raw';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +10,7 @@ import { withSiteModules } from './site/siteModules.mjs';
 import { rehypeResponsiveImages } from './site/images.mjs';
 import { linksDigest, rehypeAutoLinks } from './site/autolinks.mjs';
 import { rehypeVideo } from './lib/video.mjs';
+import { rehypeSanitize } from './lib/rehype-sanitize.mjs';
 import { rehypeEmphasize } from './lib/rehype-emphasize.mjs';
 import { rehypeDivider } from './lib/rehype-divider.mjs';
 import { rehypeAlign } from './lib/text-align.mjs';
@@ -104,7 +104,7 @@ export async function siteConfig() {
       processor: unified({
         remarkPlugins: [remarkChecklists, remarkListHeads, remarkBlockLabels],
         rehypePlugins: [
-          rehypeRaw,
+          rehypeSanitize,
           rehypeEmphasize,
           rehypeChecklistNames,
           rehypeAlign,

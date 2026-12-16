@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromItemList, isItemList } from '../lib/itemList.mjs';
+import { CONTAINER_COLORS } from '../lib/color-pairs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -55,7 +56,7 @@ export function offeredValues(source, name) {
 
 export const styleChecks = [
   ['cards', 'design', ''],
-  ['cards', 'color', ''],
+  ['cards', 'color', '', undefined, ['', ...CONTAINER_COLORS]],
   ['cards', 'media', 'icon'],
   ['carousel', 'layout', 'multi-browse'],
   ['carousel', 'design', ''],
@@ -82,9 +83,9 @@ export function styleProblems(text, dir = join(root, 'src/standard')) {
   for (const k of kinds) {
     if (!buttons.some((b) => (b.kind ?? 'filled') === k)) problems.push(`The Buttons example shows no "${k}" button.`);
   }
-  for (const [type, prop, empty, source] of styleChecks) {
+  for (const [type, prop, empty, source, offered] of styleChecks) {
     const file = join(dir, source ?? join(type, 'index.tsx'));
-    const values = existsSync(file) ? offeredValues(readFileSync(file, 'utf8'), prop) : [];
+    const values = offered ?? (existsSync(file) ? offeredValues(readFileSync(file, 'utf8'), prop) : []);
     if (!values.length) {
       problems.push(`No options found for "${prop}" of "${type}" in its code; fix styleChecks (scripts/demo-blocks.mjs).`);
       continue;

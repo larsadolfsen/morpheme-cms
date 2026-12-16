@@ -74,7 +74,7 @@
     --mo-comp-carousel-height, --mo-comp-carousel-full-screen-height   how high a contained carousel is, and a full-screen one
     --mo-comp-carousel-large-item-width   how wide multi-browse's large items are, as near as they fit (in px or rem)
     --mo-comp-carousel-small-item-min-width, --mo-comp-carousel-small-item-max-width   a small item's narrowest and widest (px or rem)
-    --mo-comp-carousel-item-container-shape, --mo-comp-carousel-item-surface   a contained item's corners, and what is behind its image
+    --mo-comp-carousel-item-container-shape, --mo-comp-carousel-item-container-color   a contained item's corners, and what is behind its image
     --mo-comp-carousel-full-screen-radius   a full-screen one's items' corners on a phone
     --mo-comp-carousel-dot-size, --mo-comp-carousel-dot-colour, --mo-comp-carousel-dot-selected-width, --mo-comp-carousel-dot-selected-colour
 */

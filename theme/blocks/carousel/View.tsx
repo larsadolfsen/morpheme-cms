@@ -80,7 +80,7 @@ export default function CarouselBlock({ view, label }: { view: CarouselView; lab
   const { layout, header, items, more, top } = view;
   const rankOf = (i: number) => (top ? items.slice(0, i).filter((item) => item.media === 'image' && item.image).length : -1);
   const type: CardKind = cardKinds.find((k) => k === view.design) ?? 'outlined';
-  const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color}` : undefined;
+  const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color} mo-is-colored` : undefined;
   const hasCards = items.some((item) => item.card);
   const viewable = items.some(
     (item) => !item.card && !item.href && ((item.media === 'image' && item.image?.src) || (item.media === 'video' && item.video?.player)),
