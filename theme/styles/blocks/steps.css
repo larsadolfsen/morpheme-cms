@@ -16,7 +16,7 @@
     position: relative;
   }
   .mo-block-steps.mo-is-in-text {
-    margin-block: 2.5rem;
+    margin-block: var(--mo-comp-block-step-gap);
   }
   .mo-block-steps > :not(:last-child) {
     margin-bottom: var(--mo-comp-block-step-gap);
@@ -26,27 +26,27 @@
   .mo-block-steps__step:not(:last-child)::before {
     content: '';
     position: absolute;
-    top: 1.5rem;
-    bottom: calc(-1 * var(--mo-comp-block-step-gap) - 1.5rem);
-    inset-inline-start: 1.5rem;
-    width: 1px;
-    background: var(--mo-comp-block-line);
+    top: calc(var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    bottom: calc(-1 * var(--mo-comp-block-step-gap) - var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    inset-inline-start: calc(var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) / 2);
+    width: var(--mo-comp-divider-thickness, 1px);
+    background: var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
   .mo-block-steps__step {
     position: relative;
     display: flex;
-    gap: 1.25rem;
+    gap: var(--mo-comp-list-list-item-between-space, 0.75rem);
   }
   .mo-block-steps__step-number {
     position: relative;
     display: grid;
-    width: 3rem;
-    height: 3rem;
+    width: var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem);
+    height: var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem);
     flex-shrink: 0;
     place-items: center;
-    border-radius: var(--mo-sys-shape-corner-full);
-    background: var(--mo-comp-block-accent);
-    color: var(--mo-comp-block-on-accent);
+    border-radius: var(--mo-comp-list-list-item-leading-avatar-shape, var(--mo-sys-shape-corner-full));
+    background: var(--mo-comp-list-list-item-leading-avatar-color, var(--mo-comp-block-accent));
+    color: var(--mo-comp-list-list-item-leading-avatar-label-color, var(--mo-comp-block-on-accent));
     font-size: var(--mo-sys-typescale-title-medium-size);
     line-height: var(--mo-sys-typescale-title-medium-line-height);
     font-weight: var(--mo-sys-typescale-title-medium-weight);
@@ -55,17 +55,16 @@
   }
   /* The heading's first line is centred on the number: the body starts (number height - line height) / 2 down. */
   .mo-block-steps__step-body {
-    padding-top: calc((3rem - var(--mo-sys-typescale-title-large-line-height)) / 2);
+    padding-top: calc((var(--mo-comp-list-list-item-leading-avatar-size, 2.5rem) - var(--mo-sys-typescale-title-large-line-height)) / 2);
   }
   .mo-block-steps__step-title {
+    color: var(--mo-comp-list-list-item-label-text-color, inherit);
     font-size: var(--mo-sys-typescale-title-large-size);
     line-height: var(--mo-sys-typescale-title-large-line-height);
     font-weight: var(--mo-sys-typescale-title-large-weight);
     letter-spacing: var(--mo-sys-typescale-title-large-tracking);
   }
   .mo-block-steps__step-text {
-    margin-top: 0.375rem;
-    max-width: 50ch;
-    color: var(--mo-comp-block-muted);
+    color: var(--mo-comp-list-list-item-supporting-text-color, var(--mo-comp-block-muted));
   }
 }
