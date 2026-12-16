@@ -1922,3 +1922,43 @@ export function register(unit) {
   for (const w of [375, 768, 1280]) unit(`checkListColumns ${w}`, () => checkListColumns(w));
   for (const w of [375, 1280]) unit(`checkListsAndBlocks ${w}`, () => checkListsAndBlocks(w));
 }
+
+async function checkListDividerInset(width) {
+  const touch = width < 600;
+  for (const dir of ['ltr', 'rtl']) {
+    for (const scheme of ['light', 'dark']) {
+      const label = `${width}px ${dir} ${scheme} list divider inset`;
+      const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, colorScheme: scheme });
+      page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+      await openEditor(page, site);
+      await page.evaluate((d) => {
+        document.documentElement.dir = d;
+        location.hash = '#developer/parts/ui';
+      }, dir);
+      await page
+        .waitForSelector('ul.mo-list__dividers-inset', { timeout: 30_000 })
+        .catch(() => problems.push(`${label}: no inset list on the parts page`));
+      await page.waitForTimeout(300);
+      const lists = await page.evaluate(() =>
+        ['inset', 'middle-inset'].map((kind) => {
+          const ul = document.querySelector(`ul.mo-list__dividers-${kind}`);
+          const li = ul?.querySelectorAll(':scope > li')[1];
+          if (!li) return { kind, missing: true };
+          const line = getComputedStyle(li, '::before');
+          const rtl = getComputedStyle(ul).direction === 'rtl';
+          const box = li.getBoundingClientRect();
+          const left = parseFloat(rtl ? line.marginRight : line.marginLeft);
+          const right = parseFloat(rtl ? line.marginLeft : line.marginRight);
+          return { kind, rtl, start: left, end: right, width: box.width };
+        }),
+      );
+      for (const l of lists) {
+        if (l.missing) problems.push(`${label}: no ${l.kind} list item to measure`);
+        else if (l.rtl !== (dir === 'rtl')) problems.push(`${label}: the ${l.kind} list does not read ${dir}`);
+        else if (Math.abs(l.start - 16) > 1 || Math.abs(l.end - 24) > 1)
+          problems.push(`${label}: the ${l.kind} divider is ${l.start} px from the start and ${l.end} px from the end, not 16 and 24`);
+      }
+      await page.close();
+    }
+  }
+}
