@@ -35,7 +35,7 @@ The Search block, as JSON in the `data` column of its row:
 
 ## What search reads
 
-- **Pages, posts, and other items with a page:** only published ones that are public, like recipes or products. The Search block asks the storage gateway, with `list` and the visitor's words in `query`, and the gateway returns the results. The block never reaches the database itself, so a visitor never finds a draft or a private document
+- **Pages, posts, and other items with a page:** only published ones that are public, like recipes or products. The Search block asks the gateway's storage contract, with `list` and the visitor's words in `query`, and the gateway returns the results. The block never reaches the database itself, so a visitor never finds a draft or a private document
 - **Entries with an address:** an entry in a list on a published, public page, when its `item` has a `url` of its own. An entry without a `url` has nowhere to send the visitor, so search leaves it out. An entry that [refers to a page](../../develop/data-model.md#references) is found as that page, so a result never shows twice
 - **Fields:** each one's `name`, `description`, and `text`
 - **Results:** each match shows its `name` and `description`, and links to its `url`

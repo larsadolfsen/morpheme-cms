@@ -4,7 +4,7 @@ What a divider stores and reads: its names, values, and fields
 
 ## Entry
 
-Store this name and value exactly. The site, themes, and apps read it by this name, and the storage gateway stores it the same way on every service.
+Store this name and value exactly. The site, themes, and apps read it by this name, and the gateway's storage contract stores it the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |

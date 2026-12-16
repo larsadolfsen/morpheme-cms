@@ -23,7 +23,7 @@ A feature is built as small slices, each one pull request. The docs lead and the
 
 ## Example: the data model
 
-1. Storage foundation: the storage gateway, `morpheme setup` and a development SQLite database. No content moves.
+1. Storage foundation: the gateway's storage contract, `morpheme setup` and a development SQLite database. No content moves.
 2. `List` on the new model, still in files.
 3. All content moves to the database together, and the files are removed.
 
