@@ -56,7 +56,7 @@ A page template that can show the sidebar. The page's blocks fill the primary pa
 - [Parts of layout](parts-of-layout.md) and [Adaptive design](adaptive-design.md), the other pages of this section
 - [Scaffold](../scaffold/overview.md), [Grids and spacing](../grids-spacing/overview.md), and [Breakpoints](../breakpoints/overview.md), the parts a layout is made of
 - [Canonical layout examples](../canonical-examples/overview.md), the layouts to start from
-- [Templates](../../content-types.md#templates) and [Globals](../../content-types.md#globals), for what a page and the globals store
+- [Templates](../../../develop/content-types.md#templates) and [Globals](../../../develop/content-types.md#globals), for what a page and the globals store
 - [Layout overview](https://m3.material.io/foundations/layout/layout-overview) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

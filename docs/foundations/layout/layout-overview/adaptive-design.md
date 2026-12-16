@@ -63,7 +63,7 @@ A card whose media moves beside its text once its pane is wide enough:
 
 - [Layout overview](overview.md) and [Parts of layout](parts-of-layout.md), the other pages of this section
 - [Breakpoints](../breakpoints/overview.md), for the five sizes and the questions to ask at each
-- [Performance](../../performance.md), for sizes and loading
+- [Performance](../../../develop/performance.md), for sizes and loading
 - [Adaptive design](https://m3.material.io/foundations/layout/layout-overview/adaptive-design) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

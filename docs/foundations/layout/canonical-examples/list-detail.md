@@ -34,7 +34,7 @@ A list-detail layout pairs a list of items with the details of one item, and sho
 
 ## On a site
 
-A collection page is the list and an item page is the detail. They're separate pages with their own addresses, so a site shows one pane at a time at every breakpoint. A template places the collection and the item. See [Templates](../../content-types.md#templates).
+A collection page is the list and an item page is the detail. They're separate pages with their own addresses, so a site shows one pane at a time at every breakpoint. A template places the collection and the item. See [Templates](../../../develop/content-types.md#templates).
 
 ## Example
 
@@ -60,7 +60,7 @@ A collection page's list, and the item template it opens, as a link from each en
 
 - [Overview](overview.md), [Feed](feed.md), and [Supporting pane](supporting-pane.md), the other pages of this section
 - [Panes](../scaffold/panes.md), for single and two-pane layouts
-- [Data model](../../data-model.md#references), for an entry that points to a page
+- [Data model](../../../develop/data-model.md#references), for an entry that points to a page
 - [List-detail](https://m3.material.io/foundations/layout/canonical-examples/list-detail) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing

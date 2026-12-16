@@ -44,7 +44,7 @@ A `FilledCard` block with 2 entries, as JSON in the `data` column of its [row](d
 | Kind | Data | Changes into another block |
 | :--- | :--- | :--- |
 | Entries | An `ItemList` of `ListItem` entries, stored or read from a `source` | Yes, any Entries block into any other |
-| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](../foundations/data-model.md#page-text) | No |
+| Text | The page's own Markdown in `text`: headings, paragraphs, lists, and simple tables. See [Page text](data-model.md#page-text) | No |
 | Special | A schema.org type for its one purpose, like `Blog` for the blog block | No, only its layout |
 | Forms | An action, like `CommunicateAction`, with each field a `PropertyValueSpecification` | No |
 | Tools | An app's settings, like the cookie banner. They have no schema.org type, because settings aren't content | No |
@@ -82,7 +82,7 @@ Every entry is a `ListItem` with two parts: the `ListItem` says how the entry lo
 - **Page or post:** an entry about one holds only the page's `@id` in its `item`, so it always shows the page as it is now
 - **Type:** `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
 
-Every component reads these same fields. The [data model](../foundations/data-model.md#entries) describes each one and where each component shows it.
+Every component reads these same fields. The [data model](data-model.md#entries) describes each one and where each component shows it.
 
 ## Components
 
@@ -120,7 +120,7 @@ Each component shows the parts of an entry in its own places. A `-` means the co
 
 ## Read entries
 
-A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](../foundations/content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
+A block can read its entries from a content type, like the blog's posts or an app's recipes, or from one of its [collections](content-types.md#collections-categories-and-tags), instead of storing them. Such a block is a dynamic list. A `FilledCard` block that shows the 3 newest posts, as JSON in the `data` column of its row:
 
 ```json
 {
@@ -142,7 +142,7 @@ A `source` that starts with `page:` reads from the page the block is on, so one 
 
 | `source` | Entries |
 | :--- | :--- |
-| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](../foundations/content-types.md#table-of-contents) |
+| `page:headings` | The page's `h2` and `h3` headings, each a `ListItem` with its text as `name` and a link to the heading as `url`. See [Table of contents](content-types.md#table-of-contents) |
 | `page:related` | The items that share a tag or collection with this page's item, never the item itself, with the most shared first and the newest first among equals |
 | `site:sameAs` | The business's `sameAs` profiles, each a `ListItem` with the network's name as `name`, taken from the address, and the profile as `url`. A button group of icon buttons on this source is a row of social links, with each network's logo from an installed icon set |
 | `site:menu` | The site's `menu` global, with its levels. Only the expanded navigation rail reads it, as [a block](../components/navigation-rail/expanded.md#as-a-block) |
@@ -170,7 +170,7 @@ Each block names the templates it may be placed on, and a template can require a
 
 ## Read more
 
-- [Data model](../foundations/data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
+- [Data model](data-model.md), for every field of a block and an entry, the item types, and where each component shows each part
 - [Data](data.md), for how each block is stored as a row and how a site reads it
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org, for the types behind a block and its entries
 - [Cards](https://m3.material.io/components/cards), [Carousel](https://m3.material.io/components/carousel), and [Lists](https://m3.material.io/components/lists) in Material 3, for when to use each component and its variants

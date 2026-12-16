@@ -34,7 +34,7 @@ Every type shares `@id`, `name`, `description`, `image`, `url`, and `text`.
 
 ### More content types
 
-Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](../develop/apps.md#content-types-from-apps).
+Everything else with fields of its own, like recipes, events, or products, is a content type from an app: all the items of one schema.org type, from Morpheme's catalog of definitions. Its items can have pages at their own address, like `/recipes/vegan-lasagne/`. The CMS itself has no products. See [Content types from apps](apps.md#content-types-from-apps).
 
 ### Collections, categories, and tags
 
@@ -72,7 +72,7 @@ Every page is editable, including the pages that show one item. A template is a 
 - **Each item picks one:** an item's `template` refers to its template by `@id`. An item without one uses the default. A template that items use can't be deleted, and when it's archived, its items use the default
 - **Item fields:** blocks on an item template show that item's own fields, like a product's image and price. The item's own text, in `text`, shows where the template places it
 - **Sidebar:** a template with `sidebar: true` can show the [sidebar](../components/side-sheet/overview.md). Without it, the sidebar isn't shown on its pages, and the editor doesn't offer it there
-- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](../develop/blocks.md#where-a-block-may-go)
+- **Which blocks:** the editor offers only the blocks that may go on the template you edit. See [Where a block may go](blocks.md#where-a-block-may-go)
 
 ### Breadcrumbs
 
@@ -84,12 +84,12 @@ A `BreadcrumbList` block shows where a page sits in the site, like **Home › Re
 
 - **Shown as:** an ordered list of text buttons with a chevron icon between them, in a `nav` with `aria-label="Breadcrumb"`. The last entry is the page itself, plain text with `aria-current="page"`
 - **Compact:** only the parent, with a back arrow, like **‹ Recipes**
-- **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](../develop/data.md#json-ld)
+- **Same data as the JSON-LD:** the site writes the same entries as the page's `BreadcrumbList` in structured data. See [Data](data.md#json-ld)
 - **Where:** a new site's item templates and collection pages have it under the header. A writer adds it to any template, and it needs no settings
 
 ### Table of contents
 
-A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](../develop/blocks.md#sources-that-read-the-page-or-the-site).
+A table of contents is a list block with `source` set to `page:headings`, so it lists the `h2` and `h3` headings of the page it's on and links each to its heading. See [Sources that read the page](blocks.md#sources-that-read-the-page-or-the-site).
 
 ```json
 { "@type": "ItemList", "@id": "t6w2", "componentType": "StandardList", "source": "page:headings" }
@@ -176,7 +176,7 @@ The roles are made of permissions. Morpheme checks the permissions, not the role
 | `settings` | Change the site's settings and theme |
 | `apps` | Install, set up, and remove apps |
 | `accounts` | Add accounts, and give them roles |
-| `backups` | Make backups, and restore the site from one. See [Backups](../develop/backups.md) |
+| `backups` | Make backups, and restore the site from one. See [Backups](backups.md) |
 
 - **More roles:** come from an app, which can also limit a role to some content types, like a store app's `Product`
 - **Apps' own permissions:** an app can add permissions for what it adds, like a booking app's `bookings`
@@ -198,7 +198,7 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 | Promotions | `WebPageElement` | A short ID each, like `g6p1` | [Dialog](../components/dialog/overview.md) or [Bottom sheet](../components/bottom-sheet/overview.md) |
 
 - **Same format as a page:** the header, footer, and sidebar store their content in `text`, with blocks on lines of their own. See [Page text](data-model.md#page-text). The editor edits them like a page, and a button or a list of links is a block
-- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Breakpoints](layout/breakpoints/overview.md#header-footer-and-sidebar)
+- **Every window size:** the header, footer, and sidebar each have `breakpoints`, so the editor can change them at each window size. See [Breakpoints](../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar)
 - **One row each:** every global is a row, like a page, so it has drafts, publishing, and history. You can prepare a new menu and publish it when it's ready
 - **Fixed `@id`:** a site has one of each global, so its `@id` is its name, like `footer`, and the site finds it without a lookup. Promotions are the exception: a site can have several, so each has a short ID
 - **WP:** in `WPHeader`, `WPFooter`, and `WPSideBar`, WP means web page, not WordPress. They're schema.org's own names
@@ -320,12 +320,12 @@ A component without a place for the price keeps it but doesn't show it. A card n
 
 - [Data model](data-model.md), for blocks, entries, IDs, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `focusKeyword` and `relatedKeywords`
 - [Media](media.md), for `ImageObject` and `VideoObject`
-- [Blocks](../develop/blocks.md#where-each-part-shows), for where each component shows the price
+- [Blocks](blocks.md#where-each-part-shows), for where each component shows the price
 - [WebPage](https://schema.org/WebPage), [BlogPosting](https://schema.org/BlogPosting), [Product](https://schema.org/Product), and [Thing](https://schema.org/Thing) on schema.org
 
 ## What's missing
 
-- Later: a content type's [extra fields and subtypes](../develop/apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
+- Later: a content type's [extra fields and subtypes](apps.md#types-come-from-the-catalog). Products use Shopify's open Standard Product Taxonomy for their categories and each category's properties.
 
 ## Open questions
 

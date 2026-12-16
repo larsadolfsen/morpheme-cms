@@ -15,14 +15,16 @@
 - [Backups](develop/backups.md): The CMS makes and restores backups only through the backup interface, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 - [Apps](develop/apps.md): An app is a folder of code and data that adds blocks, settings, pages and editor parts to a Morpheme site without changing the CMS, and an app can declare an email sender, a media provider, a database or a backup destination
 - [CLI](develop/cli.md): The `morpheme` command sets up, runs, and checks a Morpheme site from its folder
+- [Data model](develop/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
+- [Content types](develop/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
+- [Media](develop/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
+- [Security](develop/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
+- [Performance](develop/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 
 ## Foundations
 
 - [Material 3](foundations/material-3.md): Morpheme's components, names, and tokens build on Material 3, and Morpheme's design is its own
 - [Design tokens](foundations/design-tokens.md): Morpheme's design tokens are CSS custom properties with Material 3's token names, `md.` changed to `--mo-`, and every theme fills the same names
-- [Data model](foundations/data-model.md): Morpheme stores all content as schema.org data, and most blocks on a page are a list of entries
-- [Content types](foundations/content-types.md): Each page, post, item of an app's content type, global, and entry's `item` has a schema.org type, and its fields use that type's names
-- [Media](foundations/media.md): Images and videos are blocks of their own, and each use of an image points to its media record by `@id`
 - [Layout overview](foundations/layout/layout-overview/overview.md): A page's layout arranges its bars, rails, and panes on a column grid that adapts at each breakpoint
 - [Layout overview: Parts of layout](foundations/layout/layout-overview/parts-of-layout.md): A layout is made of a window, a grid, a scaffold of bars, rails, and panes, and the way those panes are grouped and aligned
 - [Layout overview: Adaptive design](foundations/layout/layout-overview/adaptive-design.md): Adaptive design changes a layout's structure and components to fit the person, the device, and how the window is used
@@ -45,8 +47,6 @@
 - [Canonical layout examples: Supporting pane](foundations/layout/canonical-examples/supporting-pane.md): A supporting pane layout puts the main content in a primary pane and related content in a smaller pane that only means something beside it
 - [Bidirectionality and RTL](foundations/layout/bidirectionality-rtl.md): A layout works in left-to-right and right-to-left languages, by mirroring its order and using leading and trailing instead of left and right
 - [Accessibility](foundations/accessibility.md): The base theme meets WCAG 2.2 AA, and every other theme shows an accessibility rating on its theme page
-- [Security](foundations/security.md): Every site Morpheme builds sends the same security headers and a Content Security Policy of its own on each page, and keeps scripts away from sessions and stored content
-- [Performance](foundations/performance.md): Every page Morpheme builds shows its first image first, loads the rest later, and keeps scripts and fonts out of the way of the first paint
 - [Content design](foundations/content-design.md): Morpheme's interface is in English, and its texts live in one language file so that a translation can be added without touching code
 
 ## Styles

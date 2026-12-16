@@ -90,7 +90,7 @@ A block's `iconColor` gives an icon one of the site's color roles: `primary`, `s
 
 - [Themes](../develop/themes.md#icons), for a theme's own icons
 - [Apps](../develop/apps.md), for the Appstore and the deploy interface
-- [Data model](../foundations/data-model.md#deviations-from-schemaorg), for the `icon` and `iconColor` fields
+- [Data model](../develop/data-model.md#deviations-from-schemaorg), for the `icon` and `iconColor` fields
 - [Icons](https://m3.material.io/styles/icons/overview) in Material 3, for how to use icons
 - [Material Symbols](https://fonts.google.com/icons), for the names
 

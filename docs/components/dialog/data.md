@@ -8,7 +8,7 @@ A promotion is a `WebPageElement` global. Store these names and values exactly. 
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | A short ID from the editor, like `g1h2`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | How it opens: `BasicDialog`, `StandardBottomSheet`, or `ModalBottomSheet` |
@@ -19,7 +19,7 @@ A promotion is a `WebPageElement` global. Store these names and values exactly. 
 | `openOn` | Text | Yes | When it opens: `time`, `scroll`, `exit` as the visitor is about to leave, or `button` only when a button opens it |
 | `openAt` | Number | With `time` or `scroll` | With `time`, the seconds after the page opens. With `scroll`, how far down the page is scrolled, in percent |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) and [WebPageElement](https://schema.org/WebPageElement).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg) and [WebPageElement](https://schema.org/WebPageElement).
 
 ## Example
 
@@ -50,7 +50,7 @@ A promotion shown in a dialog, as JSON in the `data` column of its row:
 
 ## Fields
 
-A promotion is a `WebPageElement` global. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+A promotion is a `WebPageElement` global. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ A promotion is a `WebPageElement` global. [Content types](../../foundations/cont
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#globals), for promotions
+- [Content types](../../develop/content-types.md#globals), for promotions
 
 ## What's missing
 

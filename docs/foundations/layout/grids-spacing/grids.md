@@ -63,7 +63,7 @@ A block of cards that spans 4 columns, so it shows one per row on compact and tw
 
 - [Overview](overview.md), [Spacing](spacing.md), and [Density](density.md), the other pages of this section
 - [Breakpoints](../breakpoints/overview.md), for the five widths
-- [Media](../../media.md), for how `columnSpan` sets the sizes of an image
+- [Media](../../../develop/media.md), for how `columnSpan` sets the sizes of an image
 - [Grids](https://m3.material.io/foundations/layout/grids-spacing/grids) in Material 3, for usage advice and its Do and Don't pairs
 
 ## What's missing
