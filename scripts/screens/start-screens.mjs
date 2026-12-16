@@ -1286,57 +1286,28 @@ async function checkBuildProgress(width, outcome) {
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
   await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
-  const strip = page.locator('.mo-editor-build-progress');
-  await strip.waitFor({ timeout: 10_000 }).catch(async () => {
+  const publishing = page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: text.publishing });
+  await publishing.waitFor({ timeout: 10_000 }).catch(async () => {
     problems.push(
-      `${label}: no strip after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
+      `${label}: no publishing snackbar after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
     );
   });
-  if (!(await strip.count())) return page.close();
-  const state = () =>
-    strip.evaluate((el) => ({
-      step: el.dataset.step,
-      text: el.querySelector('p')?.textContent,
-      bar: el.querySelector('[role="progressbar"]')
-        ? {
-            name: el.querySelector('[role="progressbar"]').getAttribute('aria-label'),
-            now: el.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),
-          }
-        : null,
-      links: [...el.querySelectorAll('a[href]')].map((a) => [a.textContent, a.getAttribute('href')]),
-      buttons: [...el.querySelectorAll('button')].map((b) => b.textContent),
-      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 || el.scrollWidth > el.clientWidth + 1,
-    }));
-  const first = await state();
-  if (first.step !== 'publishing' || first.text !== text.publishing)
-    problems.push(`${label}: first the strip says "${first.text}" (${first.step}), not "${text.publishing}"`);
-  if (!first.bar || first.bar.name !== text.label || first.bar.now !== null)
-    problems.push(
-      `${label}: while publishing the progress bar is ${JSON.stringify(first.bar)}, not an indeterminate one named "${text.label}"`,
-    );
-  if (first.wide) problems.push(`${label}: the strip scrolls the page sideways`);
-  const step = outcome === 'live' ? 'live' : 'not-live';
-  await page.waitForSelector(`.mo-editor-build-progress[data-step="${step}"]`, { timeout: 30_000 }).catch(() => {});
-  const last = await state();
-  if (last.step !== step) problems.push(`${label}: after the build the strip is "${last.step}", not ${step}`);
-  else if (outcome === 'live') {
-    if (last.text !== text.live || last.bar?.now !== '100')
-      problems.push(`${label}: Live shows "${last.text}" and bar ${JSON.stringify(last.bar)}`);
-    await page
-      .waitForSelector('.mo-editor-build-progress', { state: 'detached', timeout: 10_000 })
-      .catch(() => problems.push(`${label}: Live does not go away by itself`));
-  } else {
-    if (last.text !== text.notLive) problems.push(`${label}: Not live says "${last.text}"`);
-    if (last.bar) problems.push(`${label}: Not live still shows a progress bar`);
-    if (!last.links.some(([name, href]) => name === text.seeBuild && /\/commit\/saved-commit\/checks$/.test(href)))
-      problems.push(`${label}: no "${text.seeBuild}" link to the build's checks (${JSON.stringify(last.links)})`);
-    if (!last.buttons.includes(text.dismiss)) problems.push(`${label}: no ${text.dismiss} button`);
-    if (last.wide) problems.push(`${label}: Not live scrolls the page sideways`);
-    await strip.getByRole('button', { name: text.dismiss, exact: true }).click();
-    await page
-      .waitForSelector('.mo-editor-build-progress', { state: 'detached', timeout: 3000 })
-      .catch(() => problems.push(`${label}: ${text.dismiss} does not close the strip`));
-  }
+  if (!(await publishing.count())) return page.close();
+  const bar = await publishing.locator('[role="progressbar"]').evaluate((el) => ({
+    name: el.getAttribute('aria-label'),
+    now: el.getAttribute('aria-valuenow'),
+  }));
+  if (bar.name !== text.label || bar.now !== null)
+    problems.push(`${label}: while publishing the progress bar is ${JSON.stringify(bar)}, not an indeterminate one named "${text.label}"`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1))
+    problems.push(`${label}: the publishing snackbar scrolls the page sideways`);
+  const result = page.locator('.mo-snackbar__stack .mo-snackbar', {
+    hasText: outcome === 'live' ? /has been updated/ : /wasn’t updated/,
+  });
+  await result.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no message after the build for ${outcome}`));
+  if (await publishing.count()) problems.push(`${label}: the publishing snackbar stays after the build`);
+  if (outcome === 'failed' && !(await result.locator('a[href="#status"]').count()))
+    problems.push(`${label}: the failure message has no link to System status`);
   await page.close();
 }
 

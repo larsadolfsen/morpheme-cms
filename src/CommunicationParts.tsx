@@ -234,6 +234,9 @@ export default function CommunicationParts() {
             <Group label={eg(7)} flat>
               <SiteSnackbar text={say.preview} links={say.links.map((text) => ({ text, href: '' }))} />
             </Group>
+            <Group label={eg(8)} flat>
+              <SiteSnackbar text={say.uploading} progress={say.uploading} />
+            </Group>
           </div>
         </Preview>
       </Part>

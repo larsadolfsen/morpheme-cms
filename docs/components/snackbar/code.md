@@ -40,6 +40,15 @@ snackbar.showPopover();
 document.ariaNotify('Page published. Actions available');
 ```
 
+A snackbar for a task that is still running holds a [linear progress indicator](../progress-indicator/linear.md) along its lower edge, and stays until the task is done:
+
+```html
+<div class="mo-snackbar" popover="manual">
+  <p class="mo-snackbar__supporting-text">Saved. Publishing to the website.</p>
+  <progress class="mo-progress-indicator mo-is-linear mo-snackbar__progress" aria-label="Publishing your changes to the website"></progress>
+</div>
+```
+
 A snackbar doesn't show while a modal dialog is open, and shows when the dialog closes. Its action repeats one that is always available elsewhere.
 
 ## Tokens

@@ -60,6 +60,21 @@
     user-select: none;
     touch-action: pan-y;
   }
+  .mo-snackbar:has(> .mo-snackbar__progress) {
+    position: relative;
+    overflow: hidden;
+    padding-block-end: calc(var(--mo-comp-snackbar-padding-block, 0.75rem) + 0.25rem);
+  }
+  .mo-snackbar__progress {
+    --mo-comp-progress-indicator-linear-active-indicator-thickness: 0.25rem;
+    --mo-comp-linear-progress-indicator-active: var(--mo-sys-color-inverse-primary);
+    --mo-comp-linear-progress-indicator-track: transparent;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    width: auto;
+    border-radius: 0;
+  }
   .mo-snackbar__link {
     display: inline-flex;
     align-items: center;
