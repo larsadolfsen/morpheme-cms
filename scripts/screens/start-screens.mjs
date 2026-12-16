@@ -1286,26 +1286,33 @@ async function checkBuildProgress(width, outcome) {
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
   await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
-  const publishing = page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: text.publishing });
-  await publishing.waitFor({ timeout: 10_000 }).catch(async () => {
-    problems.push(
-      `${label}: no publishing snackbar after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
-    );
-  });
-  if (!(await publishing.count())) return page.close();
-  const bar = await publishing.locator('[role="progressbar"]').evaluate((el) => ({
+  const bar = page.locator('.mo-top-app-bar > [role="progressbar"]');
+  await bar
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(async () => {
+      problems.push(
+        `${label}: no progress bar on the top bar after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
+      );
+    });
+  if (!(await bar.count())) return page.close();
+  const shown = await bar.first().evaluate((el) => ({
     name: el.getAttribute('aria-label'),
     now: el.getAttribute('aria-valuenow'),
+    edge: Math.round(el.getBoundingClientRect().bottom - el.closest('.mo-top-app-bar').getBoundingClientRect().bottom),
   }));
-  if (bar.name !== text.label || bar.now !== null)
-    problems.push(`${label}: while publishing the progress bar is ${JSON.stringify(bar)}, not an indeterminate one named "${text.label}"`);
+  if (shown.name !== text.label || shown.now !== null)
+    problems.push(
+      `${label}: while publishing the progress bar is ${JSON.stringify(shown)}, not an indeterminate one named "${text.label}"`,
+    );
+  if (shown.edge > 1) problems.push(`${label}: the progress bar is not on the lower edge of the top bar (${shown.edge}px below it)`);
   if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1))
-    problems.push(`${label}: the publishing snackbar scrolls the page sideways`);
+    problems.push(`${label}: the progress bar scrolls the page sideways`);
   const result = page.locator('.mo-snackbar__stack .mo-snackbar', {
     hasText: outcome === 'live' ? /has been updated/ : /wasn’t updated/,
   });
   await result.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no message after the build for ${outcome}`));
-  if (await publishing.count()) problems.push(`${label}: the publishing snackbar stays after the build`);
+  if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
   if (outcome === 'failed' && !(await result.locator('a[href="#status"]').count()))
     problems.push(`${label}: the failure message has no link to System status`);
   await page.close();

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
 export type TopAppBarKind = 'search' | 'small' | 'medium-flexible' | 'large-flexible';
 export type TopAppBarAlign = 'start' | 'center';
@@ -26,6 +27,7 @@ export default function TopAppBar({
   trailing,
   search,
   collapsed,
+  progress,
   className,
   children,
   ...rest
@@ -39,6 +41,7 @@ export default function TopAppBar({
   trailing?: ReactNode;
   search?: ReactNode;
   collapsed?: boolean;
+  progress?: string;
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
@@ -62,6 +65,7 @@ export default function TopAppBar({
           )}
       {kind && trailing && <div className="mo-top-app-bar__trailing">{trailing}</div>}
       {children}
+      {progress && <LinearProgressIndicator label={progress} className="mo-top-app-bar__progress" />}
     </header>
   );
 }

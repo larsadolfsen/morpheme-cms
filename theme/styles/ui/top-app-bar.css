@@ -32,6 +32,32 @@
       border-color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
   }
+  :where(.mo-top-app-bar):has(> .mo-top-app-bar__progress) {
+    position: relative;
+  }
+  .mo-top-app-bar > .mo-top-app-bar__progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    width: auto;
+    border-radius: 0;
+  }
+  .mo-top-app-bar__reading {
+    animation-name: top-app-bar-reading;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    transition: none;
+  }
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__active,
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__track {
+    transition: none;
+  }
+  @supports not (animation-timeline: scroll()) {
+    .mo-top-app-bar__reading {
+      display: none;
+    }
+  }
   .mo-top-app-bar[data-stuck] {
     border-color: var(--mo-comp-top-app-bar-stuck-line, color-mix(in oklab, var(--mo-sys-color-outline-variant) 60%, transparent));
     background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));
@@ -164,5 +190,18 @@
   .mo-top-app-bar:is(:where(.mo-top-app-bar).mo-is-medium-flexible, :where(.mo-top-app-bar).mo-is-large-flexible)[data-collapsed] {
     grid-template-rows: auto;
     grid-template-areas: 'leading headline trailing';
+  }
+}
+@property --mo-comp-progress-indicator-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes top-app-bar-reading {
+  from {
+    --mo-comp-progress-indicator-progress: 0;
+  }
+  to {
+    --mo-comp-progress-indicator-progress: 1;
   }
 }

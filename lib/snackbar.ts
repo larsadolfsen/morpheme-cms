@@ -17,26 +17,21 @@ let stack: HTMLDivElement | undefined;
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const working = (text: string) => text.endsWith('…');
 
-export function snackbar(next: SnackbarMessage | null): (() => void) | undefined {
+export function snackbar(next: SnackbarMessage | null) {
   stack ??= Object.assign(document.createElement('div'), { className: 'mo-snackbar__stack' });
   stack.popover = 'manual';
   if (!stack.isConnected) document.body.append(stack);
   for (const el of stack.querySelectorAll<HTMLElement>('.mo-snackbar')) {
-    if ('stays' in el.dataset) continue;
     if (!working(el.dataset.text!) && el.dataset.text !== next?.text) continue;
     if (next) el.remove();
     else leave(stack, el);
   }
-  if (!next) {
-    if (!stack.childElementCount) stack.remove();
-    return;
-  }
-  const dismiss = show(stack, next);
+  if (!next) return stack.childElementCount ? undefined : stack.remove();
+  show(stack, next);
   if (stack.showPopover) {
     if (stack.matches(':popover-open')) stack.hidePopover();
     stack.showPopover();
   }
-  return dismiss;
 }
 
 function leave(stack: HTMLDivElement, el: HTMLElement) {
@@ -49,10 +44,9 @@ function leave(stack: HTMLDivElement, el: HTMLElement) {
   });
 }
 
-function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: SnackbarMessage): () => void {
+function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: SnackbarMessage) {
   const el = element ?? document.createElement('p');
   el.dataset.text = text;
-  if (ms === 0) el.dataset.stays = '';
   if (!element) {
     el.className = 'mo-snackbar';
     el.append(text);
@@ -145,5 +139,4 @@ function show(stack: HTMLDivElement, { text, error, links = [], ms, element }: S
     },
     true,
   );
-  return remove;
 }

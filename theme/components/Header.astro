@@ -15,6 +15,7 @@ import Logo from '@theme/components/Logo.astro';
 import Container from '@theme/components/Container.astro';
 import MobileNav from '@theme/components/MobileNav.astro';
 import { topAppBarClass } from '@theme/ui/TopAppBar';
+import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import HeaderCta from '@theme/components/HeaderCta';
 import { headerMenuClass } from '@theme/components/headerParts';
@@ -119,6 +120,9 @@ const menuProps = {
       </div>
     )}
   </Container>
+  {header.readingProgress && (
+    <LinearProgressIndicator label="" aria-hidden="true" className="mo-top-app-bar__progress mo-top-app-bar__reading" />
+  )}
   <MobileNav />
 </header>
 <script is:inline>

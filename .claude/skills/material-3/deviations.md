@@ -26,14 +26,6 @@ Components: card, carousel, full-screen dialog.
 | :--- | :--- | :--- |
 | No lightbox or image viewer | A full-screen dialog opened from a card or carousel image with `lightbox: true`, with a close icon button, previous and next icon buttons, and a count | Galleries are a common pattern on sites, and the parts are Material 3's: the full-screen dialog and icon buttons |
 
-## Snackbar with a progress indicator
-
-Components: snackbar, linear progress indicator.
-
-| Material 3 | Morpheme | Why |
-| :--- | :--- | :--- |
-| A snackbar holds a message and an action | A snackbar can hold a linear progress indicator on its lower edge and stays until the task is done | Lars: the editor shows the wait for a site to publish in a snackbar, and a linear indicator sits on the edge of what it belongs to |
-
 ## Tabs in the navigation rail
 
 Components: navigation rail, tabs.

@@ -3,7 +3,6 @@ import { Svg } from '@morphemecms/cms/src/icon';
 import { Link } from '@morphemecms/cms/src/standard/view';
 import Button from '@theme/ui/Button';
 import IconButton from '@theme/ui/IconButton';
-import { LinearProgressIndicator } from '@theme/ui/ProgressIndicator';
 
 export type SnackbarLink = { text: string; href: string };
 export type SnackbarAction = { label: string; href?: string } & Record<string, unknown>;
@@ -17,7 +16,6 @@ export default function Snackbar({
   longerAction,
   closeLabel,
   error,
-  progress,
   className,
   ...rest
 }: {
@@ -27,7 +25,6 @@ export default function Snackbar({
   longerAction?: boolean;
   closeLabel?: string;
   error?: boolean;
-  progress?: string;
   className?: string;
 } & Record<string, unknown>) {
   const { label, ...actionRest } = action ?? { label: '' };
@@ -55,7 +52,6 @@ export default function Snackbar({
           {closeLabel && <IconButton icon="close" label={closeLabel} className="mo-snackbar__close" data-snackbar-close="" />}
         </div>
       )}
-      {progress && <LinearProgressIndicator label={progress} className="mo-snackbar__progress" />}
     </div>
   );
 }

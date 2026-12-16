@@ -146,7 +146,6 @@ import { useMenuOpen } from './menuOpen';
 import { MainMenu } from './MainMenu';
 import { CommandPalette } from './CommandPalette';
 import { TopBarLayout } from './topBarSlot';
-import BuildProgress from './BuildProgress';
 import { rememberEdit } from './startStorage';
 import { bulkDeletion } from './bulkDelete.mjs';
 import { Ask, ask } from './ask';
@@ -662,7 +661,6 @@ function Editor() {
                 {t.app.cannotSave(user.login)}
               </SiteCard>
             )}
-            <BuildProgress />
           </>
         }
       >
