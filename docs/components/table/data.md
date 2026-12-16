@@ -105,7 +105,7 @@ A data table fills the row and doesn't use `columnSpan`. It keeps the value. See
 
 ## Switch to cards
 
-A data table, a list, and cards read the same entries, so changing `componentType` from `DataTable` to a card type, like `FilledCard`, shows the same entries as cards. Each entry keeps its own `name`, `description`, `offers`, and `additionalProperty`, and a data table only turns them into columns: the header of an extra column is the `name` of its `additionalProperty`, and the header of the first column is `firstColumnHeader`, the only label the entries don't hold. A column's data type is the type of its `value`: a JSON number is a number, a string is text.
+A data table, a list, and cards read the same entries, so changing `componentType` from `DataTable` to a card type, like `FilledCard`, shows the same entries as cards. Each entry keeps all its own data, `name`, `description`, `offers`, and `additionalProperty`, and each display shows only the fields it needs, so a card needn't show an extra column. A data table turns them into columns: the header of an extra column is the `name` of its `additionalProperty`, and the header of the first column is `firstColumnHeader`, the only label the entries don't hold. A column's data type is the type of its `value`: a JSON number is a number, a string is text.
 
 ## Extra columns
 
