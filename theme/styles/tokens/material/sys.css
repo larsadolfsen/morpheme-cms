@@ -19,9 +19,9 @@
   --mo-sys-density-base: 0;
 }
 :root,
-:is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary, :where(.mo-text-section).mo-is-tertiary, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
-.mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'], [data-section-picture]:not([data-section-color])) {
+.mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* State layers: on-surface (or primary) over the element, at M3's state opacities (hover 0.08, pressed 0.1; tokens/ui/ref.css). */
   --mo-sys-state-hover-state-layer-color: color-mix(
     in srgb,
@@ -104,8 +104,8 @@
 }
 /* A card in a section on a colour keeps the page's surface pair: its container, its text and its icon are the page's roles, read where the section is
    (not in it, where the remap above has changed them). A container colour on the card itself (containerColor) is a matching pair of its own. */
-:where(.mo-text-section):is(.mo-is-primary, .mo-is-secondary, .mo-is-tertiary),
-.mo-editor-text .ProseMirror:has(> :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'])) {
+:where(.mo-text-section).mo-is-colored,
+.mo-editor-text .ProseMirror:has(> :is([data-section-color]:not(:where([data-section-color='surface'])))) {
   --mo-comp-elevated-card-container-color: var(--mo-sys-color-surface-container-low);
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
   --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface);
@@ -117,13 +117,13 @@
 }
 /* The card's own text, muted text and accent take those roles, unless the card has a colour pair of its own (a cards block on Primary, Secondary or
    Tertiary). */
-:where(.mo-text-section):is(.mo-is-primary, .mo-is-secondary, .mo-is-tertiary)
+:where(.mo-text-section).mo-is-colored
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(
     :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary) *
   ),
 .mo-editor-text
   .ProseMirror
-  > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary'])
+  > :is([data-section-color]:not(:where([data-section-color='surface'])))
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(
     :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary) *
   ) {

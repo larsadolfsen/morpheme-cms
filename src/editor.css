@@ -287,7 +287,7 @@
   background: var(--mo-comp-block-surface);
 }
 
-.mo-editor-text .ProseMirror > :is([data-section-color='primary'], [data-section-color='secondary'], [data-section-color='tertiary']) {
+.mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface']))) {
   --mo-comp-prose-body: var(--mo-sys-section-on);
   --mo-comp-prose-headings: var(--mo-sys-section-on);
   --mo-comp-prose-bold: var(--mo-sys-section-on);
