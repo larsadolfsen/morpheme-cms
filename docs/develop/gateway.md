@@ -95,8 +95,9 @@ It returns the same shape every time:
 - **Hosts are declared:** an app lists the hosts its server code may call in `hosts` in `app.json`. A call to any other host returns `denied`
 - **Connectors only:** only an app with the role `connector` has `hosts`. A plugin has no outside access. See [Roles](apps.md#roles)
 - **The browser is separate:** the hosts a visitor's browser may load from are the app's `csp`, and a browser never calls the gateway
-- **Time and size:** a call has a time limit and a size limit for its body and its answer, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call
-- **No redirect off the host:** the gateway follows no redirect to a host the app didn't declare
+- **Time and size:** a call times out after 10 seconds, and its body and its answer are each at most 1 MiB, so a slow or large answer can't hold the site's Worker. A longer job is a task the app schedules, not one long call
+- **Rate:** an app may make 60 calls a minute to each host. The count is kept in memory by each running copy of the site's server code, so a site that runs many copies allows more in total
+- **No redirect off the host:** the gateway follows a redirect only on the same host, up to three times, and returns `denied` for any other
 
 ## Providers are apps
 
@@ -122,7 +123,8 @@ Morpheme keeps no code for any provider. Where a contract needs one, a developer
 
 ## What's missing
 
-- The values of the time limit, the size limit, and each app's rate limit.
+- A rate limit that is counted across every running copy of the site's server code, which needs the storage contract.
+- Where the editor sets an app's secret. Today a `PUT` to `/api/apps/<id>/secrets/<name>` does it, and the editor has no form for it yet.
 - Signing other than a bearer token, like OAuth 2 refresh and request signatures, for `gateway.api.fetch`.
 - Streaming bodies and uploads larger than the size limit.
 - How `gateway.api.fetch` answers an app's request for a connector's MCP server.

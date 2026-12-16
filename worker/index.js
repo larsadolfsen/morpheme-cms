@@ -1,6 +1,6 @@
 import * as siteWorker from '@site/worker';
 import { config } from '@site/config';
-import { apps, appTexts, appWorkers, moved, oldAddresses as map, standard } from '@site/worker';
+import { apps, appGateway, appTexts, appWorkers, moved, oldAddresses as map, standard } from '@site/worker';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
 import { handleOAuth } from './oauth.js';
 import { handleMcpOAuth } from './mcp-oauth.js';
@@ -28,6 +28,8 @@ import { commitFiles, readFiles } from './github.js';
 import { handlePush, notifyAll, waitForBuilds } from './push.js';
 import { dailyCheck, handleCms, watchUpdate } from './cms-update.js';
 import { postRelease } from './release-post.js';
+import { configureGateway } from '../lib/gateway.mjs';
+import { forgetAppSecrets, handleAppSecrets, secretOf } from './app-secrets.js';
 
 const STAGING = /\.workers\.dev$/i;
 const EACH_MINUTE = '* * * * *';
@@ -36,15 +38,32 @@ const active = activeOf(readAppsFile(JSON.stringify(apps)));
 const installed = Object.fromEntries(Object.entries(appWorkers).filter(([id]) => active.includes(id)));
 const appMcp = Object.fromEntries(Object.entries(siteWorker.appMcp ?? {}).filter(([id]) => active.includes(id)));
 const appMedia = Object.fromEntries(Object.entries(siteWorker.appMedia ?? {}).filter(([id]) => active.includes(id)));
-const tools = (app, ctx) => ({
+const appAccess = Object.fromEntries(
+  Object.entries(appGateway)
+    .filter(([id]) => active.includes(id))
+    .map(([id, declared]) => [id, { hosts: declared.hosts, secrets: declared.secrets }]),
+);
+const gateway = configureGateway({ apps: appAccess, secretOf: (app, name, env) => secretOf(env, app, name) });
+const secrets = Object.fromEntries(Object.entries(appAccess).map(([id, declared]) => [id, declared.secrets]));
+const BINDINGS = { browser: 'BROWSER' };
+
+const tools = (app, env, ctx) => ({
   mayEdit,
   json,
   github: {
-    read: async (env, paths, as) => readFiles(env, paths, ctx, as && (await signedIn(as))),
-    commit: async (env, head, headline, files, as) => commitFiles(env, head, headline, files, ctx, as && (await signedIn(as))),
+    read: async (paths, as) => readFiles(env, paths, ctx, as && (await signedIn(as))),
+    commit: async (head, headline, files, as) => commitFiles(env, head, headline, files, ctx, as && (await signedIn(as))),
   },
-  mcp: { call: (env, tool, args) => callTool(env, app, appMcp[app], tool, args) },
-  notify: (env, n) => notifyAll(env, { ...n, type: `${app}/${n.type}` }, appTexts[app]),
+  mcp: { call: (tool, args) => callTool(env, app, appMcp[app], tool, args) },
+  notify: (n) => notifyAll(env, { ...n, type: `${app}/${n.type}` }, appTexts[app]),
+});
+
+const contextOf = (app, env, ctx) => ({
+  waitUntil: (promise) => ctx.waitUntil(promise),
+  tools: tools(app, env, ctx),
+  capabilities: Object.fromEntries(
+    (appGateway[app]?.capabilities ?? []).flatMap((name) => (env[BINDINGS[name]] ? [[name, env[BINDINGS[name]]]] : [])),
+  ),
 });
 
 async function signedIn(request) {
@@ -57,7 +76,7 @@ function appAnswer(request, url, env, ctx) {
   const id = /^\/api\/([\w-]+)(?:\/|$)/.exec(url.pathname)?.[1];
   if (!id || !(id in appWorkers)) return undefined;
   const app = installed[id];
-  return app?.fetch ? app.fetch(request, env, ctx, tools(id, ctx)) : json({ error: 'not installed' }, 404);
+  return app?.fetch ? gateway.runAs(id, env, () => app.fetch(request, contextOf(id, env, ctx))) : json({ error: 'not installed' }, 404);
 }
 
 const shownAt = (pages) => ({ [pages.front]: '/', [pages.blog]: '/blog/' });
@@ -127,6 +146,8 @@ export default {
     if (url.pathname === '/api/dashboard') return handleDashboard(request, env);
     if (url.pathname === '/api/settings') return handleSettings(request, env);
     if (url.pathname === '/api/apps/problems') return handleAppProblems(request, env, mayEdit);
+    const secret = await handleAppSecrets(request, env, secrets, mayEdit);
+    if (secret) return secret;
     if (url.pathname === '/api/autosave' || url.pathname === '/api/autosave/flush') return handleAutosave(request, env, ctx);
     if (url.pathname === '/api/r2') return handleR2(request, env);
     if (url.pathname === '/api/plan') return handlePlan(request, env);
@@ -170,7 +191,10 @@ export default {
         forgetOldConsents(env),
         forgetUninstalled(env, appMcp),
         forgetProviderKeys(env, appMedia),
-        ...Object.entries(installed).map(([id, app]) => app.scheduled?.(env, ctx, tools(id, ctx))),
+        forgetAppSecrets(env, appAccess),
+        ...Object.entries(installed).map(
+          ([id, app]) => app.scheduled && gateway.runAs(id, env, () => app.scheduled(contextOf(id, env, ctx))),
+        ),
       ]),
     );
   },

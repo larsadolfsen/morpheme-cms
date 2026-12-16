@@ -52,7 +52,7 @@ describe('onward and redirectFor with the table', () => {
     writeFileSync(join(dir, 'config.js'), "export const config = { repo: { owner: 'o', name: 'n', branch: 'main' } };");
     writeFileSync(
       join(dir, 'worker.js'),
-      `export const apps = [], appTexts = {}, appWorkers = {}, contact = {};
+      `export const apps = [], appGateway = {}, appTexts = {}, appWorkers = {}, contact = {};
        export const standard = { front: '/home/', blog: '/journal/' };
        export const moved = { '/old/': '/blog/kategori/x/', '/old-two/': '/old/', '/old-hash/': '/ny/a/#part', '/old-front/': '/home/' };  // language-ok: an old public address
        export const oldAddresses = { ids: { 7: '/blog/kategori/seven/' }, paths: { '/wp/': '/ny/wp/' } };`,
