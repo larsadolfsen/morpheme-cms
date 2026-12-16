@@ -135,34 +135,12 @@
     );
   }
 }
-/* Dividers: none, or in from where the items' text starts (inset: after what leads the item below the line), or in
-     from both sides (middle-inset, the theme's divider's inset). */
+/* The inset of a list's inset and middle-inset dividers (M3 Lists, Specs: "Divider inset left padding 16dp", "Divider inset right padding 24dp"):
+     from the list's start edge and from its end edge. */
 @layer components {
-  .mo-list > li {
-    --mo-comp-list-item-leading-room: 0px;
-  }
-}
-@layer components {
-  .mo-list > li:has(> * > :is(.mo-list__item-leading, .mo-list__item-control:first-child)) {
-    --mo-comp-list-item-leading-room: calc(
-      var(--mo-comp-list-item-leading-size, var(--mo-comp-list-item-icon-size, 1.25rem)) +
-        var(--mo-comp-list-list-item-between-space, 1.5rem)
-    );
-  }
-}
-@layer components {
-  .mo-list > li:has(> * > .mo-list__item-leading-avatar) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-avatar-size, 2.5rem);
-  }
-}
-@layer components {
-  .mo-list > li:has(> * > .mo-list__item-leading-image) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-image-size, 3.5rem);
-  }
-}
-@layer components {
-  .mo-list > li:has(> * > .mo-list__item-leading-video) {
-    --mo-comp-list-item-leading-size: var(--mo-comp-list-item-video-width, 7.125rem);
+  :root {
+    --mo-comp-list-item-inset-start: 1rem;
+    --mo-comp-list-item-inset-end: 1.5rem;
   }
 }
 @layer components {

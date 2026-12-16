@@ -102,6 +102,7 @@ const textClass = side ? 'mo-prose mo-page__text mo-has-side' : 'mo-prose mo-pag
   noindex={hiddenFromSearch(page.data)}
   nofollow={nofollowLinks(page.data)}
   image={image?.src}
+  hero={Boolean(image)}
   imageAlt={image?.alt}
   images={picturesOf(page.body)}
   shareImage={page.data.shareImage}

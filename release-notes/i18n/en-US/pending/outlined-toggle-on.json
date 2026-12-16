@@ -1,0 +1,6 @@
+{
+  "id": "outlined-toggle-on",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "An outlined toggle button that is on is dark with light text, as in Material 3"
+}

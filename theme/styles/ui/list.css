@@ -1,6 +1,6 @@
 /*
   Lists (List.tsx, listClass, listClasses, listItemClass; m3.material.io/components/lists): .mo-list (a <ul>, a line
-  between its items; .mo-list__dividers-inset from where the text starts, .mo-list__dividers-middle-inset in from both sides,
+  between its items; .mo-list__dividers-inset and .mo-list__dividers-middle-inset in 16 dp from the start and 24 dp from the end (M3 Lists, Specs),
   .mo-list__dividers-none without), .mo-list__segmented (M3 Expressive: each item on its own surface); each item's container a
   .mo-list__item-container (an <a> when it links, a <button> when it is
   tapped, else a <div>; not .list-item, which is Tailwind's display: list-item)
@@ -31,7 +31,7 @@
     --mo-comp-list-list-item-selected-container-color, --mo-comp-list-list-item-selected-label-text-color, --mo-comp-list-item-disabled-opacity
     --mo-comp-list-list-item-leading-icon-color, --mo-comp-list-item-leading-icon-selected-color (ListItemLeadingIcon's `selected`)
     --mo-comp-list-item-icon-size   the icons that lead and trail an item
-    --mo-comp-list-item-leading-size (what leads an item of its own, for an inset divider)
+    --mo-comp-list-item-inset-start, --mo-comp-list-item-inset-end   the inset dividers' distance from the list's start and end edge
     --mo-comp-avatar-size (the avatar's own tokens: avatar.css), --mo-comp-list-item-image-size,
     --mo-comp-list-item-image-radius, --mo-comp-list-item-video-width, --mo-comp-list-item-video-height   the leading kinds
     --mo-comp-list-segmented-gap, --mo-comp-list-segmented-radius (the list's corners), --mo-comp-list-segmented-inner-radius,
@@ -605,11 +605,8 @@
     display: block;
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
-  .mo-list__dividers-inset > li + li::before {
-    margin-inline-start: calc(var(--mo-comp-list-list-item-leading-space, 0px) + var(--mo-comp-list-item-leading-room));
-  }
-  .mo-list__dividers-middle-inset > li + li::before {
-    margin-inline: var(--mo-comp-divider-inset, 1rem) var(--mo-comp-list-item-inset-end, var(--mo-comp-divider-inset, 1rem));
+  :is(.mo-list__dividers-inset, .mo-list__dividers-middle-inset) > li + li::before {
+    margin-inline: var(--mo-comp-list-item-inset-start) var(--mo-comp-list-item-inset-end);
   }
 
   /* Segmented (M3 Expressive): each item (its <li>) on its own surface, a small gap between them, the list's corners

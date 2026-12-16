@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { cropStyle, splitPicture } from '@morphemecms/cms/lib/crop.mjs';
+import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
 import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
 import { config } from './siteConfig.mjs';
@@ -63,13 +64,6 @@ export function responsive(src) {
   return { srcset, width: info.width, height: info.height };
 }
 
-export const placeholderOf = (src) => load()[src]?.blur;
-
-export const previewCss = (src) => {
-  const blur = placeholderOf(src);
-  return blur ? `background-image:url(${blur});background-size:cover;background-position:center` : '';
-};
-
 const scaled = (sizes, scale) =>
   scale === 1
     ? sizes
@@ -108,15 +102,20 @@ export function rehypeResponsiveImages({ sizes, eagerFirst = true }) {
         if (first) {
           node.properties.loading = 'eager';
           node.properties.fetchpriority = 'high';
+          node.properties.id = 'mo-hero';
           first = false;
         } else node.properties.loading ??= 'lazy';
         node.properties.decoding ??= 'async';
-        node.properties.style = [cut?.img, previewCss(src)].filter(Boolean).join(';') || node.properties.style;
-        if (cut?.box && parent)
+        node.properties.style = cut?.img || node.properties.style;
+        const frame = cut?.box ? frameOf({ className: 'mo-site-picture__crop', sized: false }) : frameOf({ width, height });
+        if (frame && parent)
           parent.children[index] = {
             type: ELEMENT,
             tagName: 'span',
-            properties: { className: ['mo-site-picture__crop'], style: cut.box },
+            properties: {
+              className: frame.className.split(' '),
+              style: cut?.box ?? (frame.aspectRatio ? `aspect-ratio: ${frame.aspectRatio}` : undefined),
+            },
             children: [node],
           };
       }

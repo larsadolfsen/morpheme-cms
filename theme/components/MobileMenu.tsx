@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { animate } from 'motion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { motionSpring } from '@morphemecms/cms/lib/motion';
+import { swipeCloses } from '@morphemecms/cms/lib/drawer-swipe.mjs';
 import { lightDismiss } from '@theme/ui/lightDismiss';
+import { left } from '@theme/ui/sideSheetControl';
 import IconButton from '@theme/ui/IconButton';
 import Divider from '@theme/ui/Divider';
 import Buttons from '@theme/blocks/buttons/Buttons';
@@ -46,45 +47,28 @@ export default function MobileMenu({
   const [shown, setShown] = useState(false);
   const reduce = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
-  const closing = useRef(false);
-  const [spring] = useState(() => ({
-    enter: motionSpring('spatial'),
-    leave: motionSpring('spatial', 'fast'),
-    fadeIn: motionSpring('effects'),
-    fadeOut: motionSpring('effects', 'fast'),
-  }));
-  const scrim = '--mo-comp-navigation-drawer-scrim-fade';
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const [spring] = useState(() => ({ enter: motionSpring('spatial'), leave: motionSpring('spatial', 'fast') }));
 
-  const away = () => ((getComputedStyle(document.documentElement).direction === 'rtl') === (side === 'end') ? '-100%' : '100%');
-
-  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={() => void close()} />;
+  const menuButton = <IconButton icon="menu_open" label={texts.close} onClick={close} />;
 
   const show = () => {
     setShown(true);
     setOpen(true);
   };
 
-  async function close() {
-    const el = dialog.current;
-    if (!el?.open || closing.current) return;
-    closing.current = true;
-    setOpen(false);
-    if (!reduce) await Promise.all([animate(el, { x: away() }, spring.leave), animate(el, { [scrim]: 0 }, spring.fadeOut)]);
-    el.close();
-    setShown(false);
-    closing.current = false;
+  function close() {
+    dialog.current?.close();
   }
 
   useLayoutEffect(() => {
     const el = dialog.current;
-    if (!shown || !el || el.open) return;
+    if (!open || !el || el.open) return;
     el.showModal();
     focusNavigationDrawerItem(el);
-    lightDismiss(el, close);
-    if (!reduce) {
-      animate(el, { x: [away(), '0%'] }, spring.enter);
-      animate(el, { [scrim]: [0, 1] }, spring.fadeIn);
-    }
+  }, [open]);
+  useLayoutEffect(() => {
+    if (shown && dialog.current) lightDismiss(dialog.current, close);
   }, [shown]);
 
   const isCurrent = (href: string) => current === href || current.startsWith(href);
@@ -106,17 +90,23 @@ export default function MobileMenu({
           ref={dialog}
           id="navigation-drawer"
           aria-label={texts.drawer}
-          className={[navigationDrawerDialogClass, navigationDrawerBleedClass, side === 'end' && navigationDrawerEndClass]
+          className={[navigationDrawerDialogClass, navigationDrawerBleedClass, 'mo-drawer', side === 'end' && navigationDrawerEndClass]
             .filter(Boolean)
             .join(' ')}
-          onCancel={(e) => {
-            e.preventDefault();
-            void close();
+          onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
+          onPointerUp={(e) => {
+            const from = down.current;
+            down.current = null;
+            const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+            if (from && swipeCloses(e.clientX - from.x, e.clientY - from.y, rtl !== (side === 'end'))) close();
           }}
-          onClose={() => {
-            if (closing.current) return;
+          onPointerCancel={() => (down.current = null)}
+          onClose={(e) => {
+            const el = e.currentTarget;
             setOpen(false);
-            setShown(false);
+            void left(el).then(() => {
+              if (!el.open) setShown(false);
+            });
           }}
         >
           <NavigationDrawer variant="modal" className={side === 'end' ? navigationDrawerEndClass : undefined}>
@@ -146,11 +136,7 @@ export default function MobileMenu({
                             {item.label}
                           </NavigationDrawerItem>
                         ) : (
-                          <NavigationDrawerItem
-                            href={item.href}
-                            onClick={() => void close()}
-                            aria-current={current === item.href ? 'page' : undefined}
-                          >
+                          <NavigationDrawerItem href={item.href} onClick={close} aria-current={current === item.href ? 'page' : undefined}>
                             {item.label}
                           </NavigationDrawerItem>
                         )}
@@ -172,7 +158,7 @@ export default function MobileMenu({
                                 <NavigationDrawerSubitem
                                   href={child.href}
                                   active={current === child.href}
-                                  onClick={() => void close()}
+                                  onClick={close}
                                   aria-current={current === child.href ? 'page' : undefined}
                                 >
                                   {child.label}
@@ -197,12 +183,12 @@ export default function MobileMenu({
                     </span>
                     {phone.page && (
                       <span className="mo-drawer__page">
-                        <HeaderPhoneButton phone={phone} kind="outlined" page onClick={() => void close()} />
+                        <HeaderPhoneButton phone={phone} kind="outlined" page onClick={close} />
                       </span>
                     )}
                   </>
                 )}
-                {button && <Buttons buttons={[button]} onClick={() => void close()} />}
+                {button && <Buttons buttons={[button]} onClick={close} />}
               </div>
             )}
           </NavigationDrawer>

@@ -22,6 +22,7 @@ import { useFormPages } from './FormFrame';
 import { useKeepScroll } from './useKeepScroll';
 import { replace } from './nav';
 import { t } from './i18n';
+import { frameOf } from '../lib/imageLoading.mjs';
 
 export type PageDraft = {
   shell: string | string[];
@@ -111,6 +112,17 @@ export async function siteShell(addresses: string | string[], has: string): Prom
 }
 
 export async function documentHtml(doc: Document): Promise<string> {
+  doc.querySelectorAll('img').forEach((img) => {
+    if (img.closest('.mo-image-frame')) return;
+    const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
+    const box = doc.createElement('span');
+    box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
+    const w = Number(img.getAttribute('width'));
+    const h = Number(img.getAttribute('height'));
+    if (w > 0 && h > 0) box.style.aspectRatio = `${w} / ${h}`;
+    outer.replaceWith(box);
+    box.append(outer);
+  });
   await Promise.all(
     [...doc.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
   );

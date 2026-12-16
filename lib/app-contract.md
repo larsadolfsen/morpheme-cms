@@ -225,6 +225,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 
 - `@morphemecms/cms/lib/motion`
 - `@morphemecms/cms/lib/breakpoints.mjs`
+- `@morphemecms/cms/lib/imageLoading.mjs`
 - `@morphemecms/cms/lib/snackbar`
 - `@morphemecms/cms/lib/sheet-stops.mjs`
 - `@morphemecms/cms/lib/menuTypeAhead.mjs`
@@ -238,6 +239,7 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/lib/lead.mjs`
 - `@morphemecms/cms/lib/enterKey.mjs`
 - `@morphemecms/cms/lib/drawerKeys.mjs`
+- `@morphemecms/cms/lib/drawer-swipe.mjs`
 - `@morphemecms/cms/lib/crop.mjs`
 - `@morphemecms/cms/lib/colors`
 - `@morphemecms/cms/lib/dynamic-colors`

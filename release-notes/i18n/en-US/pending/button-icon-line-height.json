@@ -1,0 +1,6 @@
+{
+  "id": "button-icon-line-height",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Icons in buttons, the arrow after a label and the footer's cookie settings included, are the same size"
+}

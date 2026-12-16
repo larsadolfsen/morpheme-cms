@@ -1,0 +1,6 @@
+{
+  "id": "editor-tabs-lateral",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Tabs on a screen slide their content in the direction of the tab you pick, and only fade with reduced motion"
+}

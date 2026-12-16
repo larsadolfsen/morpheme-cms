@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
 import { addDemoEditor } from './demo-editor.mjs';
+import { addManual } from './demo-manual.mjs';
 import { addNamesView } from './demo-names.mjs';
 import { addTypeView } from './demo-type.mjs';
 
@@ -33,6 +34,7 @@ rmSync(site, { recursive: true, force: true });
 renameSync(demoSite(), site);
 
 const run = (args) => execFileSync(process.execPath, args, { cwd: site, stdio: 'inherit' });
+console.log(`Developer manual: ${addManual(site)} pages`);
 run([join(self, 'scripts/check-content.mjs')]);
 run([binOf('astro', 'astro', site), 'build']);
 console.log(`Names view: ${addNamesView(site)} pages`);

@@ -7,6 +7,7 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const RUNS = Number(option('--runs', 3));
 const ONLY_PROFILE = option('--profile', '');
+const ONLY_NETWORK = option('--network', '');
 const ONLY = option('--only', '');
 const JSON_OUT = option('--json', '');
 const EXTRA_CSS = option('--css', '');
@@ -15,6 +16,9 @@ const PROFILES = {
   mobile: { width: 375, height: 812, touch: true, cpu: 4 },
   desktop: { width: 1280, height: 800, touch: false, cpu: 1 },
 };
+
+const SLOW_NETWORK = { offline: false, latency: 150, downloadThroughput: (1600 * 1000) / 8, uploadThroughput: (750 * 1000) / 8 };
+const NETWORKS = { fast: 'network not throttled', slow: 'network slow (150 ms, 1.6 Mbit/s down, 750 kbit/s up)' };
 
 const COLLECT = () => {
   const m = (window.__speed = { lcp: 0, cls: 0, tasks: [], loaf: [], events: [], fcp: 0 });
@@ -136,7 +140,7 @@ async function typeInPage(page) {
 }
 async function editorSheet(page) {
   await page.locator('button[aria-label="Insert block"]:visible').first().click({ timeout: 5000 });
-  await page.waitForSelector('dialog[open], .mo-editor-side-sheet', { timeout: 5000 });
+  await page.waitForSelector('dialog[open], .mo-editor-side-sheet:not([hidden])', { timeout: 5000 });
 }
 async function scroll(page) {
   for (let i = 0; i < 8; i++) {
@@ -169,7 +173,7 @@ async function act(page, [name, run]) {
   };
 }
 
-async function measure(browser, site, profile, scenario) {
+async function measure(browser, site, profile, network, scenario) {
   const p = PROFILES[profile];
   const context = await browser.newContext({
     viewport: { width: p.width, height: p.height },
@@ -190,9 +194,13 @@ async function measure(browser, site, profile, scenario) {
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   if (p.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: p.cpu });
+  if (network === 'slow') {
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', SLOW_NETWORK);
+  }
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  if (scenario.hash === undefined) await page.goto(`${site}${scenario.url}`, { waitUntil: 'load' });
+  if (scenario.hash === undefined) await page.goto(`${site}${scenario.url}`, { waitUntil: 'load', timeout: 120_000 });
   else {
     await openEditor(page, site);
     await page.evaluate(() => (window.__speed.loadFrom = performance.now()));
@@ -229,22 +237,30 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 });
 const results = [];
-for (const profile of Object.keys(PROFILES)) {
+const RUN_SETS = [
+  { profile: 'mobile', network: 'fast' },
+  { profile: 'mobile', network: 'slow' },
+  { profile: 'desktop', network: 'fast' },
+];
+for (const { profile, network } of RUN_SETS) {
   if (ONLY_PROFILE && ONLY_PROFILE !== profile) continue;
-  for (const scenario of [...SITE_SCENARIOS, ...EDITOR_SCENARIOS]) {
+  if (ONLY_NETWORK && ONLY_NETWORK !== network) continue;
+  const scenarios = network === 'slow' ? SITE_SCENARIOS : [...SITE_SCENARIOS, ...EDITOR_SCENARIOS];
+  for (const scenario of scenarios) {
     if (ONLY && !scenario.name.includes(ONLY)) continue;
     const runs = [];
     for (let i = 0; i < RUNS; i++) {
       try {
-        runs.push(await measure(browser, site, profile, scenario));
+        runs.push(await measure(browser, site, profile, network, scenario));
       } catch (e) {
-        console.error(`${profile} ${scenario.name} run ${i + 1} failed: ${String(e.message).split('\n')[0]}`);
+        console.error(`${profile} ${network} ${scenario.name} run ${i + 1} failed: ${String(e.message).split('\n')[0]}`);
       }
     }
     if (!runs.length) continue;
     const med = (pick) => median(runs.map(pick));
     results.push({
       profile,
+      network,
       scenario: scenario.name,
       load: Object.fromEntries(['lcp', 'cls', 'tbt', 'longTasks', 'longest', 'loaf'].map((k) => [k, med((r) => r.load[k])])),
       acts: scenario.acts.map(([name], i) => ({
@@ -256,16 +272,16 @@ for (const profile of Object.keys(PROFILES)) {
       })),
       errors: [...new Set(runs.flatMap((r) => r.errors))],
     });
-    console.error(`${profile} ${scenario.name} done`);
+    console.error(`${profile} ${network} ${scenario.name} done`);
   }
 }
 await browser.close();
 server.close();
 
-for (const profile of Object.keys(PROFILES)) {
-  const mine = results.filter((r) => r.profile === profile);
+for (const { profile, network } of RUN_SETS) {
+  const mine = results.filter((r) => r.profile === profile && r.network === network);
   if (!mine.length) continue;
-  console.log(`\n### ${profile} (${PROFILES[profile].width}px, CPU ${PROFILES[profile].cpu}x, median of ${RUNS})\n`);
+  console.log(`\n### ${profile}, ${NETWORKS[network]} (${PROFILES[profile].width}px, CPU ${PROFILES[profile].cpu}x, median of ${RUNS})\n`);
   console.log('| Scenario | LCP ms | CLS | TBT ms | Long tasks | Longest ms | LoAF ms | Interactions: INP ms (longest task ms) |');
   console.log('| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |');
   for (const r of mine) {
@@ -279,5 +295,5 @@ for (const profile of Object.keys(PROFILES)) {
   }
 }
 const errors = results.filter((r) => r.errors.length);
-for (const r of errors) console.log(`\nPage errors, ${r.profile} ${r.scenario}: ${r.errors.join(' | ')}`);
+for (const r of errors) console.log(`\nPage errors, ${r.profile} ${r.network} ${r.scenario}: ${r.errors.join(' | ')}`);
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(results, null, 2));

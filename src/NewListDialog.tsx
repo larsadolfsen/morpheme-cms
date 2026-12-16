@@ -32,9 +32,9 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
       setInPane(false);
     }
   }, [open]);
-  const closeIt = async () => {
+  const closeIt = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       onClose();
     } else dialog.current?.close();
   };
@@ -50,7 +50,7 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
     if (!named.id) return setProblem(named.suggestion ? t.ownList.nameTaken : t.ownList.nameNeeded);
     const text = definitionText({ version: DEFINITION_VERSION, label: label.trim(), fields: [], dropped: [] });
     editListDraft(named.id, text);
-    void closeIt();
+    closeIt();
     location.hash = `#list/${named.id}`;
   }
 
@@ -69,18 +69,18 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
           headline: t.ownList.new,
           headlineId: headingId,
           beforeClose: async () => {
-            await closeIt();
+            closeIt();
             return false;
           },
           opener: opener.current,
-          onBack: () => void closeIt(),
+          onBack: () => closeIt(),
           backLabel: t.common.back,
           actions: (
             <>
               <Button kind="filled" onClick={create}>
                 {t.ownList.make}
               </Button>
-              <Button kind="outlined" onClick={() => void closeIt()}>
+              <Button kind="outlined" onClick={() => closeIt()}>
                 {t.common.cancel}
               </Button>
             </>
@@ -113,7 +113,7 @@ export default function NewListDialog({ files, open, onClose }: { files: RepoFil
             <h2 className="mo-type-headline-small mo-editor-dialog-title">{t.ownList.new}</h2>
             {nameField}
             <div className="mo-editor-dialog-actions">
-              <Button kind="text" type="button" onClick={() => void closeIt()}>
+              <Button kind="text" type="button" onClick={() => closeIt()}>
                 {t.common.cancel}
               </Button>
               <Button kind="text" type="submit">

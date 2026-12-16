@@ -196,6 +196,33 @@ const cmsFixture = (state, running) => {
   return { ...base, checked: { at, latest: null } };
 };
 
+const storeFixture = {
+  apps: [],
+  themes: [
+    {
+      id: 'theme_0123456789abcdef',
+      handle: 'example-studio/scored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Scored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      score: 87,
+      files: [{ path: 'theme.json', oid: '1'.repeat(40) }],
+    },
+    {
+      id: 'theme_fedcba9876543210',
+      handle: 'example-studio/unscored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Unscored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      files: [{ path: 'theme.json', oid: '2'.repeat(40) }],
+    },
+  ],
+};
+
 const fakes = {
   '/api/cms': async (request) => {
     const real = await fetch('/editor/version.json', { cache: 'no-store' }).then(
@@ -216,7 +243,7 @@ const fakes = {
   '/api/autosave/flush': () => json({ error: 'off' }, 409),
   '/api/r2': () => json({ bound: false, bucket: 'ready' }),
   '/api/store/connection': () => json({ connected: false, mayChange: false }),
-  '/api/store/catalog': () => json({ connected: false }),
+  '/api/store/catalog': (request) => json(askedFor(request, 'store') === 'scores' ? storeFixture : { connected: false }),
 };
 
 self.addEventListener('message', (event) => {

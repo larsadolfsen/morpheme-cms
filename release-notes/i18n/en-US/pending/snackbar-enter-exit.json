@@ -1,0 +1,6 @@
+{
+  "id": "snackbar-enter-exit",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A snackbar slides up and fades in, and fades and slides down when it goes"
+}

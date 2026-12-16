@@ -38,6 +38,7 @@ export default function SideSheet({
     <Container
       id={kind === 'standard' ? id : undefined}
       hidden={kind === 'standard' ? hidden : undefined}
+      data-side-sheet-moves={kind === 'standard' && hidden !== undefined ? '' : undefined}
       className={[sideSheetContainerClass(kind), className].filter(Boolean).join(' ')}
       aria-labelledby={kind === 'standard' ? headlineId : undefined}
       data-side-sheet-container=""

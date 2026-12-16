@@ -1,0 +1,6 @@
+{
+  "id": "header-submenu-menu-roles",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Screen readers know the header sub-menu is a menu with menu items, as Material 3 prints"
+}
