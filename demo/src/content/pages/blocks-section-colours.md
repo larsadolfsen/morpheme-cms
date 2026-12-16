@@ -57,122 +57,122 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 <div data-section="primary-container"></div>
 
-## On primary
+## On primary container
 
 The text of a section: a [link](/about/), some **bold text**, some *italic text* and a list.
 
-- First point on primary
-- Second point on primary
+- First point on primary container
+- Second point on primary container
 
-### Text on primary
+### Text on primary container
 
-Body text on primary keeps its contrast, with a [link](/about/) and `inline code`.
+Body text on primary container keeps its contrast, with a [link](/about/) and `inline code`.
 
-### Buttons on primary
+### Buttons on primary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Primary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Primary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
 
-### Cards on primary
+### Cards on primary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Primary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Primary&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Primary&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Primary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Primary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Primary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
 
-### List on primary
+### List on primary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on primary
+### Price cards on primary container
 
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Primary&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
+<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Primary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
 
-### Testimonials on primary
+### Testimonials on primary container
 
-<p class="mo-type-body-large">Quotes on Primary</p>
+<p class="mo-type-body-large">Quotes on Primary container</p>
 
 <div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;design&quot;,&quot;editing&quot;],&quot;layout&quot;:&quot;list&quot;}"></div>
 
-### Table on primary
+### Table on primary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Primary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 
 <div data-section="secondary-container"></div>
 
-## On secondary
+## On secondary container
 
 The text of a section: a [link](/about/), some **bold text**, some *italic text* and a list.
 
-- First point on secondary
-- Second point on secondary
+- First point on secondary container
+- Second point on secondary container
 
-### Text on secondary
+### Text on secondary container
 
-Body text on secondary keeps its contrast, with a [link](/about/) and `inline code`.
+Body text on secondary container keeps its contrast, with a [link](/about/) and `inline code`.
 
-### Buttons on secondary
+### Buttons on secondary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Secondary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Secondary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
 
-### Cards on secondary
+### Cards on secondary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;ElevatedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Secondary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Secondary&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Secondary&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;ElevatedCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Secondary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Secondary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Secondary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
 
-### List on secondary
+### List on secondary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on secondary
+### Price cards on secondary container
 
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Secondary&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
+<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Secondary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
 
-### Testimonials on secondary
+### Testimonials on secondary container
 
-<p class="mo-type-body-large">Quotes on Secondary</p>
+<p class="mo-type-body-large">Quotes on Secondary container</p>
 
 <div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;design&quot;],&quot;layout&quot;:&quot;cards&quot;}"></div>
 
-### Table on secondary
+### Table on secondary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Secondary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:false}"></div>
 
 
 <div data-section="tertiary-container"></div>
 
-## On tertiary
+## On tertiary container
 
 The text of a section: a [link](/about/), some **bold text**, some *italic text* and a list.
 
-- First point on tertiary
-- Second point on tertiary
+- First point on tertiary container
+- Second point on tertiary container
 
-### Text on tertiary
+### Text on tertiary container
 
-Body text on tertiary keeps its contrast, with a [link](/about/) and `inline code`.
+Body text on tertiary container keeps its contrast, with a [link](/about/) and `inline code`.
 
-### Buttons on tertiary
+### Buttons on tertiary container
 
-<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Tertiary&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Filled on Tertiary container&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Tonal&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:3,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Outlined&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:4,&quot;componentType&quot;:&quot;TextButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Text&quot;,&quot;url&quot;:&quot;#&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
 
-### Cards on tertiary
+### Cards on tertiary container
 
-<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Tertiary&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Tertiary&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Tertiary&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
+<div data-block="cards" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledCard&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Card on Tertiary container&quot;,&quot;description&quot;:&quot;A card on a section keeps its text and icon readable.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Button card on Tertiary container&quot;,&quot;description&quot;:&quot;Its button sits inside the card.&quot;,&quot;potentialAction&quot;:[{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Open on Tertiary container&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;filled&quot;},{&quot;@type&quot;:&quot;Action&quot;,&quot;name&quot;:&quot;Later&quot;,&quot;target&quot;:&quot;#&quot;,&quot;to&quot;:&quot;page&quot;,&quot;kind&quot;:&quot;text&quot;}]}}]}"></div>
 
-### List on tertiary
+### List on tertiary container
 
-<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary container&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary container&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
-### Price cards on tertiary
+### Price cards on tertiary container
 
-<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Tertiary&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
+<div data-block="pricecards" data-props="{&quot;items&quot;:[{&quot;name&quot;:&quot;Plan on Tertiary container&quot;,&quot;price&quot;:&quot;Free&quot;,&quot;text&quot;:&quot;The plan for a small site.&quot;,&quot;features&quot;:[&quot;The editor&quot;,&quot;Your own repository&quot;],&quot;buttons&quot;:[{&quot;label&quot;:&quot;Start&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;outlined&quot;}]},{&quot;name&quot;:&quot;Plus&quot;,&quot;price&quot;:&quot;$9&quot;,&quot;unit&quot;:&quot;per month&quot;,&quot;text&quot;:&quot;More pages and editors.&quot;,&quot;features&quot;:[&quot;Everything in the first plan&quot;,&quot;Apps and themes&quot;],&quot;featured&quot;:true,&quot;badge&quot;:&quot;Popular&quot;,&quot;buttons&quot;:[{&quot;label&quot;:&quot;Choose&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;#&quot;,&quot;kind&quot;:&quot;filled&quot;}]}]}"></div>
 
-### Testimonials on tertiary
+### Testimonials on tertiary container
 
-<p class="mo-type-body-large">Quotes on Tertiary</p>
+<p class="mo-type-body-large">Quotes on Tertiary container</p>
 
 <div data-block="testimonials" data-props="{&quot;show&quot;:&quot;categories&quot;,&quot;categories&quot;:[&quot;editing&quot;],&quot;layout&quot;:&quot;list&quot;}"></div>
 
-### Table on tertiary
+### Table on tertiary container
 
-<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:true}"></div>
+<div data-block="table" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;DataTable&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Free&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:10},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Plus&quot;,&quot;additionalProperty&quot;:[{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;Pages&quot;,&quot;value&quot;:100},{&quot;@type&quot;:&quot;PropertyValue&quot;,&quot;name&quot;:&quot;On Tertiary container&quot;,&quot;value&quot;:&quot;Yes&quot;}]}}],&quot;firstColumnHeader&quot;:&quot;Plan&quot;,&quot;striped&quot;:true}"></div>
 
 
 <div data-section="primary"></div>
