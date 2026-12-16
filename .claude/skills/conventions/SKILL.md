@@ -34,6 +34,6 @@ description: Use before you open a pull request, and when you review one - "conv
 ## Before you open the pull request
 
 1. `npm run check:fast` passes.
-2. The branch is `feature/<name>` or a slice of it (skill `decompose`), and the description has the four headings in `CLAUDE.md`.
+2. The pull request targets a `feature/<name>` branch, never `main` unless it is the feature's own merge (skill `decompose`), and the description has the four headings in `CLAUDE.md`.
 3. Every rule above holds for the diff. Read the diff once with this page open.
 4. A **gap** that keeps breaking is a candidate for a new check: tell the owner, and never build it inside an unrelated pull request.
