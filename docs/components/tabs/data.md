@@ -70,7 +70,8 @@ A tabs block in a page is an `ItemList`, like the other blocks. Each tab is a `L
 | `itemListElement` | Block | List of `ListItem` | Yes | The tabs, in order |
 | `name` | `ListItem` | Text | No | The tab's label. Without it, the tab shows the page's name |
 | `icon` | `ListItem` | Text | No | The name of a Material Symbols icon, like `info` |
-| `item` | `ListItem` | Reference | Yes | The page, like `{ "@id": "p8x2k" }` |
+| `item` | `ListItem` | Reference or object | Yes | A link tab: the page, like `{ "@id": "p8x2k" }`. A panel tab: a `WebPageElement` with the panel's content in `text` |
+| `text` | `item` of a panel tab | Text | For a panel tab | The panel's content, as the Markdown of a page with `::block{#id}` lines for blocks |
 
 See [ItemList](https://schema.org/ItemList) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
 
@@ -103,6 +104,22 @@ A tabs block with two tabs, as JSON in the `data` column of its row:
 ```
 
 The tab whose page is the page you're on is chosen.
+
+A tab is a link or a panel, depending on the block it's in. The header's menu-set tabs and the tabs block link pages. A block whose tabs switch content has panel tabs, and a panel tab opens in place and chooses its panel. One block holds tabs of one kind. A panel tab as JSON:
+
+```json
+{
+  "@type": "ListItem",
+  "@id": "t3k9",
+  "position": 3,
+  "name": "Pricing",
+  "icon": "payments",
+  "item": {
+    "@type": "WebPageElement",
+    "text": "Plans start at 9 euros a month.\n\n::block{#b2c4}"
+  }
+}
+```
 
 ## Read more
 
