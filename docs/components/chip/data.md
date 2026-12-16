@@ -41,7 +41,7 @@ A list of entries, like the blog page, reads each entry's tags or categories:
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#tags-and-seo-words), for `keywords`, and [Collections, categories, and tags](../../foundations/content-types.md#collections-categories-and-tags), for `category`
+- [Content types](../../develop/content-types.md#tags-and-seo-words), for `keywords`, and [Collections, categories, and tags](../../develop/content-types.md#collections-categories-and-tags), for `category`
 
 ## What's missing
 

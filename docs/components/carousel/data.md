@@ -30,7 +30,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `url` | `item` | Path | No | A path, like `/speed/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -73,7 +73,7 @@ A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of it
 
 ## Fields
 
-A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes. "Card" means only an item the carousel draws as a card, in the uncontained layouts.
+A carousel reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes. "Card" means only an item the carousel draws as a card, in the uncontained layouts.
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ A carousel scrolls its items in one row and doesn't use `columnSpan`. It keeps t
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 
 ## What's missing
 

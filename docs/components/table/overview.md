@@ -53,7 +53,7 @@ A `DataTable` block with one entry, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and where each part shows
 - [List](../list/overview.md), for entries with only a name and a line of text
 
 ## What's missing

@@ -94,12 +94,12 @@ The header, footer, and sidebar globals, and the menu, have `breakpoints` too, w
 }
 ```
 
-The sidebar shows only on a template that has `sidebar: true`. See [Templates](../../content-types.md#templates).
+The sidebar shows only on a template that has `sidebar: true`. See [Templates](../../../develop/content-types.md#templates).
 
 ## Read more
 
 - [Compact](compact.md), [Medium](medium.md), [Expanded](expanded.md), and [Large and extra-large](large-extra-large.md), the guidance for each breakpoint
-- [Data model](../../data-model.md), for the [fields Morpheme adds to schema.org](../../data-model.md#deviations-from-schemaorg), like `breakpoints`
+- [Data model](../../../develop/data-model.md), for the [fields Morpheme adds to schema.org](../../../develop/data-model.md#deviations-from-schemaorg), like `breakpoints`
 - [Adaptive design](../layout-overview/adaptive-design.md), for how components adapt inside a pane
 - [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) in Material 3, for usage advice and its Do and Don't pairs
 

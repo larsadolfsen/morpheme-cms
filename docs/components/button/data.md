@@ -15,7 +15,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `target` | Path or URL | No | A path, like `/buy/pro/`, or a full address. With it, the button is a link |
 | `componentType` | Text | Yes | `ElevatedButton`, `FilledButton`, `FilledTonalButton`, `OutlinedButton`, or `TextButton` |
 
-The action sits in the `potentialAction` list of an `item`. See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+The action sits in the `potentialAction` list of an `item`. See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -57,7 +57,7 @@ A button with only one entry is a block of its own. See [Button group](../button
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `potentialAction` and `componentType`
+- [Data model](../../develop/data-model.md), for `potentialAction` and `componentType`
 - [Button group](../button-group/data.md), for a block of buttons
 
 ## What's missing

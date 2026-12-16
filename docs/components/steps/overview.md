@@ -48,7 +48,7 @@ A `Steps` block with one step, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
 - [List](../list/overview.md), for entries whose order doesn't matter
 
 ## What's missing

@@ -48,7 +48,7 @@ A restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 - **Undo is a restore:** `restore` first makes a restore point of the site as it is now, and returns it. To undo a restore, restore that point. A source that can't return one can't restore
 - **All or nothing:** a restore puts back every document and every file, or none. While it runs, the site shows its last published pages from the edge cache, and saving is refused with a message
-- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](../foundations/content-types.md#roles). Every restore is written to the site's history, with who made it
+- **Only admins:** `create` and `restore` need the `backups` permission, which only the admin has by default. See [Roles](content-types.md#roles). Every restore is written to the site's history, with who made it
 - **Never silent:** the editor asks first, and names the point and what it replaces
 - **Choosing the host's source:** `backup` in `src/site/config.ts` names it, next to the host and the storage services. Destination apps aren't named there: an app is active once installed, and a site can have several
 
@@ -105,8 +105,8 @@ The first restore returns a restore point of the site as it was just before, her
 
 - [Data](data.md), for the storage interface, and for history and revisions
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
-- [Data model](../foundations/data-model.md#drafts-and-history), for revisions and `revisionsKept`
-- [Roles](../foundations/content-types.md#roles), for the `backups` permission
+- [Data model](data-model.md#drafts-and-history), for revisions and `revisionsKept`
+- [Roles](content-types.md#roles), for the `backups` permission
 - [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
 - [Apps](apps.md#the-sign-in-interface), for the sign-in interface, which plugs in the same way
 

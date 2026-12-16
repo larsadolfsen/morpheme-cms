@@ -8,7 +8,7 @@ The main menu is a global. Store these names and values exactly. The site, theme
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
-| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Menu | Text | Yes | `SiteNavigationElement`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Menu, item | Text | Yes | `SiteNavigationElement` |
 | `@id` | Menu, item | ID | Yes | On the menu, always `menu`, because a site has one. It's also the `id` column |
 | `name` | Menu | Text | Yes | The menu's name, like `Main menu` |
@@ -22,7 +22,7 @@ The main menu is a global. Store these names and values exactly. The site, theme
 | `breakpoints` | Menu | Object | No | The changes from a window size upward. A change can set `nesting`, `tabs`, and `openFrom`. Compact is the base |
 | `openFrom` | Menu | Text | No | `Left` or `Right`: the side the modal rail opens from on a compact window. Without it, `Left` |
 
-See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [SiteNavigationElement](https://schema.org/SiteNavigationElement) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 
@@ -66,7 +66,7 @@ The main menu, as JSON in the `data` column of its row:
 
 ## Fields
 
-The main menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavigationElement` too. [Content types](../../foundations/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
+The main menu is a `SiteNavigationElement` global, and each of its items is a `SiteNavigationElement` too. [Content types](../../develop/content-types.md#globals) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -77,14 +77,14 @@ The main menu is a `SiteNavigationElement` global, and each of its items is a `S
 | `hasPart` | The menu, or an item | The menu's items, in order. On an item: its sub-pages |
 
 - **Built in Globals:** a writer builds the menu under **Globals › Menu**, picking pages. An item shows its page's name, and the writer can change the label, which stores a `name` of its own
-- **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../foundations/data-model.md#references)
+- **Always current:** a renamed or moved page keeps its menu item, at its new address. A deleted page's item is left out, and the site check reports it, as for an [entry](../../develop/data-model.md#references)
 
 The mobile menu, the bar of links under the header on a phone, is a second `SiteNavigationElement` with the same fields. [Tabs](../tabs/overview.md) shows it.
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Content types](../../foundations/content-types.md#globals), for the globals
+- [Content types](../../develop/content-types.md#globals), for the globals
 
 ## What's missing
 

@@ -35,7 +35,7 @@ Pages are built in. Every other content type comes from an app, like posts from 
 
 - **Items:** each item is a row of its own, with `Draft`, `Published`, and `Archived`, scheduling, tags, and search, as for a post
 - **Pages:** optional. A content type with a `path`, like `/recipes/`, gives each item a page at its own address, and a changed address keeps the old one in `previousUrls`, which redirects. Team members can be a content type with no pages
-- **Showing it:** any entries block [reads its entries](blocks.md#read-entries) from the content type, or from one of its [collections](../foundations/content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](../foundations/data-model.md#references) one item by `@id`
+- **Showing it:** any entries block [reads its entries](blocks.md#read-entries) from the content type, or from one of its [collections](content-types.md#collections-categories-and-tags), as cards, a list, a carousel, or a table. That block is a dynamic list. An entry in any list can also [refer to](data-model.md#references) one item by `@id`
 - **Editor:** each content type has its own screen, where a person makes, edits, and archives its items
 - **Stored entries:** a block's own entries, typed in on the page, need no content type
 
@@ -122,7 +122,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `finish` | Takes the provider's answer, and returns the provider's user ID and the person's email |
 | `signOut` | Ends the session |
 
-- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](../foundations/content-types.md#roles)
+- **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](content-types.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
 - **Providers:** GitHub is the first implementation. A developer adds a sign-in option by implementing this interface. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
 - **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
@@ -151,7 +151,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `job` | no | The one job the app does, from Morpheme's list of jobs, like `checkout` or `payment-method`. The list says whether one app or several may do it at a time. See [Small apps](#small-apps) |
 | `requires` | no | The ids of the apps it can't work without, like `["payment"]`. See [Small apps](#small-apps) |
 | `contentTypes` | no | The content types it needs, each a type from the catalog and, for pages, their address, like `[{ "type": "Event", "path": "/events/" }]`. See [Content types from apps](#content-types-from-apps) |
-| `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](../foundations/data-model.md#public-and-private) |
+| `private` | no | The private types and fields the app adds, like `{ "types": ["Reservation"], "fields": { "Person": ["telephone"] } }`. The storage interface keeps them from readers who may not see them. See [Public and private](data-model.md#public-and-private) |
 
 An unknown field fails the check. The app's texts are in English, in its own language file.
 
@@ -160,7 +160,7 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 | Folder or file | Adds |
 | :--- | :--- |
 | `blocks/<type>/` | A block, with its markup, its editor form, and the templates it may go on or is required on. See [Where a block may go](blocks.md#where-a-block-may-go). Its data follows the [kinds of blocks](blocks.md#kinds-of-blocks): a list of entries is an `ItemList` of `ListItem`s, like every list |
-| `pages/` | The [templates](../foundations/content-types.md#templates) it adds: an item template and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
+| `pages/` | The [templates](content-types.md#templates) it adds: an item template and a collection page for each content type with a `path`, like `/events/`, and pages it needs once, like a checkout. Installing the app adds them as pages you edit in the editor |
 | `hooks/<name>.ts` | Code the build runs in the sandbox, such as `page-colors` |
 | `after-build.ts` | Code the build runs once in the sandbox, which writes JSON files for the Worker |
 | `worker.js` | Routes under `/api/<id>/` on the site's Worker, and tasks it runs each hour |
