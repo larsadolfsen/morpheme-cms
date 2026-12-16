@@ -120,20 +120,134 @@
 }
 @layer components {
   :where(.mo-text-section).mo-is-primary {
+    --mo-sys-section-fill: var(--mo-sys-color-primary);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-primary);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-secondary {
+    --mo-sys-section-fill: var(--mo-sys-color-secondary);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-secondary);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-tertiary {
+    --mo-sys-section-fill: var(--mo-sys-color-tertiary);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-tertiary);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-error {
+    --mo-sys-section-fill: var(--mo-sys-color-error);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-error);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-primary-container {
     --mo-sys-section-fill: var(--mo-sys-color-primary-container);
     --mo-sys-section-on-fill: var(--mo-sys-color-on-primary-container);
   }
 }
 @layer components {
-  :where(.mo-text-section).mo-is-secondary {
+  :where(.mo-text-section).mo-is-secondary-container {
     --mo-sys-section-fill: var(--mo-sys-color-secondary-container);
     --mo-sys-section-on-fill: var(--mo-sys-color-on-secondary-container);
   }
 }
 @layer components {
-  :where(.mo-text-section).mo-is-tertiary {
+  :where(.mo-text-section).mo-is-tertiary-container {
     --mo-sys-section-fill: var(--mo-sys-color-tertiary-container);
     --mo-sys-section-on-fill: var(--mo-sys-color-on-tertiary-container);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-error-container {
+    --mo-sys-section-fill: var(--mo-sys-color-error-container);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-error-container);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-dim {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-dim);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-bright {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-bright);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-container-lowest {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-container-lowest);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-container-low {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-container-low);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-container {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-container);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-container-high {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-container-high);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-surface-container-highest {
+    --mo-sys-section-fill: var(--mo-sys-color-surface-container-highest);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-inverse-surface {
+    --mo-sys-section-fill: var(--mo-sys-color-inverse-surface);
+    --mo-sys-section-on-fill: var(--mo-sys-color-inverse-on-surface);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-primary-fixed {
+    --mo-sys-section-fill: var(--mo-sys-color-primary-fixed);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-primary-fixed);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-primary-fixed-dim {
+    --mo-sys-section-fill: var(--mo-sys-color-primary-fixed-dim);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-primary-fixed);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-secondary-fixed {
+    --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-secondary-fixed);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-secondary-fixed-dim {
+    --mo-sys-section-fill: var(--mo-sys-color-secondary-fixed-dim);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-secondary-fixed);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-tertiary-fixed {
+    --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-tertiary-fixed);
+  }
+}
+@layer components {
+  :where(.mo-text-section).mo-is-tertiary-fixed-dim {
+    --mo-sys-section-fill: var(--mo-sys-color-tertiary-fixed-dim);
+    --mo-sys-section-on-fill: var(--mo-sys-color-on-tertiary-fixed);
   }
 }
 /* A section with an image is the inverse roles, Material 3's set for an area that contrasts with the page: text and icons inverse-on-surface,

@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { CONTAINER_COLORS, sectionRoles } from '../lib/color-pairs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -42,19 +43,9 @@ function propertyAt(text, pos) {
 }
 
 const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
+const SECTION_COLOR_LIST = CONTAINER_COLORS.filter((c) => c !== 'surface');
 export const SECTION_ROLES = {
-  ...Object.fromEntries(
-    ['primary', 'secondary', 'tertiary'].map((c) => [
-      c,
-      {
-        surface: `${c}-container`,
-        'on-surface': `on-${c}-container`,
-        'on-surface-variant': `on-${c}-container`,
-        primary: `on-${c}-container`,
-        'on-primary': `${c}-container`,
-      },
-    ]),
-  ),
+  ...Object.fromEntries(SECTION_COLOR_LIST.map((c) => [c, sectionRoles(c)])),
   image: {
     ...Object.fromEntries(
       [
@@ -102,11 +93,13 @@ const parts = (selector) => {
   return [...out, selector.slice(from)];
 };
 
+const NAMES = [...SECTION_COLOR_LIST].sort((a, b) => b.length - a.length).join('|');
+const SECTION_KIND = new RegExp(`mo-is-(${NAMES})(?![\\w-])|data-section-color='(${NAMES})'`, 'g');
+
 export function sectionKind(selector) {
   if (!/mo-text-section|data-section-(color|picture)/.test(selector)) return '';
   const kinds = new Set();
-  for (const m of selector.matchAll(/mo-is-(primary|secondary|tertiary)\b|data-section-color='(primary|secondary|tertiary)'/g))
-    kinds.add(m[1] ?? m[2]);
+  for (const m of selector.matchAll(SECTION_KIND)) kinds.add(m[1] ?? m[2]);
   if (/mo-has-image|data-section-picture/.test(selector)) kinds.add('image');
   return kinds.size === 0 ? '' : kinds.size === 1 ? [...kinds][0] : 'mixed';
 }

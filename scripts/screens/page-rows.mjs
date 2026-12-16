@@ -717,9 +717,9 @@ async function checkEmptyHint() {
             problems.push(`${name}: the Main heading's Section settings offer a background image`);
           if (!(await sheet.getByText('Width', { exact: true }).count()))
             problems.push(`${name}: the Main heading's Section settings have no Width`);
-          await page.getByText('Primary', { exact: true }).first().click();
+          await page.getByText('Primary container', { exact: true }).first().click();
           await saveOrClose(page);
-          await page.waitForSelector('.ProseMirror [data-section-color="primary"]', { timeout: 10_000 });
+          await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 10_000 });
           await page.waitForTimeout(300);
         }
         const line = await page.evaluate(() => {
