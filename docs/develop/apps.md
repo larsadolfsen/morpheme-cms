@@ -95,12 +95,12 @@ What other apps build on is Morpheme's core, and everything else is an app:
 
 ## Gateways
 
-A gateway is a working layer in each site's CMS that carries all communication between the CMS and outside sources: the database, the host, the sign-in provider, and backup destinations. Permissions, secrets, and checks are enforced in one place, and an app never talks to the CMS or to an outside source directly.
+A gateway is a working layer in each site's CMS that carries all communication between the CMS and outside sources: the database, the file storage, the email service, the host, the sign-in provider, and backup destinations. Permissions, secrets, and checks are enforced in one place, and an app never talks to the CMS or to an outside source directly.
 
 - **Where they run:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **The contract:** each gateway defines the operations an app or a connector fills in to add a provider. Adding one never changes the rest of the CMS
 - **Permissions:** an app shows the permissions it needs when a person installs it, and a gateway refuses everything else
-- **The gateways:** [storage](data.md#storage-gateway), [deploy](#the-deploy-gateway), [sign-in](#the-sign-in-gateway), and [backup](backups.md#the-backup-gateway)
+- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [sign-in](#the-sign-in-gateway), and [backup](backups.md#the-backup-gateway)
 
 ## The deploy gateway
 
@@ -321,7 +321,7 @@ The `storageProvider` field has four parts:
 
 ### An email sender
 
-An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site: the email gateway sends each email for it. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
 
 The `emailSender` field has three parts:
 

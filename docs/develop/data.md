@@ -1,6 +1,6 @@
 # Data
 
-The CMS gets and saves all content and media in one place, the storage gateway, whatever system the site runs on
+The CMS gets and saves all content and media in one place, the storage and media gateways, whatever system the site runs on
 
 ```astro
 ---
@@ -46,22 +46,22 @@ Each page, post, block, global, and media record is one row in the database, wit
 
 ## Storage gateway
 
-Morpheme has one storage gateway, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
+Morpheme has one storage gateway for content and one media gateway for files, and together they handle every read and every save, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One implementation:** Morpheme's own storage code implements every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
 - **A new database:** install a storage provider app for it, and nothing else changes. See [Storage providers](#storage-providers)
 
-| The gateway | Does |
+| Gateway | Does |
 | :--- | :--- |
-| Content | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
+| Storage | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
 
 Every read says who's asking: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](../foundations/data-model.md#public-and-private).
 
 ### Operations
 
-The storage gateway has ten operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media gateways have ten operations between them. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -117,7 +117,7 @@ The provider doesn't implement the ten operations. It gives Morpheme a connectio
 
 ### Media providers
 
-A media provider is an app that connects Morpheme to a place for files, like Dropbox, a bucket, or an image service. R2, a folder on the disk, and S3 come with Morpheme. It's declared like a [storage provider](#storage-providers) and runs no code on the site: Morpheme's own code makes each request.
+A media provider is an app that connects Morpheme's media gateway to a place for files, like Dropbox, a bucket, or an image service. R2, a folder on the disk, and S3 come with Morpheme. It's declared like a [storage provider](#storage-providers) and runs no code on the site: the media gateway makes each request.
 
 | Operation | The provider's template | Does |
 | :--- | :--- | :--- |
