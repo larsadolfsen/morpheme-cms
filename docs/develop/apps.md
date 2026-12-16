@@ -100,7 +100,7 @@ A gateway is a working layer in each site's CMS that carries all communication b
 - **Where they run:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **The contract:** each gateway defines the operations an app or a connector fills in to add a provider. Adding one never changes the rest of the CMS
 - **Permissions:** an app shows the permissions it needs when a person installs it, and a gateway refuses everything else
-- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [sign-in](#the-auth-gateway), and [backup](backups.md#the-backup-gateway)
+- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [auth](#the-auth-gateway), and [backup](backups.md#the-backup-gateway)
 
 ## The deploy gateway
 
