@@ -89,7 +89,7 @@
     height: 100%;
     overflow: hidden;
     border-radius: var(--mo-comp-carousel-item-container-shape, var(--mo-sys-shape-corner-extra-large));
-    background: var(--mo-comp-carousel-item-surface, var(--mo-comp-block-tint));
+    background: var(--mo-comp-carousel-item-container-color, var(--mo-comp-block-tint));
     color: var(--mo-comp-theme-on-scrim-colour);
     text-decoration: none;
   }
@@ -189,7 +189,28 @@
     transition: background-color var(--mo-sys-motion-spring-default-effects);
   }
   a.mo-block-carousel__item:hover::after {
-    background: var(--mo-sys-state-hover-state-layer-color, transparent);
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-hover-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-hover-state-layer-opacity, var(--mo-sys-state-hover-state-layer-opacity)) * 100%),
+      transparent
+    );
+  }
+  a.mo-block-carousel__item:focus-visible::after {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-focus-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-focus-state-layer-opacity, var(--mo-sys-state-focus-state-layer-opacity)) * 100%),
+      transparent
+    );
+  }
+  a.mo-block-carousel__item:active::after {
+    background: color-mix(
+      in srgb,
+      var(--mo-comp-carousel-item-pressed-state-layer-color, var(--mo-sys-color-on-surface))
+        calc(var(--mo-comp-carousel-item-pressed-state-layer-opacity, var(--mo-sys-state-pressed-state-layer-opacity)) * 100%),
+      transparent
+    );
   }
   @media (width < 37.5rem) {
     .mo-block-carousel .mo-carousel:where(:not(.mo-is-contained):not(.mo-is-multi-aspect)) .mo-carousel__items {
@@ -229,8 +250,9 @@
     outline: none;
   }
   .mo-carousel:where(.mo-is-multi-browse, .mo-is-hero) .mo-carousel__item:focus-visible > .mo-carousel__item-ring {
-    outline: var(--mo-sys-state-focus-indicator-thickness) solid var(--mo-sys-state-focus-indicator-color);
-    outline-offset: var(--mo-sys-state-focus-indicator-outer-offset);
+    outline: var(--mo-comp-carousel-item-focus-indicator-thickness, var(--mo-sys-state-focus-indicator-thickness)) solid
+      var(--mo-comp-carousel-item-focus-indicator-color, var(--mo-sys-state-focus-indicator-color));
+    outline-offset: var(--mo-comp-carousel-item-focus-indicator-outline-offset, var(--mo-sys-state-focus-indicator-outer-offset));
   }
   /* From 600 px (owner, 1 Dec 2026: "when resting it should have 16px padding to the sides", the same on every screen): every carousel but a full-screen one reaches out of the page's
      column to the screen's edges (--mo-sys-section-inset, the distance from the screen's edge to the text, as a full-width section uses it), its items rest 16 dp in from each edge and
