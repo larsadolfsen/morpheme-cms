@@ -4,7 +4,7 @@ What a form stores, and how each sent form is saved as a message
 
 ## Block and fields
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -113,7 +113,7 @@ The `valueName` of a field is its answer's name in the message, and when it is o
 
 ## Messages
 
-Each sent form is a row of its own, a `Message`. It's private: the storage gateway gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
+Each sent form is a row of its own, a `Message`. It's private: the gateway's storage contract gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |

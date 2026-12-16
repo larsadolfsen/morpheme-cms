@@ -4,7 +4,7 @@ What a list stores and reads: its names, values, and fields
 
 ## Block and entries
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the gateway's storage contract stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
