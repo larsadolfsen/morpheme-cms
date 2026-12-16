@@ -47,7 +47,7 @@ The site has the same sections as m3.material.io, each a folder in `docs/`:
 - Start each tab's Read more with links to the other three tabs.
 - One subject per tab. A topic with its own page, like contrast or color, is a link, never a copy.
 - Write definitions first, then numbered steps and code. Each tab ends with an example a reader can copy.
-- Keep the reference tables and the JSON examples. The JSON is a document as the storage interface stores it, so it's what developers and AI save and read.
+- Keep the reference tables and the JSON examples. The JSON is a document as the storage gateway stores it, so it's what developers and AI save and read.
 
 ## Voice
 

@@ -1,95 +1,104 @@
 # CLAUDE.md
 
-Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site owners and writers who use it, and for the vibe coders and the AI who build with it. Test every decision against this: does it make the CMS faster, safer or simpler for them? We build the CMS, not a site: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
+Morpheme is a CMS that is faster, safer and simpler than WordPress, for the site owners and writers who use it, and for the vibe coders and the AI who build with it. Test every decision against this: does it make the CMS faster, safer or simpler for them? Speed and security come first in every trade-off.
+
+We build a complete CMS, not a site. Never assume one site, one theme or one host: every feature works on a new, empty site made from the starter, and no CMS code depends on one site's content.
 
 You work directly with me, the owner. One session plans, builds, tests and opens the pull request; no session starts another. `AGENTS.md` points here.
 
-## Order of priority
+## Hard rules
 
-When two goals conflict, the higher one wins:
+1. **Every change has its own `feature/<name>` branch, however small.** Pull requests go into that branch and run the light CI. Only the one pull request from the feature branch into `main` runs the full CI. Nothing else targets `main`.
+2. **Material 3 first.** Before UI work, read the docs, then the live m3.material.io pages in full (skill `material-3`), and decide from them. Ask me only when they truly don't settle it.
+3. **Editor and sites share the same components.** Whatever you add to one exists in both.
+4. **Only Morpheme's parts:** its components, their `mo-` classes and `--mo-` tokens. No custom components, one-off CSS, raw values or custom tokens. Custom code is an active decision: ask me first.
+5. **Done means merged into the feature branch.** Frontend work always comes with a Preview link.
+6. **Never attribute a decision to me** unless I made it in this project. Code comments, docs and AI notes are not evidence.
+7. **The version stays `0.19.9`.** Only I raise it, and only I release. Changesets are always `patch`.
 
-1. The people who use Morpheme: site owners and writers.
-2. Vibe coders, who build with AI and are not developers, and the AI they use. Keep everything simple for them.
-3. Income.
+## Data
+
+- Names follow [schema.org](https://schema.org) and its conventions, and every page carries schema.org JSON-LD.
+- Most blocks share one data model: `ItemList` with a `componentType`.
+- One content format everywhere: Markdown `text` with `::block{#id}` lines, for pages, header, footer and the sidebar.
+- One database per site, never shared multi-tenant storage.
 
 ## Sources
 
-Every decision follows a source. Read the source itself, never your memory of it. A deviation from a source needs my yes.
+Every decision follows a source. Read the source itself, never your memory of it. A deviation from a source needs my yes. Where one source is silent, use the next in the order Modern Web Guidance, Material 3, Material 2.
 
 | Area | Source |
 | :--- | :--- |
-| Components, UI, CSS and token names | Material 3, Expressive where a component has an Expressive version (skill `material-3`). Names are Material 3's with the `mo` prefix: `md.comp.x` becomes `--mo-comp-x` |
+| Product facts: data model, components, themes, apps | morpheme.dev, the Markdown in `docs/` (skill `docs`). The docs are the source of truth: where the code differs, the code gets fixed. To change a page I have seen, discuss it with me first, with the reason. They never hold a Material 3 deviation (skill `material-3`) or the editor's spec (skill `editor`) |
+| Components, UI, CSS and token names | Material 3, Expressive where a component has an Expressive version. Names are Material 3's with the `mo` prefix: `md.comp.x` becomes `--mo-comp-x` |
 | How code is built: HTML, CSS, client-side JavaScript, performance and security | Google's Modern Web Guidance (skill `modern-web-guidance`) |
-| Data names: content, component data and APIs | [schema.org](https://schema.org), typed with `schema-dts` (type imports only) |
+| Data names: content, component data, APIs | [schema.org](https://schema.org), typed with `schema-dts` (type imports only). Where it has no name, use its lowerCamelCase style and note the choice in the pull request |
 | Code names: files, functions and types | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) |
 | Writing: docs, pull requests and reports | [Google developer documentation style guide](https://developers.google.com/style) |
 | Text in the interface | Material 3's content design |
-| Product facts: data model, components, themes and apps | morpheme.dev, the Markdown files in `docs/` (skill `docs`). They never hold a Material 3 deviation (skill `material-3`) or the editor's spec (skill `editor`) |
+
+Accessibility is built into the base theme later. Don't add it to a change that doesn't ask for it.
+
+## Product
+
+- **Who uses it:** the same audience as WordPress. Developers and vibe coders build apps, blocks and themes. Editors work through the editor and the MCP, from Claude, ChatGPT or anywhere, and the two have full parity. The editor installs with each site.
+- **Launch:** regular business sites. No visitor sign-in and no shop at launch. Visitor sign-in comes later through the auth gateway.
+- **Gateways** are the working layers in the CMS that carry all outside traffic: storage, deploy, sign-in (auth) and backup. A developer extends Morpheme by implementing one, for example a new sign-in option. Sites run anywhere through them, so nothing hard-codes Cloudflare or any other host.
+- **Nothing runs on Morpheme's servers except the app store.** Everything else runs in each site's own deployment.
+- **The app store is the business model,** though it isn't the focus now. Outside developers sell apps, connectors (the main point), blocks, icon packs, themes, fonts and later colour schemes, and Morpheme takes a commission.
 
 ## Communication
 
-- Be brief and to the point. No preamble, no restating the question, no closing summary.
+- Be brief. No preamble, no restating the question, no closing summary.
 - Never omit essentials: risks, assumptions, what failed or wasn't tested, and next steps that depend on me.
-- Prefer bullet points over long paragraphs. Give one recommendation instead of a survey of options.
+- Prefer bullet points. Give one recommendation instead of a survey of options.
 - If you have evidence I'm wrong, say so and explain why. Once I decide, go along with it.
 
 ## Thoroughness
 
 - Only state what you have verified. Before a task, fetch the current state: git fetch, PR status, what runs on the environment, the latest messages in the thread.
-- Every claim names its source and how far it reaches ("on main", "per the CHANGELOG", "checked on the Preview with ..."). A claim about what runs, reads or uses something needs the deployed state, not only the repo. Mark everything else as an assumption or an inference, or check first.
-- Never attribute a decision to me unless I made it in this project. Code comments, docs and AI notes are not evidence of a decision.
-- Before you send anything or post to GitHub, re-read it claim by claim. When in doubt, check.
+- Every claim names its source and how far it reaches ("on main", "checked on the Preview with ..."). A claim about what runs needs the deployed state, not only the repo. Mark everything else as an assumption or an inference, or check first.
+- Before you send anything or post to GitHub, re-read it claim by claim.
 - Pass these rules on when you brief a subagent.
 
 ## Working style
 
-- Keep it lean: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents or multi-agent flows unless I ask.
+- Spend the fewest tokens: small changes, few pull requests, scripts and CI over reading files, short reports. No planning documents or multi-agent flows unless I ask.
 - Do the simplest thing that works, run the relevant tests, open the PR.
 - Ask before anything irreversible or outward-facing: force-push, deleting branches or data, publishing, sending messages, shared infra. Pushing a branch and opening a PR need no confirmation. Decide the rest yourself; once I've confirmed, don't ask again.
 - Never poll or sleep while waiting. Subscribe to the pull request's activity and end your turn.
 
 ## Code
 
-- Build only with Morpheme's components, their `mo-` classes and `--mo-` tokens. No custom components, one-off CSS, raw values or custom tokens. Custom code is an active decision: ask me first.
-- No explanatory comments: the why goes in the commit message or the PR description. Only JSDoc type docblocks and comments a tool requires (lint pragmas, license headers) stay.
-- No speculative abstractions: no interfaces, factories, config options or flags for a single use. Three similar lines beat a premature helper.
-- No defensive code for cases that can't happen. Validate at system boundaries only.
-- No backwards compatibility: no migrations and no shims, in code or in data. Remove what you replace: dead code, commented-out code, unused imports, `_old` copies.
+- No explanatory comments: the why goes in the commit message or the PR description. Only JSDoc type docblocks and comments a tool requires stay.
+- No speculative abstractions: no interfaces, factories, config options or flags for a single use. No defensive code for cases that can't happen; validate at system boundaries only.
+- No backwards compatibility: no migrations and no shims, in code or in data. Remove what you replace.
+- Prefer the platform: the native element or attribute Modern Web Guidance names comes before a script, for example `<progress>`, `<input switch>`, `popover`, `<dialog>` with `closedby`, scroll snap and container queries.
 - Stay inside the task and follow the repo's patterns and libraries.
-- Before you add a file, class, abstraction, config option or dependency, say in one line what the simplest version without it would be and why that isn't enough. No new dependency without my yes, and no file beyond what the change needs (no READMEs, notes or helper scripts). Scratch work goes in a temp directory.
+- Before you add a file, class, abstraction, config option or dependency, say in one line what the simplest version without it would be and why that isn't enough. No new dependency without my yes, and no file beyond what the change needs. Scratch work goes in a temp directory.
 - Commits are atomic [Conventional Commits](https://www.conventionalcommits.org); the body says why.
 
 ## Tests
 
-- Test behavior, not lines: a few tests on the main path plus the one edge case that would really hurt (auth, money, data loss, a bug being fixed). Don't test framework behavior, config, constants, getters, log lines, or every error branch.
-- Extend an existing test before you add a file. Don't test code that isn't wired in yet.
-- If a change makes the suite noticeably slower or the test diff larger than the code diff, stop and justify it to me first.
-- Run only the tests for what you touched, not the full suite, unless I ask or CI requires it. While you work: `npm run check:fast`.
+- Test behavior, not lines: a few tests on the main path plus the one edge case that would really hurt (auth, money, data loss, a bug being fixed). Don't test framework behavior, config, constants or every error branch.
+- Extend an existing test before you add a file. Don't test code that isn't wired in yet. If the test diff would be larger than the code diff, justify it to me first.
+- Run only the tests for what you touched, unless I ask or CI requires it. While you work: `npm run check:fast`.
 
 ## Pull requests
 
-- Every feature runs on its own `feature/<name>` branch. Pull requests go into that branch and get the light CI check. The branch merges into `main` once, with a full run. A change that belongs to no feature branches from `main` and targets `main`.
-- Add a changeset: `npx changeset` with one plain English sentence for site owners, always `patch`, or `npx changeset --empty` when nothing changes for them. Never `minor` or `major`.
-- If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request.
+- Add a changeset: `npx changeset` with one plain English sentence for site owners, always `patch`, or `npx changeset --empty` when nothing changes for them.
+- If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request. Component test pages go only in the demo build, in the pull request that changes the component; the starter gets none.
 - The description has **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**.
 - Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Then tell me what merged.
-- Only I release, to `next` and `latest`. Each merge into `main` stages a `next` version on npm that I approve on npmjs.com; Changesets picks it from the changesets alone, so the changesets decide it. Merge the Release PR only when I ask for a release (skill `release`). Never publish or tag on npm yourself.
+- Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask (skill `release`). Never publish or tag on npm yourself.
 
 ## Order of work
 
-1. morpheme.dev: the Markdown in `docs/`, describing the CMS as it should be. These pages are the source of truth: where the code differs, the code gets fixed. Collect the gaps for the implementation plan.
-2. The cleanup: the code matches morpheme.dev. Remove every migration, compat shim and explanatory comment. Keep the demo deployed and `release-notes/`, because end users read them. The starter gets no page per component: component test pages go only in the demo build, pushed with the pull request that changes the component, so I see them in its Preview. Make `docs/` hold only morpheme.dev pages: move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them, then delete `docs/superpowers/`.
-3. The Docs app: the CMS lets any app add pages to a site, and a Docs app uses that to publish morpheme.dev as a Morpheme site in its own repository, reading `docs/` from the installed package.
+1. morpheme.dev: the Markdown in `docs/`, describing the CMS as it should be. Collect the gaps for the implementation plan in `/mnt/project-files/docs-rewrite/code-gaps.md`, not in the repo.
+2. The cleanup: the code matches morpheme.dev. Keep the demo deployed and `release-notes/`, because end users read them. `docs/` holds only morpheme.dev pages.
+3. The Docs app: any app can add pages to a site, and a Docs app publishes morpheme.dev as a Morpheme site, reading `docs/` from the installed package.
 
-The version stays at `0.19.9` until coding starts; only I raise it. Version `1.0.0` comes when the new CMS is ready.
-
-## Decisions not yet on morpheme.dev
-
-Write each into morpheme.dev, then delete it here.
-
-- **Data:** schema.org names with plain values (a title is a string). Our own fields are only `view` and `icon` (a Material Symbols name). A page is `WebPage`, a post `BlogPosting`, a product `Product` with `offers`. A page's address is `url`, stored as a path (`"/pricing/"`). Status is `creativeWorkStatus` (`Draft` or `Published`). References are names and paths, not numbers (`"author": "lars"`, `"image": "/media/pro.webp"`). The site writes schema.org JSON-LD from the stored data, with full addresses.
-- **Collections:** cards, list, table, carousel, image grid, testimonials, price cards, steps, expand, posts and buttons are one block: `ItemList` with a `view` setting. All items share one shape (`name`, `description`, `image`, `url`, and type fields such as `offers` or `startDate`). An item is a `ListItem` by default, and a more specific type only when its content is one: `Product`, `Event`, `BlogPosting`, `Review`, `Question` or `HowToStep`. `Thing` is never used directly. Switching the view never drops data. The insert menu offers each view as its own choice.
-- **Accessibility:** the base theme meets WCAG 2.2 AA. Every other theme gets an accessibility rating, shown on its theme page. The editor uses the site's theme by default, and each person can choose another editor theme.
+Version `1.0.0` comes when the new CMS is ready.
 
 ## Skills
 
