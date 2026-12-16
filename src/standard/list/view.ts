@@ -1,3 +1,5 @@
+import { factsOf } from '../../../lib/itemFacts.mjs';
+import { siteLocale } from '../../i18n';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { sharedIn } from '../../shared';
@@ -38,7 +40,12 @@ export const listSettings = (props: Record<string, any>): Pick<ListView, 'design
   };
 };
 
-export type ListRowProps = Omit<Partial<ListRow>, 'image'> & { image?: string; alt?: string };
+export type ListRowProps = Omit<Partial<ListRow>, 'image'> & {
+  image?: string;
+  alt?: string;
+  itemType?: string;
+  itemData?: Record<string, any>;
+};
 
 const KINDS = ['avatar', 'square', 'landscape'] as const;
 
@@ -71,10 +78,12 @@ export const listOf = (
   items: ((props.items ?? []) as ListRowProps[]).flatMap((row) => {
     const title = row.title?.trim() || (row.href ? titleOf(row.href) : undefined);
     if (!title && !(!row.href && row.text?.trim())) return [];
-    const { image: _image, alt: _alt, leading: _leading, ...rest } = row;
+    const { image: _image, alt: _alt, leading: _leading, itemType, itemData, ...rest } = row;
+    const facts = factsOf(itemType, itemData, siteLocale);
     const lead = leadingOf({ ...row, leading: props.leading }, title ?? '', imageOf);
     const { icon: _icon, iconColor: _color, ...noIcon } = rest;
-    return [{ ...(lead.leading ? noIcon : rest), title: title ?? '', ...lead }];
+    const text = [rest.text, ...facts].filter(Boolean).join(' · ');
+    return [{ ...(lead.leading ? noIcon : rest), title: title ?? '', ...(text ? { text } : {}), ...lead }];
   }),
 });
 
