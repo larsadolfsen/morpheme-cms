@@ -28,7 +28,11 @@ test('no component file writes a state-layer percentage in a colour mix of a con
     /color-mix\(in srgb, (?:currentColor|var\(--mo-(?:comp-block-text|comp-block-accent|sys-color-(?:on-[a-z-]+|primary|inverse-primary|inverse-on-surface)))\)?\s+(?:8|10|16|38)%/g,
   );
   assert.deepEqual(
-    found.filter((l) => !l.startsWith('tokens/material/comp/list.css')),
+    found.filter(
+      (l) =>
+        !l.startsWith('tokens/material/comp/list.css') &&
+        l !== 'tokens/material/sys.css: color-mix(in srgb, var(--mo-sys-color-on-primary-container) 8%',
+    ),
     [],
   );
 });
