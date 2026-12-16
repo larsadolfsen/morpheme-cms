@@ -152,7 +152,7 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
 
 ### Roles
 
-Each account has one role, and the role decides what the person may do. The storage interface checks it on every operation, so no part of the site, the editor, or an app can go around it.
+Each account has one role, and the role decides what the person may do. The storage gateway checks it on every operation, so no part of the site, the editor, or an app can go around it.
 
 Three roles come with every site:
 

@@ -38,7 +38,7 @@ A form lets visitors send you a message, with the fields you choose
 
 An app with the job `form-upload` adds a file field to the form:
 
-- **Where files go:** to the site's [files](../../develop/media.md), through the storage interface's `upload`, as private media that only people with the `messages` permission can open
+- **Where files go:** to the site's [files](../../develop/media.md), through the storage gateway's `upload`, as private media that only people with the `messages` permission can open
 - **Linked:** each file belongs to its `Message`, and is deleted with it after the site's `messagesKeptDays`
 - **Limits:** the largest file size and the file types allowed are the app's settings
 

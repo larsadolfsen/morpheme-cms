@@ -1,6 +1,6 @@
 # Data
 
-The CMS gets and saves all content and media in one place, the storage interface, whatever system the site runs on
+The CMS gets and saves all content and media in one place, the storage and media gateways, whatever system the site runs on
 
 ```astro
 ---
@@ -14,7 +14,7 @@ const { entries } = await getLiveCollection('blog', { keywords: 'recipes', limit
 </ul>
 ```
 
-This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage interface, so your code is the same on every host and never needs to know where the content is stored.
+This shows the three newest posts tagged `recipes`. Astro's live content collection reads them through the storage gateway, so your code is the same on every host and never needs to know where the content is stored.
 
 ## Where content lives
 
@@ -26,8 +26,8 @@ This shows the three newest posts tagged `recipes`. Astro's live content collect
 
 - **SQLite database:** D1 on Cloudflare, a `.sqlite` file on a server or a developer's computer, and Turso on AWS, Azure, and Firebase. Turso is reached with `fetch` alone, so it works from any host, and its databases run in AWS regions
 - **Images and videos:** never in the database. Their media record holds the address, size, and alt text
-- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy interface](apps.md#the-deploy-interface). Content never goes into git: it holds private data and changes all day
-- **Backups:** the site's [backup interface](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](data-model.md#drafts-and-history) is separate
+- **Code and content apart:** the site's code, like its apps, theme, and `src/site/config.ts`, lives in the site's git repository, and every change reaches the site through the [deploy gateway](apps.md#the-deploy-gateway). Content never goes into git: it holds private data and changes all day
+- **Backups:** the site's [backup gateway](backups.md) makes and restores restore points, from its service's own backups and from encrypted exports of [`morpheme export`](cli.md), whose files `morpheme import` reads back. Per-document [history](data-model.md#drafts-and-history) is separate
 
 D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/platform/limits/) and [pricing](https://developers.cloudflare.com/d1/platform/pricing/) pages:
 
@@ -44,24 +44,24 @@ D1's limits, from Cloudflare's [limits](https://developers.cloudflare.com/d1/pla
 
 Each page, post, block, global, and media record is one row in the database, with the document as JSON in its `data` column. See [Rows](data-model.md#rows) for the columns.
 
-## Storage interface
+## Storage gateway
 
-Morpheme has one storage interface, and it handles every read and every save of content and media, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
+Morpheme has one storage gateway for content and one media gateway for files, and together they handle every read and every save, wherever the site is hosted: on Cloudflare, a server, Firebase, Azure, or AWS.
 
 - **No direct access:** the site, themes, apps, the editor, and the MCP server never reach a service directly
 - **One implementation:** Morpheme's own storage code implements every operation, so the checks on who may see what, conflicts, history, and publishing work the same on every database
 - **A new database:** install a storage provider app for it, and nothing else changes. See [Storage providers](#storage-providers)
 
-| The interface | Does |
+| Gateway | Does |
 | :--- | :--- |
-| Content | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
+| Storage | Reads, saves, lists, and deletes documents, and returns only what the reader may see |
 | Media | Uploads, deletes, and lists files, and gives each file's address |
 
-Every read says who's asking: a visitor, a signed-in account, or an app. The interface leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](data-model.md#public-and-private).
+Every read says who's asking: a visitor, a signed-in account, or an app. The gateway leaves out the private documents and private fields that reader may not see, so no other code has to. See [Public and private](data-model.md#public-and-private).
 
 ### Operations
 
-The storage interface has ten operations. Each one takes `reader`, who's asking, and returns only what that reader may see:
+The storage and media gateways have ten operations between them. Each one takes `reader`, who's asking, and returns only what that reader may see:
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ A site chooses a service for its content and one for its media, each on its own:
 | Turso | S3 |
 | Any storage provider app | Any media provider app |
 
-The interface gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the interface.
+The gateway gives each media file as an address that the browser fetches directly from storage or its CDN. Only a service without public addresses serves media through the site, inside its implementation of the gateway.
 
 ### Storage providers
 
@@ -117,7 +117,7 @@ The provider doesn't implement the ten operations. It gives Morpheme a connectio
 
 ### Media providers
 
-A media provider is an app that connects Morpheme to a place for files, like Dropbox, a bucket, or an image service. R2, a folder on the disk, and S3 come with Morpheme. It's declared like a [storage provider](#storage-providers) and runs no code on the site: Morpheme's own code makes each request.
+A media provider is an app that connects Morpheme's media gateway to a place for files, like Dropbox, a bucket, or an image service. R2, a folder on the disk, and S3 come with Morpheme. It's declared like a [storage provider](#storage-providers) and runs no code on the site: the media gateway makes each request.
 
 | Operation | The provider's template | Does |
 | :--- | :--- | :--- |
@@ -136,14 +136,14 @@ A media provider is an app that connects Morpheme to a place for files, like Dro
 
 ## Setup
 
-- **Choosing services:** the site's `src/site/config.ts` names its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy interface](apps.md#the-deploy-interface). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
+- **Choosing services:** the site's `src/site/config.ts` names its content service and its media service, like `storage: { content: 'd1', media: 'r2' }`, its host for code changes, like `deploy: 'cloudflare'`, and the host's backup source, like `backup: 'd1-time-travel'`. See [The deploy gateway](apps.md#the-deploy-gateway). The choice is in the site's code, because the site reads it before the database exists. Keys and addresses are the host's secrets and bindings, never in the code
 - **Tables:** `morpheme setup` creates the database's tables, `rows` and `revisions`, and the rows with fixed `@id`s, like `site` and `header`. It records the data model's version in the `site` row, so running it again on a newer Morpheme updates the tables and changes nothing that's already up to date
 - **Changes to the data model:** `morpheme setup` changes the tables, and `morpheme migrate` rewrites the documents that use an older form of a block. Both run before the new version of the site goes live
 - **On your computer:** `morpheme dev` runs the site with a SQLite file, `.morpheme/site.sqlite`, and a media folder, `.morpheme/media/`, so you need no account at a host
 
 ## Reading
 
-Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage interface.
+Sites, themes, and apps read content with Astro's `getLiveCollection()` and `getLiveEntry()`. One live loader serves every service, through the storage gateway.
 
 - `getLiveCollection()` reads the entries' rows with SQL, and only the fields a list shows. The filter, like `{ keywords: 'recipes', limit: 3 }`, sorts and filters them in the database
 - `getLiveEntry()` reads one whole entry, like a post for its own page
@@ -153,11 +153,11 @@ Each layer has one job, so a reference is filled in once, the same way on every 
 
 | Layer | Returns |
 | :--- | :--- |
-| Storage interface | Each document as it's stored, with references like `{ "@id": "m1fa" }`, without what the reader may not see |
+| Storage gateway | Each document as it's stored, with references like `{ "@id": "m1fa" }`, without what the reader may not see |
 | Live loader | The entry with every reference filled in from the rows it points to, like an image's `contentUrl` and `description`, or a page's `name` and `url` |
 
 - **Themes and apps:** get entries with their references filled in, and never look one up themselves
-- **The editor and the MCP server:** read through the storage interface, so they see and save references, never copies
+- **The editor and the MCP server:** read through the storage gateway, so they see and save references, never copies
 - **A missing reference:** when what an entry points to is deleted, the loader leaves the entry out
 - **One query:** the loader fills in every reference on a page with one query to the rows
 
@@ -165,15 +165,15 @@ Every page is rendered on demand and cached at the edge. Saving a page clears on
 
 ## Saving
 
-The editor, the MCP server, and apps save through the storage interface. Astro only reads, so saving is the interface's own operation. A save does three things, in order:
+The editor, the MCP server, and apps save through the storage gateway. Astro only reads, so saving is the gateway's own operation. A save does three things, in order:
 
-1. Checks that the document hasn't changed since the writer opened it. Every save names the `dateModified` it started from, and when someone else saved in between, the storage interface refuses the save and nothing is lost
+1. Checks that the document hasn't changed since the writer opened it. Every save names the `dateModified` it started from, and when someone else saved in between, the storage gateway refuses the save and nothing is lost
 2. Writes the document's `data`, and the rows of the blocks it places, with a revision of each row that changed, in one transaction
 3. Leaves the live version in `published` alone, so the site doesn't change
 
 Publishing copies `data` into `published` in one transaction and clears the changed pages from the cache. See [Drafts and history](data-model.md#drafts-and-history).
 
-Nothing writes content any other way, and an app saves its own content types through the storage interface too.
+Nothing writes content any other way, and an app saves its own content types through the storage gateway too.
 
 ## Images
 

@@ -52,7 +52,7 @@ export const RULES = [
   [/^(lib\/fixtures|lib\/sandbox\/fixtures|worker\/fixtures|scripts\/fixtures)\//, 'none'],
   [/^(docs|\.claude|\.agents|\.changeset)\//, 'none'],
   [/^\.github\/workflows\/(publish|cache-fill|daily-full|delete-stale-branches)\.yml$/, 'none'],
-  [/^\.github\/stale-branches(-unmerged)?\.txt$/, 'none'],
+  [/^\.github\/(stale-branches(-unmerged)?\.txt|pull_request_template\.md)$/, 'none'],
   [
     /^(README|CLAUDE|AGENTS|SECURITY)\.md$|^LICENSE$|^skills-lock\.json$|^\.(prettierrc\.json|prettierignore|gitignore|gitattributes)$/,
     'none',
