@@ -18,6 +18,7 @@ import { moveTab, tabArrived } from './transitions';
 import EditorFooter from './EditorFooter';
 import { FabPresenceContext, useCountFabs } from './fabPresence';
 import { useMenuOpen } from './menuOpen';
+import { useFocus } from './focus';
 import { unseen, useNotifications } from './notificationData';
 import { openNotifications, useNotificationsOpen } from './notificationsOpen';
 import { openPalette, usePaletteOpen } from './paletteOpen';
@@ -142,6 +143,7 @@ export default function Screen<T extends string>({
   const id = useId();
   useLayoutEffect(tabArrived, [tabs?.value]);
   const menu = useMenuOpen();
+  const focus = useFocus();
   const { menuButtonInTopBar } = useMenuLayout();
   const width = panel ? 'mo-editor-column mo-editor-screen-panel' : 'mo-editor-column';
   const leave = (go?: () => void) => (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -177,12 +179,12 @@ export default function Screen<T extends string>({
     if (!hidden) document.title = pageTitle(title, siteName);
   }, [title, hidden]);
   const fabs = useCountFabs();
-  const crumbs = back && back.href !== '#' ? [back] : [];
+  const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
     <TopAppBar>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
-        {menuButtonInTopBar && !back && (
+        {menuButtonInTopBar && !back && !focus && (
           <MenuButton
             label={menu.open ? t.library.closeMenu : t.library.openMenu}
             open={menu.open}
@@ -199,7 +201,7 @@ export default function Screen<T extends string>({
             label={t.common.backTo(back.label)}
             href={safeHref(back.href)}
             onClick={leave(() => up(back.href))}
-            className={full ? '' : 'mo-editor-screen-narrow-only'}
+            className={full || focus ? '' : 'mo-editor-screen-narrow-only'}
           />
         )}
         <div

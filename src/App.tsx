@@ -143,6 +143,7 @@ import { StartStatus } from './StartStatus';
 import { LoadAnnounce } from './useAnnounce';
 import { Button, EmptyNote, ProblemNote, startRipples, useAtLeast, atLeastNow } from './ui';
 import { useMenuOpen } from './menuOpen';
+import { useFocus } from './focus';
 import { MainMenu } from './MainMenu';
 import { CommandPalette } from './CommandPalette';
 import { TopBarLayout } from './topBarSlot';
@@ -280,9 +281,10 @@ function Editor() {
   const [visit, setVisit] = useState(0);
   const [move, setMove] = useState<Move | null>(null);
   const { open: menuOpen } = useMenuOpen();
+  const focus = useFocus();
   useEffect(() => {
-    document.documentElement.dataset.sidebar = menuOpen ? 'open' : 'closed';
-  }, [menuOpen]);
+    document.documentElement.dataset.sidebar = menuOpen && !focus ? 'open' : 'closed';
+  }, [menuOpen, focus]);
   const stopWaiting = useRef<() => void>(undefined);
   const waitingFor = useRef<string[]>([]);
 

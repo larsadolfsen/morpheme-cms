@@ -113,6 +113,7 @@ import { nextInMenu } from '../lib/menuTypeAhead.mjs';
 import { ariaShortcut, shortcutText } from './shortcuts';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { scoreOf } from '../lib/score.mjs';
+import { useFocus } from './focus';
 
 export type { ButtonKind };
 export type ButtonSize = 'small';
@@ -2994,8 +2995,10 @@ export function MainDrawer({
   children: ReactNode;
 }) {
   const layout = useMenuLayout();
+  const focus = useFocus();
   const shown = variant ?? layout.expanded;
   const railShown = rail !== undefined && variant === undefined && layout.rail && !(shown === 'standard' && open);
+  if (focus) return null;
   return (
     <>
       {railShown && (
