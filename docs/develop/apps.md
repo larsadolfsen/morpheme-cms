@@ -171,6 +171,23 @@ An app draws with the theme's components, like `FilledCard`, and reads only the 
 
 Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. Price cards and testimonials are two of them.
 
+### Override a token for a block
+
+A block changes a theme's token for its own elements by setting it on the class of its outer element. The build scopes the rule to the app's blocks, so no other block changes.
+
+- **Where:** on the block's own class, never on `:root`, `html`, or `body`, which the check refuses
+- **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so a change of theme still flows through. A value is never a hard-coded color, length, or duration
+- **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
+
+```css
+.event-list {
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+The [card](../components/card/code.md#override-a-token-for-your-block) has the steps.
+
 ### A side sheet from an app
 
 An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.

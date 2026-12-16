@@ -130,6 +130,24 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 
 4. Name the templates the block may go on in the block's folder. See [Where a block may go](../../develop/blocks.md#where-a-block-may-go)
 
+## Override a token for your block
+
+A block can change a card's token for its own cards only. Set the token on the class of the block's outer element, and the cards inside inherit it. Every other card on the site keeps the theme's value.
+
+1. Open a CSS file in the app, like `src/apps/events/styles.css`
+2. Set the card's tokens on the block's own class, never on `:root`, `html`, or `body`
+3. Point each value at another `--mo-` token, like `var(--mo-sys-color-tertiary-container)`, so a change of theme still flows through. Use no hard-coded colors, lengths, or durations
+4. Use only Material 3 token names with the `--mo-` prefix. See [Design tokens](../../foundations/design-tokens.md)
+
+```css
+.event-list {
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+The build adds `:where([data-mo-app="events"])` before the selector, so the rule reaches only the elements inside the app's own blocks. A rule on `:root`, `html`, or `body` is refused.
+
 ## Read more
 
 - [Overview](overview.md), [Data](data.md), and [Accessibility](accessibility.md), the other tabs of this page
