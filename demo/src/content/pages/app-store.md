@@ -30,7 +30,7 @@ Find it in the editor under Apps. An app adds something new to your site, like a
 
 The store has themes on its own tab. A theme only changes the look: fonts, shapes, how colors are used and how blocks are drawn. Your content and apps stay exactly as they are, and you can switch back anytime.
 
-<div data-block="buttons" data-props="{&quot;items&quot;:[{&quot;label&quot;:&quot;Read about themes&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;/switch-themes-without-losing-anything/&quot;,&quot;kind&quot;:&quot;tonal&quot;,&quot;icon&quot;:&quot;arrow_forward&quot;}]}"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledTonalButton&quot;,&quot;icon&quot;:&quot;arrow_forward&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Read about themes&quot;,&quot;url&quot;:&quot;/switch-themes-without-losing-anything/&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
 
 Built in
 

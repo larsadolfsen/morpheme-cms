@@ -11,7 +11,7 @@ Edit pages, posts and photos from any browser, even your phone.
 
 Make a change, tap Save, and it’s live about a minute later: checked, backed up and fast.
 
-<div data-block="buttons" data-props="{&quot;items&quot;:[{&quot;label&quot;:&quot;&quot;,&quot;to&quot;:&quot;booking&quot;,&quot;kind&quot;:&quot;filled&quot;,&quot;icon&quot;:&quot;arrow_forward&quot;},{&quot;label&quot;:&quot;See what it can do&quot;,&quot;to&quot;:&quot;page&quot;,&quot;href&quot;:&quot;/blocks/&quot;,&quot;kind&quot;:&quot;outlined&quot;}]}"></div>
+<div data-block="buttons" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardButtonGroup&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;componentType&quot;:&quot;FilledButton&quot;,&quot;icon&quot;:&quot;arrow_forward&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;&quot;},&quot;to&quot;:&quot;booking&quot;},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;componentType&quot;:&quot;OutlinedButton&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;See what it can do&quot;,&quot;url&quot;:&quot;/blocks/&quot;},&quot;to&quot;:&quot;page&quot;}]}"></div>
 
 Free and open source under the MIT license.
 
