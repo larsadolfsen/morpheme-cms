@@ -128,7 +128,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 
 1. Read the `SearchAction` row. See [Data](data.md)
 2. Render a `div` with `mo-search-bar` and `role="search"`, with an `input` of type `search`, `role="combobox"`, and `aria-controls` that names the results
-3. Ask the storage interface for results with `list` and the visitor's words in `query`, and never read the database directly
+3. Ask the storage gateway for results with `list` and the visitor's words in `query`, and never read the database directly
 4. Show each match with its `name` and `description`, linked to its `url`
 
 ## Use a search in a theme

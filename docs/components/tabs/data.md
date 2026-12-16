@@ -4,7 +4,7 @@ What tabs store and read: their names, values, and fields
 
 ## Mobile menu
 
-The mobile menu is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The mobile menu is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
