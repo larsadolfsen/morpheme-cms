@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_IMPORTS, publicImportOf } from '../lib/public-imports.mjs';
-import { docList, docProblems, nearest, problemsOf, specifiers } from './check-imports.mjs';
+import { APP_IMPORTS, PUBLIC_IMPORTS, publicImportOf } from '../lib/public-imports.mjs';
+import { appDocProblems, docList, docProblems, nearest, problemsOf, specifiers } from './check-imports.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -20,7 +20,8 @@ function folder(files) {
 
 test('every public import is a file of the package, and the list has no repeats', () => {
   assert.equal(new Set(PUBLIC_IMPORTS).size, PUBLIC_IMPORTS.length);
-  for (const e of PUBLIC_IMPORTS) {
+  assert.equal(new Set(APP_IMPORTS).size, APP_IMPORTS.length);
+  for (const e of [...PUBLIC_IMPORTS, ...APP_IMPORTS]) {
     const base = join(root, e.replace('@morphemecms/cms/', ''));
     const hit = ['', '.ts', '.tsx', '.mjs', '.js', '.astro'].some((x) => existsSync(base + x));
     assert.ok(hit, `${e} has no file`);
@@ -90,7 +91,7 @@ test('a made-up theme: an import inside the list passes, @morphemecms/cms/src/st
 test('a made-up app: a dynamic import and a glob into the package are caught; a hook outside the three modules fails', () => {
   const dir = folder({
     'View.tsx':
-      "const m = () => import('@morphemecms/cms/src/store');\nconst g = import.meta.glob('@morphemecms/cms/pages/*');\nexport default () => null;\n",
+      "import { site } from '@morphemecms/cms/site/site';\nimport { sections } from '@morphemecms/cms/site/sections';\nimport { config } from '@site/config';\nconst m = () => import('@morphemecms/cms/src/store');\nconst g = import.meta.glob('@morphemecms/cms/pages/*');\nexport default () => null;\n",
     'hooks/seo.ts':
       "import { hash } from '@morphemecms/cms/lib/hooks';\nimport { icon } from '@morphemecms/cms/src/icon';\nimport self from '@app/self';\nimport './own';\n",
     'after-build.ts': "import fs from 'node:fs';\n",
@@ -100,8 +101,10 @@ test('a made-up app: a dynamic import and a glob into the package are caught; a 
     assert.deepEqual(
       found.map((p) => `${p.kind} ${p.file}:${p.line} ${p.spec}`).sort(),
       [
-        'outside src/apps/demo/View.tsx:1 @morphemecms/cms/src/store',
-        'outside src/apps/demo/View.tsx:2 @morphemecms/cms/pages/*',
+        'outside src/apps/demo/View.tsx:2 @morphemecms/cms/site/sections',
+        'outside src/apps/demo/View.tsx:4 @morphemecms/cms/src/store',
+        'outside src/apps/demo/View.tsx:5 @morphemecms/cms/pages/*',
+        'site src/apps/demo/View.tsx:3 @site/config',
         'sandbox src/apps/demo/after-build.ts:1 node:fs',
         'sandbox src/apps/demo/hooks/seo.ts:2 @morphemecms/cms/src/icon',
       ].sort(),
@@ -125,6 +128,14 @@ test('the docs section equals the lib file; a section that differs fails', () =>
   assert.equal(missing.length, 2);
   assert.ok(missing.some((m) => m.includes(first)));
   assert.deepEqual(docProblems('# nothing'), ['lib/app-contract.md has no "Public imports" section.']);
+});
+
+test('the app contract page lists exactly the app imports; a page that differs fails', () => {
+  const md = readFileSync(join(root, 'docs/develop/app-contract.md'), 'utf8');
+  assert.deepEqual(appDocProblems(md), []);
+  const first = APP_IMPORTS[0];
+  assert.equal(appDocProblems(md.replace(`- \`${first}\``, '- `@morphemecms/cms/src/extra`')).length, 2);
+  assert.deepEqual(appDocProblems('# nothing'), ['docs/develop/app-contract.md has no "Imports" section.']);
 });
 
 test('the repository passes check:imports, the demo, the starter and the theme with no exception', async () => {

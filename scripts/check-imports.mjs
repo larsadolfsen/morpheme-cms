@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
-import { PUBLIC_IMPORTS, SANDBOX_IMPORTS, publicImportOf, stripQuery } from '../lib/public-imports.mjs';
+import { APP_IMPORTS, PUBLIC_IMPORTS, SANDBOX_IMPORTS, publicImportOf, stripQuery } from '../lib/public-imports.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const CMS = '@morphemecms/cms';
@@ -79,12 +79,12 @@ export function specifiers(text, file) {
   return out;
 }
 
-/** The allowed specifier nearest to one that is outside the list: the longest shared prefix, then the last segment. @param {string} spec */
-export function nearest(spec) {
+/** The allowed specifier nearest to one that is outside the list: the longest shared prefix, then the last segment. @param {string} spec @param {readonly string[]} [list] */
+export function nearest(spec, list = PUBLIC_IMPORTS) {
   const s = stripQuery(spec);
   let best = '';
   let score = -1;
-  for (const e of PUBLIC_IMPORTS) {
+  for (const e of list) {
     let n = 0;
     while (n < e.length && n < s.length && e[n] === s[n]) n++;
     const folder = e.slice(0, e.lastIndexOf('/') + 1);
@@ -108,12 +108,14 @@ export function problemsOf(dir, kind, rel = dir) {
     const sandboxed = kind === 'app' && (/^hooks\//.test(name) || /^after-build\.[a-z]+$/.test(name));
     for (const { spec, line } of specifiers(readFileSync(file, 'utf8'), file)) {
       const at = { file: `${rel}/${name}`.replace(/^\.\//, ''), line, spec };
+      const list = kind === 'app' ? APP_IMPORTS : PUBLIC_IMPORTS;
       if (spec.startsWith('virtual:')) found.push({ kind: 'virtual', ...at });
+      else if (kind === 'app' && /^@(site|data)\//.test(spec)) found.push({ kind: 'site', ...at });
       else if (sandboxed) {
         if (!(spec.startsWith('.') || spec === '@app/self' || SANDBOX_IMPORTS.includes(stripQuery(spec))))
           found.push({ kind: 'sandbox', ...at });
-      } else if ((spec === CMS || spec.startsWith(CMS + '/')) && !publicImportOf(spec))
-        found.push({ kind: 'outside', ...at, near: nearest(spec) });
+      } else if ((spec === CMS || spec.startsWith(CMS + '/')) && !publicImportOf(spec, list))
+        found.push({ kind: 'outside', ...at, near: nearest(spec, list) });
     }
   }
   return found;
@@ -134,6 +136,26 @@ export function docList(md) {
   return [...m[1].matchAll(/^- `(@morphemecms\/cms[^`]*)`/gm)].map((x) => x[1]);
 }
 
+/** The lines of the "Imports" section of docs/develop/app-contract.md: each a bullet with one specifier in backticks. @param {string} md */
+export function appDocList(md) {
+  const m = /^## Imports\s*$([\s\S]*?)(?=^#{1,2} |(?![\s\S]))/m.exec(md);
+  if (!m) return null;
+  return [...m[1].matchAll(/^- `(@morphemecms\/cms[^`]*)`/gm)].map((x) => x[1]);
+}
+
+/** The app contract page's problems: its "Imports" section is missing, or lists other specifiers than `APP_IMPORTS`. @param {string} md */
+export function appDocProblems(md) {
+  const listed = appDocList(md);
+  if (!listed) return ['docs/develop/app-contract.md has no "Imports" section.'];
+  const out = [];
+  for (const e of APP_IMPORTS)
+    if (!listed.includes(e)) out.push(`docs/develop/app-contract.md, "Imports": ${e} is in lib/public-imports.mjs but not in the section.`);
+  for (const e of listed)
+    if (!APP_IMPORTS.includes(e))
+      out.push(`docs/develop/app-contract.md, "Imports": ${e} is in the section but not in lib/public-imports.mjs.`);
+  return out;
+}
+
 /** The docs problems: the section is missing, or lists other specifiers than the lib file. @param {string} md */
 export function docProblems(md) {
   const listed = docList(md);
@@ -150,9 +172,11 @@ export function docProblems(md) {
 const describe = (p) => {
   const at = `${p.file}:${p.line}`;
   if (p.kind === 'virtual') return `${at}: ${p.spec} (a virtual module is not in the import map)`;
+  if (p.kind === 'site')
+    return `${at}: ${p.spec} (an app never imports a site's own files: it works on any site; docs/develop/app-contract.md, "Imports")`;
   if (p.kind === 'sandbox')
     return `${at}: ${p.spec} (a hook or after-build step imports only its own folder, @app/self and ${SANDBOX_IMPORTS.join(', ')}; lib/app-contract.md, "Imports")`;
-  return `${at}: ${p.spec} is not a public import${p.near ? `; nearest allowed: ${p.near}` : ''} (lib/public-imports.mjs, lib/app-contract.md, "Public imports")`;
+  return `${at}: ${p.spec} is not a public import${p.near ? `; nearest allowed: ${p.near}` : ''} (lib/public-imports.mjs, lib/app-contract.md, "Public imports", docs/develop/app-contract.md, "Imports")`;
 };
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -160,7 +184,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const sites = args.flatMap((a, i) => (args[i - 1] === '--site' ? [a] : []));
   const roots = sites.length ? sites : [process.cwd(), join(here, 'demo'), join(here, 'starter')];
   const found = siteProblems(roots);
-  const docs = docProblems(readFileSync(join(here, 'lib/app-contract.md'), 'utf8'));
+  const docs = [
+    ...docProblems(readFileSync(join(here, 'lib/app-contract.md'), 'utf8')),
+    ...appDocProblems(readFileSync(join(here, 'docs/develop/app-contract.md'), 'utf8')),
+  ];
   for (const p of found) console.log(describe(p));
   for (const d of docs) console.log(d);
   const total = found.length + docs.length;
@@ -168,5 +195,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   else if (total) {
     console.error(`check:imports failed: ${total} problem(s).`);
     process.exit(1);
-  } else console.log(`check:imports: every import of a theme and an app is on the public list (${PUBLIC_IMPORTS.length} entries).`);
+  } else
+    console.log(
+      `check:imports: every import of a theme is on the public list (${PUBLIC_IMPORTS.length} entries) and every import of an app on the app list (${APP_IMPORTS.length} entries).`,
+    );
 }
