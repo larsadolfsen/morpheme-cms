@@ -22,7 +22,7 @@ test('a plain Accordion item has padding-inline > 0 at medium and wide', () => {
   const base = outsideMedia(tokens);
   assert.match(
     base,
-    /\.mo-block-accordion:not\(\.mo-block-accordion__segmented\) \{\s*--mo-comp-list-expand-padding-inline: var\(--mo-comp-block-list-layer-room\);/,
+    /\.mo-block-accordion:not\(\.mo-is-segmented\) \{\s*--mo-comp-list-expand-padding-inline: var\(--mo-comp-block-list-layer-room\);/,
   );
   assert.doesNotMatch(base, /--mo-comp-list-expand-padding-inline: 0;/);
 });
@@ -31,7 +31,7 @@ test('the list moves out by the same room at every width, so the content stays o
   const base = outsideMedia(lists);
   assert.match(
     base,
-    /\.mo-block-list:not\(\.mo-is-segmented\),\s*\.mo-block-accordion:not\(\.mo-block-accordion__segmented\) \{\s*margin-inline: calc\(-1 \* var\(--mo-comp-block-list-layer-room\)\);/,
+    /\.mo-block-list:not\(\.mo-is-segmented\),\s*\.mo-block-accordion:not\(\.mo-is-segmented\) \{\s*margin-inline: calc\(-1 \* var\(--mo-comp-block-list-layer-room\)\);/,
   );
 });
 

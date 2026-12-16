@@ -28,7 +28,7 @@ export const listClasses = (
     listClass,
     listOutOfProse,
     kind === 'segmented' && 'mo-is-segmented',
-    expand && 'mo-list__expand',
+    expand && 'mo-is-expand',
     dividers !== 'full-width' && `mo-list__dividers-${dividers}`,
   ]
     .filter(Boolean)

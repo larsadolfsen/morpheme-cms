@@ -270,7 +270,7 @@ async function checkListDesigns(width, height) {
       await pressMore(page, 'Edit');
       await chooseOption(page, 'Segmented');
       await saveOrClose(page, 'last');
-      await page.locator('.mo-is-segmented, .mo-block-accordion__segmented').first().waitFor({ timeout: 8000 });
+      await page.locator('.mo-is-segmented, .mo-is-segmented').first().waitFor({ timeout: 8000 });
     }
     await page.locator('[data-add-row]').waitFor({ timeout: 8000 });
     const got = await page.evaluate(

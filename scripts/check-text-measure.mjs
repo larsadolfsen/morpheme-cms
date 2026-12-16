@@ -77,7 +77,7 @@ for (const width of [375, 768, 1280, 1580]) {
             edge = Math.round(section.getBoundingClientRect().left + parseFloat(getComputedStyle(section).paddingLeft));
             edgeName = "the section's text";
           }
-          const bleeds = block.matches('.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-block-accordion__segmented)');
+          const bleeds = block.matches('.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)');
           const name2 = block.className.toString().split(' ')[0];
           if (left(block) !== edge - (bleeds ? 16 : 0))
             out.push(

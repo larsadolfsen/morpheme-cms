@@ -314,7 +314,7 @@ async function checkChevronRows(width) {
     const corners = await page
       .waitForFunction(
         ([h]) => {
-          const lis = [...document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('.mo-list__expand > li')];
+          const lis = [...document.querySelectorAll('.mo-editor-inline-list-host')[h].querySelectorAll('.mo-is-expand > li')];
           const r = (li) => {
             const c = getComputedStyle(li);
             return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map(parseFloat);
@@ -1296,7 +1296,7 @@ async function checkExpandList(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   if (!(await onTestPage(page, label))) return page.close();
-  const list = page.locator('ul.mo-list.mo-list__expand.mo-block-accordion__segmented:has(> li:nth-child(2))').first();
+  const list = page.locator('ul.mo-list.mo-is-expand.mo-is-segmented:has(> li:nth-child(2))').first();
   if (!(await list.count())) {
     problems.push(`${label}: no segmented List with expand and two items on the Blocks pages`);
     return page.close();
@@ -1368,7 +1368,7 @@ async function checkSectionsOnLoad(width, height) {
     const sections = await page.$$eval('section[data-fold-section]', (els) =>
       els.map((el) => {
         const head = document.getElementById(el.getAttribute('aria-labelledby') ?? '');
-        const button = el.querySelector(':scope > ul.mo-list__expand button[aria-expanded]');
+        const button = el.querySelector(':scope > ul.mo-is-expand button[aria-expanded]');
         return {
           title: head?.textContent.trim() ?? '',
           button: !!button,
@@ -1452,13 +1452,13 @@ async function checkOpenPlainExpand(width) {
     problems.push(`${label}: the demo's Lists page (/blocks/lists/) did not open`);
     return page.close();
   }
-  const plain = page.locator('.mo-block-accordion:not(.mo-block-accordion__segmented):has(> li:nth-child(3))').first();
+  const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) {
     problems.push(`${label}: no plain Expandable list with three items on the Lists page`);
     return page.close();
   }
   const segmentedSurface = await page.evaluate(() => {
-    const li = document.querySelector('.mo-block-accordion__segmented > li');
+    const li = document.querySelector('.mo-is-segmented > li');
     return li ? getComputedStyle(li).backgroundColor : null;
   });
   const items = plain.locator(':scope > li > details.mo-list__item-expand');
@@ -1532,7 +1532,7 @@ async function checkListColumnsLook(width) {
         problems.push(`${label}: with ${columns.count} columns, row ${i + 1}'s top and bottom left corners are ${r}, not ${want[i]}`);
     });
   }
-  const plain = page.locator('.mo-block-accordion:not(.mo-block-accordion__segmented):has(> li:nth-child(3))').first();
+  const plain = page.locator('.mo-block-accordion:not(.mo-is-segmented):has(> li:nth-child(3))').first();
   if (!(await plain.count())) problems.push(`${label}: no plain Expandable list with three items`);
   else {
     await plain.scrollIntoViewIfNeeded();

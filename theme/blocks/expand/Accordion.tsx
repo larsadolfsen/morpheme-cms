@@ -25,7 +25,7 @@ export default function Accordion({
   return (
     <List
       expand
-      className={segmented ? 'mo-block-accordion mo-block-accordion__segmented' : 'mo-block-accordion'}
+      className={segmented ? 'mo-block-accordion mo-is-segmented' : 'mo-block-accordion'}
       data-columns={oneColumn ? 'one' : undefined}
     >
       {rows.map((row, i) => (

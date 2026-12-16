@@ -1276,7 +1276,7 @@ async function checkPageLeftEdge(width) {
           range.selectNodeContents(n);
           first = n.textContent.trim() ? ([...range.getClientRects()].find((q) => q.width) ?? null) : null;
         }
-        if (c.matches('.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-block-accordion__segmented)')) {
+        if (c.matches('.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-is-segmented)')) {
           if (Math.abs(left - (text - 16)) > 1)
             out.push(`plain list ${c.className.toString().slice(0, 30)} at ${left}, not 16 dp before the text column ${text}`);
           continue;

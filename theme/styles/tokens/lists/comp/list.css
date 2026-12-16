@@ -14,7 +14,7 @@
   }
 }
 @layer components {
-  .mo-block-accordion:not(.mo-block-accordion__segmented) {
+  .mo-block-accordion:not(.mo-is-segmented) {
     --mo-comp-list-expand-padding-inline: var(--mo-comp-block-list-layer-room);
   }
 }
