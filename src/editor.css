@@ -1542,6 +1542,10 @@ dialog {
   font-weight: var(--mo-sys-typescale-display-small-weight);
   letter-spacing: var(--mo-sys-typescale-display-small-tracking);
 }
+/* The title of a full-width section is not held to the title's measure: the section reaches the text field's edges whatever the field's width. */
+.mo-editor-text .ProseMirror > h1:first-child[data-section-box][data-section-width='full'] {
+  max-width: none;
+}
 @media (width >= 37.5rem) {
   .mo-editor-text .ProseMirror > h1:first-child {
     font-size: var(--mo-comp-theme-title-size-large, var(--mo-sys-typescale-display-medium-size));
