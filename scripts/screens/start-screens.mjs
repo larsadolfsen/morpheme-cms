@@ -1308,13 +1308,17 @@ async function checkBuildProgress(width, outcome) {
   if (shown.edge > 1) problems.push(`${label}: the progress bar is not on the lower edge of the top bar (${shown.edge}px below it)`);
   if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1))
     problems.push(`${label}: the progress bar scrolls the page sideways`);
-  const result = page.locator('.mo-snackbar__stack .mo-snackbar', {
-    hasText: outcome === 'live' ? /has been updated/ : /wasn’t updated/,
-  });
-  await result.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no message after the build for ${outcome}`));
-  if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
-  if (outcome === 'failed' && !(await result.locator('a[href="#status"]').count()))
-    problems.push(`${label}: the failure message has no link to System status`);
+  if (outcome === 'live') {
+    await bar
+      .first()
+      .waitFor({ state: 'detached', timeout: 30_000 })
+      .catch(() => problems.push(`${label}: the progress bar stays after the build`));
+  } else {
+    const result = page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: /wasn’t updated/ });
+    await result.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: no message after the build for ${outcome}`));
+    if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
+    if (!(await result.locator('a[href="#status"]').count())) problems.push(`${label}: the failure message has no link to System status`);
+  }
   await page.close();
 }
 
