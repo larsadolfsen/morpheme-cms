@@ -1,6 +1,6 @@
 # Backups
 
-The CMS makes and restores backups only through the backup gateway, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
+The CMS makes and restores backups only through the backup contract, so any host or backup destination can plug in, and an owner can roll the whole site back to an earlier point
 
 ```ts
 export default defineSite({
@@ -26,9 +26,9 @@ History and backups answer different mistakes, so Morpheme keeps both.
 
 A restore point never replaces history, and history never replaces a restore point: a database that's lost takes its `revisions` table with it.
 
-## The backup gateway
+## The backup contract
 
-Morpheme defines the operations. The host's own restore points are built in, and every destination app adds a place for exports. A destination app runs no code: Morpheme's backup gateway does the work for it. Like the [storage gateway](data.md#storage-gateway), nothing else in the CMS knows which one runs.
+Morpheme defines the operations, and apps fill them in: a host app for the host's own restore points, and a destination app for each place exports go. A destination app runs no code: the gateway makes its requests for it. Like the [storage contract](data.md#storage-contract), the backup contract is one of the [gateway](gateway.md)'s contracts, and nothing else in the CMS knows which app fills it.
 
 | Operation | Takes | Returns |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ A restore point is a [`DataDownload`](https://schema.org/DataDownload):
 
 ## The host's restore points
 
-The host's source is built in, and it has no outside access of its own.
+The host's app fills in the contract with the host's own restore points, which need no outside access of their own. These are three examples:
 
 | Source | Makes points | `restore` | Reaches back |
 | :--- | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ The retention of D1 and Turso comes from Cloudflare's [Time Travel](https://deve
 
 ## Encrypted exports
 
-An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then its backup gateway pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
+An export is the same files as [`morpheme export`](cli.md), in one encrypted archive. It has two jobs: reach back further than the host, and survive the loss of the account. The CMS makes and encrypts it, then the gateway's backup contract pushes the encrypted bytes to each active [backup destination](apps.md#a-backup-destination), through the protocol the app declares. The app runs no code, and never sees a document or a file in the clear.
 
 - **Who holds the key:** the owner. The site holds only a public key, so it can write backups and can never read one. `morpheme backup key` makes the key pair on the owner's computer, stores the public key as the site's `backupPublicKey` setting, and prints the private key once, to keep in a password manager. Restoring from an export asks for it, and Morpheme never stores it
 - **How it's encrypted:** each archive gets its own random AES-256-GCM key, and the public key (RSA-OAEP) wraps that key, using the Web Crypto API on every host. A stolen token, bucket, or archive reveals nothing without the private key
@@ -80,8 +80,8 @@ An export is the same files as [`morpheme export`](cli.md), in one encrypted arc
 
 A destination is somewhere else, so the risk that remains is availability: a backup that never arrived, or one that can't be read when it's needed. Morpheme checks both.
 
-- **Arrived:** after each `put`, the gateway calls `list` and looks for the archive by name and size. A missing or different archive counts as a failed backup
-- **Intact:** each archive's SHA-256 is written to the site's history when it's made. Once a month the gateway calls `get` on the newest archive of each destination and compares the checksums, which needs no key
+- **Arrived:** after each `put`, the backup contract calls `list` and looks for the archive by name and size. A missing or different archive counts as a failed backup
+- **Intact:** each archive's SHA-256 is written to the site's history when it's made. Once a month the backup contract calls `get` on the newest archive of each destination and compares the checksums, which needs no key
 - **Test restore:** only the owner can open an archive, so the owner runs `morpheme backup verify` on their computer. It asks for the private key, restores the newest archive into a scratch database, `.morpheme/verify.sqlite`, and compares the counts of documents and files with the site's. The live site is never touched
 - **Told:** **Settings › Backups** shows each destination's last backup that arrived, and the start screen warns the admin when no backup arrived in two days, or when no test restore ran in 90 days
 
@@ -103,12 +103,13 @@ The first restore returns a restore point of the site as it was just before, her
 
 ## Read more
 
-- [Data](data.md), for the storage gateway, and for history and revisions
+- [Gateway](gateway.md), for what every contract enforces
+- [Data](data.md), for the storage contract, and for history and revisions
 - [CLI](cli.md), for `morpheme backup`, `morpheme export`, and `morpheme import`
 - [Data model](data-model.md#drafts-and-history), for revisions and `revisionsKept`
 - [Roles](content-types.md#roles), for the `backups` permission
 - [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
-- [Apps](apps.md#the-auth-gateway), for the auth gateway, which plugs in the same way
+- [Apps](apps.md#the-auth-contract), for the auth contract, which plugs in the same way
 
 ## What's missing
 
