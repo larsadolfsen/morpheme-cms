@@ -100,7 +100,7 @@ A gateway is a working layer in each site's CMS that carries all communication b
 - **Where they run:** in each site's own CMS, on any host. Nothing runs on Morpheme's servers. Morpheme runs only the Appstore
 - **The contract:** each gateway defines the operations an app or a connector fills in to add a provider. Adding one never changes the rest of the CMS
 - **Permissions:** an app shows the permissions it needs when a person installs it, and a gateway refuses everything else
-- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [sign-in](#the-sign-in-gateway), and [backup](backups.md#the-backup-gateway)
+- **The gateways:** [storage](data.md#storage-gateway), [media](data.md#media-providers), [email](#an-email-sender), [deploy](#the-deploy-gateway), [auth](#the-auth-gateway), and [backup](backups.md#the-backup-gateway)
 
 ## The deploy gateway
 
@@ -121,9 +121,9 @@ Code reaches a site only through the deploy gateway, the same way content reache
 - **Hosts:** Cloudflare is the first implementation. Running Morpheme on another host means implementing the storage gateway and the deploy gateway for it, and nothing else
 - **Choosing the host:** the site's `src/site/config.ts` names it, like `deploy: 'cloudflare'`, next to its storage services. The CMS's own server side, on Cloudflare the site's Worker, calls the gateway, and only the host's implementation knows how that host builds and publishes
 
-## The sign-in gateway
+## The auth gateway
 
-People sign in to the editor and the MCP server only through the sign-in gateway. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and each provider implements them:
+People sign in to the editor and the MCP server only through the auth gateway. A proven provider checks who they are, and Morpheme never keeps passwords. Morpheme defines the operations, and each provider implements them:
 
 | Operation | Does |
 | :--- | :--- |
