@@ -160,6 +160,22 @@ export default function NavigationParts() {
               subtitle={bar.subtitle}
               trailing={<SiteIconButton icon="person" label={bar.profile} />}
             />
+            {[
+              { name: bar.progress.indeterminate, progress: {} },
+              { name: bar.progress.partway, progress: { value: 0.4 } },
+              { name: bar.progress.empty, progress: { value: 0 } },
+              { name: bar.progress.reading, progress: { value: 0, reading: true } },
+            ].map(({ name, progress }) => (
+              <SiteAppBar
+                key={name}
+                {...named(name)}
+                kind="small"
+                leading={back}
+                headline={bar.kinds.small}
+                trailing={actions}
+                progress={{ label: bar.progress.label, ...progress }}
+              />
+            ))}
             {flexible.map((kind) => (
               <Fragment key={kind}>
                 <SiteAppBar

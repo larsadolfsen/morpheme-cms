@@ -14,7 +14,7 @@ import MobileMenu from '@theme/components/MobileMenu.tsx';
 import Logo from '@theme/components/Logo.astro';
 import Container from '@theme/components/Container.astro';
 import MobileNav from '@theme/components/MobileNav.astro';
-import { topAppBarClass } from '@theme/ui/TopAppBar';
+import TopAppBar from '@theme/ui/TopAppBar';
 import { menuClass, menuItemClass } from '@theme/ui/Menu';
 import HeaderCta from '@theme/components/HeaderCta';
 import { headerMenuClass } from '@theme/components/headerParts';
@@ -50,7 +50,12 @@ const menuProps = {
 };
 ---
 
-<header data-header data-editor="header" class:list={[topAppBarClass, 'mo-header']}>
+<TopAppBar
+  data-header
+  data-editor="header"
+  className="mo-header"
+  progress={header.readingProgress ? { label: '', value: 0, reading: true } : undefined}
+>
   <Container as="div" data-header-row class="mo-row mo-header__row">
     {navShown && !menuEnd && (
       <div data-editor="header-menu" class={headerMenuClass('start')}>
@@ -120,7 +125,7 @@ const menuProps = {
     )}
   </Container>
   <MobileNav />
-</header>
+</TopAppBar>
 <script is:inline>
   // When the menu items (set in the editor) don't fit on one line next to the logo, the header
   // shows the menu button instead, as on smaller screens. Runs before the first paint.
