@@ -164,7 +164,7 @@ function page(style, found, colors, read) {
     ? '| Token | Role | Light | Dark |\n| :--- | :--- | :--- | :--- |'
     : '| Token | Role | Base theme |\n| :--- | :--- | :--- |';
   const where = color
-    ? "A site's colors come from one source color, chosen in the editor. The values below are the colors a new site has."
+    ? "A site's colors come from one source color, chosen in the editor, and Morpheme makes the light and dark colors with the 2025 version of Material 3's color algorithm. The values below are the colors a new site has."
     : "A theme changes a value in its `styles/global.css`. A token it doesn't set keeps the base theme's value below.";
   const missing = rows.filter((r) => r.includes('| Missing |')).length;
   return `# ${style.title}
