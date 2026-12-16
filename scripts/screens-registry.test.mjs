@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
-// The screens check is split so that two pull requests that add different units touch different files (see editor-screens.mjs).
-// The areas are the .mjs files of scripts/screens/ (the runner loads every one of them, so nothing else goes there); support/context.mjs and support/shared.mjs hold what they share.
 const areas = readdirSync(new URL('./screens/', import.meta.url)).filter((f) => f.endsWith('.mjs'));
 
 test('every area file registers its units and imports only the shared support files, never another area', () => {

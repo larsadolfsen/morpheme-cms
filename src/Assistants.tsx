@@ -1,7 +1,3 @@
-// "Assistants" (#assistants), under "Settings": the address to give an assistant such as Claude, so it can read the site (the
-// site's MCP server, worker/mcp.js), and the assistants that are connected, each with who connected it, when it was last used and
-// Disconnect (asks first). Read-only: an assistant can't change anything. Exposes ASSISTANTS_ROUTE and the page. Depends on
-// assistantList.ts (the Worker's /api/mcp/connections), ask.tsx, Screen and ui.tsx.
 import { useCallback, useEffect, useState } from 'react';
 import Screen from './Screen';
 import { ask } from './ask';
@@ -38,9 +34,7 @@ export default function Assistants() {
     try {
       await navigator.clipboard.writeText(address);
       snackbar({ text: t.assistants.copied });
-    } catch {
-      // Nothing was copied: the address is on the screen to select.
-    }
+    } catch {}
   }
 
   async function end(c: Connection) {

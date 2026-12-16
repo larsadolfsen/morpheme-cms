@@ -1,12 +1,3 @@
-// The crop view (docs/superpowers/specs/2026-11-14-image-tools-design.md, section 3): a page of the editor, on every width (owner, 14 Nov: full-screen
-// views are pages): a top app bar with a back arrow and its title, the whole image in its real proportions with a frame of the chosen aspect ratio over it
-// and everything outside the frame under the theme's scrim (the one its dialogs have behind their container: --mo-comp-dialog-scrim), the aspect ratios and the
-// zoom, and a bottom bar with Save (and Cancel from medium). A drag places the image under the frame, a pinch (touch) or the wheel (mouse) zooms around
-// the fingers or the pointer, the slider with its minus and plus buttons zooms around the middle. It is a layer over the editor (a modal <dialog> the size
-// of the window, so the form under it keeps its changes and its scroll place), with a step of its own in the history so the phone's back gesture leaves it
-// (useSheetBack). Back (the arrow, the gesture, Esc) with changes asks "Keep your changes?". It opens only when asked (the bar's Crop, the image sheet's
-// Aspect ratio), never by itself after an image is picked. `cropView(...)` opens it and answers with the new aspect ratio and crop (crop.mjs), or null when
-// it was left; <CropViewHost /> is in App.tsx.
 import {
   useCallback,
   useEffect,
@@ -31,17 +22,14 @@ export type CropRequest = {
   src: string;
   format: string;
   crop: Cut;
-  /** The aspect ratios offered ('' is Original): all of them by default; one only (a Cards block's own) offers no choice. */
   ratios?: string[];
 };
 
 const MAX_ZOOM = 4;
-/** The room round the frame in the image area, in dp. */
 const PAD = 16;
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
 type Rect = { x: number; y: number; w: number; h: number };
-/** The scrim's shape: the image's whole box with the frame cut out (both in px, the frame inside the image). */
 const shadeHole = (picture: Rect, frame: Rect) => {
   const [x, y] = [frame.x - picture.x, frame.y - picture.y];
   const [x2, y2] = [x + frame.w, y + frame.h];
@@ -50,7 +38,6 @@ const shadeHole = (picture: Rect, frame: Rect) => {
 
 let open: (request: CropRequest, resolve: (answer: CropResult | null) => void) => void = (_, resolve) => resolve(null);
 
-/** Opens the crop view for an image and answers with its new aspect ratio and crop, or null when it was closed without keeping them. */
 export const cropView = (request: CropRequest) => new Promise<CropResult | null>((resolve) => open(request, resolve));
 
 type Open = { request: CropRequest; resolve: (answer: CropResult | null) => void };
@@ -62,10 +49,8 @@ export default function CropViewHost() {
   useEffect(() => {
     open = (request, resolve) => {
       setShown({ request, resolve });
-      // The dialog is drawn with the request, then opened (its element is there already).
       setTimeout(() => {
         dialog.current?.showModal();
-        // No control has the focus at the start: the page itself does, without a ring (editor.css .mo-editor-crop-page:focus).
         dialog.current?.focus({ preventScroll: true });
       });
     };
@@ -96,7 +81,6 @@ function CropDialog({
   cutNow.current = cut;
   const was = useRef(JSON.stringify(cut));
 
-  // Width divided by height of the image, once it is loaded.
   const src = request?.src ?? '';
   const [aspect, setAspect] = useState(0);
   useEffect(() => {
@@ -109,16 +93,13 @@ function CropDialog({
       gone = true;
     };
   }, [src]);
-  // A ratio without a crop shows the largest part in the middle.
   useEffect(() => {
     if (!cut.format || cut.crop || !aspect) return;
     const crop = middleCrop(aspect, cut.format);
-    // The ratio the view opened with is not a change; one picked before the image had loaded is.
     if (cut.format === request?.format) was.current = JSON.stringify({ format: cut.format, crop });
     setCut({ format: cut.format, crop });
   }, [cut.format, cut.crop, aspect]);
 
-  // The image area's size, in px.
   const area = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -136,7 +117,6 @@ function CropDialog({
   const whole = aspect && ratio ? middleCrop(aspect, cut.format) : null;
   const zoom = crop && whole ? whole[2] / crop[2] : 1;
 
-  // Where the frame and the image are in the area, in px. Original: no frame, the whole image fits the area.
   const frame = (() => {
     if (!room.w || !room.h) return null;
     if (!ratio) return null;
@@ -155,7 +135,6 @@ function CropDialog({
     return { x: frame.x - (crop[0] / 100) * w, y: frame.y - (crop[1] / 100) * h, w, h };
   })();
 
-  // The crop that keeps the image point that was under `from` (a place in the frame, 0 to 1 each way) under `to`, at the zoom `z`.
   function placed(base: number[], from: { x: number; y: number }, to: { x: number; y: number }, z: number) {
     if (!whole) return base;
     const zz = clamp(z, 1, MAX_ZOOM);
@@ -164,7 +143,6 @@ function CropDialog({
     const py = base[1] + from.y * base[3];
     return [clamp(px - to.x * nw, 0, 100 - nw), clamp(py - to.y * nh, 0, 100 - nh), nw, nh];
   }
-  // A place on the screen as a place in the frame.
   const inFrame = (p: { x: number; y: number }) => {
     const box = area.current?.getBoundingClientRect();
     if (!box || !frame) return { x: 0.5, y: 0.5 };
@@ -173,7 +151,6 @@ function CropDialog({
   const setCrop = (next: number[]) => setCut((c) => ({ ...c, crop: next }));
   const zoomBy = (z: number, at = { x: 0.5, y: 0.5 }) => crop && whole && setCrop(placed(crop, at, at, z));
 
-  // One finger or the mouse drags, two fingers pinch (and drag); the wheel zooms around the pointer.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const base = useRef<Gesture | null>(null);
   const middle = () => {
@@ -227,8 +204,6 @@ function CropDialog({
 
   const changed = JSON.stringify(cut) !== was.current;
   const save = () => answer(changed ? cut : null);
-  // Left (the back arrow, Cancel, Esc, the phone's back gesture) with changes: keep them, leave them or stay (the question every sheet asks).
-  // The gesture has taken the page's step in the history already: staying gives it back.
   async function leave(fromGesture = false) {
     if (!changed) return answer(null);
     const choice = await closeChanged();
@@ -263,8 +238,6 @@ function CropDialog({
           />
         )}
         {picture && frame && crop && (
-          // The scrim is on the image only, with the frame cut out of it (an even-odd hole): the stage's own blank part, where the image does not reach,
-          // keeps the page's colour instead of a grey strip.
           <div
             aria-hidden="true"
             className="mo-editor-crop-view-shade"
@@ -334,7 +307,6 @@ function CropDialog({
   return (
     <dialog
       ref={ref}
-      // The headline is drawn while the page is shown: until then a label names the dialog.
       aria-labelledby={shown ? headline : undefined}
       aria-label={shown ? undefined : t.media.crop.title}
       className="mo-editor-crop-page"

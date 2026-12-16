@@ -1,0 +1,6 @@
+{
+  "id": "filled-text-field-icon",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The filled text field's icons are 24 dp, as Material 3 prints"
+}

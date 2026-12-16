@@ -1,6 +1,3 @@
-// The section settings in the editor's document (the *Section settings* button, MarkdownEditor.tsx; the frame, sectionFrame.ts): the
-// top-level H1 or H2 the cursor is in (sectionHeading), setting its colour, width and an H2's image (setSection), and the
-// settings of a section (sectionSettingsOf); sectionAttrs for a heading's attributes with new settings. Only ProseMirror's state; depends on lib/section-marker.mjs. No Milkdown, no browser.
 import { colorOf } from '../lib/section-marker.mjs';
 
 /** The settings a heading has: its colour (null: none), the image behind its section, the image's description and
@@ -54,7 +51,6 @@ export function sectionAttrs(was, settings) {
   const attrs = { ...was };
   if ('color' in settings) attrs.section = color;
   if ('image' in settings) attrs.sectionImage = was.level === 2 ? settings.image || null : null;
-  // The description and the width belong to an image: without one they are cleared, so nothing is left unseen in the file.
   if ('alt' in settings) attrs.sectionAlt = settings.alt || null;
   if ('width' in settings) attrs.sectionWidth = settings.width === 'full' ? 'full' : null;
   if (!attrs.sectionImage) attrs.sectionAlt = null;

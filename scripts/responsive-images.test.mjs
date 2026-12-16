@@ -1,6 +1,3 @@
-// Tests for scripts/responsive-images.mjs and scripts/video-thumbnails.mjs: an output is decided by the content of its source, not
-// by file times, and an unchanged one is taken from the live site (a fake one here) before sharp makes it.
-// Run: node --test scripts/responsive-images.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -23,7 +20,6 @@ async function site(color = '#336699') {
   return dir;
 }
 
-// Async, so the fake live site in this process can answer while the script runs.
 function run(name, cwd, env = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [SCRIPT(name)], { cwd, env: { ...process.env, MORPHEME_LIVE_URL: '', ...env } });
@@ -38,7 +34,6 @@ function run(name, cwd, env = {}) {
 const manifestOf = (dir) => fs.readFileSync(path.join(dir, 'src/data/image-manifest.json'), 'utf8');
 const record = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'public/images/_variants.json'), 'utf8'));
 
-/** Serves a built site's public/ folder, counting the requests. */
 async function live(dir) {
   const hits = [];
   const server = createServer((req, res) => {
@@ -54,7 +49,7 @@ async function live(dir) {
 
 test('the first build makes every size and records its key', async () => {
   const dir = await site();
-  assert.match(await run('responsive-images', dir), /1 images, 4 variants written$/m); // 160, 480, 800 and the share image
+  assert.match(await run('responsive-images', dir), /1 images, 4 variants written$/m);
   const keys = Object.keys(record(dir));
   assert.deepEqual(keys, [
     '_r/uploads/2026/11/a-160.webp',
@@ -69,7 +64,7 @@ test('a new file time does not make anything again, a changed source does', asyn
   await run('responsive-images', dir);
   const source = path.join(dir, 'public/images/uploads/2026/11/a.png');
   const later = new Date(Date.now() + 60_000);
-  fs.utimesSync(source, later, later); // what a fresh clone does
+  fs.utimesSync(source, later, later);
   assert.match(await run('responsive-images', dir), /0 variants written/);
   await sharp({ create: { width: 1000, height: 600, channels: 3, background: '#aa3333' } })
     .png()
@@ -82,7 +77,7 @@ test('a fresh clone takes the unchanged sizes from the live site, with the same 
   await run('responsive-images', built);
   const server = await live(built);
   try {
-    const clone = await site(); // the same source bytes, no outputs
+    const clone = await site();
     const out = await run('responsive-images', clone, { MORPHEME_LIVE_URL: server.url });
     assert.match(out, /0 variants written, 4 taken from the live site/);
     assert.equal(manifestOf(clone), manifestOf(built));
@@ -134,8 +129,6 @@ test('video stills come from the live site before YouTube is asked', async () =>
   fs.writeFileSync(path.join(built, 'src/content/p.md'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ\n');
   const stills = path.join(built, 'public/images/_video');
   fs.mkdirSync(stills, { recursive: true });
-  // Make the two stills as an earlier build would have, and record them.
-  // The network is never asked: every still is in the record of the fake live site.
   const { stillName, videoOf } = await import('../lib/video-id.mjs');
   const { keyOf } = await import('../lib/variant-record.mjs');
   const name = stillName(videoOf('https://www.youtube.com/watch?v=dQw4w9WgXcQ'));

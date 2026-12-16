@@ -1,7 +1,3 @@
-// What a button with data-side-sheet-open="<id>" does on the site: it opens the side sheet with that id, a modal one
-// (a <dialog>, sideSheet() in sideSheetControl.ts) or a standard one (an element with data-side-sheet-container,
-// standardSideSheet()). One click listener on the page, so markup that comes later works too.
-// Run on every page by the theme's Base.astro (blockScripts, site/blockScripts.ts); without a side sheet on the page it does nothing.
 import { sideSheet, standardSideSheet, type SideSheetControls } from '@theme/ui/sideSheetControl';
 
 const controls = new WeakMap<HTMLElement, SideSheetControls>();

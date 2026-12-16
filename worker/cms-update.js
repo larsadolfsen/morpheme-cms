@@ -1,18 +1,3 @@
-// The Worker takes the CMS's new versions by itself: once a day, at night in the site's own time zone (dailyCheck, run by the hourly
-// cron: NIGHT_HOUR and checkDue in lib/cms-version.mjs), it asks npm for the newest @morphemecms/cms and tries it on a branch first
-// (docs/superpowers/specs/2026-11-25-safe-cms-update-design.md): the new exact version in package.json and package-lock.json (and, for the
-// version that reads only the new class names, 0.19.0, the `class` attributes of every content collection and data file) is committed to the
-// branch `cms-update-<version>`, cut from the site's branch, which Cloudflare builds as a preview. Each minute watchUpdate reads the build's
-// result (the preview's /editor/version.json, and the check run where the token may read it). A green branch is moved onto the site's branch
-// (a fast-forward, never a force; the update is written again on top of the new head when the site's branch moved meanwhile) and deleted; a
-// red branch, or none that answers, is deleted and the version is tried again 24 hours later (cms:retry:<version>), and the site's branch is never touched, so
-// saves keep going live. An update that still fails once it is on the site's branch is undone to the version this Worker runs (RUNNING), never
-// to the version package.json had; repair() does the same for a version the Worker committed itself when builds of the branch keep failing.
-// Exposes RUNNING, NoPreview, previewAddress, rememberHost, dailyCheck, checkForUpdate, startUpdate, watchUpdate, cmsStatus and handleCms (/api/cms, and GET /api/cms/note-image/<version>/<locale>/<id>,
-// behind the same login check). Needs GITHUB_PUBLISH_TOKEN and the KV binding PUSH. Keeps each new version's changelog text and release
-// notes (en-US, da-DK) as cms:notes:<version> and each paragraph's screenshot as cms:note-image:<version>:<locale>:<id>; cmsStatus returns
-// the notes to come, with the screenshot address on each paragraph. Depends on github.js, session.js, push.js and lib/{lockfile,cms-version,changelog,releaseNotes}.mjs;
-// I/O is injected (`deps`).
 import { config } from '@site/config';
 import { cms as cmsEn } from '../src/i18n/en-US/cms';
 import { withCiBuild } from '../lib/build-command.mjs';
@@ -40,7 +25,6 @@ import { notifyAll } from './push.js';
 import { releaseFor } from './store.js';
 import { mayEdit } from './session.js';
 
-/** The version this Worker itself runs. */
 export const RUNNING = pkg.version;
 
 const PACKAGE_JSON = 'package.json';
@@ -51,7 +35,6 @@ const NPM = 'https://registry.npmjs.org';
 const NPM_NAME = '@morphemecms%2fcms';
 const BUILD_APP = 'cloudflare-workers-and-pages';
 
-/** The update has nowhere to be tried: the Worker cannot tell the address of the branch's preview (previewAddress), so the site is left as it is. */
 export class NoPreview extends Error {
   constructor() {
     super('no-preview');
@@ -60,7 +43,6 @@ export class NoPreview extends Error {
 
 const HOST = 'cms:host';
 
-/** Keeps the Worker's own *.workers.dev hostname (seen on a request to the editor; a branch's preview has no KV, so it never writes here), for the cron, which has no request. */
 export async function rememberHost(request, env) {
   const host = new URL(request.url).hostname.toLowerCase();
   if (!env?.PUSH || !host.endsWith('.workers.dev')) return;
@@ -99,7 +81,6 @@ const defaultDeps = {
 
 const iso = (now) => new Date(now).toISOString();
 
-/** Whether GitHub says the token may not write (GraphQL answers a read-only token with HTTP 200 and an error). */
 const forbidden = (e) => e instanceof GitHubError && (e.status === 403 || /not accessible|forbidden/i.test(e.message));
 
 async function getJson(deps, url, init) {
@@ -108,10 +89,8 @@ async function getJson(deps, url, init) {
   return res.json();
 }
 
-/** `JSON.stringify(x, null, 2)` with the file's own line ending at its end, as npm writes. */
 const written = (value, original) => JSON.stringify(value, null, 2) + (original?.includes('\r\n') ? '\r\n' : '\n');
 
-/** The files' texts parsed, and the branch's head. */
 async function readSite(env, deps) {
   const names = [PACKAGE_JSON, LOCK, WRANGLER, NPMRC];
   const { head, texts } = await deps.readFiles(env, names);
@@ -126,7 +105,6 @@ async function readSite(env, deps) {
   };
 }
 
-/** The files with `version` of the package in them, as changes for one commit; for an update (`withExtras`) also the build command moved to `morpheme ci-build` and the .npmrc's install lines, when they are not there. */
 async function filesFor(env, deps, site, version, withExtras = true) {
   const manifest = await getJson(deps, `${NPM}/${NPM_NAME}/${version}`);
   if (!site.lock) throw new NeedsNpm('package-lock.json is missing.');
@@ -136,26 +114,18 @@ async function filesFor(env, deps, site, version, withExtras = true) {
     { path: LOCK, text: written(out.lock, site.texts[1]) },
   ];
   if (!withExtras) return changes;
-  // A site whose build command is not `npx morpheme ci-build` is moved to it with the update (once: it then needs no change).
   const wrangler = withCiBuild(site.wrangler);
   if (wrangler !== null) changes.push({ path: WRANGLER, text: wrangler });
-  // A site's .npmrc gets the install lines it lacks (once; its own lines stay).
   const npmrc = withInstallDefaults(site.npmrc);
   if (npmrc !== (site.npmrc ?? null)) changes.push({ path: NPMRC, text: npmrc });
   return changes;
 }
 
-/** Sends the notification; its text is the English sentence. */
 async function tell(env, deps, key, version, error) {
   const text = cmsEn[key](version);
   await deps.notify(env, { type: 'updates', id: 'cms', text, error }, { 'en-US': { [text]: text } });
 }
 
-/**
- * The theme or app installed from the store that the version cannot be shown to run (see contractHold), or null. The version's contracts are
- * read from the lib/contracts.mjs in its npm tarball and the store says which contract each installed release is written to; throws when the tarball, the
- * contracts or the site's folders cannot be read, and the store being silent holds: a version is never taken on a guess.
- */
 async function heldByContract(env, deps, version) {
   const manifest = await getJson(deps, `${NPM}/${NPM_NAME}/${version}`);
   const res = await deps.fetch(manifest.dist.tarball);
@@ -163,14 +133,13 @@ async function heldByContract(env, deps, version) {
   const next = parseContracts(fileFromTar(await gunzip(new Uint8Array(await res.arrayBuffer())), 'package/lib/contracts.mjs'));
   if (!next) throw new Error('contracts');
   const items = await deps.readStoreItems(env, { apps: config.apps.folder, themes: config.themes });
-  // The store says which contract each installed release is written to; it is asked only for what came from the store.
   const answers = new Map();
   for (const { kind, id, record } of items) {
     let version;
     try {
       version = JSON.parse(record ?? '').version;
     } catch {
-      continue; // not from the store (a site's own folder)
+      continue;
     }
     answers.set(`${kind}:${id}`, typeof version === 'string' ? await deps.storeRelease(env, id, version) : null);
   }
@@ -179,16 +148,11 @@ async function heldByContract(env, deps, version) {
 
 const putJson = (kv, key, value) => kv.put(key, JSON.stringify(value));
 
-/** The branch an update to `version` is tried on. */
 const branchOf = (version) =>
   `cms-update-${String(version)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')}`;
 
-/**
- * Tries `version` on a branch: writes package.json and the lock there, commits it (the site's branch is not touched) and keeps `cms:update` as 'trying'.
- * Throws NoPreview, NeedsNpm or a GitHubError.
- */
 export async function startUpdate(env, version, deps = defaultDeps, now = Date.now(), restarted = false) {
   const branch = branchOf(version);
   if (!(await deps.previewAddress(env, branch))) throw new NoPreview();
@@ -196,7 +160,7 @@ export async function startUpdate(env, version, deps = defaultDeps, now = Date.n
   const managed = managedVersion(site.packageJson, site.lock);
   if (!('version' in managed)) throw new Error('not-managed');
   const changes = await filesFor(env, deps, site, version);
-  await deps.deleteBranch(env, branch).catch(() => {}); // one kept from an update that could not be merged
+  await deps.deleteBranch(env, branch).catch(() => {});
   await deps.createBranch(env, branch, site.head);
   let commit;
   try {
@@ -219,7 +183,6 @@ export async function startUpdate(env, version, deps = defaultDeps, now = Date.n
   return update;
 }
 
-/** The sections of the changelog from `current` to `latest`, each kept as cms:notes:<version> with its release notes per locale, when the tar has them. */
 async function keepNotes(env, deps, current, latest) {
   const manifest = await getJson(deps, `${NPM}/${NPM_NAME}/${latest}`);
   const res = await deps.fetch(manifest.dist.tarball);
@@ -237,29 +200,20 @@ async function keepNotes(env, deps, current, latest) {
 
 const versionsUnder = async (kv, prefix) => (await kv.list({ prefix })).keys.map((k) => k.name.slice(prefix.length));
 
-/** The versions that failed on their branch, each with the time of its last try and why (cms:retry:<version>; they are tried again after RETRY_AFTER). */
 async function failedVersions(kv) {
   const rows = await Promise.all((await versionsUnder(kv, 'cms:retry:')).map((v) => kv.get(`cms:retry:${v}`, 'json')));
   return rows.filter(Boolean).map((r) => ({ ...r, retryAt: retryAt(r) }));
 }
 
-/**
- * Each hour (the hourly cron, also on a site whose wrangler.jsonc is older than this): checks npm only when the day's check is
- * due (checkDue: once a day, from 03:00 in the site's time zone), else one KV read and nothing more. Staging is not slowed
- * down: its package.json asks for the tag `next`, which this never updates; it follows `next` by its own Worker, which
- * checks npm every hour and calls its deploy hook.
- */
 export async function dailyCheck(env, deps = defaultDeps, now = Date.now(), zone = siteZone(config)) {
-  if (!env.PUSH) return; // nothing can be kept without it; the page says so (cmsStatus: kv)
+  if (!env.PUSH) return;
   await repair(env, deps, now).catch(() => {});
   const checked = await env.PUSH.get('cms:checked', 'json');
-  // A version that failed is tried again 24 hours after its try, which is not always at the night's hour.
   const retryDue = checked?.problem?.kind === 'failed' && now >= (checked.problem.retryAt ?? 0);
   if (!retryDue && !checkDue(now, checked, zone)) return;
   return checkForUpdate(env, deps, now);
 }
 
-/** Asks npm for the newest version and takes it when it may (dailyCheck decides when). */
 export async function checkForUpdate(env, deps = defaultDeps, now = Date.now()) {
   if (!env.PUSH) return;
   const kv = env.PUSH;
@@ -288,8 +242,6 @@ export async function checkForUpdate(env, deps = defaultDeps, now = Date.now()) 
   if (!next) return record();
   if (!(await kv.get(`cms:notes:${latest}`, 'json'))) await keepNotes(env, deps, managed.version, latest).catch(() => {});
   if (!next.auto) return record({ kind: next.why, retryAt: next.retryAt });
-  // A version whose contracts a theme or an app from the store is not written to is not taken by itself: the site would keep
-  // building, but lose that theme's or app's look. The owner presses Update (or the store has a newer version) when ready.
   try {
     const held = await heldByContract(env, deps, next.version);
     if (held)
@@ -315,10 +267,8 @@ export async function checkForUpdate(env, deps = defaultDeps, now = Date.now()) 
   return record();
 }
 
-/** The page of a commit's checks on GitHub: where the build's own link is when the check run cannot be read. */
 const checksPage = (sha) => `https://github.com/${config.repo.owner}/${config.repo.name}/commit/${sha}/checks`;
 
-/** The newest check run of Cloudflare's build on a commit: its conclusion ('success' | 'failure') and link; null when none, or when GitHub will not say. */
 async function buildOf(env, deps, sha, now) {
   const { owner, name } = config.repo;
   const res = await deps.fetch(`https://api.github.com/repos/${owner}/${name}/commits/${sha}/check-runs`, {
@@ -338,7 +288,6 @@ async function buildOf(env, deps, sha, now) {
   return { conclusion: run.conclusion, url: run.html_url ?? run.details_url ?? checksPage(sha) };
 }
 
-/** The result of a branch's build: 'success' when its preview says it was built from the update's commit, else the check run's. */
 async function branchBuild(env, deps, update, now) {
   const address = await deps.previewAddress(env, update.branch);
   if (address) {
@@ -348,15 +297,12 @@ async function branchBuild(env, deps, update, now) {
   return (await buildOf(env, deps, update.commit, now).catch(() => null)) ?? { conclusion: null, url: checksPage(update.commit) };
 }
 
-/** `RUNNING` written into package.json and the lock, committed on the site's branch. Returns the commit's id. */
 async function undoCommit(env, deps, update) {
   const site = await readSite(env, deps);
-  // The version the Worker runs, which was built and deployed; never the version package.json had before (it may not build itself).
   const changes = await filesFor(env, deps, site, RUNNING, false);
   return deps.commitFiles(env, site.head, cmsEn.commitUndo(update.to), changes);
 }
 
-/** A version that did not build: its branch deleted, the reason and the time kept (cms:retry:<version>) for the next try in 24 hours, and the page told. The site's branch is as it was. */
 async function failed(env, deps, update, reason, url, now, state = 'failed', keepBranch = false) {
   const kv = env.PUSH;
   if (update.branch && !keepBranch) await deps.deleteBranch(env, update.branch).catch(() => {});
@@ -371,12 +317,6 @@ async function failed(env, deps, update, reason, url, now, state = 'failed', kee
   });
 }
 
-/**
- * A branch that built: its commit becomes the site's head by a fast-forward, never a commit on the site's branch (the green build comes first).
- * Refused because the site's branch moved meanwhile (something was saved): the update starts over from the new head, once in a run (a new branch, a new
- * preview); a second move leaves the next scheduled check to try again. Refused for any other reason (a rule, a protection, a permission): the update ends as
- * failed with the reason 'cannot-merge' at once, the site's branch as it was and the update's branch kept.
- */
 async function promote(env, deps, update, now) {
   const commit = update.commit;
   try {
@@ -389,25 +329,17 @@ async function promote(env, deps, update, now) {
       try {
         await startUpdate(env, update.to, deps, now, true);
         return;
-      } catch {
-        // falls through: nothing is tried now
-      }
+      } catch {}
     }
     await env.PUSH.delete('cms:update');
     return;
   }
   await deps.deleteBranch(env, update.branch).catch(() => {});
   await env.PUSH.delete(`cms:retry:${update.to}`);
-  // The version is on the site's branch now; its own build is watched as before. `own` is what repair() may take back.
   await putJson(env.PUSH, 'cms:own', { version: update.to, commit, at: iso(now) });
   await putJson(env.PUSH, 'cms:update', { ...update, state: 'waiting', commit, at: iso(now) });
 }
 
-/**
- * Builds of the site's branch keep failing and its package.json names a version this Worker committed itself (cms:own): the version this
- * Worker runs is committed back, with the content backup, so every save since then goes live. A version a person set (a pull request, a pin by hand) is
- * never touched: then package.json no longer names what the Worker wrote, and only the failed build shows.
- */
 async function repair(env, deps, now) {
   const kv = env.PUSH;
   const own = await kv.get('cms:own', 'json');
@@ -434,7 +366,6 @@ async function repair(env, deps, now) {
   });
 }
 
-/** Each minute: watches the update's branch, then its build on the site's branch (or its undo's). One KV read when nothing is waiting. */
 export async function watchUpdate(env, deps = defaultDeps, now = Date.now()) {
   if (!env.PUSH) return;
   const kv = env.PUSH;
@@ -468,19 +399,12 @@ export async function watchUpdate(env, deps = defaultDeps, now = Date.now()) {
         ...(build.url ? { buildUrl: build.url } : {}),
       });
       return await putJson(kv, 'cms:update', { ...update, state: 'undoing', undoCommit: commit, undoAt: iso(now) });
-    } catch {
-      // The undo could not be committed either.
-    }
+    } catch {}
   }
   await putJson(kv, 'cms:update', { ...update, state: 'stuck', buildUrl: build.url ?? checksPage(update.undoCommit ?? update.commit) });
   return tell(env, deps, 'notifyStuck', update.to, true);
 }
 
-/**
- * What the page shows: the running version, the token, what npm said, the update, the versions that failed (`failed`: version, time of the last try, reason, the build's link, `retryAt`; `skipped` is their versions), the notes of the
- * versions still to come (`notes`). Each entry is `{ version, text, notes? }`; `notes` maps a locale to its release notes. The list stays
- * empty when the running version is a pre-release. The running version's own notes are not here: the editor reads them from the package (src/bundledNotes.ts).
- */
 export async function cmsStatus(env, running = RUNNING) {
   const kv = env.PUSH;
   const status = {
@@ -512,7 +436,6 @@ export async function cmsStatus(env, running = RUNNING) {
   return status;
 }
 
-/** `GET /api/cms/note-image/<version>/<locale>/<id>`: a kept screenshot, 404 for a bad address or a missing one. */
 async function noteImage(request, env, deps) {
   if (request.method !== 'GET') return json({ error: 'method' }, 405);
   if (!(await deps.mayEdit(request))) return json({ error: 'forbidden' }, 403);
@@ -522,7 +445,6 @@ async function noteImage(request, env, deps) {
   return new Response(bytes, { headers: { 'content-type': 'image/webp', 'cache-control': 'private, max-age=31536000, immutable' } });
 }
 
-/** `GET /api/cms` (the status), `POST /api/cms/update { version }` and `GET /api/cms/note-image/...`; null for other addresses. */
 export async function handleCms(request, env, ctx, deps = defaultDeps) {
   if (new URL(request.url).pathname.startsWith('/api/cms/note-image/')) return noteImage(request, env, deps);
   const match = /^\/api\/cms(\/update)?\/?$/.exec(new URL(request.url).pathname);

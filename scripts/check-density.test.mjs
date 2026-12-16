@@ -17,7 +17,6 @@ test('a part that drops its density term fails', () => {
 
 test('a part that alerts a person, a horizontal padding and a text size that read density fail', () => {
   const f = real();
-  // The snackbar's rules are in snackbar.css, so the rule that reads density is added there.
   f['theme/styles/ui/snackbar.css'] += '\n.mo-snackbar { min-height: calc(3rem + var(--mo-sys-density) * var(--mo-sys-density-step)); }\n';
   f['theme/styles/ui.css'] +=
     '\n.x {\npadding-inline: calc(1rem + var(--mo-sys-density) * 1px);\nfont-size: calc(1rem + var(--mo-sys-density) * 1px);\n}\n';

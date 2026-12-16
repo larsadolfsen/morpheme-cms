@@ -1,10 +1,3 @@
-// A list of links (Field.links: social media's profiles): each a row with its network's icon and name, known by its
-// address (networkOf in site/social.mjs; for one not known its host and a globe), and the address under it; the arrows
-// at its end move it up and down. A tap opens the bottom sheet where its address is changed or the link removed, and
-// the FAB adds one in the same sheet. An address typed without https:// is given it; the same address twice is not
-// let in. What is changed here is saved with the form (CompanyForm.tsx). Exposes LinkList (the list) and networkIcons
-// (the icon of each network known, by its id). Uses the rows, the sheet and the FAB of ui.tsx and CreateFab.tsx, the
-// arrows of MoveButtons.tsx, and the address logic of linkAddress.mjs.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { networkOf, type NetworkId } from '../site/social.mjs';
 import { nameOf, problemOf, shownAddress, typedLink } from './linkAddress.mjs';
@@ -17,8 +10,6 @@ import { usePane } from './PaneHost';
 import { t } from './i18n';
 import { brandIcon, materialIcon, type IconComponent as Icon } from './icon';
 
-/** The icon of each network known (NETWORKS in site/social.mjs): its logo from the brand pack, as the share buttons draw it; any other link has the
- * globe. */
 export const networkIcons: Record<NetworkId, Icon> = {
   facebook: brandIcon('facebook'),
   x: brandIcon('x'),
@@ -32,8 +23,6 @@ const iconOf = (url: string): Icon => {
   const network = networkOf(url);
   return network ? networkIcons[network.id] : materialIcon('globe');
 };
-/** `hint`: what is under the list's name (hintOf in fields.tsx). `wrong`: the item whose address keeps the form from
- * being saved (WrongField), its number and when it was found, so its sheet opens again on the next try. */
 export function LinkList({
   field,
   value,
@@ -49,11 +38,8 @@ export function LinkList({
 }) {
   const address = field.fields?.find((f) => f.name === 'url');
   const dialog = useRef<HTMLDialogElement>(null);
-  // The link open in the sheet: its place in the list (null: a new one) and its address as typed.
   const [editing, setEditing] = useState<{ index: number | null; typed: string } | null>(null);
   const [problem, setProblem] = useState('');
-  // From medium (600 dp) the link is in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it the sheet
-  // from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -65,21 +51,19 @@ export function LinkList({
     setInPane(wide);
     if (!wide) dialog.current?.showModal();
   };
-  const close = async () => {
+  const close = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       setEditing(null);
       setInPane(false);
     } else dialog.current?.close();
   };
-  // A link that keeps the form from being saved is opened in the sheet, with what is wrong.
   useEffect(() => {
     if (!wrong || !value[wrong.index]) return;
     open(wrong.index);
     setProblem(problemWith(String(value[wrong.index].url ?? '')) ?? '');
   }, [wrong?.at]);
 
-  // What is wrong with an address: none, not one, or one already in the list (but for the link itself).
   const problemWith = (url: string, index: number | null = null) =>
     problemOf(
       url,
@@ -106,7 +90,6 @@ export function LinkList({
 
   const typed = editing ? typedLink(editing.typed) : '';
   const network = typed ? networkOf(typed) : null;
-  // The buttons: the one to do, and Remove for a link that is in the list.
   const buttons = (
     <>
       <Button type="submit">{editing?.index === null ? t.forms.links.addButton : t.forms.links.done}</Button>
@@ -123,11 +106,11 @@ export function LinkList({
           headline: editing.index == null ? t.forms.links.add : nameOf(String(value[editing.index]?.url ?? '')),
           headlineId: headingId,
           beforeClose: async () => {
-            await close();
+            close();
             return false;
           },
           opener: opener.current,
-          onBack: () => void close(),
+          onBack: () => close(),
           backLabel: t.common.back,
           children: (
             <form

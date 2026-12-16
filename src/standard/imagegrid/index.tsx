@@ -1,9 +1,3 @@
-// "Image grid", a standard block: images from Files in a staggered grid of the theme's cards, which visitors can filter by tag (several tags at once: an
-// image shows only if it has all of them) and open bigger. The images are those of Files with any of the block's tags (all without tags), or those
-// picked (their order is kept). Each image's text, tags, caption and credit are its record's (src/fileRecords.mjs); a picked image can have a text of
-// its own in the block. What it shows is view.ts (the editor) and load.ts (the site); the filter's rules, filter.mjs; how it looks is the theme's
-// (theme/blocks/imagegrid/View.tsx). Typed in place (InlineLiveList.tsx): drawn as the site draws it, with the images of Files; the heading and the subheading are
-// typed above them, everything else (which images, tags, what a card shows, its style, columns) is in Edit.
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
 import { materialIcon } from '../../icon';
@@ -63,7 +57,6 @@ export default defineBlock({
       type: 'select',
       default: 'newest',
       only: { field: 'show', is: ['picked'], not: true },
-      // `library` (the order the owner picked) is the order of picked images, so it is not offered here.
       options: [
         { label: t.blocks.imageGrid.orders.newest, value: 'newest' },
         { label: t.blocks.imageGrid.orders.oldest, value: 'oldest' },

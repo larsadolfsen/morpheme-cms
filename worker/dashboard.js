@@ -1,18 +1,9 @@
-// Each person's dashboard on the editor's start screen: which widgets they placed, in what order, and their settings
-// (src/dashboard.mjs). Kept in the Workers KV namespace NOT_FOUND (wrangler.jsonc), which it shares with the 404 counts
-// (not-found.js): one key `dashboard:<id>` per person, by their GitHub user id, with no expiry. The id is what the Worker asks
-// GitHub for with the person's sign-in: the browser never sends one, so no one can read or write another person's dashboard.
-// Without NOT_FOUND (a preview of a branch) nothing is kept and the editor says so.
-//   GET /api/dashboard  { dashboard }: the person's dashboard, null when they have none
-//   PUT /api/dashboard  a dashboard (at most 16 KB) replaces it; answers 204. 400 when it is not a dashboard, 413 when too big
-// Only someone who can save the site (write access to the repository on GitHub) has a dashboard.
 import { validDashboard } from '../src/dashboard.mjs';
 import { json } from './not-found.js';
 import { access } from './session.js';
 
 const MAX_BYTES = 16 * 1024;
 
-/** The person's GitHub user id, or a Response when GitHub does not say (401: the sign-in is no good, 502: it failed). */
 export async function userId(token, ask) {
   let res;
   try {

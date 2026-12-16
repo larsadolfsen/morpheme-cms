@@ -1,12 +1,3 @@
-// "Keywords" under the fields of "Internal links" (Part.below, packages/editor/defaults/internalLinks.ts): every primary and secondary
-// keyword of the pages, the posts and the fixed pages with the fields for them ("Search engines"), each with the page it
-// links to, which of its keywords it is and, at the right, how many pages and posts link with it on the site as it was
-// last built (/editor/links.json, packages/editor/scripts/link-counts.mjs; one that another page has too, which wins, links from none).
-// Only those of the published ones, as the site links them (packages/editor/site/autolinks.mjs); a new version of a page (/new/…)
-// gives its own to the page it is for. Over them, as over the lists, a search by word and page, the order (A–Z, the
-// default, under the first letter, Z–A, the most or the fewest links first; kept in this browser) and the funnel with
-// the filters by kind of keyword, by links and by kind of page, each picked one as a chip. A row opens the page at
-// "Search engines" (openAtSeo).
 import { useEffect, useMemo, useState } from 'react';
 import { Choice, EmptyNote, Filters, FormHeading, Group, InputChip, listClass, SearchRow, useKept, ListItem } from './ui';
 import type { RepoFile } from './github';
@@ -20,10 +11,8 @@ import { byText } from './schema';
 import { t } from './i18n';
 import { materialIcon } from './icon';
 
-/** A keyword: the page it is on (its file, `#…`, its name, its address on the site and its list) and which it is. */
 type Keyword = { word: string; primary: boolean; title: string; href: string; address: string; kind: string };
 
-/** How many pages link with each word on the site as it was last built: by the word in lower case, where it links. */
 type Counts = Record<string, { href: string; pages: number }>;
 
 type Sort = 'az' | 'za' | 'most' | 'fewest';
@@ -43,15 +32,12 @@ const split = (text: unknown) =>
     .filter(Boolean);
 const has = (fields: { name: string }[]) => fields.some((f) => f.name === 'keyword');
 
-// The keywords of one page, post or fixed page.
 const wordsOf = (d: Record<string, unknown>, page: Omit<Keyword, 'word' | 'primary'>): Keyword[] => [
   ...split(d.keyword).map((word) => ({ word, primary: true, ...page })),
   ...split(d.keywords).map((word) => ({ word, primary: false, ...page })),
 ];
 
 function keywordsOf(files: RepoFile[]): Keyword[] {
-  // A standard page is where it is shown: the front page at /, the blog page at /blog/ (their own addresses send on
-  // there); the 404 page has no address, so its words link nowhere; the others (the contact page) at their own.
   const paths = standardPaths(files.find((f) => f.path === config.standardPages)?.text);
   const shownAt = (address: string) => {
     const standard = standardPages.find((p) => paths[p.key] === address);
@@ -91,7 +77,6 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
   const [which, setWhich] = useKept<'' | 'primary' | 'secondary'>('keywords-kind', '');
   const [linked, setLinked] = useKept<'' | 'with' | 'without'>('keywords-links', '');
   const [kind, setKind] = useKept('keywords-page', '');
-  // undefined while they load; null when the site has none (not built since they came, or offline).
   const [counts, setCounts] = useState<Counts | null>();
   useEffect(() => {
     fetch('/editor/links.json', { cache: 'no-store' })
@@ -144,7 +129,6 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
       onChange: setKind,
     },
   ].filter((f) => !!f);
-  // Each filter picked, as a chip that removes it.
   const chips = [
     which && { key: 'which', label: t.keywords.which[which], clear: () => setWhich('') },
     shownLinked && { key: 'links', label: t.keywords.linked[shownLinked], clear: () => setLinked('') },
@@ -168,7 +152,6 @@ export default function Keywords({ files }: { files: RepoFile[] }) {
         (!shownKind || k.kind === shownKind),
     )
     .sort(order[shownSort]);
-  // By word under the first letter; by links in one list.
   const groups = shownSort === 'az' || shownSort === 'za' ? headed(shown, (k) => letterOf(k.word)) : [{ key: null, items: shown }];
   const sorts: Sort[] = counted ? ['az', 'za', 'most', 'fewest'] : ['az', 'za'];
 

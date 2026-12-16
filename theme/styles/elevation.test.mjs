@@ -1,5 +1,3 @@
-// Checks the tonal elevation tokens and rules of the base theme (spec: tonal elevation, Material 3).
-// Reads theme/styles/ui.css, cards.css and the files of UI_PART_FILES (and later global.css) as text; no browser, no build.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +5,6 @@ import { UI_PART_FILES, MATERIAL_FILES } from './files.mjs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 import { readdirSync } from 'node:fs';
-/** A stylesheet and the token files it imports (tokens/<origin>/*.css, docs/theme-token-files.md), as one text. */
 const withTokens = (name, origin) =>
   [
     read(name),
@@ -16,13 +13,10 @@ const withTokens = (name, origin) =>
       .sort()
       .map((f) => read(`./tokens/${origin}/${f}`)),
   ].join('\n');
-// The card rules are in cards.css and the other parts' in the files of UI_PART_FILES (moved out of ui.css, theme/styles/files.mjs,
-// docs/superpowers/plans/2026-11-16-css-split.md), so the text is those files, each with its token files.
 const uiCss = withTokens('./ui.css', 'ui') + withTokens('./cards.css', 'cards') + UI_PART_FILES.map((f) => read(`./${f}`)).join('');
 
 const count = (text, part) => text.split(part).length - 1;
 
-// The level tokens: the exact default declaration of each, once in ui.css.
 const tokens = {
   '--mo-sys-elevation-level0-color': 'var(--mo-sys-color-surface)',
   '--mo-sys-elevation-level1-color': 'var(--mo-sys-color-surface-container-low, var(--mo-comp-block-surface))',
@@ -43,7 +37,6 @@ for (const [name, value] of Object.entries(tokens)) {
   });
 }
 
-// Neutral parts: the resting surface reads the part's own variable, then its level's colour.
 const surfaces = [
   ['elevated button', 'background: var(--mo-comp-button-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
@@ -90,7 +83,6 @@ for (const [part, line, times] of surfaces) {
   });
 }
 
-// Parts that keep their surface: the top app bar at rest, and the role parts.
 const unchanged = [
   'background: var(--mo-comp-top-app-bar-surface, color-mix(in oklab, var(--mo-sys-color-surface) 85%, transparent));',
   'background: var(--mo-comp-search-bar-container-color, var(--mo-comp-block-surface));',
@@ -115,8 +107,6 @@ test('no part reads the old surface fallbacks', () => {
   assert.equal(count(uiCss, 'var(--mo-comp-navigation-rail-surface, var(--mo-comp-block-surface))'), 0);
 });
 
-// Shadows: the part's own variable first, then the level's token: an elevated object reads --mo-sys-elevation-levelN-shadow, a surface
-// --mo-sys-elevation-levelN-rest-shadow, which Material sets to no shadow (elevation spec, batch 3).
 const restShadows = [
   ['elevated button', 'box-shadow: var(--mo-comp-button-elevated-shadow, var(--mo-sys-elevation-level1-shadow));', 2],
   ['elevated chip', 'box-shadow: var(--mo-comp-chip-elevated-shadow, var(--mo-sys-elevation-level1-shadow));', 2],
@@ -157,9 +147,7 @@ for (const [part, line, times] of restShadows) {
   });
 }
 
-// The lift stays on --mo-elevation-N-shadow.
 test('elevated card hover still reads --mo-sys-elevation-level2-shadow', () => {
-  // Prettier wraps a long var() over lines, so the text is read with its white space collapsed.
   const flat = uiCss.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
   assert.equal(
     count(
@@ -174,7 +162,6 @@ test('outlined card keeps --mo-sys-elevation-level0-shadow', () => {
   assert.equal(count(uiCss, '--mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level0-shadow));'), 1);
 });
 
-// The Material theme (global.css): no shadow at rest on a surface, each level's rest shadow is level 0's.
 const globalCss = withTokens('./global.css', 'material') + MATERIAL_FILES.map((f) => read(`./${f}`)).join('');
 
 for (let level = 1; level <= 5; level++) {
@@ -187,7 +174,6 @@ const addedLines = [
   ['--mo-comp-fab-shadow: var(--mo-sys-elevation-level3-shadow);', 1],
   ['--mo-comp-fab-hover-shadow: var(--mo-sys-elevation-level4-shadow);', 1],
   ['--mo-comp-block-shadow: var(--mo-sys-elevation-level1-rest-shadow);', 1],
-  // Light mode once, then the dark-mode media block and the dark theme attribute.
   ['--mo-sys-panel-shadow: var(--mo-sys-elevation-level1-rest-shadow);', 3],
 ];
 
@@ -218,11 +204,8 @@ for (const name of removedDeclarations) {
   });
 }
 
-// The rail and the expanded rail (the editor's main drawer) are in the surface container, the Container role the Navigation rail page prints
-// (Specs, Color), not in the page's own surface: 0.19.5 removed these two declarations and the rail lost its colour (0.19.7).
 for (const [name, role] of [
   ['--mo-comp-navigation-rail-surface', 'surface-container'],
-  // The navigation drawer page prints "Surface container low" (Specs, Color).
   ['--mo-comp-navigation-drawer-surface', 'surface-container-low'],
 ]) {
   test(`global.css gives ${name} the ${role}`, () => {
@@ -230,8 +213,6 @@ for (const [name, role] of [
   });
 }
 
-// The menu is M3 Expressive's vertical menu in its standard colours: on surface-container-low (md.comp.menus.standard.container.color), with
-// level 2's shadow, so it stands in front of the page (m3.material.io/components/menus/specs).
 test('global.css puts the menu on the lowest surface container with the level 2 shadow', () => {
   assert.equal(count(globalCss, '  --mo-comp-menus-standard-container-color: var(--mo-sys-color-surface-container-low);\n'), 1);
   assert.equal(count(globalCss, '  --mo-comp-menu-container-elevation: var(--mo-sys-elevation-level2-shadow);\n'), 1);
@@ -247,7 +228,6 @@ test('global.css keeps the extended FAB lines in the navigation drawer', () => {
   );
 });
 
-// The classes (theme/styles/elevation.css, spec 2026-11-20-elevation-design.md): mo-elevation-0 to -3 are surfaces, mo-elevated-1 to -3 only a shadow.
 const classCss = read('./elevation.css');
 const rule = (selector) => {
   const at = classCss.indexOf(`  ${selector} {`);
@@ -317,7 +297,6 @@ test('the classes use the theme’s effects spring and sit in the utilities laye
   assert.match(classCss, /^@layer utilities \{/m);
 });
 
-// Batch 3 (the current parts): the surfaces that M3 draws flat, and the FAB menu's actions.
 test('the modal date picker is a surface (rest shadow), the dialog around a time picker is elevated', () => {
   assert.equal(count(uiCss, 'var(--mo-comp-date-picker-modal-shadow, var(--mo-sys-elevation-level3-rest-shadow));'), 1);
 });

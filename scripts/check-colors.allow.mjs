@@ -1,16 +1,11 @@
-// Where a fixed colour is right, and why. Each entry: the kind of finding, the file, the line's text, and the reason. Keep it small:
-// a new entry is reviewed. `todo` entries are a cause group that has its own fix pull request; the fix removes them.
 const any = /./;
 export const allow = [
-  // A hook a theme sets: the pressed shape of a button (Material 3's "Pressed shape"). Nothing sets it, and a read without a fallback is then
-  // invalid at computed-value time, which is how the pressed shape stays off (a hook was read as --mo-comp-button-pressed-radius, unseen by this check).
   {
     kind: 'undefined-role',
     file: /^theme\/styles\/tokens\/ui\/comp\/(button|icon-button)\.css$/,
     line: /--mo-comp-button-pressed-radius/,
     reason: 'a hook for a theme to set; unset on purpose, so the pressed shape is not drawn (M3 pressed shape)',
   },
-  // The text style's keys and code blocks: the typography plugin's own greys, kept as they were (batch T13); a later, visible change moves them to roles.
   {
     kind: 'fixed-colour',
     file: /^theme\/styles\/tokens\/base\/comp\/prose\.css$/,
@@ -18,7 +13,6 @@ export const allow = [
     reason:
       "the plugin's fixed greys for keys and code blocks, the same in light and dark; the move to roles is a later, visible change (plan T13)",
   },
-  // The editor's own look of other products.
   {
     kind: 'fixed-colour',
     file: /^src\/editor\.css$/,
@@ -31,14 +25,12 @@ export const allow = [
     line: /--mo-comp-google-/,
     reason: "the search-result preview is Google's own look, light and dark",
   },
-  // A colour the owner or a tool chooses.
   {
     kind: 'fixed-colour',
     file: /^src\/(ui|Parts)\.tsx$/,
     line: /linear-gradient|hsl\(\$\{|useState\('#|swatches=|contrast\(|swatchEdge|border-\[rgb\(128/,
     reason: "the colour picker's own gradients, swatches and the text colour on a swatch the owner picked",
   },
-  // src/ui.tsx's parts, written as rules in src/editor-ui.css (batch T05); the same colours the classes had.
   {
     kind: 'fixed-colour',
     file: /^src\/editor-ui\.css$/,
@@ -69,7 +61,6 @@ export const allow = [
     line: /#000000|source: '#/,
     reason: "Material's scrim and shadow roles are black, and the seed colour of a scheme",
   },
-  // Images and marks.
   {
     kind: 'fixed-colour',
     file: /favicon\.svg$|^src\/examples\.ts$/,
@@ -88,7 +79,6 @@ export const allow = [
     line: /mo-block-video__facade|^\s*(background: #000|color: #fff|background: linear-gradient\(to bottom, rgb|filter: drop-shadow|text-shadow)/,
     reason: 'the video still: white title and play button over a black shade on an image, whatever the theme',
   },
-  // Words, not colours.
   { kind: 'fixed-colour', file: /^(src\/i18n\/|lib\/hooks\.ts)/, line: any, reason: 'a text that names a colour' },
   {
     kind: 'fixed-colour',
@@ -96,14 +86,12 @@ export const allow = [
     line: /^\s*(--mo-sys-elevation-level0-shadow: 0 0 #0000|.*\(0 0 #0000)|0 0 #0000/,
     reason: 'no shadow',
   },
-  // The @property registry: the default of a colour token has to be a literal (an initial-value cannot hold a var()), see docs/theme-token-files.md.
   {
     kind: 'fixed-colour',
     file: /^theme\/styles\/tokens\/[a-z]+\/registry\.css$/,
     line: /^\s*initial-value: /,
     reason: 'the default of a registered colour token: a literal, so a faulty theme value falls back to it',
   },
-  // Status colours: Material 3 has no success or warning role.
   {
     kind: 'fixed-colour',
     file: /^theme\/styles\/(global|tokens\/material\/comp\/badge)\.css$/,

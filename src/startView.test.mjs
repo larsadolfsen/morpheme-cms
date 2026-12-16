@@ -1,8 +1,3 @@
-/**
- * Tests for the start screen's recent edits and updates since the last visit.
- * Exposes test cases for `versioned`, `unversioned`, `validEdits`, `nextRecent`, `latestEdits` and `changesSince`.
- * Depends on `node:test`, `node:assert/strict`, and `./startView.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { changesSince, KEPT, latestEdits, nextRecent, unversioned, validEdits, versioned } from './startView.mjs';

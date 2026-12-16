@@ -36,7 +36,6 @@ test('An entry that no longer matches fails, so the list only shrinks', () => {
   const allowed = allowedKeys([entry('covered', 'button.a', ['#new/pages', '#new/blog']), entry('invisible', 'iframe', ['#new/pages'])]);
   const result = compare(found, allowed);
   assert.deepEqual(result.unexpected, []);
-  // Of the 6 keys the entries stand for, only one was found: 5 are stale.
   assert.equal(result.stale.length, 5);
   assert.ok(problemsOf(result).every((line) => line.includes('no longer matches')));
 });

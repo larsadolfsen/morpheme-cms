@@ -1,5 +1,3 @@
-// The search row of a store screen (apps or themes): search field, sort, filter dialog and a chip for each filter picked.
-// Exposes StoreSearchRow and useStateFilter (the installed / not installed filter); uses SearchRow, Filters, InputChip (ui.tsx), storeSort.tsx.
 import type { ComponentProps } from 'react';
 import { Filters, InputChip, SearchRow, useKept, ChipSet } from './ui';
 import { sortChoice, type Sort } from './storeSort';
@@ -8,7 +6,6 @@ import { t } from './i18n';
 type Group = ComponentProps<typeof Filters>['groups'][number];
 export type StoreChip = { key: string; label: string; clear: () => void };
 
-/** The filter by whether it is installed, kept in this browser (under `prefix`): its value, its group for the filter dialog and its chip. */
 export function useStateFilter(prefix: string) {
   const [state, setState] = useKept<'' | 'installed' | 'notInstalled'>(`${prefix}-status`, '');
   const group: Group = {

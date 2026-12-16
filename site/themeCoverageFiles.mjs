@@ -1,6 +1,3 @@
-// File access for the theme coverage: reads Material's CSS chain and a theme's own CSS, and builds the source of
-// the virtual module `virtual:theme-coverage`. Exposes materialCssOf, themeOwnCss, coverageModule.
-// Uses site/theme.mjs (themeFolder, STANDARD_THEME), site/themeParts.mjs and site/themeCoverage.mjs.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,10 +6,6 @@ import { THEME_PARTS } from './themeParts.mjs';
 import { themeCoverage } from './themeCoverage.mjs';
 import { UI_PART_FILES, SITE_SHELL_FILES, MATERIAL_FILES as MATERIAL_LOOK_FILES } from '../theme/styles/files.mjs';
 
-/**
- * Material's CSS files that carry the parts' classes, in this order: base, ui, the files its parts moved into (theme/styles/files.mjs, docs/superpowers/plans/2026-11-16-css-split.md),
- * components, global.
- */
 const MATERIAL_FILES = ['base.css', 'ui.css', ...UI_PART_FILES, ...SITE_SHELL_FILES, 'global.css', ...MATERIAL_LOOK_FILES];
 
 /** A relative `@import './x.css';`, `@import "../x.css";` or `@import url(./x.css);`. */

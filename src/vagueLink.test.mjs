@@ -1,5 +1,3 @@
-// Tests for src/vagueLink.ts (the vague link texts) and for the slugs of src/examples.ts and
-// src/schema.ts. Run: node --test src/vagueLink.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -14,7 +12,6 @@ test('a descriptive link text is not vague', () => {
   assert.equal(isVague('Our prices for 2026', vagueLinks), false);
 });
 
-// The slug helpers are private or need Vite (./i18n), so each one's source is read and evaluated as it stands.
 const helper = (file, start) => {
   const src = readFileSync(new URL(file, import.meta.url), 'utf8');
   const from = src.indexOf(start);

@@ -1,6 +1,3 @@
-// Tests textProblems (text-problems.mjs): each rule reports its string and passes the right one, nested and array keys
-// report their full path, functions are called, throwing functions and keys ending in Commit are skipped, and an
-// exception hides only its own key and rule.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { textProblems } from './text-problems.mjs';

@@ -1,11 +1,9 @@
-// Tests for worker/mcp-client.js with a fake D1 and a fixture MCP server (a fake fetch). No Cloudflare, no network.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { d1 } from './fixtures/d1.mjs';
 import { store } from './mcp-store.js';
 import { callTool, forgetUninstalled, handleMcpClient, MAX_BYTES, optionsOf, seal } from './mcp-client.js';
 
-// A real SQLite in memory, as the Worker's other tests (worker/fixtures/d1.mjs): it also catches a clash with the tables of worker/mcp-store.js.
 const fakeDb = d1;
 
 const rows = (e) => e.CONSENT.db.prepare('SELECT * FROM mcp_app_connections').all();
@@ -18,7 +16,6 @@ const lists = [
 const rpcReply = (id, result) =>
   new Response(JSON.stringify({ jsonrpc: '2.0', id, result }), { headers: { 'content-type': 'application/json', 'mcp-session-id': 's1' } });
 
-/** The fixture server: initialize, initialized, tools/call (lists). `seen` records each request. */
 function fixture({ big = false, slow = false, redirect = false, status = 200, seen = [] } = {}) {
   const ask = async (url, init = {}) => {
     seen.push({ url, auth: init.headers?.authorization, redirect: init.redirect });
@@ -28,7 +25,6 @@ function fixture({ big = false, slow = false, redirect = false, status = 200, se
     const body = JSON.parse(init.body);
     if (body.method === 'initialize') return rpcReply(body.id, { protocolVersion: '2025-11-25', capabilities: {} });
     if (body.method === 'notifications/initialized') return new Response(null, { status: 202 });
-    // The server never answers: the call's own 10 s signal (seen in `signals`) ends it, as AbortSignal.timeout does.
     if (slow) {
       assert.ok(init.signal instanceof AbortSignal);
       throw Object.assign(new Error('timed out'), { name: 'TimeoutError' });
@@ -107,7 +103,7 @@ test('a call over 10 seconds is an error', async () => {
 test('a refresh that fails marks Needs sign-in', async () => {
   const e = env();
   const oauth = { server: decl.server, auth: 'oauth', tools: ['lists'] };
-  await handleMcpClient(req('news'), e, deps(fixture(), { news: oauth })); // makes the tables
+  await handleMcpClient(req('news'), e, deps(fixture(), { news: oauth }));
   await e.CONSENT.prepare('INSERT OR REPLACE INTO mcp_app_connections (app, secret, state, connected) VALUES (?, ?, ?, ?)')
     .bind(
       'news',
@@ -132,7 +128,7 @@ test('a refresh that fails marks Needs sign-in', async () => {
 test('a refresh that works keeps the new token', async () => {
   const e = env();
   const oauth = { server: decl.server, auth: 'oauth', tools: ['lists'] };
-  await handleMcpClient(req('news'), e, deps(fixture(), { news: oauth })); // makes the tables
+  await handleMcpClient(req('news'), e, deps(fixture(), { news: oauth }));
   await e.CONSENT.prepare('INSERT OR REPLACE INTO mcp_app_connections (app, secret, state, connected) VALUES (?, ?, ?, ?)')
     .bind(
       'news',

@@ -1,6 +1,3 @@
-// The link under the last row of "Segmented list" and "FAQ list" (`button`: its text and, when it has one, its page). A
-// label with a page is a link, drawn as the theme's arrow link (ArrowLink.tsx), because a page is reached by a link; a label without a page
-// is still a text button and goes nowhere. `className`: the spacing of a block in the text.
 import ArrowLink from '@theme/blocks/ArrowLink';
 import Button from '@theme/ui/Button';
 

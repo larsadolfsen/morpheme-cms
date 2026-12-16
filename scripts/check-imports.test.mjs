@@ -9,7 +9,6 @@ import { docList, docProblems, nearest, problemsOf, specifiers } from './check-i
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-/** A made-up folder: files by path. */
 function folder(files) {
   const dir = mkdtempSync(join(tmpdir(), 'imports-'));
   for (const [p, text] of Object.entries(files)) {

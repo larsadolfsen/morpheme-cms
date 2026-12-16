@@ -1,9 +1,3 @@
-// "Developer" › "Parts" › "Editor" (#developer/parts/editor): the parts only the editor has (ui.tsx: the SEO rating, the
-// colour field, the choices of pages and icons, the form's layout …) in every state, on one screen, to see and agree on
-// how the editor looks, and below them the form fields (fields.tsx), one of each type with the settings it can have.
-// The parts the theme has too (buttons, fields, switches, lists, sheets …) are the theme's, shown under "UI components"
-// (BlockParts.tsx). A part is changed in ui.tsx, and so everywhere at once. All of it is
-// shown with the made-up site of examples.ts, never the site's own, and nothing here is saved.
 import { useMemo, useRef, useState } from 'react';
 import Screen from './Screen';
 import EditorFooter from './EditorFooter';
@@ -99,8 +93,6 @@ import { t } from './i18n';
 
 const { use, sample, examples } = t.parts;
 
-/** Rows that can be selected, as the lists have them: one with an icon (the box trailing), one with an image, one with only text
- * (the box leading), the first one selected. */
 function SelectableSample() {
   const [picked, setPicked] = useState<string[]>(['pages']);
   const rows = [
@@ -130,13 +122,11 @@ function SelectableSample() {
   );
 }
 
-// The groups the parts are shown in, as Material 3 sorts its components; the field types last.
 const GROUPS = (['buttons', 'fields', 'choices', 'lists', 'sheets', 'messages', 'layout', 'fieldTypes'] as const).map((id) => ({
   id,
   title: t.parts.filter.group[id],
 }));
 
-/** The sample page frame's text: body-large (16/24 px) in the theme's typeface, read from an element of this document that has the role (the frame is a page of its own, so no custom property reaches it). */
 function sampleFrameStyle() {
   const probe = document.body.appendChild(document.createElement('span'));
   probe.className = 'mo-type-body-large';
@@ -154,7 +144,6 @@ export default function Parts({ env }: { env: Env }) {
   const [seo, setSeo] = useState(false);
   const [asMenu, setAsMenu] = useState(false);
   const [color, setColor] = useState('#3f6db3');
-  // The colour wheel's and the base colours' example: a harmony with the source colour locked.
   const [wheel, setWheel] = useState<Dynamic>({ source: '#3f6db3', harmony: 'triadic', contrast: 'standard', sourceLocked: true });
   const [phone, setPhone] = useState({ code: '+45', number: examples.contact.phone });
   const [tile, setTile] = useState(0);
@@ -162,7 +151,6 @@ export default function Parts({ env }: { env: Env }) {
   const [menuPick, setMenuPick] = useState('auto');
   const [unfolded, setUnfolded] = useState(false);
   const [front, setFront] = useState(true);
-  // An e-mail address without its domain: the field says what is wrong.
   const [mail, setMail] = useState(t.parts.fields.values.email.replace(/@.*/, '@'));
   const mailWrong = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.trim());
   const [icon, setIcon] = useState('favorite');
@@ -435,7 +423,6 @@ export default function Parts({ env }: { env: Env }) {
                 ].map((p) => (
                   <ListItem key={p.label} href="#developer/parts/editor" icon={p.icon} headline={p.label} count={p.count} arrow />
                 ))}
-                {/* With a text under its name: the icon beside the first two lines. */}
                 <ListItem
                   href="#developer/parts/editor"
                   icon={materialIcon('settings')}
@@ -443,7 +430,6 @@ export default function Parts({ env }: { env: Env }) {
                   supporting={sample.cookieHint}
                   arrow
                 />
-                {/* With an image before its name (the image a page's colours came from). */}
                 <ListItem
                   leading={<LeadingImage src={exampleImage} />}
                   headline={sample.pages}
@@ -460,7 +446,6 @@ export default function Parts({ env }: { env: Env }) {
                     />
                   }
                 />
-                {/* With a sample of one of the theme's tokens before its name ("Parts" › "Values"). */}
                 <ListItem
                   leading={<LeadingToken kind="shape" value="var(--mo-sys-shape-corner-medium)" />}
                   headline={sample.corners}
@@ -839,11 +824,8 @@ export default function Parts({ env }: { env: Env }) {
   );
 }
 
-// A type of field (Part's name: the type and the settings shown), and the fields that show it.
 type FieldType = { name: string; use: string; fields: Field[] };
 
-// One of each type of field, with the settings it can have. The names are all different, as the
-// fields are all in one form.
 function fieldTypes(): FieldType[] {
   const { fields: f } = t.parts;
   const types: FieldType[] = [
@@ -1009,7 +991,6 @@ function fieldTypes(): FieldType[] {
       ],
     },
   ];
-  // Sections as on a fixed page, here with the standard blocks.
   types.push({
     name: 'blocks · blocks',
     use: f.use.blocks,
@@ -1018,19 +999,15 @@ function fieldTypes(): FieldType[] {
   return types;
 }
 
-// The form fields, drawn as in every form, filled in to begin with. "Try to save" checks them as a
-// form does (problemAt), and says what is wrong and marks the field (useWrongField).
 function FieldTypes({ env }: { env: Env }) {
   const f = t.parts.fields;
   const types = useMemo(fieldTypes, []);
   const data = useMemo(exampleData, []);
-  // What the field types are, over them, while they are all shown in their groups.
   const grouped = useGrouped();
   const intro = !useSearched() && grouped;
   const all = types.flatMap((type) => type.fields);
   const [values, setValues] = useState<Record<string, unknown>>(() => {
     const page = data.relations.pages[0].value;
-    // The first two standard blocks, filled in as an example.
     const sections = siteBlocks
       .filter((b) => b.standard)
       .slice(0, 2)
@@ -1064,7 +1041,6 @@ function FieldTypes({ env }: { env: Env }) {
     };
   });
   const wrongField = useWrongField((text) => env.notify({ text, error: true }));
-  // The made-up site, and an image picked here is the plain one: nothing of the site's own.
   const context: FieldContext = {
     relations: data.relations,
     lists: data.lists,

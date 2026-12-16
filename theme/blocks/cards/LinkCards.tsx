@@ -1,18 +1,11 @@
-// Cards, as Material 3 has them (Card.tsx in ../../ui/: outlined, the default, filled or elevated): each with the block's one media at the top
-// (an icon, an image, a video with its play button, or none), a headline, a subhead, a text and either one link (a card with a page is one:
-// the whole card, with the link's text at the bottom, `more`, the block's shared text) or the action area (its buttons). Two side by side from
-// small screens (.mo-block-cards in ../blocks.css). `color`: the container of a filled card (primary, secondary, tertiary), else the surface
-// container: the standard block "Cards".
-// `className`: the site's own classes on the list, e.g. its margin.
 import { BREAKPOINTS } from '@morphemecms/cms/lib/breakpoints.mjs';
 import { Svg } from '@morphemecms/cms/src/icon';
 import type { LinkCard } from '@morphemecms/cms/src/standard/cards/view';
-import { previewStyle } from '@morphemecms/cms/src/standard/view';
 import Buttons from '@theme/blocks/buttons/Buttons';
 import Video from '@theme/blocks/video/View';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
+import ImageFrame from '@theme/ui/ImageFrame';
 
-/** The image of a card cut to the part the owner chose (crop.mjs: percent of the image from the left, from the top, its width and height): wider than its box and moved. */
 const cutStyle = ([x, y, w]: number[]) => ({
   width: `${Math.round((100 / w) * 100 * 100) / 100}%`,
   height: 'auto',
@@ -23,17 +16,16 @@ const cutStyle = ([x, y, w]: number[]) => ({
 
 const sizes = `(min-width: ${BREAKPOINTS.medium}px) 352px, 100vw`;
 
-/** A card's media at the top: its image, its video with the play button or its icon (nothing for none). */
 export function CardMedia({ card }: { card: LinkCard }) {
   return (
     <>
       {card.media === 'image' && card.image && (
         <span
-          className="mo-block-cards__card-picture"
+          className="mo-image-frame mo-block-cards__card-picture"
           style={card.ratio && card.ratio !== '3:2' ? { aspectRatio: card.ratio.replace(':', ' / ') } : undefined}
         >
           <img
-            style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
+            style={card.image.crop ? cutStyle(card.image.crop) : undefined}
             src={card.image.src}
             srcSet={card.image.srcset}
             sizes={card.image.srcset ? sizes : undefined}
@@ -57,24 +49,30 @@ export function CardMedia({ card }: { card: LinkCard }) {
   );
 }
 
-/** The `media` of a card's props (Card.tsx): the image cut to the part the owner chose, or the video with its play button, edge to edge at the
- * top; nothing for an icon (it is the card's `icon`) or none. */
 function mediaOf(card: LinkCard) {
   if (card.media === 'image' && card.image) {
     const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
     return (
       <MediaBox ratio={w && h ? w / h : 3 / 2}>
-        <img
-          style={{ ...(card.image.crop ? cutStyle(card.image.crop) : null), ...previewStyle(card.image.placeholder) }}
-          src={card.image.src}
-          srcSet={card.image.srcset}
-          sizes={card.image.srcset ? sizes : undefined}
+        <ImageFrame
           width={card.image.width}
           height={card.image.height}
-          alt={card.image.alt ?? ''}
-          loading="lazy"
-          decoding="async"
-        />
+          sized={card.image.crop ? false : undefined}
+          style={card.image.crop ? { blockSize: '100%' } : undefined}
+        >
+          <img
+            data-mo-hero={card.href ? '' : undefined}
+            style={card.image.crop ? cutStyle(card.image.crop) : undefined}
+            src={card.image.src}
+            srcSet={card.image.srcset}
+            sizes={card.image.srcset ? sizes : undefined}
+            width={card.image.width}
+            height={card.image.height}
+            alt={card.image.alt ?? ''}
+            loading="lazy"
+            decoding="async"
+          />
+        </ImageFrame>
       </MediaBox>
     );
   }
@@ -110,7 +108,6 @@ export default function LinkCards({
       subhead: card.subhead || undefined,
       supporting: card.text || undefined,
     };
-    // A card with a page is one link, the whole card, with `more` at its end; one without is not a link and may have buttons.
     return card.href ? (
       <Card {...parts} href={card.href}>
         <span className="mo-block-cards__card-more">

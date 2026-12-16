@@ -21,11 +21,6 @@ import {
   chooseKind,
 } from './support/shared.mjs';
 
-/** The active block's action row (src/blockRow.ts): it shows only while a block is active (a real touch tap on a block's rows activates it), its buttons are real 44 x 44 dp
- * buttons (Move up, Move down, Hide or Show, and the handle at its end), Move down is disabled with its reason on the last block and Move up on the first, Hide turns into
- * Show and the row stays, the bar has none of these, the row does not lie under the bar (also with the on-screen keyboard open: a short window), and under reduced motion it is
- * there at once, with no animation. */
-/** How far the selection mark's centre is from the point on the outline's corner curve (the 45 degree point of the card's corner, its 1.5px line centred): {dx, dy} in px. */
 const markOffset = (page) =>
   page.evaluate(() => {
     const card = document.querySelector('.mo-site-block-card.mo-site-block-inline');
@@ -102,13 +97,11 @@ async function checkBlockRow(width, options = {}) {
   const bar = await page.locator('.mo-editor-tools').boundingBox();
   if (rowBox && bar && rowBox.y + rowBox.height > bar.y && rowBox.y < bar.y + bar.height)
     problems.push(`${label}: the row lies under the text bar (${JSON.stringify({ rowBox, bar })})`);
-  // The row is inside the outline, above the block's first item.
   const firstItem = await page.locator('.mo-site-block-card .mo-editor-inline-list-row').first().boundingBox();
   if (rowBox && firstItem && rowBox.y + rowBox.height > firstItem.y + 1) problems.push(`${label}: the row overlaps the block's content`);
   const barNames = await page.locator('.mo-editor-tools button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   for (const name of ['Move up', 'Move down', 'Hide', 'Show'])
     if (barNames.includes(name)) problems.push(`${label}: "${name}" is on the bar as well as in the row`);
-  // The row is inside the block's dotted outline (its card), which has a Card's corner radius and padding (the theme's tokens, read from a probe Card).
   const frame = await page.evaluate(() => {
     const card = document.querySelector('.mo-site-block-card.mo-site-block-inline');
     const r = card.getBoundingClientRect();
@@ -139,19 +132,15 @@ async function checkBlockRow(width, options = {}) {
     problems.push(`${label}: the row sits outside the dotted outline (${JSON.stringify({ row: frame.row, card: frame.card })})`);
   if (frame.radius[0] !== frame.radius[1] || frame.radius[0] === '0px')
     problems.push(`${label}: the outline's corner radius is ${frame.radius[0]}, not the Card's ${frame.radius[1]}`);
-  // Above and below the padding is the Card's; at the sides it is the frame's outset less its line (7 px), so the block's content stands on the text column's edge.
   if (frame.padding[0] !== frame.padding[1] || frame.padding[2] !== '7px')
     problems.push(
       `${label}: the outline's padding is ${frame.padding[0]} (the Card's ${frame.padding[1]}) above and ${frame.padding[2]} at the sides (7px: the frame's outset less its line)`,
     );
-  // The row hugs the top of the outline: its space above is the Card's small gap, well under the Card's padding.
   if (frame.row && frame.row.top - frame.card.top - frame.border > 12)
     problems.push(`${label}: the row is ${frame.row.top - frame.card.top - frame.border} px below the outline's top edge, too far`);
-  // The selection mark is centred on the outline's corner curve (active).
   const markActive = await markOffset(page);
   if (Math.abs(markActive.dx) > 0.75 || Math.abs(markActive.dy) > 0.75)
     problems.push(`${label}: the selection mark is off the corner curve while active (${JSON.stringify(markActive)})`);
-  // The row's buttons are the theme's icon buttons: no class of their own, and the hover is a probe standard icon button's.
   const classes = await page
     .locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')
     .evaluateAll((els) => els.map((e) => [...e.classList]));
@@ -182,9 +171,7 @@ async function checkBlockRow(width, options = {}) {
   const upHover = await hoverOf(page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="up"]'));
   if (!phone && (upHover.background !== wantHover.background || upHover.radius !== wantHover.radius))
     problems.push(`${label}: a row button's hover is ${JSON.stringify(upHover)}, not the theme icon button's ${JSON.stringify(wantHover)}`);
-  // A phone has no hover (the theme's state layer is for a pointer that hovers): the hover is compared on a computer.
   if (!phone && wantHover.background === 'rgba(0, 0, 0, 0)') problems.push(`${label}: the theme icon button shows no state layer on hover`);
-  // `Add list row`: the theme's text button, and its hover container is whole inside the block's outline.
   const add = page.locator('.mo-editor-inline-list-add').first();
   if (await add.count()) {
     const addHover = await hoverOf(add);
@@ -217,9 +204,10 @@ async function checkBlockRow(width, options = {}) {
       problems.push(`${label}: Add list row's hover container is cut by the outline (${JSON.stringify({ box, outline })})`);
   }
   await page.mouse.move(0, 0);
-  // Dragged, the block is lifted as one box: the outline with the row and the handle inside it.
   {
-    const handleBox = await page.locator('.mo-site-block-has-row > .mo-site-block-handle').boundingBox();
+    const handle = page.locator('.mo-site-block-has-row > .mo-site-block-handle');
+    await handle.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const handleBox = await handle.boundingBox();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
     await page.mouse.down();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2 + 30, { steps: 5 });
@@ -249,32 +237,26 @@ async function checkBlockRow(width, options = {}) {
       if (!lifted.shadowOn) problems.push(`${label}: the lifted block's outline has no shadow`);
       if (!lifted.row || lifted.row.top < lifted.card.top || lifted.row.bottom > lifted.card.bottom)
         problems.push(`${label}: while dragged the row is outside the outline (${JSON.stringify(lifted)})`);
-      // The block's box and the outline are the same box (no offset between the lifted box and the dotted line).
       const near = (a, b) => Math.abs(a - b) <= 1;
       if (!(near(lifted.box.top, lifted.card.top) && near(lifted.box.bottom, lifted.card.bottom)))
         problems.push(`${label}: while dragged the outline is offset from the block's box (${JSON.stringify(lifted)})`);
     }
   }
-  // Hide turns into Show and the row stays.
   await page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="Hide"]')[phone ? 'tap' : 'click']();
   await page.waitForTimeout(500);
   if (!(await names()).includes('Show')) problems.push(`${label}: after Hide the row does not say Show (${await names()})`);
   await page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][aria-label="Show"]')[phone ? 'tap' : 'click']();
   await page.waitForTimeout(500);
-  // The row's buttons are real buttons that Tab reaches.
   if (await page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row][tabindex="-1"]').count())
     problems.push(`${label}: a button of the row is not reachable with Tab`);
-  // The cursor back in the text: the row closes.
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(reduced ? 200 : 900);
   if (await page.locator('.mo-site-block-row').count()) problems.push(`${label}: the row stays after the block is left`);
-  // A real touch tap on the block's rows brings it back (a computer: a click).
   if (phone) await page.locator('.mo-editor-inline-list-row').first().tap();
   else await page.locator('.mo-editor-inline-list-row').first().click();
   await page.waitForTimeout(reduced ? 200 : 900);
   if (!(await page.locator('.mo-site-block-row').count()))
     problems.push(`${label}: a ${phone ? 'tap' : 'click'} on the block did not bring its row back`);
-  // The row opens and closes without the block's own content moving: the page moves instead (the row grows upward). Sampled every frame.
   const contentTop = () =>
     page.evaluate(() => document.querySelector('.mo-site-block-card .mo-site-block-preview').getBoundingClientRect().top);
   const sample = async (act) => {
@@ -283,7 +265,6 @@ async function checkBlockRow(width, options = {}) {
       window.__tops = [];
       const one = () => {
         window.__tops.push(document.querySelector('.mo-site-block-card .mo-site-block-preview')?.getBoundingClientRect().top ?? 0);
-        // After the frame's other callbacks (the row's own scroll hold runs in one), where the frame is painted.
         window.__raf = requestAnimationFrame(() => setTimeout(one, 0));
       };
       one();
@@ -294,14 +275,11 @@ async function checkBlockRow(width, options = {}) {
     return { start, drift: Math.max(...tops.map((t) => Math.abs(t - start))), end: Math.abs(tops.at(-1) - start) };
   };
   const closed = await sample(() => page.click('.ProseMirror > p'));
-  // With the keyboard open (a short window) the cursor moving into the text scrolls the page by itself: the block's stay is measured in the taller windows.
   const still = height >= 500;
   if (still && (closed.drift > 2 || closed.end > 1))
     problems.push(`${label}: closing the row moves the block's content (${JSON.stringify(closed)})`);
   if (await page.locator('.mo-site-block-row').count()) problems.push(`${label}: the row stays after the cursor went back to the text`);
-  // Pointing at a block shows its row over its top, taking no space (a computer only).
   if (!phone) {
-    // (A block narrower than 400 px shows no row on pointing: it would cover the block's first item.)
     const flow = () =>
       page.evaluate(() => ({
         top: document.querySelector('.mo-site-block-card .mo-site-block-preview').getBoundingClientRect().top,
@@ -362,8 +340,6 @@ async function checkBlockRow(width, options = {}) {
   await page.close();
 }
 
-/** A page of three blocks, one active, one pointed at (a computer), the rest plain: a block that is neither active nor pointed at shows no action row, no handle and no selection ring, with a mouse or a touch; the row, handle and ring show on the active block and on the one pointed at, and
- * leave with it (the pointer leaving, a drag ending, another block becoming active); while blocks are being selected the rings show on all blocks. */
 async function checkBlockVisibility(width) {
   const phone = width < 600;
   const label = `${width}px block row visibility`;
@@ -377,7 +353,6 @@ async function checkBlockVisibility(width) {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   for (let i = 0; i < 3; i++) {
-    // Each new block lands above the ones before it; go on once it is the active one (insertBlock).
     await insertBlock(page, 'Show text and images in a list.', i + 1, 0);
     await newLineUnder(page, 'Hello');
   }
@@ -409,18 +384,15 @@ async function checkBlockVisibility(width) {
   const shown = (state, name, hovering) => {
     if (hovering ? !state.hover : !state.row) problems.push(`${label}: ${name} shows no row (${JSON.stringify(state)})`);
     if (state.mark !== 1) problems.push(`${label}: ${name} shows no selection ring (${state.mark})`);
-    // The handle is on the active block only: on a block a mouse points at it would cover the block's first item (the row's buttons are at the right).
     if (hovering ? state.handle !== 0 || state.handleHits !== 'none' : state.handle !== 1)
       problems.push(`${label}: ${name} ${hovering ? 'shows its handle while only pointed at' : 'shows no handle'} (${state.handle})`);
   };
 
-  // Block 3 was typed in last and left: all three plain, the mouse away.
   await page.click('.ProseMirror > p');
   await page.mouse.move(2, 2);
   await page.waitForTimeout(1000);
   let now = await read();
   now.forEach((state, i) => plain(state, `block ${i + 1} (none active)`));
-  // Block 1 active.
   const tapOrClick = async (loc, position) => (phone ? loc.tap({ position }) : loc.click({ position }));
   await tapOrClick(blocks.nth(0).locator('.mo-editor-inline-list-row [data-field="title"]').first(), { x: 8, y: 8 });
   await page.waitForTimeout(1000);
@@ -431,27 +403,22 @@ async function checkBlockVisibility(width) {
   plain(now[1], 'block 2 (next to the active block 1)');
   plain(now[2], 'block 3');
   if (!phone) {
-    // Block 2 pointed at.
     await blocks.nth(1).hover({ position: { x: 20, y: 20 } });
     await page.waitForTimeout(500);
     now = await read();
     shown(now[0], 'the active block 1 (block 2 pointed at)', false);
     shown(now[1], 'the pointed block 2', true);
     plain(now[2], 'block 3 (block 2 pointed at)');
-    // The pointer leaves: nothing stays on block 2.
     await page.mouse.move(2, 2);
     await page.waitForTimeout(500);
     now = await read();
     plain(now[1], 'block 2 (the pointer left)');
-    // Pointed at block 3 and then away along the edge.
     await blocks.nth(2).hover({ position: { x: 20, y: 20 } });
     await page.waitForTimeout(400);
     await page.mouse.move(2, 2);
     await page.waitForTimeout(500);
     plain((await read())[2], 'block 3 (the pointer left)');
   }
-  // Another block becomes active: block 1 shows nothing any more.
-  // (A tap on another block first closes the active block's row; the next one goes into the block, as before this change.)
   await tapOrClick(blocks.nth(2).locator('.mo-editor-inline-list-row [data-field="title"]').first(), { x: 8, y: 8 });
   await page.waitForTimeout(1100);
   if (!(await read())[2].row) {
@@ -463,7 +430,6 @@ async function checkBlockVisibility(width) {
   now = await read();
   plain(now[0], 'block 1 (block 3 became active)');
   shown(now[2], 'the active block 3', false);
-  // A drag ends: the block stays active, the others show nothing, and nothing stays where the pointer was.
   const handle = await blocks.nth(2).locator(':scope > .mo-site-block-handle').boundingBox();
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
   await page.mouse.down();
@@ -475,7 +441,6 @@ async function checkBlockVisibility(width) {
   const active = now.filter((state) => state.row).length;
   if (active !== 1) problems.push(`${label}: ${active} blocks show a row after a drag ended, not 1 (${JSON.stringify(now)})`);
   now.forEach((state, i) => state.row || plain(state, `block ${i + 1} (after a drag ended)`));
-  // Blocks being selected: the rings show on all blocks (touch-selection mode, as its spec says), and no row.
   if (!phone) {
     await page.click('.ProseMirror > p');
     await page.waitForTimeout(1000);
@@ -497,7 +462,6 @@ async function checkBlockVisibility(width) {
   await page.close();
 }
 
-/** A narrow window with a mouse (a computer at 420 px): pointing at a block shows no row over it (it would cover its first item), and a click on the first item's field goes into it. */
 async function checkBlockRowNarrow() {
   const label = 'narrow block row';
   const page = await browser.newPage({ viewport: { width: 420, height: 800 }, locale: 'en-US' });
@@ -528,7 +492,6 @@ async function checkBlockRowNarrow() {
   await page.close();
 }
 
-/** Insert block is always on the bar and never in the ⋮ (320, 375 and 1280 px, in text, with a block active and idle): a 44 x 44 dp button with the add-block icon (widgets with a plus), right before the ⋮ (or last), after Undo and Redo with no divider; it opens the block picker. */
 async function checkInsertBlock(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px Insert block`;
@@ -557,13 +520,11 @@ async function checkInsertBlock(width, height = 800) {
   const check = (state, got) => {
     const where = `${label} (${state})`;
     if (!got.insert) return void problems.push(`${where}: no Insert block on the bar (${got.names})`);
-    // Material 3's small icon button is 40 dp; another theme sets its own size (--mo-comp-icon-button-small-container-height), so only Material is held to it.
     if (isMaterialTheme() && (Math.abs(got.insert.width - 40) > 0.6 || Math.abs(got.insert.height - 40) > 0.6))
       problems.push(`${where}: Insert block is ${got.insert.width} x ${got.insert.height}, not 40 x 40`);
     if (got.icon !== 'add_block')
       problems.push(`${where}: Insert block has icon ${got.icon}, not the add-block icon (widgets with a plus)`);
     if (got.scrolls) problems.push(`${where}: the bar scrolls`);
-    // Undo, Redo, Insert block, then the ⋮ (when there is one), with no divider.
     if (got.dividers) problems.push(`${where}: the bar has a divider`);
     if (got.undo && got.redo && !(got.undo.right <= got.redo.left + 1 && got.redo.right <= got.insert.left))
       problems.push(`${where}: the order is not Undo, Redo, Insert block`);
@@ -577,7 +538,6 @@ async function checkInsertBlock(width, height = 800) {
   check('in text', text);
   if (phone && text.names.some((n) => n === 'Insert block') && !text.names.includes('Undo'))
     problems.push(`${label}: Insert block pushed Undo off the bar`);
-  // The ⋮ menu has no Insert row.
   if (text.more) {
     await page.locator('.mo-editor-tools [aria-label="More"]').click();
     const rows = await page.evaluate(() =>
@@ -586,7 +546,6 @@ async function checkInsertBlock(width, height = 800) {
     if (rows.some((r) => /^Insert/.test(r))) problems.push(`${label}: the ⋮ menu has an Insert row (${rows})`);
     await page.locator('.mo-editor-tools [aria-label="More"]').click();
   }
-  // It opens the block picker.
   await page.locator('.mo-editor-tools button[aria-label="Insert block"]').click();
   await page
     .waitForSelector('dialog[open]', { timeout: 4000 })
@@ -594,11 +553,6 @@ async function checkInsertBlock(width, height = 800) {
   await page.close();
 }
 
-/**
- * Each installed app's blocks, on a test page of the app's own (its check-page.md, lib/app-contract.md, "The app's test page"; without
- * one, its blocks at their default values and a warning that names the app). The page lives only in memory (the texts the editor is
- * given, never a file in the site's folder), never saved or published; the editor opens it on a computer and every failure is reported under the app's name.
- */
 async function checkAppTestPages() {
   for (const id of installedApps(ROOT)) {
     const test = appCheckPage(join(ROOT, 'src/apps', id), id);
@@ -610,7 +564,6 @@ async function checkAppTestPages() {
     const label = `app ${id} (${test.source})`;
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-    // (A resource the local server does not have, such as a photo, is a 404 here and nothing of the app's.)
     page.on(
       'console',
       (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && problems.push(`${label}: console error: ${m.text()}`),
@@ -637,7 +590,6 @@ async function checkAppTestPages() {
   }
 }
 
-/** On a phone, a press and hold on a row of the pages list selects it (and the blog's the same), and the top bar's Delete asks before it deletes; a default page (the front page) is not deleted, with the reason. */
 async function checkLongPressDelete() {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`long press: ${e.message}`));
@@ -648,7 +600,6 @@ async function checkLongPressDelete() {
     await page.waitForSelector('main a.mo-list__item-container');
     await page.waitForTimeout(500);
     const rows = page.locator('main a.mo-list__item-container');
-    // A row that is not a default page.
     const row = list === 'pages' ? rows.filter({ hasText: FIXTURE_PAGE }).first() : rows.filter({ hasText: 'Check post' }).first();
     await row.scrollIntoViewIfNeeded();
     const box = await row.boundingBox();
@@ -674,7 +625,6 @@ async function checkLongPressDelete() {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
   }
-  // The front page: a press and hold selects it, but Delete says why it is kept.
   await page.reload();
   await page.evaluate(() => (location.hash = '#list/pages'));
   await page.waitForSelector('main a.mo-list__item-container');
@@ -698,7 +648,6 @@ async function checkLongPressDelete() {
   await page.close();
 }
 
-/** On a new page with only its H1 (plain, and on a section colour), a line to write in is under it: on a phone with real touch (375 px) and on a computer with a mouse (1280 px), a tap on the hint line, a tap in the white under the page and Enter at the end of the heading each put the cursor in it, and what is typed goes there, not in the heading. */
 async function checkEmptyHint() {
   const devices = [
     ['375px touch', { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true }],
@@ -720,10 +669,9 @@ async function checkEmptyHint() {
         await page.keyboard.type('# From us to you');
         await page.waitForTimeout(300);
         if (color) {
-          // The bar shows the tool, or has it under More when it has no room for it (the width of the text decides, not the device), and only once it has caught up with the cursor being in the heading: try until one of them opens the sheet.
           const tool = page.getByRole('button', { name: 'Section settings', exact: true });
           const item = page.getByText('Section settings', { exact: true });
-          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet').count()); tries++) {
+          for (let tries = 0; tries < 20 && !(await page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').count()); tries++) {
             if (await tool.count()) await tool.first().click({ timeout: 5000 });
             else if (await page.getByRole('button', { name: 'More', exact: true }).count()) {
               await page.getByRole('button', { name: 'More', exact: true }).first().dispatchEvent('click');
@@ -733,9 +681,7 @@ async function checkEmptyHint() {
             }
             await page.waitForTimeout(500);
           }
-          // A page's H1 has no image (owner, 14 Nov 2026): its Section settings have a colour and a width only.
-          const sheet = page.locator('dialog[open], .mo-editor-side-sheet').first();
-          // On a phone the section settings are a page (owner, 15 Nov): no control has the focus at the start, the page has it, with no ring.
+          const sheet = page.locator('dialog[open], .mo-editor-side-sheet:not([hidden])').first();
           if (touch) {
             const start = await sheet.evaluate((d) => ({
               onPage: document.activeElement === d,
@@ -746,8 +692,6 @@ async function checkEmptyHint() {
             if (!start.onPage) problems.push(`${name}: the focus does not start on the section settings page itself`);
             if (start.styled) problems.push(`${name}: an element has focus-visible styling when the section settings page opens`);
           }
-          // From 600 dp the section settings are a pane beside the page, not a dialog (owner, 15 Nov): a standard side sheet (<aside>), no dialog open,
-          // the pane itself has the focus with no ring, and the text stays visible and clear of it.
           if (!touch) {
             const pane = await page.evaluate(() => {
               const aside = document.querySelector('aside.mo-editor-side-sheet:not([hidden])');
@@ -802,7 +746,6 @@ async function checkEmptyHint() {
         if (!line.hint) problems.push(`${name}: the line does not say what to do`);
         if (way === 'hint' || way === 'white') {
           const x = line.left + 12;
-          // The white under the line, still inside the text and above the bottom bar.
           const y = way === 'hint' ? line.top + line.height / 2 : line.bottom + 60;
           if (touch) await page.touchscreen.tap(x, y);
           else await page.mouse.click(x, y);
@@ -823,8 +766,6 @@ async function checkEmptyHint() {
   }
 }
 
-/** Scrolled to the end, the FAB covers nothing, the footer included (task 13 test 4; Screen.tsx leaves room for it under the footer, data-clearance): on every screen that has both, at the
- * bottom of the page the FAB's box and the footer's do not overlap. The FAB is fixed at the window's margin, so mid-page the footer may pass under it (the lift that avoided that is gone, task 13 test 4). The screens are the start screen and the lists with a create button. */
 async function checkFabAboveFooter(width) {
   const label = `${width}px FAB above the footer`;
   const touch = width < 600;
@@ -856,7 +797,6 @@ async function checkFabAboveFooter(width) {
   await page.close();
 }
 
-/** Label is a style of any top-level line of text (owner decision, 14 Nov): the Text style menu has the Label row on a plain line and on an empty last line, choosing it makes the line a label drawn in the label role (12 px) with its text kept and no heading after it, picking it again gives the plain line back, and a lone label saved in a page is drawn the same in the Preview. */
 async function checkLabelOnAnyLine(width) {
   const label = `${width}px label on any line`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -891,7 +831,6 @@ async function checkLabelOnAnyLine(width) {
     problems.push(`${label}: Label on a plain line does not make it a label with its text (${JSON.stringify(made)})`);
   else if (made.size !== '12px') problems.push(`${label}: the label is drawn at ${made.size}, not the label role's 12px`);
   else if (made.tops.join() !== 'P,P') problems.push(`${label}: the label's line changed the page's shape (${made.tops})`);
-  // Picked again, it is the plain line again.
   await openStyleMenu(page);
   await page
     .locator('[role=menu] [role^=menuitem]')
@@ -902,20 +841,17 @@ async function checkLabelOnAnyLine(width) {
   if (await labelNow()) problems.push(`${label}: Label picked again does not give the plain line back`);
   if ((await page.locator('.ProseMirror p').nth(1).textContent()) !== 'Opening hours')
     problems.push(`${label}: the line lost its text going back from a label`);
-  // An empty last line has the row too.
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await openStyleMenu(page);
   if (!(await rowNames()).some((n) => /^Label\b/.test(n))) problems.push(`${label}: no Label row on an empty last line`);
   await page.keyboard.press('Escape');
   await page.close();
-  // A lone label of a saved page is read as a label and drawn the same in the Preview (a page of its own, as the other checks).
   const saved = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
   saved.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   return checkSavedLabel(saved, width);
 }
 
-/** A heading takes the Label style like any line (owner, 22 Nov 2026: "heading cannot change to label"): in the Text style menu, Label on a heading makes it a label with its text kept and no heading left, on a phone and a computer. */
 async function checkHeadingToLabel(width) {
   const label = `${width}px heading to label`;
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-US' });
@@ -953,7 +889,6 @@ async function checkHeadingToLabel(width) {
   await page.close();
 }
 
-/** The Preview of a draft page (not on the site, so its own address answers 404) opens without an error text, and its bar of window sizes keeps its bar of window sizes inside the screen, scrolling, and apart from the caption, at phone widths. */
 async function checkPreviewDraft(width) {
   const label = `${width}px draft Preview`;
   const path = 'src/content/pages/preview-draft-check.md';
@@ -989,7 +924,6 @@ async function checkPreviewDraft(width) {
   await page.close();
 }
 
-/** An empty row in a block typed in place (the Expandable list's "New row" left empty) is not a snackbar and a page that cannot be saved: Save or Publish scrolls to the block and asks (375 px, touch): "You have an empty segmented list row." with Remove item (the row goes, nothing is saved), the action tapped (the page is saved without the empty rows) and Cancel (nothing changes). A page without an empty row saves as before, with no question. */
 async function checkEmptyRow(width, height) {
   const label = `${width}px empty row`;
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -1012,7 +946,6 @@ async function checkEmptyRow(width, height) {
   const dialog = page.locator('dialog[open]');
   const rows = () => page.locator('.mo-editor-inline-list-row[data-row]:not(.mo-editor-inline-list-row-next)').count();
   const blocks = () => page.locator('.mo-site-block-inline').count();
-  // A tap on the bar's button; `keys`: the button pressed with the cursor still in the block (a key, not a tap), so the empty row is still there.
   const press = async (name, keys) => {
     const button = page.getByRole('button', { name, exact: true }).first();
     if (keys) await button.evaluate((b) => b.click());
@@ -1022,20 +955,17 @@ async function checkEmptyRow(width, height) {
   const buttons = () => dialog.getByRole('button').allTextContents();
   const sayOf = () => dialog.locator('p').first().textContent();
   const sent = (n) => commits.slice(n).flatMap((c) => c.changes.map((x) => Buffer.from(x.content ?? '', 'base64').toString('utf8')));
-  // The block has no row at all (the faded "New row", left empty): Publish asks to delete the block, with the block marked and in view.
   await press('Publish');
   if (!(await dialog.count())) problems.push(`${label}: a block with no row on Publish did not open a dialog`);
   else {
     if ((await sayOf()) !== 'Expandable list has no rows. The block will be deleted.')
       problems.push(`${label}: the dialog says "${await sayOf()}"`);
     const got = await buttons();
-    // The row is reversed in CSS, so the markup lists the confirming action first; it sits last, at the end edge.
     if (got.join('|') !== 'Delete and publish|Cancel')
       problems.push(`${label}: the dialog has "${got.join('|')}", not "Delete and publish|Cancel"`);
     const kinds = await dialog.getByRole('button').evaluateAll((b) => b.map((x) => x.className));
     if (kinds.length !== 2 || kinds.some((k) => !/\bmo-is-text\b/.test(k)))
       problems.push(`${label}: the dialog actions are not both text buttons (${kinds.join(' | ')})`);
-    // Material 3: the focus is on the dialog's first control when it opens.
     if (!(await dialog.locator(':focus').count())) problems.push(`${label}: the focus is not in the dialog`);
     const marked = await page.evaluate(() => {
       const el = document.querySelector('.mo-editor-wrong');
@@ -1044,12 +974,10 @@ async function checkEmptyRow(width, height) {
     });
     if (!marked) problems.push(`${label}: the block is not marked and in view behind the dialog`);
     await page.screenshot({ path: join(shots, `empty-block-${width}.png`) });
-    // Cancel closes it and changes nothing.
     await dialog.getByRole('button', { name: 'Cancel' }).tap();
     await page.waitForTimeout(300);
     if ((await dialog.count()) || commits.length || (await blocks()) !== 1)
       problems.push(`${label}: Cancel changed something (commits ${commits.length}, blocks ${await blocks()})`);
-    // Delete and publish: the block goes and the page is saved without it.
     await press('Publish');
     await dialog.getByRole('button', { name: 'Delete and publish' }).tap();
     await page.waitForTimeout(1200);
@@ -1058,7 +986,6 @@ async function checkEmptyRow(width, height) {
         `${label}: Delete and publish left ${await blocks()} blocks, ${commits.length} commits, dialog ${await dialog.count()}`,
       );
   }
-  // A list with an empty row between its rows: Remove item takes that row, Save saves without it.
   const first = commits.length;
   const makeList = async () => {
     await page.click('.ProseMirror > p');
@@ -1072,7 +999,6 @@ async function checkEmptyRow(width, height) {
       await page.waitForTimeout(200);
       await page.keyboard.type(word);
     }
-    // The middle row is emptied (Delete, not Backspace, which would drop an empty row).
     await page.locator('.mo-editor-inline-list-row[data-row="1"] [data-field="title"]').click();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Delete');
@@ -1091,12 +1017,10 @@ async function checkEmptyRow(width, height) {
     if (commits.length !== first || (await rows()) !== 2 || (await blocks()) !== 1)
       problems.push(`${label}: Remove item left ${await rows()} rows (not 2), ${commits.length} commits`);
   }
-  // Saved as it is now: no question, and no empty row in the file.
   await press('Save', true);
   if (await dialog.count()) problems.push(`${label}: a list without an empty row still asked`);
   if (commits.length === first) problems.push(`${label}: a list without an empty row was not saved`);
   else if (/"title":""/.test(sent(first).join('\n'))) problems.push(`${label}: the saved page has an empty row`);
-  // An empty row again, and the third button: the page is saved with the row left out, and the list in the editor has two.
   const before = commits.length;
   await page
     .locator('[data-add-row]')
@@ -1119,7 +1043,6 @@ async function checkEmptyRow(width, height) {
   await page.close();
 }
 
-/** Insert of every block typed in place (the lists above and the Table) puts the block in the text, on an empty page and after a line of text: it never opens a sheet. A new typed-in-place block goes in `inlineBlocks`, `inlineSingles` or here. */
 async function checkInsertNeverOpensSheet(width, height) {
   const phone = width < 600;
   const hints = [...inlineBlocks, ...inlineSingles, ...liveLists, { name: 'table', hint: 'Show data in rows and columns.' }];
@@ -1151,10 +1074,6 @@ async function checkInsertNeverOpensSheet(width, height) {
   }
 }
 
-/** Change type (spec 2026-11-14-paste-and-change-to-design.md, section 3): the block's ⋮ menu has Change type first (Block settings and Hide are in the action row),
- * with an arrow; it opens the next level with a back row and the other five blocks; a List with an icon changed to
- * Steps keeps its titles and texts, says "Changed to Steps", and back to List shows the icon again; Ctrl+Z after a change, and the
- * snackbar's Undo, give the block back as it was; and what a block keeps from another is never on the site. */
 async function checkChangeTo(width, height) {
   const label = `${width}px change to`;
   const phone = width < 600;
@@ -1176,7 +1095,6 @@ async function checkChangeTo(width, height) {
   await page.keyboard.press('Enter');
   await page.keyboard.type('Parking');
   await page.waitForTimeout(200);
-  // The first row gets an icon.
   await page.locator('[data-row="0"] [data-field="title"]').click();
   await page.locator('[data-row="0"] .mo-editor-inline-list-slot[aria-label="Icon"]').click();
   await chooseKind(page, 'Icon');
@@ -1196,7 +1114,6 @@ async function checkChangeTo(width, height) {
           .map((r) => [r.querySelector(`[data-field="${field}"]`)?.value ?? '', r.querySelector('[data-field="text"]')?.value ?? '']),
       field,
     );
-  // A row that is not active shows its icon slot only when it has an icon: the second row is made active to look at the first.
   const hasIcon = async () => {
     await page.locator('.mo-editor-inline-list [data-row="1"] [data-field="title"]').click();
     await page.waitForTimeout(200);
@@ -1205,7 +1122,6 @@ async function checkChangeTo(width, height) {
   if (!(await hasIcon())) problems.push(`${label}: the List's first row did not get an icon`);
   const menuRows = () =>
     page.locator('[role=menu] [role^=menuitem]:visible').evaluateAll((items) => items.map((i) => i.textContent.trim()));
-  // Opens ⋮ › Change type and chooses the block `to`.
   const changeTo = async (to) => {
     await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
     await page.waitForTimeout(200);
@@ -1224,8 +1140,6 @@ async function checkChangeTo(width, height) {
   await page.waitForTimeout(200);
   const first = await menuRows();
   const at = first.indexOf('Change type');
-  // Block settings, Hide and the moves are the action row's (blockRow.ts), so Change type is the block's first row in the ⋮ (after the bar's tools
-  // that did not fit, on a phone), before Select.
   if (at < 0 || first[at + 1] !== 'Select')
     problems.push(`${label}: Change type is not the block's first row, before Select (${first.join(', ')})`);
   const opener = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
@@ -1236,13 +1150,11 @@ async function checkChangeTo(width, height) {
   const level = await menuRows();
   const want = 'Change type,Expandable list,Steps,Cards,Table';
   if (level.join() !== want) problems.push(`${label}: Change type's level is ${level.join(', ')}, not ${want}`);
-  // The header of the level has the swap icon of the row (not a back arrow) and says where it goes.
   const header = page.locator('[role=menu] [role^=menuitem]', { hasText: /^Change type$/ }).first();
   if ((await header.locator('.mo-menu__item-leading svg').first().innerHTML()) !== rowIcon)
     problems.push(`${label}: the header of the Change type level does not draw the icon of its row`);
   if ((await header.getAttribute('aria-label')) !== 'Change type, back to menu')
     problems.push(`${label}: the header's name is "${await header.getAttribute('aria-label')}", not "Change type, back to menu"`);
-  // The header, Enter and Escape each go back to the menu's own rows, which stays open; Escape there closes it.
   await header.click();
   await page.waitForTimeout(200);
   if (!(await menuRows()).includes('Select')) problems.push(`${label}: the header did not give the menu's rows again`);
@@ -1276,12 +1188,10 @@ async function checkChangeTo(width, height) {
   if (steps !== was) problems.push(`${label}: the Steps have ${steps}, not ${was}`);
   const said = await page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: 'Changed to Steps' }).count();
   if (!said) problems.push(`${label}: no snackbar "Changed to Steps"`);
-  // Ctrl+Z gives the List back, with its icon.
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(500);
   if (!(await page.locator('.mo-editor-inline-list').count()) || !(await hasIcon()))
     problems.push(`${label}: Ctrl+Z after Change type did not give the List back with its icon`);
-  // List → Steps → List: the icon is back, and the snackbar's Undo gives Steps again.
   await page.locator('[data-row="0"] [data-field="title"]').click();
   await changeTo('Steps');
   await page.locator('[data-row="0"] [data-field="title"]').click();
@@ -1292,7 +1202,6 @@ async function checkChangeTo(width, height) {
   await page.locator('.mo-snackbar__stack .mo-snackbar', { hasText: 'Changed to List' }).locator('.mo-snackbar__action').first().click();
   await page.waitForTimeout(500);
   if (!(await page.locator('.mo-editor-inline-steps').count())) problems.push(`${label}: the snackbar's Undo did not give Steps back`);
-  // Steps → Table → List: the rows are the steps' titles and texts, with no header row; back in the List the first row has its icon again.
   await changeTo('Table');
   const table = await page.evaluate(() => ({
     rows: [...document.querySelectorAll('.mo-editor-inline-table-box tr[data-row]')].map((tr) =>
@@ -1306,8 +1215,6 @@ async function checkChangeTo(width, height) {
   if (!(await page.locator('.mo-editor-inline-list').count()) || !(await hasIcon()))
     problems.push(`${label}: Table → List did not give the List with its icon`);
   if (JSON.stringify(await rows('title')) !== was) problems.push(`${label}: Table → List has ${JSON.stringify(await rows('title'))}`);
-  // Kept data is never on the site: the Steps of the system's test page (the demo's Blocks page) keep a card's subhead and an Expandable list's Markdown on their
-  // first step, as Change type leaves them, and the page shows neither.
   if (await onTestPage(page, label)) {
     const html = await page.content();
     if (!html.includes('Pick a block')) problems.push(`${label} (site): the test page's Steps are not there`);
@@ -1316,8 +1223,6 @@ async function checkChangeTo(width, height) {
   await page.close();
 }
 
-/** In the page: the inner padding of the first row of each block that shows rows with a title and a trailing chevron (the List, Expandable list, Questions and answers and Link
- * collection), by the heading above it: the title's distance from the row's left edge and the chevron's from its right edge. Runs in the page. */
 const rowPadding = () => {
   const out = {};
   const root = document.querySelector('.ProseMirror') ?? document.querySelector('main .mo-prose');
@@ -1343,18 +1248,12 @@ const rowPadding = () => {
   return out;
 };
 
-/** One left edge for a page's content (375, 768 and 1280 px), in the editor and on the site. The site is the reference: its text column starts at the theme's page margin
- * (--mo-sys-grid-margin: 16 dp, 24 dp from medium) and every block's own content starts on that same edge. The editor adds only its frame, which hangs outside the column by
- * a fixed outset (--mo-comp-editor-frame-outset, 8 dp) and so is never clipped by the text field's edge: the text starts one page margin in from the text field, the blocks'
- * content on the text's edge (a border drawn at 1 px instead of 1.5 px at a pixel ratio of 1 allows half a pixel), every frame the outset to the left of it, and
- * the select mark and the handle stay inside the text field. Real geometry (getBoundingClientRect), no sleeps: it waits for the blocks to be drawn. */
 async function checkPageLeftEdge(width) {
   const label = `${width}px one left edge`;
   const height = width < 600 ? 800 : 900;
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   const near = (a, b, by = 1) => Math.abs(a - b) <= by;
-  // The site: the Blocks page of the system's test page.
   let sitePads = {};
   if (await onTestPage(page, label)) {
     const built = await page.evaluate(() => {
@@ -1370,7 +1269,6 @@ async function checkPageLeftEdge(width) {
         }
         if (!c.getBoundingClientRect().width) continue;
         const left = c.getBoundingClientRect().left;
-        // A text button's own padding is pulled out so its text starts on the margin (theme/styles/global.css): the text is on the edge.
         const words = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
         let first = null;
         for (let n = words.nextNode(); n && !first; n = words.nextNode()) {
@@ -1378,7 +1276,6 @@ async function checkPageLeftEdge(width) {
           range.selectNodeContents(n);
           first = n.textContent.trim() ? ([...range.getClientRects()].find((q) => q.width) ?? null) : null;
         }
-        // A plain list (not the segmented design) is 16 dp wider than the text column on each side at every width (its negative margin), so its row layer starts 16 dp before the text (M3 Lists › Specs; the 16 Nov 2026 rule "edge to edge below 600 dp" went on 21 Nov 2026).
         if (c.matches('.mo-block-list:not(.mo-list__segmented), .mo-block-accordion:not(.mo-block-accordion__segmented)')) {
           if (Math.abs(left - (text - 16)) > 1)
             out.push(`plain list ${c.className.toString().slice(0, 30)} at ${left}, not 16 dp before the text column ${text}`);
@@ -1389,14 +1286,11 @@ async function checkPageLeftEdge(width) {
       }
       return { text, margin, out };
     });
-    // From expanded the site's text is a centred column, not at the margin.
     sitePads = await page.evaluate(rowPadding);
     if (width < 1000 && !near(built.text, built.margin))
       problems.push(`${label}: the site's text starts at ${built.text}, not at the page margin ${built.margin}`);
     for (const o of built.out) problems.push(`${label}: on the site ${o} is not on the text's left edge ${built.text}`);
   }
-  // The editor.
-  // The system's test page (every block) is in memory before the editor loads the site's files, not in the site's folder.
   virtualFile(CORE_PAGE_FILE, coreBlocksPage());
   await openEditor(page, site);
   await page.evaluate((file) => (location.hash = `#${file}`), CORE_PAGE_FILE);
@@ -1410,7 +1304,6 @@ async function checkPageLeftEdge(width) {
     { timeout: 30_000 },
   );
   await page.evaluate(() => document.fonts.ready);
-  // A row's inner padding is equal on its left and right, and the same in the editor as on the site (the title is not pushed in by an empty icon slot).
   const editorPads = await page.evaluate(rowPadding);
   for (const [head, pad] of Object.entries(editorPads)) {
     if (!near(pad.left, pad.right, 1.5))
@@ -1418,7 +1311,6 @@ async function checkPageLeftEdge(width) {
         `${label}: in the editor the rows of "${head}" have ${pad.left} px of padding on the left and ${pad.right} px on the right`,
       );
     const onSite = sitePads[head];
-    // (A Questions and answers block that reads a list is a plain list in the editor's preview: only rows of the same kind are compared.)
     if (onSite && onSite.expand === pad.expand && !near(pad.left, onSite.left, 1.5))
       problems.push(
         `${label}: in the editor the rows of "${head}" have ${pad.left} px of padding on the left, on the site ${onSite.left} px`,
@@ -1429,7 +1321,6 @@ async function checkPageLeftEdge(width) {
       problems.push(
         `${label}: on the site the rows of "${head}" have ${pad.left} px of padding on the left and ${pad.right} px on the right`,
       );
-  // The rows of a List and of an Expandable list (the FAQ) are both measured above; without one of them the check would pass on nothing.
   if (!['plain design', 'expandable list as a faq'].every((h) => h in editorPads))
     problems.push(`${label}: a List and an Expandable list have no row to measure (${Object.keys(editorPads)})`);
   for (const cursor of [false, true]) {
@@ -1451,7 +1342,6 @@ async function checkPageLeftEdge(width) {
         const handle = b.querySelector(':scope > .mo-site-block-handle')?.getBoundingClientRect();
         return { card: card.left, cardRight: card.right, body: body.left, mark: mark?.left ?? null, handleRight: handle?.right ?? null };
       });
-      // The content edge, not the box: a section's first heading draws its line across the full width (its box reaches the field's edge, its padding puts the text back).
       const heads = [...pm.querySelectorAll(':scope > :is(h1, h2, h3, p)')].map((h) => {
         const cs = getComputedStyle(h);
         return h.getBoundingClientRect().left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
@@ -1459,7 +1349,6 @@ async function checkPageLeftEdge(width) {
       return { field: field.left, fieldRight: field.right, text, margin, outset: outset * rem, blocks, heads };
     });
     const at = `${label}${cursor ? ' with the cursor in the text' : ''}`;
-    // The text starts a page margin in from the text field's line (1 px).
     if (!near(got.text - got.field, got.margin + 1))
       problems.push(
         `${at}: the text starts ${got.text - got.field} px in from the text field, not the page margin ${got.margin} + its 1 px line`,

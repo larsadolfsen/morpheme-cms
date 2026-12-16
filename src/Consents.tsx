@@ -1,9 +1,3 @@
-// "Consents" (#privacy/consents, Part.opens 'consents'): the visitors' answers in the cookie banner, as the site's
-// Worker keeps them (consentData.ts, packages/editor/worker/consent.js), newest first, so the site can show that a visitor said yes. Over
-// the list the search by consent id (the one the banner shows the visitor under "Cookie settings", asked of the
-// Worker, so older answers are found too) and the order (kept in this browser); in the top bar the download of all of
-// them as CSV. Tapping one opens a sheet with when, the banner's version and each yes or no, and the button that deletes
-// every answer with its id (when the visitor asks for it).
 import { useEffect, useId, useRef, useState } from 'react';
 import { ask } from './ask';
 import Screen from './Screen';
@@ -36,7 +30,6 @@ type Sort = 'newest' | 'oldest';
 const SORTS: Sort[] = ['newest', 'oldest'];
 const SORT_KEY = 'editor-sort-consents';
 
-// The yes and the no of an answer as one line, in the banner's order: "Yes: Statistics · No: Marketing".
 function summary(answer: ConsentAnswer) {
   const names = t.blocks.cookies.entries.categories;
   const asked = CONSENT_CATEGORIES.filter((c) => c in answer.choices);
@@ -56,7 +49,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     } catch {}
     return 'newest';
   });
-  // undefined while loading, null when the site does not keep them.
   const [found, setFound] = useState<{ entries: ConsentAnswer[]; total: number } | null>();
   const [problem, setProblem] = useState('');
   const [open, setOpen] = useState<ConsentAnswer | null>(null);
@@ -64,7 +56,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
   const dialog = useRef<HTMLDialogElement>(null);
   const q = query.trim().toLowerCase();
 
-  // Asked of the Worker as the search changes (a moment after the last key), so answers older than the newest are found.
   useEffect(() => {
     let current = true;
     const timer = setTimeout(
@@ -80,8 +71,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     };
   }, [q]);
 
-  // From medium (600 dp) a consent record is in the pane beside the page (owner, 15 Nov 2026: details are a pane, not a dialog), below it the
-  // sheet from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -92,10 +81,9 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     setInPane(wide);
     if (!wide) dialog.current?.showModal();
   }, [open]);
-  // The sheet or the pane goes.
-  const closeSheet = async () => {
+  const closeSheet = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       setOpen(null);
       setInPane(false);
     } else dialog.current?.close();
@@ -114,7 +102,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     try {
       const n = await deleteConsents(id);
       setFound((was) => was && { entries: was.entries.filter((e) => e.id !== id), total: was.total - n });
-      void closeSheet();
+      closeSheet();
       env.notify({ text: t.consents.deleted, kind: 'saved' });
     } catch (e) {
       env.notify({ text: t.consents.notDeleted((e as Error).message), error: true, kind: 'failed' });
@@ -124,7 +112,6 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
   }
 
   const shown = [...(found?.entries ?? [])].sort((a, b) => (sort === 'newest' ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)));
-  // What the record shows: when it was answered, what, and Delete.
   const details = open && (
     <>
       <SupportingText>{t.consents.answered(when(new Date(open.at)))}</SupportingText>
@@ -141,11 +128,11 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
           headline: open.id,
           headlineId: headingId,
           beforeClose: async () => {
-            await closeSheet();
+            closeSheet();
             return false;
           },
           opener: opener.current,
-          onBack: () => void closeSheet(),
+          onBack: () => closeSheet(),
           backLabel: t.common.back,
           children: <div className="mo-editor-stack-250">{details}</div>,
         }
@@ -205,9 +192,9 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
       <BottomSheet
         ref={dialog}
         onClose={(e) => e.target === e.currentTarget && setOpen(null)}
-        onClick={(e) => e.target === dialog.current && void closeSheet()}
+        onClick={(e) => e.target === dialog.current && closeSheet()}
       >
-        <SheetTitle title={open?.id ?? ''} onClose={() => void closeSheet()} />
+        <SheetTitle title={open?.id ?? ''} onClose={() => closeSheet()} />
         {open && !inPane && <SheetBody onSubmit={(e) => e.preventDefault()}>{details}</SheetBody>}
       </BottomSheet>
       {pane.portal}

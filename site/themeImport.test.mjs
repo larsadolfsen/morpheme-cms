@@ -1,10 +1,7 @@
-// Tests of importProblem (site/theme.mjs): every theme imports Material's global.css as its fallback.
-// Run with `node --test site/themeImport.test.mjs`.
 import { strict as assert } from 'node:assert';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 
-// theme.mjs imports this package by its name, which only works from an installed copy: point the name at this folder.
 const PACKAGE = '@morphemecms/cms/';
 const pkg = new URL('../', import.meta.url);
 registerHooks({

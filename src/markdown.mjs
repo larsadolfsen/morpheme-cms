@@ -1,5 +1,3 @@
-// The Milkdown setup shared by the editor (/editor/) and packages/editor/scripts/editor-roundtrip.mjs, so the check
-// runs the same Markdown parser and writer as the browser.
 import { Editor, editorViewCtx, rootCtx, defaultValueCtx, remarkStringifyOptionsCtx, serializerCtx } from '@milkdown/kit/core';
 import { commonmark, headingSchema, paragraphSchema, strongAttr } from '@milkdown/kit/preset/commonmark';
 import { gfm } from '@milkdown/kit/preset/gfm';
@@ -24,29 +22,17 @@ import { bodyLargeSchema } from './bodyLarge.mjs';
 import { bodyMediumSchema, bodySmallSchema } from './bodySize.mjs';
 import { eyebrowKeymap, eyebrowSchema } from './eyebrow.mjs';
 
-// Write Markdown the way imported files are written: "-   " bullets, and a rule as "---" (the Divider that Insert puts in, the same line
-// the site draws with the Divider part).
 const stringify = { bullet: '-', listItemIndent: 'tab', rule: '-', ruleSpaces: false };
 
-// The site's blocks in the text (packages/editor/lib/blocks.mjs), read from and written back as their line of HTML.
-// Milkdown puts HTML at the top of the text in a paragraph; a paragraph that is only a block becomes
-// a siteBlock node (with its type and props) before the text is read. Any type is read: the sections
-// of the fixed pages are blocks too (sections.mjs); the site shows only its own (RichText.astro).
-// Other HTML on a line of its own (YouTube, Vimeo, Calendly, an imported table) is a block too, of the
-// type HTML, with the HTML as it is as its `code`, and written back as it was.
-// A label on any line is read here too (eyebrow.mjs).
 export const HTML = 'html';
 const remarkSiteBlocks = $remark('remarkSiteBlocks', () => () => (tree) => {
   tree.children = tree.children.map((child, i) => {
     const only = child.type === 'paragraph' && child.children?.length === 1 ? child.children[0] : child;
     if (only.type !== 'html') return child;
-    // A label line (lib/eyebrow.mjs), above a heading, a block or any other line, is the node eyebrow (eyebrow.mjs), not a block.
     const label = eyebrowText(String(only.value));
     if (label !== null) return { type: 'eyebrow', value: label };
-    // An intro paragraph (lib/body-large.mjs) is the node bodyLarge.
     const large = bodyLargeText(String(only.value));
     if (large !== null) return { type: 'bodyLarge', value: large, align: child.align ?? null };
-    // A paragraph in Body medium or Body small (lib/body-size.mjs) is the node bodyMedium or bodySmall.
     const sized = bodySizeText(String(only.value));
     if (sized !== null) return { type: sized.size === 'small' ? 'bodySmall' : 'bodyMedium', value: sized.text, align: child.align ?? null };
     const block = parseBlock(String(only.value), null);
@@ -56,8 +42,6 @@ const remarkSiteBlocks = $remark('remarkSiteBlocks', () => () => (tree) => {
   });
 });
 
-// A block written inside a list item (indented, as an older save of a block put in a list item wrote it) is a block of the page, not a
-// part of the list: the list ends before it and what is left of the list follows it, so the block is drawn and written at the top level.
 const remarkBlocksOutOfLists = $remark('remarkBlocksOutOfLists', () => () => (tree) => {
   const isBlock = (n) => {
     const only = n.type === 'paragraph' && n.children?.length === 1 ? n.children[0] : n;
@@ -89,7 +73,6 @@ const remarkBlocksOutOfLists = $remark('remarkBlocksOutOfLists', () => () => (tr
   );
 });
 
-// One node per block, with its type and its props. How it looks in the editor: MarkdownEditor.tsx.
 /** @type {import('@milkdown/kit/utils').$NodeSchema<'siteBlock'>} */
 export const siteBlockSchema = $nodeSchema('siteBlock', () => ({
   group: 'block',
@@ -113,10 +96,6 @@ export const siteBlockSchema = $nodeSchema('siteBlock', () => ({
   },
 }));
 
-// A word or more in one of the site's colours (packages/editor/lib/text-colors.mjs): in the Markdown the HTML around
-// it, <span class="mo-has-accent-color">…</span>, which Milkdown would read as two pieces of HTML with the text between them;
-// read as the text with the colour (a mark), and written back as the same HTML. A piece of HTML without its end, or
-// another span, stays HTML.
 function colorRuns(children) {
   const out = [];
   for (let i = 0; i < children.length; i++) {
@@ -137,7 +116,6 @@ function colorRuns(children) {
   return out;
 }
 
-// The same for a size (lib/text-sizes.mjs): `<span class="mo-type-body-small">…</span>` is the text with the mark textSize.
 function sizeRuns(children) {
   const out = [];
   for (let i = 0; i < children.length; i++) {
@@ -231,10 +209,6 @@ export const textSizeSchema = $markSchema('textSize', () => ({
   },
 }));
 
-// The settings of a section (lib/section-marker.mjs): the marker line before an H1 or H2, or before the label above it
-// (eyebrow), is read into the heading's attributes `section` (the colour), `sectionImage`, `sectionAlt` and `sectionWidth`, and
-// written back before it. Only an H2 has an image: one left before a page's H1 is ignored and not written back (owner, 14 Nov 2026). It must be read before remarkSiteBlocks
-// sees it, so it is the first plugin of that kind in makeEditor. A marker with nothing to colour is dropped.
 const htmlOf = (node) => {
   const only = node?.type === 'paragraph' && node.children?.length === 1 ? node.children[0] : node;
   return only?.type === 'html' ? String(only.value) : '';
@@ -254,9 +228,6 @@ const remarkSectionMarkers = $remark('remarkSectionMarkers', () => () => (tree) 
   });
 });
 
-// The alignment of a block (lib/text-align.mjs): the line before a paragraph, a body style or an H3 or smaller heading is read into
-// that block's attribute `align` ('center' or 'right') and written back before it. A line before anything else stays as it is (an HTML
-// block). It is read before remarkSectionMarkers and remarkSiteBlocks see the text.
 const remarkAlignMarkers = $remark('remarkAlignMarkers', () => () => (tree) => {
   const parts = tree.children;
   tree.children = parts.filter((child, i) => {
@@ -274,7 +245,6 @@ const remarkAlignMarkers = $remark('remarkAlignMarkers', () => () => (tree) => {
   });
 });
 
-// A node's DOM with the class of its alignment (the site's: mo-has-text-align-center), as the editor draws it.
 export function withAlignClass(dom, node) {
   const name = alignClass(node.attrs.align);
   if (!name) return dom;
@@ -282,8 +252,6 @@ export function withAlignClass(dom, node) {
   return [tag, { ...attrs, class: [attrs?.class, name].filter(Boolean).join(' ') }, ...rest];
 }
 
-// The commonmark paragraph with its alignment as an attribute, written back as the line before it (in the text's top level only: a
-// paragraph in a list or a quote has none).
 export const paragraphWithAlign = paragraphSchema.extendSchema((prev) => (ctx) => {
   const base = prev(ctx);
   return {
@@ -309,8 +277,6 @@ export const paragraphWithAlign = paragraphSchema.extendSchema((prev) => (ctx) =
   };
 });
 
-// The commonmark heading with the section settings as attributes (only an H1 or H2 has them). Written back before the heading, or
-// before its label, which is already the last thing written (a line of HTML).
 /** @type {import('@milkdown/kit/utils').$NodeSchema<'heading'>} */
 export const headingWithSection = headingSchema.extendSchema((prev) => (ctx) => {
   const base = prev(ctx);
@@ -346,7 +312,6 @@ export const headingWithSection = headingSchema.extendSchema((prev) => (ctx) => 
       runner: (state, node) => {
         const { level, section, sectionImage, sectionAlt, sectionWidth } = node.attrs;
         const top = state.top();
-        // The document has no children before its first node is written: a heading at the very top starts them.
         if (top && !top.children) top.children = [];
         const written = top?.children;
         const image = level === 2 ? { image: sectionImage, alt: sectionAlt } : {};
@@ -366,47 +331,36 @@ export const headingWithSection = headingSchema.extendSchema((prev) => (ctx) => 
 /** A Milkdown editor of the text, in root (not created yet). @param {HTMLElement | null} root @param {string} markdown
  * @returns {import('@milkdown/kit/core').Editor} */
 export function makeEditor(root, markdown) {
-  return (
-    Editor.make()
-      .config((ctx) => {
-        ctx.set(rootCtx, root);
-        ctx.set(defaultValueCtx, markdown);
-        ctx.update(remarkStringifyOptionsCtx, (options) => ({ ...options, ...stringify }));
-        // Bold as on the site (lib/rehype-emphasize.mjs).
-        ctx.set(strongAttr.key, () => ({ class: EMPHASIZE }));
-      })
-      .use(commonmark)
-      .use(gfm)
-      .use(headingWithSection)
-      .use(paragraphWithAlign)
-      // A Checklist is read as the check list it has become, so the next save writes the list.
-      .use($remark('remarkChecklists', () => remarkChecklists))
-      // A List's label, heading and intro are read as the text's own lines above it, so the next save writes them there.
-      .use($remark('remarkListHeads', () => remarkListHeads))
-      // A block's label is read as the text's own label line before it, so the next save writes it there.
-      .use($remark('remarkBlockLabels', () => remarkBlockLabels))
-      .use(remarkAlignMarkers)
-      .use(remarkSectionMarkers)
-      .use(remarkBlocksOutOfLists)
-      .use(remarkSiteBlocks)
-      .use(siteBlockSchema)
-      .use(remarkTextColors)
-      .use(textColorSchema)
-      .use(textSizeSchema)
-      .use(bodyLargeSchema)
-      .use(bodyMediumSchema)
-      .use(bodySmallSchema)
-      .use(eyebrowSchema)
-      .use(eyebrowKeymap)
-      .use(listKeymap)
-  );
+  return Editor.make()
+    .config((ctx) => {
+      ctx.set(rootCtx, root);
+      ctx.set(defaultValueCtx, markdown);
+      ctx.update(remarkStringifyOptionsCtx, (options) => ({ ...options, ...stringify }));
+      ctx.set(strongAttr.key, () => ({ class: EMPHASIZE }));
+    })
+    .use(commonmark)
+    .use(gfm)
+    .use(headingWithSection)
+    .use(paragraphWithAlign)
+    .use($remark('remarkChecklists', () => remarkChecklists))
+    .use($remark('remarkListHeads', () => remarkListHeads))
+    .use($remark('remarkBlockLabels', () => remarkBlockLabels))
+    .use(remarkAlignMarkers)
+    .use(remarkSectionMarkers)
+    .use(remarkBlocksOutOfLists)
+    .use(remarkSiteBlocks)
+    .use(siteBlockSchema)
+    .use(remarkTextColors)
+    .use(textColorSchema)
+    .use(textSizeSchema)
+    .use(bodyLargeSchema)
+    .use(bodyMediumSchema)
+    .use(bodySmallSchema)
+    .use(eyebrowSchema)
+    .use(eyebrowKeymap)
+    .use(listKeymap);
 }
 
-// The text in parts, for a fixed page's sections (sections.mjs): each block, each heading at the top
-// level ("Heading", H2), and the Markdown of the text between them. Empty paragraphs (the lines
-// kept free between two blocks to write in), empty headings (left when one is deleted) and the page's H1
-// (no section's) are left out.
-// An H2's colour (its `section`) is the part's `color`.
 export function partsOf(ctx) {
   const doc = ctx.get(editorViewCtx).state.doc;
   const serialize = ctx.get(serializerCtx);
@@ -419,7 +373,6 @@ export function partsOf(ctx) {
     run = [];
   };
   doc.forEach((node) => {
-    // HTML in a section's text stays in its text.
     if (node.type.name === 'siteBlock' && node.attrs.type !== HTML) {
       flush();
       parts.push({ block: { type: node.attrs.type, props: node.attrs.props } });
@@ -428,7 +381,6 @@ export function partsOf(ctx) {
       parts.push({ heading: node.textContent.trim(), ...(node.attrs.section ? { color: node.attrs.section } : {}) });
     } else if (node.type.name === 'heading' && node.attrs.level === 1) {
       flush();
-      // The settings of the page's H1 section (a marker before it): a part `top`, as partsOfMarkdown has them.
       const { section, sectionWidth } = node.attrs;
       const top = topOf({ color: section, width: sectionWidth });
       if (top && !h1Seen) parts.push({ top });
@@ -440,16 +392,11 @@ export function partsOf(ctx) {
   return parts;
 }
 
-// Keeps a free line (an empty paragraph) between two blocks, before and after them and between a block and the next section's heading, so there is
-// always a place to write a text between them, and after a text that is only its H1, so a tap under the heading and Enter in it land on a real line
-// (a phone's keyboard does not open for a tap on a hint drawn in the heading). Not part of undo. Used by the editor (MarkdownEditor.tsx)
-// and the check, which writes the text back with the free lines in it.
 /** @type {import('@milkdown/kit/utils').$Prose} */
 export const spacing = $prose(
   () =>
     new Plugin({
       props: {
-        // Enter at the end of an H1 that has only the free line after it goes into that line, not into a second one.
         handleKeyDown: (view, event) => {
           if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return false;
           const { doc, selection } = view.state;
@@ -467,12 +414,10 @@ export const spacing = $prose(
         let before = null;
         state.doc.forEach((node, at) => {
           if (node.type.name === 'siteBlock' && (!before || before.type.name === 'siteBlock')) gaps.push(at);
-          // A block that ends a section has a free line after it, before the heading of the next.
           else if (before?.type.name === 'siteBlock' && node.type.name === 'heading' && node.attrs.level <= 2) gaps.push(at);
           before = node;
         });
         if (state.doc.lastChild?.type.name === 'siteBlock') gaps.push(state.doc.content.size);
-        // A text with only its H1: the line to write in under it.
         if (state.doc.childCount === 1 && state.doc.firstChild?.type.name === 'heading' && state.doc.firstChild.attrs.level === 1)
           gaps.push(state.doc.content.size);
         if (!gaps.length) return null;
@@ -483,9 +428,6 @@ export const spacing = $prose(
     }),
 );
 
-/** A transaction that puts a block (a siteBlock node) at the top level of the text, never inside a list item or a quote: in a paragraph
- * it splits the paragraph around it; in a list item or a quote it ends the list (or quote) after the item the cursor is in, the rest of
- * it follows the block as a list of its own. `end` is where the block ends. */
 export function insertBlock(state, node) {
   let tr = state.tr;
   if (state.selection instanceof NodeSelection && state.selection.$from.depth === 0) {
@@ -512,8 +454,6 @@ export function insertBlock(state, node) {
   return { tr, end: at + node.nodeSize };
 }
 
-/** Backspace at the very start of a list item leaves the list one step (an outdent; out of a top-level list it is a paragraph), as in every
- * editor, instead of joining the item to the text before it. Not in an item that is not the first block of it. */
 export const leaveListAtStart = (state, dispatch) => {
   const { $from, empty } = state.selection;
   if (!empty || $from.parentOffset !== 0 || $from.depth < 2) return false;
@@ -525,13 +465,10 @@ export const listKeymap = $useKeymap('list', {
   LeaveListAtStart: { shortcuts: 'Backspace', priority: 100, command: () => leaveListAtStart },
 });
 
-// The Markdown of the text, without its empty paragraphs (the free lines between the blocks).
 export function markdownOf(ctx) {
   const doc = ctx.get(editorViewCtx).state.doc;
   const kept = [];
   doc.forEach((node) => {
-    // Nor an empty label (added, then left without a text).
-    // Nor an empty H1.
     const empty =
       node.content.size === 0 &&
       (['paragraph', 'eyebrow', 'bodyLarge', 'bodyMedium', 'bodySmall'].includes(node.type.name) ||

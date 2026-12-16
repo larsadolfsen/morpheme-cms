@@ -1,4 +1,3 @@
-// Tests for src/fileTags.mjs. Run: node --test packages/editor/src/*.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addTag, emptyRecord, inherit, isEmpty, removeTag, setTags, tagsFor } from './fileTags.mjs';

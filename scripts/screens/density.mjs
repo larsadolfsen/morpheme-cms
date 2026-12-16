@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { STORE_VERSION } from '../../src/startView.mjs';
 import { openEditor } from '../built-site.mjs';
 import { browser, problems, site } from './support/context.mjs';
 
-/** Density on "Account": Medium and Small (no Large since 0.19.5) set data-density on <html> and are kept on the account (PUT /api/settings) and in this browser (editor-density), the head script sets it again before the page is drawn, the account's step replaces the browser's copy, and a stored Large is read as Medium. */
 async function checkDensitySetting(width, height) {
   const sent = [];
   let kept = null;
@@ -30,19 +33,16 @@ async function checkDensitySetting(width, height) {
   }
   if (sent.map((b) => b.density).join() !== 'small,medium')
     problems.push(`${width}px density setting: the account got ${JSON.stringify(sent)}, not small, medium`);
-  // The head script, before the page is drawn: a copy in the browser is on <html> at once.
   await page.evaluate(() => localStorage.setItem('editor-density', 'small'));
   await page.reload({ waitUntil: 'commit' });
   await page.waitForFunction(() => document.documentElement.dataset.density, null, { timeout: 5000 }).catch(() => {});
   if ((await attribute()) !== '-1')
     problems.push(`${width}px density setting: after a reload the copy in the browser did not give data-density -1`);
-  // The account's step replaces the copy.
   kept = 'medium';
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.density === '0', null, { timeout: 10000 }).catch(() => {});
   if ((await attribute()) !== '0' || (await stored()) !== null)
     problems.push(`${width}px density setting: the account's Medium did not replace the copy (${await attribute()}, ${await stored()})`);
-  // A Large kept before 0.19.5 (on the account or in this browser) is Medium, and the editor loads.
   kept = 'large';
   await page.evaluate(() => localStorage.setItem('editor-density', 'large'));
   await page.reload();
@@ -52,7 +52,6 @@ async function checkDensitySetting(width, height) {
   await page.close();
 }
 
-/** The parts read density (theme/styles/ui.css): from Medium down to -3 a button, a chip, a connected button, a text field and a menu item are 4 px lower a step (the chip 2 px a side), a list row follows the same step but never goes below the target, a target keeps its size (an invisible area of at least --mo-sys-target-size, 48 on a phone and 44 on a computer), a part in the page editing area does not follow the person's step and a part in a row that picks the density never changes. Small is the person's step (data-density -1); -2 and -3 are a theme's own step (--mo-sys-density-base), which no editor setting offers yet. */
 async function checkDensityParts(width, height, touch) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density parts: ${e.message}`));
@@ -91,7 +90,6 @@ async function checkDensityParts(width, height, touch) {
       },
       [attr, base, parts],
     );
-  // The steps 0, -1 (the person's Small), -2 and -3 (a theme's step).
   const steps = [await measure('0', null), await measure('-1', null), await measure(null, '-2'), await measure(null, '-3')];
   const names = ['Medium', 'Small', '-2', '-3'];
   const target = steps[0].target;
@@ -105,20 +103,17 @@ async function checkDensityParts(width, height, touch) {
       h.every((v, i) => i === 0 || h[i - 1] - v === 4),
     );
   }
-  // The row: 4 px a step, never below the target.
   const rows = sizes('screen/row');
   expect(
     `a list row is ${rows.join(' / ')} px at ${names.join(' / ')}, not 4 px apart down to the target ${target}`,
     rows.every((v, i) => v === Math.max(target, rows[0] - 4 * i)),
   );
-  // A target keeps its size: the part or its invisible area is at least --mo-sys-target-size, at every step.
   for (const [i, m] of steps.entries())
     for (const part of ['button', 'chip', 'segment'])
       expect(
         `${part} at ${names[i]} has a target of ${Math.max(...m[`screen/${part}`])} px, below ${target}`,
         Math.max(...m[`screen/${part}`]) >= target,
       );
-  // The page editing area follows the theme's step, not the person's: Small changes nothing in it. A row that picks the density never changes.
   for (const part of ['button', 'chip', 'segment', 'field', 'row', 'menu-item']) {
     expect(
       `${part} in the page editing area is ${steps[0][`content/${part}`][0]} px at Medium and ${steps[1][`content/${part}`][0]} px at Small, not the same`,
@@ -127,8 +122,6 @@ async function checkDensityParts(width, height, touch) {
     const fixed = steps.map((m) => m[`fixed/${part}`][0]);
     expect(`${part} in a row that picks the density is ${fixed.join(' / ')} px, not the same at every step`, new Set(fixed).size === 1);
   }
-  // A dialog and a snackbar alert a person, and everything in them stays at Medium (M3, Density: "Don't increase the density in components that
-  // alert a person of changes, such as snackbars or dialogs"): a part in them is as high at -3 as at Medium.
   for (const where of ['dialog', 'snackbar'])
     for (const part of ['button', 'chip', 'segment', 'field', 'row', 'menu-item']) {
       const h = steps.map((m) => m[`${where}/${part}`][0]);
@@ -137,7 +130,6 @@ async function checkDensityParts(width, height, touch) {
   await page.close();
 }
 
-/** The editor's layout gaps follow density (src/editor.css): the space between stacked sections (space-y, the margins above and below, a column's gap) and the screen's top padding change 4 px at Small, the side padding never changes, a theme's step below Small does not go further, and in the page editing area and in a row that picks the density nothing changes. */
 async function checkDensityLayout(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density layout: ${e.message}`));
@@ -216,7 +208,6 @@ async function checkDensityLayout(width, height) {
   await page.close();
 }
 
-/** A table's rows read density (theme/styles/blocks.css, the data-heavy step): the body row is 52 px at Medium and the header row 56, 4 px a step down to -3 (header 44, row 40); in a row that picks the density it is the same at every step, and in the page editing area Small changes nothing. */
 async function checkDensityTable(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density table: ${e.message}`));
@@ -275,7 +266,6 @@ async function checkDensityTable(width, height) {
   await page.close();
 }
 
-/** Density on the editor's screens (spec: docs/superpowers/specs/2026-11-13-density-design.md, checks): the main screens open at Small and at a theme's -2 and -3 (Medium is what "screens" checks) without an error and without the page scrolling sideways, on a phone and a computer; and the colours of the parts do not depend on density (a row, a button, a chip and a field have the same text and surface colour at every step), which is why check:contrast (CONTRAST_DENSITY=-1 for Small, by hand) needs no run of its own in CI. */
 async function checkDensityScreens(width, height) {
   const label = `${width}px density screens`;
   const phone = width < 600;
@@ -335,7 +325,6 @@ async function checkDensityScreens(width, height) {
   await page.close();
 }
 
-/** The UI components page (/ui/) is a route only on a site that sets `componentsPath` (the demo, morpheme-staging; pages/components.astro): the starter has none, so a unit that reads it skips there, like the units that need the demo's Blocks pages. */
 async function openUiPage(page, label) {
   const response = await page.goto(`${site}/ui/`, { waitUntil: 'networkidle' });
   if (response && response.status() === 404) {
@@ -345,7 +334,6 @@ async function openUiPage(page, label) {
   return true;
 }
 
-/** A tap never lands on the wrong control (owner, 21 Nov 2026: at -3 on a phone the invisible target of "Several lines 1" covered the chip above it). On the theme's UI components page (/ui/) at a theme's -3, on a phone (touch, target 48) and a computer (mouse, target 44), every visible control is hit at 9 points (the four corners, the four edge middles and the centre, 1 px inside its box): what answers there is the control, or something in it, or no other control. An area of a control that reaches into its neighbour (target-size.css, --mo-sys-target-gap) fails this. A control that is fixed or sticky on the page (the page's own jump button) lies over what is under it by design and is not counted. */
 async function checkDensityTargets(width, height, touch) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density targets: ${e.message}`));
@@ -354,7 +342,6 @@ async function checkDensityTargets(width, height, touch) {
     content:
       ':root { --mo-sys-density-base: -3 !important } *, ::before, ::after { animation: none !important; transition: none !important }',
   });
-  // The page draws its parts as they come into view: go down it once, so every one is there.
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total + height; y += height - 100) {
     await page.evaluate((y) => scrollTo(0, y), y);
@@ -396,7 +383,6 @@ async function checkDensityTargets(width, height, touch) {
     }
     return { count, wrong };
   });
-  // The page does not clip what sticks out (src/editor.css, html:has(.mo-ui-components)): a part wider than the screen is a sideways scroll, and fails here.
   const scrolls = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (scrolls > 0)
     problems.push(`${width}px density targets: /ui/ scrolls sideways by ${scrolls} px (a part or the gallery is wider than the screen)`);
@@ -413,7 +399,6 @@ async function checkDensityTargets(width, height, touch) {
   await page.close();
 }
 
-/** A chip row that scrolls sideways shows the focus ring of the chip Tab reaches whole (owner, 21 Nov 2026: the row stayed put and the right side of the ring was cut off): on /ui/, on a phone and a computer, light and dark, Tab goes through every row that scrolls (.mo-chip__set-scroll), and after each press the ring of the focused chip (its outline's width and offset round its box) lies inside the visible box of the row. */
 async function checkChipRowFocus(width, height, scheme) {
   const touch = width < 600;
   const label = `${width}px ${scheme} chip row focus`;
@@ -471,7 +456,6 @@ async function checkChipRowFocus(width, height, scheme) {
   await page.close();
 }
 
-/** The density variables (theme/styles/base.css) work in the browser: a person's step (data-density on <html>) and a theme's step add up and are clamped to 0 down to -3, and a part's calc() gives its default at 0 and 4px per step. */
 async function checkDensity(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${width}px density: ${e.message}`));
@@ -487,7 +471,6 @@ async function checkDensity(width, height) {
         probe.style.height = 'calc(52px + var(--mo-sys-density) * var(--mo-sys-density-step))';
         document.body.append(probe);
         const style = getComputedStyle(root);
-        // A variable's text is not resolved (clamp(…)): a margin of 1px per step is, and may be negative.
         const step = (name) => {
           probe.style.marginLeft = `calc(var(${name}) * 1px)`;
           return parseFloat(getComputedStyle(probe).marginLeft);
@@ -506,7 +489,6 @@ async function checkDensity(width, height) {
       },
       [attr, base],
     );
-  // [data-density, the theme's step, the step, a 52px row]: 0 down to -3 (Large went in 0.19.5, so a stale '1' and a positive theme step read as Medium)
   const cases = [
     [null, '0', 0, 52],
     ['0', '0', 0, 52],
@@ -532,7 +514,507 @@ async function checkDensity(width, height) {
   await page.close();
 }
 
-/** Four theme buttons that M3 draws as text buttons are text buttons (task 23, owner, 27 Nov 2026, which ends the outlined ones of 26 Nov 2026): the snackbar's action, the rich tooltip's action, and Cancel and OK of the date picker and of the time picker. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, each of them has the text button's look (class, no edge, corner full, the same label size as another text button) and Tab gives it a focus ring. */
+async function checkSkeletonLoader(width, height) {
+  const touch = width < 600;
+  const label = `${width}px skeleton loader`;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    locale: 'en-US',
+    reducedMotion: 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate(() => (location.hash = '#developer/parts/ui'));
+  const part = page.locator('[data-part="SkeletonLoader"]');
+  await part.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: the SkeletonLoader part is not in the gallery`));
+  if (!(await part.count())) return void (await page.close());
+  await part.scrollIntoViewIfNeeded();
+  const heights = () =>
+    part.evaluate((el) =>
+      [...el.querySelectorAll('.mo-skeleton-region')].map((r) => Math.round(r.getBoundingClientRect().height * 10) / 10),
+    );
+  const loading = await heights();
+  const direction = await part.evaluate((el) => getComputedStyle(el.querySelector('.mo-skeleton-region.mo-is-loading')).animationDirection);
+  if (direction !== 'normal') problems.push(`${label}: the pulse runs ${direction}, not one way`);
+  await part.getByRole('button').first().click();
+  await page.waitForTimeout(700);
+  const loaded = await heights();
+  if (!loading.length || loading.length !== loaded.length)
+    problems.push(`${label}: expected the same regions loading and loaded (${loading} / ${loaded})`);
+  loading.forEach((h, i) => {
+    if (Math.abs(h - loaded[i]) > 0.5) problems.push(`${label}: region ${i} is ${h}px loading and ${loaded[i]}px loaded`);
+  });
+  await page.close();
+}
+
+async function checkListLoading(width, height) {
+  const touch = width < 600;
+  const gate = (hold) => {
+    let open;
+    const opened = new Promise((r) => (open = r));
+    return { open, hold, opened };
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+  const texts = Object.fromEntries(
+    Array.from({ length: 30 }, (_, i) => [
+      [`src/content/pages/page-${pad(i)}.md`, `---\ntitle: "Page ${pad(i)}"\n---\n\nText.\n`],
+      [`src/content/blog/post-${pad(i)}.md`, `---\ntitle: "Post ${pad(i)}"\ndate: 2026-10-${pad((i % 28) + 1)}\n---\n\nText.\n`],
+      [`public/images/uploads/2026/10/image-${pad(i)}.webp`, ''],
+    ]).flat(),
+  );
+  const visit = async (hash, label, holdMs) => {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: touch,
+      isMobile: touch,
+      locale: 'en-US',
+      reducedMotion: 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const g = gate(holdMs);
+    const held = new Proxy(page, {
+      get: (t, k) =>
+        k === 'route'
+          ? (url, handler) =>
+              t.route(
+                url,
+                String(url).includes('/api/github/**')
+                  ? async (r) => {
+                      if (r.request().url().endsWith('/api/github/files'))
+                        await Promise.race([g.opened, new Promise((x) => setTimeout(x, g.hold))]);
+                      return handler(r);
+                    }
+                  : handler,
+              )
+          : typeof t[k] === 'function'
+            ? t[k].bind(t)
+            : t[k],
+    });
+    await page.addInitScript((h) => {
+      if (location.pathname.startsWith('/editor')) location.hash = '#' + h;
+      window.__skeletonSeen = false;
+      window.__skeletonDelay = null;
+      let created = 0;
+      setInterval(() => {
+        const l = document.querySelector('.mo-editor-list-loading');
+        if (l && !created) created = performance.now();
+        if (l && getComputedStyle(l).visibility === 'visible') {
+          window.__skeletonSeen = true;
+          window.__skeletonDelay ??= performance.now() - created;
+        }
+      }, 10);
+    }, hash);
+    const opening = openEditor(held, site, texts).catch(() => {});
+    return { page, g, opening };
+  };
+  for (const [hash, name, tiles] of [
+    ['list/pages', 'Pages', false],
+    ['list/blog', 'Posts', false],
+    ['files', 'Media', true],
+  ]) {
+    const label = `${width}px list loading (${name})`;
+    const { page, g, opening } = await visit(hash, label, 60_000);
+    const items = (inSkeleton) =>
+      page.evaluate(
+        ([tiles, inSkeleton]) => {
+          const root = inSkeleton ? '.mo-editor-list-loading' : 'main#main-content';
+          const all = [...document.querySelectorAll(tiles ? `${root} .mo-staggered-grid li` : `${root} .mo-list__item-container`)]
+            .filter((e) => e.getBoundingClientRect().height > 0)
+            .map((e) => {
+              const r = e.getBoundingClientRect();
+              return {
+                top: Math.round(r.top * 2) / 2,
+                left: Math.round(r.left * 2) / 2,
+                width: Math.round(r.width * 2) / 2,
+                height: Math.round(r.height * 2) / 2,
+              };
+            });
+          if (inSkeleton) return all;
+          if (!tiles) {
+            const visible = [...document.querySelectorAll('main#main-content .mo-list__item-container')].filter(
+              (e) => e.getBoundingClientRect().height > 0,
+            );
+            const group = visible[0]?.closest('ul');
+            const rows = visible.filter((e) => e.closest('ul') === group).map((e) => e.getBoundingClientRect());
+            return rows.map((r) => ({
+              top: Math.round(r.top * 2) / 2,
+              left: Math.round(r.left * 2) / 2,
+              width: Math.round(r.width * 2) / 2,
+              height: Math.round(r.height * 2) / 2,
+            }));
+          }
+          return all;
+        },
+        [tiles, inSkeleton],
+      );
+    await page.waitForSelector('.mo-editor-list-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page.waitForTimeout(600);
+    const shown = await page.evaluate(() => ({
+      visible: getComputedStyle(document.querySelector('.mo-editor-list-loading') ?? document.body).visibility,
+      busy: document.querySelector('.mo-editor-list-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+    }));
+    if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
+    const delay = await page.evaluate(() => window.__skeletonDelay);
+    if (delay !== null && delay < 180)
+      problems.push(`${label}: the skeleton shows ${Math.round(delay)}ms after the screen is drawn, before the 200ms delay`);
+    if (shown.busy !== 'true') problems.push(`${label}: aria-busy is ${shown.busy} while loading`);
+    const skeleton = await items(true);
+    await page.waitForTimeout(400);
+    if (JSON.stringify(await items(true)) !== JSON.stringify(skeleton)) problems.push(`${label}: something moves while the skeleton shows`);
+    const drawn = await page.evaluate(() => ({
+      headings: document.querySelectorAll('.mo-editor-list-loading .mo-editor-list-loading-group').length,
+      height: innerHeight,
+    }));
+    if (!skeleton.length) problems.push(`${label}: no skeleton ${tiles ? 'tiles' : 'rows'}`);
+    else {
+      const outside = skeleton.filter((r) => r.top >= drawn.height).length;
+      if (outside) problems.push(`${label}: ${outside} skeleton ${tiles ? 'tiles' : 'rows'} start below the window`);
+      const step = tiles
+        ? Math.min(...skeleton.filter((r) => r.left === skeleton[0].left && r.top > skeleton[0].top).map((r) => r.top - skeleton[0].top))
+        : skeleton[1]
+          ? skeleton[1].top - skeleton[0].top
+          : 0;
+      const lastOfColumn = Math.max(...skeleton.filter((r) => r.left === skeleton[0].left).map((r) => r.top));
+      if (step && lastOfColumn + step < drawn.height)
+        problems.push(
+          `${label}: the skeleton does not fill the window (the last ${tiles ? 'tile' : 'row'} of a column starts at ${lastOfColumn})`,
+        );
+    }
+    if (drawn.headings !== 1) problems.push(`${label}: the skeleton has ${drawn.headings} group headings, not 1`);
+    g.open();
+    await opening;
+    await page.waitForSelector(tiles ? 'main#main-content .mo-editor-media-tile' : 'main#main-content a.mo-list__item-container', {
+      timeout: 30_000,
+    });
+    await page.waitForTimeout(700);
+    const real = await items(false);
+    if (!real.length) problems.push(`${label}: no loaded ${tiles ? 'tiles' : 'rows'}`);
+    else {
+      const pairs = tiles
+        ? [...new Set(skeleton.map((r) => r.left))].map((left) => [
+            skeleton.find((r) => r.left === left),
+            real.find((r) => r.left === left),
+          ])
+        : skeleton.slice(0, real.length).map((r, i) => [r, real[i]]);
+      for (const [s, r] of pairs) {
+        if (!s || !r) problems.push(`${label}: a ${tiles ? 'column' : 'row'} of the skeleton has no loaded counterpart`);
+        else
+          for (const key of tiles ? ['top', 'left', 'width'] : ['top', 'left', 'width', 'height'])
+            if (Math.abs(s[key] - r[key]) > 0.5)
+              problems.push(
+                `${label}: a ${tiles ? 'first tile of a column' : 'row of the first group'} moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`,
+              );
+      }
+    }
+    const left = await page.evaluate(() => ({
+      busy: document.querySelectorAll('[aria-busy="true"]').length,
+      skeletons: document.querySelectorAll('.mo-editor-list-loading, .mo-editor-list-leaving').length,
+    }));
+    if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
+    if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
+    await page.close();
+    const quick = await visit(hash, label, 0);
+    await quick.opening;
+    await quick.page.waitForTimeout(800);
+    if (await quick.page.evaluate(() => window.__skeletonSeen))
+      problems.push(`${label}: the skeleton showed for a load shorter than its delay`);
+    await quick.page.close();
+  }
+}
+
+async function checkStartLoading(width, height) {
+  const pkg = JSON.parse(readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'package.json'), 'utf8'));
+  const touch = width < 600;
+  for (const held of ['files', 'dashboard']) {
+    const label = `${width}px start loading (${held} held back)`;
+    const visit = async (holdMs) => {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: touch,
+        isMobile: touch,
+        locale: 'en-US',
+        reducedMotion: 'no-preference',
+      });
+      page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+      let open;
+      const opened = new Promise((r) => (open = r));
+      const wait = () => Promise.race([opened, new Promise((x) => setTimeout(x, holdMs))]);
+      const proxy = new Proxy(page, {
+        get: (t, k) =>
+          k === 'route'
+            ? (url, handler) =>
+                t.route(url, async (r) => {
+                  const u = r.request().url();
+                  if (u.endsWith('/api/cms'))
+                    return r.fulfill({
+                      contentType: 'application/json',
+                      body: JSON.stringify({ running: pkg.version, token: true, kv: true }),
+                    });
+                  if (
+                    holdMs &&
+                    ((held === 'files' && u.endsWith('/api/github/files')) || (held === 'dashboard' && u.endsWith('/api/dashboard')))
+                  )
+                    await wait();
+                  return handler(r);
+                })
+            : typeof t[k] === 'function'
+              ? t[k].bind(t)
+              : t[k],
+      });
+      await page.addInitScript(
+        ([seen, closed]) => {
+          localStorage.setItem('editor-seen-versions', seen);
+          localStorage.setItem('editor-first-run-closed', closed);
+        },
+        [JSON.stringify({ v: STORE_VERSION, data: { cms: pkg.version, apps: {} } }), 'true'],
+      );
+      await page.addInitScript(() => {
+        window.__skeletonSeen = false;
+        window.__t = {};
+        setInterval(() => {
+          const e = document.querySelector('.mo-editor-start-loading');
+          if (e && !window.__t.exists) window.__t.exists = performance.now();
+          if (!e && window.__t.exists && !window.__t.gone) window.__t.gone = performance.now();
+          const l = document.querySelector('.mo-editor-start-loading');
+          if (l && getComputedStyle(l).visibility === 'visible') {
+            window.__skeletonSeen = true;
+          }
+        }, 10);
+      });
+      const opening = openEditor(proxy, site).catch(() => {});
+      return { page, open, opening };
+    };
+    const firsts = (page, skeleton) =>
+      page.evaluate((skeleton) => {
+        const grid = document.querySelector(
+          skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+        );
+        const cards = [...(grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? [])]
+          .map((e) => [e, e.getBoundingClientRect()])
+          .filter(([, r]) => r.height > 0)
+          .map(([e, r]) => ({
+            top: Math.round(r.top * 2) / 2,
+            left: Math.round(r.left * 2) / 2,
+            width: Math.round(r.width * 2) / 2,
+            height: r.height,
+            what: e.querySelector('[data-widget]')?.dataset.widget ?? '',
+            text: (e.textContent ?? '').slice(0, 90),
+          }));
+        const columns = [...new Set(cards.map((c) => c.left))];
+        return { cards, columns: columns.length, firsts: columns.map((left) => cards.find((c) => c.left === left)) };
+      }, skeleton);
+    const { page, open, opening } = await visit(60_000);
+    if (held === 'files') {
+      await page.waitForTimeout(900);
+      const early = await page.evaluate(() => ({
+        skeleton: document.querySelectorAll('.mo-editor-start-loading').length,
+      }));
+      if (early.skeleton) problems.push(`${label}: a skeleton shows while the files load`);
+      open();
+      await opening;
+      await page.close();
+      continue;
+    }
+    await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no loading screen`));
+    await page.waitForTimeout(600);
+    const shown = await page.evaluate(() => ({
+      visible: getComputedStyle(document.querySelector('.mo-editor-start-loading') ?? document.body).visibility,
+      busy: document.querySelector('.mo-editor-start-loading .mo-skeleton-region')?.getAttribute('aria-busy'),
+      height: innerHeight,
+    }));
+    if (shown.visible !== 'visible') problems.push(`${label}: no skeleton after the delay (${shown.visible})`);
+    if (shown.busy !== 'true') problems.push(`${label}: aria-busy is ${shown.busy} while loading`);
+    const skeleton = await firsts(page, true);
+    const outside = skeleton.cards.filter((c) => c.top >= shown.height).length;
+    if (outside) problems.push(`${label}: ${outside} skeleton cards start below the window`);
+    await page.waitForTimeout(400);
+    if (JSON.stringify((await firsts(page, true)).cards) !== JSON.stringify(skeleton.cards))
+      problems.push(`${label}: something moves while the skeleton shows`);
+    open();
+    await opening;
+    await page
+      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no dashboard once loaded`));
+    await page.waitForTimeout(700);
+    const real = await firsts(page, false);
+    for (const s of skeleton.firsts) {
+      const r = real.firsts.find((c) => c.left === s.left);
+      if (!r) problems.push(`${label}: a column of the skeleton (at ${s.left}) has no loaded counterpart`);
+      else
+        for (const key of ['top', 'left', 'width'])
+          if (Math.abs(s[key] - r[key]) > 0.5)
+            problems.push(`${label}: the first card of a column moves, its ${key} is ${s[key]} loading and ${r[key]} loaded`);
+    }
+    skeleton.cards.forEach((c, i) => {
+      const r = real.cards[i];
+      if (r && Math.abs(c.height - r.height) > 24)
+        problems.push(
+          `${label}: card ${i + 1} is ${c.height} px high as a skeleton (${c.what}) and ${r.height} px loaded (${r.text}), ${r.width} px wide`,
+        );
+    });
+    if (skeleton.columns !== real.columns)
+      problems.push(`${label}: the skeleton has ${skeleton.columns} columns and the loaded dashboard ${real.columns}`);
+    const left = await page.evaluate(() => ({
+      busy: document.querySelectorAll('[aria-busy="true"]').length,
+      skeletons: document.querySelectorAll('.mo-editor-start-loading, .mo-editor-list-leaving').length,
+    }));
+    if (left.busy) problems.push(`${label}: ${left.busy} regions are still aria-busy once loaded`);
+    if (left.skeletons) problems.push(`${label}: the skeleton is still there once loaded`);
+    await page.close();
+    const quick = await visit(0);
+    await quick.opening;
+    await quick.page.waitForTimeout(800);
+    const quickWait = await quick.page.evaluate(() => ({
+      seen: window.__skeletonSeen,
+      waited: (window.__t.gone ?? performance.now()) - (window.__t.exists ?? 0),
+    }));
+    if (quickWait.seen && quickWait.waited < 200)
+      problems.push(`${label}: the skeleton showed for a load shorter than its delay (${Math.round(quickWait.waited)} ms)`);
+    await quick.page.close();
+  }
+}
+
+async function checkStartLoadingBoth(width, height) {
+  const pkg = JSON.parse(readFileSync(join(fileURLToPath(new URL('../..', import.meta.url)), 'package.json'), 'utf8'));
+  const touch = width < 600;
+  for (const [files, dashboard, shows] of [
+    [700, 700, true],
+    [300, 700, true],
+    [700, 100, false],
+  ]) {
+    const label = `${width}px start loading (files ${files} ms, then dashboard ${dashboard} ms)`;
+    const page = await browser.newPage({
+      viewport: { width, height },
+      hasTouch: touch,
+      isMobile: touch,
+      locale: 'en-US',
+      reducedMotion: 'no-preference',
+    });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const proxy = new Proxy(page, {
+      get: (t, k) =>
+        k === 'route'
+          ? (url, handler) =>
+              t.route(url, async (r) => {
+                const u = r.request().url();
+                if (u.endsWith('/api/cms'))
+                  return r.fulfill({
+                    contentType: 'application/json',
+                    body: JSON.stringify({ running: pkg.version, token: true, kv: true }),
+                  });
+                if (u.endsWith('/api/github/files')) await new Promise((x) => setTimeout(x, files));
+                if (u.endsWith('/api/dashboard')) await new Promise((x) => setTimeout(x, dashboard));
+                return handler(r);
+              })
+          : typeof t[k] === 'function'
+            ? t[k].bind(t)
+            : t[k],
+    });
+    await page.addInitScript(
+      ([seen, closed]) => {
+        localStorage.setItem('editor-seen-versions', seen);
+        localStorage.setItem('editor-first-run-closed', closed);
+        window.__frames = [];
+        const tick = () => {
+          const live = document.querySelector('.mo-editor-start-loading');
+          const shown = (live && getComputedStyle(live).visibility === 'visible') || !!document.querySelector('.mo-editor-list-leaving');
+          const widgets = !!document.querySelector('main#main-content .mo-editor-dashboard-grid > *');
+          window.__frames.push({ t: performance.now(), shown, widgets });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      [JSON.stringify({ v: STORE_VERSION, data: { cms: pkg.version, apps: {} } }), 'true'],
+    );
+    await openEditor(proxy, site).catch(() => {});
+    await page
+      .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+      .catch(() => problems.push(`${label}: no dashboard once loaded`));
+    await page.waitForTimeout(600);
+    const frames = await page.evaluate(() => window.__frames);
+    const first = frames.findIndex((f) => f.shown);
+    const arrived = frames.findIndex((f) => f.widgets);
+    if (!shows) {
+      if (first >= 0) problems.push(`${label}: the skeleton showed for a dashboard wait shorter than its delay`);
+    } else if (first < 0) problems.push(`${label}: the skeleton never showed`);
+    else {
+      if (frames[first].t < files + 200)
+        problems.push(
+          `${label}: the skeleton showed at ${Math.round(frames[first].t)} ms, before the files' ${files} ms and the delay were over`,
+        );
+      const gap = frames.slice(first, arrived < 0 ? undefined : arrived).filter((f) => !f.shown).length;
+      if (gap) problems.push(`${label}: ${gap} frames without a skeleton between its first showing and the widgets`);
+      const last = frames.findLastIndex((f) => f.shown);
+      if (frames[last].t - frames[first].t < 140)
+        problems.push(`${label}: the skeleton showed for ${Math.round(frames[last].t - frames[first].t)} ms, less than its fade`);
+    }
+    await page.close();
+  }
+}
+
+async function checkStartLoadingNotice(width, height) {
+  const touch = width < 600;
+  const label = `${width}px start loading (with the notices above the dashboard)`;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+    locale: 'en-US',
+    reducedMotion: 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  let open;
+  const opened = new Promise((r) => (open = r));
+  const proxy = new Proxy(page, {
+    get: (t, k) =>
+      k === 'route'
+        ? (url, handler) =>
+            t.route(url, async (r) => {
+              if (r.request().url().endsWith('/api/dashboard')) await opened;
+              return handler(r);
+            })
+        : typeof t[k] === 'function'
+          ? t[k].bind(t)
+          : t[k],
+  });
+  const opening = openEditor(proxy, site).catch(() => {});
+  await page.waitForSelector('.mo-editor-start-loading', { timeout: 30_000 }).catch(() => problems.push(`${label}: no skeleton`));
+  await page.waitForTimeout(600);
+  const tops = (skeleton) =>
+    page.evaluate((skeleton) => {
+      const grid = document.querySelector(
+        skeleton ? '.mo-editor-start-loading .mo-editor-dashboard-grid' : 'main#main-content .mo-editor-dashboard-grid',
+      );
+      const lefts = new Map();
+      for (const e of grid?.querySelectorAll(':scope > .mo-editor-widget-slot') ?? []) {
+        const r = e.getBoundingClientRect();
+        if (r.height && !lefts.has(Math.round(r.left))) lefts.set(Math.round(r.left), r.top);
+      }
+      return {
+        tops: [...lefts],
+        notice: grid?.closest('main')?.querySelectorAll('.mo-notice, [role="status"], [role="alert"]').length ?? 0,
+      };
+    }, skeleton);
+  const before = await tops(true);
+  open();
+  await opening;
+  await page
+    .waitForSelector('main#main-content .mo-editor-dashboard-grid > *', { timeout: 30_000 })
+    .catch(() => problems.push(`${label}: no dashboard once loaded`));
+  await page.waitForTimeout(700);
+  const after = await tops(false);
+  for (const [left, top] of before.tops) {
+    const real = after.tops.find(([l]) => l === left);
+    if (!real) problems.push(`${label}: a column at ${left} has no loaded counterpart`);
+    else if (Math.abs(real[1] - top) > 1)
+      problems.push(`${label}: the first card of the column at ${left} moves from ${Math.round(top)} to ${Math.round(real[1])}`);
+  }
+  if (!before.tops.length) problems.push(`${label}: the skeleton has no cards`);
+  await page.close();
+}
+
 async function checkTextButtons(width, height, scheme, where) {
   const touch = width < 600;
   const label = `${width}px ${scheme} text buttons (${where})`;
@@ -602,7 +1084,6 @@ async function checkTextButtons(width, height, scheme, where) {
           `${label}: ${name} #${i} label is ${seen.font}/${seen.weight}, another text button has ${reference.font}/${reference.weight}`,
         );
     }
-    // Tab reaches it: focus the control before it, press Tab, and the ring (:focus-visible) is drawn.
     await page.evaluate(() => document.activeElement?.blur?.());
     await buttons.first().focus();
     await page.keyboard.press('Shift+Tab');
@@ -618,7 +1099,6 @@ async function checkTextButtons(width, height, scheme, where) {
   await page.close();
 }
 
-/** A danger button (`tone="error"`, owner, 26 Nov 2026; docs/material-deviations.md, TB6) is drawn in the error role: outlined, its label and its 1 px edge are `error`; filled, its container is `error` and its label `on-error`. On the editor's parts gallery (#developer/parts/ui) and the demo's /ui/ page, on a phone and a computer, light and dark, and a keyboard's Tab gives it a focus ring. */
 async function checkErrorTone(width, height, scheme, where) {
   const touch = width < 600;
   const label = `${width}px ${scheme} error tone (${where})`;
@@ -678,7 +1158,6 @@ async function checkErrorTone(width, height, scheme, where) {
       if (seen.color !== seen.onError) problems.push(`${label}: filled label is ${seen.color}, not on-error ${seen.onError}`);
     }
     if (kind === 'outlined' && !touch) {
-      // The state layers take the label colour: the error role at the hover opacity, never the primary.
       await button.hover();
       await page.waitForTimeout(800);
       const hov = await button.evaluate((el) => {
@@ -707,7 +1186,6 @@ async function checkErrorTone(width, height, scheme, where) {
     if (!ring) problems.push(`${label}: ${kind} error button shows no focus ring for the keyboard`);
   }
   if (where === 'editor') {
-    // The image field's Remove only empties a field before saving: it stays a text button, not red.
     await page.evaluate(() => (location.hash = '#developer/parts/editor'));
     await page
       .locator('.mo-editor-image-pick')
@@ -743,6 +1221,22 @@ export function register(unit) {
     [1280, 900],
   ])
     for (const scheme of ['light', 'dark']) unit(`checkChipRowFocus ${width} ${scheme}`, () => checkChipRowFocus(width, height, scheme));
+  unit('checkSkeletonLoader 390', () => checkSkeletonLoader(390, 844));
+  unit('checkSkeletonLoader 1280', () => checkSkeletonLoader(1280, 900));
+  unit('checkListLoading 390', () => checkListLoading(390, 844));
+  unit('checkListLoading 1280', () => checkListLoading(1280, 900));
+  unit('checkStartLoading 390', () => checkStartLoading(390, 844));
+  unit('checkStartLoading 840', () => checkStartLoading(840, 900));
+  unit('checkStartLoading 1280', () => checkStartLoading(1280, 900));
+  unit('checkStartLoading 600', () => checkStartLoading(600, 900));
+  unit('checkStartLoading 720', () => checkStartLoading(720, 900));
+  unit('checkStartLoading 1100', () => checkStartLoading(1100, 900));
+  unit('checkStartLoadingNotice 390', () => checkStartLoadingNotice(390, 844));
+  unit('checkStartLoadingNotice 840', () => checkStartLoadingNotice(840, 900));
+  unit('checkStartLoadingNotice 1280', () => checkStartLoadingNotice(1280, 900));
+  unit('checkStartLoadingBoth 390', () => checkStartLoadingBoth(390, 844));
+  unit('checkStartLoadingBoth 840', () => checkStartLoadingBoth(840, 900));
+  unit('checkStartLoadingBoth 1280', () => checkStartLoadingBoth(1280, 900));
   unit('checkDensitySetting 375', () => checkDensitySetting(375, 740));
   unit('checkDensitySetting 1280', () => checkDensitySetting(1280, 900));
   for (const [width, height] of [

@@ -1,9 +1,3 @@
-// "Carousel", a standard block: items swiped sideways in Material 3's layouts (m3.material.io/components/carousel). It is its own block, not a setting of
-// Cards (owner, 27 Nov 2026: "A carouselle and s grid is not the same thing"). An item is an image or a video, with a brief optional label (title, subhead,
-// text), or, in the uncontained layouts only, a card (`card`), drawn by the Card component in the block's variant (`design`: outlined, filled or elevated,
-// and for filled its colour). An item's media is its own (`media`: an image, the default, a video, an icon or none), so a carousel can mix them. A new block
-// starts as Multi-browse, M3's first layout. How it looks is the theme's (theme/blocks/carousel/View.tsx); what it shows: view.ts, and load.ts on the site.
-// A Cards block that was a carousel (`phone: 'carousel'`) is read as this block (lib/blocks.mjs FORMER, lib/migrate-carousel.mjs).
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
@@ -13,7 +7,6 @@ import { FORMATS } from '../../../lib/crop.mjs';
 import { ASPECTS } from '../cards/cut.mjs';
 import { example } from './shared';
 
-// The layouts that take no cards; the card fields show in the others (the uncontained ones).
 const PLAIN_LAYOUTS = ['multi-browse', 'hero', 'full-screen'];
 
 export default defineBlock({
@@ -22,7 +15,6 @@ export default defineBlock({
   icon: materialIcon('view_carousel'),
   hint: t.blocks.carousel.hint,
   edit: { to: 'blocks/carousel', text: t.blocks.carousel.edit },
-  // Typed in place (InlineCarousel.tsx): the label where it stands; the media from the item's slots, the page and the buttons of a card on the card itself.
   inline: {
     item: 'items',
     fields: ['title', 'subhead', 'text'],
@@ -41,13 +33,11 @@ export default defineBlock({
     },
   },
   fields: [
-    // M3's four layouts, in its order and with its names (m3.material.io/components/carousel/guidelines, Layouts), each hint M3's "Best used for". Every layout is offered for every item: the editor decides (owner, 25 Nov 2026). Multi-browse is the layout of a new block.
     {
       name: 'layout',
       label: t.blocks.carousel.layout,
       type: 'select',
       default: 'multi-browse',
-      // A carousel always has a layout: no "None" above Multi-browse.
       required: true,
       versions: true,
       options: [
@@ -57,7 +47,6 @@ export default defineBlock({
         { label: t.blocks.carousel.layoutFullScreen, value: 'full-screen', hint: t.blocks.carousel.layoutFullScreenHint },
       ],
     },
-    // M3's two designs: "Uncontained multi-aspect ratio" is a design of Uncontained, "Center-aligned hero" of Hero (Overview: "Layouts can be start-aligned or center-aligned").
     {
       name: 'multiAspectRatio',
       label: t.blocks.carousel.multiAspect,
@@ -74,10 +63,7 @@ export default defineBlock({
       hint: t.blocks.carousel.centerAlignedHint,
       only: { field: 'layout', is: ['hero'] },
     },
-    // The carousel's optional header (M3, Carousel, Accessibility: "If the carousel has a header, you can use an arrow icon button instead" of Show all). Empty:
-    // no header, `Show all` under the row. Typed in place above it (InlineCarousel.tsx).
     { name: 'header', label: t.blocks.carousel.header, type: 'string', hint: t.blocks.carousel.headerHint },
-    // The variant of the card items (M3's three cards; outlined is the empty choice), only in the layouts that take cards.
     {
       name: 'design',
       label: t.blocks.cards.design,
@@ -90,7 +76,6 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    // A filled card is Material's surface container until another container is picked.
     {
       name: 'color',
       label: t.blocks.cards.color,
@@ -104,7 +89,6 @@ export default defineBlock({
         { label: t.blocks.cards.colorTertiary, value: 'tertiary' },
       ],
     },
-    // One aspect ratio for the images of the card items (the multi-aspect ratio layout has each item's own); 3:2 is the cards' look.
     {
       name: 'ratio',
       label: t.blocks.cards.ratio,
@@ -122,7 +106,6 @@ export default defineBlock({
       summary: 'title',
       required: true,
       fields: [
-        // What fills the item: an image (the default), a video, or (for a card) an icon or nothing.
         {
           name: 'media',
           label: t.blocks.cards.media,
@@ -135,8 +118,6 @@ export default defineBlock({
             { label: t.blocks.cards.mediaNone, value: 'none', icon: materialIcon('block') },
           ],
         },
-        // A card (the Card component in the block's variant) instead of a plain item: only in the uncontained layouts (M3, Guidelines, Uncontained: "this layout can be
-        // customized to show more text or other UI above or below each item without the text being masked or cropped").
         {
           name: 'card',
           label: t.blocks.carousel.card,
@@ -145,7 +126,6 @@ export default defineBlock({
           hint: t.blocks.carousel.cardHint,
           only: { field: 'layout', is: PLAIN_LAYOUTS, not: true },
         },
-        // The color comes first, so it is chosen before the icons below it.
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {
           name: 'icon',
@@ -156,8 +136,6 @@ export default defineBlock({
           only: { field: 'media', is: ['icon'] },
         },
         { name: 'image', label: t.blocks.cards.image, type: 'image', only: { field: 'media', is: [''] } },
-        // The item's own aspect ratio, only in the multi-aspect ratio layout, where its width follows it (Material 3: "Item widths can range anywhere between 9:16 for min width size to 16:9 for max width").
-        // An image or a video; none set is 1:1 for an image and 16:9 for a video (the shape a video plays in), so a portrait video is the owner's pick.
         {
           name: 'aspect',
           label: t.blocks.cards.ratio,
@@ -177,7 +155,6 @@ export default defineBlock({
           pattern: ['(youtube(-nocookie)?\\.com|youtu\\.be|vimeo\\.com)/', t.blocks.video.urlProblem],
           only: { field: 'media', is: ['video'] },
         },
-        // The video's own still, as the Video block's `thumbnail`: an image of the site (with the image field's crop tools), drawn before the video is played.
         {
           name: 'thumbnail',
           label: t.blocks.video.thumbnail,
@@ -185,7 +162,6 @@ export default defineBlock({
           hint: t.blocks.video.thumbnailHint,
           only: { field: 'media', is: ['video'] },
         },
-        // The alt text of an image item, and of a video item's thumbnail (the Video block's rule: only while a thumbnail is set).
         {
           name: 'alt',
           label: t.blocks.picture.alt,
@@ -194,11 +170,9 @@ export default defineBlock({
           libraryText: ['image', 'thumbnail'],
           only: { field: 'media', is: [''], or: { field: 'media', is: ['video'], and: { field: 'thumbnail', is: [''], not: true } } },
         },
-        // The label is brief and optional (M3, Guidelines: "Item text is optional and should be brief").
         { name: 'title', label: t.blocks.cards.title, type: 'string' },
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
-        // An item with a page is one link (the whole item); a video is played, so it has none, and a card with buttons has none either (a link inside a link is not valid).
         {
           name: 'href',
           label: t.blocks.cards.href,
@@ -207,7 +181,6 @@ export default defineBlock({
           hint: t.blocks.carousel.hrefHint,
           only: { field: 'media', is: ['video'], not: true, and: { field: 'buttons', is: [''] } },
         },
-        // A card's action area: only on a card that is not a link, no fixed maximum.
         {
           ...buttonList,
           name: 'buttons',
@@ -216,7 +189,6 @@ export default defineBlock({
           hint: t.blocks.cards.buttonsHint,
           only: { field: 'card', is: ['true'], and: { field: 'href', is: [''], loose: true } },
         },
-        // One optional line between the text and the buttons: only on a card with buttons.
         {
           name: 'divider',
           label: t.blocks.cards.divider,

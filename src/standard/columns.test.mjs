@@ -1,5 +1,3 @@
-// The setting "Columns" (columns.ts): every block that draws its rows as a list has it, on by default, with its texts in both languages, and its
-// view and the theme's drawings carry it to the CSS as data-columns="one".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

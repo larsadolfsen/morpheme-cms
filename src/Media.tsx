@@ -1,21 +1,3 @@
-// "Files" under "Content": the images uploaded to the site (public/images/uploads/<year>/<month>/,
-// imported or added in the editor, images.ts) and the PDFs, videos and zip files (the site's files folder, public/files/,
-// /files/ on the site), newest first, with search, the order (newest, oldest, by name), a month or year,
-// the type (Billeder, PDF'er, Videoer, Zip-filer) and whether a page uses them (Gallery). A file that is
-// not an image is a square with its icon and name. Tapping one opens its details: below the medium width (600 dp) a subpage of
-// Files (route files/<address>; Material 3's list-detail, compact: one view at a time, a back arrow in the top bar that
-// returns to the list, the file name as headline, Download as the action; the file first, in its own proportions, then its
-// fields; a docked toolbar under them moves to the file before and after it, "1 of 4", in the same subpage), from medium
-// a side sheet beside the grid (owner, 15 Nov 2026: details are a pane, not a dialog). The list stays mounted, hidden, under the subpage, so its filters stay and the scroll
-// position comes back. The details: the file (FileView.tsx), its file name and where it is used, each a link to that page or post, or
-// "Delete image" (…) when nothing uses it (also not the site's own code, /editor/code-images.json). Its
-// name, under the title, can be changed with the pencil after it (not one the site's code uses),
-// saved with the tick: the file moves, the pages that use it get the new address in the same commit,
-// and the old address sends on to it (addresses.ts). The FAB uploads a new file, saved at once. The same
-// images (not the other files) are the gallery an image is chosen from in the forms (useMediaPicker).
-// The buttons that run (add, rename, delete, upload new) show the loading indicator while they do.
-// The funnel in Filer also filters by a tag (fileTagFilter.mjs; only tags some file has).
-// The clock in the top bar, "Deleted files", opens the files that were deleted (Deleted.tsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { replace, up } from './nav';
 import { moveRedirects, REDIRECTS } from './addresses';
@@ -81,28 +63,20 @@ import { safeImageSrc } from '../lib/safe-url.mjs';
 
 export const MEDIA = config.folders.media;
 
-// The Files list's scroll when a file was opened on a phone, put back by Back.
 let keptListScroll = 0;
 
-/** The folder of PDFs, videos and zip files (/files/ on the site; the site's setting, found when it is built). */
 export const FILES: string = settings.filesFolder;
 
-/** The uploaded images among the files, newest first (by their folder, then name). */
 export const mediaOf = (files: RepoFile[]) =>
   files.filter((f) => f.path.startsWith(`${MEDIA}/`)).sort((a, b) => b.path.localeCompare(a.path, locale));
 
-/** The PDFs, videos and zip files among the files, by name. */
 export const filesOf = (files: RepoFile[]) =>
   FILES
     ? files.filter((f) => f.path.startsWith(`${FILES}/`) && fileKindOf(f.path)).sort((a, b) => a.path.localeCompare(b.path, locale))
     : [];
 
-/** The addresses on the site of every file Filer lists: the images, then the PDFs, videos and zip files. */
 export const filerAddresses = (files: RepoFile[]): string[] => [...mediaOf(files), ...filesOf(files)].map((f) => publicPath(f.path));
 
-// What a file that uses an image or another file is called: a page's or post's title, a fixed page's name, an
-// entry's as its list shows it (a pop-up); null for a file the editor does not open (the list of
-// image sizes, image-manifest.json).
 function nameOf(file: RepoFile): string | null {
   for (const c of collections)
     if (c.kind === 'files') {
@@ -120,19 +94,13 @@ function nameOf(file: RepoFile): string | null {
   return null;
 }
 
-// An image's file name without its folder, and split from its ending ("foto", ".webp").
 const fileName = (src: string) => src.split('/').pop() ?? '';
 const stemOf = (src: string) => fileName(src).replace(/\.[^.]*$/, '');
 const endingOf = (src: string) => fileName(src).slice(stemOf(src).length);
 
-// A text with an image's address changed to another: wherever it stands (Markdown, HTML, JSON), but
-// not a longer file name that starts with it.
 const readdress = (text: string, from: string, to: string) =>
   text.replace(new RegExp(`${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w.-])`, 'g'), to);
 
-// The images the site has (thumbnails.json, made when it is built), by their address: the real `width` and `height`
-// (the tile's box is there before the image loads) and the small copy `src`; {} when they could not be asked (then the
-// images themselves are shown, as squares).
 type Small = { width?: number; height?: number; src?: string };
 let small: Promise<Record<string, Small>> | null = null;
 const thumbnails = () =>
@@ -140,19 +108,14 @@ const thumbnails = () =>
     .then((r) => (r.ok ? (r.json() as Promise<Record<string, Small>>) : {}))
     .catch(() => ({})));
 
-// An image's proportions (width / height) from its record, 1 (square) when the site has none (one uploaded in this visit).
 const ratioOf = (info?: Small) => (info?.width && info.height ? info.width / info.height : 1);
 
-// The nearest box around an element that scrolls (the sheet's), or null for the page.
 function scrollerOf(el: Element) {
   for (let box = el.parentElement; box && box !== document.body; box = box.parentElement)
     if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
   return null;
 }
 
-// An image in the grid, fetched only when it is about to be scrolled into view (a screen's height
-// before), and as its small copy when there is one: an image from this visit (shownAt) as it is,
-// a renamed one by its old address. The image itself, if the copy cannot be fetched.
 function Thumb({ src, thumbs }: { src: string; thumbs: Record<string, Small> | null }) {
   const ref = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
@@ -186,7 +149,6 @@ function Thumb({ src, thumbs }: { src: string; thumbs: Record<string, Small> | n
   );
 }
 
-// A PDF, a video or a zip file in the grid: its icon and its name, on a card of its own shape. `rest`: what the tile takes (Tile).
 function FileTile({ src, selected, ...rest }: { src: string; selected?: boolean; [prop: string]: unknown }) {
   const Icon = fileIcons[fileKindOf(src)!];
   return (
@@ -206,14 +168,8 @@ function FileTile({ src, selected, ...rest }: { src: string; selected?: boolean;
   );
 }
 
-/** What the grid needs of a selection (useSelection): whether it is selecting, which tiles are selected, and the marks a tile is found by. */
 type TileSelection = ReturnType<typeof useSelection>;
 
-// One square of the grid. It opens the file with a tap; where the grid can be selected, a long press with a touch (or Space on a
-// focused tile) starts selecting, and a mouse shows a round mark at the tile's top-left corner on hover, on every tile once one
-// is selected (Material's Selection page, the photo grid: an empty circle off, a filled one with a check on; the tile's own
-// surface does not change). While selecting a tap or a click toggles the tile instead of opening it. The mark is drawn only
-// by the theme's tokens, and is not a control of its own for the keyboard or a screen reader (the tile is: role=checkbox).
 function Tile({
   src,
   thumbs,
@@ -232,8 +188,6 @@ function Tile({
   const selecting = !!selection?.selecting;
   const selected = !!row?.selected;
   const press = useLongPress(row ? () => row.onSelectedChange?.() : undefined, selecting, row?.onSelectDrag);
-  // What the theme's tile (a Card button) takes: the picked one beside the grid is the card's selected state; while selecting
-  // the tile is a check box and the round mark shows it.
   const tile = {
     'data-media-tile': '',
     selected: selecting || picked === undefined ? undefined : src === picked,
@@ -243,7 +197,6 @@ function Tile({
     ...(row ? { 'data-selection': row['data-selection'], 'data-selection-key': row['data-selection-key'] } : {}),
   };
   return (
-    // Never the browser's own menu or viewer for an image held (a phone's image viewer over the details): select-none and no callout always.
     <li className="mo-editor-media-tile">
       {fileKindOf(src) ? (
         <FileTile src={src} {...tile} />
@@ -253,7 +206,6 @@ function Tile({
         </SiteImageTile>
       )}
       {row && (
-        // The tile itself is the check box for the keyboard and a screen reader (role=checkbox above); this box is its sight: not a second stop.
         <span className={`mo-editor-media-tile-mark ${selecting ? 'mo-editor-media-tile-mark-on' : 'mo-editor-media-tile-mark-hover'}`}>
           <Checkbox
             label={fileLabel('image', nameOfSrc(src))}
@@ -268,9 +220,6 @@ function Tile({
   );
 }
 
-// The images (and the other files) as squares, by their address on the site: three to four in a row
-// on a phone, as many as there is room for on a computer. picked: the one shown beside the grid (Filer
-// on a computer), marked. selection: the grid's selection (Filer), see Tile.
 function Grid({
   srcs,
   picked,
@@ -297,15 +246,10 @@ type Sort = 'new' | 'old' | 'name';
 const SORTS: Sort[] = ['new', 'old', 'name'];
 const SORT_KEY = 'editor-media-sort';
 const nameOfSrc = (src: string) => src.split('/').pop()!;
-// The month an image was uploaded, as "2025-06" (its folder), or '' outside such a folder.
 const monthOf = (src: string) => {
   const m = /\/(\d{4})\/(\d{2})\/[^/]+$/.exec(src);
   return m ? `${m[1]}-${m[2]}` : '';
 };
-/** The images with search, their order and the filters, and the month between them when they are
- * in the order of their dates, the first letter when by name. used: the files a page uses (Filer): then
- * the funnel opens a sheet with the filters by use and by type, and by tag when tags is given (each file's
- * tags, from tagIndex) and some file has one of the tagOptions. picked: the file shown beside it. */
 function Gallery({
   srcs,
   used,
@@ -322,14 +266,10 @@ function Gallery({
   tagOptions?: Pickable[];
   picked?: string | null;
   onPick: (src: string) => void;
-  /** The grid's selection (Filer): its tiles can be selected. */
   selection?: TileSelection;
-  /** Told the addresses shown, top to bottom, when they change (the selection's order of tiles). */
   onShown?: (srcs: string[]) => void;
 }) {
-  // All the files, not only images (Filer), with their type.
   const all = !!used;
-  // In Filer, kept for coming back to it (from a file's page); in a picker, from the start each time.
   const [kind, setKind] = useKept<'' | Kind>(all ? 'files-type' : null, '');
   const [query, setQuery] = useKept(all ? 'files-search' : null, '');
   const [sort, setSort] = useState<Sort>(() => {
@@ -350,12 +290,9 @@ function Gallery({
     } catch {}
   }
 
-  // The years and months there are images from, newest first.
   const months = [...new Set(srcs.map(monthOf))].sort().reverse();
   const years = [...new Set(months.filter(Boolean).map((m) => m.slice(0, 4)))];
-  // The types there are files of (and the one chosen); the filter by type only when there are two or more.
   const kinds = KINDS.filter((k) => k === kind || srcs.some((src) => kindOf(src) === k));
-  // The tags some file has (and the one chosen), for the filter by tag.
   const tagChoices = tags ? tagFilterOptions(tags, tagOptions, tag) : [];
   const withTagged = tags ? new Set(withTag(srcs, tags, tag)) : null;
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -370,7 +307,6 @@ function Gallery({
         ? nameOfSrc(a).localeCompare(nameOfSrc(b), locale)
         : (sort === 'new' ? -1 : 1) * (monthOf(a).localeCompare(monthOf(b)) || nameOfSrc(a).localeCompare(nameOfSrc(b), locale)),
     );
-  // By month in the order of the dates, by the first letter by name (headed, from HEADINGS_FROM).
   const groups = headed(shown, (src) => (sort === 'name' ? letterOf(nameOfSrc(src)) : monthOf(src)));
   const order = groups.flatMap((g) => g.items);
   const orderKey = order.join('\n');
@@ -382,7 +318,6 @@ function Gallery({
       ...months.filter((m) => m.startsWith(`${year}-`)).map((m) => ({ value: m, label: dateName(m), group: year })),
     ]),
   ];
-  // In Filer the date is a group of the funnel; the image picker has no funnel, so it keeps its own button.
   const dateChoice = (
     <Choice
       title={t.media.date}
@@ -467,7 +402,6 @@ function Gallery({
       />
       {selection?.selecting && (
         <ChipSet label={t.media.selection}>
-          {/* Material's photo grid: a count with a cross above the grid; the cross, or the count, unselects all. */}
           <SiteChip
             kind="input"
             selected
@@ -498,10 +432,6 @@ function Gallery({
   );
 }
 
-/** Asks for an image from the gallery, or a new one (kept with the form's images, images.ts, and
- * saved with it); its address on the site, or null. The sheet goes on top of a block's sheet. With `files` (the site's files),
- * each source of images an installed app adds (a media provider) is a tab beside the site's own images; an image from it
- * is kept with its credit, which is saved with the image. */
 export function useMediaPicker(
   media: RepoFile[],
   images: Uploads,
@@ -509,8 +439,6 @@ export function useMediaPicker(
 ): [() => Promise<string | null>, ReactElement, () => Promise<string[] | null>] {
   const dialog = useRef<HTMLDialogElement>(null);
   const answer = useRef<(src: string | null) => void>(() => {});
-  // Several at once (the third result, the Image grid's `Add images`): the Library's own images, selected as Material's Selection page says
-  // (a long press with a touch, a check box on hover with a mouse) and added together with the button under them.
   const answerMany = useRef<(srcs: string[] | null) => void>(() => {});
   const [many, setMany] = useState(false);
   const srcs = [...new Set([...images.added, ...mediaOf(media)].map((f) => publicPath(f.path)))];
@@ -578,7 +506,6 @@ export function useMediaPicker(
             <Gallery
               srcs={srcs}
               selection={selection}
-              // A tap with nothing selected starts the selection with that image; while selecting it toggles (Tile).
               onPick={(src) => {
                 const made = selection.row(src);
                 if (made && 'selectable' in made) made.onSelectedChange?.();
@@ -639,36 +566,27 @@ export function useMediaPicker(
   return [ask, element, askMany];
 }
 
-// The images the site's own code uses (its design, e.g. the front page and a portrait), as it
-// was built; null until known, or when it could not be asked (then nothing can be deleted).
 let inCode: Promise<string[] | null> | null = null;
 const codeImages = () =>
   (inCode ??= fetch('/editor/code-images.json')
     .then((r) => (r.ok ? (r.json() as Promise<string[]>) : null))
     .catch(() => null));
 
-// open: the address of a file to show picked at once (the route files/<address>); ignored when no such file exists.
 export default function Media({ files, env, open }: { files: RepoFile[]; env: Env; open?: string }) {
-  // The images and the other files.
   const images = [...mediaOf(files), ...filesOf(files)];
   const [code, setCode] = useState<string[] | null>(null);
   useEffect(() => void codeImages().then(setCode), []);
-  // The addresses of the images some page, post or fixed page uses (its text has the address), or
-  // the site's own code.
   const used = useMemo(() => {
     const texts = files
       .filter((f) => f.text && !f.path.startsWith(`${MEDIA}/`) && !(FILES && f.path.startsWith(`${FILES}/`)) && nameOf(f) !== null)
       .map((f) => f.text);
     return new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || texts.some((t) => t.includes(src))));
   }, [files, code]);
-  // Each file's tags, for the filter by tag.
   const tags = useMemo(() => tagIndex(recordsIn(files, config.fileRecords)), [files]);
   const opened = open && images.some((p) => publicPath(p.path) === open) ? open : null;
   const [src, setSrc] = useState<string | null>(opened);
-  // On a computer the file picked is beside the grid; on a phone it is a subpage of Files (the route files/<address>).
   const wide = useAtLeast('medium');
   const detail = !wide && !!opened;
-  // The subpage (or the side sheet) is closed: on a phone back to the list (the back arrow does the same through Screen).
   const closeFile = () => {
     if (!wide && opened) up('#files');
     else setSrc(null);
@@ -678,15 +596,12 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     setName(stemOf(next));
     setEditing(false);
   }
-  // The address is the file shown on a phone: opened, left with Back, or changed by Previous and Next.
   useEffect(() => {
     if (wide) return;
     if (opened) {
       if (opened !== src) show(opened);
     } else setSrc(null);
   }, [opened, wide]);
-  // Back to the list: the scroll position it had when the file was opened (the page starts fresh on each address, so it is kept
-  // outside it, and used once).
   useLayoutEffect(() => {
     if (detail) return;
     scrollTo(0, keptListScroll);
@@ -694,19 +609,14 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   }, [detail]);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // Several files selected (a long press on a phone, Space or the mark on hover on a computer): one delete for all.
-  // Not before it is known which files the site's code uses (then nothing can be deleted).
   const [order, setOrder] = useState<string[]>([]);
   const selection = useSelection({ order, enabled: !!code, spaceStarts: true });
-  // Where the file shown is among those the grid shows (its search, filters and order), for Previous and Next in the subpage.
   const at = src ? order.indexOf(src) : -1;
   const total = at < 0 ? 0 : order.length;
-  // The docked file bar stays at the bottom: a focused field scrolls clear of it.
   useScrollClearance('bottom', '.mo-editor-media-file-tools', !!detail && !!src && total > 1);
   const step = (delta: number) => {
     const next = order[at + delta];
     if (!next) return;
-    // The field being typed in is left first, so its text is saved as on leaving it (MediaAlt saves on blur).
     (document.activeElement as HTMLElement | null)?.blur();
     if (wide) show(next);
     else replace(`#files${next}`);
@@ -714,10 +624,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const [deletingMany, setDeletingMany] = useState(false);
   const [name, setName] = useState(opened ? stemOf(opened) : '');
   const [renaming, setRenaming] = useState(false);
-  // The name being changed: the field shown instead of the pencil after the name.
   const [editing, setEditing] = useState(false);
-  // A new file, saved on its own at once (with a page, an image is saved with the page instead): a
-  // PDF, a video or a zip file as it is, an image made ready as in the forms.
   async function add() {
     const file = await pickImage(!!FILES);
     if (!file) return;
@@ -749,7 +656,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  // A file nothing uses, deleted at once in its own commit (after asking), with its record of tags.
   async function remove(src: string) {
     const file = images.find((p) => publicPath(p.path) === src);
     if (!file || !(await ask(t.media.kinds[kindOf(src)].deleteAsk, t.common.delete, true))) return;
@@ -773,8 +679,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  // The selected files that no page and no code uses, deleted in one commit (after asking) with their records of tags.
-  // A file in use is kept, named in a message, and stays selected; the deleted ones leave the selection.
   async function removeSelected() {
     const records = recordsIn(files, config.fileRecords);
     const { deleted, kept, changes } = mediaDeletion(selection.keys, {
@@ -798,8 +702,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       await env.commit(siteT.media.commit.deleteMany(deleted.length), changes, change);
       env.forget(changes.map((c) => c.path));
       env.notify({ text: t.media.deletedFiles(deleted.length), kind: 'saved' });
-      // The deleted ones are gone from the grid, so they leave the selection by themselves; the kept ones stay, and the mode
-      // stays on while any is left.
       if (!kept.length) selection.removed();
     } catch (e) {
       env.notify({ text: t.media.notDeleted((e as Error).message), error: true, kind: 'failed' });
@@ -808,9 +710,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  // A new name for an image, saved at once in one commit: the file under its new name (same folder
-  // and ending), the old one deleted, the texts with its address changed, the redirect and the file's record of tags (same
-  // record file, its address changed).
   async function rename(src: string) {
     const file = images.find((p) => publicPath(p.path) === src);
     const stem = slugify(name);
@@ -832,8 +731,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     setRenaming(true);
     env.notify({ text: t.common.saving });
     try {
-      // The redirects (redirectData.ts): the old address sends on to the new one, and those that sent to
-      // the old address send straight to the new one (no chain).
       const loaded = await env.load(REDIRECT_FILES);
       const all = readAll(loaded);
       const own = moveRedirects(all.own, src, to);
@@ -877,7 +774,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  // The pages, posts and fixed pages whose text has the image's address.
   const usedBy = src
     ? files.flatMap((f) => {
         const name = f.text.includes(src) && nameOf(f);
@@ -885,9 +781,6 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
       })
     : [];
 
-  // What is shown about a file: its name (changed with the pencil), the file, where it is used and
-  // "Delete". On a computer beside the grid (SideSheet), on a phone in the sheet.
-  // `fileFirst`: the file at the top (the subpage on a phone), before its name.
   const details = (src: string, fileFirst = false) => (
     <>
       {fileFirst && <FileView src={shownAt(src)} name={fileName(src)} />}
@@ -1006,9 +899,9 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
             }}
           />
         </div>
-        {wide && src && (
-          <SideSheet title={fileName(src)} onClose={closeFile}>
-            <div className="mo-editor-rhythm-250">{details(src)}</div>
+        {wide && (
+          <SideSheet open={!!src} title={src ? fileName(src) : ''} onClose={closeFile}>
+            {src && <div className="mo-editor-rhythm-250">{details(src)}</div>}
           </SideSheet>
         )}
       </div>

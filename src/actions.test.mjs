@@ -1,8 +1,6 @@
-// Tests src/actions.ts: register and dispose, the places, the palette's search with the context filter, and the menu, blocks and pages as actions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// actions.ts is TypeScript: node strips its types.
 const { createRegistry, goActions, insertActions, changeToActions, pagesProvider, ctxGroups } = await import('./actions.ts');
 
 const act = (id, group = 'go', more = {}) => ({ id, label: id, group, where: {}, run() {}, ...more });

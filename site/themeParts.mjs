@@ -1,7 +1,3 @@
-// The parts a theme can style: Material's UI components (theme/ui/, theme/styles/ui.css) and the site frame (header,
-// drawer, FAB, footer). Each part has the class prefixes of its pieces in Material's CSS (site/themeCoverage.mjs).
-// Exposes THEME_PARTS and NOT_PARTS.
-
 /** @type {import('./themeCoverage.mjs').ThemePart[]} */
 export const THEME_PARTS = [
   { id: 'Button', group: 'ui', prefixes: ['mo-button'] },
@@ -33,6 +29,7 @@ export const THEME_PARTS = [
   { id: 'LoadingIndicator', group: 'ui', prefixes: ['mo-loading-indicator'] },
   { id: 'LinearProgressIndicator', group: 'ui', prefixes: ['mo-linear-progress-indicator'] },
   { id: 'CircularProgressIndicator', group: 'ui', prefixes: ['mo-circular-progress-indicator'] },
+  { id: 'SkeletonLoader', group: 'ui', prefixes: ['mo-skeleton', 'mo-image-frame'] },
   { id: 'Snackbar', group: 'ui', prefixes: ['mo-snackbar'] },
   { id: 'Tooltip', group: 'ui', prefixes: ['mo-tooltip'] },
   { id: 'NavigationBar', group: 'ui', prefixes: ['mo-nav-bar'] },
@@ -59,7 +56,6 @@ export const THEME_PARTS = [
 
 /** Classes of theme/styles/ui.css that belong to no part. A kind or a state (`mo-is-*`) and what a part holds (`mo-has-*`) are styled with the root of the part they sit on, so the root's part covers them. @type {string[]} */
 export const NOT_PARTS = [
-  // Editor elements that take a kind of a part.
   'mo-editor-widget-card',
   'mo-editor-tooltip',
   'astro',
@@ -70,6 +66,10 @@ export const NOT_PARTS = [
   'mo-ripple__wave',
   'mo-block-cards__card',
   'mo-js',
+  'mo-is-rectangle',
+  'mo-is-circle',
+  'mo-is-loading',
+  'mo-is-loaded',
   'mo-is-filled',
   'mo-is-tonal',
   'mo-is-elevated',
@@ -94,6 +94,7 @@ export const NOT_PARTS = [
   'mo-is-input',
   'mo-is-suggestion',
   'mo-is-dragged',
+  'mo-is-leaving',
   'mo-is-modal',
   'mo-is-basic',
   'mo-is-bottom',

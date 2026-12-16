@@ -1,6 +1,3 @@
-// The theme's UI components in every kind, size and state, as the site draws them: the gallery of "Parts" › "UI components"
-// (#developer/parts/ui, BlockParts.tsx) and of the site's UI components page (`componentsPath`, pages/components.astro), one list of
-// groups and parts for both, so the two never differ. The theme gives the components their look; here are only the rows and the names.
 import { Example, Part, PartGroup, PartSub } from './PartsShown';
 import FrameParts from './FrameParts';
 import { Preview } from './ui';
@@ -37,8 +34,6 @@ import { Svg } from './icon';
 
 const { screens } = t.parts;
 
-/** The theme's chips, as the site draws them: every kind, elevated on an image, in every state (chosen, with an icon or
- * an image, with the button that removes it, dragged, only shown) and disabled. */
 function ChipParts() {
   const row = 'mo-editor-parts-row';
   const { input, filter, suggestion, assist } = screens.chipKinds;
@@ -100,7 +95,6 @@ function ChipParts() {
   );
 }
 
-/** The theme's chip sets, as the site draws them: each layout, with more chips than there is room for on one line. */
 function ChipSetParts() {
   return (
     <Part name="ChipSet" m3="md.comp.chip" use={screens.chipSet}>
@@ -119,11 +113,8 @@ function ChipSetParts() {
   );
 }
 
-// The kinds a toggle button can be (Material: never a text button).
 const toggleKinds = buttonKinds.filter((k) => k !== 'text');
 
-/** The theme's buttons and icon buttons, as the site draws them: every kind, the five sizes, both shapes, each kind
- * that can be a toggle off and on in both shapes, the icon buttons' widths, with an icon, and disabled. */
 function ButtonParts() {
   const row = 'mo-editor-parts-row';
   const kinds = t.blocks.buttons.kinds;
@@ -305,10 +296,6 @@ function ButtonParts() {
   );
 }
 
-/** The theme's form controls, as the site draws them: each kind of text field empty, filled in, with a line under it,
- * with an error, with only a placeholder and disabled, with an icon before it, a search field with its clear button, a
- * prefix and a suffix, the error's icon, a password with its button, a counter, read-only, and several lines (growing,
- * and three rows); and a checkbox empty, ticked, with a line, disabled, indeterminate and wrong. */
 function FieldParts() {
   const fields = 'mo-editor-parts-field-grid';
   return (
@@ -434,8 +421,6 @@ function FieldParts() {
   );
 }
 
-/** The theme's cards in each kind, one a link, and lists: one line, a link and an icon with a text under it; one, two
- * and three lines; each leading kind; the choices; selected and disabled; each kind of dividers; and segmented. */
 function CardParts() {
   const say = screens.cardsAndLists;
   const [one, link, withIcon] = say.items;
@@ -619,7 +604,6 @@ function CardParts() {
               <SiteListItem control={{ type: 'switch' }} leadingIcon="dark_mode" headline={switchItem} />
               <SiteListItem href="" disabled leadingIcon="location_on" headline={lists.disabled} />
             </SiteList>
-            {/* The "expand" kind (Material's "Expandable list"): items that fold out, one open at a time; the second one open. */}
             <SiteList expand aria-label={lists.expand[0]}>
               {lists.expand.map((h, i) => (
                 <SiteListItem key={h} expand expandName="parts-list-expand" expandOpen={i === 1 ? true : undefined} headline={h}>
@@ -634,7 +618,6 @@ function CardParts() {
   );
 }
 
-/** The gallery's groups, in order: the editor's gallery has all of them, the site's page not the editor's own frame (`frame`). */
 const GROUPS = [
   { id: 'ui', title: () => screens.ui, parts: () => <ButtonParts /> },
   { id: 'fields', title: () => screens.fields, parts: () => <FieldParts /> },
@@ -659,11 +642,9 @@ const GROUPS = [
   { id: 'frame', title: () => screens.frame.title, parts: () => <FrameParts />, editorOnly: true },
 ];
 
-/** The groups (id and title) of the gallery; `editor`: with the editor's own frame. */
 export const galleryGroups = (editor: boolean) =>
   GROUPS.filter((g) => editor || !g.editorOnly).map((g) => ({ id: g.id, title: g.title() }));
 
-/** Every group of the gallery with its heading and its parts. In the editor it stands inside PartsShown (search, order and filters). */
 export function ComponentGallery({ editor = false }: { editor?: boolean }) {
   return (
     <>

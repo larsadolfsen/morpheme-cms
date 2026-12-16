@@ -1,4 +1,3 @@
-// Every block offered under Insert has a category (its `group`), and every category has its name in both languages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -19,7 +18,7 @@ test('there are a few categories', () => {
 });
 
 test('the sheet shows basic blocks first, then the blocks that bring their own content, then developer', () => {
-  assert.deepEqual(groups, ['cards', 'lists', 'banners', 'buttons', 'media', 'content', 'developer']);
+  assert.deepEqual(groups, ['cards', 'lists', 'buttons', 'media', 'content', 'developer']);
 });
 
 test('every standard block has a category', () => {

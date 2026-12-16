@@ -1,8 +1,3 @@
-/**
- * Tests for dragging a block by its handle.
- * Exposes test cases for blockDrag.mjs.
- * Depends on `node:test`, `node:assert/strict`, and `./blockDrag.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { dragSteps, limitSteps } from './blockDrag.mjs';

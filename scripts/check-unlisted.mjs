@@ -1,6 +1,3 @@
-// A blog post that is not on the blog (`unlisted: true`, lib/status.mjs) is kept out of every list of posts but is still a page of
-// the site: it opens at its address, is open to search engines and is in the sitemap. Checked on the built site.
-// Run from a folder with a built site: npm run build, then `cd .morpheme/demo/site && node ../../../scripts/check-unlisted.mjs`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

@@ -8,9 +8,9 @@
     --mo-comp-snackbar-padding-block, --mo-comp-snackbar-padding-inline, --mo-comp-snackbar-max-width, --mo-comp-snackbar-font-size,
     --mo-comp-snackbar-line-height, --mo-comp-snackbar-link-weight
     --mo-comp-snackbar-action-label-text-color, --mo-comp-snackbar-action-hover, --mo-comp-snackbar-close-text, --mo-comp-snackbar-close-size
-  Moved here from ui.css with its rules, its @layer fallback block and its keyframes unchanged and in their order; imported by base.css right after
+  Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after
   ui.css, in the same layers. No other rule sets the same property on a snackbar at the same specificity, so the position does not change what wins
-  (docs/superpowers/plans/2026-11-16-css-split.md).
+  (docs/superpowers/plans/2026-11-16-css-split.md). The enter and exit (the last rules) are 0.19.9, batch 5.
 */
 @layer components {
   /* Snackbars: where they stand (lib/snackbar.ts puts them there), above an app's bar at the bottom of a phone's screen
@@ -99,17 +99,40 @@
   :where(.mo-snackbar).mo-is-longer-action > .mo-snackbar__actions {
     justify-content: flex-end;
   }
-}
-@layer fallback {
-  @media (prefers-reduced-motion: no-preference) {
-    .mo-snackbar {
-      animation: snackbar-in var(--mo-sys-motion-spring-default-spatial);
+  /* Enter and exit (M3, Transition patterns, Enter and exit, Within screen bounds, "Commonly used with: FABs, dialogs, menus, snackbars, time pickers and tooltips":
+     "Android components expand and collapse along the x or y axis as they enter and exit. Scale and z-axis motion is avoided since they imply elevation change";
+     "a snackbar at the bottom of the screen expands upwards"). A snackbar in the stack rises from the bottom edge and fades in; it leaves the way it came. The
+     snackbar is small, so it moves on the fast spring both ways (plans/2026-12-01-page-transitions.md, rule 7: what is small uses fast, and an exit goes one
+     step faster, which for fast is fast), its fade is the fast effects spring, and only transform and opacity change. Its enter is a transition from
+     @starting-style (a message is put in the stack when it comes). Its exit is the .mo-is-leaving state lib/snackbar.ts sets: for the page the message is gone
+     then (inert, no input, no pointer), and it leaves the screen when the transition has ended. The parts gallery's snackbars are not in the stack and stand still. */
+  .mo-snackbar__stack > .mo-snackbar {
+    transition: opacity var(--mo-sys-motion-spring-fast-effects);
+  }
+  .mo-snackbar__stack > .mo-snackbar.mo-is-leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @starting-style {
+    .mo-snackbar__stack > .mo-snackbar {
+      opacity: 0;
     }
   }
-}
-@keyframes snackbar-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
+  /* 1rem along y, from the bottom edge (M3 prints no distance for a snackbar: the Dialog's and the Menu's, 1 rem). Reduced motion keeps the fade only (M3, Applying
+     transitions: "Use subtle fades instead of intense sliding or scaling animations"). */
+  @media (prefers-reduced-motion: no-preference) {
+    .mo-snackbar__stack > .mo-snackbar {
+      transition:
+        opacity var(--mo-sys-motion-spring-fast-effects),
+        transform var(--mo-sys-motion-spring-fast-spatial);
+    }
+    .mo-snackbar__stack > .mo-snackbar.mo-is-leaving {
+      transform: translateY(1rem);
+    }
+    @starting-style {
+      .mo-snackbar__stack > .mo-snackbar {
+        transform: translateY(1rem);
+      }
+    }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "id": "select-arrow-icon",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The arrow of a select field is 24 dp, as Material 3 prints"
+}

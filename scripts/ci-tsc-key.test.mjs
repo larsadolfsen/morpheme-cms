@@ -1,5 +1,3 @@
-// Tests for scripts/ci-tsc-key.mjs: the key follows TypeScript's version, the options and the lock file, and nothing else.
-// Run: node --test scripts/ci-tsc-key.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';

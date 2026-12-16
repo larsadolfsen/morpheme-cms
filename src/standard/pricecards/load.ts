@@ -1,5 +1,3 @@
-// "Price cards" on the site (view.ts): each card's button as a "Buttons" block's (loadButtons, which knows the site's pages
-// and targets), and none without one.
 import { loadButtons } from '../buttons/load';
 import type { Load } from '../view';
 import { priceCardOf, type PriceCardProps, type PriceCardsView } from './view';

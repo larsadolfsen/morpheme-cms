@@ -8,6 +8,13 @@
 @import './editor-settings.css';
 @import './editor-ui.css';
 
+/* The editor is one document: every move in it is a same-document view transition (src/transitions.ts), and its only navigations are its own reloads. It does not take part in the
+   site's cross-document ones (theme/styles/transitions.css opts the site in), which a reload or the demo's service worker's first reload turned into the page error "Transition
+   was aborted because of invalid state" (batch 13 of the plan 2026-12-02-0-19-9). This file comes after the theme's, so this rule is the one that counts. */
+@view-transition {
+  navigation: none;
+}
+
 /* Density (theme/styles/base.css) reaches the editor's own screens, not the page and post editing area: what is typed in place
    there keeps the theme's own step (--mo-sys-density-base) at every choice, as on the site, so a block is drawn as it will be. The
    derived variable is computed where they are declared, so it is declared again here. */
@@ -426,6 +433,11 @@
   }
 }
 
+/* A bar that came with a move of the screen (src/transitions.ts; ActionSheet in ui.tsx marks it) has no rise, as the screen has none (`[data-move]`, below): the transition is the whole motion. */
+.mo-editor-moved {
+  animation: none;
+}
+
 /* An element's name as the theme's plain tooltip (useTooltip in ui.tsx): a popover over everything, placed by the
    script under or over the element; its look is the theme's .mo-tooltip.mo-is-plain. */
 .mo-editor-tooltip {
@@ -470,36 +482,12 @@
   }
 }
 
-/* A little motion, so the editor feels like an app: a sheet slides up from the bottom (on a
-   computer, where it is a dialog in the middle, it fades in and grows a little) and the page behind
-   it darkens (a question, ask.tsx, comes up as the theme's dialog does); a new screen fades in; a message rises up; an item of a
+/* A little motion, so the editor feels like an app (a sheet, a question and the main drawer, ask.tsx, enter and exit as the theme's bottom sheet, dialog and navigation drawer do, in CSS: bottom-sheet.css,
+   dialog.css, navigation-drawer.css); a new screen fades in; a message rises up; an item of a
    list that is opened shows its fields softly; an image in Files fades in when it has loaded and
    grows a little under the mouse; a button's colours change softly (pressed, it ripples: the theme's .mo-ripple). Only when
    the phone or computer does not ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .mo-editor-sheet[open] {
-    animation: editor-sheet-in var(--mo-sys-motion-spring-default-spatial);
-  }
-
-  .mo-editor-sheet[open]::backdrop {
-    animation: editor-fade var(--mo-sys-motion-spring-default-effects);
-  }
-
-  @media (width >= 37.5rem) {
-    .mo-editor-sheet[open] {
-      animation: editor-pop var(--mo-sys-motion-spring-fast-spatial);
-    }
-  }
-
-  /* The main drawer (MainDrawer in ui.tsx) slides in from the start edge: the left, the right when the text runs right to left. */
-  .mo-editor-main-drawer[open] {
-    animation: editor-main-drawer-in var(--mo-sys-motion-spring-default-spatial);
-  }
-
-  .mo-editor-main-drawer[open]::backdrop {
-    animation: editor-fade var(--mo-sys-motion-spring-default-effects);
-  }
-
   .mo-editor-screen {
     animation: editor-enter var(--mo-sys-motion-spring-default-spatial);
     /* A chip set that scrolls reaches out to the screen's edges: the screen's gutter (px-4, medium:px-6 in Screen.tsx). */
@@ -511,36 +499,25 @@
     }
   }
 
+  /* A move with a transition of its own is the whole motion (src/transitions.ts: Top level, a plain fade out and in; Forward and backward, M3's slide), so the screen it brings
+     leaves out its own rise: "Use subtle fades instead of intense sliding or scaling animations" (Applying transitions), and no second slide under the first. The mark is set
+     with the screen (App.tsx) and stays while it stays, so the animation is not started later when it goes. */
+  [data-move] .mo-editor-screen {
+    animation: none;
+  }
+
   .mo-editor-reveal {
     animation: editor-enter var(--mo-sys-motion-spring-fast-spatial);
   }
 }
 
-@keyframes editor-sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes editor-main-drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes editor-main-drawer-in-rtl {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. */
-.mo-editor-main-drawer {
+/* The main drawer (MainDrawer in ui.tsx) is the theme's modal navigation drawer, so its enter and exit are the theme's too (navigation-drawer.css: it
+   slides from the start edge, the right one when the text runs right to left, and back on the way out, the scrim fading on its own spring). */
+/* A drag along the drawer reaches MainDrawer's swipe to close; scrolling its list still works. A touch needs the value on the
+   panel too: it scrolls itself, so the dialog's value alone does not reach it and the browser ends the swipe with pointercancel. */
+.mo-editor-main-drawer,
+.mo-editor-main-drawer > .mo-editor-main-drawer-panel {
   touch-action: pan-y;
-}
-
-.mo-editor-main-drawer:dir(rtl)[open] {
-  animation-name: editor-main-drawer-in-rtl;
 }
 
 /* From medium the drawers (MainDrawer in ui.tsx) take the rail's place (MainRail): they share its icon column, the middle
@@ -558,19 +535,6 @@
   --mo-comp-navigation-drawer-width: min(22.5rem, calc(100vw - 3.5rem));
 }
 
-@keyframes editor-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-
-@keyframes editor-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes editor-enter {
   from {
     opacity: 0;
@@ -582,14 +546,22 @@
   bottom: calc(max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)) + var(--mo-ref-space-100));
 }
 
-/* The screen's main actions (FabMenu in ui.tsx) at the bottom right, above the content; the messages above them. */
+/* The screen's main actions (FabMenu in ui.tsx) at the bottom, at the window's trailing edge (right, in right-to-left text left), above the
+   content; the messages above them. M3 (Floating action button menu, Guidelines): "The FAB menu should be aligned to the trailing edge of the
+   window. In right-to-left (RTL) languages, this means the FAB and FAB menu should be aligned to the left edge". The device's cut-out at that
+   edge is env()'s own physical name, so the one custom property below names it for the direction. */
 .mo-editor-fab {
   --mo-editor-fab-margin: 1rem;
+  --mo-editor-fab-safe-end: env(safe-area-inset-right);
   position: fixed;
-  right: calc(var(--mo-editor-fab-margin) + env(safe-area-inset-right));
+  inset-inline-end: calc(var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
   /* The window's margin above the bottom edge, or above a bar that stays there (the Save bar: its height is measured by useScrollClearance). */
   bottom: calc(var(--mo-editor-fab-margin) + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
   z-index: 30;
+}
+
+.mo-editor-fab:dir(rtl) {
+  --mo-editor-fab-safe-end: env(safe-area-inset-left);
 }
 
 /* A FAB whose action runs (FabAction.busy): M3's loading indicator in the icon's place, 24 dp (Loading indicator, Guidelines: "can be
@@ -728,13 +700,13 @@
   }
   /* The screen's create button stands beside the pane, not on it (a redirect or a new list opens the pane from it). */
   :root[data-side-panel] .mo-editor-fab {
-    right: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + env(safe-area-inset-right));
+    inset-inline-end: calc(var(--mo-comp-side-panel-width) + var(--mo-editor-fab-margin) + var(--mo-editor-fab-safe-end));
   }
   /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
      stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
   @media (width < 73.5rem) {
     :root:has(main :where(.mo-sheet__container).mo-is-side:not([hidden])) .mo-editor-fab {
-      right: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 2.5rem + env(safe-area-inset-right));
+      inset-inline-end: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 2.5rem + var(--mo-editor-fab-safe-end));
     }
   }
   .mo-editor-side-sheet {
@@ -950,7 +922,11 @@ html {
 }
 
 /* A row button that cannot be used (a block that cannot move further) is shown in its place with the reason; the theme's icon button draws it
-   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no rule of the row's own. */
+   (`.mo-icon-button:is(:disabled, [aria-disabled='true'])`), so no opacity rule of the row's own; its hover layer is reset here (0.19.9's; an icon
+   button disabled elsewhere is 0.19.10 step 6.3's). */
+.mo-editor-text .mo-site-block-row [data-row][aria-disabled]:hover {
+  background: transparent;
+}
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   /* In the row's start: the row's own height, below the card's border and gap from its top edge. */
@@ -960,12 +936,6 @@ html {
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   background: transparent;
-}
-
-/* Disabled while several blocks are selected: the icon is on-surface at 38 % (M3 icon buttons, disabled), as the theme's icon button, no grab cursor. */
-.mo-editor-text .mo-site-block-handle[aria-disabled] {
-  color: color-mix(in srgb, var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-disabled-state-layer-opacity) * 100%), transparent);
-  cursor: default;
 }
 
 /* A block that is not active shows no handle (it is the start of the action row), with a mouse or a touch. A mouse pointing at a block shows the row's buttons over its top but not the handle:
@@ -979,6 +949,12 @@ html {
 .mo-editor-text .mo-site-block-handle:focus-visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Disabled while several blocks are selected: the theme's disabled colours, no grab cursor. */
+.mo-editor-text .mo-site-block-handle[aria-disabled] {
+  opacity: var(--mo-sys-state-disabled-state-layer-opacity);
+  cursor: default;
 }
 
 /* The mark on a block that can be selected with others (Material's Selection page, the photo grid): a round circle centred on the block's top left corner (so it covers nothing in the block, as in M3's example), empty, filled with a check
@@ -1486,6 +1462,10 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
     transition: line-height var(--mo-sys-motion-spring-fast-spatial);
+  }
+  /* A new page's text takes the focus as its screen moves in: the free line under the cursor opens at once, the move is the whole motion. */
+  :root:active-view-transition .mo-editor-spaced .ProseMirror > p:has(> br:only-child) {
+    transition: none;
   }
 }
 

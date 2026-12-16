@@ -1,7 +1,3 @@
-/**
- * Tests for `whenParts`: its short form is what the start screen's top bar shows ("Updated 1:42 PM"), so it must stay short.
- * Depends on `node:test`, `node:assert/strict` and `./whenView.mjs`.
- */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { whenParts } from './whenView.mjs';

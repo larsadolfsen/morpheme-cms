@@ -3,9 +3,6 @@ import { block, browser, enApps, has, problems, site } from './support/context.m
 import { isMaterialTheme } from '../theme-statement.mjs';
 import { pressTool, rowButton } from './support/shared.mjs';
 
-/** Every visible choice group (.mo-choice-group) in `root`, measured in the page: its form, its choices' boxes, whether two overlap
- * or a label is cut off, what the buttons need against the room they get, the targets (buttons) and row heights (list), its
- * name, and its samples. Run with locator.evaluate. */
 function choiceGroupsIn(root) {
   return [...root.querySelectorAll('.mo-choice-group')]
     .filter((g) => g.getClientRects().length > 0)
@@ -40,8 +37,6 @@ function choiceGroupsIn(root) {
         form === 'buttons'
           ? (visible.getAttribute('role') === 'group' && visible.getAttribute('aria-label')) || ''
           : (visible.querySelector(':scope > legend')?.textContent ?? '');
-      // The list's alignment: the radio's circle 16 px from the group's left edge (M3 Lists, Specs: "List item leading space 16dp"), the label on the circle's
-      // middle line, a sample's right edge (a text button's text) 16 px from the group's right edge ("trailing space 16dp").
       const gr = g.getBoundingClientRect();
       const lis = form === 'list' ? [...visible.querySelectorAll('li')] : [];
       const circleOff = lis.map((li) => li.querySelector('input[type="radio"]').getBoundingClientRect().left - gr.left);
@@ -81,8 +76,6 @@ function choiceGroupsIn(root) {
     });
 }
 
-/** The rules every choice group keeps (choiceGroupsIn): no overlap, no label cut off, buttons only when they fit, 48 px targets
- * and rows, a name. */
 function checkChoiceGroups(label, groups) {
   groups.forEach((g, i) => {
     const at = `${label} group ${i + 1} "${g.name}" (${g.form})`;
@@ -102,8 +95,6 @@ function checkChoiceGroups(label, groups) {
   });
 }
 
-/** A page with every block whose settings have a choice of a few (the choice group's places, spec section 4): Banner, Blog posts,
- * Testimonials, Cards (Filled, so Color shows), Image grid, Segmented list and Buttons. */
 const CHOICE_PAGE = [
   '---\ntitle: "Choices"\ndescription: "d"\n---\n\n# Choices\n\nIntro.\n',
   block('posts', {}),
@@ -114,10 +105,6 @@ const CHOICE_PAGE = [
   block('buttons', { items: [{ label: 'Book a time', to: 'page', kind: 'filled' }] }),
 ].join('\n\n');
 
-/** The choice groups of the editor's fields (fields.tsx, `segments: true`) in their places, on a phone (the 271 px modal sheet) and a
- * computer (the 312 px side sheet), in English and Danish: each block's Block settings, and a button's Settings. Every group keeps the
- * rules of checkChoiceGroups. The owner's case by name: Buttons › Settings › Style is the list with four samples (Filled, Tonal, Outlined, Text) at both widths, and
- * in the list the arrow keys choose. */
 async function checkChoiceGroupFields(width, locale) {
   const label = `${width}px ${locale} choice group fields`;
   const touch = width < 600;
@@ -130,14 +117,12 @@ async function checkChoiceGroupFields(width, locale) {
   await page.waitForSelector('.ProseMirror .mo-site-block-card', { timeout: 30_000 });
   const sheet = () =>
     page
-      .locator('dialog[open], .mo-editor-side-sheet')
+      .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
       .filter({ has: page.locator('.mo-choice-group, .mo-button-group.mo-is-connected') })
       .last();
-  // A sheet is closed by its Cancel (nothing was changed), else by Escape (the side panel on a computer).
   const close = async () => {
     const cancel = page.locator('dialog[open] .mo-is-side .mo-sheet__actions button, dialog[open] [aria-label="Close"]');
     const named = cancel.filter({ hasText: /^Cancel$/ });
-    // On a phone the block's fields are a subpage: its back arrow is the first button of its app bar.
     const subpage = page.locator('dialog[open].mo-editor-block-page header button').first();
     if (await subpage.count()) await subpage.click();
     else if (await named.count()) await named.last().click();
@@ -153,17 +138,12 @@ async function checkChoiceGroupFields(width, locale) {
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
     const name = await card.evaluate((el) => (el.querySelector(':scope > .mo-site-block-card-button') ?? el).getAttribute('aria-label'));
-    // In the middle of the screen, clear of the docked text bar (64 dp, Material 3) over the top and the save bar over the bottom (a phone).
     await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(200);
     await (touch ? card.tap({ timeout: 5000 }) : card.click({ timeout: 5000 })).catch(() =>
       problems.push(`${label}: the ${name} block could not be selected`),
     );
-    // The row opens by its height on the spring: wait for it to stand still.
     await page.waitForTimeout(800);
-    // A tap on a block that is not typed in place opens its sheet at once on a phone (the sheet is a moment in coming); otherwise Block settings in the active block's
-    // row, or in the row of the block pointed at.
-    // A slow runner draws a block's sheet late (its fields come after it): wait for the choice group in it, then try the tap once more.
     const opened = () =>
       sheet()
         .waitFor({ timeout: 6000 })
@@ -181,22 +161,18 @@ async function checkChoiceGroupFields(width, locale) {
       const active = rowButton(page, say.block);
       let button = (await active.count()) ? active : page.locator(`.mo-site-block-row [data-row][aria-label="${say.block}"]:visible`);
       if (!(await button.count()) && !touch && (await card.locator('[data-field]').count())) {
-        // A block whose items the hover row would cover (Cards) shows no hover row: a click in its first field makes the block the active one, which has its row.
         await card.locator('[data-field]').first().click();
         await page.waitForTimeout(800);
         button = rowButton(page, say.block);
       }
       if (!(await button.count()) && touch) {
-        // A block drawn empty here (no testimonials picked on the page) is too low to tap: the keyboard opens it, as for a screen reader.
         await card.focus();
         await page.keyboard.press('Enter');
         await page.waitForTimeout(800);
         button = page.locator(`.mo-site-block-row [data-row][aria-label="${say.block}"]:visible`);
       }
-      // Buttons has no block-level choice: its Style is in each button's Settings (below).
       if (!(await button.count()) && !(await sheet().count())) {
         if (/^(Buttons|Knapper)$/.test(name)) continue;
-        // The Image grid of a site with no images in Files has no settings to open on a phone (the demo has images): left out, and said so.
         if (i === 3 && !has('src/data/files')) {
           skipped.push(name);
           continue;
@@ -232,8 +208,6 @@ async function checkChoiceGroupFields(width, locale) {
     await page.waitForTimeout(300);
     const groups = await here.evaluate(choiceGroupsIn);
     seen.push(...groups.map((g) => g.name));
-    // Blog posts 1, Testimonials 1, Cards 3, Image grid 3, Expandable list 2 (the Segmented list is an Expandable list): the fixture's blocks in their order.
-    // List and Expandable list have two, Design and Leading (what leads the rows, one choice for the block as the media of Cards); every other block has one.
     const expected = [1, 1, 3, 3, 2][i];
     if (groups.length !== expected)
       problems.push(
@@ -243,7 +217,6 @@ async function checkChoiceGroupFields(width, locale) {
     if (process.env.SHOTS_FULL) await here.screenshot({ path: `${process.env.SHOTS_FULL}-fields-${width}-${locale}-${i}.png` });
     await close();
   }
-  // Only a block drawn empty is left out (the Image grid with no images): the other four are opened, and their groups counted above.
   if (skipped.length > 1 || seen.length < 6)
     problems.push(
       `${label}: ${seen.length} choice groups seen in the blocks' settings (${seen.join(', ')}); not opened: ${skipped.join(', ') || 'none'}`,
@@ -251,8 +224,6 @@ async function checkChoiceGroupFields(width, locale) {
   await page.close();
 }
 
-/** The samples of Buttons › Settings › Style (choiceSamples.tsx) are never cut off: a short label is shown whole on every row (it fits the sample's
- * width) and a long one is replaced by the editor's "Button", on a phone and a computer. */
 async function checkButtonStyleSamples(width, locale) {
   const touch = width < 600;
   const word = 'Button';
@@ -265,7 +236,6 @@ async function checkButtonStyleSamples(width, locale) {
     const label = `${width}px ${locale} button style samples (${text.length} characters)`;
     const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale });
     page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-    // A button's Style is in the form of a button of the site's default buttons (Blocks › Buttons): the Buttons block's own buttons have it in their menu.
     await openEditor(page, site, {});
     await page.goto(`${site}/editor/#blocks/buttons`);
     await page.getByText(/^(button|knap) 1$/).click({ timeout: 30_000 });
@@ -284,7 +254,6 @@ async function checkButtonStyleSamples(width, locale) {
               .at(0);
             const b = (visible ?? button).getBoundingClientRect();
             const r = slot.getBoundingClientRect();
-            // A text button's side padding (it has no surface) may stand over the slot's end: its text is what must be inside.
             const pad = (visible ?? button).classList.contains('mo-is-text')
               ? parseFloat(getComputedStyle(visible ?? button).paddingRight)
               : 0;
@@ -306,12 +275,6 @@ async function checkButtonStyleSamples(width, locale) {
   }
 }
 
-/** The theme's choice group (theme/ui/ChoiceGroup.tsx, spec docs/superpowers/specs/2026-11-14-choice-group-design.md) on "Parts" ›
- * "UI components" (ActionParts.tsx), on a phone and a computer, in English and Danish: in every group no two choices overlap and
- * no label is cut off; it is the buttons only when every button fits; a list row is at least 48 px high and a button's target at
- * least 48 px; the group is named (role=group with its name, or the fieldset's legend). The group forced to the list has a
- * sample on each row, the one in the 320 px frame is the list, and in the list the arrow keys choose, in the buttons they move
- * and Enter chooses. */
 async function checkChoiceGroupParts(width, locale) {
   const label = `${width}px ${locale} choice group parts`;
   const touch = width < 600;
@@ -334,13 +297,11 @@ async function checkChoiceGroupParts(width, locale) {
     problems.push(`${label}: the forced list has ${forced.samples} samples for ${forced.n} rows`);
   if (narrow && (!narrow.narrow || narrow.form !== 'list'))
     problems.push(`${label}: five styles in 320 px are not the list (${narrow.form})`);
-  // The list: the arrow keys choose the next one.
   const list = part.locator('.mo-choice-group[data-forced] .mo-choice-group__list');
   await list.locator('input[type="radio"]:checked').focus();
   await page.keyboard.press('ArrowDown');
   const chosen = await list.evaluate((l) => [...l.querySelectorAll('input[type="radio"]')].findIndex((r) => r.checked));
   if (chosen !== 1) problems.push(`${label}: ArrowDown in the list did not choose the second choice (${chosen})`);
-  // The buttons (the first group, where it is the buttons): Tab lands on the chosen one, an arrow moves, Enter chooses.
   if (auto?.form === 'buttons') {
     const buttons = part.locator('.mo-choice-group').first().locator(':scope > .mo-choice-group__buttons > button');
     if ((await buttons.evaluateAll((bs) => bs.filter((b) => b.tabIndex === 0).length)) !== 1)
@@ -355,9 +316,6 @@ async function checkChoiceGroupParts(width, locale) {
   await page.close();
 }
 
-/** The connected button group (Material 3 Expressive, Button groups, Specs: the connected group's between-space 2 dp, inner corners small 8 dp, the selected
- * button's corners 50 % (fully round), the outer corners full): on the theme's parts page, the connected group of text buttons in the `required` selection mode (one toggled on, keys by the group). Measured:
- * the gap, the corners, the height of a small button (40 dp), the target, and the keys (ArrowRight and ArrowLeft move focus, Home and End go to the ends). */
 async function checkConnectedButtons(width) {
   const label = `${width}px connected buttons`;
   const touch = width < 600;
@@ -384,7 +342,6 @@ async function checkConnectedButtons(width) {
       heights: boxes.map((b) => Math.round(b.height * 100) / 100),
       targets: buttons.map((b, i) => Math.max(boxes[i].height, px(getComputedStyle(b, '::after').height))),
       rtl: getComputedStyle(g).direction === 'rtl',
-      // The corners facing the neighbours of an unselected button, the outer corners of the first, and the selected button's.
       inner: buttons.map((_, i) => [
         px(style[i].borderStartStartRadius),
         px(style[i].borderEndStartRadius),
@@ -413,7 +370,6 @@ async function checkConnectedButtons(width) {
         problems.push(`${label}: the selected button's corners are ${c.join('/')} px, not fully round (${full})`);
       return;
     }
-    // [start-start, end-start, start-end, end-end]: the sides that meet a neighbour are the inner corner, 8 dp, the others are full.
     const wantStart = first ? full : 8;
     const wantEnd = last ? full : 8;
     const [ss, es, se, ee] = c;
@@ -422,7 +378,6 @@ async function checkConnectedButtons(width) {
   });
   if (got.tab.filter((t) => t === 0).length > got.n) problems.push(`${label}: more buttons in the Tab order than buttons`);
   if (got.role !== 'group') problems.push(`${label}: the group has role ${got.role}, not group`);
-  // Keys: roving focus among the group's buttons.
   const buttons = group.locator(':scope > .mo-button');
   await buttons.first().focus();
   const key = got.rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -438,8 +393,6 @@ async function checkConnectedButtons(width) {
   await page.close();
 }
 
-/** The Buttons block offers four styles (Filled, Tonal, Outlined, Text; no Elevated), and a button saved as `elevated` is drawn, and shown in its
- * Variant choice, as Tonal: on a phone and a computer, the picker has exactly those four options in that order and the saved page does not crash. */
 async function checkButtonStyleOptions(width) {
   const label = `${width}px button style options`;
   const touch = width < 600;

@@ -1,15 +1,3 @@
-// "Style" in the main menu (#style/<name>): the theme's design tokens, as the theme in use sets them, one page for each of Elevation,
-// Shape, Spacing and Typography (StylePage), and the site's colours under Color's settings (ColorTokens, Colors.tsx). They were the groups
-// of "Values". Shape: the corners, one row for each size the theme uses (the theme's base, base.css and the site shell's files, which every
-// theme has, and its UI parts', ui.css: each part's own variable, else the one ui.css gives it instead), named by
-// Material 3's corner radius scale where the size is one of its steps, with what has it under. Elevation: one row for
-// each of Material 3's elevation levels (ui.css, set by the theme to its own look) with what has it under (the theme's
-// panels and blocks and its UI parts at rest, hovered and dragged), and one for each shadow that is none of them, and the
-// elevation classes. Typography: the typeface and Material 3's type scale (ui.css), each step with its size, line height,
-// weight and tracking. Spacing: the theme's spacing steps (--mo-ref-space-*) and its density steps. Colors: the site's colours
-// (colorFields, "Colors") in the mode the editor is in. Each row has a sample drawn with the value (LeadingToken), read from the
-// page (getComputedStyle), so a theme's own values show without the editor knowing them, and they follow light and dark mode.
-// Nothing here is saved.
 import { useEffect, useState, type ReactNode } from 'react';
 import { colorFields } from './site';
 import Screen from './Screen';
@@ -18,8 +6,6 @@ import { locale, t } from './i18n';
 
 const say = t.parts.tokens;
 
-/** A token: its CSS variable, its name here, and for a part's own the token or the value ui.css gives it when the theme
- * does not set it (its `var(--mo-comp-filter-chip-container-shape, var(--mo-comp-block-control-radius))`). */
 type Token = { token: string; label: string; fallback?: string };
 
 const shape: Token[] = [
@@ -33,7 +19,6 @@ const shape: Token[] = [
   { token: '--mo-comp-theme-logo-tile-radius', label: say.shape.logoTileRadius },
 ];
 
-// The UI parts' corners, with what ui.css gives each when the theme does not set it.
 const parts: Token[] = [
   { token: '--mo-comp-button-small-container-shape-round', label: say.parts.button, fallback: '--mo-comp-block-control-radius' },
   { token: '--mo-comp-filter-chip-container-shape', label: say.parts.chip, fallback: '--mo-comp-block-control-radius' },
@@ -48,7 +33,6 @@ const parts: Token[] = [
   { token: '--mo-comp-search-bar-container-shape', label: say.parts.searchBar, fallback: '--mo-comp-block-control-radius' },
 ];
 
-// The classes mo-elevation-N (a surface: the level's colour and elevation shadow) and mo-elevated-N (only the shadow), theme/styles/elevation.css.
 const elevationClasses = [
   ...[0, 1, 2, 3].map((n) => ({
     name: `mo-elevation-${n}`,
@@ -58,12 +42,8 @@ const elevationClasses = [
   ...[1, 2, 3].map((n) => ({ name: `mo-elevated-${n}`, surface: false, sample: `var(--mo-sys-elevation-level${n}-shadow)` })),
 ];
 
-// Material 3's elevation levels (ui.css, which every theme has, set to the theme's own look).
 const LEVELS = [0, 1, 2, 3, 4, 5];
 
-// What has a shadow: the theme's panels and blocks, then the UI parts at rest, pointed at and dragged, each with what
-// ui.css gives it when the theme does not set it (Material 3's level, the list under "Elevation" in ui.css). Only the
-// parts with a variable of their own; the others are always level 0.
 const shadows: Token[] = [
   { token: '--mo-sys-panel-shadow', label: say.elevation.shadow },
   { token: '--mo-comp-block-shadow', label: say.elevation.blockShadow },
@@ -108,7 +88,6 @@ const shadows: Token[] = [
     label: say.partShadows.buttonToggleSelected,
     fallback: '--mo-sys-elevation-level0-shadow',
   },
-  // Pointed at (hover) and dragged, as ui.css draws them: their own variable, else the part's at rest, else the level.
   ...[
     ['--button-filled', say.partShadows.buttonFilled, 1],
     ['--button-tonal', say.partShadows.buttonTonal, 1],
@@ -151,23 +130,22 @@ const shadows: Token[] = [
   },
 ];
 
-const typeface: Token = { token: '--mo-ref-typeface-plain', label: say.type.typeface };
+const typefaces: Token[] = [
+  { token: '--mo-ref-typeface-brand', label: say.type.typefaceBrand },
+  { token: '--mo-ref-typeface-plain', label: say.type.typefacePlain },
+];
 
-/** Material 3's type scale (m3.material.io/styles/typography/type-scale-tokens, ui.css): its five roles, each in three
- * sizes, largest first, each a set of variables (--mo-sys-typescale-display-large-size, -line-height, -weight, -tracking). */
 type Role = keyof typeof say.type.roles;
 type Size = keyof typeof say.type.sizes;
 const typeScale: { role: Role; size: Size; token: string }[] = (Object.keys(say.type.roles) as Role[]).flatMap((role) =>
   (Object.keys(say.type.sizes) as Size[]).map((size) => ({ role, size, token: `--mo-sys-typescale-${role}-${size}` })),
 );
 
-/** A length in px ("3.5625rem" is "57px" with 16px text, "-0.015625rem" "-0.25px"); anything else as it is. */
 function inPixels(value: string, rootSize: number) {
   const length = /^(-?[\d.]+)(rem|px)$/.exec(value);
   return length ? `${+(parseFloat(length[1]) * (length[2] === 'rem' ? rootSize : 1)).toFixed(2)}px` : value || '–';
 }
 
-/** What is under a step's name: its variables and their values, in px. */
 function typeValues(token: string, style: CSSStyleDeclaration, rootSize: number) {
   const read = (part: string) => style.getPropertyValue(`${token}-${part}`).trim();
   return say.type.values(
@@ -183,15 +161,10 @@ const colors: Token[] = colorFields.map((f) => ({ token: `--mo-sys-color-${f.nam
 
 const groups: { kind: TokenKind; title: string; tokens: Token[] }[] = [{ kind: 'color', title: say.groups.color, tokens: colors }];
 
-/** The theme's spacing steps (base/ref.css, Material 3's spacing scale), by the number in their names. */
 const SPACE_STEPS = [0, 25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400, 450, 500, 600, 700, 800, 900];
 
-/** Density (m3.material.io/foundations/layout/grids-spacing/density): 0 is a part's own size, each step below it takes 4 dp
- * (`--mo-sys-density-step`) off its height and vertical padding. */
 const DENSITY_LEVELS = [0, -1, -2, -3];
 
-/** A count of the times the page's look may have changed (light or dark mode, the colours loaded into <head>), so the
- * values are read again. */
 function useLookChanges() {
   const [changes, setChanges] = useState(0);
   useEffect(() => {
@@ -209,14 +182,11 @@ function useLookChanges() {
   return changes;
 }
 
-/** A value with its size in pixels after it, when it is given in rem ("0.75rem (12px)"). */
 function withPixels(value: string, rootSize: number) {
   const rem = /^(-?[\d.]+)rem$/.exec(value);
   return rem ? `${value} (${+(parseFloat(rem[1]) * rootSize).toFixed(2)}px)` : value;
 }
 
-/** What is under a token's name: the token and its value; for a part's token the theme does not set, the value it gets
- * instead and where from. */
 function described({ token, fallback }: Token, style: CSSStyleDeclaration, rootSize: number) {
   const read = (name: string) => withPixels(style.getPropertyValue(name).trim(), rootSize);
   const own = read(token);
@@ -224,7 +194,6 @@ function described({ token, fallback }: Token, style: CSSStyleDeclaration, rootS
   return fallback.startsWith('--') ? say.from(token, read(fallback), fallback) : say.value(token, withPixels(fallback, rootSize));
 }
 
-/** Material 3's corner radius scale (m3.material.io/styles/shape/corner-radius-scale): its steps by their size in px. */
 const steps: [px: number, name: keyof typeof say.steps][] = [
   [0, 'none'],
   [4, 'extraSmall'],
@@ -237,25 +206,19 @@ const steps: [px: number, name: keyof typeof say.steps][] = [
   [48, 'extraExtraLarge'],
 ];
 
-/** From this size a corner is full: as round as the part is high (a pill, a circle). */
 const FULL = 999;
 
-/** A corner's size in px ("0.75rem" is 12 with 16px text), or undefined when it is not one length (a calc(), four
- * corners). */
 function pixels(value: string, rootSize: number) {
   const length = /^(-?[\d.]+)(rem|px)?$/.exec(value);
   if (!length || (!length[2] && parseFloat(length[1]) !== 0)) return undefined;
   return parseFloat(length[1]) * (length[2] === 'rem' ? rootSize : 1);
 }
 
-/** A row's name in a list after the first ("Panels, blocks and cards"): its first letter small, unless it is an
- * abbreviation ("FAB"). */
 const inList = (label: string, first: boolean) =>
   first || /^\p{Lu}{2}/u.test(label) ? label : label.charAt(0).toLocaleLowerCase(locale) + label.slice(1);
 
 type Corner = { key: string; px?: number; value: string; uses: string[] };
 
-/** The theme's corners, one for each size, smallest first and full last, with the names of what has each. */
 function corners(style: CSSStyleDeclaration, rootSize: number): Corner[] {
   const bySize = new Map<string, Corner>();
   for (const x of [...shape, ...parts]) {
@@ -272,7 +235,6 @@ function corners(style: CSSStyleDeclaration, rootSize: number): Corner[] {
   return [...bySize.values()].sort((a, b) => (a.px ?? Infinity) - (b.px ?? Infinity));
 }
 
-/** A corner's name: Material's step and its size ("Medium (12px)"), full, or only its size when it is not a step. */
 function cornerName({ px, value }: Corner) {
   if (px === undefined) return value;
   if (px >= FULL) return say.steps.full;
@@ -281,12 +243,8 @@ function cornerName({ px, value }: Corner) {
   return step ? say.step(say.steps[step[1]], size) : size;
 }
 
-/** A token's value as CSS, with what ui.css gives it when the theme does not set it. */
 const cssValue = (x: Token) => (x.fallback ? `var(${x.token}, ${cssOf(x.fallback)})` : `var(${x.token})`);
 
-/** The shadows: a row for each elevation level with what has it, then one for each shadow that is none of them. Each
- * shadow is read as the browser draws it (a probe's box-shadow), so the same shadow written two ways is one; no shadow
- * ("none") is level 0. */
 function shadowRows() {
   const probe = document.createElement('span');
   probe.style.display = 'none';
@@ -322,10 +280,8 @@ function shadowRows() {
   ];
 }
 
-/** The pages of "Style" that read tokens from the page. */
 export type StyleKind = 'elevation' | 'shape' | 'typography' | 'spacing';
 
-/** A page of "Style" (#style/elevation, #style/shape, #style/typography, #style/spacing) with the values the theme sets now. */
 export function StylePage({ page }: { page: StyleKind }) {
   useLookChanges();
   const style = getComputedStyle(document.documentElement);
@@ -378,14 +334,16 @@ export function StylePage({ page }: { page: StyleKind }) {
       )}
       {page === 'typography' && (
         <Group title={say.groups.type}>
-          <TokenRow kind="font" value={cssValue(typeface)} label={typeface.label}>
-            {described(typeface, style, rootSize)}
-          </TokenRow>
+          {typefaces.map((x) => (
+            <TokenRow key={x.token} kind="font" value={cssValue(x)} label={x.label}>
+              {described(x, style, rootSize)}
+            </TokenRow>
+          ))}
           {typeScale.map(({ role, size, token }) => (
             <TokenRow
               key={token}
               kind="font"
-              value={cssValue(typeface)}
+              value={`var(${token}-font)`}
               weight={`var(${token}-weight)`}
               label={say.type.step(say.type.roles[role], say.type.sizes[size])}
             >
@@ -399,7 +357,6 @@ export function StylePage({ page }: { page: StyleKind }) {
   );
 }
 
-/** The spacing steps the theme sets, smallest first, and the density steps with the one in use. */
 function Spacing({ style, rootSize }: { style: CSSStyleDeclaration; rootSize: number }) {
   const read = (name: string) => pixels(style.getPropertyValue(name).trim(), rootSize);
   const step = read('--mo-sys-density-step') ?? 4;
@@ -430,7 +387,6 @@ function Spacing({ style, rootSize }: { style: CSSStyleDeclaration; rootSize: nu
   );
 }
 
-/** The site's colours as tokens, under Color's settings (Colors.tsx). */
 export function ColorTokens() {
   useLookChanges();
   const style = getComputedStyle(document.documentElement);
@@ -450,7 +406,6 @@ export function ColorTokens() {
   );
 }
 
-/** A token's row: its sample, its name and what is under the name. */
 function TokenRow({
   kind,
   value,
@@ -467,5 +422,4 @@ function TokenRow({
   return <ListItem leading={<LeadingToken kind={kind} value={value} weight={weight} />} headline={label} supporting={children} />;
 }
 
-/** A fallback as CSS: a token by its variable, else the value itself. */
 const cssOf = (fallback: string) => (fallback.startsWith('--') ? `var(${fallback})` : fallback);

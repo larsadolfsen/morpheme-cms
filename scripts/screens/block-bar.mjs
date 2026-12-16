@@ -1,7 +1,7 @@
-import { openEditor } from '../built-site.mjs';
+import { openEditor, removeVirtualFile, virtualFile } from '../built-site.mjs';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, browser, problems, site } from './support/context.mjs';
+import { ROOT, block, browser, problems, site } from './support/context.mjs';
 import {
   barOrMore,
   barSmallTargets,
@@ -14,9 +14,6 @@ import {
   pressTool,
 } from './support/shared.mjs';
 
-/** A card that is not typed in place (HTML code here; an image, Testimonials and the like work the same) has its tools on the text's one bar (PR 4 of the contextual toolbar plan): a tap on it selects it
- * (marked, no pop-up on the card), the bar gets a group named by the block, its Edit as the gear (on a phone; from expanded a tap opens the side panel) and the rest of its menu (Move up, Remove) in the ⋮,
- * the gear opens the block's sheet, Move up keeps the moved card selected, and a tap in the text brings the text tools back. */
 async function checkCardBar(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px card bar`;
@@ -31,9 +28,8 @@ async function checkCardBar(width, height = 800) {
   await page.waitForTimeout(300);
   await pressInsert(page, 'click');
   await page.locator('dialog[open] button', { hasText: 'Add a video or calendar.' }).first().click();
-  // The block's fields are in a sheet on a phone (Insert puts it in) and in the live side panel from expanded (it is in already; the close button closes the panel).
   const sheet = page
-    .locator('dialog[open], .mo-editor-side-sheet')
+    .locator('dialog[open], .mo-editor-side-sheet:not([hidden])')
     .filter({ has: page.locator('textarea') })
     .last();
   await sheet.locator('textarea').fill('<iframe src="https://www.youtube.com/embed/abc" title="Clip"></iframe>');
@@ -56,7 +52,6 @@ async function checkCardBar(width, height = 800) {
   if (tools.bar.some((b) => b.height < 39.4 || b.width < 39.4)) problems.push(`${label}: a button of the card's bar is under 40 x 40 dp`);
   const small = await barSmallTargets(page, width < 600);
   if (small.length) problems.push(`${label}: a target of the card's bar is under 48 dp (${small})`);
-  // Remove is in the card's ⋮ at every width (from expanded the side sheet has none).
   if (!tools.names.includes('Remove')) problems.push(`${label}: the card's menu has no Remove (${tools.names})`);
   const rowNames = await page
     .locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')
@@ -66,7 +61,6 @@ async function checkCardBar(width, height = 800) {
     problems.push(`${label}: Move up or Hide is in the bar as well as in the action row (${tools.names})`);
   if (tools.names.filter((n) => n === 'More').length !== 1) problems.push(`${label}: the bar has no single ⋮ (${tools.names})`);
   if (phone) {
-    // Its settings are Block settings in the action row, and not on the bar or in the ⋮ again; the button opens the block's sheet.
     if (!rowNames.includes('Block settings') && !rowNames.includes('Edit'))
       problems.push(`${label}: the card's settings are not in the action row (${rowNames})`);
     if (tools.names.includes('Edit') || tools.names.includes('Block settings'))
@@ -75,13 +69,11 @@ async function checkCardBar(width, height = 800) {
     await page
       .waitForSelector('dialog[open] textarea', { timeout: 4000 })
       .catch(() => problems.push(`${label}: the gear did not open the block's sheet`));
-    // On a phone the sheet is a subpage: its back arrow leaves it.
     await cancelOf(page.locator('dialog[open]'))
       .click({ timeout: 3000 })
       .catch(() => {});
     await page.waitForTimeout(300);
   }
-  // Move up: the card goes above the text and stays selected, its tools on the bar.
   await pressMore(page, 'Move up', phone ? 'tap' : 'click');
   await page.waitForTimeout(500);
   const moved = await page.evaluate(() => {
@@ -97,7 +89,6 @@ async function checkCardBar(width, height = 800) {
   if (!moved.first) problems.push(`${label}: Move up in the ⋮ did not move the card above the text`);
   if (moved.pressed !== 1 || moved.group === 'Text tools')
     problems.push(`${label}: the moved card is not selected with its tools on the bar (${JSON.stringify(moved)})`);
-  // A tap in the text: the card is let go and the text tools are back.
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(500);
   const back = await page.evaluate(() => ({
@@ -111,7 +102,6 @@ async function checkCardBar(width, height = 800) {
   await page.close();
 }
 
-/** A block typed in place has its tools on the text's one bar (PR 2 of the contextual toolbar plan): with a List active the bar has the block's group (named by the block), Add above and Add below as 44 x 44 dp buttons, no floating bar anywhere, the block's own menu (Hide, Remove) in the ⋮ (never a second ⋮ on the card), Undo and Redo, no scrolling; the cursor back in the text brings the text tools back. */
 async function checkBlockBar(width, height = 800) {
   const phone = width < 600;
   const label = `${width}px block bar`;
@@ -140,14 +130,11 @@ async function checkBlockBar(width, height = 800) {
   if (bar.some((b) => b.height < 39.4 || b.width < 39.4)) problems.push(`${label}: a button of the block's bar is under 40 x 40 dp`);
   const small = await barSmallTargets(page, width < 600);
   if (small.length) problems.push(`${label}: a target of the block's bar is under 48 dp (${small})`);
-  // The List's tools in the owner's order (14 Nov), the bar's first and then the ⋮'s: Add below, Add above, Settings (Edit), Fill from a list, Move up, Move down;
-  // Undo, Redo, Insert block and the ⋮ close the bar, with no divider.
   const order = ['Add below', 'Add above', 'Edit'];
   const seen = names.filter((n) => order.includes(n));
   if (seen.join() !== order.filter((n) => seen.includes(n)).join())
     problems.push(`${label}: the block's tools read ${seen.join(', ')}, not in the order ${order.join(', ')}`);
   if (names.indexOf('Add below') > names.indexOf('Add above')) problems.push(`${label}: Add below does not come before Add above`);
-  // Move up, Move down and Hide are in the block's action row (blockRow.ts), never on the bar or in the ⋮ as well.
   const listRow = await page
     .locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
@@ -168,10 +155,8 @@ async function checkBlockBar(width, height = 800) {
   if (state.floating) problems.push(`${label}: a floating contextual menu is on the page`);
   if (state.handle) problems.push(`${label}: the card has a menu handle of its own`);
   if (state.scrolls || state.pageScrolls) problems.push(`${label}: the bar or the page scrolls sideways`);
-  // Undo on the bar works while the block is active.
   await pressTool(page, 'Undo', phone ? 'tap' : 'click');
   await page.waitForTimeout(200);
-  // The cursor back in the text: the text tools return.
   await page.click('.ProseMirror > p');
   await page.waitForTimeout(300);
   const back = await page.evaluate(() =>
@@ -182,13 +167,6 @@ async function checkBlockBar(width, height = 800) {
   await page.close();
 }
 
-/**
- * Selecting several rows (useSelection.ts, SelectionBar.tsx) on the pages list and in the notifications' sheet. At 375 with
- * touch: a press and hold selects, a tap adds without opening the row, unselecting all or Close ends it, a press that
- * moves does nothing, the count is announced, the bar's buttons are at least 44 px. At 1280 with a mouse: a mouse
- * press and hold does nothing, Space toggles, Shift+click adds a range, Ctrl+A selects all, Escape unselects (in the
- * sheet it does not close it), and a click on a row with nothing selected opens it.
- */
 async function checkSelection() {
   const seed = () =>
     localStorage.setItem(
@@ -206,8 +184,6 @@ async function checkSelection() {
       .first()
       .textContent();
   const checked = (page, scope) => page.locator(`${scope} [role=checkbox][aria-checked=true]`).count();
-  // The swapped top bar's select-all box (SelectionBar.tsx), with one row selected: indeterminate, 48 px, the bar never
-  // scrolls sideways; ticking selects all, unticking selects none and ends selecting, and the bar's buttons are 48 px.
   const barCheck = async (page, label, rows, stays) => {
     const box = page.getByRole('checkbox', { name: 'Select all' });
     if ((await box.count()) !== 1) return problems.push(`${label}: the top bar has no select-all checkbox`);
@@ -224,8 +200,6 @@ async function checkSelection() {
     }
     if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth))
       problems.push(`${label}: the page scrolls sideways while selecting`);
-    // While selecting, the top bar has only the selection's own actions (Close selection, Select all, Delete); the screen's
-    // History, the notifications' bell and the like are not drawn. The menu button, back arrow and logo at the start are navigation.
     const stray = await page.evaluate(() => {
       const visible = (el) => {
         const r = el.getBoundingClientRect();
@@ -304,7 +278,6 @@ async function checkSelection() {
       if (await checked(page, 'main')) problems.push(`${label}: Close selection does not unselect`);
       await hold(x0, y0);
       await barCheck(page, label, rows, false);
-      // Back leaves selecting first and stays on the list; a second Back leaves the list. Close left no step behind.
       await hold(x0, y0);
       await page.goBack();
       await page.waitForTimeout(400);
@@ -320,14 +293,12 @@ async function checkSelection() {
       await page.waitForTimeout(700);
       await page.mouse.up();
       await page.waitForTimeout(300);
-      // A mouse press and hold is a click (it follows the link), never a selection.
       if (await checked(page, 'main')) problems.push(`${label}: a mouse press and hold selected the row`);
       if ((await hash()) !== here) {
         await page.evaluate((h) => (location.hash = h), here);
         await page.waitForSelector('main a.mo-list__item-container');
         await page.waitForTimeout(500);
       }
-      // The list's header has no Select button: selecting starts from a row (Space on a focused row here).
       if (await page.getByRole('button', { name: 'Select', exact: true }).count())
         problems.push(`${label}: the header still has a Select button`);
       await rows.nth(0).focus();
@@ -357,20 +328,17 @@ async function checkSelection() {
       await page.waitForTimeout(300);
       if ((await hash()) === here) problems.push(`${label}: a click on a row with nothing selected does not open it`);
     }
-    // The notifications' sheet.
     await page.evaluate(() => (location.hash = '#'));
     await page
       .getByRole('button', { name: /^Notifications/ })
       .first()
       .click();
-    // Below 600 dp the notifications are a page (route notifications), from 600 dp a side sheet.
     const onPage = (page.viewportSize()?.width ?? 0) < 600;
     const sheet = onPage ? page.locator('main') : page.getByRole('dialog', { name: 'Notifications' });
     const scope = onPage ? 'main' : 'dialog';
     await sheet.waitFor();
     await page.waitForTimeout(600);
     const items = sheet.locator('[role=checkbox], .mo-list__item-container', { hasText: /Selection check/ });
-    // "Clear" is a text button (lowest emphasis); "Delete selected", shown while some are selected, is an outlined error button.
     const buttonKind = async (name, what, kind, error) => {
       const button = page.getByRole('button', { name }).first();
       const cls = (await button.count()) ? ((await button.getAttribute('class')) ?? '') : '';
@@ -394,7 +362,6 @@ async function checkSelection() {
       await page.waitForTimeout(300);
       if (!/^2 selected$/.test((await count(page)) ?? ''))
         problems.push(`${label}: the notifications' count is not announced ("2 selected")`);
-      // On a phone the delete is the top bar's icon button; the outlined one is in the dialog (below).
       await page.getByRole('button', { name: 'Close selection' }).click();
       if (await checked(page, scope)) problems.push(`${label}: Cancel does not unselect the notifications`);
     } else {
@@ -415,10 +382,6 @@ async function checkSelection() {
   }
 }
 
-/** A long press and drag across rows (useLongPress onDrag, useSelection drag): at 375 with real touch events, a finger held for the long press
- * and dragged over more rows selects each row it passes without the page scrolling under it, held near the bottom of the screen it scrolls the
- * list by itself and goes on selecting, and a finger that moves before the hold scrolls the page and selects nothing. A mouse drag selects
- * nothing. */
 async function checkDragSelect() {
   const label = 'drag select 375';
   const page = await browser.newPage({ viewport: { width: 375, height: 560 }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -444,7 +407,6 @@ async function checkDragSelect() {
   };
   const at0 = await scrollTop();
   const [x0, y0] = await centre(0);
-  // A swipe at once scrolls the page and selects nothing.
   await send('touchStart', x0, y0 + 200);
   for (let i = 1; i <= 8; i++) {
     await send('touchMove', x0, y0 + 200 - i * 20);
@@ -460,7 +422,6 @@ async function checkDragSelect() {
     document.querySelector('main')?.scrollTo?.(0, 0);
   });
   await page.waitForTimeout(300);
-  // Hold, then drag over the next two rows.
   const [x1, y1] = await centre(0);
   const [, y2] = await centre(2);
   const before = await scrollTop();
@@ -477,7 +438,6 @@ async function checkDragSelect() {
   if ((await scrollTop()) !== before) problems.push(`${label}: the page scrolled under the finger during the drag`);
   await page.getByRole('button', { name: 'Close selection' }).click();
   await page.waitForTimeout(300);
-  // Held near the bottom edge: the list scrolls by itself and goes on selecting.
   const [x3, y3] = await centre(0);
   await send('touchStart', x3, y3);
   await page.waitForTimeout(650);
@@ -496,9 +456,6 @@ async function checkDragSelect() {
   await page.close();
 }
 
-/** Two-finger touch (useLongPress, longPressRules.mjs secondFinger): at 375 with real touch events, a second finger put down on a row while the
- * first rests on it selects it at once (well before the 500 ms hold) and opens nothing; a second finger on another row selects nothing; a
- * second finger after the first has moved away selects nothing. */
 async function checkTwoFinger() {
   const label = 'two-finger select 375';
   const page = await browser.newPage({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true, locale: 'en-US' });
@@ -523,7 +480,6 @@ async function checkTwoFinger() {
   };
   const [x0, y0] = await centre(0);
   const [x1, y1] = await centre(1);
-  // Both fingers on the first row.
   await touch('touchStart', [{ x: x0, y: y0, id: 0 }]);
   await page.waitForTimeout(100);
   await touch('touchStart', [
@@ -540,7 +496,6 @@ async function checkTwoFinger() {
     await close.click();
     await page.waitForTimeout(300);
   }
-  // The second finger on another row.
   await touch('touchStart', [{ x: x0, y: y0, id: 0 }]);
   await page.waitForTimeout(100);
   await touch('touchStart', [
@@ -559,8 +514,6 @@ async function checkTwoFinger() {
   await page.close();
 }
 
-/** The opacity of the handle of the block at `index`, read once it is `want` and no transition runs on it (the handle fades): the wait is for that condition, never a
- * fixed time and never two equal reads, which a stalled frame also gives. After 3 s it returns what the handle shows, so the caller reports it. */
 async function handleOpacity(page, index, want) {
   await page
     .waitForFunction(
@@ -578,8 +531,6 @@ async function handleOpacity(page, index, want) {
     .evaluate((el) => getComputedStyle(el).opacity);
 }
 
-/** Dragging a block by its handle (blockHandle in MarkdownEditor.tsx): every block has a handle at its top left corner, at least 48 px, shown on the active block (not on one a mouse only points at, where it would cover the first item); dragging it above the block before moves the block there (the order in the text changes), a tap on it
- * does nothing. A touch drag is made with real touch events. */
 async function checkBlockDrag(width) {
   const label = `block drag ${width}`;
   const phone = width < 600;
@@ -595,9 +546,7 @@ async function checkBlockDrag(width) {
   const insert = (hint, count, at) => insertBlock(page, hint, count, at);
   await insert('Show the steps in order.', 1, 0);
   await newLineUnder(page, 'Hello');
-  // The new block lands above the first one (the cursor is in the line under 'Hello'), and its action row has opened (it moves the handle and the blocks below).
   await insert('Show text and images in a list.', 2, 0);
-  // Away from any block's row, so no bar or keyboard is in the way.
   const names = () => page.locator('.ProseMirror .mo-site-block-card').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   const before = await names();
   const handles = page.locator('.ProseMirror .mo-site-block-handle');
@@ -608,7 +557,6 @@ async function checkBlockDrag(width) {
   }
   const box = (i) => handles.nth(i).boundingBox();
   const first = await box(0);
-  // The handle is M3's small icon button (batch 9): drawn 40 dp, with a target of the part's own size (48 dp), as an icon button's.
   if (first.width < 39.4 || first.height < 39.4)
     problems.push(`${label}: a handle is smaller than 40 x 40 (${first.width}x${first.height})`);
   const hit = await handles.first().evaluate((h) => {
@@ -620,17 +568,14 @@ async function checkBlockDrag(width) {
     problems.push(`${label}: a handle's target is ${hit.w}x${hit.h}, under ${Math.round(need + 0.6)} x ${Math.round(need + 0.6)}`);
   const opacity = (want) => handleOpacity(page, 1, want);
   if (phone) {
-    // A touch sees a handle only on the active block (it is the end of the block's row); go into the second block first.
     if ((await opacity('0')) !== '0') problems.push(`${label}: a touch sees the handle of a block that is not active`);
     const field = page.locator('.ProseMirror .mo-site-block').nth(1).locator('.mo-editor-inline-list-row [data-field]').first();
-    // The tap may land while the page still moves (a row opening or closing): tap again until the block is active (the wait is for its handle to show).
     for (let tries = 0; tries < 3; tries++) {
       await field.tap({ position: { x: 8, y: 8 } });
       if ((await opacity('1')) === '1') break;
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a touch does not see the handle of the active block`);
   } else {
-    // A mouse pointing at a block shows the row's buttons over its top but not the handle (at the block's left it would cover the first item): the handle is there once the block is active.
     await page.mouse.move(5, 5);
     await page.waitForTimeout(400);
     if ((await opacity('0')) !== '0') problems.push(`${label}: a mouse sees a handle before the block is active`);
@@ -646,20 +591,17 @@ async function checkBlockDrag(width) {
     }
     if ((await opacity('1')) !== '1') problems.push(`${label}: a mouse does not see the handle of the active block`);
   }
-  // A tap on the handle moves nothing.
   const second = await box(1);
   let [sx, sy] = [second.x + second.width / 2, second.y + second.height / 2];
   if (phone) await page.touchscreen.tap(sx, sy);
   else await page.mouse.click(sx, sy);
   await page.waitForTimeout(300);
   if ((await names()).join() !== before.join()) problems.push(`${label}: a tap on the handle moved the block`);
-  // A tap lets the block that was active go and its action row closes, so the page settles: the handle is where it is now, as a person sees it.
   await page.waitForTimeout(900);
   {
     const now = await box(1);
     [sx, sy] = [now.x + now.width / 2, now.y + now.height / 2];
   }
-  // Drag the second block's handle up over the first block.
   const target = await page.locator('.ProseMirror .mo-site-block').first().boundingBox();
   const ty = target.y + 8;
   if (phone) {
@@ -693,13 +635,8 @@ async function checkBlockDrag(width) {
   await page.close();
 }
 
-/** The drag handle is in the top left corner of every block's frame (owner, 16 Nov): with the block active, on the demo's Blocks page, for each type of block, its box is at least
- * 48 by 48, inside the frame and the editor's visible width, in the frame's left half and in its top row, and it overlaps neither the action row's buttons, nor the selection
- * mark (whose own 48 target is centred on the corner), nor the block's content (the row is its own height above it). */
 async function checkBlockHandleCorner(width) {
   const label = `block handle corner ${width}`;
-  // The starter has no Blocks pages of its own: its blocks are the ones the check of the demo measures. The demo's Blocks are a page for each
-  // component or special block (blocks-<name>.md), so the kinds of block are collected from every one of them.
   const pagesDir = join(ROOT, 'src/content/pages');
   const files = existsSync(pagesDir)
     ? readdirSync(pagesDir)
@@ -720,20 +657,17 @@ async function checkBlockHandleCorner(width) {
     for (let i = 0; i < count; i++) {
       const block = blocks.nth(i);
       const card = block.locator(':scope > .mo-site-block-card');
-      // The kind of block, not its place: blocks of one kind are numbered (`Image grid 2 of 3`), the base name is the kind.
       const name = await card.evaluate((el) => {
         const named = el.querySelector(':scope > .mo-site-block-card-button') ?? el;
         return named.dataset.base ?? named.getAttribute('aria-label');
       });
       if (seen.has(name)) continue;
       seen.add(name);
-      // The cursor is out of every block first, as the other units do: the block before lets go of its row, and the page settles.
       await page.locator('.ProseMirror > p').first().click();
       await page
         .waitForFunction(() => !document.querySelector('.ProseMirror .mo-site-block-has-row'), null, { timeout: 8000 })
         .catch(() => {});
       await block.scrollIntoViewIfNeeded();
-      // Activate it with a tap or click inside it; the wait is for its row to be open (the state itself, no fixed time).
       const open = () =>
         page
           .waitForFunction(
@@ -749,7 +683,6 @@ async function checkBlockHandleCorner(width) {
             () => false,
           );
       let active = false;
-      // The first way that works: a click in a field, the focus put on a field (a field a click cannot reach), then a click in the block's preview.
       const focusField = card.locator('textarea, [contenteditable="true"]').first();
       for (const selector of [
         '[data-field]:visible',
@@ -760,7 +693,6 @@ async function checkBlockHandleCorner(width) {
         'corner',
       ]) {
         if (selector === 'corner') {
-          // The frame's bottom right padding, where nothing of the block is.
           const frame = await card.boundingBox();
           if (frame)
             await (phone
@@ -786,17 +718,14 @@ async function checkBlockHandleCorner(width) {
         );
         continue;
       }
-      // A block that opens its settings beside the page narrows the frame: close that sheet first (the block stays active), as the frame is measured at the page's own width.
       const closer = page.getByRole('button', { name: 'Close', exact: true }).first();
       if (await closer.isVisible().catch(() => false)) {
         await closer.click();
-        // Closing it may let the block go: the focus goes back to its field.
         if (!(await open()) && (await focusField.count())) {
           await focusField.focus({ timeout: 3000 }).catch(() => {});
           await open();
         }
       }
-      // A tap on a block that is only a preview (a list of the site) also selects it: Escape lets the selection go, and the block stays active.
       if (await page.locator('.ProseMirror .mo-site-block-marks').count()) {
         await page.keyboard.press('Escape');
         await page
@@ -804,7 +733,6 @@ async function checkBlockHandleCorner(width) {
           .catch(() => {});
         await open();
       }
-      // The handle fades in with the row: measured once it is shown and no animation runs on it or on the row.
       await block
         .evaluate(
           (el) =>
@@ -850,7 +778,6 @@ async function checkBlockHandleCorner(width) {
       if (!m.handle) problems.push(`${at}: no handle`);
       else {
         if (m.handle.w < 39.4 || m.handle.h < 39.4) problems.push(`${at}: the handle is ${m.handle.w}x${m.handle.h}, under 40x40`);
-        // Its target is 48 dp, as an icon button's.
         const need = 47.4;
         if (!(m.handle.tw >= need) || !(m.handle.th >= need))
           problems.push(
@@ -871,8 +798,6 @@ async function checkBlockHandleCorner(width) {
   if (seen.size < 8) problems.push(`${label}: only ${seen.size} kinds of block were measured`);
 }
 
-// Moving the selected blocks together: Move up and Move down on the bar are disabled with their reason while the blocks are not next to each other, every
-// handle is disabled (and drags nothing) while several are selected, next to each other they move together and stay selected, and Shift+Arrow extends.
 async function checkBlockMove(width) {
   const label = `block move ${width}`;
   const phone = width < 600;
@@ -887,7 +812,6 @@ async function checkBlockMove(width) {
   await page.waitForTimeout(300);
   const hints = ['Show the steps in order.', 'Show text and images in a list.', 'Show the steps in order.'];
   for (const [n, hint] of hints.entries()) {
-    // Each new block lands above the ones before it (the cursor is in the line under 'Hello'); the check goes on once it is the active one.
     await insertBlock(page, hint, n + 1, 0);
     await newLineUnder(page, 'Hello');
   }
@@ -897,7 +821,6 @@ async function checkBlockMove(width) {
     await page.close();
     return;
   }
-  // A block is told by its name without its place: blocks of one kind are numbered (`Steps 1 of 2`) by where they are, so a move renumbers them.
   const names = () =>
     page.locator('.ProseMirror .mo-site-block-handle').evaluateAll((els) =>
       els.map((e) => {
@@ -906,7 +829,6 @@ async function checkBlockMove(width) {
       }),
     );
   const selected = () => page.locator('.ProseMirror .mo-site-block-selected').count();
-  // On a phone the bar has no room for them: they are then in the ⋮ (barOrMore).
   const up = barOrMore(page, 'Move up');
   const down = barOrMore(page, 'Move down');
   const centre = async (loc) => {
@@ -919,15 +841,12 @@ async function checkBlockMove(width) {
       const [x, y] = await centre(loc);
       await page.touchscreen.tap(x, y);
     } else {
-      // A click on the block (checkBlockSelect checks the pointer's own geometry; here the third block can sit under the save bar).
       await loc.dispatchEvent('click');
     }
     await page.waitForTimeout(400);
   };
   const before = await names();
-  // Select the first block (a long press on its handle on a phone, the mark with a mouse), then the third.
   if (phone) {
-    // The handle is the end of the active block's row: go into the first block (a tap on another block first closes the active one's row), then press its handle.
     const handle0 = blocks.nth(0).locator('.mo-site-block-handle');
     for (let tries = 0; tries < 3; tries++) {
       await blocks
@@ -958,7 +877,6 @@ async function checkBlockMove(width) {
       continue;
     }
     if (!(await button.first().isDisabled())) problems.push(`${label}: ${name} is not disabled for blocks that are apart`);
-    // In the ⋮ the disabled row is M3's disabled menu item, which prints no reason: only a tool on the bar carries it.
     if (!(await page.locator('.mo-editor-tools').getByRole('button', { name }).count())) continue;
     const reason = await button.first().getAttribute('aria-description');
     if (!/next to each other/.test(reason ?? '')) problems.push(`${label}: ${name} has no reason ("${reason}")`);
@@ -976,7 +894,6 @@ async function checkBlockMove(width) {
     );
   if (handles.some(([off, why, tab, display]) => !off || !/Drag is off/.test(why ?? '') || tab !== '-1' || display === 'none'))
     problems.push(`${label}: not every handle is shown disabled with its reason (${JSON.stringify(handles)})`);
-  // A drag on a disabled handle moves nothing.
   const [dx, dy] = await centre(blocks.nth(0).locator('.mo-site-block-handle'));
   if (!phone) {
     await page.mouse.move(dx, dy);
@@ -986,7 +903,6 @@ async function checkBlockMove(width) {
     await page.waitForTimeout(400);
     if (JSON.stringify(await names()) !== JSON.stringify(before)) problems.push(`${label}: a disabled handle moved a block`);
   }
-  // Take the third off: the first two are next to each other and move down together.
   await tap(blocks.nth(2));
   await tap(blocks.nth(1));
   if ((await selected()) !== 2) problems.push(`${label}: first two blocks are not selected (${await selected()})`);
@@ -1029,10 +945,8 @@ async function checkBlockMove(width) {
     if (JSON.stringify(await names()) !== JSON.stringify(before)) problems.push(`${label}: Move up did not bring the order back`);
   }
   if (!phone) {
-    // Shift+Arrow extends from the focused card.
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
-    // A card typed in place takes no focus itself (its rows do), so the check gives it one; a card that is a button has it already.
     await blocks
       .nth(0)
       .locator('.mo-site-block-card')
@@ -1049,10 +963,6 @@ async function checkBlockMove(width) {
   await page.close();
 }
 
-/** Selecting several blocks of a page (blockSelectable and selectionBar in MarkdownEditor.tsx): a long press on a block's handle (touch) or a click on the mark of the block
- * pointed at (mouse) selects it; the text is then read-only and every block shows its mark; a tap or click on another block adds it without opening it; the bar
- * has the count with a cross first and Hide, Remove and Select all in its `⋮` (Duplicate only with one block selected); Remove asks first; Hide hides all selected;
- * Escape or the cross ends it. */
 async function checkBlockSelect(width) {
   const label = `block select ${width}`;
   const phone = width < 600;
@@ -1066,12 +976,9 @@ async function checkBlockSelect(width) {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
   for (const [n, hint] of ['Show the steps in order.', 'Show text and images in a list.'].entries()) {
-    // Each new block lands above the ones before it; go on once it is the active one (insertBlock).
     await insertBlock(page, hint, n + 1, 0);
-    // Away from the rows, so the next block goes after this one.
     await newLineUnder(page, 'Hello');
   }
-  // The row of the block just left closes with the page scrolling to keep the blocks in place: measure after it has settled.
   await page.waitForTimeout(900);
   const blocks = page.locator('.ProseMirror .mo-site-block');
   if ((await blocks.count()) < 2) {
@@ -1096,7 +1003,6 @@ async function checkBlockSelect(width) {
   };
   const handle0 = blocks.nth(0).locator('.mo-site-block-handle');
   if (phone) {
-    // The handle is the end of the active block's row: go into the first block (a tap on another block first closes the active one's row), then press its handle.
     for (let tries = 0; tries < 3 && (await handleOpacity(page, 0, '1')) !== '1'; tries++)
       await blocks
         .nth(0)
@@ -1126,7 +1032,6 @@ async function checkBlockSelect(width) {
     problems.push(`${label}: the text is not read-only while a block is selected`);
   const marks = await page.locator('.ProseMirror .mo-site-block-mark').evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
   if (marks.some((o) => o !== '1')) problems.push(`${label}: not every block shows its mark once one is selected`);
-  // Another block, added by a tap or a click on it.
   const [sx, sy] = await centre(blocks.nth(1));
   if (phone) await page.touchscreen.tap(sx, sy);
   else await page.mouse.click(sx, sy);
@@ -1134,7 +1039,6 @@ async function checkBlockSelect(width) {
   if ((await selected()) !== 2) problems.push(`${label}: a tap on a second block does not add it (${await selected()})`);
   if ((await sheetOpen()) || (await hash()) !== here) problems.push(`${label}: a tap on a block opened it while blocks were selected`);
   if (!/^2 blocks selected$/.test((await status()) ?? '')) problems.push(`${label}: the count is not announced ("2 blocks selected")`);
-  // The ⋮ menu: Hide, Remove and Select all, and no Duplicate with two.
   await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
   await page.waitForTimeout(300);
   const rows = await page.locator('[role=menu] [role^=menuitem]').allTextContents();
@@ -1142,7 +1046,6 @@ async function checkBlockSelect(width) {
   for (const name of ['Hide', 'Remove', 'Select all'])
     if (!clean.includes(name)) problems.push(`${label}: the bar's menu has no "${name}" (${clean.join(', ')})`);
   if (clean.includes('Duplicate')) problems.push(`${label}: Duplicate is offered with two blocks selected`);
-  // Remove asks first (and Escape leaves the blocks as they are).
   await page
     .locator('[role=menu] [role^=menuitem]', { hasText: /^Remove$/ })
     .first()
@@ -1154,7 +1057,6 @@ async function checkBlockSelect(width) {
   await page.waitForTimeout(400);
   if ((await blocks.count()) !== 2) problems.push(`${label}: Escape on the question removed a block`);
   if ((await selected()) !== 2) problems.push(`${label}: cancelling the question changed the selection (${await selected()})`);
-  // Hide hides every selected block.
   await page.locator('.mo-editor-tools [aria-label="More"]:visible').first().click();
   await page.waitForTimeout(300);
   await page
@@ -1165,7 +1067,6 @@ async function checkBlockSelect(width) {
   if ((await page.locator('.ProseMirror .mo-site-block-hidden').count()) !== 2)
     problems.push(`${label}: Hide did not hide both selected blocks`);
   if ((await selected()) !== 2) problems.push(`${label}: Hide ended the selection (${await selected()})`);
-  // The cross ends it; the text can be written in again.
   await countButton.click();
   await page.waitForTimeout(400);
   if (await selected()) problems.push(`${label}: the cross does not clear the selection`);
@@ -1174,8 +1075,6 @@ async function checkBlockSelect(width) {
   await page.close();
 }
 
-/** The selection checkbox of a list row (theme ListItem): hover shows one box, all show once one is selected, a touch shows none
- * before that; 48 x 48; a tap on what leads the row selects it (touch); the selected row has the selected surface and corner. */
 async function checkSelectionBox() {
   const seed = () =>
     localStorage.setItem(
@@ -1218,7 +1117,6 @@ async function checkSelectionBox() {
       return rows.nth(i).boundingBox();
     };
     if (await visible(page)) problems.push(`${label}: a selection box shows before anything is pointed at or selected`);
-    // Each row with something leading it has its box after the text; each text-only row, before it.
     const slots = await page.evaluate(() =>
       [...document.querySelectorAll('main .mo-list__item-selectable')].every((r) => {
         const box = r.querySelector(':scope > .mo-list__item-select-box');
@@ -1244,7 +1142,6 @@ async function checkSelectionBox() {
       await rows.nth(1).scrollIntoViewIfNeeded();
       const rb = await rows.nth(1).boundingBox();
       if (hasLead) {
-        // A tap on what leads a row starts selecting and opens nothing; its target is at least 48 x 48.
         const lb = await rows.nth(1).locator(':scope > .mo-list__item-leading').boundingBox();
         const cx = lb.x + lb.width / 2;
         const cy = lb.y + lb.height / 2;
@@ -1258,7 +1155,6 @@ async function checkSelectionBox() {
         if (!reach) problems.push(`${label}: what leads a row is not a 48 x 48 target`);
         await page.touchscreen.tap(cx, cy);
       } else {
-        // A text-only row has nothing to tap: the press and hold selects it.
         const cdp = await page.context().newCDPSession(page);
         const x = rb.x + rb.width / 2;
         const y = rb.y + rb.height / 2;
@@ -1284,7 +1180,6 @@ async function checkSelectionBox() {
       if ((await rows.nth(1).getAttribute('aria-checked')) !== 'true')
         problems.push(`${label}: a click on the box does not select the row`);
     }
-    // Once one is selected every row shows its box, 48 x 48, and the selected row has the surface, the 16 px corner and a checked box.
     if (!touch) await page.mouse.move(0, 0);
     await page.waitForTimeout(250);
     if ((await visible(page)) !== n) problems.push(`${label}: after one is selected ${await visible(page)} of ${n} rows show their box`);
@@ -1296,10 +1191,8 @@ async function checkSelectionBox() {
         }).length,
     );
     if (small) problems.push(`${label}: ${small} selection boxes are smaller than 48 x 48`);
-    // The surface and the corner change with the theme's motion: measured when it has finished.
     await page.waitForTimeout(900);
     const look = await rows.nth(1).evaluate((r) => {
-      // The surface and the corner are the row's own, or its <li>'s in a segmented list.
       const own = r.closest('.mo-list__segmented > li') ?? r;
       const segmented = own !== r;
       const probe = document.createElement('div');
@@ -1327,7 +1220,6 @@ async function checkSelectionBox() {
     if (!look.checked) problems.push(`${label}: a selected row's box is not checked`);
     const leadAfter = await leadHtml();
     if (leadAfter !== leadBefore) problems.push(`${label}: what leads a row changed when it was selected`);
-    // A click on a row while selecting toggles it, and opens nothing.
     const b2 = await rowOf(2);
     if (touch) await page.touchscreen.tap(b2.x + b2.width / 2, b2.y + b2.height / 2);
     else await page.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2);
@@ -1336,7 +1228,6 @@ async function checkSelectionBox() {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (overflow) problems.push(`${label}: the page scrolls sideways while selecting`);
     await page.keyboard.press('Escape');
-    // A row with an icon (the notifications): the box trailing; a tap on the icon starts selecting (touch); one box on hover.
     await page.evaluate(() => (location.hash = '#'));
     await page
       .getByRole('button', { name: /^Notifications/ })
@@ -1377,9 +1268,6 @@ async function checkSelectionBox() {
   }
 }
 
-/** A new block takes its first row once the insert dialog has closed (MarkdownEditor.tsx, startAt: its `close` event), however late that is: the dialog's close is held
- * back by 3 s here (twice the 1.5 s the editor once gave up after), and the new block must still become the active one, with the cursor in its first row, and not
- * before the dialog is gone (the button that opened the dialog gets the focus back at the close). */
 async function checkInsertDialogClosesLate(width) {
   const label = `insert, dialog closes late ${width}`;
   const phone = width < 600;
@@ -1398,7 +1286,6 @@ async function checkInsertDialogClosesLate(width) {
       setTimeout(() => close.apply(this, args), 3000);
     };
   });
-  // insertBlock waits until the new block is the only one with a row and that row is active.
   await insertBlock(page, 'Show the steps in order.', 1, 0);
   if (await page.evaluate(() => !!document.querySelector('dialog[open]')))
     problems.push(`${label}: the new block took its row while the insert dialog was still open`);
@@ -1407,8 +1294,6 @@ async function checkInsertDialogClosesLate(width) {
   await page.close();
 }
 
-// A tap on an image of the Image grid opens that image's sheet and makes the block the active one, so its row is there however many images fill the block
-// (the other check taps the middle of a block, which is a gap only while the grid is small).
 async function checkImageGridTap(width) {
   const label = `image grid tap ${width}`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-image-grid.md')))
@@ -1433,10 +1318,6 @@ async function checkImageGridTap(width) {
   await page.close();
 }
 
-/** A swipe that starts outside the block being typed in is not held back: that touch closes the open row and the block's action row (blockRow.ts),
- * and the page had been scrolled back by what the closing moved on every frame (`hold`), cancelling the finger, so it stuck and jumped up and down.
- * On a phone, on the demo's Lists page: a row of a List - Expand is opened, a slow swipe starts below the block, and while the finger is down the page
- * must follow it (scroll down as the finger goes up) with no frame that scrolls it back by more than the closing moved it. */
 async function checkRowSwipeScrolls(width = 375) {
   const label = `${width}px swipe after a row was opened`;
   if (!existsSync(join(ROOT, 'src/content/pages/blocks-lists.md')))
@@ -1451,7 +1332,6 @@ async function checkRowSwipeScrolls(width = 375) {
   await page.waitForTimeout(500);
   await rows.first().tap();
   await page.waitForTimeout(800);
-  // The block's end is brought to the middle of the screen, so a swipe can start below it (outside the block).
   const below = await page.evaluate(async () => {
     const block = document.activeElement?.closest('.mo-site-block-card');
     if (!block) return null;
@@ -1476,8 +1356,6 @@ async function checkRowSwipeScrolls(width = 375) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(600);
   const ys = (await page.evaluate(() => window.__ys)).slice(0, down);
-  // Frames where the page went back up although the finger only moves up, after the first (the closing may move it once).
-  // The closing may move the page once before the finger has moved it (the row is shorter); from the moment it rises with the finger, it never goes back.
   let back = 0;
   let low = ys[0];
   let rising = false;
@@ -1494,6 +1372,164 @@ async function checkRowSwipeScrolls(width = 375) {
   await page.close();
 }
 
+async function checkBlockRowMove() {
+  const label = '1280px block row move';
+  const file = 'src/content/pages/zz-row-move.md';
+  virtualFile(
+    file,
+    [
+      '---\ntitle: "Row move"\ndescription: "d"\n---\n\n# Row move\n\nIntro text.\n',
+      block('list', { items: [{ icon: 'call', title: 'Call', text: 'Now' }] }),
+      block('buttons', { items: [{ label: '', to: 'phone', kind: 'filled', icon: 'call' }] }),
+      block('expand', { items: [{ title: 'Why?', text: 'Because.' }] }),
+    ].join('\n\n'),
+  );
+  const kinds = { List: 'List', Buttons: 'Buttons', 'Expandable list': 'Expand' };
+  const open = async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1500 }, locale: 'en-US' });
+    page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+    const commits = [];
+    await openEditor(page, site);
+    await page.route('**/api/github/commit', (r) => {
+      commits.push(JSON.parse(r.request().postData() || '{}'));
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ commit: 'head', blobs: {} }) });
+    });
+    await page.route('**/api/autosave**', (r) =>
+      r.request().method() === 'GET'
+        ? r.fulfill({ status: 404, body: '' })
+        : r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'off' }) }),
+    );
+    await page.goto(`${site}/editor/#${file}`);
+    await page.waitForSelector('.ProseMirror .mo-site-block', { timeout: 30_000 });
+    await page.waitForTimeout(500);
+    return { page, commits };
+  };
+  const order = (page) =>
+    page.evaluate((kinds) => {
+      const top = [...document.querySelectorAll('.ProseMirror > *')].filter(
+        (e) => !e.matches('.ProseMirror-trailingBreak, .ProseMirror-gapcursor') && (e.matches('.mo-site-block') || e.textContent.trim()),
+      );
+      return top
+        .map((e) =>
+          e.matches('.mo-site-block')
+            ? (kinds[e.querySelector('[data-base]')?.dataset.base] ?? '?')
+            : e.tagName === 'H1'
+              ? 'H1'
+              : e.tagName === 'P'
+                ? 'Intro'
+                : e.tagName,
+        )
+        .join(' > ');
+    }, kinds);
+  const active = (page) =>
+    page.evaluate((kinds) => {
+      const hosts = [...document.querySelectorAll('.ProseMirror .mo-site-block-has-row')];
+      return hosts.length === 1 && hosts[0].querySelector('.mo-site-block-row:not(.mo-site-block-row-hover)')
+        ? (kinds[hosts[0].querySelector('[data-base]')?.dataset.base] ?? '?')
+        : `${hosts.length} rows`;
+    }, kinds);
+  const select = async (page, kind) => {
+    const target = page
+      .locator('.ProseMirror .mo-site-block')
+      .filter({ has: page.locator(`[data-base="${Object.keys(kinds).find((k) => kinds[k] === kind)}"]`) });
+    await target.scrollIntoViewIfNeeded();
+    await target.locator('[data-field]').first().click();
+    await page.waitForTimeout(600);
+  };
+  const press = async (page, dir, keyboard) => {
+    const button = page.locator(`.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="${dir}"]`);
+    if (keyboard) {
+      await button.focus();
+      await page.keyboard.press('Enter');
+    } else await button.click({ timeout: 5000 });
+    await page.waitForTimeout(700);
+  };
+  const walk = async (name, kind, dir, keyboard, expected, start) => {
+    const { page } = await open();
+    if ((await order(page)) !== start) problems.push(`${label}: ${name} starts as "${await order(page)}", not "${start}"`);
+    await select(page, kind);
+    for (const [n, want] of expected.entries()) {
+      try {
+        await press(page, dir, keyboard);
+      } catch {
+        problems.push(`${label}: ${name}, press ${n + 1}: ${kind} has no row to press (not selected, or Move ${dir} is gone)`);
+        break;
+      }
+      const got = await order(page);
+      if (got !== want) problems.push(`${label}: ${name}, press ${n + 1}: "${got}", not "${want}"`);
+      const who = await active(page);
+      if (who !== kind) problems.push(`${label}: ${name}, press ${n + 1}: ${kind} is not the selected block with its row (${who})`);
+    }
+    await page.close();
+  };
+  const start = 'H1 > Intro > List > Buttons > Expand';
+  await walk(
+    'Buttons up with the mouse',
+    'Buttons',
+    'up',
+    false,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Buttons > Intro > List > Expand'],
+    start,
+  );
+  await walk(
+    'Buttons up with the keyboard',
+    'Buttons',
+    'up',
+    true,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Buttons > Intro > List > Expand'],
+    start,
+  );
+  await walk(
+    'Expand up three times',
+    'Expand',
+    'up',
+    false,
+    ['H1 > Intro > List > Expand > Buttons', 'H1 > Intro > Expand > List > Buttons', 'H1 > Expand > Intro > List > Buttons'],
+    start,
+  );
+  await walk(
+    'List down with the mouse',
+    'List',
+    'down',
+    false,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Intro > Buttons > Expand > List'],
+    start,
+  );
+  await walk(
+    'List down with the keyboard',
+    'List',
+    'down',
+    true,
+    ['H1 > Intro > Buttons > List > Expand', 'H1 > Intro > Buttons > Expand > List'],
+    start,
+  );
+  const { page, commits } = await open();
+  await select(page, 'Buttons');
+  await press(page, 'up', false);
+  await press(page, 'up', false);
+  const up = page.locator('.mo-site-block-row:not(.mo-site-block-row-hover) [data-row="up"]');
+  if ((await up.getAttribute('aria-disabled', { timeout: 5000 }).catch(() => null)) !== 'true')
+    problems.push(`${label}: Move up is not disabled for the block under the H1`);
+  await up.dispatchEvent('click', undefined, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  const shown = await order(page);
+  if (shown !== 'H1 > Buttons > Intro > List > Expand')
+    problems.push(`${label}: a press of the disabled Move up moved the block ("${shown}")`);
+  await page.keyboard.press('Control+s');
+  for (let i = 0; i < 40 && !commits.length; i++) await page.waitForTimeout(200);
+  const saved = commits
+    .flatMap((c) => (c.changes ?? []).map((x) => Buffer.from(x.content ?? '', 'base64').toString('utf8')))
+    .find((text) => text.includes('Row move'));
+  const savedOrder = saved
+    ? [...saved.matchAll(/^# |^Intro text|data-block="(\w+)"/gm)]
+        .map((m) => (m[1] ? { list: 'List', buttons: 'Buttons', expand: 'Expand' }[m[1]] : m[0] === '# ' ? 'H1' : 'Intro'))
+        .join(' > ')
+    : '';
+  if (savedOrder !== shown) problems.push(`${label}: the saved order is "${savedOrder}", the one on the screen "${shown}"`);
+  await page.close();
+  removeVirtualFile(file);
+}
+
 export function register(unit) {
   for (const width of [375, 1280]) unit(`checkBlockBar ${width}`, () => checkBlockBar(width));
   for (const width of [375, 1280]) unit(`checkCardBar ${width}`, () => checkCardBar(width));
@@ -1507,5 +1543,6 @@ export function register(unit) {
   for (const w of [375, 1280]) unit(`checkBlockSelect ${w}`, () => checkBlockSelect(w));
   for (const w of [375, 1280]) unit(`checkInsertDialogClosesLate ${w}`, () => checkInsertDialogClosesLate(w));
   for (const w of [375, 1280]) unit(`checkBlockMove ${w}`, () => checkBlockMove(w));
+  unit('checkBlockRowMove 1280', () => checkBlockRowMove());
   unit('checkRowSwipeScrolls 375', () => checkRowSwipeScrolls(375));
 }

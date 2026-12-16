@@ -1,14 +1,5 @@
-// The live side sheet from expanded (BlockDialog.tsx, MarkdownEditor.tsx; spec 2026-11-14 one Save, 4.1 and 4.4): each change of a block's
-// fields is written to the block at once, and the sheet follows the block through Undo and Redo.
-// - sheetSteps(): which changes are one undo step. Changes to one text field while it has the focus are one step; a pick (a switch, a
-//   choice, an image) is a step of its own; leaving the sheet ends the step.
-// - stepOf(tr, step): marks a transaction with its step for the editor's history (closeHistory before a new one; one group id after).
-// - mapRange(range, mapping): where the block is after a change of the document, null when it is gone (its insert undone).
-// Depends on ProseMirror's history only; no React, no browser.
 import { closeHistory } from '@milkdown/kit/prose/history';
 
-// The history merges the transactions with one `composition` id into one step, however long apart they are. The view counts its own
-// compositions (typing with an input method) up from 1; the sheet's ids start far above them.
 let lastGroup = 2 ** 30;
 
 /** The undo steps of one open sheet.
@@ -18,14 +9,12 @@ export function sheetSteps() {
   let field = null;
   let group = 0;
   return {
-    /** Before a change: `field` is the text field it is typed in (any object that stands for it), null for a pick. fresh: it starts a new step. */
     change(at) {
       if (at && at === field) return { fresh: false, group };
       field = at ?? null;
       group = ++lastGroup;
       return { fresh: true, group };
     },
-    /** The focus has left the sheet, or it has closed: the next change is a new step. */
     end() {
       field = null;
     },

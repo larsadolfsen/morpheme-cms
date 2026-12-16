@@ -1,5 +1,3 @@
-// Tests for src/assistantsCall.ts: the requests for "Assistants" (/api/mcp/connections) and the text of a failure.
-// Run: node --test src/assistantsCall.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { callAssistants, lastUsedOf } from './assistantsCall.ts';

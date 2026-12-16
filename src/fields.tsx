@@ -1,7 +1,3 @@
-// The form fields of the editor, drawn from the field lists in collections.ts. Lists and groups
-// (object) hold other fields, so the deep front page is the same code as a price. A list of blocks
-// (a fixed page's sections) is a list whose items each have a `type` that gives their fields; it is
-// edited as a text with the sections as cards in it (SectionsField.tsx).
 import { createContext, Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLink,
@@ -68,33 +64,20 @@ import { shownLibraryAlt } from './imageAlt.mjs';
 import type { ImageItem } from './standard/imagegrid/view';
 import { snackbar } from '../lib/snackbar';
 
-/** A choice of a relation. `on`: where it is shown on the site (a promotion), for a field with `onPage`; `text`: what a
- * button that opens it says when it has no text of its own, or `as`: the target of the buttons (`buttonTargets`) whose
- * text it has (Opens.as). */
-/** A page or post may have its status, whether the menu links to it and its date, for the order and filters of the sheet
- * it is picked in (usePickTools). */
 export type Option = Pickable & { on?: { everywhere: boolean; pages: string[] }; text?: string; as?: string };
 export type { PageState } from './ui';
 
-/** The choices shown on a page (its address), or on every page when no page is edited (Field.onPage). */
 export const onThePage = (options: Option[], page?: string) =>
   options.filter((o) => !o.on || o.on.everywhere || (!!page && o.on.pages.includes(page)));
 
-// More choices than this, and the sheet with them has a search over them.
 const manyChoices = 10;
 
-// The rows of the site's lists (the standard blocks' and the apps', "Lister"), each as its file has it, by the list's
-// id, in their order: what a block shows from a list (an app's block from the app's own list).
 export type ListRows = Record<string, Record<string, unknown>[]>;
 
-// A testimonial as its file in src/data/testimonials/ has it (the quote's paragraphs separated by a
-// blank line), for the cards of the testimonial blocks.
 export type TestimonialRow = {
   slug: string;
   name: string;
-  /** Its image (optional), by the name. */
   image?: string;
-  /** The image's alternative text (none: decorative, as it is by the name). */
   alt?: string;
   context?: string;
   quote: string;
@@ -102,27 +85,16 @@ export type TestimonialRow = {
   frontPage: boolean;
 };
 
-// What fields need from the editor: the choices for relations, the lists' rows and the testimonials, and
-// images (the gallery, Media.tsx).
 export type FieldContext = {
   relations: Record<Relation, Option[]>;
   lists: ListRows;
   testimonials: TestimonialRow[];
-  /** The rest of the site, for the previews of the blocks (sitedata.ts). */
   site: SiteData;
-  /** The address of the page being edited (a relation with `onPage` offers what is shown there). */
   page?: string;
-  /** What the Library says of an image (its base alt text, or that it is decorative), by its address, for an alt text field's hint
-   * (Field.libraryText). */
   libraryAlt?: (src: string) => { alt?: string; decorative?: boolean } | undefined;
-  /** The images of Files with their records' tags, text, caption and credit, for the "Image grid" drawn in a text (BlockData.libraryImages). */
   libraryImages?: ImageItem[];
-  /** Asks for an image from the gallery or a new one (useMediaPicker); its address on the site. Also
-   * for a text (MarkdownEditor); without it, no image button. */
   pickImage?: () => Promise<string | null>;
-  /** The address of a field's page of its own (Field.page), by its name, in a form that has them (CompanyForm.tsx). */
   pageOf?: (field: string) => string;
-  /** The file of a standard page by its key (Edit.page), if it is there (standardFile.mjs). */
   standardFile?: (key: string) => string | undefined;
 };
 
@@ -130,32 +102,17 @@ export const Fields = createContext<FieldContext | null>(null);
 
 type Props = { field: Field; value: unknown; onChange: (value: unknown) => void };
 
-// Where a field is in what is edited: the names and item numbers to it joined with dots
-// ("items.0.title"), as problemAt in check.ts names the field a problem is about.
 const PathHere = createContext('');
 const joined = (base: string, name: string | number) => (base ? `${base}.${name}` : String(name));
 
-/** The field that keeps a form from being saved (problemAt in check.ts), when it was found (a new
- * number each time, so it is shown again on the next try), and how to stop showing it: the item of a
- * list it is in is opened, it is scrolled to and has the focus, and it shows Material 3's error state (the text field's own, or
- * the problem in error under a field with no box: FormField), until it is changed. Every form has it (useWrongField). */
 export type Wrong = { path: string; at: number; clear: () => void };
 export const WrongField = createContext<Wrong | null>(null);
 
-/** The page's Save found a problem in a block: told to the block's open sheet (BlockDialog), which marks its own field (useWrongField's `mark`) so the person sees which
- * one it is where the field is, as when the sheet's own Save stops there. */
 export const BLOCK_PROBLEM = 'morpheme:block-problem';
 
-/** A form that cannot be saved as it is: the reason as a message at the front (`say`, the form's
- * notify; also over a sheet) and the field marked (WrongField, which the form's fields are put
- * inside). `stop(problem)` does both and is true when there is a problem, so a save can end there:
- * `if (stop(problemAt(fields, values))) return;`. The same in every form. `open`: opens what the field is in (a folded
- * section, FoldSection in ui.tsx), in the same go, so the field is shown when it is scrolled to. */
 export function useWrongField(say: (text: string) => void, open?: (path: string) => void) {
   const [wrong, setWrong] = useState<{ path: string; at: number } | null>(null);
   const field = useMemo<Wrong | null>(() => wrong && { ...wrong, clear: () => setWrong(null) }, [wrong]);
-  // `problem` is the first problem, or all of them (problemsAt): with several, the message starts with how many ("3 problems. …"), and the
-  // first one's field is marked and gets the focus (3.3.1).
   const stop = (found: Problem | Problem[] | null) => {
     const all = Array.isArray(found) ? found : found ? [found] : [];
     const problem = all[0] ?? null;
@@ -163,7 +120,6 @@ export function useWrongField(say: (text: string) => void, open?: (path: string)
     if (problem) say(all.length > 1 ? `${t.common.problems(all.length)}. ${problem.text}` : problem.text);
     return !!problem;
   };
-  // Only the marking, for a form whose message was given elsewhere (the page's Save found the problem in a block whose sheet is open beside it).
   const mark = (problem: Problem | null) => {
     if (problem) open?.(problem.path);
     setWrong(problem && { path: problem.path, at: Date.now() });
@@ -171,24 +127,19 @@ export function useWrongField(say: (text: string) => void, open?: (path: string)
   return { field, stop, mark };
 }
 
-// A field marked when it keeps the form from being saved (WrongField): its path, the element to mark (`box`), and its
-// change, which ends the marking.
 function useMarked<T extends HTMLElement>(props: Props) {
   const path = joined(useContext(PathHere), props.field.name);
   const wrong = useContext(WrongField);
   const here = wrong?.path === path;
   const box = useRef<T>(null);
-  // Each try scrolls to the field and focuses it again; the error state itself is drawn by the field.
   useEffect(() => {
     const el = box.current;
     if (!el || !here) return;
     el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    // Focus goes to the first field that is wrong, so a screen reader says its name and its problem (3.3.1); the scroll above is the one that moves.
     el.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select, [contenteditable=true], [role=textbox], button')?.focus({
       preventScroll: true,
     });
   }, [here, wrong?.at]);
-  // A change in the marked field ends the marking.
   const onChange = (v: unknown) => {
     if (here) wrong.clear();
     props.onChange(v);
@@ -207,9 +158,6 @@ export function FieldInput(props: Props) {
   );
 }
 
-/** A post's title drawn in the text as the site draws it (.mo-page-title: the display role, as PostHeader.astro), written in place
- * and not in a field with its name on its edge. It grows with what is typed; Enter does not make a line. Marked as the other
- * fields are when it keeps the form from being saved (WrongField). */
 export function HeadTitle(props: Props) {
   const { box, onChange } = useMarked<HTMLDivElement>(props);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -236,15 +184,11 @@ export function HeadTitle(props: Props) {
   );
 }
 
-/** A post's top image drawn in the text as the site draws it (PostLayout.astro: wide, rounded by the theme's image radius,
- * 16:9 from the medium width): a tap on it changes it, and Remove (an image that is not required) takes it away. Without a
- * image, one box to tap. */
 export function HeadImage(props: Props) {
   const { box, onChange } = useMarked<HTMLDivElement>(props);
   const context = useContext(Fields)!;
   const { field } = props;
   const text = props.value == null ? '' : String(props.value);
-  // Only an address the section marker's validator accepts is drawn, rebuilt from the allowed characters (lib/section-marker.mjs).
   const drawn = text && isSafeImage(text) ? drawnAddress(shownAt(text), location.origin) : null;
   const pick = async () => {
     const src = await context.pickImage?.();
@@ -252,8 +196,6 @@ export function HeadImage(props: Props) {
   };
   return (
     <div ref={box} className="mo-editor-theme-picture-box">
-      {/* With an image the Change image button beside it does the same: this one is only a bigger target for a pointer, so a screen reader
-          gets one button, not two with one name (and the tab order is not longer). */}
       <button
         type="button"
         onClick={pick}
@@ -282,8 +224,6 @@ export function HeadImage(props: Props) {
   );
 }
 
-// The pages a field that picks a page (`relation` to pages) offers, in groups: with `fixed`, the fixed pages first,
-// without the ones that are also a page (Om mig).
 function pageGroups(field: Field, context: FieldContext, options = context.relations[field.to!]) {
   const fixed = field.fixed ? context.relations.fixed.filter((f) => !options.some((o) => o.value === f.value)) : [];
   return fixed.length
@@ -294,7 +234,6 @@ function pageGroups(field: Field, context: FieldContext, options = context.relat
     : [{ title: t.forms.pages, options }];
 }
 
-/** The sheet with the pages of a field that picks a page, open at once (a block typed in place, a row's link button). */
 export function FieldPageSheet({
   field,
   value,
@@ -320,9 +259,6 @@ export function FieldPageSheet({
   );
 }
 
-/** Fields that pick a page (`relation` to pages) as the rows of a list (Group), each with its name and the page picked,
- * that open the sheet with the pages, titled with its name and its hint under it (PageListItem): "Default pages"
- * (Part.rows). Marked as the other fields are (WrongField). */
 export function FieldRows({
   fields,
   value,
@@ -359,22 +295,13 @@ function FieldRow(props: Props) {
 
 function FieldControl({ field, value, onChange }: Props) {
   const context = useContext(Fields)!;
-  // A field of the form itself, not one in a group or a list (a field's page, Field.page).
   const own = useContext(PathHere) === field.name;
   const id = useId();
   const text = value == null ? '' : String(value);
-  // What is wrong with the value by the same checks Save makes (fieldProblem): the browser's own validity of a text, number
-  // or string field (setCustomValidity in the theme's text field, so the field is marked by `:user-invalid` once it has been
-  // worked in and is never wrong while Save passes), and the mark at once when Save stopped at this field (useWrongField).
   const wrongHere = useContext(WrongField)?.path === useContext(PathHere);
   const found = fieldProblem(field, value);
   const wrong: { invalid?: string; problem?: string } = { invalid: found?.line, problem: wrongHere ? found?.line : undefined };
-  // A phone number's country code (Field.phone), the last it had: kept when the number is emptied,
-  // and when it is picked before the number is typed.
   const [pickedCode, setPickedCode] = useState(() => (field.phone && text.trim() ? phoneParts(field, text)[0] : undefined));
-  // What a field to write or choose in says in itself, as the theme's text field does (its name on its edge, what it
-  // does or what is wrong under it, how much it should have at most); the other fields have their name over them.
-  // An alt text with no text of its own shows the Library's text for the image beside it, and says that it is used.
   const around = useContext(AroundHere);
   const imageName = [field.libraryText ?? []].flat().find((n) => String(around?.value?.[n] ?? '').trim());
   const library = imageName ? context.libraryAlt?.(String(around?.value?.[imageName] ?? '')) : undefined;
@@ -433,7 +360,6 @@ function FieldControl({ field, value, onChange }: Props) {
       inside = true;
       control = <DatePicker id={id} {...inField} value={text} onChange={onChange} />;
       break;
-    // A date and a time, "2026-03-01T12:00" (Danish time, as the phone or computer shows it).
     case 'datetime':
       inside = true;
       control = <DateTimeField id={id} {...inField} value={text} onChange={onChange} />;
@@ -454,12 +380,10 @@ function FieldControl({ field, value, onChange }: Props) {
       );
       break;
     case 'select': {
-      // Filled from a tool of the app's MCP server (Field.optionsFrom).
       if (field.optionsFrom)
         return (
           <ToolSelect field={{ ...field, optionsFrom: field.optionsFrom }} id={id} inField={inField} value={text} onChange={onChange} />
         );
-      // An option that needs a choice on the page (Field.options' onPage) only while there is one, or it is chosen.
       const colored = field.iconColor ? iconColorOptions(field, context.site.lowIconColors, text) : undefined;
       const offered = (colored?.options ?? field.options!).filter(
         (o) =>
@@ -467,7 +391,6 @@ function FieldControl({ field, value, onChange }: Props) {
           (!o.onPage || o.value === text || onThePage(context.relations[o.onPage] ?? [], context.page).length > 0),
       );
       if (field.locked) {
-        // The kind of an entry: what it is, not changed here (its hint under the label says more).
         const chosen = field.options!.find((o) => o.value === text) ?? (text ? undefined : field.options![0]);
         control = (
           <ShownValue id={id} icon={chosen?.icon}>
@@ -477,15 +400,12 @@ function FieldControl({ field, value, onChange }: Props) {
         break;
       }
       if (field.segments) {
-        // Without a value (saved before the field was there), its default, as the fields that depend on it have it (inUse).
         const shown = text || String(field.default ?? '');
-        // A look's sample on each row of the list (Field.sample), with the entry's own text (a button's).
         const sampleLabel = field.sample ? sampleTextOf(field.sample, around?.value, context) : undefined;
         const choices = field.sample
           ? offered.map((o) => ({ ...o, sample: choiceSample(field.sample!, o.value, { label: sampleLabel }) }))
           : offered;
         control = <ChoiceGroup label={field.label} value={shown} options={choices} dots={field.dots} labelHidden onChange={onChange} />;
-        // A saved icon color that is now below 3:1 on the page keeps its color; the field says so (not a block).
         if (colored?.low)
           control = (
             <>
@@ -496,17 +416,14 @@ function FieldControl({ field, value, onChange }: Props) {
         break;
       }
       if (field.cards) {
-        // As segments: without a value, its default.
         const shown = text || String(field.default ?? '');
         return <ChoiceCards label={field.label} hint={hintOf(field)} value={shown} options={offered} onChange={onChange} />;
       }
       if (field.icons) {
-        // The chosen icon, and all of them to tap (IconPicker).
         control = <IconField id={id} field={field} text={text} onChange={onChange} />;
         break;
       }
       {
-        // Not chosen ("None"), unless a choice is itself the empty value (the price card's "Book an appointment").
         const none = !field.required && !offered.some((o) => o.value === '');
         const options = none ? [{ value: '', label: t.forms.noChoice }, ...offered] : offered;
         inside = true;
@@ -523,7 +440,6 @@ function FieldControl({ field, value, onChange }: Props) {
             onChange={onChange}
           />
         );
-        // Narrow, at the start of its line (the status over a page's title).
         if (field.narrow) control = <div className="mo-editor-field-narrow">{control}</div>;
       }
       break;
@@ -531,7 +447,6 @@ function FieldControl({ field, value, onChange }: Props) {
     case 'relation': {
       const options = field.onPage ? onThePage(context.relations[field.to!] ?? [], context.page) : context.relations[field.to!];
       if (field.multiple) {
-        // With `fixed`, the fixed pages first (without the ones that are also a page), as below.
         const all =
           field.to === 'pages' && field.fixed
             ? [...context.relations.fixed.filter((f) => !options.some((o) => o.value === f.value)), ...options]
@@ -553,7 +468,6 @@ function FieldControl({ field, value, onChange }: Props) {
         );
         break;
       }
-      // A value that is not among the choices (a removed page) is still shown, so it is not lost silently.
       const missing = text && !options.some((o) => o.value === text);
       const choices = [
         ...(field.required ? [] : [{ value: '', label: t.forms.noChoice }]),
@@ -603,8 +517,6 @@ function FieldControl({ field, value, onChange }: Props) {
         );
         break;
       }
-      // A phone number: its country code in the button before it (PhoneField), the number in the field.
-      // Typed with a code before it (+46), the code goes to the button once it is one.
       const [code, number] = field.phone ? phoneParts(field, text) : ['', text];
       const shownCode = text.trim() ? code : (pickedCode ?? code);
       const full = (typed: string) => (field.phone ? phoneText(field, shownCode, typed) : typed);
@@ -622,8 +534,6 @@ function FieldControl({ field, value, onChange }: Props) {
             onChange(typed);
             if (field.phone && typed.trim()) setPickedCode(phoneParts(field, typed)[0]);
           }}
-          // A text with a form is checked once it is typed (without spaces around it), and a number
-          // in pairs is written so.
           onBlur={
             field.pattern || field.digitsInPairs || field.address
               ? () => {
@@ -670,12 +580,8 @@ function FieldControl({ field, value, onChange }: Props) {
   );
 }
 
-// The object the fields being shown are in (an item of a list: the object with the list), for a field
-// that depends on one there (inUse).
 const AroundHere = createContext<Around | undefined>(undefined);
 
-/** An object field's own fields without its group, whose heading is elsewhere (a section of Globals › Header: "Action
- * button"), at the object's path, so a wrong one is marked as it is in the group (WrongField). */
 export function ObjectFields({ field, value, onChange }: Props) {
   return (
     <PathHere.Provider value={joined(useContext(PathHere), field.name)}>
@@ -684,7 +590,6 @@ export function ObjectFields({ field, value, onChange }: Props) {
   );
 }
 
-// A select's options that need a choice next to it (Option.only) only while it is made, or the option is the chosen one.
 function offeredOf(field: Field, fields: Field[], value: Record<string, unknown>, around?: Around): Field {
   if (field.type !== 'select' || !field.options?.some((o) => o.only)) return field;
   const chosen = String(value[field.name] ?? '');
@@ -696,7 +601,6 @@ function offeredOf(field: Field, fields: Field[], value: Record<string, unknown>
   };
 }
 
-// The fields of an object, in order.
 export function FieldList({
   fields,
   value,
@@ -708,7 +612,6 @@ export function FieldList({
 }) {
   const around = useContext(AroundHere);
   const context = useContext(Fields);
-  // A switch over another field (Field.switchFor): On while that field has a value; On picks its first choice, Off empties it.
   const asSwitch = (f: Field) => {
     if (!f.switchFor) return { value: value[f.name], change: (v: unknown) => onChange({ ...value, [f.name]: v }) };
     const target = fields.find((x) => x.name === f.switchFor);
@@ -724,7 +627,6 @@ export function FieldList({
         .filter((f) => inUse(f, fields, value, around))
         .map((f) => (
           <Fragment key={f.name}>
-            {/* A heading over it and those after it (Field.heading), in the form only. */}
             {f.heading && (
               <div className="mo-editor-field-group-body">
                 <Label hint={f.heading.hint}>{f.heading.label}</Label>
@@ -737,7 +639,6 @@ export function FieldList({
   );
 }
 
-// Text with formatting, in the same editor as the pages (MarkdownEditor), saved as Markdown.
 function MarkdownField({ value, onChange }: { value: string; onChange: (v: unknown) => void }) {
   const editor = useRef<MarkdownHandle>(null);
   return (
@@ -753,9 +654,6 @@ function MarkdownField({ value, onChange }: { value: string; onChange: (v: unkno
   );
 }
 
-// The same with the blocks its template allows (Field.template: an image and "Buttons"), put in with "+"
-// as in a page's text, in the sheet of the blocks (BlockDialog.tsx) over the sheet or form the field is in. An image
-// only when the template has 'image', without a format or crop of its own.
 function MarkdownWithBlocks({ value, template, onChange }: { value: string; template: Template; onChange: (v: unknown) => void }) {
   const editor = useRef<MarkdownHandle>(null);
   const context = useContext(Fields)!;
@@ -784,12 +682,6 @@ function MarkdownWithBlocks({ value, template, onChange }: { value: string; temp
   );
 }
 
-// Several picked from a list (a post's categories, the posts on the front page): the picked ones as
-// pills like the filters in Files, a tap on one takes it away, and a last pill ("Add tag",
-// Field.add) opens a sheet from the bottom with all the choices, where a tap picks one or takes it
-// away again (the sheet stays open, so more can be picked). With many choices it has a search; at
-// the bottom, the link to make a new one (Field.edit, "Create a tag"). A picked value that is
-// not among the choices (a removed category) is still shown, so it is not lost.
 function MultiRelation({
   field,
   options,
@@ -830,9 +722,6 @@ function MultiRelation({
   );
 }
 
-// What is written under a field's name: its hint, or the one of the option chosen (`value`), and the
-// link to where it is edited instead (Field.edit). Several picked from a list have the link in their
-// sheet instead (MultiRelation).
 function hintOf(field: Field, value?: string): ReactNode {
   const edit = field.type === 'relation' && field.multiple ? undefined : field.edit;
   const hint = field.hint ?? field.options?.find((o) => o.value === value)?.hint;
@@ -846,10 +735,8 @@ function hintOf(field: Field, value?: string): ReactNode {
   );
 }
 
-/** Where an Edit link goes: the file of its standard page (Edit.page) when it is there, else `to`. */
 export const editTarget = (edit: Edit, context: FieldContext | null) => (edit.page && context?.standardFile?.(edit.page)) || edit.to;
 
-// A link to another screen of the editor, which asks first while something is unsaved.
 export function EditLink({ edit }: { edit: Edit }) {
   const to = editTarget(edit, useContext(Fields));
   return (
@@ -867,14 +754,12 @@ export function EditLink({ edit }: { edit: Edit }) {
 
 type Item = Record<string, unknown>;
 
-// An item's title in a list (Field.summary): its field's value, of several the first filled in.
 const summaryOf = (field: Field, item: unknown) =>
   [field.summary ?? []]
     .flat()
     .map((name) => String((item as Item)?.[name] ?? '').trim())
     .find(Boolean) ?? '';
 
-// A list of links (Field.links: LinkList.tsx), with the link whose address keeps the form from being saved (WrongField).
 function Links({ field, value, onChange }: Props) {
   const path = useContext(PathHere);
   const wrong = useContext(WrongField);
@@ -893,9 +778,6 @@ function Links({ field, value, onChange }: Props) {
   );
 }
 
-// A list of items, each opened to its fields. `add={false}` leaves out "Add …" below it, for a
-// list that is added to with "+" in the top bar: an item added at the end, here or there, is opened
-// and scrolled to. (The menu has its own, MenuList.)
 export function ListInput({
   field,
   value,
@@ -910,7 +792,6 @@ export function ListInput({
   const [open, setOpen] = useState<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const length = useRef(value.length);
-  // The item with the field that keeps it from being saved is opened (WrongField).
   const path = useContext(PathHere);
   const wrong = useContext(WrongField);
   useEffect(() => {
@@ -935,7 +816,6 @@ export function ListInput({
     setOpen(null);
   };
   const add = () => onChange([...value, newItem(field)]);
-  // A list of pages, posts …: each by its name.
   const context = useContext(Fields);
   const named = field.field?.type === 'relation' ? context?.relations[field.field.to!] : undefined;
   const title = (item: unknown, i: number) =>
@@ -977,7 +857,6 @@ export function ListInput({
           </FoldItem>
         ))}
       </FoldList>
-      {/* No more than `maxItems` (the action bar's two buttons). */}
       {canAdd && !(field.maxItems !== undefined && value.length >= field.maxItems) && (
         <Button kind="text" icon={materialIcon('add')} className="mo-editor-field-add" onClick={add}>
           {t.forms.addOne(field.singular ?? t.forms.item)}
@@ -989,12 +868,6 @@ export function ListInput({
 
 const capitalFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// The menu (DataForm.tsx): the items as rows in a list like the editor's other lists (listClass,
-// ListItem), and the items under one (its list field, the submenu) indented along a line, shown with
-// the arrow at the right. An item's text and page are changed in a sheet from the bottom,
-// opened with a tap on it or the pencil, and saved with "Save"; the sheet also removes it. A new item
-// (+ in the top bar, "Add item" under a submenu, and under the menu with `add`) opens its sheet at once; "Cancel"
-// there takes it away again. The arrows move an item up and down.
 export function MenuList({
   field,
   value,
@@ -1006,22 +879,16 @@ export function MenuList({
   value: unknown[];
   onChange: (v: unknown) => void;
   depth?: number;
-  /** "Add …" under the list too, where the top bar has no "+" for it (two menus on one screen: Globals › Header). */
   add?: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
-  // The item whose sheet is open, its fields as they are being changed (and as they were, written as
-  // they are saved, to tell whether they have been changed), and whether it was just added.
   const [editing, setEditing] = useState<{ i: number; value: Item; was: string; fresh: boolean } | null>(null);
   const [problem, setProblem] = useState('');
-  // Why the sheet cannot be saved: a message in front of it and the field marked, as in every form.
   const wrongField = useWrongField((text) => {
     snackbar({ text, error: true });
     setProblem(text);
   });
   const sheetRef = useRef<HTMLDialogElement>(null);
-  // From medium (600 dp) an item's fields are in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it the
-  // sheet from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -1044,7 +911,6 @@ export function MenuList({
   };
   const close = async () => {
     if (inPane) {
-      // The pane goes first (the focus goes back to what opened it), then it stops being fed.
       await pane.close();
       setEditing(null);
       setInPane(false);
@@ -1063,8 +929,6 @@ export function MenuList({
     if (editing?.fresh) onChange(value.filter((_, j) => j !== editing.i));
     close();
   };
-  // Closed (Cancel, the cross, a swipe down, Esc, a tap beside it) with the fields changed: the owner is
-  // asked whether to keep them (Keep), leave them (Discard) or stay.
   const leave = async () => {
     if (!editing || JSON.stringify(clean(own, editing.value)) === editing.was) return cancel();
     const choice = await closeChanged();
@@ -1085,7 +949,6 @@ export function MenuList({
     if (open === i) setOpen(to);
     else if (open === to) setOpen(i);
   };
-  // An item added at the end (+ in the top bar, or "Add item") opens its sheet.
   useEffect(() => {
     if (value.length === length.current + 1) {
       edit(value.length - 1, true);
@@ -1094,7 +957,6 @@ export function MenuList({
     length.current = value.length;
   }, [value.length]);
 
-  // What an item has: its fields, and what keeps it from being saved.
   const itemFields = editing && (
     <>
       <PathHere.Provider value="">
@@ -1217,7 +1079,6 @@ export function MenuList({
   );
 }
 
-// "Add …" (an item to a list of the menu): under a submenu (`sub`, indented as its items), or under the menu.
 function AddItem({ field, sub = false, onClick }: { field: Field; sub?: boolean; onClick: () => void }) {
   return (
     <Button
@@ -1232,12 +1093,10 @@ function AddItem({ field, sub = false, onClick }: { field: Field; sub?: boolean;
   );
 }
 
-/** A field with `icons`: the choices to tap, and a search in all the icons there are (IconPicker). */
 function IconField({ id, field, text, onChange }: { id?: string; field: Field; text: string; onChange: (value: string) => void }) {
   const [wanted, setWanted] = useState(false);
   const all = useAllIconNames(wanted);
   const choices = [...(field.required ? [] : [{ label: t.forms.noIcon, value: '' }]), ...field.options!];
-  // The color picked next to the icon (iconColor, src/iconColor.ts): the grid draws its icons in it.
   const around = useContext(AroundHere);
   return (
     <IconPicker

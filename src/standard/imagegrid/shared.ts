@@ -1,5 +1,3 @@
-// The shared texts of "Image grid" ("Blocks"): the filter's clear button, the line for a grid with no image left, the filter's name for screen
-// readers and the count that is announced and the texts of the image viewer, to begin with in the site's language (siteT).
 import { siteT, t } from '../../i18n';
 import { defineShared } from '../../shared';
 
@@ -13,6 +11,8 @@ export default defineShared({
     { name: 'close', label: t.blocks.imageGrid.close, type: 'string', required: true, max: 30 },
     { name: 'previous', label: t.blocks.imageGrid.previous, type: 'string', required: true, max: 40 },
     { name: 'next', label: t.blocks.imageGrid.next, type: 'string', required: true, max: 40 },
+    { name: 'zoomIn', label: t.blocks.imageGrid.zoomIn, type: 'string', required: true, max: 40 },
+    { name: 'zoomOut', label: t.blocks.imageGrid.zoomOut, type: 'string', required: true, max: 40 },
     {
       name: 'linkName',
       label: t.blocks.imageGrid.linkName,
@@ -39,6 +39,8 @@ export default defineShared({
     close: siteT.blocks.imageGrid.closeText,
     previous: siteT.blocks.imageGrid.previousText,
     next: siteT.blocks.imageGrid.nextText,
+    zoomIn: siteT.blocks.imageGrid.zoomInText,
+    zoomOut: siteT.blocks.imageGrid.zoomOutText,
     position: siteT.blocks.imageGrid.positionText,
     linkName: siteT.blocks.imageGrid.linkNameText,
   },

@@ -84,7 +84,7 @@ const shown = await Promise.all(
 
   // Those that can be shown (an app's that cannot, without its settings, says so with data-popup-off).
   const all = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-popup]')].filter((d) => !d.querySelector('[data-popup-off]'));
-  // A bottom sheet opens and closes with its own control (the slide, the drag, the scrim); a dialog natively.
+  // A bottom sheet opens with its own control (its start height, the pull, the page held still); every dialog closes natively and leaves with its CSS exit.
   const controls = new Map(all.filter((d) => d.dataset.surface === 'bottom-sheet').map((d) => [d, bottomSheet(d)]));
   // The event `popup:open` goes to the dialog when it opens: a part's script (Calendly's widget loader) starts there.
   const openIt = (d: HTMLDialogElement) => {
@@ -92,7 +92,7 @@ const shown = await Promise.all(
     else d.showModal();
     d.dispatchEvent(new Event('popup:open'));
   };
-  const closeIt = (d: HTMLDialogElement) => (controls.get(d) ? void controls.get(d)!.close() : d.open && d.close());
+  const closeIt = (d: HTMLDialogElement) => d.open && d.close();
   for (const d of all) {
     const close = () => closeIt(d);
     d.addEventListener('close', () => remember(d.dataset.popup!));

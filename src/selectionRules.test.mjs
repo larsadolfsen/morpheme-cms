@@ -1,8 +1,3 @@
-/**
- * Tests for the rules of selecting several rows.
- * Exposes test cases for selectionRules.mjs.
- * Depends on `node:test`, `node:assert/strict`, and `./selectionRules.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { keyAction, neighbourKey, pruneKeys, rangeKeys, selectAllKeys, setRange, toggleKey } from './selectionRules.mjs';

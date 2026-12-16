@@ -1,9 +1,3 @@
-// What "Testimonials" shows (its view, drawn by the theme's View.tsx, Slider.tsx, List.tsx and Testimonial.tsx): its
-// heading, its layout (to leaf through, or 'list': one after another with the whole text), its testimonials (each
-// one's name, image, context, paragraphs, tags with their pages, and where its whole text is: `anchor` on the
-// testimonials page, `href` from elsewhere), what the slider is called for screen readers, the tags to filter by in a
-// list (`filters`), and its shared texts ("Read more", "Show less"). In the editor: viewOf, with the testimonials of
-// the list "Testimonials"; on the site: load.ts.
 import type { BlockData } from '../../blocks';
 import type { TestimonialRow } from '../../fields';
 import { siteT } from '../../i18n';
@@ -30,20 +24,15 @@ export type TestimonialTexts = { more: string; less: string };
 export type TestimonialsView = ColumnsView & {
   layout?: string;
   testimonials: TestimonialView[];
-  /** What the slider is called for screen readers: its heading, else the block's name (labelOf). */
   label: string;
   filters: { slug: string; name: string }[];
   texts: TestimonialTexts;
 };
 
-/** What the slider is called for screen readers: "Testimonials" in the site's language. */
 export const labelOf = (): string => siteT.blocks.testimonials.label;
 
-// A tag's name, as the list of tags has it.
 const tagName = (data: BlockData, slug: string) => data.relations.categories?.find((o) => o.value === slug)?.label ?? slug;
 
-/** Testimonials in the editor (a site's own too: its preview of the front page), with their tags (`showTopic`). Only
- * drawn: a link leads nowhere. */
 export const shownTestimonials = (rows: TestimonialRow[], data: BlockData, showTopic = true): TestimonialView[] =>
   rows.map((row) => ({
     slug: row.slug,
@@ -58,7 +47,6 @@ export const shownTestimonials = (rows: TestimonialRow[], data: BlockData, showT
         }
       : {}),
     context: row.context,
-    // Its paragraphs, as the site splits its text.
     quote: String(row.quote ?? '')
       .split(/\n\s*\n/)
       .map((p) => p.trim())
@@ -69,7 +57,6 @@ export const shownTestimonials = (rows: TestimonialRow[], data: BlockData, showT
     href: '',
   }));
 
-/** Its shared texts in the editor. */
 export const shownTexts = (data: BlockData) => sharedIn(data.site, 'testimonials', shared.values) as TestimonialTexts;
 
 export const viewOf: ViewOf<TestimonialsView> = (props, data) => {

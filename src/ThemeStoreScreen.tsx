@@ -1,5 +1,3 @@
-// "Theme store" (#appearance/theme-store, first under Appearance): the store's themes and those installed, with search, order and filter.
-// Exposes ThemeStoreScreen; uses ThemeStore.tsx (allThemes, ThemeRow, useThemeCatalog), StoreSearchRow, StoreStatus and storeSort.
 import type { ReactNode } from 'react';
 import Screen from './Screen';
 import { EmptyNote, Group, useKept } from './ui';
@@ -14,9 +12,6 @@ import { backToAppearance } from './Library';
 import { filterThemes } from './themeFilter.mjs';
 import { t } from './i18n';
 
-/** "Theme store" (#appearance/theme-store, first under Appearance): all themes, those in the store and those installed, each
- * with its version and who made it, opening its page. With search (by name, who made it and the words it is found by),
- * the order and the filter by whether it is installed, picked one as a chip. */
 export function ThemeStoreScreen({ env, header }: { env: Env; header?: ReactNode }) {
   return <StoreRound>{(again) => <ThemeStoreList env={env} again={again} header={header} />}</StoreRound>;
 }

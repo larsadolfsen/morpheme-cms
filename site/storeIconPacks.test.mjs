@@ -1,9 +1,7 @@
-// Icon packs installed from the store (src/icon-packs/<id>/): their folder, which pack is in use, and what a missing one does.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 
-// These modules import this package by its name, which only works from an installed copy: point the name at this folder.
 const PACKAGE = '@morphemecms/cms/';
 const pkg = new URL('../', import.meta.url);
 registerHooks({

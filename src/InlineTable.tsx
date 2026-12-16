@@ -1,9 +1,3 @@
-// The Table block typed in place (finding 18): the cells are drawn as the site draws them (the theme's table, the markup of its
-// blocks/table/View.tsx) and each cell is typed where it stands. The table shows only its real cells: rows and columns are added and deleted
-// from the contextual menu (MarkdownEditor.tsx gridActions), never in the table. The active cell has the dotted outline. The cells,
-// rows and columns are the plain functions of src/inlineGrid.mjs; the header row is the block's own setting (its sheet). Enter goes to the
-// cell below (a new row after the last); Tab and Shift+Tab are the browser's. A paste into an empty Table makes its rows (gridFromPaste).
-// Depends on the parts of InlineItems.tsx.
 import { cardClass } from '@theme/ui/Card';
 import { useEffect, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { t } from './i18n';
@@ -21,9 +15,7 @@ export default function InlineTable({ items, props, active, col, focus, onChange
   const rows = rectangle(items);
   const width = rows[0].length;
   const header = props.header !== false;
-  // Each column as the site draws it: the owner's choice, else numbers right and text left.
   const align = alignOf(rows, header, props.columns);
-  // The grid as it is saved: the rows the block has (a new block has no rows, which is one empty cell).
   const saved = items as unknown as string[][];
   useEffect(() => {
     if (!focus) return;
@@ -44,7 +36,6 @@ export default function InlineTable({ items, props, active, col, focus, onChange
     if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
     e.preventDefault();
     const last = r === rows.length - 1;
-    // Past the last row: a row after it, but not from an empty one.
     if (last && !rows[r][c].trim() && rows[r].every((v) => !v.trim())) return;
     onChange({
       items: (last ? addRowAt(grid(), r + 1) : grid()) as never,
@@ -53,9 +44,6 @@ export default function InlineTable({ items, props, active, col, focus, onChange
       focus: { row: r + 1, field: String(c) },
     });
   };
-  // A paste into an empty Table (every cell empty) makes its rows: a spreadsheet's lines with tabs, or a document's table. The header
-  // setting stays (on by default: the first pasted line is the header row) and every column's alignment is automatic again. A paste
-  // into a Table with content is the browser's own, into the one cell.
   const pasted = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     if (rows.some((row) => row.some((v) => v.trim()))) return;
     const made = gridFromPaste(e.clipboardData.getData('text/plain'), e.clipboardData.getData('text/html'));

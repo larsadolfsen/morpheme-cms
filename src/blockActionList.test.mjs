@@ -1,4 +1,3 @@
-// Tests src/blockActionList.ts: the active block's bar, row and ⋮ as registry entries, in the order the palette lists them, with the groups and icons.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

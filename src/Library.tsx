@@ -1,14 +1,3 @@
-// The account screen (who is signed in, AccountRow) and the start screen of the editor (its title, status and FAB, what was
-// updated since the last visit, UpdatesNotice.tsx, and the person's widgets in a grid, DashboardGrid.tsx) and the
-// list of each part: blog posts newest first, the rest by name, prices and testimonials in their order
-// on the site (with arrows to move them), and a search. Lists that are not in an order of their own can
-// be sorted another way (a list of kinds, by its kinds too); the choice is kept in this browser. Pages
-// and posts can be filtered by their status and by what they pick (a post's tags), a list of what is
-// shown on pages (Promovering) by a page, its kind and whether it is on, as "Files" (Filters). In a list that can be deleted from, the clock in the top bar ("Deleted …") opens
-// what was deleted (Deleted.tsx), as in "Files". The tabs the apps installed add to a list (AppDefinition.tabs, Cookiescanner's
-// "Problems" on "Cookies") are in its top app bar after the list's own, each at #list/<list>/<app>. "Use theme" and the move arrows show the
-// loading indicator while they run (only the pressed one).
-// When each page was last saved is kept in savedTimes.ts, shared with the start screen.
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { byText, entryData, type Collection, type Part, type PartScreen } from './schema';
 import { config, countsOf, header, relationsOf, siteName } from '@site/editor';
@@ -119,7 +108,6 @@ import { offBlocks } from './registry';
 import { sideChoicesOf, sideSettingOf } from './SideColumn';
 import { brandIcon, Icon as MaterialIcon, materialIcon, type IconComponent as Icon } from './icon';
 
-// Where a part opens: its list, or the file itself when it is one file (the menu).
 export const hrefOf = (c: Collection) => (c.kind === 'files' && c.files.length === 1 ? `#${c.files[0].file}` : `#list/${c.id}`);
 
 const countOf = (c: Collection, files: RepoFile[]): number =>
@@ -127,7 +115,6 @@ const countOf = (c: Collection, files: RepoFile[]): number =>
     ? c.files.length
     : files.filter((f) => f.path.startsWith(`${c.folder}/`) && (c.kind !== 'folder' || isEntryPath(f.path))).length;
 
-// A part's name, where it opens, and how many entries it has (null for one file): for the main drawer (MainMenu.tsx).
 export function partOf(id: string, files: RepoFile[]): { label: string; href: string; count: number | null } {
   const { parts } = t.common;
   if (id === 'company') return { label: parts.company, href: '#company', count: null };
@@ -136,7 +123,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'footer') return { label: parts.footer, href: '#global/footer', count: null };
   if (id === 'side-column') return { label: parts.sideColumn, href: '#global/side-column', count: null };
   if (id === 'colors') return { label: parts.styleColor, href: '#style/color', count: null };
-  // The seven pages of Style (a section of the main menu, opened from its row): #style/<name>.
   if (id.startsWith('style-')) {
     const page = id.slice('style-'.length);
     const label = {
@@ -157,7 +143,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'block-settings') return { label: parts.blockSettings, href: '#block-settings', count: null };
   if (id === 'apps') return { label: parts.apps, href: '#apps', count: null };
   if (id === 'appstore') return { label: t.apps.store, href: `#${STORE_ROUTE}`, count: null };
-  // The installed connectors, plugins and themes (Apps in the menu): their pages, not the store's sections.
   if (id.startsWith('installed-')) {
     const section = id.slice('installed-'.length) as keyof typeof t.apps.sections;
     return {
@@ -169,7 +154,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'redirects') return { label: parts.redirects, href: `#${REDIRECTS_ROUTE}`, count: null };
   const seoPart = seoParts.find((p) => p.id === id);
   if (seoPart) return { label: seoPart.label, href: `#seo/${id}`, count: null };
-  // The screens under "Appearance" (Theme): the ones the editor has, then the site's own (appearance).
   const appearanceLabel = {
     'theme-store': parts.themeStore,
     themes: parts.themes,
@@ -178,7 +162,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   }[id];
   const appearancePart = appearanceLabel ?? appearance.find((p) => p.id === id)?.label;
   if (appearancePart) return { label: appearancePart, href: `#appearance/${id}`, count: null };
-  // The parts of a screen with parts ("Privacy"): where each opens, or its screen's address with its id.
   for (const screen of partScreens) {
     const own = screen.parts.find((p) => p.id === id);
     if (own) return { label: own.label, href: own.href ?? `#${screen.id}/${id}`, count: null };
@@ -186,7 +169,6 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   if (id === 'morpheme') return { label: parts.morpheme, href: `#${CMS_ROUTE}`, count: null };
   if (id === 'caching') return { label: parts.caching, href: '#developer/caching', count: null };
   if (id === 'components') return { label: parts.editorParts, href: '#developer/parts', count: null };
-  // A site's own old `settings` may still have the row `developer` (gone in 0.19): it opens Caching and builds.
   if (id === 'developer') return { label: parts.caching, href: '#developer/caching', count: null };
   if (id === 'licenses') return { label: parts.licenses, href: '#licenses', count: null };
   if (id === 'assistants') return { label: parts.assistants, href: '#assistants', count: null };
@@ -197,31 +179,19 @@ export function partOf(id: string, files: RepoFile[]): { label: string; href: st
   return { label: c.label, href: hrefOf(c), count: c.kind === 'files' && c.files.length === 1 ? null : countOf(c, files) };
 }
 
-/** The parts of a group on a screen with parts (Parts), A–Z by their names in the editor's language. */
 export const partsIn = (ids: string[], files: RepoFile[]) =>
   ids.map((id) => ({ id, ...partOf(id, files) })).sort((a, b) => byText(a.label, b.label));
 
 export { LeadingIcon };
 
-// A part of the site as a row: its icon, its name and how many entries it has.
 function PartRow({ id, label, href, count }: { id: string } & ReturnType<typeof partOf>) {
   return <ListItem href={href} icon={icons[id] ?? materialIcon('checklist')} headline={label} count={count} arrow />;
 }
 
-// The start screen: the site's name, the CMS version and when the site was last updated (built on Cloudflare, App.tsx), as StartStatus.tsx shows them, under it, and the FAB
-// menu for a new page or post (StartFab.tsx); each list has its own FAB for a new entry (ListFab.tsx). The parts of the site are in the main drawer (MainMenu.tsx); the rest is left empty for now.
 export function Start({ builtAt, files, env }: { builtAt: Date | null; files: RepoFile[]; env: Env }) {
-  // The dashboard's edit state is here: the Screen's top bar has its action ("Edit dashboard", while editing "Done").
   const dash = useDashboard(files);
   return (
-    <Screen
-      title={siteName}
-      wide
-      status={<StartStatus builtAt={builtAt} />}
-      actions={<DashboardAction dash={dash} />}
-      // The link to the website in the top bar (Screen.tsx).
-      home
-    >
+    <Screen title={siteName} wide status={<StartStatus builtAt={builtAt} />} actions={<DashboardAction dash={dash} />} home>
       <div className="mo-editor-start-cards">
         <BlockedUpdateNotice />
         <UpdatesNotice files={files} />
@@ -235,9 +205,6 @@ export function Start({ builtAt, files, env }: { builtAt: Date | null; files: Re
   );
 }
 
-// "Business": its screen has "Logo and icon" (BrandForm.tsx, #company/logo) first, then its parts (CompanyForm.tsx), each on a screen of its own; or one of them with parts
-// of its own ("Payment"), and the settings of the apps installed of its kinds (Part.apps: MobilePay), going back to
-// "Business".
 export function Company({ part, files }: { part?: Part; files: RepoFile[] }) {
   if (part?.parts)
     return (
@@ -257,12 +224,6 @@ export function Company({ part, files }: { part?: Part; files: RepoFile[] }) {
   );
 }
 
-// Appearance: first "Theme store" (the store's themes, ThemeStoreScreen.tsx), then "Themes" (Themes), with the theme the site
-// is built with at the end of its row (or, after a swap, until the site is built with the new one, that one), "Icon packs"
-// (IconPacks), with the pack chosen, and "Motion" (MotionSchemes), with the scheme chosen; then the site's own parts there (appearance in packages/editor/defaults/editor.ts: "Default pages", a
-// screen of its own, CompanyForm.tsx, going back here), and how the editor and the blocks look, their parts ("Parts", PartsHome), each on a
-// screen of its own, with the icons the site gives them. The logo and icon (BrandForm.tsx) and the colours (Colors.tsx) are under "Business" (Company);
-// the header, the footer and the side column are under "Globals" (`groups`). The blocks that can be put in are a row of Settings ("Block settings", BlockSettings.tsx).
 export function Theme({ files }: { files: RepoFile[] }) {
   const chosen = themes.find((x) => x.id === chosenTheme(files)) ?? theme;
   const parts: Part[] = [
@@ -276,7 +237,6 @@ export function Theme({ files }: { files: RepoFile[] }) {
     },
     ...appearance,
   ];
-  // A site with its own old `groups` (no section has these): the rows stay here, at the same screens (they open at their new addresses).
   const placed = (id: string) => groups.some((g) => g.ids.includes(id));
   if (!placed('header')) parts.splice(1, 0, { id: 'header', label: t.common.parts.header, icon: icons.header, href: '#global/header' });
   if (!placed('footer')) parts.splice(2, 0, { id: 'footer', label: t.common.parts.footer, icon: icons.footer, href: '#global/footer' });
@@ -307,8 +267,6 @@ export function Theme({ files }: { files: RepoFile[] }) {
   return <Parts title={t.common.parts.appearance} route="appearance" parts={parts} back={backFrom('appearance')} />;
 }
 
-/** By "Colors": the site's primary, secondary and tertiary colours (accent, secondary, tertiary) in the mode the editor
- * is shown in, as the site has them. */
 function ThemeColors({ files }: { files: RepoFile[] }) {
   const mode = shownMode();
   const colors = colorsOf(files)[mode];
@@ -320,15 +278,11 @@ function ThemeColors({ files }: { files: RepoFile[] }) {
 export const backToAppearance = { href: '#appearance', label: t.common.parts.appearance };
 const backToThemes = { href: '#appearance/themes', label: t.common.parts.themes };
 
-/** Under a theme's name: whether the site is built with it ("In use") or is changing to it ("Changing to it"). */
 function themeStatus(id: string, files: RepoFile[]): string | undefined {
   if (id === theme.id) return t.library.themeInUse;
   if (id === chosenTheme(files)) return t.library.themeNext;
 }
 
-/** "Themes" (#appearance/themes): the themes installed (src/themes/, packages/editor/src/themes.ts; and one from the store the site's build
- * does not have yet, as "Installing…"), by name, each with its image, its version and who made it, and whether it is
- * in use or the store has a newer version, opening its page (ThemePage). More are in "Appstore", under "Settings". */
 export function Themes({ env, files }: { env: Env; files: RepoFile[] }) {
   const catalog = useThemeCatalog(env);
   const store = Array.isArray(catalog) ? catalog : [];
@@ -361,12 +315,6 @@ export function Themes({ env, files }: { env: Env; files: RepoFile[] }) {
   );
 }
 
-/** "Icon packs" (#appearance/icon-packs): the icon packs installed (the system's own, packages/editor/icons/, and those the themes
- * installed bring; iconPacks.ts), by name, each with who made it, its licence, the theme it came with and a few of its
- * icons as they are, the one chosen ticked (chosenPack), with "In use" by the one the site and the editor are built with
- * and "Changing to it …" by the one chosen until they are. A tap on another asks first and then saves it in the site's
- * file (config.icons) at once, in its own commit, as a theme is; the site and the editor have its icons after the
- * next build (themePlugin in packages/editor/site/theme.mjs). */
 export function IconPacks({ env, files }: { env: Env; files: RepoFile[] }) {
   const [saving, setSaving] = useState(false);
   const chosen = chosenPack(files);
@@ -423,8 +371,6 @@ export function IconPacks({ env, files }: { env: Env; files: RepoFile[] }) {
   );
 }
 
-/** How the site moves (lib/motion.ts): the scheme chosen in the site's file (config.motion, `{ "scheme": "<scheme>" }`),
- * as it is saved, else the theme the editor is built with's ("motion" in its theme.json), else the standard theme's. */
 export function motionOf(files: RepoFile[]): MotionScheme {
   let scheme: unknown;
   try {
@@ -433,8 +379,6 @@ export function motionOf(files: RepoFile[]): MotionScheme {
   return schemeInUse(scheme, theme.motion, themes.find((x) => x.id === STANDARD_THEME)?.motion);
 }
 
-/** "Icons" in Style (#style/icons): Material Symbols, the one set the editor and the site draw their icons with, with a few
- * of its icons and who made it. The packs a theme brings stay under Appearance › Icon packs. */
 export function StyleIcons() {
   const material = iconPacks.find((x) => x.id === 'material-symbols');
   return (
@@ -456,10 +400,6 @@ export function StyleIcons() {
   );
 }
 
-/** "Motion" in Style (#style/motion): Material 3's motion schemes and our calm one (lib/motion.ts), each with how it
- * moves, the one in use ticked (motionOf) and "The theme's choice" by the theme's own. A tap on another asks first and then
- * saves it in the site's file (config.motion) at once, in its own commit, as an icon pack is; the editor moves by it at
- * once (applyMotion, App.tsx), the site after it is built. */
 export function MotionSchemes({ env, files }: { env: Env; files: RepoFile[] }) {
   const [saving, setSaving] = useState(false);
   const chosen = motionOf(files);
@@ -515,14 +455,6 @@ export function MotionSchemes({ env, files }: { env: Env; files: RepoFile[] }) {
   );
 }
 
-/** A theme's page (#appearance/themes/<id>), the same for every theme, made to show what it would make of the site, so
- * it can be chosen or not: its image, name, version and who made it, and whether it is in use; "Use the theme", for any
- * other than the one chosen, which asks first and then saves it in the site's file (config.theme) at once, in its own
- * commit, and the site is built with it; the images of the site in it (its screenshots/, packages/editor/scripts/theme-screenshots.mjs),
- * each opening a sheet with it whole (ImageCarousel); what it is (its description) and what it gives the site (its highlights), in the
- * editor's language, else the first it has; and what stays as it is. Every theme has every block (what it does not draw
- * itself, the standard theme does), so changing it never leaves a block without its drawing; who made it, a row to their
- * page; and, from the store, "Update to …" and "Uninstall" (ThemeStoreButtons). */
 export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: RepoFile[] }) {
   const [saving, setSaving] = useState(false);
   const chosen = chosenTheme(files);
@@ -632,9 +564,6 @@ export function ThemePage({ of, env, files }: { of: ThemeInfo; env: Env; files: 
   );
 }
 
-/** "Components" (#developer/parts, a row of Settings): the parts the editor and the site are built of, each on a screen of its own: the editor's
- * (Parts.tsx), the theme's UI components, the blocks (the standard ones and the apps') and each list of kinds
- * ("Promotion", its own kinds and the apps'), as the theme shows them (BlockParts.tsx), and the Style pages (Tokens.tsx). */
 export function PartsHome() {
   const parts: Part[] = [
     { id: 'editor', label: t.parts.screens.editor, icon: icons.parts },
@@ -647,24 +576,16 @@ export function PartsHome() {
 
 export const SETTINGS_ROUTE = 'settings';
 
-/** "Settings" (#settings), opened by the cog at the bottom of the main drawer and the rail (MainMenu.tsx): a row for each of
- * `settings` (Appearance, Assistants, Block settings, Components, R2 caching and builds, Morpheme, Privacy), A-Z by their names in the editor's language, each opening its
- * own screen. Going back to the start screen. `settings` is matched exactly: settings/appstore is the app store. */
 export function SettingsScreen() {
   const parts: Part[] = partsIn(settings, []).map((p) => ({ id: p.id, label: p.label, icon: icons[p.id], href: p.href }));
   return <Parts title={t.common.parts.settings} route={SETTINGS_ROUTE} parts={parts} back={backFrom(SETTINGS_ROUTE)} />;
 }
 
-/** "Search engine optimization" (#seo), no longer in the menu: "Redirects" (Redirects.tsx, #seo/redirects) and then
- * the site's own parts (seoParts: "Internal links"), each on a screen of its own (CompanyForm.tsx). "SEO rating"
- * (SeoScores.tsx, #seo/rating) is hidden: nothing links to it. */
 export function Seo() {
   const parts: Part[] = [{ id: 'redirects', label: t.common.parts.redirects, icon: icons.redirects }, ...seoParts];
   return <Parts title={t.common.parts.seo} route="seo" parts={parts} back={backFrom('seo')} />;
 }
 
-// A screen with parts of the site's own (partScreens): "Privacy"; and with the settings of the apps installed with its
-// category (PartScreen.apps): "Analytics" and "Promotion", each opening the app's form (#analytics/google-analytics).
 export function PartsScreen({ screen, files }: { screen: PartScreen; files: RepoFile[] }) {
   const parts = [...screen.parts, ...appPartsIn(screen, files)];
   return (
@@ -674,10 +595,6 @@ export function PartsScreen({ screen, files }: { screen: PartScreen; files: Repo
   );
 }
 
-// "Blocks": the blocks, each with the texts all its copies have (blockTexts.ts), in groups by where they come
-// from: the standard blocks, the theme's and each app's under its name (blockGroups). Over them, as over the
-// lists, a search by name, the order (by group, A–Z or Z–A, kept in this browser; A–Z under the first letter)
-// and the funnel with the filters by group and by whether the block is on a page, each picked one as a chip.
 type BlockSort = 'group' | 'az' | 'za';
 const BLOCK_SORTS: BlockSort[] = ['group', 'az', 'za'];
 const BLOCK_SORT_KEY = 'editor-sort-blocks';
@@ -694,7 +611,6 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   });
   const [group, setGroup] = useKept('blocks-group', '');
   const [use, setUse] = useKept<Use>('blocks-use', '');
-  // The blocks on a page (any copy, also a hidden one), by their type (a part's id).
   const used = useMemo(() => new Set(blockParts.filter((p) => pagesWith(p.id, files).length).map((p) => p.id)), [files]);
   const bothUses = blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
   const shownUse = bothUses ? use : '';
@@ -714,7 +630,6 @@ export function Blocks({ files }: { files: RepoFile[] }) {
     .filter((g) => !shownGroup || g.title === shownGroup)
     .map((g) => ({ title: g.title, parts: g.parts.filter(fits) }))
     .filter((g) => g.parts.length > 0);
-  // A–Z or Z–A: all in one list, under the first letter of their names (headed, from HEADINGS_FROM).
   const lettered =
     sort === 'group'
       ? []
@@ -741,7 +656,6 @@ export function Blocks({ files }: { files: RepoFile[] }) {
       onChange: (v: string) => setUse(v as Use),
     },
   ].filter((g) => !!g);
-  // Each filter picked, as a chip that removes it.
   const chips = [
     shownGroup && { key: 'group', label: shownGroup, clear: () => setGroup('') },
     shownUse && { key: 'use', label: useLabel(shownUse), clear: () => setUse('') },
@@ -785,8 +699,6 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   );
 }
 
-// A screen with parts, each opening its own screen at #<route>/<part>; `children` over them. It goes back
-// to the start screen, or to `back`.
 function Parts({
   title,
   route,
@@ -826,8 +738,6 @@ function PartGroup({ title, route, parts }: { title?: string; route: string; par
   );
 }
 
-// A screen with parts of the site as rows, under one on the start screen: "Lists" (the short lists: the site's,
-// testimonials, and those of the apps installed, prices), A–Z as on the start screen.
 function PartsOf({ title, ids, files, more }: { title: string; ids: string[]; files: RepoFile[]; more?: ReactNode }) {
   return (
     <Screen title={title} wide back={{ href: '#', label: siteName }}>
@@ -841,10 +751,8 @@ function PartsOf({ title, ids, files, more }: { title: string; ids: string[]; fi
   );
 }
 
-/** "Lists" (#lists): the lists as rows, and `New list` (a FAB; NewListDialog.tsx) to make one of your own. */
 export function Lists({ files }: { files: RepoFile[]; env?: Env }) {
   const [making, setMaking] = useState(false);
-  // A list that is not saved yet (its waiting version, src/listDraft.ts) is here, marked, and is not offered anywhere else until it is saved.
   const waiting = useListDrafts().filter((d) => !ownListsOf(files).some((l) => l.id === d.id));
   return (
     <>
@@ -869,12 +777,9 @@ export function Lists({ files }: { files: RepoFile[]; env?: Env }) {
   );
 }
 
-// The account: who is logged in, light or dark, the language, and "Log out".
 export function Account({ user, files, onLogout }: { user: Viewer | null; files: RepoFile[]; onLogout: () => void }) {
   return (
-    // Titled with the name of the one logged in.
     <Screen title={user ? (user.name ?? user.login) : t.common.parts.account} back={{ href: '#', label: siteName }}>
-      {/* Who is logged in, as plain text: nothing to tap. */}
       {user && (
         <div className="mo-editor-library-section">
           <AccountRow user={user} supporting={t.library.githubAccount(user.login)} />
@@ -899,8 +804,6 @@ export function Account({ user, files, onLogout }: { user: Viewer | null; files:
   );
 }
 
-// "Notifications" (notificationData.ts): "On the phone", a switch for each of the editor's types, and under the name of each
-// installed app that sends any, a switch for each of its types (`notifications` in its index.ts).
 function NotificationChoices({ files }: { files: RepoFile[] }) {
   const { off, device } = useNotificationChoices();
   const installed = activeApps(files);
@@ -937,7 +840,6 @@ function NotificationChoices({ files }: { files: RepoFile[] }) {
   );
 }
 
-// Light, as the phone or computer is set (Auto, the default), or dark, as three buttons side by side.
 function ThemePicker() {
   const [theme, pick] = useState(savedTheme);
   const choices: { value: Theme; label: string; icon: Icon }[] = [
@@ -958,9 +860,6 @@ function ThemePicker() {
   );
 }
 
-// How much fits on the screen, as two buttons side by side: Medium (the default) or Small (denser), with
-// an icon of lines each. It is kept on the person's account and in this browser (density.ts). The buttons never follow it
-// themselves, so a person can always go back.
 function DensityPicker() {
   const [density, pick] = useState(savedDensity);
   const choices: { value: Density; label: string; icon: Icon }[] = [
@@ -981,10 +880,6 @@ function DensityPicker() {
   );
 }
 
-// The editor's language: a row with the one chosen, which opens a sheet with Automatic (the browser's,
-// else the site's; the default) and the languages, each by its own name, with a search that finds a
-// language by that, by its name in the editor's language ("Danish") and by its code (da-DK). A choice
-// opens the editor again in it.
 function LocalePicker() {
   const picked = savedLocale();
   const choices: { value: Locale | 'auto'; label: string; lang?: string; words?: string }[] = [
@@ -1004,49 +899,30 @@ function LocalePicker() {
   );
 }
 
-// path: a page's address, for the tree of pages. count: the number at the right of the row, as on the
-// start screen (the blog posts with a tag).
 type Item = {
   href: string;
   title: string;
   detail: string;
   date?: string;
-  /** Kladde, Skjult or Planlagt (statusOf), before its date; an entry not yet looked through, what it says
-   * (FolderCollection.fresh: "New"). */
   status?: string;
-  /** Pages and posts: which versions exist, one line (`Published · Draft`), with the full time of a scheduled one as its tooltip. */
   versions?: { text: string; title?: string };
-  /** Pages and posts: kept out of the lists (a post's Hidden) or out of search engines (a page's). */
   hidden?: boolean;
-  /** Pages and posts: the image the page shares (the Open Graph image, else its own), not the site's own. */
   image?: string;
-  /** Added by something else and not yet looked through (FolderCollection.fresh): at the top of the list. */
   fresh?: boolean;
-  /** Which of them, or published: what the choices over the list show. */
   state?: State;
-  /** Pages and posts: a draft, a scheduled one, or a published one with changes waiting (the start screen's Drafts card). */
   unfinished?: boolean;
   file?: RepoFile;
   path?: string;
   count?: number | null;
-  /** In a list of kinds: the name of its kind, for sorting by it. */
   kind?: string;
-  /** In a list of what is shown on pages (FolderCollection.shownOn): on every page, or on these pages
-   * and the posts with these tags. */
   shownOn?: { everywhere: boolean; pages: string[]; tags: string[] };
-  /** In a list of what can be turned on and off (FolderCollection.onOff): whether it is on. */
   on?: boolean;
-  /** Pages and posts: what is picked in each field that picks several (a post's tags), by the field's name; a list's
-   * entries: the value of each field it is filtered by (FolderCollection.filters). */
   picks?: Record<string, string[]>;
 };
 
-// The statuses of a page or post (`status`, packages/editor/lib/status.mjs), in the order of the choices over the list.
 type State = 'published' | 'draft' | 'unlisted' | 'scheduled';
 const STATES: State[] = ['published', 'draft', 'unlisted', 'scheduled'];
-// `w`: its waiting version in src/drafts/ (pageVersions.mjs waitingOf): a draft with a time on it is Scheduled.
 type Waiting = { publishAt?: string } | undefined;
-// `post`: a blog post, the only kind that can be Hidden (`unlisted`; on a page it is read as published, lib/status.mjs).
 const stateOf = (d: Record<string, unknown>, w?: Waiting, post = false): State =>
   d.status === 'draft'
     ? w?.publishAt
@@ -1058,8 +934,6 @@ const stateOf = (d: Record<string, unknown>, w?: Waiting, post = false): State =
         ? 'unlisted'
         : 'published';
 
-// What a page or post is when not simply published (`status`, packages/editor/lib/status.mjs): "Draft", "Scheduled Nov 1 at 8:00 AM", or
-// "Unpublished changes" (a published one with changes waiting in src/drafts/, `w`; "Scheduled changes Nov 1 at 8:00 AM" with a time).
 function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string | undefined {
   const timed = (time: unknown, text: (when: string) => string, plain: string) => {
     const at = untilTime(String(time ?? ''));
@@ -1067,15 +941,12 @@ function statusOf(d: Record<string, unknown>, w?: Waiting, post = false): string
   };
   if (d.status === 'draft')
     return w?.publishAt ? timed(w.publishAt, t.library.status.scheduledAt, t.library.status.scheduled) : t.library.status.draft;
-  // A stored Scheduled whose time has passed is on the site (lib/status.mjs stateOf): published, with no status line.
   if (d.status === 'scheduled' && !isOver(String(d.publishAt ?? '')))
     return timed(d.publishAt, t.library.status.scheduledAt, t.library.status.scheduled);
   if (!w) return post && isUnlisted(d) ? t.library.status.unlisted : undefined;
   return timed(w.publishAt, t.library.status.scheduledChanges, t.library.status.unpublishedChanges);
 }
 
-// The line under a page's or post's name: the versions it has, joined by " · " (`Published`, `Published · Draft`, `Published · Scheduled Nov 30`,
-// `Draft`, `Scheduled Nov 27`); the full time of a scheduled one is the tooltip.
 function versionsOf(d: Record<string, unknown>, w?: Waiting): { text: string; title?: string } {
   const v = t.library.versions;
   const scheduled = (time: unknown) => {
@@ -1103,7 +974,6 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
       .filter((f) => f.path.endsWith('.md'))
       .map((file) => {
         const d = readFields(splitFrontmatter(file.text).yaml);
-        // Blog posts show their date; pages when they were last saved (`saved`, asked in List).
         const detail = collection.id === 'blog' ? String(d.date ?? '') : '';
         const date = collection.id === 'blog' ? detail : undefined;
         const post = collection.id === 'blog';
@@ -1120,7 +990,6 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
           hidden: post ? isUnlisted(d) : hiddenFromSearch(d, 'page'),
           image: image || undefined,
           state: stateOf(d, waiting.get(file.path), collection.id === 'blog'),
-          // Hidden is on the site, so nothing is unfinished about it.
           unfinished:
             !['published', 'unlisted'].includes(stateOf(d, waiting.get(file.path), collection.id === 'blog')) || !!waiting.get(file.path),
           file,
@@ -1142,9 +1011,7 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
         (collection.orderable ? Number(a.data.order) - Number(b.data.order) : 0) ||
         byText(collection.summary(a.data), collection.summary(b.data)),
     );
-  // The number the site has for each entry (the places that use a tag).
   const count = countsOf(collection, files);
-  // In a list of kinds, each entry says its kind beside its name (Pop op-vindue, Action bar, Mailchimp).
   const kinds = collection.fields.find((f) => f.name === collection.kinds)?.options ?? [];
   const kindLabel = (data: Record<string, unknown>) =>
     kinds.find((o) => o.value === (data[collection.kinds!] ?? kinds[0]?.value))?.label ?? '';
@@ -1154,7 +1021,6 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
   return items.map(({ file, data }) => ({
     href: `#${file.path}`,
     ...(fresh && data[fresh.field] === true ? { fresh: true, status: fresh.label(data) } : {}),
-    // Without a name of its own (the contact bar), by its kind's name.
     title: collection.summary(data) || kindLabel(data),
     detail: collection.kinds ? kindLabel(data) : (collection.detail?.(data) ?? ''),
     picks: Object.fromEntries(
@@ -1175,10 +1041,6 @@ function itemsOf(collection: Collection, files: RepoFile[]): Item[] {
   }));
 }
 
-// The pages as the menu on the site has them (src/data/menu.json, "Main menu"): each item of the menu, by
-// the name it has there, with the page it goes to and the items under it; then the pages that are
-// not in the menu, A–Z. A link to a part of a page (/contact/#directions) is that page; an item whose
-// page is gone is shown without a link.
 type Branch = { key: string; item: Item; children: Branch[] };
 type MenuEntry = { label: string; href: string; children?: MenuEntry[] };
 function menuOf(items: Item[], files: RepoFile[]): { menu: Branch[]; rest: Item[] } {
@@ -1200,9 +1062,7 @@ function menuOf(items: Item[], files: RepoFile[]): { menu: Branch[]; rest: Item[
   return { menu, rest: items.filter((i) => !used.has(i)).sort((a, b) => byText(a.title, b.title)) };
 }
 
-// List or as the menu (pages), as picked last time in this browser.
 type View = 'list' | 'menu';
-// Whether the pages and posts show their SEO rating ("Show SEO rating"), as left last time in this browser.
 const seoKey = (c: Collection) => `editor-seo-${c.id}`;
 function savedSeo(c: Collection): boolean {
   try {
@@ -1221,7 +1081,6 @@ function savedView(c: Collection): View {
   }
 }
 
-// The items of the menu that are open (their pages under them shown), as left last time in this browser.
 const openKey = (c: Collection) => `editor-menu-${c.id}`;
 function savedOpen(c: Collection): Set<string> {
   try {
@@ -1231,8 +1090,6 @@ function savedOpen(c: Collection): Set<string> {
   }
 }
 
-// The ways a list can be sorted; by time only where the entries have one: blog posts by their date,
-// pages by when they were last saved; by their kind where they have kinds (Promovering).
 type Sort = 'newest' | 'oldest' | 'az' | 'za' | 'type';
 const sortLabel = (c: Collection, s: Sort) => {
   const { sorts } = t.library;
@@ -1248,7 +1105,6 @@ const compare: Record<Sort, (a: Item, b: Item) => number> = {
   type: (a, b) => byText(a.kind ?? '', b.kind ?? '') || byTitle(a, b),
 };
 
-// The sorting picked for a list last time, in this browser.
 const sortKey = (c: Collection) => `editor-sort-${c.id}`;
 
 function savedSort(c: Collection, sorts: Sort[], first: Sort): Sort {
@@ -1259,10 +1115,8 @@ function savedSort(c: Collection, sorts: Sort[], first: Sort): Sort {
   return first;
 }
 
-// "today at 1:42 PM" as "Today at 1:42 PM", alone on its line.
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
-/** What the page of a list the owner made adds to the list (src/OwnList.tsx): its menu, the line under the title, and the sheet and save bar after the rows. */
 export type OwnParts = { pageActions: ReactNode; status?: ReactNode; after: ReactNode };
 
 export function List({
@@ -1278,30 +1132,22 @@ export function List({
   env: Env;
   own?: OwnParts;
 }) {
-  // The kinds a new entry can be: the list's own and those of the apps installed and not turned off (apps.ts).
   const kinds = collection.kind === 'folder' ? kindsOffered(collection, apps, activeApps(files), offBlocks(files)) : [];
-  // The tabs the apps installed add to it, and the one open (none: the list's own).
   const appTabs = tabsOf(collection.id, apps, activeApps(files));
   const appTab = appTabs.find((a) => a.app.id === tab);
   const [query, setQuery] = useKept(`${collection.id}-search`, '');
-  // The move that runs (row and target row, null: none); only its arrow shows busy, all arrows stay disabled meanwhile.
   const [moving, setMoving] = useState<{ from: number; to: number } | null>(null);
   const busy = moving !== null;
   const [deletingMany, setDeletingMany] = useState(false);
   const items = useMemo(() => itemsOf(collection, files), [collection, files]);
   const pages = collection.id === 'pages';
-  // Pages and posts: their address in a column on a computer, and a filter that shows only those with
-  // one status (when they do not all have the same).
   const markdown = collection.kind === 'markdown';
   const wide = useAtLeast('expanded');
   const [picked, setState] = useKept<State | 'unfinished' | ''>(`${collection.id}-status`, '');
   const states = markdown ? STATES.filter((s) => items.some((i) => i.state === s)) : [];
-  // All again when the status picked is no longer there to pick (the last draft was published meanwhile).
   const hasUnfinished = markdown && items.some((i) => i.unfinished) && items.some((i) => !i.unfinished);
   const state =
     picked === 'unfinished' ? (hasUnfinished ? picked : '') : states.length > 1 && states.includes(picked as State) ? picked : '';
-  // Prices and testimonials are in their order on the site; the other lists of entries can be sorted.
-  // Blog posts newest first, pages A–Z, until another is picked.
   const sorts: Sort[] =
     collection.kind === 'files' || (collection.kind === 'folder' && collection.orderable) || items.length < 2
       ? []
@@ -1311,9 +1157,6 @@ export function List({
           ? ['az', 'za', 'type']
           : ['az', 'za'];
   const [sort, setSort] = useState(() => savedSort(collection, sorts, pages ? 'az' : sorts[0]));
-  // Pages and posts: the Google icon by the order shows the score of each one's SEO rating at the start of its row
-  // (ScoreRing, the same as under "Search engines" and "SEO rating"); a tap on the ring opens it there, on the rest of
-  // the row at its top.
   const rated = isRated(collection);
   const [seo, setSeo] = useState(() => rated && savedSeo(collection));
   const scores = useMemo(
@@ -1342,9 +1185,6 @@ export function List({
       () => {},
     );
   }, [items]);
-  // A list of what is shown on pages: only those on one page or the posts of one tag (and those on every
-  // page), picked among the pages and tags the entries are on, by their names (relationsOf), the tags
-  // under a heading of their own (`tag:<slug>`); all again when that one is no longer among them.
   const [onPage, setOnPage] = useKept(`${collection.id}-page`, '');
   const pageNames = useMemo(() => {
     if (!items.some((i) => i.shownOn)) return [];
@@ -1360,15 +1200,10 @@ export function List({
     ];
   }, [items, files]);
   const page = pageNames.some((p) => p.value === onPage) ? onPage : '';
-  // By the kind (when there are two or more) and by whether it is turned on (both, when there are both).
   const [kind, setKind] = useKept(`${collection.id}-type`, '');
   const kindNames = [...new Set(items.flatMap((i) => (i.kind ? [i.kind] : [])))].sort(byText);
   const shownKind = kindNames.length > 1 && kindNames.includes(kind) ? kind : '';
   const [onOff, setOnOff] = useKept<'' | 'on' | 'off'>(`${collection.id}-til`, '');
-  // Pages and posts: by what is picked in each field that picks several (a post's tags), among those
-  // picked in an entry, by their names (relationsOf); a list's entries by each field it is filtered by
-  // (FolderCollection.filters: a cookie's provider), among the values they have, when they have two or more. All
-  // again when the one picked is no longer among them.
   const [picks, setPicks] = useKept<Record<string, string>>(`${collection.id}-valgt`, {});
   const pickFilters = useMemo(() => {
     if (collection.kind === 'folder')
@@ -1438,7 +1273,6 @@ export function List({
         onChange: (v: string) => setOnOff(v as typeof onOff),
       },
   ].filter((g) => !!g);
-  // Each filter picked, as a chip that removes it.
   const chips = [
     state && { key: 'state', label: t.library.statusShown[state], clear: () => setState('') },
     ...pickFilters.flatMap((p) =>
@@ -1451,7 +1285,6 @@ export function List({
     shownOnOff && onOffLabels && { key: 'onOff', label: onOffLabels[shownOnOff === 'on' ? 0 : 1], clear: () => setOnOff('') },
   ].filter((c) => !!c);
   const q = query.trim().toLowerCase();
-  // Pages get the time they were last saved as their date, once it has come.
   const dated = pages
     ? items.map((i) => {
         const t = i.file && saved.get(i.file.path);
@@ -1460,7 +1293,6 @@ export function List({
     : items;
   const found = dated.filter(
     (i) =>
-      // With the line under it, when the list has one of its own (FolderCollection.detail).
       `${i.title}${collection.kind === 'folder' && collection.detail ? ` ${i.detail}` : ''}`.toLowerCase().includes(q) &&
       (!state || (state === 'unfinished' ? !!i.unfinished : i.state === state)) &&
       pickFilters.every((p) => !p.value || !!i.picks?.[p.field.name]?.includes(p.value)) &&
@@ -1471,10 +1303,8 @@ export function List({
       (!shownOnOff || i.on === (shownOnOff === 'on')),
   );
   const shown = sorts.length ? [...found].sort(compare[sort]) : found;
-  // Pages can be shown as the menu has them; a search or a filter always gives the list of what it finds.
   const [view, setView] = useState(() => savedView(collection));
   const tree = pages && view === 'menu' && !q && !chips.length ? menuOf(dated, files) : null;
-  // The items of the menu whose pages under them are shown; all closed at first, kept in this browser.
   const [openBranches, setOpenBranches] = useState(() => savedOpen(collection));
   const orderable = collection.kind === 'folder' && collection.orderable && !q;
   function pickSort(s: Sort) {
@@ -1521,9 +1351,6 @@ export function List({
     }
   }
 
-  // The entries not yet looked through first, under a heading of their own (FolderCollection.fresh); the rest under
-  // headings (headed, from HEADINGS_FROM entries): the first letter by name, the month by date, the kind by kind (none in
-  // their own order, or while the pages' times are coming).
   const fresh = collection.kind === 'folder' && collection.fresh ? shown.filter((i) => i.fresh) : [];
   const groups = headed(fresh.length ? shown.filter((i) => !i.fresh) : shown, (item) =>
     !sorts.length
@@ -1534,8 +1361,6 @@ export function List({
           ? letterOf(item.title)
           : (item.date ?? '').slice(0, 7),
   );
-  // Pages, posts and the entries of the site's own lists can be deleted several at once: a press and hold on a row (a phone) or Space
-  // on a focused row starts selecting; then a tap selects or unselects, and the top bar has the count, close and delete (as the notifications do).
   const canSelect = (collection.kind === 'markdown' || collection.kind === 'folder') && !!collection.deletable;
   const selection = useSelection({
     order: items.flatMap((i) => (i.file ? [i.file.path] : [])),
@@ -1594,8 +1419,6 @@ export function List({
               />
             </span>
           ) : (
-            // The eye of a hidden page or post stands in the middle of the row (the theme's trailing slot sits in the middle of the text lines,
-            // which is higher than the middle of a row with an image), as in the menu tree.
             item.hidden && <span className="mo-editor-library-row-actions mo-editor-library-row-eye">{hiddenIcon(item)}</span>
           ))
         }
@@ -1624,11 +1447,7 @@ export function List({
               kind: 'secondary',
               label: collection.label,
               value: appTab?.app.id ?? '',
-              options: [
-                { value: '', label: collection.label },
-                // Secondary tabs have no icons (M3): an app's `tab.icon` stays in its contract and is not drawn.
-                ...appTabs.map((a) => ({ value: a.app.id, label: siteText(a.tab.label) })),
-              ],
+              options: [{ value: '', label: collection.label }, ...appTabs.map((a) => ({ value: a.app.id, label: siteText(a.tab.label) }))],
               onChange: (v) => (location.hash = v ? `list/${collection.id}/${v}` : `list/${collection.id}`),
             }
           : undefined
@@ -1653,7 +1472,6 @@ export function List({
       }
       actions={
         <>
-          {/* What was deleted from the list, as in "Files". */}
           {restorable(collection) && (
             <IconButton
               icon={materialIcon('history')}
@@ -1664,13 +1482,11 @@ export function List({
         </>
       }
     >
-      {/* An app's tab, drawn as its page. */}
       {appTab && (
         <div data-app-page={appTab.app.id}>
           <appTab.tab.page api={(path, init) => env.appApi(appTab.app.id, path, init)} />
         </div>
       )}
-      {/* The search, in a long list and in every list that can be sorted or filtered (Promovering), with those. */}
       {!appTab && (items.length > 8 || sorts.length > 0 || filters.length > 0) && (
         <SearchRow
           value={query}
@@ -1678,7 +1494,6 @@ export function List({
           label={t.common.searchIn(collection.label)}
           sort={
             sorts.length > 0 && (
-              // Greyed out while the pages are shown as the menu, which has its own order, so the buttons do not move.
               <Choice
                 title={t.library.sort}
                 icon={materialIcon('swap_vert')}
@@ -1704,7 +1519,6 @@ export function List({
           }
           view={
             pages && (
-              // The menu icon to show the pages as the menu has them, and then the list icon to go back.
               <IconButton
                 icon={view === 'menu' ? materialIcon('format_list_bulleted') : materialIcon('list')}
                 label={view === 'menu' ? t.library.showAsList : t.library.showAsMenu}
@@ -1759,20 +1573,16 @@ export function List({
       ) : (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
       )}
-      {/* A new entry: the list's FAB, or a FAB menu of its kinds when it has several (a pop-up: Standard or an app's, e.g. Mailchimp). */}
       <ListFab collection={collection} kinds={kinds} />
       {own?.after}
     </Screen>
   );
 }
 
-/** A page's or post's leading part: its share image, else a square with its icon, the same size and corners (the image itself and its corner are ListItem's). */
 function pictureOf(item: Item): Record<string, unknown> {
   if (!item.file) return {};
   const src = item.image ? safeImageSrc(item.image) : '';
   if (src) return { leadingImage: { src } };
-  // No image: the Avatar part with the title's first letters, as large and as round as the image thumbnail, so every row is as high and the
-  // titles start at one place, every one in the same light colour (theme/styles/ui/avatar.css).
   return {
     leadingMedia: (
       <span aria-hidden="true">
@@ -1782,7 +1592,6 @@ function pictureOf(item: Item): Record<string, unknown> {
   };
 }
 
-/** The line under a page's or post's name: its versions (and its address from a computer's width), the full time of a scheduled version as the tooltip. */
 function versionLine(item: Item, address?: boolean) {
   if (!item.versions) return under(item, { address, text: '' });
   const { text, title } = item.versions;
@@ -1797,7 +1606,6 @@ function versionLine(item: Item, address?: boolean) {
   });
 }
 
-/** Hidden is an icon at the right of the row, not a button. */
 const hiddenIcon = (item: Item) =>
   item.hidden ? (
     <span role="img" aria-label={t.library.status.unlisted} title={t.library.status.unlisted} className="mo-editor-library-hidden">
@@ -1805,16 +1613,10 @@ const hiddenIcon = (item: Item) =>
     </span>
   ) : undefined;
 
-/** What is under a page's or post's name: its address (from a computer's width, where the list has the room), its status and its
- * time or date. Nothing when there is none of them (undefined): the row is then Material's one-line item, 56 dp, not a two-line
- * one with an empty line (owner, 25 Nov 2026: "List items only with one line should not be styled like it has two"). A row
- * gets its second line when it has something to say in it, and not before. */
 function under(item: Item, { address, text, plain }: { address?: boolean; text?: ReactNode; plain?: boolean }) {
   const status = item.status && !plain ? item.status : null;
   const line = text === false || text === '' || text == null ? null : text;
   if (!address && !status && !line) return undefined;
-  // One line of the List part's supporting text: the address, the status and the time, with a middle dot between them.
-  // The status keeps its own name, so a check (and a test) can read it apart from the address.
   const parts: ReactNode[] = [
     address && item.path,
     status && <span className="mo-editor-library-under-status">{status}</span>,
@@ -1828,11 +1630,8 @@ function under(item: Item, { address, text, plain }: { address?: boolean; text?:
   ));
 }
 
-// The time a page was last saved, under its name (none until it has come: the row has one line until then).
 const savedTime = (item: Item) => (item.file && saved.has(item.file.path) ? capital(when(saved.get(item.file.path)!.date)) : '');
 
-// The rows of the pages as the menu has them: each item, and under it, when it is opened with the
-// arrow at the right of its row, the items under it, indented a step. An item without a page is not a link.
 function TreeRows({
   branches,
   depth,
@@ -1844,10 +1643,8 @@ function TreeRows({
   depth: number;
   open: Set<string>;
   toggle: (href: string) => void;
-  /** With "Show SEO rating": the score of a page at the start of its row (a tap on it opens the page at its rating). */
   ring?: (item: Item) => ReactNode;
 }) {
-  // The address shows from the expanded breakpoint (840 dp), where the row has room for it.
   const wide = useAtLeast('expanded');
   return (
     <>
@@ -1858,7 +1655,6 @@ function TreeRows({
             <ListItem
               href={item.href || undefined}
               disabled={!item.href}
-              // Indented 20 dp under the item it is under: the step is added to the container's own start padding, which an inline value would replace.
               style={
                 depth ? { paddingInlineStart: `calc(var(--mo-comp-list-list-item-leading-space, 0px) + ${depth * 1.25}rem)` } : undefined
               }

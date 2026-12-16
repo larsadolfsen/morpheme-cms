@@ -1,6 +1,3 @@
-// A paragraph in a smaller body style in the editor (lib/body-size.mjs: its HTML): the nodes `bodyMedium` and `bodySmall`,
-// each one block of plain text, read from its line of HTML (remarkSiteBlocks in markdown.mjs) and written back as it.
-// Exposes bodyMediumSchema and bodySmallSchema. Depends on Milkdown.
 import { $nodeSchema } from '@milkdown/kit/utils';
 import { alignClass, alignHtml } from '../lib/text-align.mjs';
 import { bodySizeClass, bodySizeHtml } from '../lib/body-size.mjs';

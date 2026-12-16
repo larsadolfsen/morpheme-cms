@@ -1,12 +1,7 @@
-// What "Price cards" shows (its view, drawn by the theme's View.tsx): its heading, and each card's name, price, what the
-// price is for (`unit`), text, what is included, button, and whether it is highlighted, with its label. In the editor:
-// viewOf, with the buttons as the editor has them (buttonsOf); on the site: load.ts (loadButtons). A card without a
-// button has none, not the shared buttons of "Buttons".
 import type { Button } from '../buttons/fields';
 import { buttonsOf, type ButtonView } from '../buttons/view';
 import type { ViewOf } from '../view';
 
-/** A card as its fields write it. */
 export type PriceCardProps = {
   name?: string;
   price?: string;
@@ -18,7 +13,6 @@ export type PriceCardProps = {
   badge?: string;
 };
 
-/** A card as it is drawn: its label only when it is highlighted. */
 export type PriceCard = {
   name: string;
   price: string;
@@ -31,7 +25,6 @@ export type PriceCard = {
 };
 export type PriceCardsView = { items: PriceCard[] };
 
-/** A card with its buttons, as the editor or the site makes them. */
 export const priceCardOf = (c: PriceCardProps, buttons: ButtonView[]): PriceCard => ({
   name: c.name ?? '',
   price: c.price ?? '',

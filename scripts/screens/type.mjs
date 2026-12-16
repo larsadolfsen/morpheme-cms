@@ -2,9 +2,6 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, browser, problems, site } from './support/context.mjs';
 
-// The demo's Typography page (demo/src/content/pages/typography.md, demo/public/demo-type.js): only the demo has it, so a built site that is not the demo
-// has nothing to check. Each of the 15 type styles (Material 3's roles) is shown with its class name and the size, line
-// height, tracking and weight read from its computed style; then the three text lists (bullet, numbered, check) the same way.
 const STYLES = [
   'display-large',
   'display-medium',
@@ -23,14 +20,12 @@ const STYLES = [
   'label-small',
 ];
 
-/** Every style on the page has the size, line height, weight and tracking of its token, and the line under it says the same and names the class. */
 async function checkTypePage(width, height) {
   const label = `${width}px Typography page, type styles`;
   const tab = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   tab.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await tab.goto(`${site}/typography/`, { waitUntil: 'networkidle' });
   const found = await tab.evaluate((styles) => {
-    // What a token is as the browser computes it: a probe that reads the four tokens of a style, in px.
     const probe = document.createElement('div');
     probe.style.cssText = 'position:absolute;visibility:hidden';
     document.body.append(probe);
@@ -72,8 +67,6 @@ async function checkTypePage(width, height) {
     if (!r.visible) problems.push(`${label}: mo-type-${r.name} is not visible`);
     if (r.overflow) problems.push(`${label}: mo-type-${r.name} sample is wider than its box`);
   }
-  // The text lists: each list has its line, which says what the browser draws for the first item; the text is body medium (the prose size),
-  // the list is indented, a nested list is inside the bullet and numbered ones, and a check is drawn in a colour that is not the text's.
   const lists = await tab.evaluate(() => {
     const px = (value) => `${Math.round(parseFloat(value) * 100) / 100} px`;
     const probe = document.createElement('div');
@@ -138,8 +131,6 @@ async function checkTypePage(width, height) {
   await tab.close();
 }
 
-// Each level of a text's headings is one role of the type scale (theme/styles/base.css, "The text's headings"), and a quote is body large:
-// the demo's Typography page (demo/src/content/pages/typography.md) has one of each, written "Heading 1" to "Heading 6".
 const HEADINGS = {
   h1: 'display-small',
   h2: 'headline-medium',
@@ -149,7 +140,6 @@ const HEADINGS = {
   h6: 'label-medium',
 };
 
-/** H1 to H6 and the quote in the text of /typography/ have the size, line height, weight and tracking of their role's token. */
 async function checkTypographyHeadings(width, height) {
   const label = `${width}px Typography page`;
   const tab = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });

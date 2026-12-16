@@ -1,4 +1,3 @@
-// The widgets on the start screen (DashboardGrid.tsx) and their edit mode (DashboardEdit.tsx).
 export const dashboard = {
   loading: 'Loading the dashboard…',
   notLoaded: 'Couldn’t load the dashboard.',

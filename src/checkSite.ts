@@ -1,13 +1,3 @@
-// Everything the editor writes, checked by the editor's own rules (check.ts) before the site is built
-// (packages/editor/scripts/check-content.mjs): every block in the text of the pages and posts (src/apps/<app>/blocks/, an unknown
-// one too), and the data files with the fields the editor edits them with: the fixed pages with their
-// sections, the menu and the other single files, the lists (prices, testimonials, tags), the
-// screens under "Business" and "Blocks", the apps installed and their settings (src/apps/), and the
-// colours ("Colors": colours, readable together). A hidden block is not on the site, so it may be unfinished.
-// The rules of a page's template (collections.ts) too: what may be there, how many, and what must.
-// The redirects (redirectData.ts): none sends on through another, and none in a loop. And the site's own rules
-// (siteProblems in its rules.ts: a button that opens a promotion not on its page).
-// The file records (src/data/files: the tags of files in Filer): each is valid, no tag is both chosen and removed, one per address.
 import { check } from './check';
 import {
   appearance,
@@ -41,16 +31,12 @@ const ratio = (n: number) => n.toLocaleString(config.locale, { maximumFractionDi
 
 export type SiteFile = { path: string; text: string };
 
-/** What is wrong, a line for each file or block ('src/content/pages/x.md: Udfyld "Pris › Pris".'), and
- * how many files and blocks were checked. */
 export function problemsOf(files: SiteFile[]): { problems: string[]; files: number; blocks: number } {
   const problems: string[] = [];
   const byPath = new Map(files.map((f) => [f.path, f]));
   const checked = new Set<string>();
   let blocks = 0;
 
-  // A data file by the fields it is edited with (at the top or under `at`, over the values it starts
-  // with; a file that is only a list under `root`).
   const data = (
     path: string,
     fields: Parameters<typeof check>[0],
@@ -58,8 +44,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     root?: string,
     defaults?: Record<string, unknown>,
     values?: Record<string, unknown>,
-    // An entry of a list as the list has it now (FolderCollection.upgrade: a contact bar is an action bar), or a part's
-    // file as its form has it now (Part.upgrade: social.json's profiles as a list).
     upgrade?: (value: Record<string, unknown>) => Record<string, unknown>,
   ) => {
     const file = byPath.get(path);
@@ -79,7 +63,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     if (problem) problems.push(`${path}: ${problem}`);
   };
 
-  // With the kinds the apps add to them (a Mailchimp pop-up).
   for (const c of writtenCollections) {
     if (c.kind === 'files')
       for (const f of c.files)
@@ -97,31 +80,24 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     ...writtenBlockParts,
   ] as Part[])
     if (part.file && part.fields) data(part.file, part.fields, part.at, undefined, part.defaults, undefined, part.upgrade);
-  // The blocks turned off under "Block settings" (BlockSettings.tsx): a list of their types.
   data(config.blockSettings, [
     { name: 'off', label: t.app.blocksOff, type: 'list', field: { name: 'type', label: t.app.block, type: 'string' } },
   ]);
-  // The apps installed under "Apps" (AppList.tsx): a list of their ids, and each app's settings.
   data(config.apps.installed, [
     { name: 'installed', label: t.app.appsInstalled, type: 'list', field: { name: 'id', label: t.app.app, type: 'string' } },
   ]);
   for (const app of apps)
     if (app.settings) data(settingsFile(app.id), app.settings.fields, undefined, undefined, undefined, app.settings.values);
-  // Each app installed is in the site: one from the app store is copied into it when it is installed (store.ts).
   for (const id of installedApps(files))
     if (!apps.some((a) => a.id === id)) problems.push(`${config.apps.installed}: ${t.apps.missing(id, appFolder(id))}`);
-  // Each file in an app's hooks/ is a place an app may change the site (@morphemecms/cms/lib/hooks.ts).
   for (const app of writtenApps)
     for (const file of hooksOf(appFolders[app.id]?.files ?? []).unknown)
       problems.push(`${appFolder(app.id)}/${file}: ${t.apps.unknownHook(APP_HOOKS.map((h) => `hooks/${h}.ts`).join(', '))}`);
-  // Each widget of an app has a component (src/widgets.ts).
   for (const { app, key } of widgetsWithoutComponent(writtenApps))
     problems.push(`${appFolder(app)}/index.ts: ${t.apps.widgetNoComponent(key)}`);
-  // Each image of an app shows something it has (shotOf) and is in its screenshots/, and each file there is one of them.
   for (const app of writtenApps) {
     const blocks = siteBlocks.filter((b) => b.app === app.id).map((b) => b.type);
     const files = (appFolders[app.id]?.files ?? []).filter((f) => f.startsWith(`${SCREENSHOTS}/`));
-    // An image is in the new file name or, until the app's images are regenerated, the old one (lib/appShots.mjs).
     const wanted = (app.screenshots ?? []).map((x, i) => shotFiles(i, x.shows).map((f) => `${SCREENSHOTS}/${f}`));
     for (const x of app.screenshots ?? [])
       if (!shotOf(x.shows, app, blocks)) problems.push(`${appFolder(app.id)}/index.ts: ${t.apps.unknownScreenshot(x.shows)}`);
@@ -131,8 +107,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
       problems.push(`${appFolder(app.id)}/${file}: ${t.apps.unlistedScreenshot}`);
   }
 
-  // The colours under "Colors" (Colors.tsx): every colour in both modes (those a file written before them does not have
-  // made, completeColors), readable together, the choice of dynamic colour they were made from, if they were.
   const colorsFile = byPath.get(config.colors);
   if (colorsFile) {
     checked.add(colorsFile.path);
@@ -154,7 +128,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     }
   }
 
-  // The redirects in their three files: each straight to where it ends (flatten changes nothing).
   const redirectFiles = files.filter((f) => REDIRECT_FILES.includes(f.path));
   if (redirectFiles.length) {
     redirectFiles.forEach((f) => checked.add(f.path));
@@ -168,21 +141,17 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
     }
   }
 
-  // The blocks in the text of the pages and posts, by the template of their collection.
   for (const f of files) {
     if (!f.path.endsWith('.md')) continue;
     checked.add(f.path);
     blocks += splitBlocks(f.text, null).filter((part) => 'type' in part).length;
     const collection = collections.find((c) => c.kind === 'markdown' && f.path.startsWith(`${c.folder}/`));
     const template = collection?.kind === 'markdown' ? collection.template : undefined;
-    // A standard page by its own rules too (the blog page has "Blog posts"), and the front page's leads read as the site reads
-    // them (packages/editor/site/home.ts).
     const standard = standardPageOf(f, files);
     const front = standard?.key === 'front';
     for (const problem of blockProblems(f.text, asStandardTemplate(template, standard), front ? frontLeads : undefined))
       problems.push(`${f.path}: ${problem}`);
   }
-  // The lists the owner made (`<data>/<id>/_list.json`, lib/ownList.mjs): their definitions and entries, and the blocks that read a list.
   const tagList = collections.find((c) => c.id === 'categories');
   const own = ownListProblems(files, {
     dataFolder: config.folders.data,
@@ -203,9 +172,7 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   });
   problems.push(...own.problems);
   own.paths.forEach((path) => checked.add(path));
-  // The site's own rules (a button that opens a promotion that is not on its page).
   problems.push(...siteProblems(files));
-  // The file records directly in the records folder: a line for each problem, and each one counts as checked.
   for (const f of files) if (isRecordPath(f.path, config.fileRecords)) checked.add(f.path);
   for (const p of recordProblems(files, config.fileRecords)) {
     const text =
@@ -219,7 +186,6 @@ export function problemsOf(files: SiteFile[]): { problems: string[]; files: numb
   return { problems, files: checked.size, blocks };
 }
 
-// A line for each redirect that sends on through another: its file, where it sends and where it ends.
 function chainsOf(all: AllRedirects, flat: AllRedirects): string[] {
   const lines: string[] = [];
   const compare = (file: string, was: Record<string, string>, now: Record<string, string>) => {

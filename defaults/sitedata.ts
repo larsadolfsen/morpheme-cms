@@ -1,7 +1,3 @@
-// What the previews of the blocks (src/apps/<app>/blocks/, previews.tsx) show from elsewhere on the site, from the files
-// as the editor has them now: the pages (their titles and texts, for the topics and the services),
-// the blog posts, the phone, e-mail and address (contact.json), the payment details (payment.json) and
-// the texts of the "Book an appointment" box (booking.json), the settings of the apps (src/apps/) and the cookie list.
 import type { RepoFile } from '../src/github';
 import type { StandardSiteData } from '../src/standard/site';
 import { categoryOf } from '../lib/cookieCategories.mjs';
@@ -26,28 +22,17 @@ export type SitePost = {
 };
 export type SiteData = {
   pages: SitePage[];
-  /** The posts on the blog (only published ones, packages/editor/lib/status.mjs), newest first. */
   posts: SitePost[];
   contact: { name: string; role: string; phone: string; email: string; street: string; city: string };
-  /** The bank details, and what else the site keeps in payment.json (a site's other ways to pay). */
   payment: { bank: string; reg: string; account: string } & Record<string, string>;
   booking: { heading: string; text: string };
-  /** The labels of the buttons "Book an appointment" and "Call …" (booking.json). */
   labels: { book: string; call: string };
-  /** The texts every copy of a block has (its shared.ts, saved in blocks.json). */
   blocks: BlockTexts;
-  /** The texts of the buttons of "Buttons" that go elsewhere than a page (config.buttonTargets). */
   buttons: StandardSiteData['buttons'];
-  /** The tags not shown on the blog ("Blog category" off, packages/editor/site/categories.ts). */
   tagsOffBlog: string[];
-  /** The settings of the apps as saved (config.apps.settings), by the app's id; an app's blocks put
-   * them over those in its settings.ts. */
   apps: Record<string, Record<string, unknown>>;
-  /** The ids of the apps installed (config.apps.installed). */
   installed: string[];
-  /** The cookie list ("Cookies", config.cookieList). */
   cookies: StandardSiteData['cookies'];
-  /** The icon colors the site's colors give less than 3:1 on the page, so the icon color field does not offer them (iconColor.ts). */
   lowIconColors: string[];
 };
 
@@ -125,7 +110,6 @@ export function siteOf(files: RepoFile[]): SiteData {
         category: categoryOf(c),
       })),
     buttons: { booking: { text: text(booking.book) }, phone: { text: text(booking.call), after: text(contact.phone) } },
-    // As the file has them now, each text falling back on the site's (a text not in the file yet).
     blocks: Object.fromEntries(
       Object.entries(blockTexts).map(([block, texts]) => [block, { ...texts, ...(json(config.blockTexts)[block] ?? {}) }]),
     ) as BlockTexts,
@@ -133,7 +117,6 @@ export function siteOf(files: RepoFile[]): SiteData {
   };
 }
 
-// The choice the site's colors were made from, if the file has a readable one (a broken file is the Colors screen's to say).
 function dynamicOf(files: RepoFile[]): Dynamic | undefined {
   try {
     const dynamic = JSON.parse(files.find((f) => f.path === config.colors)?.text ?? '{}').dynamic;

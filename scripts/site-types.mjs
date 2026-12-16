@@ -1,6 +1,3 @@
-// The tsconfig of the site-style type check (check-site-types.mjs): the demo site's own, plus the package's whole TS source.
-// Exposes siteTypesConfig(packageDir). No dependencies.
-
 const DIRS = ['src', 'site', 'lib', 'defaults', 'theme'];
 
 /**

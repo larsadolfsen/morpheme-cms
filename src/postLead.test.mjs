@@ -1,5 +1,3 @@
-// Tests for isPostPage (draft.post) and leadFill (postLead.mjs).
-// Run with: node --test src/postLead.test.mjs
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { isPostPage, leadFill } from './postLead.mjs';

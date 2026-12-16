@@ -1,19 +1,9 @@
-// What the editor can edit on a site, and the fields of each (the kinds of collection and field:
-// packages/editor/src/schema.ts). The fields mirror src/content.config.ts and the readers of the data files
-// (packages/editor/site/*.ts); keep them in step.
-//   markdown: a folder of .md files (front matter + text): blog posts and pages.
-//   folder:   a folder of .json files, one entry per file: categories, promotions (the testimonials are the standard
-//             block "Testimonials"'s, packages/editor/src/standard/testimonials/list.ts, an app's lists its own,
-//             src/apps/<app>/lists.ts).
-//   files:    single .json files: the settings (the standard pages …), the footer and the menu.
 import type { Collection, Field } from '../src/schema';
 import { fromContactBar } from '../lib/contactBar';
 import { config } from '@site/config';
 import { standardPaths } from '@site/standardPages';
 import { materialIcon } from '../src/icon';
 
-// The fields of one button of the action bar (the bottom bar on a phone, ActionBar.astro) and of the button in the header
-// ("Call to action", src/data/header.json): its text, where it leads, and the promotion or page it leads to.
 const barButtonLabel: Field = {
   name: 'label',
   label: 'Button label',
@@ -56,8 +46,6 @@ const barButtonHref: Field = {
   only: { field: 'to', is: ['page'] },
 };
 
-// The page Google should count as the original of a page or a post (rel=canonical); empty is itself.
-// Under "Search engines" with the Google texts (EntryForm.tsx).
 const canonical: Field = {
   name: 'canonical',
   label: 'Canonical URL',
@@ -67,7 +55,6 @@ const canonical: Field = {
   hint: 'The page Google should show instead of this one.',
 };
 
-// Not for search engines: noindex, and not in the sitemap. Under "Search engines" too.
 const noindex: Field = {
   name: 'noindex',
   label: 'No index',
@@ -75,7 +62,6 @@ const noindex: Field = {
   hint: 'The page is not shown in Google.',
 };
 
-// Right after noindex: search engines do not follow the page's links (the robots meta tag says `nofollow`). Under "Search engines" too.
 const nofollow: Field = {
   name: 'nofollow',
   label: 'No follow',
@@ -83,8 +69,6 @@ const nofollow: Field = {
   hint: 'Google does not follow the links on the page.',
 };
 
-// A post only: kept out of the blog and every list of posts, but open at its address, in Google and in the sitemap (not
-// `noindex`, "No index"). In the settings with the status (EntryForm.tsx; packages/editor/lib/status.mjs).
 const unlisted: Field = {
   name: 'unlisted',
   label: 'Hidden',
@@ -93,8 +77,6 @@ const unlisted: Field = {
   hint: 'Not shown on the blog or in lists of posts, but open at its URL and in Google.',
 };
 
-// The text of the image at the top of a post (a page has its images in its text): "Decorative image" (drawn with alt="", screen readers skip
-// it), else its alt text.
 const topImageText: Field[] = [
   {
     name: 'imageDecorative',
@@ -106,27 +88,20 @@ const topImageText: Field[] = [
   { name: 'imageAlt', label: 'Alt text', type: 'string', only: { field: 'imageDecorative', is: ['', 'false'] } },
 ];
 
-// "Status" of a page or post: Draft, or Published (no `status` in the file). The editor does not show it as a field: `Publish`,
-// `Unpublish` and the line under the title say it (EntryForm.tsx). When a page goes live at a time is a waiting version's
-// `publishAt` (packages/editor/lib/versions.mjs). A stored `scheduled` (an older site) is moved there by the Worker.
 const status = (): Field[] => [
   {
     name: 'status',
     label: 'Status',
     type: 'select',
-    // A narrow menu field over the title (EntryForm.tsx).
     narrow: true,
     options: [
       { value: 'draft', label: 'Draft', hint: 'Not on the website yet. Not even at its URL.' },
       { value: '', label: 'Published', hint: 'On the website for everyone.' },
-      // An older site's stored status: saving it keeps working (the check accepts it); `Schedule` moves it to a waiting version.
       { value: 'scheduled', label: 'Scheduled', hint: 'On the website from its time.', stored: true },
     ],
   },
 ];
 
-// The Google texts, and the image when the page is shared, which the editor shows under "Social media" (SHARE_FIELDS
-// in packages/editor/src/seo.ts).
 const seo: Field[] = [
   {
     name: 'seoTitle',
@@ -142,7 +117,6 @@ const seo: Field[] = [
     hint: 'About 140-155 characters.',
     max: 170,
   },
-  // og:image (Base.astro), cut to 1200 × 630 by packages/editor/scripts/responsive-images.mjs.
   {
     name: 'shareImage',
     label: 'Open Graph image',
@@ -151,8 +125,6 @@ const seo: Field[] = [
   },
 ];
 
-// The title and description when a page or post is shared (og:title, og:description in Base.astro), under "Social
-// media" with the image.
 const shareTexts: Field[] = [
   {
     name: 'shareTitle',
@@ -170,8 +142,6 @@ const shareTexts: Field[] = [
   },
 ];
 
-// The words that link to a page or post from the others (packages/editor/site/autolinks.mjs). Under
-// "Search engines" with the Google texts (EntryForm.tsx).
 const keywords: Field[] = [
   {
     name: 'keyword',
@@ -189,10 +159,6 @@ const keywords: Field[] = [
   },
 ];
 
-// The business, on "Business" (CompanyForm.tsx): its name and title, phone, e-mail, address and CVR number
-// (src/data/contact.json), shown at the top and bottom of every page and in the blocks that show them ("Contact" and
-// "Address"); and the bank details (src/data/payment.json), shown in "Payment". The calendar
-// is the app Calendly's (morpheme-apps/apps/calendly/).
 export const contactFields: Field[] = [
   { name: 'name', label: 'Name', type: 'string', required: true },
   { name: 'role', label: 'Title', type: 'string', required: true },
@@ -230,9 +196,6 @@ export const contactFields: Field[] = [
   },
 ];
 
-// The social media (src/data/social.json, a part of its own under "Business", company.ts): the site's profiles, a list of
-// links added with the FAB, each one's network and icon known by its address (networkOf in site/social.mjs), and which
-// share buttons a post shows. A switch that is not in the file is on (company.ts gives the form that default).
 export const socialFields: Field[] = [
   {
     name: 'profiles',
@@ -263,18 +226,12 @@ export const socialFields: Field[] = [
   { name: 'shareCopyLink', label: 'Copy link', type: 'boolean' },
 ];
 
-// The bank details, a part of its own under "Payment" (company.ts, src/data/payment.json).
 export const bankFields: Field[] = [
   { name: 'bank', label: 'Bank', type: 'string', required: true },
   { name: 'reg', label: 'Registration number', type: 'string', required: true },
   { name: 'account', label: 'Account number', type: 'string', required: true },
 ];
 
-// The standard pages (src/data/standard-pages.json, config.standardPages, packages/editor/defaults/standardPages.ts), each a field that
-// picks a page, as rows of a list (Part.rows): the front page, shown at / (packages/editor/site/home.ts), the blog page, shown at
-// /blog/, the page shown for an address that does not exist (packages/editor/site/standardPages.ts) and the contact page under
-// "Appearance" › "Default pages" (appearance in editor.ts), and the privacy policy and the cookie policy under "Privacy" ›
-// "Privacy pages" (privacy.ts). Different pages, but the cookie policy may be the privacy policy (keptBy in rules.ts).
 const standardPageFields: Field[] = [
   {
     name: 'front',
@@ -326,11 +283,8 @@ const standardPageFields: Field[] = [
   },
 ];
 
-/** The fields of the standard pages by their keys, in that order. */
 export const standardPageFieldsOf = (...keys: string[]) => keys.map((key) => standardPageFields.find((f) => f.name === key)!);
 
-/** The "Book an appointment" box's own heading and text, in a page's text; empty,
- * the shared ones ("Blocks" › "Book an appointment", booking.json). */
 export const bookingTexts: Field[] = [
   {
     name: 'heading',
@@ -348,8 +302,6 @@ export const bookingTexts: Field[] = [
   },
 ];
 
-// The icons the owner picks from on the site's own fields (the same as the standard blocks', iconNames in
-// packages/editor/src/icon.tsx, which draws them).
 export const icons = [
   ['Diploma', 'workspace_premium'],
   ['Heart', 'favorite'],
@@ -381,7 +333,6 @@ export const icons = [
   ['Letter', 'mail'],
 ].map(([label, value]) => ({ label, value }));
 
-// A link in the menu: any page, the front page and the blog too, stored by its address.
 const menuHref: Field = { name: 'href', label: 'Page', type: 'relation', to: 'pages', fixed: true, required: true };
 
 export const collections: Collection[] = [
@@ -448,7 +399,6 @@ export const collections: Collection[] = [
         type: 'select',
         cards: true,
         layout: true,
-        // The options the theme in use offers, the first of its list the default (templateFieldOf in src/templateField.ts).
         offered: 'templates',
         options: [
           { label: 'One column', value: 'single', icon: materialIcon('draft') },
@@ -472,8 +422,6 @@ export const collections: Collection[] = [
       nofollow,
     ],
     blocks: true,
-    // One "Book an appointment" a page (at the very end it goes across the page, PageLayout.astro). A new page
-    // starts empty.
     template: { max: { booking: 1 } },
   },
   {
@@ -500,11 +448,6 @@ export const collections: Collection[] = [
     ],
   },
   {
-    // "Promotion": what is laid over the pages to get visitors to book, call or sign up, in
-    // src/data/popups/<slug>.json, read by packages/editor/site/popups.ts, on every page or those picked under "Pages".
-    // The pop-ups are shown by packages/editor/theme/components/Popup.astro; a kind an app adds without a part
-    // in the pop-up (src/apps/<app>/popups/View.tsx) shows itself (the app Calendly's booking sheet,
-    // morpheme-apps/apps/calendly/, when a button opens it).
     kind: 'folder',
     id: 'popups',
     create: 'New promotion',
@@ -512,25 +455,15 @@ export const collections: Collection[] = [
     singular: 'promotion',
     folder: 'src/data/popups',
     deletable: true,
-    // A pop-up by its heading; a kind without one by its name (the app's bar), else by the kind's name
-    // (the action bar, DataForm.tsx, Library.tsx).
     slugFrom: ['heading', 'name'],
     summary: (d) => String(d.heading ?? d.name ?? ''),
     shownOn: { pages: 'pages', tags: 'tags', everywhere: { field: 'where', is: 'all' } },
     onOff: 'enabled',
-    // Of kinds, picked under "+" when a new one is made: the pop-up, with a button; the action bar (`bookingbar`) at the
-    // bottom of a phone's screen (shown by packages/editor/theme/components/ActionBar.astro), without the pop-up's fields
-    // (`omit`) and with its own; and those the apps add (src/apps/<app>/popups/, e.g.
-    // Mailchimp's with a signup form, and Calendly's booking sheet), with fields of their own and without
-    // those of the pop-up they do not have (AppKind.omit).
     kinds: 'type',
     omit: {
       bookingbar: ['image', 'heading', 'text', 'trigger', 'button'],
     },
-    // What a button ("Buttons": "Open promotion") can open of one: a pop-up itself, the action bar nothing (opens.ts).
     opens: { standard: { label: 'Pop-up' } },
-    // A contact bar (`contactbar`, a kind of its own before it became an action bar) is an action bar with its two
-    // buttons, to call and to its page, without one the contact page (packages/editor/lib/contactBar.ts).
     upgrade: (data, files) => fromContactBar(data, standardPaths(files.find((f) => f.path === config.standardPages)?.text).contact ?? ''),
     fields: [
       {
@@ -538,7 +471,6 @@ export const collections: Collection[] = [
         label: 'Type',
         type: 'select',
         locked: true,
-        // Without one (those made before there were kinds), it is the standard one.
         default: 'standard',
         options: [
           { label: 'Pop-up', value: 'standard', icon: materialIcon('web_asset'), hint: 'With an image, text and a button.' },
@@ -557,12 +489,9 @@ export const collections: Collection[] = [
         toggle: ['On', 'Off'],
         default: true,
       },
-      // At the top of the box, to its edges in 3:2, as on the cards with an image ("Cards").
       { name: 'image', label: 'Image', type: 'image', hint: 'Shown at the top, cropped to 3:2.' },
       { name: 'heading', label: 'Heading', type: 'string', required: true, max: 80 },
       { name: 'text', label: 'Text', type: 'text' },
-      // Where it is shown, for every kind: on every page, on those picked (without `where`, from
-      // before, those picked), or on the blog posts with one of the tags picked and those tags' pages.
       {
         name: 'where',
         label: 'Shown on',
@@ -597,8 +526,6 @@ export const collections: Collection[] = [
         hint: "Shown on blog posts with one of these tags and on the tags' pages.",
         only: { field: 'where', is: ['tags'] },
       },
-      // When it opens (packages/editor/theme/components/Popup.astro): after `delay`, at `scroll` % down the page, or as the
-      // visitor is about to leave it.
       {
         name: 'trigger',
         label: 'Shown',
@@ -666,7 +593,6 @@ export const collections: Collection[] = [
         hint: 'If empty, the default text is used.',
         only: { field: 'button', is: ['booking', 'phone', 'page', 'file'] },
       },
-      // A PDF from "Files" (the site's files folder), by its address (/files/<name>.pdf).
       {
         name: 'file',
         label: 'PDF',
@@ -685,12 +611,6 @@ export const collections: Collection[] = [
         required: true,
         only: { field: 'button', is: ['page'] },
       },
-      // The action bar's one or two items, each a button or a text (`type`; without one, a button, as before there were
-      // texts). The first button is filled, a second with a line. Each button goes where a button of "Buttons" can
-      // (Button in packages/editor/src/standard/buttons/fields.ts, the targets of `buttonTargets` in config.ts and a
-      // page): "Book an appointment" (what books on the page, an app's booking sheet, else the booking page), "Call", "Open
-      // promotion" (one shown on every page: a pop-up, or an app's booking sheet) or a page. A text is a list row of
-      // two lines, its heading over its text, beside the button (ActionBar.astro).
       {
         name: 'buttons',
         label: 'Buttons and text',
@@ -744,7 +664,6 @@ export const collections: Collection[] = [
     label: 'Footer',
     singular: 'footer',
     files: [
-      // src/data/footer.json, read by packages/editor/theme/layouts/Base.astro.
       {
         file: 'src/data/footer.json',
         label: 'The footer',
@@ -778,7 +697,6 @@ export const collections: Collection[] = [
     label: 'Main menu',
     singular: 'main menu',
     files: [
-      // src/data/menu.json, read by packages/editor/site/site.ts (nav, navShown) for the header (Header.astro, MobileMenu.tsx).
       {
         file: 'src/data/menu.json',
         label: 'The main menu',
@@ -821,7 +739,6 @@ export const collections: Collection[] = [
     label: 'Mobile menu',
     singular: 'mobile menu',
     files: [
-      // src/data/mobile-menu.json, read by packages/editor/site/site.ts (mobileNav) for the bar under the header (MobileNav.astro).
       {
         file: 'src/data/mobile-menu.json',
         label: 'The mobile menu',
@@ -853,8 +770,6 @@ export const collections: Collection[] = [
     label: 'Header button',
     singular: 'header button',
     files: [
-      // src/data/header.json, optional (a site without it has no button and the menu button at the start), read by the header
-      // (Header.astro). The button is one of the action bar's (barButtonLabel …).
       {
         file: 'src/data/header.json',
         label: 'The header',
@@ -862,8 +777,6 @@ export const collections: Collection[] = [
         optional: true,
         fields: [
           {
-            // The call to action: the button and the site's phone number (contact settings) as a text button before it, in
-            // the header and at the bottom of the navigation drawer (Header.astro, MobileMenu.tsx; site/header.mjs).
             name: 'button',
             label: 'Call to action',
             type: 'object',

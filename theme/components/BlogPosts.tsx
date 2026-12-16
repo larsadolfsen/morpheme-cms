@@ -1,6 +1,3 @@
-// Posts with the newest large, the rest as a list (PostList.tsx); without any, a note and a link to all the posts: a
-// tag's page (BlogPosts.astro puts it in the page's width), and the standard block "Blog posts" with "Newest large"
-// (blocks/posts/View.tsx), as on the blog page.
 import Img from '@theme/components/Img';
 import PostList from '@theme/components/PostList';
 import PostMeta from '@theme/components/PostMeta';
@@ -29,6 +26,7 @@ export default function BlogPosts({ posts }: { posts: PostView[] }) {
               image={featured.image}
               alt={featured.imageAlt ?? ''}
               fetchPriority="high"
+              hero={Boolean(featured.href)}
               className="mo-blog-featured__image"
               sizes={`(min-width: ${BREAKPOINTS.expanded}px) 55vw, calc(100vw - 40px)`}
             />

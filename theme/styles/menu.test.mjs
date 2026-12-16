@@ -1,5 +1,3 @@
-// The site menu's measures are M3's own (scripts/m3-tokens/md.comp.menus*.json, the tokens-only copy of m3.material.io's data): the header's sub-menu is the theme's Menu
-// (theme/ui/Menu.tsx, tokens in theme/styles/tokens/material/comp/menu.css), so the two agree. Reads the token file and M3's data as text; no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

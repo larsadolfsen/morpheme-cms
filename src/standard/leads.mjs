@@ -1,6 +1,3 @@
-// The front page's leads of the blocks (lead.ts in a block's folder), keyed by block type: what leadsOf makes of the
-// glob results of the standard blocks and the apps' blocks. Exposes leadsOf; used by frontLeads.ts. No imports.
-
 /**
  * @param {Record<string, { lead: import('../schema').Lead }>} modules glob results, keyed by the path of each lead.ts
  * @returns {Record<string, import('../schema').Lead>} the leads, keyed by block type (the folder of lead.ts);

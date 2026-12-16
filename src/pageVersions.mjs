@@ -1,6 +1,3 @@
-// A page or post and its waiting versions as the editor holds them: the page file and the files in src/drafts/ among the
-// editor's loaded files (`files`, `{ path, oid, text }`), and the changes the functions of lib/versions.mjs give as the editor's own
-// (`{ path, content, oid }`, `content: null` to delete a file), for `env.commit`. Exposes `pageOf` and `commitChanges`. Depends on lib/versions.mjs.
 import { DRAFTS, pageOf as pageOfDraft, timeOf, versionsOf } from '../lib/versions.mjs';
 
 /** @typedef {{ path: string; oid: string; text: string }} RepoFile */

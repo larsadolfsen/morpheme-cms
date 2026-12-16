@@ -1,5 +1,3 @@
-// Tests for site/live-diff.mjs: the files changed since the live commit, in a temporary git repository with the variables that
-// point git at a repository removed (scripts/git-env.mjs) so no test touches the real one. Run: node --test packages/editor/site/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,7 +7,6 @@ import { join, dirname } from 'node:path';
 import { clearRepoEnv } from '../scripts/git-env.mjs';
 import { changedSinceLive } from './live-diff.mjs';
 
-// git sets GIT_DIR and friends for hooks (the pre-push hook runs these tests), and they would point every git call here at the real repository.
 clearRepoEnv();
 
 function repo() {
@@ -211,7 +208,6 @@ test('a fetch that stalls past the timeout gives the full lane', async () => {
   const dir = repo();
   try {
     commit(dir, 'README.md', 'x');
-    // an origin whose transport never answers
     git(dir, 'config', 'protocol.ext.allow', 'always');
     git(dir, 'remote', 'add', 'origin', 'ext::node -e setTimeout(()=>{},1500)');
     const started = Date.now();
@@ -225,12 +221,9 @@ test('a fetch that stalls past the timeout gives the full lane', async () => {
     assert.equal(result.reason, 'live commit not in history');
     assert.ok(Date.now() - started < 1400, 'the stalled fetch was cut off');
   } finally {
-    // the stalled transport process may still hold the directory (Windows); the temp dir is then left to the OS
     try {
       rmSync(dir, { recursive: true, force: true });
-    } catch {
-      // best effort
-    }
+    } catch {}
   }
 });
 

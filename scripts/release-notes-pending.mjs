@@ -1,6 +1,3 @@
-// Reads the pending release notes of a repository (release-notes/i18n/<locale>/pending/<id>.json, and a leftover <id>.webp, which check:release-notes reports)
-// into the Pending object of lib/releaseNotes.mjs, and resolves the repository root. Exposes readPending(root) and repoRoot(arg).
-// Depends on node:fs, node:path and node:url; shared by release-notes.mjs and check-release-notes.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

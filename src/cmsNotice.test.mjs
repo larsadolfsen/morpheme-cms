@@ -1,4 +1,3 @@
-// Tests for src/cmsNotice.mjs: the notice for the CMS's newest update from npm. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cmsNotice } from './cmsNotice.mjs';

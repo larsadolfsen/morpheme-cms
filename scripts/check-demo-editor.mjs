@@ -1,7 +1,3 @@
-// Proof that the demo's /editor/ opens and saves without sign-in (plan "The demo editor without sign-in"): serves the built demo
-// (`npm run build`, .morpheme/demo/site/dist) with NO fake of the Worker, so only the demo's service worker answers
-// (scripts/demo-editor-sw.js). Opens the editor, edits a page, saves with Ctrl+S, reloads (the save stays), then resets (the
-// demo's own text is back), and shows the demo's colours to a browser that kept an earlier build's files. `node scripts/check-demo-editor.mjs`.
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { serveBuilt } from './built-site.mjs';
@@ -14,15 +10,12 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale: 'en-US' });
   await page.addInitScript(() => (window.demoEditorProof = true));
   page.on('pageerror', (e) => {
-    if (e.message.includes('Transition was aborted')) return;
     problems.push(`page error: ${e.message}`);
   });
   const commits = [];
   page.on('request', (r) => r.url().endsWith('/api/github/commit') && commits.push(r));
   const open = async (hash = '') => {
     await page.goto(`${site}/editor/${hash}`);
-    // The first visit loads the service worker and reloads once.
-    // The worker answers once the page has switched it on, and then the page loads again.
     await page.waitForFunction(
       () =>
         fetch('/api/github/head').then(
@@ -58,8 +51,6 @@ try {
   await open('#src/content/pages/about.md');
   await page.waitForSelector('.ProseMirror p', { timeout: 60_000 });
   if ((await text()).includes('kept in the browser')) problems.push('the reset did not bring back the demo text');
-  // A browser that opened an earlier build keeps that build's files (src/cache.ts, and their texts by id, src/github.ts): the colours of the
-  // starter, as an earlier demo had, must give way to the demo's own on the Colors screen.
   await open('#style/color');
   await page.waitForSelector('#site-colors', { state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(1500);

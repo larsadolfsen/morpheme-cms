@@ -38,8 +38,6 @@ test('in a heading Text style is generic, never a body style, and List is generi
   }
 });
 
-// The bar's menus draw each style's icon from one table (KIND_ICONS in MarkdownEditor.tsx), so a style never has two icons, and every style of
-// STYLE_KINDS has one, in the order of STYLE_KINDS.
 test('the bar menus take each text style icon from the same table', () => {
   const source = readFileSync(new URL('./MarkdownEditor.tsx', import.meta.url), 'utf8');
   const table = source.match(/const KIND_ICONS = \{([\s\S]*?)\n\};/)[1];
@@ -53,7 +51,6 @@ test('the bar menus take each text style icon from the same table', () => {
     assert.match(source, new RegExp(`icon: KIND_ICONS\\.${name}\\.node`), `the bar menus draw ${name} from the table`);
 });
 
-// The three body icons are one family: a T at three sizes with Phosphor's stroke (16 on the 256 grid) and one baseline.
 test('the body icons are one T at three sizes on one baseline', () => {
   const tall = {};
   for (const size of ['small', 'medium', 'large']) {
@@ -70,11 +67,9 @@ test('the body icons are one T at three sizes on one baseline', () => {
     tall[size] = stem[3];
   }
   assert.ok(tall.small < tall.medium && tall.medium < tall.large, 'three sizes');
-  // Steps of 32 on the grid, never a scaled-down glyph: the smallest is still more than half of the largest.
   assert.ok(tall.small / tall.large > 0.5 && tall.large - tall.medium === tall.medium - tall.small, 'three even steps');
 });
 
-// Two controls, Text style (headings and text styles as one) and List, each with its own general icon and a label that names the current choice.
 test('Text style and List are two buttons that name their choice', () => {
   const source = readFileSync(new URL('./MarkdownEditor.tsx', import.meta.url), 'utf8');
   assert.match(source, /list: \{ node: materialIcon\('format_list_bulleted'\) \}/, 'the list button shows the bullet list icon');
@@ -88,7 +83,6 @@ test('Text style and List are two buttons that name their choice', () => {
   assert.match(readFileSync(new URL('./i18n/en-US/text.ts', import.meta.url), 'utf8'), /listIs: \(kind: string\) => `List: \$\{kind\}`/);
 });
 
-// Every style of STYLE_KINDS can be picked and is named: the Text style menu and the List menu are made from the faces of MarkdownEditor.tsx.
 test('every style has an icon and a label in the bar menus', () => {
   const source = readFileSync(new URL('./MarkdownEditor.tsx', import.meta.url), 'utf8');
   for (const name of STYLE_KINDS) {
@@ -113,7 +107,6 @@ test('the generic icons are the general T and the bullet list, of Material Symbo
   assert.match(source, /list: \{ node: materialIcon\('format_list_bulleted'\) \}/);
 });
 
-// The alignment button (lib/text-align.mjs) is on the bar with Phosphor's three alignment icons; a row of the `⋮` menu opens its menu on a phone.
 test('the alignment has a button on the bar and a row in the ⋮ menu', () => {
   const source = readFileSync(new URL('./MarkdownEditor.tsx', import.meta.url), 'utf8');
   assert.match(source, /left: \{ node: materialIcon\('format_align_left'\) \}/);
@@ -122,9 +115,6 @@ test('the alignment has a button on the bar and a row in the ⋮ menu', () => {
   assert.match(source, /if \(id === 'align'\)/, 'the bar and the ⋮ menu');
 });
 
-// Every toolbar icon is drawn at the same size and stroke: the T icons of the three body styles (src/icons/text-t-*.svg) are Phosphor's
-// regular weight (16 on the 256 grid, round ends, one baseline) like Bold and Italic, never a thinner or a scaled-down glyph, and each
-// button draws its icon at one size.
 test('the T icons have the same weight and size as Bold and Italic', () => {
   for (const size of ['small', 'medium', 'large']) {
     const svg = readFileSync(new URL(`./icons/text-t-${size}.svg`, import.meta.url), 'utf8');

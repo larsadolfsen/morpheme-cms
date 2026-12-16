@@ -38,7 +38,6 @@ test('a token on :root is read, a scoped one and a media block are not', () => {
 test('names map from M3 to the theme', () => {
   assert.equal(themeName('md.comp.search-bar.container.color'), '--mo-comp-search-bar-container-color');
   assert.equal(themeName('md.sys.color.on-surface'), '--mo-sys-color-on-surface');
-  // The Expressive pairs: the theme's navigation bar is the flexible nav-bar; the baseline navigation-bar keeps its own plain name (the theme declares none).
   assert.equal(themeName('md.comp.nav-bar.container.height'), '--mo-comp-nav-bar-container-height');
   assert.ok(themeName('md.comp.navigation-bar.container.height').startsWith('--mo-comp-navigation-bar-'));
 });
@@ -95,13 +94,11 @@ test('a token the rename map maps is compared with its M3 token, and a wrong val
   const stats = { compared: new Set() };
   assert.deepEqual(compare(declaredOnRoot([':root { --mo-comp-button-pad: 1rem; }']), data, stats, renames), []);
   assert.deepEqual([...stats.compared], ['--mo-comp-button-pad']);
-  // 24 dp against M3's 16: one difference, not two (leading and trailing are the same value).
   const wrong = compare(declaredOnRoot([':root { --mo-comp-button-pad: 1.5rem; }']), data, {}, renames);
   assert.deepEqual(
     wrong.map((f) => [f.token, f.theme, f.m3]),
     [['--mo-comp-button-pad', '24', '16']],
   );
-  // Without the map the same token is never compared (what batch A closes).
   assert.deepEqual(compare(declaredOnRoot([':root { --mo-comp-button-pad: 1.5rem; }']), data, {}, {}), []);
 });
 
@@ -109,7 +106,7 @@ test('a --mo-comp token that maps to no M3 token and is not named as ours fails;
   const data = m3([length('md.comp.x.container.height', 56)]);
   const map = declaredOnRoot([':root { --mo-comp-x-container-height: 3.5rem; --mo-comp-x-gap: 1rem; --mo-comp-y-size: 2rem; }']);
   assert.deepEqual(unmapped(map, data, {}), ['--mo-comp-x-gap', '--mo-comp-y-size']);
-  assert.equal(judgeOurs(map, data, [{ token: '--mo-comp-x-gap', reason: 'r' }], {}).length, 1); // --mo-comp-y-size is not named
+  assert.equal(judgeOurs(map, data, [{ token: '--mo-comp-x-gap', reason: 'r' }], {}).length, 1);
   assert.deepEqual(
     judgeOurs(
       map,
@@ -122,11 +119,9 @@ test('a --mo-comp token that maps to no M3 token and is not named as ours fails;
     ),
     [],
   );
-  // Named as ours but it maps now (by name), and one no longer declared, and one without a reason.
   assert.equal(judgeOurs(map, data, [{ token: '--mo-comp-x-container-height', reason: 'r' }], {}).length, 3);
   assert.equal(judgeOurs(map, data, [{ token: '--mo-comp-gone', reason: 'r' }], {}).length, 3);
   assert.equal(judgeOurs(map, data, [{ token: '--mo-comp-x-gap' }], {}).length, 2);
-  // A rename to a token M3 does not have.
   assert.equal(judgeOurs(map, data, [], { '--mo-comp-x-gap': ['md.comp.nope'] }).length, 3);
 });
 
@@ -150,7 +145,7 @@ test('a [Deprecated] token and a palette tone are compared where the theme decla
   const same = declaredOnRoot([
     ':root { --mo-comp-d-scrim-color: var(--mo-ref-palette-neutral-variant20); --mo-comp-d-scrim-opacity: 0.4; }',
   ]);
-  assert.deepEqual(compare(same, data), []); // the tone has no stylesheet declaration: its name is its value
+  assert.deepEqual(compare(same, data), []);
   const other = declaredOnRoot([':root { --mo-comp-d-scrim-color: var(--mo-ref-palette-neutral20); --mo-comp-d-scrim-opacity: 0.5; }']);
   assert.deepEqual(
     compare(other, data).map((f) => [f.token, f.theme, f.m3]),
@@ -159,7 +154,7 @@ test('a [Deprecated] token and a palette tone are compared where the theme decla
       ['--mo-comp-d-scrim-opacity', '0.5', '0.4'],
     ],
   );
-  assert.deepEqual(compare(declaredOnRoot([':root { --other: 1; }']), data), []); // not declared: not compared, not missing
+  assert.deepEqual(compare(declaredOnRoot([':root { --other: 1; }']), data), []);
 });
 
 test('the theme today: every --mo-comp token is compared or ours, and every rename target is an M3 token', () => {

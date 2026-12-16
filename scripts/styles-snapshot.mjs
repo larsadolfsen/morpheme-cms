@@ -1,11 +1,3 @@
-// Snapshots of the editor's computed styles, for the move away from Tailwind (batch T01): a batch builds the editor before and after, takes a folder of
-// snapshots of each and proves that the look is the same with `node scripts/compare-styles.mjs --snapshots <before> <after>`.
-//   node scripts/styles-snapshot.mjs [built site, else dist]        (from .morpheme/demo/site, as check:screens runs; STYLES_OUT is the folder)
-// It uses the harness of check:screens (scripts/screens/support/context.mjs: the browser and the served built site; scripts/built-site.mjs: openEditor, which
-// answers GitHub from the files on disk, so no login and nothing changes). It does not touch scripts/editor-screens.mjs, and it lives in scripts/, not in scripts/screens/ or its support/ folder: the runner imports every .mjs file of scripts/screens/ as an area, and the independence test forbids writing files there. It visits every screen unit the
-// way the unit "screens 390" finds them (the editor's own links, two steps down from the start screens) at 375 and 1280 px, light and dark, density -1 and
-// 0 and 1, and writes one gzipped JSON snapshot of the computed styles for each unit, screen and setting: <STYLES_OUT>/<width>-<scheme>-d<density>--<screen>.json.gz
-// (default STYLES_OUT: .morpheme/styles-snapshots/<current time>). STYLES_ONLY=a,b limits the screens (the hash addresses), for a quick try.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -23,7 +15,6 @@ const VIEWPORTS = [
 ];
 const SCHEMES = ['light', 'dark'];
 const DENSITIES = [-1, 0];
-// The screens: the start screens of "screens 390" (scripts/screens/start-screens.mjs) and every screen they link to, two steps down.
 const STARTS = [
   '',
   'settings',
@@ -41,7 +32,6 @@ const STARTS = [
 ];
 const file = (width, scheme, density, hash) => `${width}-${scheme}-d${density}--${hash.replace(/[^\w-]+/g, '_') || 'start'}.json.gz`;
 
-/** The screens: every hash address reached from the start screens by the editor's own links (as the unit "screens" finds them). */
 async function discover() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`snapshot discovery: ${e.message}`));
@@ -72,7 +62,6 @@ const freshPage = async (width, height) => {
   await settle(page);
   return page;
 };
-/** One screen: every colour scheme and density, written as snapshots. */
 async function snapshotScreen(page, width, hash) {
   await page.evaluate((h) => (location.hash = h), hash);
   await page.waitForTimeout(300);
@@ -95,10 +84,8 @@ async function snapshotScreen(page, width, hash) {
 for (const [width, height] of VIEWPORTS) {
   let page = await freshPage(width, height);
   for (const hash of screens) {
-    // A screen that loads another page while it is read (a navigation) gets a fresh editor and one more try; then it is a problem.
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        // A screen that does not finish in a minute is a failed try (a page that stops answering must not stop the run).
         let timer;
         await Promise.race([
           snapshotScreen(page, width, hash),

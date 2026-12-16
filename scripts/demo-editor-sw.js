@@ -1,8 +1,3 @@
-// The demo's editor without sign-in: the service worker that answers what the editor asks the site's Worker (who is signed in,
-// the site's files, a save) from the built demo, with saves kept in this browser (IndexedDB) and a reset. Not in the package:
-// `scripts/demo-editor.mjs` (run by `scripts/demo-build.mjs`) writes it to the demo's dist/editor/sw.js, in front of the editor's
-// own notification worker, so only the demo's build has it. It answers as the Worker does for a signed-in editor
-// (worker/editor-github.js); the made-up content never leaves the browser and nothing goes to GitHub.
 importScripts('/editor/sw-notifications.js');
 
 const REPO = '/editor/demo-repo/';
@@ -14,7 +9,6 @@ const json = (body, status = 200) =>
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
-// --- Saves: { path -> { text | bytes (base64) | null (deleted), version } } and the commit counter, in IndexedDB.
 const open = () =>
   new Promise((done, fail) => {
     const req = indexedDB.open(DB, 1);
@@ -44,14 +38,12 @@ const readAll = () =>
 const put = (key, value) => run('readwrite', (store) => store.put(value, key));
 const reset = () => run('readwrite', (store) => store.clear());
 
-// --- The built demo's files: a manifest of the site's source (text inline, bytes in demo-repo/bin/).
 let manifest;
 async function base() {
   if (!manifest) manifest = await (await fetch(`${REPO}manifest.json`)).json();
   return manifest;
 }
 
-/** The files now: the demo's, with the saves over them. path -> { oid, text | null (a binary) }. */
 async function tree() {
   const { build = '0', files: own } = await base();
   const files = new Map(own.map((f) => [f.path, { oid: `blob:${f.path}:${build}.0`, text: f.text ?? null }]));
@@ -64,9 +56,6 @@ async function tree() {
   return files;
 }
 const commitNow = async () => (await readAll()).commit ?? 0;
-// The commit, the tree and every file's id carry the build's id (scripts/demo-editor.mjs buildId): the editor keeps the files with the commit
-// they are from (src/cache.ts) and a file's text by its id (src/github.ts), so a new build of the demo must be a new commit with new ids, or
-// a browser that opened an earlier build shows that one's files.
 const head = async () => {
   const n = await commitNow();
   const { build = '0' } = await base();
@@ -94,9 +83,6 @@ async function text(path, f) {
   return null;
 }
 
-// Two things a Preview's QA can set in the address of the editor (the page's address is the fetch's referrer, the part after # is not in it):
-// `/editor/?demo-build=failed`: the website's build of a save fails (src/deploy.ts waitForSite: the save ends as "Not live" with the build's link);
-// `/editor/?cms=held|failed|stuck|trying#morpheme`: the Morpheme page in that state (cmsFixture). Without them a save goes live at once.
 const askedFor = (request, name) => {
   try {
     return new URL(request.referrer).searchParams.get(name);
@@ -107,7 +93,6 @@ const askedFor = (request, name) => {
 
 async function graphql(body, files, request) {
   const query = body.query ?? '';
-  // The build's check run on a commit (deploy.ts buildFailed).
   if (query.includes('checkSuites'))
     return {
       data: {
@@ -171,7 +156,6 @@ async function github(route, request) {
     return new Response((await fetch(`${REPO}bin/${path}`)).body, { headers });
   }
   if (route === 'commit') {
-    // The demo's saves never conflict: the one browser is the only editor.
     const n = (await commitNow()) + 1;
     const { build = '0' } = await base();
     const blobs = {};
@@ -195,7 +179,6 @@ async function github(route, request) {
   return json({ error: 'not found' }, 404);
 }
 
-// The Worker's answer to GET /api/cms (worker/cms-update.js cmsStatus) in the states the Morpheme page shows, made up (`?cms=` above).
 const cmsFixture = (state, running) => {
   const at = new Date(Date.now() - 3600_000).toISOString();
   const retryAt = Date.now() + 23 * 3600_000;
@@ -213,7 +196,33 @@ const cmsFixture = (state, running) => {
   return { ...base, checked: { at, latest: null } };
 };
 
-// What the editor's other screens ask of the Worker, made up as scripts/built-site.mjs does for the screens checks.
+const storeFixture = {
+  apps: [],
+  themes: [
+    {
+      id: 'theme_0123456789abcdef',
+      handle: 'example-studio/scored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Scored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      score: 87,
+      files: [{ path: 'theme.json', oid: '1'.repeat(40) }],
+    },
+    {
+      id: 'theme_fedcba9876543210',
+      handle: 'example-studio/unscored-theme',
+      version: '1.0.0',
+      api: 8,
+      name: 'Unscored theme',
+      author: 'Example Studio',
+      icon: 'palette',
+      files: [{ path: 'theme.json', oid: '2'.repeat(40) }],
+    },
+  ],
+};
+
 const fakes = {
   '/api/cms': async (request) => {
     const real = await fetch('/editor/version.json', { cache: 'no-store' }).then(
@@ -222,8 +231,6 @@ const fakes = {
     );
     return json(cmsFixture(askedFor(request, 'cms'), real.cms ?? '0.19.8'));
   },
-  // The site is "built" with each save at once, unless the address asks for a failed build (`?demo-build=failed`): the demo's own version.json
-  // names the build's commit, which no save in the browser is.
   '/editor/version.json': async (request) => {
     const real = await fetch(request, { cache: 'no-store' }).then(
       (r) => r.json(),
@@ -232,22 +239,17 @@ const fakes = {
     return json(askedFor(request, 'demo-build') === 'failed' ? real : { ...real, commit: (await head()).commit });
   },
   '/api/dashboard': (request) => (request.method === 'PUT' ? new Response(null, { status: 204 }) : json({ dashboard: null })),
-  // No autosave in R2: a save is a commit (kept in the browser), as on a site without R2 caching.
   '/api/autosave': (request) => (request.method === 'GET' ? new Response('', { status: 404 }) : json({ error: 'off' }, 409)),
   '/api/autosave/flush': () => json({ error: 'off' }, 409),
   '/api/r2': () => json({ bound: false, bucket: 'ready' }),
   '/api/store/connection': () => json({ connected: false, mayChange: false }),
-  '/api/store/catalog': () => json({ connected: false }),
+  '/api/store/catalog': (request) => json(askedFor(request, 'store') === 'scores' ? storeFixture : { connected: false }),
 };
 
-// "Reset": the page asks, and every save is gone; the demo's own content is back.
 self.addEventListener('message', (event) => {
   if (event.data?.demoEditor === 'reset') event.waitUntil(reset().then(() => event.source?.postMessage({ demoEditor: 'reset-done' })));
 });
 
-// Only the copy the demo's page registers (`/editor/sw.js?demo`, demo-editor-page.js) answers anything. The editor registers
-// `/editor/sw.js` itself for its notifications, also in the screens checks, which fake the Worker themselves with Playwright's routes
-// and must be left alone: that copy has no fetch handler.
 if (new URL(self.location.href).searchParams.has('demo')) {
   self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);

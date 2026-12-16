@@ -1,7 +1,3 @@
-// "Testimonials" on the site (view.ts): all of them (`show: 'all'`), those with any of its tags (`show: 'categories'`,
-// all when it has none; the tags are then not on the cards, except in a list of all), those marked "Show on the front page"
-// ('front'), or those picked ('picked', by file name, in that order), from the site (@site/standard), with their tags'
-// pages, their images' sizes and where their whole text is.
 import { standard } from '@site/standard';
 import { imageOf } from '../load';
 import type { TestimonialItem } from '../site';
@@ -11,7 +7,6 @@ import { columnsOf } from '../columns';
 import shared from './shared';
 import { labelOf, type TestimonialsView, type TestimonialTexts, type TestimonialView } from './view';
 
-/** Testimonials on the site (a site's own too: this site's front page), with their tags (`showTopic`). */
 export const loadTestimonials = (items: TestimonialItem[], showTopic = true): Promise<TestimonialView[]> =>
   Promise.all(
     items.map(async (t) => {
@@ -30,7 +25,6 @@ export const loadTestimonials = (items: TestimonialItem[], showTopic = true): Pr
     }),
   );
 
-/** Its shared texts, with those saved over them. */
 export const testimonialTexts = (texts?: Record<string, any>): TestimonialTexts => ({ ...shared.values, ...texts }) as TestimonialTexts;
 
 export const load: Load<TestimonialsView> = async (props, { texts }) => {

@@ -1,4 +1,3 @@
-// Tests for liveSheet.mjs: one undo step per field focus, a pick as its own step, and the block followed through changes and Undo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema } from '@milkdown/kit/prose/model';
@@ -6,7 +5,6 @@ import { EditorState } from '@milkdown/kit/prose/state';
 import { history, undo, undoDepth, redo } from '@milkdown/kit/prose/history';
 import { mapRange, sheetSteps, stepOf } from './liveSheet.mjs';
 
-// A text of paragraphs and blocks (leaf nodes with props, like the editor's site blocks).
 const schema = new Schema({
   nodes: {
     doc: { content: 'block+' },
@@ -21,9 +19,7 @@ const start = () =>
     doc: schema.node('doc', null, [schema.node('paragraph', null, [schema.text('Hi')]), schema.node('card', { props: { a: '' } })]),
     plugins: [history()],
   });
-// The card is after the paragraph "Hi" (size 4).
 const CARD = 4;
-// A change written as the live sheet writes it, `ms` after the last.
 const write = (state, props, step, ms = 0) => {
   const tr = stepOf(state.tr.setNodeMarkup(CARD, undefined, { props }), step);
   tr.setTime(Date.now() + ms);
@@ -112,7 +108,6 @@ test('the block keeps its range when it is changed, and follows text typed befor
 test('the block is gone when it is removed, or its insert undone', () => {
   let state = start();
   assert.equal(mapRange({ from: CARD, to: CARD + 1 }, state.tr.delete(CARD, CARD + 1).mapping), null);
-  // A new card put in at the end, then the insert undone.
   const end = state.doc.content.size;
   state = state.apply(state.tr.insert(end, schema.node('card', { props: { n: 1 } })));
   let range = { from: end, to: end + 1 };

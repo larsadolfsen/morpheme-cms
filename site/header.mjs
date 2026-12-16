@@ -1,9 +1,3 @@
-// The header's site setting (src/data/header.json, optional): its call to action (a button, and the site's phone number
-// as a text button before it; both also at the bottom of the navigation drawer), and the side of the header the mobile
-// menu button sits on (the drawer opens from that side); and the main menu's items as the header draws them. Exposes headerOf (pure;
-// missing or wrong data gives the defaults) and sortedNav. Used by site/site.ts and the editor's preview of the header
-// (src/headerPreview.mjs); the Button type is src/standard/buttons/fields.ts.
-
 /** @typedef {import('../src/standard/buttons/fields').Button} Button */
 /** @typedef {{ button: Button | null, phone: boolean, menuSide: 'start' | 'end' }} Header */
 
@@ -17,7 +11,6 @@ export function headerOf(raw) {
   const { enabled, phone, ...button } = data.button && typeof data.button === 'object' ? data.button : { enabled: false };
   return {
     button: enabled === true ? button : null,
-    // The phone number is shown unless it is turned off (as before the setting, when the header always had it).
     phone: phone !== false,
     menuSide: data.menuSide === 'end' ? 'end' : 'start',
   };

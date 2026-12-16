@@ -19,7 +19,6 @@ test('An entry that no longer matches fails, so the list only shrinks', () => {
   const allowed = allowedKeys([entry('label', 'input.a', ['/blocks/', '/about/']), entry('list', 'ul', ['/blocks/'])]);
   const result = compare(found, allowed);
   assert.deepEqual(result.unexpected, []);
-  // Of the 6 keys the entries stand for, only one was found: 5 are stale.
   assert.equal(result.stale.length, 5);
   assert.ok(problemsOf(result).every((line) => line.includes('no longer matches')));
 });
@@ -41,7 +40,6 @@ test('A selector loses the ids React makes, and keeps nested targets apart', () 
   assert.equal(selectorOf(['#:r1a: > button']), '#r* > button');
   assert.equal(selectorOf(['#_r_3_']), '#r*');
   assert.equal(selectorOf(['iframe', ['a', 'b']]), 'iframe >> a b');
-  // A text in a name is left out, so the same list holds in every language.
   assert.equal(
     selectorOf(['li > div[aria-label="Row \\"3\\" of 3"][data-row="2"] > textarea[placeholder="Text"]']),
     'li > div[data-row="2"] > textarea',
@@ -86,15 +84,10 @@ test('Every entry of the allowlist has a rule, a selector, places, viewports and
 });
 
 test('The scan runs in the CMS repository and is skipped on a site that installed the package', () => {
-  // In the repository (axe-core installed): it runs.
   assert.equal(runsHere('/home/dev/morpheme-cms/scripts/a11y.mjs', true), true);
-  // In a package a site installed, even where axe-core could be resolved (the allowlist is the demo's): skipped, on every system's paths.
   assert.equal(runsHere('/work/site/node_modules/@morphemecms/cms/scripts/a11y.mjs', true), false);
   assert.equal(runsHere('C:\\work\\site\\node_modules\\@morphemecms\\cms\\scripts\\a11y.mjs', true), false);
-  // Without axe-core nothing can be scanned: skipped, not an error.
   assert.equal(runsHere('/home/dev/morpheme-cms/scripts/a11y.mjs', false), false);
-  // A folder that only has the word in its name is not a node_modules folder.
   assert.equal(runsHere('/home/dev/my_node_modules_notes/scripts/a11y.mjs', true), true);
-  // Here, in this repository, it runs (the allowlist file sits next to it, axe-core is a dev dependency).
   assert.equal(scanRuns(), true);
 });

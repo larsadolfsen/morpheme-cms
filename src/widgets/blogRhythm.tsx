@@ -1,8 +1,3 @@
-// "Blog rhythm" on the start screen, the widget cms:blog-rhythm: when the next blog post is due (the setting `every`: a
-// week, two weeks or a month after the last post on the blog), it says how long ago the last one was and links to a new
-// post; with no post on the blog yet, it links to the first. Exposes BlogRhythmWidget. The dates are blogRhythm.mjs's, the
-// entries entries.mjs's (from the files in startData.ts). Not due, it shows nothing, unless it is being edited: then it
-// says when the next post is due.
 import { useId } from 'react';
 import { locale, t } from '../i18n';
 import { collections } from '../site';

@@ -1,7 +1,3 @@
-// The texts of a page's Google result: its title and description as the site writes them, and the address line.
-// Exposes pageTitle, searchedAs and searchCrumbs. Mirrors theme/layouts/Base.astro; no dependencies.
-// Missing (undefined or null) string inputs count as empty strings.
-
 const SEPARATOR = ' › ';
 
 const text = (s) => String(s ?? '').trim();
@@ -30,7 +26,6 @@ export function searchedAs({ title, front = false, seoTitle, seoDescription, des
   return { title: resultTitle, description: resultDescription };
 }
 
-/** The address line of a Google result: "https://" and the domain, then the path's parts, joined by " › ". */
 export function searchCrumbs(domain, path) {
   const parts = String(path ?? '')
     .split('/')

@@ -1,6 +1,3 @@
-// `Add field` (docs/superpowers/plans/2026-11-12-new-list.md, the owner's decision of 13 November: a list starts empty and the owner adds fields one at a
-// time, as many of each kind as wanted): the menu of the six kinds a field can have. A tap on a kind adds the field. Used by the `Edit list` sheet and by the
-// empty list's page. The parts are ui.tsx's.
 import { KINDS } from '../lib/ownList.mjs';
 import { t } from './i18n';
 import { Menu, MenuItem } from './ui';

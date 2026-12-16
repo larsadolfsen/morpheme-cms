@@ -1,13 +1,3 @@
-// A FAB menu (m3.material.io/components/fab-menu, .mo-fab-menu in ../styles/ui/fab-menu.css): the theme's FAB (its classes,
-// fabClass: `icon`, a name or an icon, its name `label`, its size `size`, any of the FAB sizes, and its colour
-// `fabKind`, any of the FAB colours, the menu's `kind` filled if it has none) that opens two to six related actions
-// above it (`items`, each the theme's ExtendedFab: its icon and label, with `href` a link), the last nearest the FAB.
-// The menu comes in Material's three colour sets (`kind`: primary, the default, secondary or tertiary): while it is
-// open (aria-expanded) the FAB is a round close button with a cross (its name `closeLabel`) in the set's filled
-// colour, and the actions are in its container colour, so they stand apart from it. Where it stands (fixed at the
-// bottom of the screen) is the component's (`className`). `open` draws it open (the editor). ui/fabMenu.script.ts
-// opens and closes it (on the site, and in the editor through setUpFabMenu). Other attributes (data-…) go on the
-// whole.
 import { useId } from 'react';
 import { Glyph, Svg, type IconRef } from '@morphemecms/cms/src/icon';
 import { ExtendedFab, fabClass, type FabKind, type FabSize } from '@theme/ui/Fab';
@@ -16,7 +6,6 @@ export type FabMenuItem = { icon: IconRef; label: string; href?: string } & Reco
 export const fabMenuKinds = ['primary', 'secondary', 'tertiary'] as const;
 export type FabMenuKind = (typeof fabMenuKinds)[number];
 
-/** A FAB menu's classes (the whole, with its colour set: its FAB and its actions have the FABs' classes). */
 export const fabMenuClass = (kind: FabMenuKind = 'primary') => `mo-fab-menu mo-is-${kind}`;
 
 export default function FabMenu({

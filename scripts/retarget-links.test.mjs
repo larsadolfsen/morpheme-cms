@@ -1,5 +1,3 @@
-// Tests for scripts/retarget-links.mjs and lib/retarget.mjs. Run: node --test scripts/retarget-links.test.mjs
-// Depends on node:test and a made-up site in a temporary folder.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,12 +7,11 @@ import { retargetLink, retargetPrefix } from '../lib/retarget.mjs';
 import { MOVED_PREFIXES } from '../worker/movedAddresses.js';
 import { domainOf, retargetSite } from './retarget-links.mjs';
 
-const OLD = '/blog/kategori/'; // language-ok: an old public address
+const OLD = '/blog/kategori/';
 const TABLE = [
   [OLD, '/blog/tags/'],
-  ['/ny/', '/new/'], // language-ok: an old public address
+  ['/ny/', '/new/'],
 ];
-// The same two lines, as the Worker ships them: the helper needs no list of its own.
 
 describe('retargetPrefix', () => {
   test('Markdown, HTML, JSON and the site domain, with the rest of the address kept', () => {
@@ -25,7 +22,7 @@ describe('retargetPrefix', () => {
     );
   });
   test('not inside a longer path, and not at all for a prefix that only looks alike', () => {
-    const text = `"/blog/a${OLD}x/" "/blog/kategorier/x/" "/blog/kategori" text ${OLD}x/`; // language-ok: old public addresses
+    const text = `"/blog/a${OLD}x/" "/blog/kategorier/x/" "/blog/kategori" text ${OLD}x/`;
     assert.equal(retargetPrefix(text, OLD, '/blog/tags/'), text);
   });
   test('an empty domain never matches everywhere', () => {
@@ -41,7 +38,7 @@ describe('retargetSite', () => {
     writeFileSync(join(site, path), text);
   };
   write('src/site/config.ts', `export default { domain: 'site.test' };`);
-  write('src/content/pages/about.md', `See [news](${OLD}news/) and [new](/ny/about/).\n`); // language-ok: an old public address
+  write('src/content/pages/about.md', `See [news](${OLD}news/) and [new](/ny/about/).\n`);
   write('src/content/posts/p.md', `Nothing here, [home](/).\n`);
   write('src/data/menu.json', JSON.stringify({ items: [{ href: `${OLD}news/` }, { href: `https://site.test${OLD}a/` }] }));
   write('public/page.md', `[x](${OLD}news/)\n`);
@@ -57,12 +54,12 @@ describe('retargetSite', () => {
     writeFileSync(
       join(root, 'src/content/pages/a.md'),
       'Compare [it](/ny/about/#top), [more](/ny/) and [other](/company/ny/) and [kept](/new/x/).\n',
-    ); // language-ok: an old public address
-    writeFileSync(join(root, 'src/data/menu.json'), JSON.stringify({ items: [{ href: '/ny/about/' }] })); // language-ok: an old public address
-    assert.equal(retargetSite(root, { prefixes: MOVED_PREFIXES.filter(([from]) => from === '/ny/') }).length, 2); // language-ok: an old public address
+    );
+    writeFileSync(join(root, 'src/data/menu.json'), JSON.stringify({ items: [{ href: '/ny/about/' }] }));
+    assert.equal(retargetSite(root, { prefixes: MOVED_PREFIXES.filter(([from]) => from === '/ny/') }).length, 2);
     assert.equal(
       readFileSync(join(root, 'src/content/pages/a.md'), 'utf8'),
-      'Compare [it](/new/about/#top), [more](/new/) and [other](/company/ny/) and [kept](/new/x/).\n', // language-ok: an old public address
+      'Compare [it](/new/about/#top), [more](/new/) and [other](/company/ny/) and [kept](/new/x/).\n',
     );
     assert.match(readFileSync(join(root, 'src/data/menu.json'), 'utf8'), /"\/new\/about\/"/);
     assert.deepEqual(retargetSite(root), []);
@@ -71,7 +68,7 @@ describe('retargetSite', () => {
   test('a dry run changes nothing', () => {
     const found = retargetSite(site, { prefixes: TABLE, write: false });
     assert.deepEqual(found.map((f) => f.file).sort(), ['src/content/pages/about.md', 'src/data/menu.json']);
-    assert.match(readFileSync(join(site, 'src/data/menu.json'), 'utf8'), /kategori/); // language-ok: old public address
+    assert.match(readFileSync(join(site, 'src/data/menu.json'), 'utf8'), /kategori/);
   });
 
   test('rewrites content and data only, and a second run finds nothing', () => {

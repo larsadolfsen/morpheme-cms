@@ -1,5 +1,3 @@
-// Tests pageH1 in sections.mjs: a page's H1 is the first "# …" line of its text outside code, wherever it is.
-// Run with `node --test packages/editor/src/*.test.mjs` (part of npm run check).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pageH1 } from './sections.mjs';
