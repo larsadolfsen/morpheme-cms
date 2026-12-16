@@ -26,7 +26,9 @@ export default function ImageTile({
       aria-pressed={selected === undefined ? undefined : selected}
       {...rest}
     >
-      <CardMedia ratio={ratio}>{children}</CardMedia>
+      <CardMedia kind={kind} ratio={ratio}>
+        {children}
+      </CardMedia>
     </Card>
   );
 }

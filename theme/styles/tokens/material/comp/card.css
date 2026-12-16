@@ -24,6 +24,7 @@
   --mo-comp-card-action-gap: 1rem;
   --mo-comp-filled-card-container-color: var(--mo-sys-color-surface-container-highest);
   --mo-comp-outlined-card-container-color: var(--mo-sys-color-surface);
+  --mo-comp-outlined-card-outline-width: 1px;
   --mo-comp-outlined-card-outline-color: var(--mo-sys-color-outline-variant);
 }
 /* "Cards": Material 3's three (outlined, filled, elevated: the card's `design`, ui.css); the filled one on the surface container (or the
