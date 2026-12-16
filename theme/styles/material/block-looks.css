@@ -17,7 +17,13 @@
 
   /* Panels and the cards of testimonials and prices: outlined, filled and elevated cards (their variables above). A
      list in a panel reaches out to its sides, so its items' text is in line with the panel's. */
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-list {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-list {
     margin-inline: -1rem;
   }
   /* No quotation mark: a glyph of the font, not one of the theme's icons. */

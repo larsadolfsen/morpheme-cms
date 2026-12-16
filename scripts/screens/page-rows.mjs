@@ -107,7 +107,7 @@ async function checkBlockRow(width, options = {}) {
     const r = card.getBoundingClientRect();
     const rowEl = card.querySelector(':scope > .mo-site-block-row');
     const probe = document.createElement('div');
-    probe.className = 'mo-card mo-is-outlined';
+    probe.className = 'mo-outlined-card';
     card.parentElement.append(probe);
     const want = getComputedStyle(probe);
     const have = getComputedStyle(card);

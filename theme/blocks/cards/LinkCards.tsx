@@ -49,11 +49,11 @@ export function CardMedia({ card }: { card: LinkCard }) {
   );
 }
 
-function mediaOf(card: LinkCard) {
+function mediaOf(card: LinkCard, kind: CardKind) {
   if (card.media === 'image' && card.image) {
     const [w, h] = card.ratio ? card.ratio.split(':').map(Number) : [3, 2];
     return (
-      <MediaBox ratio={w && h ? w / h : 3 / 2}>
+      <MediaBox kind={kind} ratio={w && h ? w / h : 3 / 2}>
         <ImageFrame
           width={card.image.width}
           height={card.image.height}
@@ -99,7 +99,7 @@ export default function LinkCards({
     const parts = {
       kind: type,
       className: 'mo-block-cards__card',
-      media: mediaOf(card),
+      media: mediaOf(card, type),
       icon:
         card.media === 'icon' && card.icon ? (
           <Svg name={card.icon} size={24} className="mo-block-cards__card-icon" iconColor={card.iconColor} />

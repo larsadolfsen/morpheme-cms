@@ -309,7 +309,7 @@ export default function InlineCarousel({
           );
           const cardMedia =
             one?.media === 'image' && one.image ? (
-              <CardMedia ratio={ratioOf(one.ratio)}>
+              <CardMedia kind={type} ratio={ratioOf(one.ratio)}>
                 <img
                   src={one.image.src}
                   srcSet={one.image.srcset}

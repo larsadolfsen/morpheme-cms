@@ -8,23 +8,23 @@
      --mo-comp-card-dragged-state-layer-opacity                                          the layer of a dragged card (0.16)
    The spacing tokens (--mo-comp-card-padding, -media-gap, -subhead-gap, -text-gap, -action-gap) are in tokens/material/comp/card.css. */
 @layer components {
-  :where(.mo-card).mo-is-elevated {
+  :where(.mo-elevated-card) {
     --mo-comp-card-shadow: var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level1-shadow));
   }
 }
 @layer components {
-  :where(.mo-card).mo-is-filled {
+  :where(.mo-filled-card) {
     --mo-comp-card-shadow: var(--mo-comp-card-filled-shadow, var(--mo-sys-elevation-level0-shadow));
   }
 }
 @layer components {
-  :where(.mo-card).mo-is-outlined {
+  :where(.mo-outlined-card) {
     --mo-comp-card-shadow: var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level0-shadow));
   }
 }
 @layer components {
   @media (hover: hover) {
-    :is(a, button:enabled):where(.mo-card).mo-is-elevated:hover:not(:active, :where(.mo-card).mo-is-dragged) {
+    :is(a, button:enabled):where(.mo-elevated-card):hover:not(:active, .mo-is-dragged) {
       --mo-comp-card-shadow: var(
         --mo-comp-elevated-card-hover-container-elevation,
         var(--mo-comp-elevated-card-container-elevation, var(--mo-sys-elevation-level2-shadow))
@@ -34,7 +34,7 @@
 }
 @layer components {
   @media (hover: hover) {
-    :is(a, button:enabled):where(.mo-card).mo-is-filled:hover:not(:active, :where(.mo-card).mo-is-dragged) {
+    :is(a, button:enabled):where(.mo-filled-card):hover:not(:active, .mo-is-dragged) {
       --mo-comp-card-shadow: var(
         --mo-comp-card-filled-hover-shadow,
         var(--mo-comp-card-filled-shadow, var(--mo-sys-elevation-level1-shadow))
@@ -44,7 +44,7 @@
 }
 @layer components {
   @media (hover: hover) {
-    :is(a, button:enabled):where(.mo-card).mo-is-outlined:hover:not(:active, :where(.mo-card).mo-is-dragged) {
+    :is(a, button:enabled):where(.mo-outlined-card):hover:not(:active, .mo-is-dragged) {
       --mo-comp-card-shadow: var(
         --mo-comp-card-outlined-hover-shadow,
         var(--mo-comp-card-outlined-shadow, var(--mo-sys-elevation-level1-shadow))
@@ -53,23 +53,23 @@
   }
 }
 @layer components {
-  :where(.mo-card).mo-is-elevated:where(.mo-card).mo-is-dragged {
+  :where(.mo-elevated-card).mo-is-dragged {
     --mo-comp-card-shadow: var(--mo-comp-card-elevated-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
   }
 }
 @layer components {
-  :where(.mo-card).mo-is-filled:where(.mo-card).mo-is-dragged {
+  :where(.mo-filled-card).mo-is-dragged {
     --mo-comp-card-shadow: var(--mo-comp-card-filled-dragged-shadow, var(--mo-sys-elevation-level3-shadow));
   }
 }
 @layer components {
-  :where(.mo-card).mo-is-outlined:where(.mo-card).mo-is-dragged {
+  :where(.mo-outlined-card).mo-is-dragged {
     --mo-comp-card-shadow: var(--mo-comp-card-outlined-dragged-shadow, var(--mo-sys-elevation-level3-shadow));
   }
 }
 /* Focus (Specs, Outlined card, Focused): the outlined card's edge turns on-surface (hovered, pressed and dragged keep outline-variant). */
 @layer components {
-  :is(a, button:enabled):where(.mo-card).mo-is-outlined:focus-visible {
+  :is(a, button:enabled):where(.mo-outlined-card):focus-visible {
     --mo-comp-outlined-card-outline-color: var(--mo-comp-outlined-card-focus-outline-color, var(--mo-sys-color-on-surface));
   }
 }
