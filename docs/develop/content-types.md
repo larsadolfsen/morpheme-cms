@@ -261,6 +261,30 @@ A type that comes later, like `Course` or `Recipe`, needs no change to the list 
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
 
+### What a display shows
+
+The type also decides what a display shows by default, so every component, a card, a list row, or a table, shows an entry of that type the same way, and a block that changes its `componentType` keeps showing the same fields:
+
+| Type | Shown by default |
+| :--- | :--- |
+| `Thing` | The headline, the subhead, the supporting text, the image, the link, and the buttons: the base every type builds on |
+| `Product`, `Service` | The base, and the price from `offers`, with its currency and unit |
+| `Event` | The base, and the time from `startDate` and `location`, as [Event times](#event-times) shows |
+| `BlogPosting` | The base, and `datePublished` and the `author`'s name |
+| `Review` | The base, and the `author`'s name and the [rating](#rating) |
+
+- **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
+- **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
+- **Mixed list:** each entry shows what its own type adds, so a list can hold a `Product` and an `Event`
+
+### Change the type
+
+An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power:
+
+- **Fields stay:** every stored field stays, so changing a `Thing` to a `Product` and back loses nothing
+- **New fields appear:** the fields the new type adds, like `offers`, show up to fill in, and the display shows them
+- **Fields the type lacks:** a field the new type doesn't take, like `offers` on an `Event` without a price, stays stored and isn't shown or published. See [Published data](data-model.md#published-data)
+
 ## Rating
 
 A `Review` can have a `reviewRating`, a `Rating` with `ratingValue` from 1 to 5 and `bestRating` of `5`. A card or a list shows it as five icons, `star` for each whole point and `star_half` for a half, with the text "4 out of 5 stars" for a screen reader, and no star is ever the only sign of the number.
