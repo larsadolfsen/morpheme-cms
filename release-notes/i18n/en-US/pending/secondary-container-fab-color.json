@@ -1,0 +1,6 @@
+{
+  "id": "secondary-container-fab-color",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The secondary floating action button has the secondary container colour, as Material 3 prints"
+}

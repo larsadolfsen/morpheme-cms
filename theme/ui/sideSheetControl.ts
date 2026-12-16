@@ -1,19 +1,20 @@
-import { animate } from 'motion';
-import { motionSpring } from '@morphemecms/cms/lib/motion';
-
 export type SideSheetOptions = {
   beforeClose?: () => boolean | Promise<boolean>;
 };
-export type SideSheetControls = { open: (opener?: HTMLElement) => void; close: () => Promise<void> };
+export type SideSheetControls = { open: (opener?: HTMLElement) => void; close: () => void };
 
-function asking(options: SideSheetOptions | undefined, close: () => Promise<void>) {
+export function left(sheet: HTMLElement): Promise<void> {
+  return Promise.allSettled(sheet.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => undefined);
+}
+
+function asking(options: SideSheetOptions | undefined, close: () => void) {
   let waiting = false;
   return async () => {
     if (waiting) return;
     waiting = true;
     try {
       if ((await options?.beforeClose?.()) === false) return;
-      await close();
+      close();
     } finally {
       waiting = false;
     }
@@ -27,30 +28,23 @@ function focusSheet(container: HTMLElement) {
 
 export function sideSheet(sheet: HTMLDialogElement, options?: SideSheetOptions): SideSheetControls {
   const panel = sheet.querySelector<HTMLElement>('[data-side-sheet-container]')!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const out = () => (getComputedStyle(sheet).direction === 'rtl' ? '-100%' : '100%');
-  let closing = false;
 
   function open() {
     if (sheet.open) return;
     sheet.showModal();
     focusSheet(panel);
     document.documentElement.style.overflow = 'hidden';
-    if (!reduce) animate(panel, { x: [out(), '0%'] }, motionSpring('spatial'));
   }
 
-  async function close() {
-    if (!sheet.open || closing) return;
-    closing = true;
-    if (!reduce) await animate(panel, { x: out() }, motionSpring('spatial', 'fast'));
-    sheet.close();
-    panel.style.transform = '';
-    document.documentElement.style.overflow = '';
-    closing = false;
+  function close() {
+    if (sheet.open) sheet.close();
   }
 
   const ask = asking(options, close);
   sheet.querySelector('[data-side-sheet-close]')?.addEventListener('click', ask);
+  sheet.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+  });
   sheet.addEventListener('cancel', (e) => {
     e.preventDefault();
     void ask();
@@ -74,7 +68,7 @@ export function standardSideSheet(sheet: HTMLElement, options?: SideSheetOptions
     focusSheet(sheet);
   }
 
-  async function close() {
+  function close() {
     if (!opened) return;
     opened = false;
     sheet.hidden = true;

@@ -81,9 +81,9 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     setInPane(wide);
     if (!wide) dialog.current?.showModal();
   }, [open]);
-  const closeSheet = async () => {
+  const closeSheet = () => {
     if (inPane) {
-      await pane.close();
+      pane.close();
       setOpen(null);
       setInPane(false);
     } else dialog.current?.close();
@@ -102,7 +102,7 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
     try {
       const n = await deleteConsents(id);
       setFound((was) => was && { entries: was.entries.filter((e) => e.id !== id), total: was.total - n });
-      void closeSheet();
+      closeSheet();
       env.notify({ text: t.consents.deleted, kind: 'saved' });
     } catch (e) {
       env.notify({ text: t.consents.notDeleted((e as Error).message), error: true, kind: 'failed' });
@@ -128,11 +128,11 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
           headline: open.id,
           headlineId: headingId,
           beforeClose: async () => {
-            await closeSheet();
+            closeSheet();
             return false;
           },
           opener: opener.current,
-          onBack: () => void closeSheet(),
+          onBack: () => closeSheet(),
           backLabel: t.common.back,
           children: <div className="mo-editor-stack-250">{details}</div>,
         }
@@ -192,9 +192,9 @@ export default function Consents({ env, back }: { env: Env; back: { href: string
       <BottomSheet
         ref={dialog}
         onClose={(e) => e.target === e.currentTarget && setOpen(null)}
-        onClick={(e) => e.target === dialog.current && void closeSheet()}
+        onClick={(e) => e.target === dialog.current && closeSheet()}
       >
-        <SheetTitle title={open?.id ?? ''} onClose={() => void closeSheet()} />
+        <SheetTitle title={open?.id ?? ''} onClose={() => closeSheet()} />
         {open && !inPane && <SheetBody onSubmit={(e) => e.preventDefault()}>{details}</SheetBody>}
       </BottomSheet>
       {pane.portal}

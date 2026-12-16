@@ -72,8 +72,8 @@ Each app does one job, like a sitemap, redirects, a cart, or a checkout. A small
 
 | Job | Active apps | Example |
 | :--- | :--- | :--- |
-| One app | One | A checkout, redirects, a sitemap |
-| Several apps | Any number | Payment methods, like a card and a bank transfer |
+| One app | One | A checkout, redirects, a sitemap, a [storage provider](#a-storage-provider) for content, a media provider for files, an [email sender](#an-email-sender) |
+| Several apps | Any number | Payment methods, like a card and a bank transfer, and [backup destinations](#a-backup-destination), like Dropbox |
 
 - **Replacing:** when a job takes one app and you activate another, the one before is turned off and keeps its folder, settings, and data
 ## Core and apps
@@ -124,7 +124,7 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 
 - **Morpheme keeps the rest:** it finds the `Person` whose `identifier` is the provider's user ID, and that person's `role` decides what they may do. See [Roles](../foundations/content-types.md#roles)
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
-- **Providers:** GitHub is the first implementation. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
+- **Providers:** GitHub is the first implementation. A developer adds a sign-in option by implementing this interface. Another provider, like Google, or passkeys, is a new implementation, and nothing else in the CMS changes
 - **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
 - **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
 
@@ -140,7 +140,11 @@ People sign in to the editor and the MCP server only through the sign-in interfa
 | `icon` | yes | A Material Symbols name |
 | `description` | yes | One sentence about what it does |
 | `role` | yes | `plugin` or `connector`. See [Roles](#roles) |
-| `settings` | no | The settings form: its fields and their values |
+| `settings` | no | The settings form: its fields and their values. A field with `secret: true` holds a credential. See [A backup destination](#a-backup-destination) |
+| `backupDestination` | no | Where backups go, for an app with the job `backup-destination`: its protocol, hosts, authentication, and requests. It needs no code. See [A backup destination](#a-backup-destination) |
+| `storageProvider` | no | The database it connects, for an app with the job `storage-provider`: its dialect, hosts, authentication, and requests. It needs no code. See [A storage provider](#a-storage-provider) |
+| `emailSender` | no | How the site sends email, for an app with the job `email-sender`: its hosts, authentication, and one request. It needs no code. See [An email sender](#an-email-sender) |
+| `mediaProvider` | no | Where the site's files live, for an app with the job `media-provider`: its hosts, authentication, and requests. It needs no code. See [Media providers](data.md#media-providers) |
 | `cookies` | no | The cookies it sets, with the setting that turns each on |
 | `csp` | no | The hosts it needs, per Content Security Policy directive. Connectors only |
 | `reads` | no | The site data its sandboxed code may read. See [Reads](#reads) |
@@ -171,6 +175,187 @@ Blocks that aren't Material 3 components and that most sites don't need are apps
 
 An app can open its own [modal side sheet](../components/side-sheet/modal.md), such as a shop's cart that opens from the right. The app's `editor.ts` registers the sheet with a name and the app's block that fills it. The app also adds a Button block that a writer places in the header's trailing slot, and the button opens the sheet. The sheet is the theme's side sheet, so the app adds no component. On a compact window only one modal is open at a time: opening the cart closes the menu, and the other way round. The menu stays the navigation rail, which opens from the side its `openFrom` names.
 
+### A backup destination
+
+An app with the job `backup-destination` says where the site's [encrypted exports](backups.md#encrypted-exports) go, like Dropbox, S3, or a WebDAV server. It runs no code on the site's server. It only declares a destination in `app.json`, and Morpheme's backup interface does the work: it pushes each encrypted archive to the destination, and lists, gets, and deletes archives through the protocol the app declares.
+
+The `backupDestination` field has four parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `protocol` | How Morpheme talks to the service: `s3` for an S3-compatible API, `webdav`, or `http` for a service's own API, described by the app |
+| `hosts` | Every host the interface may call for this app. A call to any other host is refused |
+| `auth` | How the admin connects the service: `oauth2`, with its URLs and `scopes`, or `credentials`, with the setting fields it needs |
+| `requests` | With `protocol: "http"` only: a template for each of `put`, `list`, `get`, and `delete` |
+
+With `s3` and `webdav` the app needs no `requests`: Morpheme already speaks the protocol, and the app declares the service's address and the settings the admin fills in. With `http`, a template has a `method`, a `url`, `headers`, and an optional `body`, and may use only `{name}`, the archive's name, and `{token}`, the access token. A `list` template also says where the names, sizes, and times are in the answer. A template is data, never code, so it can't do anything but one declared request.
+
+A Dropbox app's `app.json`, in `src/apps/dropbox-backup/`:
+
+```json
+{
+  "name": "Dropbox backup",
+  "publisher": "Example Publisher",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "cloud_upload",
+  "description": "Saves the site's encrypted backups to Dropbox.",
+  "role": "connector",
+  "job": "backup-destination",
+  "backupDestination": {
+    "protocol": "http",
+    "hosts": ["api.dropboxapi.com", "content.dropboxapi.com", "www.dropbox.com"],
+    "auth": {
+      "type": "oauth2",
+      "authorizationUrl": "https://www.dropbox.com/oauth2/authorize",
+      "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+      "scopes": ["files.content.write", "files.content.read", "files.metadata.read"]
+    },
+    "requests": {
+      "put": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/upload",
+        "headers": {
+          "Authorization": "Bearer {token}",
+          "Dropbox-API-Arg": "{\"path\":\"/{name}\",\"mode\":\"add\"}",
+          "Content-Type": "application/octet-stream"
+        }
+      },
+      "list": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/list_folder",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{\"path\":\"\"}",
+        "entries": "entries",
+        "name": "name",
+        "size": "size",
+        "dateCreated": "server_modified"
+      },
+      "get": {
+        "method": "POST",
+        "url": "https://content.dropboxapi.com/2/files/download",
+        "headers": { "Authorization": "Bearer {token}", "Dropbox-API-Arg": "{\"path\":\"/{name}\"}" }
+      },
+      "delete": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/files/delete_v2",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{\"path\":\"/{name}\"}"
+      }
+    }
+  }
+}
+```
+
+- **No server code:** the app has no `worker.js`, so nothing of it runs on the site. Morpheme's own code makes the request the template describes, and the app is data a person can read in a minute
+- **Only encrypted archives:** the CMS encrypts the export before it calls `put`, so the service never sees a document, a file, or the key. A destination can lose or refuse an archive, but never read one
+- **Third parties allowed:** because the app runs no code and sees only encrypted data, any publisher may make one. The store's rule that full code comes only from first-party publishers doesn't apply to it
+- **The admin sees what it does:** before it's installed, the editor lists the app's hosts and scopes, like "Sends encrypted backups to api.dropboxapi.com and content.dropboxapi.com, and can read and write files in your Dropbox"
+- **Private credentials:** a token or key is a settings field with `secret: true`. It shows in the editor only as set, never reaches a browser, and is left out of the `apps` [read scope](#reads). Only the backup interface reads it
+- **Least privilege:** an app declares the narrowest `scopes` that work, and the admin sees them. For Dropbox that's an app folder, `Apps/<app name>/`, never the whole account. Where a service can make a credential that only adds files, like an S3 token that can write and can't read or delete, the app asks for it and the bucket's lock keeps what's written. Where it can't, as with Dropbox, the encryption keeps the archives private, and the service's own file history is the protection against deletion
+- **Several at once:** a site can run any number of destinations, like Dropbox and a bucket of its own, so losing one account never loses every copy
+- **Failing:** a destination that fails never fails an export to the others. **Settings › Backups** shows which one failed and when it last worked. See [Checks](backups.md#checks)
+
+### A storage provider
+
+An app with the job `storage-provider` connects the site's [storage interface](data.md#storage-providers) to a database, like a hosted SQLite service. It runs no code on the site. It declares a connection, and Morpheme's storage code runs every operation through it.
+
+The `storageProvider` field has four parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `dialect` | The SQL the database speaks, like `sqlite` |
+| `hosts` | Every host the storage code may call for this app. A call to any other host is refused |
+| `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
+| `requests` | A template for `run`, one statement with its arguments, and for `batch`, several statements that succeed or fail together. It may use only `{statements}` and `{token}` |
+
+```json
+{
+  "name": "Example database",
+  "publisher": "Example Publisher",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "database",
+  "description": "Stores the site's content in Example database.",
+  "role": "connector",
+  "job": "storage-provider",
+  "settings": [{ "name": "token", "label": "API token", "secret": true }],
+  "storageProvider": {
+    "dialect": "sqlite",
+    "hosts": ["db.example.com"],
+    "auth": { "type": "credentials", "fields": ["token"] },
+    "requests": {
+      "run": {
+        "method": "POST",
+        "url": "https://db.example.com/v1/query",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{statements}"
+      },
+      "batch": {
+        "method": "POST",
+        "url": "https://db.example.com/v1/batch",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+        "body": "{statements}"
+      }
+    }
+  }
+}
+```
+
+- **Atomic `batch`:** the database must run a batch as one transaction. An app that declares a `batch` the database can't run atomically fails Morpheme's check, and can't be installed
+- **No server code:** nothing of the app runs on the site. A provider that needs code of its own is a full-code app, and the store accepts that only from first-party publishers
+- **Permissions at install:** the editor lists the app's hosts and says it reads and writes all of the site's content, because the storage code sends every document, public and private, as it's stored. Morpheme shows the permissions and takes no responsibility for the platform
+- **Credentials:** a `secret` setting is left out of the `apps` [read scope](#reads). Only the storage code reads it
+- **One at a time:** a site has one content provider. Activating another doesn't move the content. See [Moving](data.md#storage-providers)
+
+### An email sender
+
+An app with the job `email-sender` lets the core send email through a service, like a transactional email API. It runs no code on the site. The core sends one kind of email: a note for each new form message, to the addresses the admin sets in the app's settings. Everything else, like a newsletter, is an app's own job, through its own connector.
+
+The `emailSender` field has three parts:
+
+| Part | Holds |
+| :--- | :--- |
+| `hosts` | Every host the core may call for this app |
+| `auth` | How the admin connects: `oauth2` or `credentials`, as for a [backup destination](#a-backup-destination) |
+| `send` | One request template. It may use only `{from}`, `{to}`, the addresses in the app's `notify` setting, `{replyTo}`, `{subject}`, `{text}`, `{html}`, and `{token}` |
+
+```json
+{
+  "name": "Example mail",
+  "publisher": "Example Publisher",
+  "license": "MIT",
+  "version": "1.0.0",
+  "morpheme": "^1.0.0",
+  "icon": "mail",
+  "description": "Sends the site's email through Example mail.",
+  "role": "connector",
+  "job": "email-sender",
+  "settings": [
+    { "name": "token", "label": "API token", "secret": true },
+    { "name": "notify", "label": "Send new messages to" }
+  ],
+  "emailSender": {
+    "hosts": ["api.mail.example.com"],
+    "auth": { "type": "credentials", "fields": ["token"] },
+    "send": {
+      "method": "POST",
+      "url": "https://api.mail.example.com/v1/send",
+      "headers": { "Authorization": "Bearer {token}", "Content-Type": "application/json" },
+      "body": "{\"from\":\"{from}\",\"to\":\"{to}\",\"reply_to\":\"{replyTo}\",\"subject\":\"{subject}\",\"text\":\"{text}\"}"
+    }
+  }
+}
+```
+
+- **One at a time:** a site has one email sender. Without one, the core sends no email, and new messages are only kept as private messages, which people with the `messages` permission read in the editor
+- **Values are escaped:** Morpheme puts each value into the template as data, so a visitor's message can't change the request
+- **No visitor address as sender:** `{from}` is always the site's own address and `{replyTo}` the visitor's, so a form can't send mail as someone else
+- **Permissions at install:** the editor lists the app's hosts and says it sends the text of every form message to them. Morpheme shows the permissions and takes no responsibility for the platform
+- **Failing:** a failed send is tried again, and the message is kept as a private message whether the email was sent or not
+
 ## Places and access
 
 Each kind of code runs in one place, with one access level:
@@ -189,7 +374,7 @@ Sandboxed code gets only the data it lists in `reads`:
 | `pages` | The published pages and posts: `url`, `name` and their block types |
 | `pages.text` | The same, with each page's Markdown |
 | `cookies` | The site's cookie banner and cookie list |
-| `apps` | The active apps with their settings |
+| `apps` | The active apps with their settings, without the fields marked `secret` |
 
 ## Roles
 
@@ -207,7 +392,8 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 
 ## What's missing
 
-None.
+- SQL dialects other than `sqlite` for storage providers.
+- Whether a media provider needs a template to read a file back, for backups of files.
 
 ## Open questions
 

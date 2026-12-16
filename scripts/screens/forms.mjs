@@ -80,8 +80,8 @@ async function checkUserInvalid(width, height, theme) {
   if (right.invalid || right.said || right.icon || !right.supporting || right.aria === 'true' || right.described)
     problems.push(`${label}: still marked after it was put right (${JSON.stringify(right)})`);
   if (right.edge !== before.edge) problems.push(`${label}: the edge did not return to the normal one after it was put right`);
-  if (await page.locator('[data-part="TextField"] .mo-text-field__invalid-text[role]').count())
-    problems.push(`${label}: the error line has a role of its own (it is read with the field by aria-describedby)`);
+  if (await page.locator('[data-part="TextField"] .mo-text-field__invalid-text:not([role="alert"])').count())
+    problems.push(`${label}: the error line has no alert role`);
   const number = page.locator('[data-part="TextField"] input[data-part="invalid-number"]').first();
   await number.scrollIntoViewIfNeeded();
   await number.focus();

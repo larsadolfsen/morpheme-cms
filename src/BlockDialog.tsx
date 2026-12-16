@@ -39,7 +39,7 @@ import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './sheetPlacement.mjs';
 import { sheetSteps } from './liveSheet.mjs';
 import { usePane } from './PaneHost';
-import { siteFollowKeyboard } from './themeUi';
+import { siteFollowKeyboard, siteSheetLeft } from './themeUi';
 import { typedInPlace } from './typedInPlace.mjs';
 import { useSheetBack } from './useSheetBack';
 import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as takeCopy } from './sheetCopy.mjs';
@@ -271,7 +271,7 @@ export function useBlockDialog(
     if (open && look === 'sheet') {
       if (sheet && !sheet.open) sheet.showModal();
     } else if (sheet?.open) sheet.close();
-  }, [look, !!open]);
+  }, [look, open]);
 
   useEffect(() => {
     const d = pageDialog.current;
@@ -337,10 +337,11 @@ export function useBlockDialog(
     ended?.end();
     closing.current = (async () => {
       if (pageDialog.current?.open) pageDialog.current.close();
-      else if (lookNow.current === 'side-sheet') await pane.close();
+      else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
-      setOpen(null);
+      if (dialog.current) await siteSheetLeft(dialog.current);
+      if (!openNow.current) setOpen(null);
     })();
   };
 

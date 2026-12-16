@@ -27,7 +27,7 @@ A snackbar confirms an action with a short message near the lower edge of the sc
 The snackbar that confirms a copied link:
 
 ```html
-<div class="mo-snackbar" role="status">
+<div class="mo-snackbar" popover="manual">
   <p class="mo-snackbar__supporting-text">Link copied</p>
 </div>
 ```

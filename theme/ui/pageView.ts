@@ -1,3 +1,5 @@
+import { transitionDocument } from './transitions.ts';
+
 type Open = { root: HTMLElement; opener: HTMLElement | null; inerted: HTMLElement[] };
 
 const STATE = 'moView';
@@ -10,9 +12,11 @@ function settle() {
   if (!current) return;
   const { root, opener, inerted } = current;
   current = null;
-  root.removeAttribute('data-view');
-  for (const el of inerted) el.inert = false;
-  opener?.focus();
+  transitionDocument('backward', () => {
+    root.removeAttribute('data-view');
+    for (const el of inerted) el.inert = false;
+    opener?.focus();
+  });
 }
 
 if (typeof window !== 'undefined')
@@ -23,20 +27,22 @@ if (typeof window !== 'undefined')
 export function openPageView(root: HTMLElement, opener: HTMLElement | null, title?: HTMLElement | null) {
   if (current) return;
   const inerted: HTMLElement[] = [];
-  for (let node: HTMLElement = root; node !== document.body && node.parentElement; node = node.parentElement)
-    for (const sibling of node.parentElement.children)
-      if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
-        sibling.inert = true;
-        inerted.push(sibling);
-      }
   current = { root, opener, inerted };
-  root.setAttribute('data-view', '');
   history.pushState({ [STATE]: 'all' }, '');
-  if (title) {
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
-  }
-  root.scrollTop = 0;
+  transitionDocument('forward', () => {
+    for (let node: HTMLElement = root; node !== document.body && node.parentElement; node = node.parentElement)
+      for (const sibling of node.parentElement.children)
+        if (sibling instanceof HTMLElement && sibling !== node && !sibling.inert) {
+          sibling.inert = true;
+          inerted.push(sibling);
+        }
+    root.setAttribute('data-view', '');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    root.scrollTop = 0;
+  });
 }
 
 export function closePageView() {

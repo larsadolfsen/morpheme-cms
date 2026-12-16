@@ -66,7 +66,7 @@ To restyle the rich tooltip, set these tokens in your theme's `styles/global.css
 
 ## Read more
 
-- [Tooltip](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Tooltip](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/tooltips/specs) and [Guidelines](https://m3.material.io/components/tooltips/guidelines) of tooltips in Material 3, for the variant's color roles, measurements, and when to use it
 

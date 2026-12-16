@@ -70,7 +70,7 @@ It has no tokens of its own. It takes the List - Expand tokens:
 ## Read more
 
 - [Data](data.md), for what the block stores. Every variant stores the same data, with its own `componentType`
-- [Expandable list](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Expandable list](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/lists/specs) and [Guidelines](https://m3.material.io/components/lists/guidelines) of lists in Material 3
 

@@ -48,16 +48,12 @@ export function Link({
   );
 }
 
-export const previewStyle = (placeholder?: string) =>
-  placeholder ? { backgroundImage: `url(${placeholder})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined;
-
 export type Image = {
   src: string;
   srcset?: string;
   width?: number;
   height?: number;
   alt?: string;
-  placeholder?: string;
 };
 
 export const shownImage = (src: string): Image => ({ src: shownAt(src) });

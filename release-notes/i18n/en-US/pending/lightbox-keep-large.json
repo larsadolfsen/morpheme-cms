@@ -1,0 +1,6 @@
+{
+  "id": "lightbox-keep-large",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Zoomed in again, an image shows its sharp copy at once, without loading it again"
+}

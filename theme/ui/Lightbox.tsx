@@ -8,6 +8,8 @@ export default function Lightbox({
   closeLabel,
   previousLabel,
   nextLabel,
+  zoomInLabel,
+  zoomOutLabel,
   className,
   ...rest
 }: {
@@ -15,6 +17,8 @@ export default function Lightbox({
   closeLabel: string;
   previousLabel: string;
   nextLabel: string;
+  zoomInLabel: string;
+  zoomOutLabel: string;
   className?: string;
 } & Record<string, unknown>) {
   return (
@@ -22,6 +26,10 @@ export default function Lightbox({
       <div className={`${dialogClass} mo-lightbox`}>
         <div className="mo-lightbox__header">
           <IconButton icon="close" label={closeLabel} data-dialog-close="" />
+          <div className="mo-lightbox__zoom">
+            <IconButton icon="remove" label={zoomOutLabel} data-lightbox-zoom-out="" disabled />
+            <IconButton icon="add" label={zoomInLabel} data-lightbox-zoom-in="" disabled />
+          </div>
         </div>
         <div className="mo-lightbox__content">
           <div className="mo-lightbox__stage">

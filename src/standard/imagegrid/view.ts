@@ -30,6 +30,8 @@ export type ImageGridTexts = {
   close: string;
   previous: string;
   next: string;
+  zoomIn: string;
+  zoomOut: string;
   position: string;
   linkName: string;
 };

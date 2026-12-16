@@ -14,7 +14,7 @@ A circular progress indicator shows progress as a ring that fills clockwise
 The HTML of a circular progress indicator:
 
 ```html
-<div class="mo-progress-indicator mo-is-circular" role="progressbar" aria-label="Uploading lasagne.jpg" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></div>
+<progress class="mo-progress-indicator mo-is-circular" aria-label="Uploading lasagne.jpg" max="100" value="40"></progress>
 ```
 
 ## Tokens
@@ -49,7 +49,7 @@ To restyle the circular progress indicator, set these tokens in your theme's `st
 
 ## Read more
 
-- [Progress indicator](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Progress indicator](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/progress-indicators/specs) and [Guidelines](https://m3.material.io/components/progress-indicators/guidelines) of progress indicators in Material 3, for the variant's color roles, measurements, and when to use it
 

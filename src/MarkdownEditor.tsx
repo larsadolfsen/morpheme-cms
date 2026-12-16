@@ -82,7 +82,7 @@ import { textActions, type TextApi, type TextLabels } from './textActions';
 import { SiteSnackbar } from './themeUi';
 import { changeTo, targets } from '../lib/changeTo.mjs';
 import { t } from './i18n';
-import { motionReduced, motionTiming } from '../lib/motion';
+import { inTransition, motionReduced, motionTiming } from '../lib/motion';
 import { barSlideKind } from './barMotion.mjs';
 import { caretScrollStep } from './caretScroll.mjs';
 import { dragSteps, limitSteps } from './blockDrag.mjs';
@@ -302,8 +302,11 @@ type CardItem = {
 function neighbour(doc: Node, i: number, by: -1 | 1) {
   let j = i + by;
   while (doc.maybeChild(j) && isGap(doc.child(j))) j += by;
-  return doc.maybeChild(j) ? j : null;
+  const next = doc.maybeChild(j);
+  return next && !(next.type.name === 'heading' && next.attrs.level === 1) ? j : null;
 }
+
+const placeOf = (view: EditorView, pos: number | undefined) => (pos === undefined ? null : view.state.doc.resolve(pos).index(0));
 
 const partDOM = (view: EditorView, k: number) => view.nodeDOM(view.state.doc.resolve(0).posAtIndex(k)) as HTMLElement | null;
 
@@ -340,11 +343,17 @@ function move(view: EditorView, i: number, by: -1 | 1): number | null {
   return at;
 }
 
-type CardHost = HTMLElement & { select?: () => void; leave?: () => void; refresh?: () => void; describe?: (focus?: EditFocus) => void };
+type CardHost = HTMLElement & {
+  select?: () => void;
+  leave?: () => void;
+  refresh?: () => void;
+  describe?: (focus?: EditFocus) => void;
+  activeRow?: () => number | null;
+};
 function reopen(view: EditorView, k: number) {
   const el = partDOM(view, k);
   const host = (el?.matches('.mo-site-block') ? el : el?.querySelector('.mo-site-block')) as CardHost | null;
-  host?.select?.();
+  (host?.select ?? host?.refresh)?.call(host);
 }
 
 function moveGroup(view: EditorView, plan: Extract<ReturnType<typeof groupMove>, { ok: true }>, by: -1 | 1) {
@@ -386,11 +395,19 @@ const blocksOf = (doc: Node) => {
   return blocks;
 };
 
-const moves = (view: EditorView, i: number | null, locked: string[] = []): CardItem[] => {
-  if (i === null) return [];
+const moves = (view: EditorView, place: () => number | null, locked: string[] = []): CardItem[] => {
+  if (place() === null) return [];
   const step = (by: -1 | 1) => (keyboard: boolean) => {
+    const i = place();
+    if (i === null) return;
     const name = cardName(view, i);
+    const part = partDOM(view, i);
+    const was =
+      ((part?.matches('.mo-site-block') ? part : part?.querySelector('.mo-site-block')) as CardHost | null)?.activeRow?.() ?? null;
+    const props = view.state.doc.child(i).attrs.props;
+    if (was !== null && props) fresh.set(props, was);
     const at = move(view, i, by);
+    if (props) fresh.delete(props);
     if (at === null) return;
     reopen(view, at);
     const spot = spotOf(view.state.doc, at);
@@ -410,6 +427,8 @@ const moves = (view: EditorView, i: number | null, locked: string[] = []): CardI
     }
   };
   const why = (by: -1 | 1) => {
+    const i = place();
+    if (i === null) return undefined;
     const j = neighbour(view.state.doc, i, by);
     if (j === null) return by < 0 ? t.text.moveAtTop : t.text.moveAtBottom;
     const next = view.state.doc.child(j);
@@ -1185,10 +1204,9 @@ function imageCard(
     card,
     t.text.image,
     () => {
-      const pos = getPos();
       return [
         !inPanelNow() && { icon: blockSettingsIcon, label: t.common.edit, action: () => void describe(), row: 'settings' as const },
-        ...moves(view, pos === undefined ? null : view.state.doc.resolve(pos).index(0), sheet()?.template?.locked),
+        ...moves(view, () => placeOf(view, getPos()), sheet()?.template?.locked),
       ];
     },
     () => void describe(),
@@ -1272,8 +1290,7 @@ function dividerCard(node: Node, view: EditorView, getPos: () => number | undefi
     card,
     t.text.divider,
     () => {
-      const pos = getPos();
-      return moves(view, pos === undefined ? null : view.state.doc.resolve(pos).index(0));
+      return moves(view, () => placeOf(view, getPos()));
     },
     undefined,
     { tools, remove },
@@ -1788,7 +1805,6 @@ function blockCard(
 
   const inPanelNow = () => !inline && editsInPanel(atLeastNow('medium'), !!block?.fields.length);
   const menuItems = () => {
-    const i = top();
     const { rules, locked, stays } = keeps();
     return [
       block?.fields.length
@@ -1807,7 +1823,7 @@ function blockCard(
             action: toggle,
             row: 'visibility' as const,
           },
-      ...(locked ? [] : moves(view, i, rules?.locked)),
+      ...(locked ? [] : moves(view, top, rules?.locked)),
       { icon: selectAllBlocksIcon, label: t.text.selectBlock, action: () => selectable.start() },
       stays ? undefined : { icon: trashIcon, label: t.common.remove, action: remove, danger: true },
     ];
@@ -2078,6 +2094,8 @@ function blockCard(
         blockBar.hide(owner);
       },
     };
+    (dom as CardHost).refresh = () => bar?.refresh(active !== null || dynSelected);
+    (dom as CardHost).activeRow = () => active;
     syncRow = (open) => {
       const sheet = asker();
       if (sheet && active !== null && !dynOpen && (itemNames.length || (slotNames.length && iconOf !== null)))
@@ -2956,7 +2974,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       bar.removeEventListener('focusout', focusout);
     };
   }, []);
-  const textContext = !block_ && (inText || holding || inBar);
+  const barMenuOpen = !!(moreAt || kindsAt || alignAt || colorAt);
+  const inTextNow = !block_ && (inText || holding || inBar);
+  const textBeforeMenu = useRef(false);
+  if (!barMenuOpen) textBeforeMenu.current = inTextNow;
+  const textContext = inTextNow || (!block_ && barMenuOpen && textBeforeMenu.current);
   const inContext = textContext || !!block_;
   const headingLevels = h1 ? choices : [2, 3];
   const alignOn = active.includes('alignable');
@@ -3134,7 +3156,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     const mainLeft = main.offsetLeft;
     const was = slid.current;
     const kind = was ? barSlideKind(was.key, contextKey) : 'none';
-    if (was && kind !== 'none' && !motionReduced()) {
+    if (was && kind !== 'none' && !motionReduced() && !inTransition()) {
       const spatial = motionTiming('spatial', 'fast');
       const visibleShift = new DOMMatrixReadOnly(getComputedStyle(main).transform).m41;
       for (const running of main.getAnimations()) running.cancel();

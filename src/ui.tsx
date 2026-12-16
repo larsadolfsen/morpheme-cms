@@ -59,6 +59,8 @@ import {
   SiteFabMenu,
   SiteIconButton,
   SiteLoadingIndicator,
+  SiteSkeletonLoader,
+  SiteSkeletonRegion,
   SiteCircularProgressIndicator,
   SiteSearchBar,
   SiteSearchBarButton,
@@ -78,6 +80,7 @@ import {
   SiteChoiceGroup,
   SiteRadioButton,
   SiteSideSheet,
+  siteSheetLeft,
   SiteTab,
   SiteTabs,
   SiteSlider,
@@ -102,7 +105,7 @@ import { countries, countryName, dialCodes, flagOf, regionOf } from './countries
 import { byText } from './schema';
 import { contrast } from '../lib/colors';
 import { isActionEnter } from '../lib/enterKey.mjs';
-import { motionTiming } from '../lib/motion';
+import { inTransition, motionTiming } from '../lib/motion';
 import { atLeast, type Breakpoint } from '../lib/breakpoints.mjs';
 import { swipeCloses } from '../lib/drawer-swipe.mjs';
 import { menuLayout } from '../lib/menu-layout.mjs';
@@ -327,7 +330,7 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
     if (!el?.showPopover || !anchor.isConnected) return;
     try {
       if (!el.matches(':popover-open')) el.showPopover();
-      if (anchoredByCss) (anchor as HTMLElement).style.setProperty('anchor-name', '--editor-tooltip');
+      if (anchoredByCss) setAnchorNames(anchor as HTMLElement, [...anchorNames(anchor as HTMLElement), '--editor-tooltip']);
       else placeTip(el, anchor);
       shownAt.current = anchor as HTMLElement;
     } catch {}
@@ -335,7 +338,11 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
   const hide = () => {
     clearTimeout(timer.current);
     const el = tip.current;
-    shownAt.current?.style.removeProperty('anchor-name');
+    if (shownAt.current)
+      setAnchorNames(
+        shownAt.current,
+        anchorNames(shownAt.current).filter((n) => n !== '--editor-tooltip'),
+      );
     shownAt.current = null;
     try {
       if (el?.matches(':popover-open')) el.hidePopover();
@@ -367,7 +374,7 @@ function useTooltip(text: string, own: TooltipHandlers = {}) {
     },
     onKeyDown: (e) => {
       own.onKeyDown?.(e);
-      if (e.key === 'Escape') hide();
+      if (['Escape', 'Enter', ' '].includes(e.key)) hide();
     },
   };
   return {
@@ -1565,8 +1572,10 @@ export function ChoiceTile({
 }) {
   const role = iconColor === 'primary' || iconColor === 'secondary' || iconColor === 'tertiary' ? iconColor : undefined;
   const style = {
-    '--mo-comp-icon-button-outlined-selected-surface': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
-    '--mo-comp-icon-button-outlined-selected-text': role ? `var(--mo-sys-color-on-${role})` : 'var(--mo-sys-color-inverse-on-surface)',
+    '--mo-comp-icon-button-outlined-selected-container-color': role ? `var(--mo-sys-color-${role})` : 'var(--mo-sys-color-inverse-surface)',
+    '--mo-comp-icon-button-outlined-selected-icon-color': role
+      ? `var(--mo-sys-color-on-${role})`
+      : 'var(--mo-sys-color-inverse-on-surface)',
     ...(iconColor ? { '--mo-comp-icon-button-outlined-icon-color': 'var(--mo-comp-icon-color)' } : {}),
   } as CSSProperties;
   return (
@@ -1837,6 +1846,13 @@ export function Menu({
   back.current = onBack;
   const sheet = useRef<HTMLDialogElement>(null);
   const wide = useAtLeast('medium') || !!popup;
+  const [drawn, setDrawn] = useState(false);
+  if (anchor && wide && !drawn) setDrawn(true);
+  const last = useRef({ label, children });
+  if (anchor) last.current = { label, children };
+  const current = useRef(anchor);
+  current.current = anchor;
+  const shown = anchor ? { label, children } : last.current;
   const byKey = useRef(false);
   useLayoutEffect(() => {
     if (anchor) byKey.current = keyboard ?? lastByKey;
@@ -1856,9 +1872,15 @@ export function Menu({
     if (!anchor || !wide) return;
     const el = menu.current;
     try {
+      if (el) {
+        el.inert = false;
+        el.setAttribute('role', 'menu');
+        el.setAttribute('aria-label', label);
+        el.removeAttribute('aria-hidden');
+      }
       if (el && !el.matches(':popover-open')) el.showPopover();
     } catch {}
-    if (anchoredByCss) anchor.style.setProperty('anchor-name', anchorName);
+    if (anchoredByCss) anchor.style.setProperty('anchor-name', [...new Set([...anchorNames(anchor), anchorName])].join(', '));
     const close = (e: Event) => {
       if (e.type === 'keydown' && (e as globalThis.KeyboardEvent).key !== 'Escape') return;
       if (e.type === 'pointerdown' && (menu.current?.contains(e.target as Node) || anchor.contains(e.target as Node))) return;
@@ -1900,7 +1922,7 @@ export function Menu({
       }
     };
     place();
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
     const first = items.find((i) => i.getAttribute('aria-checked') === 'true') ?? items[0];
     if (byKey.current) first?.focus({ preventScroll: true });
     else if (!popup) menu.current?.focus({ preventScroll: true });
@@ -1913,9 +1935,39 @@ export function Menu({
       removeEventListener('scroll', place, { capture: true });
       removeEventListener('resize', place);
       visualViewport?.removeEventListener('resize', place);
-      if (anchoredByCss) anchor.style.removeProperty('anchor-name');
     };
   }, [anchor, wide, attached, keyboard, popup, anchorName]);
+  useLayoutEffect(() => {
+    if (!anchor || !wide) return;
+    const el = menu.current;
+    return () => {
+      try {
+        el?.hidePopover();
+      } catch {}
+      if (el) {
+        el.inert = true;
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+        el.setAttribute('aria-hidden', 'true');
+      }
+      void (el ? siteSheetLeft(el) : Promise.resolve()).then(() => {
+        if (!anchoredByCss || current.current === anchor) return;
+        const rest = anchorNames(anchor).filter((n) => n !== anchorName);
+        if (rest.length) anchor.style.setProperty('anchor-name', rest.join(', '));
+        else anchor.style.removeProperty('anchor-name');
+      });
+    };
+  }, [anchor, wide, anchorName]);
+  useEffect(() => {
+    if (anchor || !drawn) return;
+    const el = menu.current;
+    if (!el) return setDrawn(false);
+    let waiting = true;
+    void siteSheetLeft(el).then(() => waiting && setDrawn(false));
+    return () => {
+      waiting = false;
+    };
+  }, [anchor, drawn]);
   const level = useRef(label);
   useEffect(() => {
     if (level.current === label) return;
@@ -1950,12 +2002,12 @@ export function Menu({
         </SheetList>
       </BottomSheet>
     );
-  if (!anchor) return null;
+  if (!anchor && !drawn) return null;
   return (
     <SiteMenu
       ref={menu}
       role="menu"
-      aria-label={label}
+      aria-label={shown.label}
       className="mo-editor-menu mo-dropdown-menu__menu"
       popover="manual"
       data-menu-attached={attached ? '' : undefined}
@@ -1964,21 +2016,32 @@ export function Menu({
       tabIndex={-1}
       onClick={(e: MouseEvent) => {
         if (!(e.target as Element).closest('[role^="menuitem"]') || (e.target as Element).closest('[data-menu-stays]')) return;
-        if (attached || e.currentTarget.contains(document.activeElement)) openerOf(anchor)?.focus();
+        if (anchor && (attached || e.currentTarget.contains(document.activeElement))) openerOf(anchor)?.focus();
         onClose();
       }}
       onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
         if (e.key === 'Tab') {
-          openerOf(anchor)?.focus();
+          if (anchor) openerOf(anchor)?.focus();
           return onClose();
         }
         moveInMenu(e);
       }}
     >
-      {children}
+      {shown.children}
     </SiteMenu>
   );
 }
+
+const setAnchorNames = (anchor: HTMLElement, names: string[]) => {
+  if (names.length) anchor.style.setProperty('anchor-name', [...new Set(names)].join(', '));
+  else anchor.style.removeProperty('anchor-name');
+};
+const anchorNames = (anchor: HTMLElement) =>
+  anchor.style
+    .getPropertyValue('anchor-name')
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean);
 
 function placePopup(menu: HTMLElement, anchor: HTMLElement, side: 'start' | 'end') {
   const box = anchor.getBoundingClientRect();
@@ -2475,6 +2538,9 @@ export function LoadingIndicator({ children }: { children: ReactNode }) {
   );
 }
 
+export const SkeletonLoader = SiteSkeletonLoader;
+export const SkeletonRegion = SiteSkeletonRegion;
+
 const nodeText = (node: ReactNode): string =>
   typeof node === 'string' || typeof node === 'number'
     ? String(node)
@@ -2562,7 +2628,7 @@ export function FoldSection({
         </SiteList>
       )}
       {fixed && (
-        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-reveal mo-editor-section-body">
+        <div id={`${id}-body`} className="mo-editor-rhythm-300 mo-editor-section-body">
           {children}
         </div>
       )}
@@ -2785,12 +2851,14 @@ export function useKept<T>(key: string | null, first: T): [T, (value: T) => void
 }
 
 export function SideSheet({
+  open = true,
   title,
   onClose,
   onBack,
   backLabel,
   children,
 }: {
+  open?: boolean;
   title: string;
   onClose: () => void;
   onBack?: () => void;
@@ -2800,7 +2868,14 @@ export function SideSheet({
   const id = useId();
   const closing = useRef(onClose);
   closing.current = onClose;
+  const [drawn, setDrawn] = useState(open);
+  if (open && !drawn) setDrawn(true);
+  const last = useRef({ title, onBack, backLabel, children });
+  if (open) last.current = { title, onBack, backLabel, children };
+  const shown = open ? { title, onBack, backLabel, children } : last.current;
+  const sheetOf = () => document.getElementById(id)?.closest<HTMLElement>('[data-side-sheet-container]');
   useEffect(() => {
+    if (!open) return;
     const heading = document.getElementById(id);
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (heading) {
@@ -2820,20 +2895,35 @@ export function SideSheet({
     return () => {
       sheet?.removeEventListener('keydown', escape);
       const at = document.activeElement;
-      if ((!at || at === document.body) && before?.isConnected) before.focus({ preventScroll: true });
+      const lost = !at || at === document.body || !!sheetOf()?.contains(at);
+      if (lost && before?.isConnected) before.focus({ preventScroll: true });
     };
-  }, [id]);
+  }, [id, open]);
+  useEffect(() => {
+    if (open || !drawn) return;
+    const sheet = sheetOf();
+    if (!sheet) return setDrawn(false);
+    sheet.inert = true;
+    let current = true;
+    void siteSheetLeft(sheet).then(() => current && setDrawn(false));
+    return () => {
+      current = false;
+      sheet.inert = false;
+    };
+  }, [open, drawn]);
+  if (!drawn) return null;
   return (
     <SiteSideSheet
-      headline={title}
+      headline={shown.title}
       headlineId={id}
       closeLabel={t.common.close}
       onClose={onClose}
-      onBack={onBack}
-      backLabel={backLabel}
-      className="mo-editor-reveal mo-editor-selection-pane"
+      onBack={shown.onBack}
+      backLabel={shown.backLabel}
+      hidden={!open}
+      className="mo-editor-selection-pane"
     >
-      {children}
+      {shown.children}
     </SiteSideSheet>
   );
 }
@@ -3507,6 +3597,7 @@ export function BottomSheet({
 
 export function ActionSheet({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   useScrollClearance('bottom', '.mo-editor-action-sheet');
+  const [moved] = useState(inTransition);
   return (
     <SiteBottomSheet
       kind="standard"
@@ -3515,7 +3606,7 @@ export function ActionSheet({ label, className, children }: { label: string; cla
       dragHandle={false}
       label={label}
       liftAboveKeyboard
-      className={['mo-editor-action-sheet', className].filter(Boolean).join(' ')}
+      className={['mo-editor-action-sheet', moved && 'mo-editor-moved', className].filter(Boolean).join(' ')}
     >
       {children}
     </SiteBottomSheet>
@@ -3707,7 +3798,12 @@ function ChoiceSheet<T extends string>({
   const q = query.trim().toLocaleLowerCase();
   const shown = q ? options.filter((o) => `${o.label} ${o.words ?? ''}`.toLocaleLowerCase().includes(q)) : options;
   return (
-    <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()} onClose={() => setQuery('')}>
+    <BottomSheet
+      ref={dialog}
+      aria-label={title}
+      onClick={(e) => e.target === dialog.current && close()}
+      onClose={() => dialog.current && void siteSheetLeft(dialog.current).then(() => setQuery(''))}
+    >
       <SheetTitle title={title} onClose={close} />
       {search && <SearchBar value={query} onChange={setQuery} label={search} className="mo-keep mo-editor-sheet-search" />}
       <SheetList>

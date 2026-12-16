@@ -20,6 +20,7 @@ import { remarkListHeads } from './lib/remark-list-head.mjs';
 import { remarkBlockLabels } from './lib/remark-block-label.mjs';
 import { csp, joined } from './lib/csp.mjs';
 import { criticalCss } from './lib/criticalCss.mjs';
+import { imageLoading } from './lib/imageLoadingBuild.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
@@ -105,7 +106,6 @@ export async function siteConfig() {
         rehypePlugins: [
           rehypeRaw,
           rehypeEmphasize,
-          rehypeDivider,
           rehypeChecklistNames,
           rehypeAlign,
           [rehypeResponsiveImages, { sizes: '(min-width: 800px) 720px, calc(100vw - 40px)' }],
@@ -128,6 +128,7 @@ export async function siteConfig() {
         filter: (page) => !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname),
       }),
       criticalCss(),
+      imageLoading(),
       csp({ site: joined(...siteSources()) }),
       appBuilds(ROOT),
       licensesIntegration({

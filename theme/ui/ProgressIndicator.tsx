@@ -121,14 +121,14 @@ export function CircularProgressIndicator({
 }: { value?: number; label: string; shape?: ProgressIndicatorShape; thick?: boolean; className?: string } & Record<string, unknown>) {
   const indeterminate = value === undefined;
   const wavy = shape === 'wavy';
-  const ring = { cx: 24, cy: 24, r: wavy ? (thick ? 17.5 : 19) : thick ? 19 : 20, pathLength: 100, fill: 'none' };
+  const ring = wavy ? { cx: 24, cy: 24, r: thick ? 17.5 : 19, pathLength: 100, fill: 'none' } : { pathLength: 100, fill: 'none' };
   return (
     <span
       className={[circularProgressIndicatorClass(indeterminate, shape, thick), className].filter(Boolean).join(' ')}
       {...progressbar(value, label)}
       {...rest}
     >
-      <svg viewBox="0 0 48 48" aria-hidden="true">
+      <svg viewBox={wavy ? '0 0 48 48' : undefined} aria-hidden="true">
         {!indeterminate && <circle className="mo-circular-progress-indicator__track" {...ring} />}
         {wavy ? (
           <path className="mo-circular-progress-indicator__active" d={thick ? rings.wavyThick : rings.wavy} pathLength={100} fill="none" />

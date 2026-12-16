@@ -43,7 +43,7 @@ An app draws with the theme's components and reads only design tokens. It uses n
 1. Render a `div` with `mo-date-picker` and `mo-is-docked` or `mo-is-modal`
 2. Put a [text field](../text-field/code.md) in it, so a date can always be typed
 3. Store the chosen date as ISO 8601, like `2026-12-01`
-4. Open the modal variants over the page with `showModal()`
+4. Open the modal variants over the page with `showModal()`, or `command="show-modal"` and `commandfor` on the button, with `overscroll-behavior: contain` on the dialog and its `::backdrop`
 
 ## Use a date picker in a theme
 

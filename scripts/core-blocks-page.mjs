@@ -41,6 +41,8 @@ export function coreTestSite(root) {
   const files = { [CORE_PAGE_FILE]: coreBlocksPage() };
   for (const name of existsSync(library) ? readdirSync(library) : [])
     if (!existsSync(`${root}/src/data/files/${name}`)) files[`src/data/files/${name}`] = readFileSync(`${library}/${name}`, 'utf8');
+  const saturn = 'src/content/pages/carousel-saturn.md';
+  if (!existsSync(`${root}/${saturn}`)) files[saturn] = readFileSync(here(`../demo/${saturn}`), 'utf8');
   return {
     files,
     copies: [

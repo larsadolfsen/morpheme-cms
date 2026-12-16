@@ -1,11 +1,21 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareVersions } from '../lib/cms-version.mjs';
-import { markProblems, orderProblems, problemsOf } from '../lib/releaseNotes.mjs';
+import { changesetProblems, markProblems, orderProblems, problemsOf } from '../lib/releaseNotes.mjs';
 import { readPending, repoRoot } from './release-notes-pending.mjs';
 
 const root = repoRoot(process.argv[2]);
-const problems = problemsOf(readPending(root));
+const pending = readPending(root);
+const problems = problemsOf(pending);
+
+const changesetDir = join(root, '.changeset');
+const changesets = existsSync(changesetDir)
+  ? readdirSync(changesetDir)
+      .filter((name) => name.endsWith('.md') && name !== 'README.md')
+      .sort()
+      .map((name) => ({ file: `.changeset/${name}`, text: readFileSync(join(changesetDir, name), 'utf8') }))
+  : [];
+problems.push(...changesetProblems(changesets, pending));
 
 const ORDERED_FROM = '0.17.0';
 const released = {};

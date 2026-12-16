@@ -88,6 +88,14 @@ The header, footer, and sidebar globals, and the menu, have `breakpoints` too, w
 
 The sidebar shows only on a template that has `sidebar: true`. See [Templates](content-types.md#templates).
 
+## Inside a component
+
+A block's `breakpoints` choose a component for each window size. Inside a component, the layout follows the component's own container: a card grid, a table, or a navigation bar changes with the width it has, which a sidebar or an aside makes narrower than the window.
+
+- **Container queries:** a component uses `@container` for its own layout, and `@media` only for what depends on the window or the person, like `prefers-reduced-motion`
+- **Viewport units:** a height that depends on the window uses `dvh`, not `vh`, so a phone's address bar doesn't break it
+- **Type and space:** `clamp()` with a font-relative unit, so text keeps its range on extreme windows
+
 ## Color
 
 - **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is a color role, like `tertiary-container`. Only components with a container use it, and the others keep it

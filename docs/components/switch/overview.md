@@ -28,7 +28,7 @@ A switch for the main menu:
 
 ```html
 <label class="mo-switch">
-  <input type="checkbox" role="switch" checked>
+  <input type="checkbox" switch checked>
   Show the main menu
 </label>
 ```

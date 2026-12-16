@@ -22,6 +22,9 @@
   );
   --mo-comp-search-bar-supporting-text-color: var(--mo-sys-color-on-surface-variant);
   --mo-comp-search-view-docked-container-shape: var(--mo-sys-shape-corner-extra-large);
+  /* M3 specs, Measurements, Docked container: "Height | Min: 240dp, max: 2/3 of screen height". */
+  --mo-comp-search-view-min-height: 15rem;
+  --mo-comp-search-view-max-height: calc(100dvh * 2 / 3);
   --mo-comp-search-view-line: transparent;
   --mo-comp-search-view-contained-docked-results-shape: var(--mo-sys-shape-corner-medium);
   /* The results (and the recent searches) stand in the page's grid margin (16dp compact, 24dp from medium; owner's grid rule, 15 Nov 2026): M3 prints no side margin for a segmented list. */

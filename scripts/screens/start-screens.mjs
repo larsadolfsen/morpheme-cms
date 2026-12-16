@@ -482,7 +482,12 @@ async function checkStyleSublist(width, height) {
     await page.waitForTimeout(300);
   };
   const openDrawer = async () => {
-    if (await page.locator(`${panel} nav`).first().isVisible()) return;
+    const isOpen = await page.evaluate((selector) => {
+      const nav = document.querySelector(`${selector} nav`);
+      const dialog = nav?.closest('dialog');
+      return !!nav && (dialog ? dialog.open : nav.getBoundingClientRect().width > 0);
+    }, panel);
+    if (isOpen) return;
     await page
       .locator(wide ? 'nav.mo-editor-main-rail button[aria-expanded]' : 'header button[aria-expanded]')
       .first()
@@ -961,7 +966,7 @@ async function checkDashboardEdit(width, height) {
   } catch (e) {
     const shown = await adding
       .evaluate(() => ({
-        sheets: [...document.querySelectorAll('.mo-editor-side-sheet, dialog[open]')].map((n) => ({
+        sheets: [...document.querySelectorAll('.mo-editor-side-sheet:not([hidden]), dialog[open]')].map((n) => ({
           visible: n.checkVisibility(),
           text: n.textContent.slice(0, 40),
         })),
@@ -1484,6 +1489,45 @@ export function register(unit) {
   for (const width of [1280, 375]) unit(`checkKeyboardFlows ${width}`, () => checkKeyboardFlows(width));
   for (const width of [1280, 375]) unit(`checkAnnounceFlows ${width}`, () => checkAnnounceFlows(width));
   unit('checkStartSubtitle', () => checkStartSubtitle());
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl']) unit(`checkFabTrailingEdge ${width} ${dir}`, () => checkFabTrailingEdge(width, height, dir));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const reduced of [false, true])
+      unit(`checkEditorLoadNoTransitionError ${width}${reduced ? ' reduced' : ''}`, () =>
+        checkEditorLoadNoTransitionError(width, height, reduced),
+      );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkTopLevelTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+          checkTopLevelTransition(width, height, dir, reduced),
+        );
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        unit(`checkTabTransition ${width} ${dir}${reduced ? ' reduced' : ''}`, () => checkTabTransition(width, height, dir, reduced));
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ])
+    for (const dir of ['ltr', 'rtl'])
+      for (const reduced of [false, true])
+        for (const scenario of ['pages', 'settings'])
+          unit(`checkForwardBackwardTransition ${scenario} ${width} ${dir}${reduced ? ' reduced' : ''}`, () =>
+            checkForwardBackwardTransition(width, height, dir, reduced, scenario),
+          );
   unit('checkNoTitleRing 390', () => checkNoTitleRing());
   for (const width of [375, 1280])
     for (const hash of ['', 'developer/parts/ui', 'developer/parts/editor', 'settings'])
@@ -1527,4 +1571,592 @@ async function checkNoTitleRing() {
   const tab = await ring();
   if (!tab.drawn) problems.push(`${label}: no ring on the first Tab stop (${tab.tag})`);
   await context.close();
+}
+
+async function recordTransitions(page) {
+  await page.evaluate(() => {
+    window.__moTransitions = [];
+    window.__moOwn = [];
+    window.__moRunning = 0;
+    const where = (el) => `${el.localName}.${String(el.getAttribute?.('class') ?? '').split(' ')[0]}`;
+    document.addEventListener(
+      'transitionrun',
+      (e) => {
+        if (e.pseudoElement) return;
+        window.__moOwn.push({
+          name: `transition of ${e.propertyName}`,
+          on: where(e.target),
+          properties: [e.propertyName],
+          during: window.__moRunning > 0,
+        });
+      },
+      true,
+    );
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const frames = Array.isArray(keyframes) ? keyframes : Object.keys(keyframes ?? {}).map((k) => ({ [k]: 1 }));
+      const properties = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((k) => !['offset', 'easing', 'composite'].includes(k));
+      window.__moOwn.push({ name: 'animate()', on: where(this), properties, during: window.__moRunning > 0 });
+      return animate.call(this, keyframes, options);
+    };
+    document.addEventListener(
+      'animationstart',
+      (e) => {
+        if (e.pseudoElement) return;
+        const animation = e.target.getAnimations?.().find((a) => a.animationName === e.animationName);
+        const properties = animation
+          ? [...new Set(animation.effect.getKeyframes().flatMap((f) => Object.keys(f)))].filter(
+              (k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k),
+            )
+          : [];
+        window.__moOwn.push({
+          name: e.animationName,
+          on: `${e.target.localName}.${String(e.target.getAttribute('class') ?? '').split(' ')[0]}`,
+          properties,
+          during: window.__moRunning > 0,
+        });
+      },
+      true,
+    );
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (options) => {
+      const transition = start(options);
+      window.__moRunning++;
+      const entry = { types: [...transition.types], animations: [], ready: false, finished: false };
+      window.__moTransitions.push(entry);
+      transition.ready.then(
+        () => {
+          entry.animations = document
+            .getAnimations()
+            .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-'))
+            .map((a) => {
+              const timing = a.effect.getComputedTiming();
+              return {
+                at: a.effect.pseudoElement,
+                name: a.animationName ?? '',
+                delay: timing.delay,
+                duration: timing.duration,
+                easings: a.effect.getKeyframes().map((f) => f.easing),
+                transforms: a.effect
+                  .getKeyframes()
+                  .map((f) => f.transform)
+                  .filter((t) => t && t !== 'none'),
+                properties: [...new Set(a.effect.getKeyframes().flatMap((f) => Object.keys(f)))].filter(
+                  (k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k),
+                ),
+              };
+            });
+          const slow = getComputedStyle(document.documentElement, '::view-transition-old(root)')
+            .getPropertyValue('--mo-sys-motion-spring-slow-spatial-duration')
+            .trim();
+          entry.slowSpatial = parseFloat(slow) * (slow.endsWith('ms') ? 1 : 1000);
+          const normal = getComputedStyle(document.documentElement, '::view-transition-old(mo-lateral-tabs)')
+            .getPropertyValue('--mo-sys-motion-spring-default-spatial-duration')
+            .trim();
+          entry.defaultSpatial = parseFloat(normal) * (normal.endsWith('ms') ? 1 : 1000);
+          entry.ready = true;
+        },
+        () => {},
+      );
+      transition.finished.then(
+        () => ((entry.finished = true), window.__moRunning--),
+        () => ((entry.finished = true), window.__moRunning--),
+      );
+      return transition;
+    };
+  });
+}
+
+function movesSomething(a) {
+  const quiet = [
+    'color',
+    'background-color',
+    'border-color',
+    'outline-color',
+    'text-decoration-color',
+    'caret-color',
+    'box-shadow',
+    'fill',
+    'stroke',
+  ];
+  return a.properties.some((p) => !quiet.includes(p));
+}
+
+function springMs(page, name) {
+  return page.evaluate((n) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:fixed;visibility:hidden;transition-duration:var(--mo-sys-motion-spring-${n}-duration)`;
+    document.body.append(probe);
+    const value = getComputedStyle(probe).transitionDuration;
+    probe.remove();
+    return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+  }, name);
+}
+
+async function settledMoves(page, count) {
+  await page
+    .waitForFunction((n) => window.__moTransitions.length >= n && window.__moTransitions.every((t) => t.finished), count, {
+      timeout: 8000,
+    })
+    .catch(() => {});
+  await page.waitForTimeout(400);
+  return page.evaluate(() => window.__moTransitions);
+}
+
+async function checkTabTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} tabs lateral transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.evaluate(() => (location.hash = '#style/color'));
+  await page.waitForSelector('[role="tab"]', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  await recordTransitions(page);
+  const near = (a, b) => Math.abs(a - b) < 1;
+  const fast = await springMs(page, 'fast-effects');
+  const selected = () => page.evaluate(() => document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab'));
+  const steps = [
+    { by: () => page.click('[role="tab"][data-tab="dark"]'), to: 'dark', type: 'tab-next', what: 'Generator to Dark by a press' },
+    { by: () => page.click('[role="tab"][data-tab="light"]'), to: 'light', type: 'tab-previous', what: 'Dark to Light by a press' },
+    {
+      by: async () => {
+        await page.focus('[role="tab"][data-tab="light"]');
+        await page.keyboard.press('ArrowRight');
+      },
+      to: 'dark',
+      type: 'tab-next',
+      what: 'Light to Dark by the arrow key',
+    },
+  ];
+  let count = 0;
+  for (const { by, to, type, what } of steps) {
+    await by();
+    count++;
+    const moves = await settledMoves(page, count);
+    const move = moves[count - 1];
+    if (moves.length !== count || !move) {
+      problems.push(`${label}: ${what} made ${moves.length} view transitions, not ${count}`);
+      break;
+    }
+    if (move.types.join() !== type) problems.push(`${label}: ${what} has the type ${JSON.stringify(move.types)}, not ["${type}"]`);
+    if ((await selected()) !== to) problems.push(`${label}: ${what} did not open ${to}`);
+    if (!move.ready) {
+      problems.push(`${label}: ${what}: the transition never got ready`);
+      continue;
+    }
+    const at = (which) => move.animations.find((a) => a.at === `::view-transition-${which}(mo-lateral-tabs)`);
+    const [out, incoming] = [at('old'), at('new')];
+    if (!out || !incoming) {
+      problems.push(
+        `${label}: ${what}: the old and new content have no animation (${move.animations.map((a) => a.at).join(', ') || 'none'})`,
+      );
+      continue;
+    }
+    if (reduced) {
+      if (out.name !== 'mo-transition-fade-out' || incoming.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: with reduced motion the tabs do not fade (${out.name}, ${incoming.name})`);
+      if (out.transforms.length || incoming.transforms.length) problems.push(`${label}: ${what}: with reduced motion the tabs slide`);
+      continue;
+    }
+    const normal = move.defaultSpatial;
+    if (!(normal > 0)) problems.push(`${label}: ${what}: the default spatial spring has no duration (${normal})`);
+    for (const a of [out, incoming]) {
+      if (!near(a.delay, 0) || !near(a.duration, normal))
+        problems.push(
+          `${label}: ${what}: ${a.name} runs ${a.duration} ms after ${a.delay}, not on the default spatial spring (${normal} ms)`,
+        );
+      if (a.properties.some((p) => p !== 'transform'))
+        problems.push(`${label}: ${what}: ${a.name} animates ${a.properties.join(', ')}, not the slide only`);
+      const past = Math.max(...a.easings.flatMap((e) => (e.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number)));
+      if (past > 1.005) problems.push(`${label}: ${what}: ${a.name} overshoots (${past}): the slide has no bounce`);
+      const px = parseFloat(String(a.transforms[0] ?? '').replace(/^.*translateX\((-?[\d.]+)(?:px|%)\).*$/, '$1'));
+      const toEnd = a.name.includes('to-end') || a.name.includes('from-end');
+      const expected = (toEnd ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+      if (!(Math.abs(px) > 0) || Math.sign(px) !== expected)
+        problems.push(`${label}: ${what}: ${a.name} moves ${px} px, not towards the ${expected > 0 ? 'right' : 'left'}`);
+    }
+    const slidesIn = type === 'tab-next' ? 'from-end' : 'from-start';
+    if (!incoming.name.includes(slidesIn)) problems.push(`${label}: ${what}: the new content is ${incoming.name}, not ${slidesIn}`);
+    for (const a of move.animations.filter((a) => !a.at.includes('group') && !a.at.includes('mo-lateral-tabs')))
+      if (a.name === 'mo-transition-fade-out' || a.name === 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: ${a.at} fades; the tabs' slide has no fade (the fast spring is ${fast} ms)`);
+  }
+  await page.close();
+}
+
+async function checkEditorLoadNoTransitionError(width, height, reduced) {
+  const label = `${width}px editor load${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: page error: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /transition/i.test(m.text())) problems.push(`${label}: console error: ${m.text()}`);
+  });
+  await page.addInitScript(() => {
+    window.__moRevealed = [];
+    addEventListener('pagereveal', (e) => window.__moRevealed.push(!!e.viewTransition));
+  });
+  await openEditor(page, site);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  const optIn = () =>
+    page.evaluate(() => {
+      const rules = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((r) => r.constructor.name === 'CSSViewTransitionRule');
+      return rules.length ? rules.at(-1).navigation : 'none';
+    });
+  for (let reload = 0; reload < 2; reload++) {
+    const navigation = await optIn();
+    if (navigation !== 'none') problems.push(`${label}: the editor opts in to cross-document view transitions (navigation: ${navigation})`);
+    const revealed = await page.evaluate(() => window.__moRevealed);
+    if (revealed.includes(true)) problems.push(`${label}: a page reveal of the editor has a view transition`);
+    await page.reload();
+    await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(800);
+  }
+  await page.close();
+}
+
+async function checkTopLevelTransition(width, height, dir, reduced) {
+  const label = `${width}px ${dir} top level transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  await recordTransitions(page);
+  const spring = (name) => springMs(page, name);
+  const fast = await spring('fast-effects');
+  const normal = await spring('default-effects');
+  if (!(fast > 0) || !(normal > 0)) problems.push(`${label}: the effects springs have no duration (fast ${fast}, default ${normal})`);
+  const settled = (count) => settledMoves(page, count);
+  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
+  const home = await main();
+  await page.evaluate(() => (location.hash = '#settings'));
+  let moves = await settled(1);
+  if (moves.length !== 1) problems.push(`${label}: Home to Settings made ${moves.length} view transitions, not one`);
+  const [move] = moves;
+  if (move) {
+    if (move.types.join() !== 'top-level')
+      problems.push(`${label}: the move has the type ${JSON.stringify(move.types)}, not ["top-level"]`);
+    if (!move.ready) problems.push(`${label}: the transition never got ready`);
+    const root = (which) => move.animations.find((a) => a.at === `::view-transition-${which}(root)`);
+    const out = root('old');
+    const incoming = root('new');
+    if (!out || !incoming)
+      problems.push(`${label}: the old and new screens have no animation (${move.animations.map((a) => a.at).join(', ') || 'none'})`);
+    else {
+      const near = (a, b) => Math.abs(a - b) < 1;
+      if (out.name !== 'mo-transition-fade-out' || incoming.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: the screens do not fade (${out.name}, ${incoming.name})`);
+      if (!near(out.delay, 0) || !near(out.duration, fast))
+        problems.push(
+          `${label}: the old screen fades out for ${out.duration} ms after ${out.delay}, not on the fast effects spring (${fast} ms)`,
+        );
+      const inDuration = reduced ? fast : normal;
+      if (!near(incoming.delay, fast) || !near(incoming.duration, inDuration))
+        problems.push(
+          `${label}: the new screen fades in for ${incoming.duration} ms after ${incoming.delay}, not for ${inDuration} ms after the fast spring's ${fast} ms`,
+        );
+      if (incoming.delay < out.delay + out.duration - 1)
+        problems.push(
+          `${label}: the new screen starts (${incoming.delay} ms) before the old one has faded out (${out.delay + out.duration} ms)`,
+        );
+    }
+    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+      if (a.properties.some((p) => p !== 'opacity') || !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at))
+        problems.push(`${label}: ${a.at} animates ${a.properties.join(', ')}: a clean fade moves and groups nothing`);
+  }
+  const own = await page.evaluate(() => window.__moOwn);
+  for (const a of own.filter((a) => a.during && movesSomething(a)))
+    problems.push(`${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the fade: the fade is the whole motion`);
+  const settings = await main();
+  if (!settings || settings === home) problems.push(`${label}: Settings did not replace the start screen`);
+  await page.evaluate(() => (location.hash = '#appearance'));
+  const inside = phone ? 2 : 1;
+  moves = await settled(inside);
+  if (moves.length !== inside)
+    problems.push(`${label}: Settings to a screen of Settings made ${moves.length} transitions in all, not ${inside}`);
+  if (phone && moves[1]?.types.join() !== 'forward')
+    problems.push(`${label}: Settings to a screen of Settings has the type ${JSON.stringify(moves[1]?.types)}, not ["forward"]`);
+  if ((await main()) === settings) problems.push(`${label}: the screen of Settings did not open`);
+  await page.evaluate(() => (location.hash = '#privacy'));
+  await page.waitForTimeout(1200);
+  if (
+    !reduced &&
+    !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
+  )
+    problems.push(`${label}: one screen of Settings to another lost the screen's enter motion (editor-enter)`);
+  moves = await page.evaluate(() => window.__moTransitions);
+  if (moves.length !== inside)
+    problems.push(`${label}: one screen of Settings to another made a transition (${moves.length} in all, ${inside} expected)`);
+  await page.evaluate(() => (location.hash = ''));
+  moves = await settled(inside + 1);
+  if (moves.length !== inside + 1 || moves[inside]?.types.join() !== 'top-level')
+    problems.push(
+      `${label}: a screen of Settings to Home made ${moves.length - inside} more transitions (${moves
+        .slice(inside)
+        .map((m) => m.types.join())
+        .join(' ')}), not one of the type top-level`,
+    );
+  if ((await main()) !== home) problems.push(`${label}: Home did not come back`);
+  await page.waitForTimeout(2100);
+  const left = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-')).length,
+  );
+  if (left) problems.push(`${label}: ${left} transition animations are still running 2.5 s after the move`);
+  await page.close();
+}
+
+async function checkForwardBackwardTransition(width, height, dir, reduced, scenario = 'pages') {
+  const inSettings = scenario === 'settings';
+  const label = `${width}px ${dir} ${inSettings ? 'settings ' : ''}forward and backward transition${reduced ? ' with reduced motion' : ''}`;
+  const phone = width < 600;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: phone,
+    isMobile: phone,
+    locale: 'en-US',
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('main', { state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(800);
+  const start = inSettings ? '#settings' : '#list/pages';
+  await page.evaluate((h) => (location.hash = h), start);
+  await page.waitForTimeout(2500);
+  await recordTransitions(page);
+  const fast = await springMs(page, 'fast-effects');
+  if (!(fast > 0)) problems.push(`${label}: the fast effects spring has no duration (${fast})`);
+  const main = () => page.evaluate(() => document.querySelector('main')?.innerText.trim().slice(0, 200) ?? '');
+  const hash = (value) => page.evaluate((h) => (location.hash = h), value);
+  const first = inSettings ? '#appearance' : '#src/content/pages/about.md';
+  const second = inSettings ? '#privacy' : '#src/content/pages/blocks-cards.md';
+  const list = await main();
+  let count = 0;
+  const expectMove = async (what, type, act) => {
+    const before = await main();
+    await act();
+    if (!phone) {
+      await page.waitForTimeout(1500);
+      return;
+    }
+    const moves = await settledMoves(page, ++count);
+    if (moves.length !== count) {
+      problems.push(`${label}: ${what} made ${moves.length - count + 1} view transitions, not one`);
+      count = moves.length;
+    }
+    const move = moves[count - 1];
+    if ((await main()) === before) problems.push(`${label}: ${what} did not change the screen`);
+    if (!move) return;
+    if (move.types.join() !== type)
+      problems.push(`${label}: ${what} has the type ${JSON.stringify(move.types)}, not [${JSON.stringify(type)}]`);
+    if (!move.ready) problems.push(`${label}: ${what}: the transition never got ready`);
+    const named = (at) => move.animations.filter((a) => a.at === `::view-transition-${at}(root)`);
+    const [out, incoming] = [named('old'), named('new')];
+    const slide = (list) => list.find((a) => a.name.startsWith('mo-transition-slide'));
+    const fade = (list) => list.find((a) => a.name.startsWith('mo-transition-fade'));
+    const near = (a, b) => Math.abs(a - b) < 1;
+    if (reduced) {
+      if (out.length !== 1 || incoming.length !== 1 || slide(out) || slide(incoming))
+        problems.push(`${label}: ${what}: reduced motion has more than a fade (${[...out, ...incoming].map((a) => a.name).join(', ')})`);
+      const [o, n] = [fade(out), fade(incoming)];
+      if (!o || !n || o.name !== 'mo-transition-fade-out' || n.name !== 'mo-transition-fade-in')
+        problems.push(`${label}: ${what}: the screens do not fade (${o?.name}, ${n?.name})`);
+      else if (!near(o.delay, 0) || !near(o.duration, fast) || !near(n.delay, fast) || !near(n.duration, fast))
+        problems.push(
+          `${label}: ${what}: the fade is not the fast effects spring (${fast} ms), out then in (${o.delay}+${o.duration}, ${n.delay}+${n.duration})`,
+        );
+    } else {
+      const [os, ns, of, nf] = [slide(out), slide(incoming), fade(out), fade(incoming)];
+      const names =
+        type === 'forward'
+          ? ['mo-transition-slide-out-to-start', 'mo-transition-slide-in-from-end']
+          : ['mo-transition-slide-out-to-end', 'mo-transition-slide-in-from-start'];
+      if (!os || !ns || os.name !== names[0] || ns.name !== names[1])
+        problems.push(
+          `${label}: ${what}: the old and new screen do not slide as ${type} (${os?.name}, ${ns?.name}, not ${names.join(', ')})`,
+        );
+      else {
+        const slow = move.slowSpatial;
+        if (!(slow > 0)) problems.push(`${label}: ${what}: the slow spatial spring has no duration (${slow})`);
+        for (const a of [os, ns]) {
+          if (!near(a.delay, 0) || !near(a.duration, slow))
+            problems.push(
+              `${label}: ${what}: ${a.name} runs ${a.duration} ms after ${a.delay}, not on the slow spatial spring (${slow} ms) at once`,
+            );
+          const past = Math.max(...a.easings.flatMap((e) => (e.replace(/[\d.]+%/g, '').match(/-?\d*\.?\d+/g) ?? []).map(Number)));
+          if (past > 1.005) problems.push(`${label}: ${what}: ${a.name} overshoots (${past}): the slide has no bounce`);
+        }
+        for (const a of [os, ns]) {
+          const px = parseFloat(String(a.transforms[0] ?? '').replace(/^.*translateX\((-?[\d.]+)px\).*$/, '$1'));
+          const toEnd = a.name.includes('to-end') || a.name.includes('from-end');
+          const expected = (toEnd ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+          if (!(Math.abs(px) > 0) || Math.sign(px) !== expected)
+            problems.push(`${label}: ${what}: ${a.name} moves ${px} px, not towards the ${expected > 0 ? 'right' : 'left'}`);
+        }
+      }
+      if (!of || !nf || !near(of.delay, 0) || !near(nf.delay, 0) || !near(of.duration, fast) || !near(nf.duration, fast))
+        problems.push(
+          `${label}: ${what}: the quick fade is not on the fast effects spring (${fast} ms) at the start (${of?.delay}+${of?.duration}, ${nf?.delay}+${nf?.duration})`,
+        );
+    }
+    for (const a of move.animations.filter((a) => !a.at.includes('group')))
+      if (
+        !['::view-transition-old(root)', '::view-transition-new(root)'].includes(a.at) ||
+        a.properties.some((p) => !['opacity', 'transform'].includes(p))
+      )
+        problems.push(`${label}: ${what}: ${a.at} animates ${a.properties.join(', ')}`);
+  };
+  if (inSettings) {
+    await expectMove('Settings to Appearance', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('Settings to Appearance again', 'forward', () => hash(first));
+    await expectMove('Appearance to Settings by its address', 'backward', () => hash(start));
+    for (const [row, name] of [
+      ['#privacy', 'Privacy'],
+      ['#morpheme', 'Morpheme'],
+      ['#assistants', 'Assistants'],
+      ['#block-settings', 'Block settings'],
+      ['#developer/caching', 'Caching and builds'],
+      ['#developer/parts', 'Components'],
+    ]) {
+      await expectMove(`Settings to ${name}`, 'forward', () => hash(row));
+      await expectMove(`${name} to Settings`, 'backward', () => hash(start));
+    }
+    await expectMove('Settings to Appearance, to end', 'forward', () => hash(first));
+    await hash('#developer/parts/ui');
+    await page.waitForTimeout(1500);
+    if ((await page.evaluate(() => window.__moTransitions.length)) !== (phone ? count : 0))
+      problems.push(`${label}: Components to its UI components made a transition`);
+    await expectMove('UI components to Components with Back', 'backward', () => page.evaluate(() => history.back()));
+  } else {
+    await expectMove('The list to a page', 'forward', () => hash(first));
+    await expectMove('A page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a page again', 'forward', () => hash(first));
+    await expectMove('A page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page once more', 'forward', () => hash(first));
+    await expectMove('A page to its list, before a new page', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a new page', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list with Back', 'backward', () => page.evaluate(() => history.back()));
+    await expectMove('The list to a new page again', 'forward', () => hash('#new/pages'));
+    await expectMove('A new page to its list by its address', 'backward', () => hash('#list/pages'));
+    await expectMove('The list to a page, after a new page', 'forward', () => hash(first));
+  }
+  for (const a of (await page.evaluate(() => window.__moOwn)).filter((a) => a.during && movesSomething(a)))
+    problems.push(
+      `${label}: ${a.on} runs its own ${a.name} (${a.properties.join(', ')}) under the transition: the transition is the whole motion`,
+    );
+  await hash(second);
+  await page.waitForTimeout(1500);
+  const moves = await page.evaluate(() => window.__moTransitions);
+  if (moves.length !== (phone ? count : 0))
+    problems.push(`${label}: one page to another made a transition (${moves.length} in all, ${phone ? count : 0} expected)`);
+  if (
+    phone &&
+    !reduced &&
+    !(await page.evaluate(() => window.__moOwn.some((a) => !a.during && a.name === 'editor-enter' && a.on.endsWith('mo-editor-screen'))))
+  )
+    problems.push(`${label}: one page to another lost the screen's enter motion (editor-enter)`);
+  if (!phone && (await main()) === list) problems.push(`${label}: the page did not open`);
+  await page.waitForTimeout(2100);
+  const left = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-')).length,
+  );
+  if (left) problems.push(`${label}: ${left} transition animations are still running 2.5 s after the move`);
+  await page.close();
+}
+
+async function checkFabTrailingEdge(width, height, dir) {
+  const label = `${width}px ${dir} create button at the trailing edge`;
+  const phone = width < 600;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await page.evaluate((d) => (document.documentElement.dir = d), dir);
+  await page.waitForSelector('.mo-editor-fab', { timeout: 30_000 });
+  await page.locator('.mo-editor-fab button').first().click();
+  await page.waitForTimeout(800);
+  const got = await page.evaluate(() => {
+    const box = (e) => {
+      const r = e.getBoundingClientRect();
+      return { left: r.left, right: r.right };
+    };
+    const parts = [...document.querySelectorAll('.mo-editor-fab button, .mo-editor-fab a')]
+      .filter((e) => e.getBoundingClientRect().width)
+      .map(box);
+    const fab = box(document.querySelector('.mo-editor-fab'));
+    const labels = [...document.querySelectorAll('.mo-editor-fab .mo-extended-fab__label')].map((e) => {
+      const c = getComputedStyle(e);
+      return { left: parseFloat(c.paddingLeft), right: parseFloat(c.paddingRight) };
+    });
+    const frames = [...document.querySelectorAll('.mo-editor-main-rail-frame, .mo-editor-main-drawer-frame')]
+      .filter((e) => e.getBoundingClientRect().width)
+      .map(box);
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;width:var(--mo-comp-side-panel-width)';
+    document.body.append(probe);
+    const panelWidth = probe.getBoundingClientRect().width;
+    probe.remove();
+    document.documentElement.setAttribute('data-side-panel', '');
+    const besidePanel = box(document.querySelector('.mo-editor-fab'));
+    return { parts, labels, fab, frames, besidePanel, panelWidth, vw: innerWidth };
+  });
+  const rtl = dir === 'rtl';
+  for (const p of got.parts)
+    if (p.left < -0.5 || p.right > got.vw + 0.5)
+      problems.push(
+        `${label}: a part of the button or its list is outside the window (${Math.round(p.left)}–${Math.round(p.right)} of ${got.vw})`,
+      );
+  for (const f of got.frames)
+    for (const p of got.parts)
+      if (p.left < f.right - 0.5 && p.right > f.left + 0.5)
+        problems.push(
+          `${label}: the button or its list covers the navigation (${Math.round(p.left)}–${Math.round(p.right)} on ${Math.round(f.left)}–${Math.round(f.right)})`,
+        );
+  if (!got.labels.length) problems.push(`${label}: no action label was found in the open list`);
+  for (const l of got.labels) {
+    const [gap, other] = rtl ? [l.right, l.left] : [l.left, l.right];
+    if (gap < 0.5 || other > 0.5)
+      problems.push(
+        `${label}: the gap between an action's icon and label is not on the icon's trailing side (padding left ${l.left}, right ${l.right})`,
+      );
+  }
+  if (rtl ? got.fab.left > got.vw / 2 : got.fab.right < got.vw / 2)
+    problems.push(
+      `${label}: the button is not at the ${rtl ? 'left' : 'right'} (trailing) edge (${Math.round(got.fab.left)}–${Math.round(got.fab.right)} of ${got.vw})`,
+    );
+  if (!phone) {
+    const side = rtl ? got.besidePanel.left - got.panelWidth : got.vw - got.panelWidth - got.besidePanel.right;
+    if (side < 0.5)
+      problems.push(
+        `${label}: with the side panel open the button is not beside it (${Math.round(got.besidePanel.left)}–${Math.round(got.besidePanel.right)}, panel ${Math.round(got.panelWidth)} wide)`,
+      );
+  }
+  await page.close();
 }

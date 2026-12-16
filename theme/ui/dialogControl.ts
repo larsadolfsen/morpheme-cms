@@ -1,14 +1,10 @@
-import { animate } from 'motion';
-import { motionSpring } from '@morphemecms/cms/lib/motion';
 import { openModal } from '@theme/ui/dialogFocus';
 import { lightDismiss } from '@theme/ui/lightDismiss';
 
-export type DialogControls = { open: () => void; close: () => Promise<void> };
+export type DialogControls = { open: () => void; close: () => void };
 
-export function dialog(el: HTMLDialogElement): DialogControls {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function dialog(el: HTMLDialogElement, closing?: (close: () => void) => void): DialogControls {
   const holds = el.hasAttribute('data-lightbox');
-  let closing = false;
 
   function open() {
     if (el.open) return;
@@ -17,22 +13,21 @@ export function dialog(el: HTMLDialogElement): DialogControls {
     document.documentElement.style.overflow = 'hidden';
   }
 
-  async function close() {
-    if (!el.open || closing) return;
-    closing = true;
-    if (!reduce) await animate(el, { opacity: 0, y: 16 }, motionSpring('spatial', 'fast'));
-    el.close();
-    el.style.transform = '';
-    el.style.opacity = '';
-    document.documentElement.style.overflow = '';
-    closing = false;
+  function close() {
+    if (!el.open) return;
+    if (closing) closing(() => el.close());
+    else el.close();
   }
 
-  el.querySelectorAll('[data-dialog-close]').forEach((b) => b.addEventListener('click', close));
-  el.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
+  el.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
   });
+  if (closing)
+    el.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+  el.querySelectorAll('[data-dialog-close]').forEach((b) => b.addEventListener('click', close));
   if (!holds) lightDismiss(el, close);
 
   return { open, close };

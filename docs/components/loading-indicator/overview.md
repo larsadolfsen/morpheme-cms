@@ -27,7 +27,7 @@ A loading indicator shows that the editor is busy for a moment
 A loading indicator while the editor loads a site's colors:
 
 ```html
-<span class="mo-loading-indicator" role="progressbar" aria-label="Loading colors"></span>
+<progress class="mo-loading-indicator" aria-label="Loading colors"></progress>
 ```
 
 ## Read more

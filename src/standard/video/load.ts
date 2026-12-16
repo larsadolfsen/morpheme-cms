@@ -9,9 +9,9 @@ export function facadeWithThumbnail(video: NonNullable<ReturnType<typeof videoOf
   const view = facadeOf(video, title);
   const thumbnail = thumbnailOf(props);
   if (!thumbnail) return view;
-  const { src, srcset, placeholder, alt: library } = imageOf(thumbnail);
+  const { src, srcset, alt: library } = imageOf(thumbnail);
   const alt = props.alt?.trim() ? thumbnailAlt(props) : (library ?? '');
-  return { ...view, still: { src, ...(srcset ? { srcset } : {}), ...(placeholder ? { placeholder } : {}), alt } };
+  return { ...view, still: { src, ...(srcset ? { srcset } : {}), alt } };
 }
 
 export const load: Load<VideoView> = async (props) => {

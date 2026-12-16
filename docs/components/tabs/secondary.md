@@ -15,9 +15,9 @@ Secondary tabs, with `componentType: SecondaryTabs`, switch between related view
 The HTML of secondary tabs:
 
 ```html
-<div class="mo-tabs mo-is-secondary" role="tablist" aria-label="Media">
-  <button type="button" class="mo-tabs__tab" role="tab" aria-selected="true" aria-controls="images">Images</button>
-  <button type="button" class="mo-tabs__tab" role="tab" aria-selected="false" aria-controls="videos">Videos</button>
+<div class="mo-tabs mo-is-secondary" focusgroup="tablist nomemory" aria-label="Media">
+  <button type="button" class="mo-tabs__tab" id="images-tab" aria-selected="true" focusgroupstart>Images</button>
+  <button type="button" class="mo-tabs__tab" id="videos-tab" aria-selected="false">Videos</button>
 </div>
 ```
 
@@ -66,7 +66,7 @@ To restyle secondary tabs, set these tokens in your theme's `styles/global.css`.
 
 ## Read more
 
-- [Tabs](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Tabs](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/tabs/specs) and [Guidelines](https://m3.material.io/components/tabs/guidelines) of tabs in Material 3, for the variant's color roles, measurements, and when to use it
 

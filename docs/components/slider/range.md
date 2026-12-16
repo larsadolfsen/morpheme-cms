@@ -127,7 +127,7 @@ To restyle the range slider, set these tokens in your theme's `styles/global.css
 
 ## Read more
 
-- [Slider](overview.md), for where Morpheme uses it, and its [accessibility](accessibility.md)
+- [Slider](overview.md), for where it's used, and its [accessibility](accessibility.md)
 - [Design tokens](../../foundations/design-tokens.md), for how each `--mo-` token is named
 - [Specs](https://m3.material.io/components/sliders/specs) and [Guidelines](https://m3.material.io/components/sliders/guidelines) of sliders in Material 3, for the variant's color roles, measurements, and when to use it
 

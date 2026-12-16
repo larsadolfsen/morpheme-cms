@@ -32,7 +32,7 @@ Group related ideas with an icon, a photo or just text, each linking to a page i
 
 ## Cards: filled, with a photo
 
-<div data-block="cards" data-props="{&quot;design&quot;:&quot;filled&quot;,&quot;color&quot;:&quot;secondary&quot;,&quot;media&quot;:&quot;image&quot;,&quot;items&quot;:[{&quot;title&quot;:&quot;With a photo&quot;,&quot;text&quot;:&quot;A photo fills the top of the card, here on the secondary container.&quot;,&quot;subhead&quot;:&quot;Media Image&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;},{&quot;title&quot;:&quot;Cropped to fit&quot;,&quot;text&quot;:&quot;Every photo is cropped to the same shape, so the cards stay aligned.&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/earth-from-space.webp&quot;}]}"></div>
+<div data-block="cards" data-props="{&quot;design&quot;:&quot;filled&quot;,&quot;color&quot;:&quot;secondary&quot;,&quot;media&quot;:&quot;image&quot;,&quot;items&quot;:[{&quot;title&quot;:&quot;With a photo&quot;,&quot;text&quot;:&quot;A photo fills the top of the card, here on the secondary container.&quot;,&quot;subhead&quot;:&quot;Media Image&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/andromeda.webp&quot;},{&quot;title&quot;:&quot;Cropped to fit&quot;,&quot;text&quot;:&quot;Every photo is cropped to the same shape, so the cards stay aligned. This card opens a page that shows the same photo first, so the photo grows into it.&quot;,&quot;image&quot;:&quot;/images/uploads/2026/10/earth-from-space.webp&quot;,&quot;href&quot;:&quot;/blocks/cards/photo/&quot;}]}"></div>
 
 ## Cards: filled, with a video
 

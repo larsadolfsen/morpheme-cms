@@ -113,7 +113,7 @@ export function resolve(m) {
   }
   if (m.root === 'mo-card') {
     const kind = kindOf('outlined');
-    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state };
+    return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state: has(m, 'mo-is-selected') ? [...state, 'selected'] : state };
   }
   if (m.root === 'mo-fab' || m.root === 'mo-extended-fab') {
     const color =
@@ -260,7 +260,8 @@ export function expectations(m, r, mode = 'light') {
     corner('container.shape', m.radius, sh);
     if (r.kind === 'outlined') length('outline.width', m.border.w, 'outlined.outline.width');
     if (live) {
-      if (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind))
+      const outlinedOff = r.kind === 'outlined' && sel === 'unselected' && toggled;
+      if (!outlinedOff && (toggled || ['filled', 'tonal', 'elevated'].includes(r.kind)))
         colour('container.color', m.bgRoles, toggled ? `${sel}.container.color` : 'container.color');
       colour('label-text.color', m.label.roles, toggled ? `${sel}.label-text.color` : 'label-text.color');
       if (m.icon) colour('icon.color', m.icon.roles, toggled ? `${sel}.icon.color` : 'icon.color');
