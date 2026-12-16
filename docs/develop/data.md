@@ -130,6 +130,56 @@ A media provider is an app that connects Morpheme's media contract to a place fo
 - **Transform:** a template that may use `{path}`, `{width}`, `{height}`, `{format}`, `{quality}`, and `{fit}`, like `https://cdn.example.com/{path}?w={width}&f={format}`. With one, the site asks for the sizes a block needs, from its `columnSpan` and `breakpoints`, in `avif` or `webp`, and writes them as `srcset`. Nothing is stored for them
 - **Without a transform:** Morpheme makes the smaller sizes itself when a file is uploaded, as WebP at the widths the layouts use, and saves them next to the original with `put`. The browser never has to downsize a file for the provider
 - **Originals stay:** the file a person uploaded is never changed. A transform reads it, and a copy is always a copy
+- **Declared in `app.json`:** the app has `"job": "media-provider"` and a `mediaProvider` with four parts, and no code of its own. An app that has a `worker.js`, an `index.ts`, or an `editor.ts` isn't accepted
+
+| Part | Holds |
+| :--- | :--- |
+| `hosts` | Every host the gateway may call for this app. A call to any other host returns `denied` |
+| `auth` | `{ "type": "credentials" }`: the admin enters a token in a secret setting named `token`. OAuth isn't built yet |
+| `requests` | A template for each of `put`, `delete`, and `list`, with a `method`, a `url`, and optional `headers` and `body` |
+| `address`, `transform` | Optional address templates, as in the table above |
+
+- **Placeholders:** a `url` may use only `{path}`, the file's path, and never one in the host. A header may use `{token}` and `{contentType}`. A `body` may use `{path}`, and never `{token}`, because a credential goes in a header. `put` has no `body`: its body is the file. `list` also says where the answer holds the files: `entries`, the path to the list, and `path` and `size`, the paths inside each entry
+- **Paths:** a file's path is relative, has letters, digits, `.`, `_`, and `-` between slashes, and has no `..`, so a path can't change the host or leave the folder
+- **Limits:** a file is at most 25 MiB and a call takes at most 30 seconds. A redirect fails, and the gateway makes at most 600 calls a minute to the provider
+- **Who may call:** the site's own code. An app can't use `gateway.media` yet, because no permission for it exists
+
+A provider for a service with a flat file API, in `src/apps/example-files/app.json`:
+
+```json
+{
+  "role": "connector",
+  "job": "media-provider",
+  "settings": { "fields": [{ "name": "token", "type": "text", "secret": true }], "values": {} },
+  "mediaProvider": {
+    "hosts": ["api.example-files.com", "cdn.example-files.com"],
+    "auth": { "type": "credentials" },
+    "requests": {
+      "put": {
+        "method": "PUT",
+        "url": "https://api.example-files.com/v1/files/{path}",
+        "headers": { "Authorization": "Bearer {token}", "Content-Type": "{contentType}" }
+      },
+      "delete": {
+        "method": "DELETE",
+        "url": "https://api.example-files.com/v1/files/{path}",
+        "headers": { "Authorization": "Bearer {token}" }
+      },
+      "list": {
+        "method": "GET",
+        "url": "https://api.example-files.com/v1/files?prefix={path}",
+        "headers": { "Authorization": "Bearer {token}" },
+        "entries": "files",
+        "path": "name",
+        "size": "size"
+      }
+    },
+    "address": "https://cdn.example-files.com/{path}",
+    "transform": "https://cdn.example-files.com/{path}?w={width}&f={format}"
+  }
+}
+```
+
 - **Permissions at install:** the editor lists the provider's hosts and says it reads and writes all of the site's files, public and private. Morpheme shows the permissions and takes no responsibility for the platform
 - **Private files:** a provider with no way to keep a file private isn't offered for a site's private media, and the site serves those itself
 - **Credentials:** secret settings, as for a storage provider

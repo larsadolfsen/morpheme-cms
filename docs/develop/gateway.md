@@ -127,6 +127,8 @@ Morpheme keeps no code for any provider. Where a contract needs one, a developer
 - Where the editor sets an app's secret. Today a `PUT` to `/api/apps/<id>/secrets/<name>` does it, and the editor has no form for it yet.
 - Signing other than a bearer token, like OAuth 2 refresh and request signatures, for `gateway.api.fetch`.
 - Streaming bodies and uploads larger than the size limit.
+- `gateway.media.upload`, which makes the smaller sizes and the media record, and a way for an app to use `gateway.media`. Today the site's own code calls `put`, `delete`, `list`, `address`, and `transform`, and nothing calls them yet.
+- The jobs other than `media-provider`: a backup destination, a storage provider, an email sender, and the auth and deploy contracts.
 - How `gateway.api.fetch` answers an app's request for a connector's MCP server.
 
 ## Open questions
