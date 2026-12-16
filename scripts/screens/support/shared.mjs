@@ -34,7 +34,7 @@ export async function saveOrClose(page, which = 'first') {
   const save = page
     .getByRole('button', { name: 'Save', exact: true })
     .locator('visible=true')
-    .and(page.locator(':not(.mo-editor-save-bar *)'));
+    .and(page.locator(':not(.mo-editor-save-bar *, .mo-editor-screen-bar-actions *)'));
   if (await save.count()) return void (await save[which]().click());
   await page.locator('.mo-editor-side-sheet:not([hidden]) [data-side-sheet-close]').last().click();
 }
