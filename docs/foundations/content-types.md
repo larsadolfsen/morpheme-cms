@@ -209,12 +209,13 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 
 ### The site and the business
 
-The site's own settings and the business behind it are a row each, too:
+The site's own settings, the business behind it, and each installed app are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
 | The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
+| An installed app | `SoftwareApplication` | A short ID the database assigns when the app is installed | `name`, `softwareVersion`, whether it's turned off, `identifier` (the Appstore's permanent id, none for an app written for one site), and the app's settings. Private |
 
 The site, as JSON in the `data` column of its row:
 

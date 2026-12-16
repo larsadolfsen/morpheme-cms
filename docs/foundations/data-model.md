@@ -178,6 +178,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - **References:** they point to the `@id`, so renaming or moving a page never breaks them
+- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](../develop/apps.md)
 - **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
 - **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
@@ -255,7 +256,7 @@ The `@type` sets what's private:
 | `@type` | Private |
 | :--- | :--- |
 | `Person` | `email`, `role`, and `identifier`, the sign-in provider's user ID |
-| `SoftwareApplication` | The whole document: an app's settings |
+| `SoftwareApplication` | The whole document: an app's install record and its settings |
 | An action a visitor creates, like `AgreeAction` for a cookie consent or `ReserveAction` for a booking | The whole document |
 
 - **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the storage interface, so a private field never reaches the JSON-LD or a page

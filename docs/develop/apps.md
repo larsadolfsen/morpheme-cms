@@ -17,12 +17,17 @@ An app's `app.json`, in its folder `src/apps/events/`:
 }
 ```
 
-The app's id is its folder name, `events`.
+An installed app has an id, like `a4k9`, that the site's database assigns on its install record when the app is installed or saved. The folder is `src/apps/events/`, and the id isn't written in `app.json`.
+
+- **Where it's used:** the build uses the id for the `data-mo-app` attribute on each of the app's blocks and for the names of its own custom properties, like `--mo-app-a4k9-gap`. You write `--mo-gap`, and the build adds the id
+- **Unique:** two apps on a site never share an id, so a block from one app never styles a block from another
+- **Stable:** the id never changes when the app is updated, turned off, or removed and installed again from a backup, because it belongs to the install record in the database
+- **The store's id:** an app from the Appstore also keeps the store's permanent id, in `identifier` on its install record, so an update finds the right app. A developer's own app for one site has no store id
 
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
+- **The list:** `src/data/apps.json` lists the installed apps by folder and the ones that are turned off, and each has an install record in the database with its id. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
 - **Preinstalled:** every new site has the [Blog](../apps/blog.md), [Redirects](../apps/redirects.md), [Link checker](../apps/link-checker.md), and [Cookie banner](../apps/cookie-banner.md) apps. Like every app, each can be replaced or removed. What they build on is [core](#core-and-apps)
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through Morpheme's saving interface, like the editor. See [Saving](data.md#saving)
@@ -412,6 +417,7 @@ The site's Content Security Policy is built from the active apps' `csp`, so the 
 ## What's missing
 
 - SQL dialects other than `sqlite` for storage providers.
+- How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a template to read a file back, for backups of files.
 
 ## Open questions
