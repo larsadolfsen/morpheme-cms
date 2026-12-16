@@ -1458,7 +1458,7 @@ async function checkOpenPlainExpand(width) {
     return page.close();
   }
   const segmentedSurface = await page.evaluate(() => {
-    const li = document.querySelector('.mo-is-segmented > li');
+    const li = document.querySelector('.mo-is-expand.mo-is-segmented > li');
     return li ? getComputedStyle(li).backgroundColor : null;
   });
   const items = plain.locator(':scope > li > details.mo-list__item-expand');
