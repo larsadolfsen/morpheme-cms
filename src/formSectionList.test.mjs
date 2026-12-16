@@ -1,7 +1,3 @@
-/**
- * Tests that a form section with no visible field is not offered.
- * Depends on `node:test`, `node:assert/strict` and `./formSectionList.mjs`.
- */
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import { sectionsWithFields } from './formSectionList.mjs';

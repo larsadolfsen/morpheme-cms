@@ -1,14 +1,14 @@
 ---
 title: "Cards"
-description: "Cards and notices, shown live."
+description: "Cards, shown live."
 path: "/blocks/cards/"
 seoTitle: "Cards | Morpheme"
-seoDescription: "Cards and notices, shown live."
+seoDescription: "Cards, shown live."
 ---
 
 # Cards
 
-Drawn by the Card component: the Cards block and the Notice block.
+Drawn by the Card component: the Cards block.
 
 [All blocks](/blocks/)
 
@@ -37,11 +37,3 @@ Group related ideas with an icon, a photo or just text, each linking to a page i
 ## Cards: filled, with a video
 
 <div data-block="cards" data-props="{&quot;design&quot;:&quot;filled&quot;,&quot;media&quot;:&quot;video&quot;,&quot;items&quot;:[{&quot;title&quot;:&quot;With a video&quot;,&quot;text&quot;:&quot;A video shows its still with a play button.&quot;,&quot;video&quot;:&quot;https://www.youtube.com/watch?v=aqz-KE-bpKQ&quot;},{&quot;title&quot;:&quot;One media for all cards&quot;,&quot;text&quot;:&quot;The block sets the media; each card gives its own video.&quot;}],&quot;color&quot;:&quot;tertiary&quot;}"></div>
-
-## Notice
-
-A single filled Card.
-
-A message that stands out, and can disappear on its own on a date you set.
-
-<div data-block="notice" data-props="{&quot;text&quot;:&quot;**Holiday hours:** we’re closed December 24–26. Notices like this one can expire on their own.&quot;}"></div>

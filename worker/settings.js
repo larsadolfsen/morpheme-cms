@@ -1,10 +1,3 @@
-// Each person's editor settings (src/settings.mjs): for now Density, how much fits on the screen. Kept in the Workers KV
-// namespace NOT_FOUND (wrangler.jsonc) as the dashboards are (dashboard.js): one key `settings:<id>` per person, by their GitHub user id, with
-// no expiry. The id is what the Worker asks GitHub for with the person's sign-in: the browser never sends one, so no one can read or write
-// another person's settings. Without NOT_FOUND (a preview of a branch) nothing is kept and the editor says so.
-//   GET /api/settings  { settings }: the person's settings, null when they have none
-//   PUT /api/settings  { density } is merged into them; answers 204. 400 when it is not settings, 413 when too big
-// Only someone who can save the site (write access to the repository on GitHub) has settings.
 import { validSettings } from '../src/settings.mjs';
 import { userId } from './dashboard.js';
 import { json } from './not-found.js';

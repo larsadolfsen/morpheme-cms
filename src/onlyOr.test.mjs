@@ -1,4 +1,3 @@
-// `Only.or`: a field is in use when its `only` holds, or when the `only` it names in `or` holds instead (src/check.ts, inUse). Run: node --test src/onlyOr.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

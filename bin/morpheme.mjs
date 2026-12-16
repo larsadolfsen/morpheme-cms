@@ -1,17 +1,11 @@
 #!/usr/bin/env node
-// The CMS's commands for a site, run from the site's root (its package.json's scripts): `morpheme <command> [args]`.
-// Each runs this package's scripts (scripts/) in turn, on the site in the working directory, and stops at the first that
-// fails.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const COMMANDS = {
-  /** Before the site is built or served: the images' smaller sizes and the videos' stills. */
   images: ['responsive-images', 'video-thumbnails'],
   setup: ['setup'],
-  /** After the site is built: what the Worker and the editor read from dist/. */
   'after-build': ['scheduled-list', 'link-counts', 'page-colors'],
-  /** The Cloudflare build command: the content lane or the full lane, then the build. */
   'ci-build': ['ci-build'],
   'check:content': ['check-content'],
   'check:editor': ['editor-roundtrip'],
@@ -36,11 +30,9 @@ const COMMANDS = {
   'app-screenshots': ['app-screenshots'],
   'theme-screenshots': ['theme-screenshots'],
   'editor-icons': ['editor-icons'],
-  /** In a new site, once: lays i18n/<code>/ over the site, sets its locale and deletes i18n/. */
   locale: ['locale'],
 };
 
-// Node warns that node:sqlite is experimental, which the consent log's check uses as D1.
 const QUIET = new Set(['check-consent', 'check-store-connection', 'setup']);
 
 const [command, ...args] = process.argv.slice(2);

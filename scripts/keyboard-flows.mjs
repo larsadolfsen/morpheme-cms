@@ -1,27 +1,10 @@
-// The main flows of the editor, walked by keyboard alone (Tab, Shift+Tab, Enter, Space, Escape and the arrow keys; plan
-// `docs/superpowers/plans/2026-11-20-0-19-3-keyboard.md`, *The main flows*). Each flow is a scripted walk from its start screen:
-//   A Write      start screen -> open a page from Pages -> into the text -> type -> Save
-//   B Blocks     insert a block from the search sheet -> move it down and up -> open a block's settings -> remove it
-//   C Format     in the text -> reach the text bar (Alt+F10) -> Bold, a style, a link -> back to the text
-//   D Page       the page's settings sections -> change a field -> the Schedule dialog -> close with Escape
-//   E Images     an image's side sheet -> Change image -> the library -> choose -> back where it started
-//   F Menus      every kind of menu: open with Enter, move with the arrow keys, close with Escape
-//   G Lists      Pages, Blog posts and Files: search, sort, open a row
-//   H Settings   Colours: its tabs by the arrow keys, a switch by Space
-//   I Dashboard  Edit dashboard -> move a widget down -> Done
-// A flow fails (a finding of `scripts/keyboard.mjs`) when a step's control can't be reached by keyboard (`unreachable`: named by the step), or when
-// focus is on `body`, or not where the flow says it must be, after something opens or closes (`flow-lost-focus`: named by the step). After the
-// first it carries on with the control reached some other way (focused by the script), so one gap does not hide the ones after it, except where a
-// step is `need`ed to go on (then the flow ends there). A flow's place is `flow A` .. `flow I`.
 import { openEditor } from './built-site.mjs';
 
-/** The flows' ids, in order, and the ones that also run on a phone (375 px). */
 export const FLOWS = 'ABCDEFGHI'.split('');
 export const PHONE_FLOWS = ['A', 'B', 'F'];
 
 export class Stop extends Error {}
 
-/** What is focused, as the flows match it (in the page). */
 const matches = (match) => {
   const e = document.activeElement;
   if (!e || e === document.body) return false;
@@ -33,7 +16,6 @@ const matches = (match) => {
   return true;
 };
 
-/** The place a flow walks in: a page, and the findings and the trace it collects. */
 export function context(page, flow, width) {
   const findings = [];
   const trace = process.env.KEYBOARD_TRACE;
@@ -47,7 +29,6 @@ export function context(page, flow, width) {
 
 export const isBody = (page) => page.evaluate(() => !document.activeElement || document.activeElement === document.body);
 export const settle = (page, ms = 450) => page.waitForTimeout(ms);
-/** Focus starts at the top of the page, as after a page load. */
 const toTop = (page) =>
   page.evaluate(() => {
     document.activeElement?.blur?.();
@@ -63,7 +44,6 @@ const describe = (page) =>
     return `${e.tagName.toLowerCase()}[${e.getAttribute('aria-label') ?? ''}] ${(e.innerText || e.value || '').trim().slice(0, 24)}`;
   });
 
-/** The control a step names, found in the page when the keyboard can't reach it (so the flow can carry on). */
 const locate = (page, match) => {
   if (match.css && !match.label && !match.text) return page.locator(match.css).first();
   const base = match.css ?? 'button, a, [role=option], [role=menuitem], input, textarea, [role=textbox], summary';
@@ -92,25 +72,21 @@ export async function reach(ctx, step, match, { keys = ['Tab'], max = 60, option
   return false;
 }
 
-/** Focus is not on `body` after `step` (something opened or closed), and, when `match` is given, is on the control it names. */
 export async function expectFocus(ctx, step, match) {
   await settle(ctx.page);
   const ok = !(await isBody(ctx.page)) && (!match || (await ctx.page.evaluate(matches, match)));
   ctx.note('focus after', step, '->', await describe(ctx.page));
   if (!ok) ctx.add('flow-lost-focus', step);
-  // The screen reader check (scripts/announce-flows.mjs) listens at every step the flows end on.
   await ctx.afterStep?.(step, ok);
   return ok;
 }
 
-/** Opens a page of the editor (by its hash) from a fresh start. */
 export async function open(ctx, hash, ready) {
   await ctx.page.evaluate((h) => (location.hash = h), hash);
   if (ready) await ctx.page.waitForSelector(ready, { timeout: 30_000 });
   await settle(ctx.page, 800);
 }
 
-/** A tool of the text bar: the bar is one Tab stop (the ARIA toolbar pattern), so Tab gets into it and the arrow keys walk its tools. */
 export async function reachTool(ctx, step, match) {
   await reach(ctx, `${step} (the bar)`, { css: 'button', inside: '[role=toolbar]' });
   return reach(ctx, step, match, { keys: ['ArrowRight'], max: 30 });
@@ -118,19 +94,15 @@ export async function reachTool(ctx, step, match) {
 
 export const TEXT = { css: '[role=textbox]', label: 'Text' };
 export const PAGE = 'src/content/pages/about.md';
-/** The bar is before the text in the page, so the keyboard goes back to it (Shift+Tab). */
 export const BAR = { keys: ['Shift+Tab'], max: 60 };
 export const press = async (ctx, key) => {
   await ctx.page.keyboard.press(key);
   await settle(ctx.page);
 };
 
-// ---------------------------------------------------------------------------------------------------- the flows
-
 async function flowA(ctx) {
   const { page } = ctx;
   await open(ctx, '');
-  // On a phone the menu is closed: it opens from the top bar.
   if (ctx.width < 600) {
     await reach(ctx, 'A: Open the menu', { css: 'button', label: 'Open the menu' });
     await press(ctx, 'Enter');
@@ -160,9 +132,9 @@ async function flowB(ctx) {
   await reachTool(ctx, 'B: Insert block', { css: 'button', label: 'Insert block' });
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'B: after the insert sheet opens');
-  await page.keyboard.type('notice');
+  await page.keyboard.type('video');
   await settle(page);
-  await reach(ctx, 'B: the Notice result', { css: 'button.mo-list__item-container', text: 'Notice' });
+  await reach(ctx, 'B: the Video result', { css: 'button.mo-list__item-container', text: 'Video' });
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'B: after inserting a block');
   await reach(ctx, 'B: Move down', { css: 'button', label: 'Move down' }, BAR);
@@ -171,14 +143,12 @@ async function flowB(ctx) {
   await reach(ctx, 'B: Move up', { css: 'button', label: 'Move up' }, BAR);
   await press(ctx, 'Enter');
   await expectFocus(ctx, 'B: after Move up');
-  // A block's settings, and removing it: the card is selected by Enter, which shows the bar's block group.
   const card = { css: 'button.mo-site-block-card' };
   await reach(ctx, 'B: a block card', card, { max: 100 });
   await press(ctx, 'Enter');
   await expectFocus(ctx, "B: after a block's settings open");
   await press(ctx, 'Escape');
   await expectFocus(ctx, "B: after closing a block's settings", card);
-  // An image's tools, Remove included, are in its sheet, not on the bar (B12): Enter opens the sheet again, and Tab reaches its Remove.
   await press(ctx, 'Enter');
   await reach(ctx, 'B: Remove', { css: 'button', text: 'Remove' }, { max: 40 });
   await press(ctx, 'Enter');
@@ -255,10 +225,8 @@ async function flowE(ctx) {
   await expectFocus(ctx, 'E: after an image is chosen', change);
 }
 
-/** One menu: opened with Enter, focus goes into it, an arrow key moves it, Escape closes it and gives focus back to its button. */
 async function menu(ctx, prefix, name, opener) {
   const { page } = ctx;
-  // The text bar is one Tab stop: its tools are reached with the arrow keys.
   if (opener.bar) await reachTool(ctx, `${prefix}: ${name} button`, opener);
   else await reach(ctx, `${prefix}: ${name} button`, opener, { max: 80 });
   await press(ctx, 'Enter');
@@ -271,18 +239,15 @@ async function menu(ctx, prefix, name, opener) {
     ctx.add('unreachable', `${prefix}: ${name} takes focus when it opens`);
   } else {
     const before = await describe(page);
-    // A menu with one choice has nowhere to move to.
     const choices = await page.evaluate(() => document.querySelectorAll('[role=menu] [role^=menuitem]:not(:disabled)').length);
     await press(ctx, 'ArrowDown');
     if (choices > 1 && (await describe(page)) === before) ctx.add('unreachable', `${prefix}: ${name} moves with the arrow keys`);
   }
   await press(ctx, 'Escape');
   await expectFocus(ctx, `${prefix}: after ${name} closes`, opener);
-  // A menu that did not close with Escape is closed, so the next step starts clean.
   if (await page.evaluate(() => Boolean(document.querySelector('[role=menu]')))) await page.mouse.click(2, 2);
 }
 
-/** One sheet or dialog opened from a button: focus goes into it, and Escape gives focus back to the button. */
 async function sheet(ctx, prefix, name, opener) {
   await reach(ctx, `${prefix}: ${name} button`, opener, { max: 80 });
   await press(ctx, 'Enter');
@@ -359,12 +324,8 @@ async function flowI(ctx) {
   await page.waitForTimeout(100);
 }
 
-// ---------------------------------------------------------------------------------------------------- the site's flow
-
-/** The place of the site's flow in the allowlist and in the messages. */
 export const SITE_FLOW = 'site';
 
-/** Every control with `aria-expanded` in `scope` that is shown, as a selector the flow can name. In the page. */
 const expandables = (scope) =>
   [...document.querySelectorAll(`${scope} [aria-expanded]`)]
     .filter((e) => e.getClientRects().length > 0)
@@ -374,8 +335,6 @@ const expandables = (scope) =>
       name: (e.getAttribute('aria-label') || e.innerText || '').trim().slice(0, 30),
     }));
 
-/** Tabs to the control with `aria-expanded` and the name `name` in `scope`, presses Space and Enter on it (each twice: open, then closed), and expects
- * aria-expanded to change each time and the focus to stay on it. */
 async function toggleBy(ctx, scope, name) {
   const { page } = ctx;
   const step = `${scope}: ${name}`;
@@ -405,7 +364,6 @@ async function toggleBy(ctx, scope, name) {
       if (after === before) ctx.add('unreachable', `${step} by ${key}`);
       else if (!(await find())) ctx.add('flow-lost-focus', `${step} after ${key}`);
       else continue;
-      // Focus moved or nothing changed: put the focus back to go on.
       await page.evaluate(
         ({ scope, name }) =>
           [...document.querySelectorAll(`${scope} [aria-expanded]`)]
@@ -418,8 +376,6 @@ async function toggleBy(ctx, scope, name) {
   }
 }
 
-/** The site, by keyboard alone: every control with `aria-expanded` is a button (or has role=button), and Space and Enter toggle it with the focus staying on it,
- * in the navigation drawer (phone) and in the header's menus (computer). */
 async function flowSite(ctx) {
   const { page, width } = ctx;
   await page.goto(`${ctx.site}/contact/`, { waitUntil: 'networkidle' });
@@ -430,12 +386,10 @@ async function flowSite(ctx) {
   };
   if (width < 600) {
     await audit('body', 'the page');
-    // The menu button, by Tab and Enter, opens the drawer.
     await reach(ctx, 'site: the menu button', { css: '[data-editor=header-menu] button' }, { max: 30, need: true });
     await press(ctx, 'Enter');
     await expectFocus(ctx, 'site: after the drawer opens');
     await audit('dialog[open]', 'the drawer');
-    // A group's header is the button itself (Space and Enter toggle it), not a link with a button beside it: Space does nothing on a link.
     const linked = await page.evaluate(() =>
       [...document.querySelectorAll('dialog[open] .mo-navigation-drawer__row')]
         .filter((row) => row.querySelector('[aria-expanded]') && row.querySelector('a'))
@@ -446,9 +400,7 @@ async function flowSite(ctx) {
     if (!groups.length) ctx.add('unreachable', 'site: the drawer has no group header');
     for (const g of groups) await toggleBy(ctx, 'dialog[open]', g.name);
     await press(ctx, 'Escape');
-    // Escape closes the drawer and the focus goes back to its menu button.
     await expectFocus(ctx, 'site: after Escape closes the drawer', { css: '[data-editor=header-menu] button' });
-    // Enter on a link in the drawer follows it.
     await press(ctx, 'Enter');
     await expectFocus(ctx, 'site: after the drawer opens again');
     await reach(ctx, 'site: Blog in the drawer', { css: 'dialog[open] a', text: 'Blog' }, { max: 30 });
@@ -458,18 +410,14 @@ async function flowSite(ctx) {
     await audit('[data-header]', 'the header');
     const toggles = await page.evaluate(expandables, '[data-header] [data-nav-item]');
     if (!toggles.length) ctx.add('unreachable', 'site: the header has no menu with sub-pages');
-    // (Opened by a key the header's menu takes the focus to its first item, so its toggle is walked in siteParts, not here.)
   }
   await audit('body', 'the page');
   await siteParts(ctx);
 }
 
-/** What else on the site the keyboard has to do, at every width: the skip link, the order of the floating button, the pop-up, the header's menu, the colour
- * scheme choice and the room round a focus ring. */
 async function siteParts(ctx) {
   const { page, width } = ctx;
   const scrolled = () => page.evaluate(() => Math.round(scrollY));
-  // The skip link: the first Tab stop, and Enter puts the focus on the main content, with no ring on it.
   await page.goto(`${ctx.site}/contact/`, { waitUntil: 'networkidle' });
   await toTop(page);
   await page.keyboard.press('Tab');
@@ -482,7 +430,6 @@ async function siteParts(ctx) {
   }));
   if (!main.on) ctx.add('flow-lost-focus', 'site: after the skip link the focus is not on main#main-content');
   else if (main.ring !== 'none') ctx.add('no-indicator', 'site: main#main-content shows a ring when the skip link focuses it');
-  // The floating button comes after the content and before the footer in the Tab order.
   const fab = await page.evaluate(() => {
     const f = document.querySelector('[data-fab]');
     return f
@@ -493,8 +440,6 @@ async function siteParts(ctx) {
       : null;
   });
   if (fab && !(fab[0] && fab[1])) ctx.add('unreachable', 'site: the floating button is not after the main content and before the footer');
-  // The room round a focus ring: the logo, a link in the text and a list row.
-  // (the ring is only drawn while focused, so the offset is read with the focus on the link)
   for (const [name, css] of [
     ['the logo', '.mo-header__title'],
     ['a link in the text', 'main a:not([class])'],
@@ -507,7 +452,6 @@ async function siteParts(ctx) {
     if ((await link.evaluate((e) => parseFloat(getComputedStyle(e).outlineOffset))) < 4)
       ctx.add('no-indicator', `site: the ring on ${name} is closer than 4px to it`);
   }
-  // A list row on the Blocks page: the text is at least 4dp from the inside of the 3dp ring.
   await page.goto(`${ctx.site}/blocks/`, { waitUntil: 'networkidle' });
   const row = page.locator('a.mo-list__item-container').first();
   await row.focus();
@@ -518,14 +462,12 @@ async function siteParts(ctx) {
     return parseFloat(css.paddingLeft) + parseFloat(css.outlineOffset);
   });
   if (room < 4) ctx.add('no-indicator', 'site: the ring on a list row of the Blocks page is closer than 4px to its text');
-  // A pop-up that opens on a scroll is not opened by the Tab key, which scrolls the page to the control it focuses.
   await page.goto(`${ctx.site}/build-a-page-from-blocks/`, { waitUntil: 'networkidle' });
   await toTop(page);
   for (let i = 0; i < 80; i++) await page.keyboard.press('Tab');
   await settle(page, 1500);
   if (await page.locator('dialog[open]').count())
     ctx.add('flow-lost-focus', 'site: the pop-up opens while the keyboard tabs through the page');
-  // The colour scheme choice: Home chooses Light and End Dark, and the page does not scroll.
   await page.goto(`${ctx.site}/contact/`, { waitUntil: 'networkidle' });
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.locator('[data-scheme-choice] [data-scheme][tabindex="0"]').focus();
@@ -540,8 +482,6 @@ async function siteParts(ctx) {
     if ((await scrolled()) !== y) ctx.add('flow-lost-focus', `site: ${key} scrolls the page in the colour scheme`);
   }
   await page.keyboard.press('ArrowLeft');
-  // The header's menu (a computer): Enter opens it with the focus on its first item, the arrow keys, Home and End move without scrolling the page, Escape
-  // closes it and the focus goes back to its button.
   if (width >= 600) {
     await page.goto(`${ctx.site}/contact/`, { waitUntil: 'networkidle' });
     const toggle = page.locator('[data-nav-toggle]').first();
@@ -566,7 +506,6 @@ async function siteParts(ctx) {
       await press(ctx, 'Escape');
       if (!(await page.evaluate(() => document.activeElement?.matches?.('[data-nav-toggle][aria-expanded=false]'))))
         ctx.add('flow-lost-focus', 'site: Escape does not close the header menu and return the focus to its button');
-      // Space opens it the same way as Enter.
       await toggle.focus();
       await press(ctx, 'Space');
       if ((await first()) !== 0) ctx.add('flow-lost-focus', 'site: Space on the header menu button does not open it on its first item');
@@ -585,18 +524,14 @@ export async function runFlow(browser, site, flow, width, options = {}) {
   ctx.afterStep = options.afterStep;
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // The editor asks once, after a Save, whether it may show notifications; whether that question comes depends on when its choices load, so it
-  // is not asked here (permission denied) and every run sees the same: what has the focus when a Save is done.
   await page.addInitScript(() => {
     try {
       Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
     } catch {}
   });
-  // `options.init(page)` runs before the editor loads (the screen reader check's recorder), `options.run` is a flow of its own (J to L there).
   await options.init?.(page);
   try {
     await openEditor(page, site);
-    // What a save sends and what the autosave answers, as the unit for Ctrl+S does (scripts/screens/text-bar.mjs).
     await page.route('**/api/github/commit', (r) =>
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ commit: 'head', blobs: {} }) }),
     );

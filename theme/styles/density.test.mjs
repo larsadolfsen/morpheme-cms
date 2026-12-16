@@ -1,5 +1,3 @@
-// Checks the spacing tokens and the density variables of the base theme (spec: 2026-11-13-density-design.md, PR 0).
-// Reads theme/styles/base.css and global.css as text; no browser, no build. The browser check is in scripts/editor-screens.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +5,6 @@ import { readFileSync } from 'node:fs';
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 import { readdirSync } from 'node:fs';
 import { MATERIAL_FILES } from './files.mjs';
-/** A stylesheet and the token files it imports (tokens/<origin>/*.css, docs/theme-token-files.md), as one text. */
 const withTokens = (name, origin) =>
   [
     read(name),
@@ -20,7 +17,6 @@ const base = withTokens('./base.css', 'base');
 const global = withTokens('./global.css', 'material') + MATERIAL_FILES.map((f) => read(`./${f}`)).join('');
 const count = (text, part) => text.split(part).length - 1;
 
-// M3's Space 0 to 900 in dp (m3.material.io/m3/pages/spacing; the audit of 2026-11-13, row 11).
 const space = {
   0: 0,
   25: 2,

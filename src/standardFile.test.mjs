@@ -18,8 +18,8 @@ test('a page with its own path is found by it, not by its file name', () => {
 });
 
 test('a page named in Danish is found by its address', () => {
-  const files = [setting({ privacy: '/privatlivspolitik/' }), page('privatlivspolitik')]; // language-ok: a Danish site's file name
-  assert.equal(standardFileOf(files, SETTINGS, FOLDER, 'privacy'), `${FOLDER}/privatlivspolitik.md`); // language-ok: a Danish site's file name
+  const files = [setting({ privacy: '/privatlivspolitik/' }), page('privatlivspolitik')];
+  assert.equal(standardFileOf(files, SETTINGS, FOLDER, 'privacy'), `${FOLDER}/privatlivspolitik.md`);
 });
 
 test('no address in the setting, or no page with it, is undefined', () => {

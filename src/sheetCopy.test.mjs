@@ -1,9 +1,7 @@
-// Tests for sheetCopy.mjs: the hidden copy of a block's sheet below expanded. Run: node --test src/sheetCopy.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep, take, drop, matches, KEEP_DAYS } from './sheetCopy.mjs';
 
-// A storage like localStorage, in memory.
 function memory() {
   const items = new Map();
   return {
@@ -13,7 +11,6 @@ function memory() {
     removeItem: (k) => void items.delete(k),
   };
 }
-// A storage that throws on every access (a private window, blocked site data).
 const broken = {
   getItem() {
     throw new Error('blocked');

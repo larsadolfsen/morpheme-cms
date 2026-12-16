@@ -1,4 +1,3 @@
-// The Table's rows are kept rectangular, at least 1 × 1, one line a cell.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rectangle } from './rows.mjs';
@@ -36,7 +35,6 @@ test('a column is right when its cells are numbers, else left, and the choice wi
   assert.deepEqual(alignOf(rows, true, undefined), ['left', 'right', 'left']);
   assert.deepEqual(alignOf(rows, true, [{}, { align: 'center' }, { align: 'right' }]), ['left', 'center', 'right']);
   assert.deepEqual(alignOf(rows, true, [null, { align: 'bad' }]), ['left', 'right', 'left']);
-  // Without a header row the first row counts too.
   assert.deepEqual(alignOf([['1'], ['2']], false, undefined), ['right']);
   assert.deepEqual(alignOf([['Number'], ['']], true, undefined), ['left']);
 });

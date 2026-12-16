@@ -32,7 +32,7 @@
      list's own width (one from 0, two from 712px, three from 1080px: --mo-comp-block-list-column-min and the grid gutter, --mo-sys-grid-gutter), so it is right in the
      editor's narrower pane too; Columns off is one. The list is the container its items are measured in. */
   .mo-list__expand.mo-block-accordion__segmented:not([data-columns='one']),
-  .mo-list__segmented.mo-block-list:not([data-columns='one']) {
+  .mo-is-segmented.mo-block-list:not([data-columns='one']) {
     container-type: inline-size;
   }
   @container (width >= 44.5rem) {
@@ -44,14 +44,14 @@
       border-end-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
       border-end-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
     }
-    .mo-list__segmented.mo-block-list:not([data-columns='one']) > li:nth-child(-n + 2) {
+    .mo-is-segmented.mo-block-list:not([data-columns='one']) > li:nth-child(-n + 2) {
       border-start-start-radius: max(
         var(--mo-comp-list-item-shape),
         var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small))
       );
       border-start-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     }
-    .mo-list__segmented.mo-block-list:not([data-columns='one']) > li:nth-last-child(-n + 2) {
+    .mo-is-segmented.mo-block-list:not([data-columns='one']) > li:nth-last-child(-n + 2) {
       border-end-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
       border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     }
@@ -65,14 +65,14 @@
       border-end-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
       border-end-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
     }
-    .mo-list__segmented.mo-block-list:not([data-columns='one']) > li:nth-child(3) {
+    .mo-is-segmented.mo-block-list:not([data-columns='one']) > li:nth-child(3) {
       border-start-start-radius: max(
         var(--mo-comp-list-item-shape),
         var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small))
       );
       border-start-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     }
-    .mo-list__segmented.mo-block-list:not([data-columns='one']) > li:nth-last-child(3) {
+    .mo-is-segmented.mo-block-list:not([data-columns='one']) > li:nth-last-child(3) {
       border-end-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
       border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     }
@@ -82,7 +82,7 @@
     --mo-comp-list-expand-open-radius: var(--mo-sys-shape-corner-large);
   }
   /* The rows' layer reaches the layer room past the text column (tokens/lists/comp/list.css), so the list moves out by the same room and the content stays on the text edges. */
-  .mo-block-list:not(.mo-list__segmented),
+  .mo-block-list:not(.mo-is-segmented),
   .mo-block-accordion:not(.mo-block-accordion__segmented) {
     margin-inline: calc(-1 * var(--mo-comp-block-list-layer-room));
   }
@@ -90,7 +90,7 @@
      would touch it (WCAG 2.2, 2.4.11 and 2.4.13: a focus indicator must not crowd the content). While it is focused, the row takes the layer's room on
      both sides (the compact layout's, above) as padding and an equal negative margin: the text stays where it is, with room inside the ring. */
   @media (width >= 37.5rem) {
-    :is(.mo-block-list:not(.mo-list__segmented), .mo-block-accordion:not(.mo-block-accordion__segmented))
+    :is(.mo-block-list:not(.mo-is-segmented), .mo-block-accordion:not(.mo-block-accordion__segmented))
       a.mo-list__item-container:focus-visible {
       margin-inline: calc(-1 * var(--mo-comp-block-list-layer-room));
       padding-inline: var(--mo-comp-block-list-layer-room);

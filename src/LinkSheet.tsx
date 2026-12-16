@@ -1,8 +1,3 @@
-// The link of some text (the toolbar's and the selection's "Link", MarkdownEditor.tsx), in a sheet
-// from the bottom on a phone and a dialog on a computer: a page of the site (PagePicker), or another
-// address (another site, an e-mail, a phone number). askLink() opens it and tells what to do; <LinkAsk />
-// is in App.tsx, with the pages. An e-mail or a phone number becomes a link of its own kind (mailto:,
-// tel:), and an address without https:// gets it.
 import { useEffect, useId, useRef, useState } from 'react';
 import PagePicker, { type Group } from './PagePicker';
 import { Button, ConnectedButtons, BottomSheet, SheetActions, SheetBody, SheetTitle, TextField, atLeastNow } from './ui';
@@ -12,20 +7,14 @@ import { t } from './i18n';
 import { isActionEnter } from '../lib/enterKey.mjs';
 import { materialIcon } from './icon';
 
-/** The new address of the link and the text it is shown as (the page's name, the address), '' to
- * remove it, or null when nothing is to be done. */
 export type LinkAnswer = { href: string; text: string } | null;
 
 let open: (href: string, resolve: (a: LinkAnswer) => void) => void = () => {};
 
-/** The link's address as it is now ('' for a new one). */
 export const askLink = (href: string) => new Promise<LinkAnswer>((resolve) => open(href, resolve));
 
 type Kind = 'page' | 'address';
 
-// An address as it is written: an e-mail as mailto:, a phone number as tel:, a site without https://
-// with it; a page's own (/…), a part of the page (#…), one with its kind (https:, mailto:) and
-// anything else as it is.
 export function hrefOf(typed: string) {
   const s = typed.trim();
   if (!s || /^[/#]/.test(s) || /^[a-z][a-z+.-]*:/i.test(s)) return s;
@@ -35,18 +24,14 @@ export function hrefOf(typed: string) {
   return s;
 }
 
-// The address as the owner writes it: without mailto: and tel:.
 const typedOf = (href: string) => href.replace(/^(mailto|tel):/, '');
 
 export function LinkAsk({ groups }: { groups: Group[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  // From medium (600 dp) the link is in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it the sheet from
-  // the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
   const answer = useRef<(a: LinkAnswer) => void>(() => {});
-  // The link as it was when the sheet opened, and what it is now.
   const [old, setOld] = useState('');
   const [kind, setKind] = useState<Kind>('page');
   const [page, setPage] = useState('');
@@ -54,7 +39,6 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
 
   const pages = useRef(groups);
   pages.current = groups;
-  // The page of an address, also with a part of it (/contact/#directions).
   const pageOf = (href: string) => {
     const all = pages.current.flatMap((g) => g.options);
     return all.find((o) => o.value === href) ?? all.find((o) => o.value === href.replace(/#.*/, ''));
@@ -83,7 +67,6 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
     else dialog.current?.close();
   };
   const use = () => href && done({ href, text: kind === 'page' ? (pageOf(href)?.label ?? href) : address.trim() });
-  // Closed with a change: the owner is asked whether to keep it (Keep), leave it (Discard) or stay.
   async function leave() {
     if (href === old || !href) return done(null);
     const choice = await closeChanged();
@@ -91,7 +74,6 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
     else if (choice === 'discard') done(null);
   }
 
-  // What the link has: page or address, and the field of each.
   const fields = (
     <>
       <ConnectedButtons
@@ -158,7 +140,6 @@ export function LinkAsk({ groups }: { groups: Group[] }) {
       <BottomSheet
         ref={dialog}
         aria-label={t.text.link}
-        // A page picked in the sheet over it closes that one, not this.
         onClose={(e) => e.target === e.currentTarget && answer.current(null)}
         onCancel={(e) => {
           if (e.target !== e.currentTarget) return;

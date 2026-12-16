@@ -1,5 +1,3 @@
-// Tests for scripts/ci-build.mjs: decideLane's lane for an unreadable build.json, the switch turned off, and a content-only
-// diff, in temporary git repositories (GIT_* variables cleared). Run: node --test packages/editor/scripts/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +9,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { relative } from 'node:path';
 import { decideLane, isMainModule, needsInstallStep } from './ci-build.mjs';
 
-// git sets GIT_DIR and friends for hooks (the pre-push hook runs these tests), and they would point every git call here at the real repository.
 clearRepoEnv();
 
 const start = process.cwd();
@@ -24,10 +21,6 @@ function write(dir, file, text) {
   writeFileSync(join(dir, file), text);
 }
 
-/**
- * A site repository whose first commit (the live one) has the config and `files`; the working directory is moved there,
- * because the site config is loaded from it. Returns the directory and the live commit.
- */
 function site(files = {}) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'ci-build-')));
   execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
@@ -179,8 +172,7 @@ test('isMainModule is false for another file, a missing path or no argument', ()
 test('running the file does run the build (the guard matches)', () => {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'ci-build-run-')));
   try {
-    writeFileSync(join(dir, 'package.json'), '{"scripts":{}}'); // so npm finds no `check` script and stops
-    // no site config here, so main fails fast, and "ci-build:" in the output shows that it ran
+    writeFileSync(join(dir, 'package.json'), '{"scripts":{}}');
     const out = execFileSync(process.execPath, [fileURLToPath(new URL('./ci-build.mjs', import.meta.url))], {
       cwd: dir,
       encoding: 'utf8',
@@ -199,7 +191,7 @@ test('the install step runs when the contracts changed or the live build left in
   const next = { theme: 8, apps: [8] };
   const same = { cmsChanged: true, liveContracts: { theme: 8, apps: [8] } };
   assert.equal(needsInstallStep({ cmsChanged: true, liveContracts: { theme: 7, apps: [7] } }, next), true);
-  assert.equal(needsInstallStep({ cmsChanged: true }, next), true); // a live build that does not say
+  assert.equal(needsInstallStep({ cmsChanged: true }, next), true);
   assert.equal(needsInstallStep(same, next), false);
   assert.equal(needsInstallStep({ cmsChanged: false, liveContracts: { theme: 7, apps: [7] } }, next), false);
   assert.equal(needsInstallStep({ ...same, cmsChanged: false, liveInstalls: [{ kind: 'theme', id: 'x', version: '1' }] }, next), true);

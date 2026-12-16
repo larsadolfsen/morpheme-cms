@@ -1,5 +1,3 @@
-// The pages and posts that are not finished: drafts, scheduled ones and published ones with changes waiting, in the order the start screen's
-// "Unfinished" widget lists them. Exposes `unfinishedOf`. Depends on lib/notice.mjs.
 import { untilTime } from '../lib/notice.mjs';
 
 /** @typedef {import('./entries.mjs').Entry} Entry */

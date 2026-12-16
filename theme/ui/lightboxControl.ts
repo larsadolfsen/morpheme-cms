@@ -1,16 +1,6 @@
-// What a lightbox (Lightbox.tsx in its <dialog>) does in a browser, for the script that opens it (a block's: the image grid's script.ts):
-// lightbox(el, { count }) gives it open(images, index, opener), close(), move(delta) and the index it shows. open() fills the track with the images (an <li> with a
-// <figure>: the image in its own proportions, its caption under it), opens the dialog (native <dialog>: dialogControl.ts: the focus moves into it and
-// is trapped, Escape and the close button close it, the scrim and the page behind it are the dialog's) and puts the image `index` in view at once; the
-// track snaps, so a swipe, a trackpad and the arrow keys scroll one image at a time, and the Previous and Next buttons scroll by one image's width (at
-// once with reduced motion). Left and Right move (the other way on a right-to-left page), Home and End go to the first and the last; the count
-// (the site's text, "3 of 12") is written where the image changes, which is announced politely. close() puts the focus back on what opened it.
-// Opening it pushes one history entry with no address change, so Back closes it; closing it any other way goes back over that entry. It needs no library, no inline script and no address outside the site.
 import { dialog } from '@theme/ui/dialogControl';
 import { countText, indexAt, moved } from '@theme/ui/lightboxMath.mjs';
 
-/** An image of the lightbox: its address, the srcset and sizes that make the browser fetch the large copy (never the 160 px one), its own
- * proportions (`width` and `height`), its text and its caption (shown under it). */
 export type LightboxImage = {
   src: string;
   srcset?: string;
@@ -19,7 +9,6 @@ export type LightboxImage = {
   height?: number;
   alt: string;
   caption?: string;
-  /** A video instead of an image: the address that plays it (autoplay is added when it is the one in view), its title and its width / height (16:9 unless set). */
   video?: { src: string; title: string; ratio?: number };
 };
 
@@ -41,10 +30,8 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
   let from: HTMLElement | null = null;
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const rtl = () => getComputedStyle(el).direction === 'rtl';
-  // One image's step along the track: its width and the gap to the next (a phone has a 16 dp gap).
   const stride = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
 
-  // The count, and the buttons at the first and the last image.
   function show(index: number) {
     current = index;
     if (count) count.textContent = countText(texts.count, index, total);
@@ -53,7 +40,6 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     play(index);
   }
 
-  // The image `index` in view: by scrolling the track to it.
   function go(index: number, behavior: ScrollBehavior) {
     const at = moved(index, 0, total);
     track.scrollTo({ left: (rtl() ? -1 : 1) * at * stride(), behavior });
@@ -64,7 +50,6 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     go(moved(current, delta, total), smooth());
   }
 
-  // A video plays only while it is the one in view: its address is set then and taken away when the track moves on (so a swipe stops it).
   function play(index: number) {
     const slides = [...track.children];
     track.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((frame) => {
@@ -131,24 +116,19 @@ export function lightbox(el: HTMLDialogElement, texts: { count: string }): Light
     show(current);
     controls.open();
     go(current, 'auto');
-    // One history entry, the address unchanged, so the phone's and the browser's Back close it (below).
     history.pushState({ moLightbox: true }, '');
   }
 
-  // However it closes (the close button, Escape, close()): the track is emptied and the focus goes back to what opened it.
   el.addEventListener('close', () => {
     track.replaceChildren();
     from?.focus();
     from = null;
-    // Closed by its own button or Escape: its history entry goes too, so none is left behind.
     if (history.state?.moLightbox) history.back();
   });
-  // Back (the phone's or the browser's) closes it: the entry is already gone, so the close above leaves the history alone.
   window.addEventListener('popstate', () => {
     if (el.open && !history.state?.moLightbox) void controls.close();
   });
 
-  // The image the track shows as it is swiped or scrolled.
   let frame = 0;
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(frame);

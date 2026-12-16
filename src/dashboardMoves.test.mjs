@@ -1,4 +1,3 @@
-// Tests for src/dashboardMoves.mjs: moving a card one step or onto another card in edit mode, and the card under the pointer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { moveBy, moveOnto, cardAt } from './dashboardMoves.mjs';

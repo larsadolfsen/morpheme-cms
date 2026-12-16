@@ -1,6 +1,3 @@
-// Checks the pending release notes: each note has its twin in every locale with the same kind, an id that matches its file name,
-// the same mark (feature or improvement, also in the released versions' files), and the fields its kind needs (a paragraph: title and text; a line: text only). Notes have no screenshots; a leftover <id>.webp is a problem.
-// Run by npm run check:release-notes; usage: node scripts/check-release-notes.mjs [root]. Exits 1 and prints each problem.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareVersions } from '../lib/cms-version.mjs';
@@ -10,9 +7,6 @@ import { readPending, repoRoot } from './release-notes-pending.mjs';
 const root = repoRoot(process.argv[2]);
 const problems = problemsOf(readPending(root));
 
-// The order of a version's notes (alphabetical, see the skill release-notes) is checked in the files built by release:version
-// from ORDERED_FROM on; earlier versions were built before the rule and stay as they are. The pending notes have no order
-// of their own (one file each); release:version and the Morpheme page sort them.
 const ORDERED_FROM = '0.17.0';
 const released = {};
 const i18n = join(root, 'release-notes', 'i18n');

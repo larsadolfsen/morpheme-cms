@@ -1,5 +1,3 @@
-// Tests for scripts/check-fast-plan.mjs: what `npm run check:fast` runs for a change.
-// Run: node --test scripts/check-fast-plan.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planFast, selectTests } from './check-fast-plan.mjs';
@@ -15,7 +13,6 @@ test('a CSS file in the theme selects the theme checks, the theme tests, the bui
   const p = plan(['theme/styles/ui.css']);
   for (const id of [
     'format',
-    'check:language',
     'check:css-tokens',
     'check:density',
     'check:web',
@@ -35,7 +32,7 @@ test('a CSS file in the theme selects the theme checks, the theme tests, the bui
 
 test('a docs file selects almost nothing', () => {
   const p = plan(['docs/superpowers/plans/x.md']);
-  assert.deepEqual(ids(p), ['format', 'check:language', 'check:token-names', 'check:density']);
+  assert.deepEqual(ids(p), ['format', 'check:token-names', 'check:density']);
   for (const id of ['build', 'check:editor', 'screens', 'check:types', 'unit tests']) assert.ok(skipped(p).includes(id), id);
 });
 
@@ -45,7 +42,7 @@ test('a doc that a test names selects that test', () => {
 });
 
 test('a changeset or an agent skill runs nothing but format, language and the token-name scan', () => {
-  assert.deepEqual(ids(plan(['.changeset/a.md', '.claude/skills/checks/SKILL.md'])), ['format', 'check:language', 'check:token-names']);
+  assert.deepEqual(ids(plan(['.changeset/a.md', '.claude/skills/checks/SKILL.md'])), ['format', 'check:token-names']);
 });
 
 test('an unknown path selects everything', () => {

@@ -1,5 +1,3 @@
-// What a store screen (apps or themes) shows around its list: StoreRound (draws it again after connecting), StoreNotice (connect, loading or failed note).
-// Exposes StoreRound, useStoreKey, useStoreConnected, StoreNotice; uses StoreConnectNotice, storeConnection.ts and env.store.connected.
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { EmptyNote } from './ui';
 import type { Env } from './App';
@@ -7,13 +5,11 @@ import { StoreConnectNotice } from './StoreConnectNotice';
 import { connection, type StoreConnection } from './storeConnection';
 import { t } from './i18n';
 
-/** Connecting or disconnecting draws the screen again from the start, so the catalogs and the key are asked again. */
 export function StoreRound({ children }: { children: (again: () => void) => ReactNode }) {
   const [round, setRound] = useState(0);
   return <Fragment key={round}>{children(() => setRound((r) => r + 1))}</Fragment>;
 }
 
-/** The store key's state (storeConnection.ts); null while it is read. */
 export function useStoreKey(): StoreConnection | null {
   const [key, setKey] = useState<StoreConnection | null>(null);
   useEffect(() => {
@@ -22,8 +18,6 @@ export function useStoreKey(): StoreConnection | null {
   return key;
 }
 
-/** Whether the site's Worker has a store key (store.ts storeConnected): null while it is not known; a catalog that could
- * not be read counts as connected (the list says it failed). */
 export function useStoreConnected(env: Env): boolean | null {
   const [connected, setConnected] = useState<boolean | null>(null);
   useEffect(() => {
@@ -39,8 +33,6 @@ export function useStoreConnected(env: Env): boolean | null {
   return connected;
 }
 
-/** The note above a store list: connect to the store, loading, or failed; nothing when the list is read. `read`: the
- * catalog of the list. */
 export function StoreNotice({
   connected,
   read,

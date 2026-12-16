@@ -1,5 +1,3 @@
-// Tests that the starter keeps LF line endings in every site made from it, also on Windows (core.autocrlf=true):
-// starter/.gitattributes holds the rule and the npm package ships it. Uses node:test and `npm pack --dry-run`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

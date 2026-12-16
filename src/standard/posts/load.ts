@@ -1,6 +1,3 @@
-// "Blog posts" on the site (view.ts): the posts it shows (from the site, @site/standard), all of them or those it picks,
-// with "All posts" under those it picks (to a tag, "All posts about …", when it goes to one; its shared texts). Nothing
-// when there are none, but where the newest of all would be large (the blog page): there the theme says there are none.
 import { standard } from '@site/standard';
 import { imageOf } from '../load';
 import type { ListedPost } from '../site';
@@ -9,7 +6,6 @@ import { columnsOf } from '../columns';
 import shared, { allPostsText, postCount } from './shared';
 import { designOf, type PostView, type PostsView } from './view';
 
-/** Posts as the site lists them, with their images' sizes. */
 export const loadPosts = (posts: ListedPost[]): PostView[] =>
   posts.map(({ image, ...p }) => ({ ...p, image: image ? imageOf(image) : undefined }));
 

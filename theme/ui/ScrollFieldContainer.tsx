@@ -1,12 +1,3 @@
-// What a scroll field shows (m3.material.io/components/scroll-fields, .mo-scroll-field in ../styles/ui/scroll-field.css): its items one under the other, the one
-// in the middle the selected one, or, in the input mode, the theme's TextField. No React state and no texts of its own, so scrollFieldControl.ts does what it
-// is told by the data-scroll-field-… attributes in the page (the site) and in the editor, and the time picker draws its hours and minutes with it each time
-// something changes (TimePickerContainer.tsx).
-//   `items` (numbers or texts, or both: { value, label }), `value`: the selected one. `size`: small (1–2 digits), medium (3) or large (4), the minimum width
-//   of the field (Material: "Scroll fields hug the contents by default, down to a minimum width and height per size"). `looping`: an infinite list, drawn
-//   `loopCopies` times with the middle one resting; else a list with ends. `mode`: scroll, or input (the swipe field swapped for a text field: "Choosing text
-//   input swaps the focused scroll field to a text field"), `label`: the field's name (every field of a row that tracks another value is labelled).
-//   `valueText` names the selected value for a screen reader when its label is not enough (the time picker's 2 PM). `listProps`: more attributes on the list.
 import type { HTMLAttributes } from 'react';
 import TextField from '@theme/ui/TextField';
 import { placeScrollField } from '@theme/ui/scrollFieldControl';
@@ -30,7 +21,6 @@ export type ScrollFieldContainerProps = {
   mode?: ScrollFieldMode;
   disabled?: boolean;
   valueText?: string;
-  /** What is wrong with what is typed in the input mode, shown under the field (Material: "Any errors should appear below the scroll fields"). */
   error?: string;
   className?: string;
   listProps?: Record<string, string | number | undefined>;
@@ -67,7 +57,6 @@ export default function ScrollFieldContainer({
   ]
     .filter(Boolean)
     .join(' ');
-  // The field's own attributes, for scrollFieldControl.ts: how many items one list has, whether it loops, and the value it is at.
   const data = {
     'data-scroll-field': '',
     'data-scroll-field-count': items.length,
@@ -109,14 +98,12 @@ export default function ScrollFieldContainer({
         aria-valuemax={numeric ? Number(items[items.length - 1]?.value) : items.length}
         aria-valuenow={numeric ? Number(selected?.value) : index + 1}
         aria-valuetext={valueText ?? selected?.label}
-        // A field drawn without a script to scroll it (a sample) is put at its value when it first has a size; with the script, it does that itself.
         ref={placeScrollField}
         {...data}
         {...listProps}
       >
         {Array.from({ length: copies }, (_, copy) =>
           items.map((item, i) => {
-            // The place in the whole drawing (a looping list is drawn more than once; the one in the middle copy is the one it rests on).
             const place = copy * items.length + i;
             const resting = (looping ? 1 : 0) === copy && i === index;
             return (

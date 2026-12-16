@@ -7,6 +7,10 @@ A data table shows each entry of an `ItemList` as a row, with one column for eac
 - Each part of an entry is a column, and extra values are `additionalProperty`
 - Material 3 has no data table, so this is Morpheme's own component
 
+## Small windows
+
+On a compact window a wide table stays one table and scrolls sideways inside its region, with the first column kept in view. The writer can instead change the block at compact with `breakpoints`, to a list or to cards, which show the same entries. See [Breakpoints](../../foundations/layout.md#breakpoints).
+
 ## Variants
 
 There is one data table variant.

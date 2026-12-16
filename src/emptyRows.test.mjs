@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { blockHtml } from '../lib/blocks.mjs';
 import { firstEmptyRow, leaveOut, withoutEmptyRows } from './emptyRows.mjs';
 
-// The blocks as the registry describes them: List and Expandable list have required rows, Gallery does not; Notice has no rows.
 const facts = {
   list: { key: 'items', required: true, name: 'List', word: 'row', items: 'rows' },
   expand: { key: 'items', required: true, name: 'Expandable list', word: 'row', items: 'rows' },
@@ -50,8 +49,8 @@ test('rows that are not required: no row is nothing, empty rows are left out', (
   assert.deepEqual(leaveOut(describe, 'gallery', { items: [{ title: '' }] }), { items: [] });
 });
 
-test('a block without rows (Notice) or a hidden block is never asked about', () => {
-  assert.equal(leaveOut(describe, 'notice', { text: '' }), undefined);
+test('a block without rows (Video) or a hidden block is never asked about', () => {
+  assert.equal(leaveOut(describe, 'video', { title: '' }), undefined);
   assert.equal(firstEmptyRow(describe, page({ type: 'expand', props: { hidden: true } })), null);
 });
 

@@ -1,6 +1,3 @@
-// A page or post whose stored status is `scheduled` (an older site) can be saved: the Status field lists it, as a stored option, so
-// the editor's check accepts it (src/check.ts), and the menu offers it only while it is chosen (src/fields.tsx). The save itself is
-// checked on a phone by scripts/check-save-twice.mjs (check:screens). Run: node --test src/statusField.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

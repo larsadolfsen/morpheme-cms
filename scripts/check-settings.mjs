@@ -1,7 +1,3 @@
-// Checks the settings route (worker/settings.js): the Worker's own code with KV played by a Map and GitHub's answers played
-// here. Only someone who can save the site reads or writes settings, each person's are kept under their GitHub user id (the browser
-// never sends one), a body that is too big or not settings is refused, and what is kept is the cleaned record. Nothing goes to
-// GitHub or Cloudflare. Run: npm run check:worker
 import { workerModules } from './worker-modules.mjs';
 
 const [{ handleSettings }] = await workerModules('settings.js');
@@ -15,8 +11,6 @@ const KV = {
   put: async (key, value) => void kv.set(key, value),
 };
 
-// GitHub: "one" and "two" may save the site (user ids 101 and 202), "guest" may only read it, "down" is a sign-in whose user
-// GitHub cannot tell.
 const calls = [];
 const ask = async (url, init) => {
   const token = init?.headers?.authorization?.replace('Bearer ', '');
@@ -70,7 +64,6 @@ await put('one', { density: 'medium', other: 1 });
 expect(kv.get('settings:101') === '{"density":"medium"}', 'what was kept was not the cleaned record');
 await put('one', {});
 expect(kv.get('settings:101') === '{"density":"medium"}', 'an empty record erased the density');
-// Large went in 0.19.5: a stored or sent `large` is read as Medium, with no failed load.
 kv.set('settings:101', '{"density":"large"}');
 expect((await read('one')) === '{"density":"medium"}', 'a stored Large was not read as Medium');
 expect((await put('one', { density: 'large' })).status === 204, 'a sent Large was refused');

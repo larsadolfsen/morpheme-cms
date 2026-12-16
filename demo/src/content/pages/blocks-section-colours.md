@@ -35,7 +35,7 @@ Body text on surface keeps its contrast, with a [link](/about/) and `inline code
 
 ### List on surface
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Surface&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Surface&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on surface
 
@@ -78,7 +78,7 @@ Body text on primary keeps its contrast, with a [link](/about/) and `inline code
 
 ### List on primary
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Primary&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Primary&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Primary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Primary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on primary
 
@@ -118,7 +118,7 @@ Body text on secondary keeps its contrast, with a [link](/about/) and `inline co
 
 ### List on secondary
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Secondary&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Secondary&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Secondary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Secondary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on secondary
 
@@ -158,7 +158,7 @@ Body text on tertiary keeps its contrast, with a [link](/about/) and `inline cod
 
 ### List on tertiary
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Tertiary&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Tertiary&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Tertiary&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Tertiary&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on tertiary
 
@@ -198,7 +198,7 @@ Body text on image keeps its contrast, with a [link](/about/) and `inline code`.
 
 ### List on image
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Image&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Image&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on image
 
@@ -238,7 +238,7 @@ Body text on surface with image keeps its contrast, with a [link](/about/) and `
 
 ### List on surface with image
 
-<div data-block="list" data-props="{&quot;items&quot;:[{&quot;title&quot;:&quot;Row on Surface with image&quot;,&quot;text&quot;:&quot;A row with a text.&quot;,&quot;icon&quot;:&quot;lightbulb&quot;},{&quot;title&quot;:&quot;Second row on Surface with image&quot;,&quot;text&quot;:&quot;And its supporting text.&quot;,&quot;icon&quot;:&quot;favorite&quot;}]}"></div>
+<div data-block="list" data-props="{&quot;@type&quot;:&quot;ItemList&quot;,&quot;componentType&quot;:&quot;StandardList&quot;,&quot;itemListElement&quot;:[{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:1,&quot;icon&quot;:&quot;lightbulb&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Row on Surface with image&quot;,&quot;description&quot;:&quot;A row with a text.&quot;}},{&quot;@type&quot;:&quot;ListItem&quot;,&quot;position&quot;:2,&quot;icon&quot;:&quot;favorite&quot;,&quot;item&quot;:{&quot;@type&quot;:&quot;Thing&quot;,&quot;name&quot;:&quot;Second row on Surface with image&quot;,&quot;description&quot;:&quot;And its supporting text.&quot;}}]}"></div>
 
 ### Price cards on surface with image
 

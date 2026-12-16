@@ -1,7 +1,3 @@
-// "Expandable list" on the site (view.ts): a folded row with a page and no text of its own has the opening of its page (pageOpening, from the
-// site: @site/standard; on a new version of a page, /new/, the opening of the new versions), as in "Accordion", and a row whose
-// page is missing is left out. The link's text is plain (`Read more`, without the row's heading). One open at a
-// time in each list (its own group, by its place in the text).
 import { standard } from '@site/standard';
 import { markdownHtml } from '../../../lib/inline';
 import { imageOf } from '../load';
@@ -18,7 +14,6 @@ export const load: Load<ExpandView> = async (all, { index, texts, preview }) => 
   const rows = (
     await Promise.all(
       view.rows.map(async (row, i): Promise<FoldRow | null> => {
-        // The row's text is Markdown (bold, italic, links, lists), made as the answers of the FAQ list were.
         const text = view.items[i]?.text?.trim();
         if (text) return { ...row, html: await markdownHtml(text) };
         if (row.html || !row.href) return row;

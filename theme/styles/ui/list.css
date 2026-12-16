@@ -1,7 +1,7 @@
 /*
   Lists (List.tsx, listClass, listClasses, listItemClass; m3.material.io/components/lists): .mo-list (a <ul>, a line
   between its items; .mo-list__dividers-inset from where the text starts, .mo-list__dividers-middle-inset in from both sides,
-  .mo-list__dividers-none without), .mo-list__segmented (M3 Expressive: each item on its own surface); each item's container a
+  .mo-list__dividers-none without), .mo-is-segmented (M3 Expressive: each item on its own surface); each item's container a
   .mo-list__item-container (an <a> when it links, a <button> when it is
   tapped, else a <div>; not .list-item, which is Tailwind's display: list-item)
   with what leads it (.mo-list__item-leading: anything, or .mo-list__item-leading-icon, .mo-list__item-leading-avatar with
@@ -570,7 +570,7 @@
       linear-gradient(var(--mo-comp-list-item-dragged-surface, var(--mo-sys-state-dragged-state-layer-color)) 0 0),
       var(--mo-comp-list-list-item-selected-container-color, transparent);
   }
-  .mo-list__segmented > li:has(> .mo-list__item-dragged, > .mo-list__item-multi-action > .mo-list__item-dragged) {
+  .mo-is-segmented > li:has(> .mo-list__item-dragged, > .mo-list__item-multi-action > .mo-list__item-dragged) {
     background: var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint));
     box-shadow: var(--mo-comp-list-item-dragged-shadow, var(--mo-sys-elevation-level4-shadow));
     --mo-comp-list-item-shape: var(
@@ -578,7 +578,7 @@
       var(--mo-comp-list-segmented-selected-radius, var(--mo-sys-shape-corner-large))
     );
   }
-  .mo-list__segmented > li > .mo-list__item-dragged {
+  .mo-is-segmented > li > .mo-list__item-dragged {
     box-shadow: none;
   }
   /* The open one's icon, where the item is not drawn selected (ListItemLeadingIcon's `selected`: the editor's open part). */
@@ -597,10 +597,10 @@
   .mo-list__item-disabled .mo-list__item-content {
     cursor: default;
   }
-  :is(.mo-list__dividers-none, .mo-list__dividers-inset, .mo-list__dividers-middle-inset, .mo-list__segmented) > li + li {
+  :is(.mo-list__dividers-none, .mo-list__dividers-inset, .mo-list__dividers-middle-inset, .mo-is-segmented) > li + li {
     border-top: 0;
   }
-  :is(.mo-list__dividers-inset, .mo-list__dividers-middle-inset):not(.mo-list__segmented) > li + li::before {
+  :is(.mo-list__dividers-inset, .mo-list__dividers-middle-inset):not(.mo-is-segmented) > li + li::before {
     content: '';
     display: block;
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
@@ -616,12 +616,12 @@
      round and the corners between the items small, rounder while the item is pointed at, pressed or focused, and
      selected; a chosen one on the secondary container. The item's container has its corners, and is the state layer
      over the surface when pointed at. */
-  .mo-list__segmented {
+  .mo-is-segmented {
     display: flex;
     flex-direction: column;
     gap: var(--mo-comp-list-segmented-gap, 0.1875rem);
   }
-  .mo-list__segmented > li {
+  .mo-is-segmented > li {
     border-radius: var(--mo-comp-list-item-shape);
     background: var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint));
     transition:
@@ -629,32 +629,32 @@
       border-radius var(--mo-sys-motion-spring-fast-spatial);
   }
   /* (A :has() cannot be in another one: the checked choice in it as a descendant.) */
-  .mo-list__segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
+  .mo-is-segmented > li:has(> .mo-list__item-selected, > .mo-list__item-with-control :checked) {
     background: var(--mo-comp-list-segmented-selected-surface, var(--mo-sys-color-secondary-container));
     color: var(--mo-comp-list-segmented-selected-text, var(--mo-sys-color-on-secondary-container));
   }
   /* The first and the last item with the list's corners outside, whatever their state. */
-  .mo-list__segmented > li:first-child {
+  .mo-is-segmented > li:first-child {
     border-start-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     border-start-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
   }
-  .mo-list__segmented > li:last-child {
+  .mo-is-segmented > li:last-child {
     border-end-start-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
     border-end-end-radius: max(var(--mo-comp-list-item-shape), var(--mo-comp-list-segmented-radius, var(--mo-comp-block-radius-small)));
   }
-  .mo-list__segmented > li > .mo-list__item-container {
+  .mo-is-segmented > li > .mo-list__item-container {
     border-radius: inherit;
     padding-inline: var(--mo-comp-list-segmented-padding-inline, 1rem);
   }
-  .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:hover,
-  .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):hover {
+  .mo-is-segmented > li > :is(a, button:enabled).mo-list__item-container:hover,
+  .mo-is-segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):hover {
     background: var(
       --mo-comp-list-segmented-hover-surface,
       color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
     );
   }
-  .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:active,
-  .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):active {
+  .mo-is-segmented > li > :is(a, button:enabled).mo-list__item-container:active,
+  .mo-is-segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):active {
     background: var(
       --mo-comp-list-segmented-pressed-surface,
       var(
@@ -663,9 +663,9 @@
       )
     );
   }
-  .mo-list__segmented > li > :is(a, button:enabled).mo-list__item-container:focus-visible,
-  .mo-list__segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):has(:focus-visible),
-  .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:focus-visible) {
+  .mo-is-segmented > li > :is(a, button:enabled).mo-list__item-container:focus-visible,
+  .mo-is-segmented > li > .mo-list__item-with-control:not(.mo-list__item-disabled):has(:focus-visible),
+  .mo-is-segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:focus-visible) {
     background: var(
       --mo-comp-list-item-focus-surface,
       var(
@@ -677,16 +677,16 @@
       )
     );
   }
-  .mo-list__segmented > li > .mo-list__item-multi-action {
+  .mo-is-segmented > li > .mo-list__item-multi-action {
     border-radius: inherit;
   }
-  .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:hover) {
+  .mo-is-segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:hover) {
     background: var(
       --mo-comp-list-segmented-hover-surface,
       color-mix(in srgb, var(--mo-comp-block-text) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)
     );
   }
-  .mo-list__segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:active) {
+  .mo-is-segmented > li > .mo-list__item-multi-action:has(> :is(a, button:enabled).mo-list__item-container:active) {
     background: var(
       --mo-comp-list-segmented-pressed-surface,
       var(
@@ -696,13 +696,13 @@
     );
   }
   /* A disabled item on its own surface (M3 Expressive: a faint layer of the text's colour). */
-  .mo-list__segmented > li:has(> .mo-list__item-disabled, > button.mo-list__item-container:disabled) {
+  .mo-is-segmented > li:has(> .mo-list__item-disabled, > button.mo-list__item-container:disabled) {
     background: var(
       --mo-comp-list-segmented-disabled-surface,
       var(--mo-comp-list-list-item-segmented-container-color, var(--mo-comp-block-tint))
     );
   }
-  .mo-list__segmented > li > :is(.mo-list__item-selected, .mo-list__item-with-control:has(:checked)) {
+  .mo-is-segmented > li > :is(.mo-list__item-selected, .mo-list__item-with-control:has(:checked)) {
     background: transparent;
     color: inherit;
   }

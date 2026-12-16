@@ -93,6 +93,24 @@ A contact form with three fields, as JSON in the `data` column of its row:
 }
 ```
 
+## Autofill and codes
+
+The `valueName` of a field is its answer's name in the message, and when it is one of the browser's autofill names, the site also gives the field the matching `autocomplete`, `type`, and `inputmode`. A visitor's browser then fills it in, and a phone offers the code it received.
+
+| `valueName` | `autocomplete` | `type` and `inputmode` |
+| :--- | :--- | :--- |
+| `name` | `name` | `text` |
+| `email` | `email` | `email` |
+| `tel` | `tel` | `tel` |
+| `street-address`, `postal-code`, `address-level2`, `country` | The same name | `text` |
+| `one-time-code` | `one-time-code` | `text`, `inputmode="numeric"`, and the form's `maxLength` for the code |
+| `current-password`, `new-password` | The same name | `password` |
+
+- **Any other name:** the field has `autocomplete="off"` only when it is a spam trap, and otherwise no `autocomplete` at all
+- **When errors show:** after the visitor has used the field, and for every wrong field when the form is sent. See [Accessibility](accessibility.md)
+- **Enter:** in a one-line field, Enter sends the form, but not while an input method editor is composing text, so a visitor typing Japanese or Chinese doesn't send half a word
+- **Code field:** a field with `one-time-code` takes the whole code in one box and shows no spinner or stepper
+
 ## Messages
 
 Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.

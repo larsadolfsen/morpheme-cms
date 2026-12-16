@@ -1,4 +1,3 @@
-// Tests of the logic behind check:m3-render (scripts/m3-render.mjs): token reading, what a sample is, the comparison, the allowlist and printed.json.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { allow } from './m3-render.allow.mjs';

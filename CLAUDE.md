@@ -74,20 +74,28 @@ Every decision follows a source. Read the source itself, never your memory of it
 
 ## Pull requests
 
-- Branch from `main` and target `main`.
-- Add a changeset: `npx changeset` with one plain English sentence for site owners, or `npx changeset --empty` when nothing changes for them.
+- Every feature runs on its own `feature/<name>` branch. Pull requests go into that branch and get the light CI check. The branch merges into `main` once, with a full run. A change that belongs to no feature branches from `main` and targets `main`.
+- Add a changeset: `npx changeset` with one plain English sentence for site owners, always `patch`, or `npx changeset --empty` when nothing changes for them. Never `minor` or `major`.
 - If you change data, components, themes, apps or the CLI, update the morpheme.dev page in the same pull request.
 - The description has **What changed**, **Why**, **How to test** (numbered steps on the Preview) and **Not tested**.
 - Merge it yourself once the CI job `check` is green and every **How to test** step passed on the Preview. Then tell me what merged.
-- Only I release, to `next` and `latest`. Each merge into `main` stages a `next` version on npm that I approve on npmjs.com. Merge the Release PR only when I ask for a release (skill `release`). Never publish or tag on npm yourself.
+- Only I release, to `next` and `latest`. Each merge into `main` stages a `next` version on npm that I approve on npmjs.com; Changesets picks it from the changesets alone, so the changesets decide it. Merge the Release PR only when I ask for a release (skill `release`). Never publish or tag on npm yourself.
 
 ## Order of work
 
-1. morpheme.dev: the Markdown in `docs/`, describing the CMS as it should be. These pages are the specification for the cleanup.
-2. The cleanup: the code matches morpheme.dev. No site runs Morpheme yet, so no backwards compatibility is kept: remove every migration and compat shim; replace the demo with the test site (the starter plus one test page per component); remove the Danish translations; keep `release-notes/`, because end users read them; remove explanatory comments from code; make `docs/` hold only morpheme.dev pages (move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them, then delete `docs/superpowers/`).
+1. morpheme.dev: the Markdown in `docs/`, describing the CMS as it should be. These pages are the source of truth: where the code differs, the code gets fixed. Collect the gaps for the implementation plan.
+2. The cleanup: the code matches morpheme.dev. No site runs Morpheme yet, so no backwards compatibility is kept: remove every migration and compat shim; keep the demo deployed, but the starter gets no page per component: component test pages go only in the demo build, pushed with the pull request that changes the component, so I see them in its Preview; keep `release-notes/`, because end users read them; remove explanatory comments from code; make `docs/` hold only morpheme.dev pages (move `docs/m3-tokens/` and the color-scheme fixture next to the code that reads them, then delete `docs/superpowers/`).
 3. The Docs app: the CMS lets any app add pages to a site, and a Docs app uses that to publish morpheme.dev as a Morpheme site in its own repository, reading `docs/` from the installed package.
 
-Version `1.0.0` comes when the new CMS is ready.
+The version stays at `0.19.9` until coding starts; only I raise it. Version `1.0.0` comes when the new CMS is ready.
+
+## Standing rules
+
+- **Names:** everything is named after Material 3 with the `mo` prefix (`md.comp.x` becomes `--mo-comp-x`).
+- **No backwards compatibility:** no migrations and no shims, in code or in data.
+- **Material 3 deviations** never appear in the public docs (`docs/`, `llms.txt`). Record them only in the `material-3` skill.
+- **Editor docs are internal:** the editor's spec is not on morpheme.dev (skill `editor`).
+- **Few tokens:** prefer scripted and mechanical changes over reading files, few pull requests, CI as the verifier, and short reports.
 
 ## Decisions not yet on morpheme.dev
 
@@ -95,9 +103,7 @@ Write each into morpheme.dev, then delete it here.
 
 - **Data:** schema.org names with plain values (a title is a string). Our own fields are only `view` and `icon` (a Material Symbols name). A page is `WebPage`, a post `BlogPosting`, a product `Product` with `offers`. A page's address is `url`, stored as a path (`"/pricing/"`). Status is `creativeWorkStatus` (`Draft` or `Published`). References are names and paths, not numbers (`"author": "lars"`, `"image": "/media/pro.webp"`). The site writes schema.org JSON-LD from the stored data, with full addresses.
 - **Collections:** cards, list, table, carousel, image grid, testimonials, price cards, steps, expand, posts and buttons are one block: `ItemList` with a `view` setting. All items share one shape (`name`, `description`, `image`, `url`, and type fields such as `offers` or `startDate`). An item is a `ListItem` by default, and a more specific type only when its content is one: `Product`, `Event`, `BlogPosting`, `Review`, `Question` or `HowToStep`. `Thing` is never used directly. Switching the view never drops data. The insert menu offers each view as its own choice.
-- **Tokens:** CSS custom properties are `--mo-` followed by Material 3's role names (`--mo-color-primary`). Every theme fills the same names.
 - **Accessibility:** the base theme meets WCAG 2.2 AA. Every other theme gets an accessibility rating, shown on its theme page. The editor uses the site's theme by default, and each person can choose another editor theme.
-- **Language:** English only. Interface texts stay in one language file, so a translation can be added later without touching code.
 
 ## Skills
 
@@ -108,4 +114,5 @@ Load the skill that fits before you start, and read it again after a compressed 
 | `docs` | a page on morpheme.dev (`docs/`) is written or changed |
 | `material-3` | a change touches anything a person sees: the site, a theme or the editor |
 | `modern-web-guidance` | you write HTML, CSS or client-side JavaScript |
+| `editor` | the editor's behavior, menus, window sizes or toolbars are decided or changed (internal spec, not on morpheme.dev) |
 | `release` | I ask for a release |

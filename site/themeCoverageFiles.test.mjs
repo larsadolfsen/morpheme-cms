@@ -1,5 +1,3 @@
-// Tests for themeOwnCss and coverageModule in site/themeCoverageFiles.mjs, on a temp folder.
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -7,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { registerHooks } from 'node:module';
 
-// theme.mjs imports this package by its name, which only works from an installed copy: point the name at this folder.
 const PACKAGE = '@morphemecms/cms/';
 const pkg = new URL('../', import.meta.url);
 registerHooks({

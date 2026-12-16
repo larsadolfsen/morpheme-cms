@@ -1,8 +1,3 @@
-// A JSON file: one entry of a folder (a price, a testimonial, a category) or a single file (a fixed
-// page, the menu). The files are written as JSON.stringify(data, null, 2) like the existing ones, with
-// the keys in their order, so a save only changes what was edited. An earlier version (Versions.tsx)
-// is opened as changes that are not saved. Exposes DataForm (default). Its values from the file and back: dataFileValues.ts;
-// a menu's fields: DataFileFields.tsx.
 import { useMemo, useState } from 'react';
 import { entryName, slugify, slugOf, type DataFile, type FilesCollection, type FolderCollection } from './schema';
 import { config, header, keptBy, sharing, siteName, usesOf } from '@site/editor';
@@ -38,11 +33,9 @@ type Props = {
   dataFile?: DataFile;
   file: RepoFile;
   env: Env;
-  /** A new entry of this kind (FolderCollection.kinds), picked in the list's create FAB menu. */
   kind?: string;
 };
 
-// The form starts again with an earlier version, or with the one saved now.
 export default function DataForm(props: Props) {
   return (
     <WithVersions notify={props.env.notify}>
@@ -60,8 +53,6 @@ function Form({
   version,
   onVersion,
 }: Props & { version: ShownVersion | null; onVersion: (v: ShownVersion | null) => void }) {
-  // A fixed page's sections with every block a page can have (`pageBlocks`); those turned off or of an app not
-  // installed are not offered under "Insert" (`off`), but drawn and checked where they are, as on a page.
   const off = useMemo(() => notOffered(env.files), [env.files]);
   const fields = useMemo(
     () => withPageBlocks(dataFile ? fieldsOf(dataFile) : (collection as FolderCollection).fields),
@@ -81,8 +72,6 @@ function Form({
     version ? valuesOf(version.text, fields, dataFile, collection, env.files) : initial,
   );
   const notify = env.notify;
-  // A form that cannot be saved: why, as a message, and the field marked (useWrongField in fields.tsx), with the section
-  // it is in opened first (below).
   const wrongField = useWrongField(
     (text) => notify({ text, error: true }),
     (path) => {
@@ -91,22 +80,17 @@ function Form({
       if (SHARE_FIELDS.includes(name)) setShareOpen(true);
     },
   );
-  // The sections for search engines and social media, folded from the start, as on a page (EntryForm.tsx).
   const [seoOpen, setSeoOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
 
-  // A file is named by its label, as in its list (Front page, Menu …); a fixed page (`pages`) says when it was last saved.
   const fixed = collection.kind === 'files' && !!collection.pages;
-  // When a fixed page was last saved, in the top bar as on the pages.
   const [savedAt, setSavedAt] = useSavedAt(env, fixed ? base.path : '');
 
-  // Images in the text of a fixed page (the front page's image …), saved with the file.
   const images = useUploads(notify);
   const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
-  // The Library's records (tags, texts), for the alt text hints, the Preview and the "Image grid".
   const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const libraryImages = useMemo(() => libraryItems(env.media, fileRecords), [env.media, fileRecords]);
   const context: FieldContext = {
@@ -117,23 +101,18 @@ function Form({
     pickImage,
     libraryAlt: (src) => libraryAltOf(fileRecords, src),
     libraryImages,
-    // A fixed page's address, for what is shown on it (a button among its sections that opens a promotion).
     page: fixed && dataFile!.view.endsWith('/') ? dataFile!.view : undefined,
   };
 
-  // Only the pages (the fixed ones here) link to themselves on the site.
   const view = fixed ? dataFile!.view : undefined;
 
   async function save() {
     if (wrongField.stop(problemAt(fields, values))) return;
     let data = dataOf(fields, values, dataFile);
-    // Looked through now that it is saved (FolderCollection.fresh).
     if (collection.kind === 'folder' && collection.fresh) delete (data as Record<string, unknown>)[collection.fresh.field];
     let path = base.path;
     if (isNew) {
       const folder = collection as FolderCollection;
-      // Of a kind without a field to name it (the contact bar), by the kind's name, in the site's language. Only the
-      // fields of its kind count (`data`): not the default of another kind's name.
       const named = data as Record<string, unknown>;
       const from = [folder.slugFrom].flat().find((name) => String(named[name] ?? '').trim());
       const writtenKind = asWritten(folder)
@@ -141,15 +120,12 @@ function Form({
         ?.options?.find((o) => o.value === kindNow)?.label;
       const slug = slugify(String((from && named[from]) || writtenKind || ''));
       if (!slug) return notify({ text: t.forms.nameNeedsLetters, error: true });
-      // With -2, -3 … when the name is taken (a second bar, named Action bar like the first).
       path = `${folder.folder}/${slug}.json`;
       for (let n = 2; env.files.some((f) => f.path === path); n++) path = `${folder.folder}/${slug}-${n}.json`;
-      // A new entry comes last; `order` is the first key, as in the existing files.
       if (folder.orderable) data = { order: env.nextOrder(folder), ...(data as object) };
     }
     const text = `${JSON.stringify(data, null, 2)}\n`;
     if (text === base.text) return notify({ text: t.forms.nothingToSave });
-    // Something on the site needs it as it was (a button that opens a promotion on a page): where, with a link there.
     const kept = !isNew && !dataFile ? keptBy(collection, path, data as Record<string, unknown>, env.files) : null;
     if (kept) return notify(kept);
     const what = dataFile ? asWritten(dataFile).label.toLowerCase() : `"${slugOf(path, (collection as FolderCollection).folder)}"`;
@@ -161,7 +137,6 @@ function Form({
         : dataFile
           ? siteT.forms.commit.edit(what)
           : siteT.forms.commit.editOne(asWritten(collection).singular, what);
-    // The credit of an image from an app's source of images goes in its record, in the same commit as the image.
     const recordChanges = creditChanges([], recordsIn(env.files, config.fileRecords), config.fileRecords, creditedIn(used));
     const changes = [
       { path, content: text, oid: base.oid || null },
@@ -182,7 +157,6 @@ function Form({
       env.onSaved(saved);
       for (const c of recordChanges) if (typeof c.content === 'string') env.onSaved({ path: c.path, oid: oids[c.path], text: c.content });
       notify({ text: savedText(change), kind: 'saved' });
-      // The version is now the one saved: the form as usual again.
       if (version) onVersion(null);
       return true;
     } catch (e) {
@@ -192,15 +166,9 @@ function Form({
     }
   }
 
-  // A fixed page is laid out like a page: its H1, its text (the introduction and the sections), then
-  // the other fields, the first its address.
   const text = fields.find((f) => f.type === 'blocks');
   const top = text ? fields.filter((f) => f.name === 'heading') : [];
   const others = text ? fields.filter((f) => f !== text && !top.includes(f) && f.name !== text.intro) : fields;
-  // The fields for search engines (a fixed page's, a tag's) in their own section at the end, which folds in and out, with
-  // the SEO rating first, as on a page (EntryForm.tsx): its H1 is its own field (the heading, a tag's name), and an empty
-  // meta description is the introduction's (a tag's: a text with the number of its posts, Category.astro). Then the
-  // image when it is shared under "Social media", under a preview of the shared link, as on a page.
   const seoFields = others.filter((f) => SEO_FIELDS.includes(f.name));
   const shareFields = others.filter((f) => SHARE_FIELDS.includes(f.name));
   const rest = others.filter((f) => !seoFields.includes(f) && !shareFields.includes(f));
@@ -227,15 +195,12 @@ function Form({
       seoTitle: String(values.seoTitle ?? ''),
       seoDescription: String(values.seoDescription ?? ''),
       descriptionFrom: intro.trim() ? t.forms.seoRating.fromIntro : t.forms.seoRating.fromCount,
-      // The blog page's, which has the same fields as a page.
       keyword: String(values.keyword ?? ''),
       noindex: values.noindex === true,
       canonical: String(values.canonical ?? ''),
       relations: env.relations,
     });
   }, [seoNow, seoFields.length]);
-  // The page as the site writes it (BlogIndex.astro): the heading or the tag's name with the site's name after it, and the
-  // introduction or, on a tag, the number of its posts on the blog.
   const pageNow = () => {
     const name = String(values.heading ?? values.name ?? '');
     const intro = text?.intro ? plain(String(values[text.intro] ?? '')) : '';
@@ -249,10 +214,7 @@ function Form({
       site: sharing,
     };
   };
-  // The link as shared.
   const card = () => sharedAs({ ...pageNow(), shareImage: String(values.shareImage ?? '') });
-  // The Google result (SearchPreview) at the page's address on the site: a fixed page's own, a tag's /blog/tags/<file
-  // name>/ (its name for one not saved yet).
   const resultPath = () => {
     if (fixed) return dataFile!.view;
     if (collection.kind !== 'folder') return '/';
@@ -289,8 +251,6 @@ function Form({
       <FieldList fields={shareFields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />
     </FoldSection>
   );
-  // The other fields as they are now, for the previews of the sections (MarkdownEditor.tsx draws
-  // them again when these change, not at every key in the text).
   const othersNow = JSON.stringify(Object.fromEntries(others.map((f) => [f.name, values[f.name]])));
   const page = useMemo(() => dataFile && { file: dataFile.file, values: JSON.parse(othersNow) as Record<string, unknown> }, [othersNow]);
   const field = (f: (typeof fields)[number]) => (
@@ -298,9 +258,6 @@ function Form({
   );
 
   const folder = collection.kind === 'folder' ? collection : null;
-  // An entry of a list of kinds (Promovering): how it looks on the site, with the fields as they are now,
-  // beside them; drawn by its kind, an app's (AppKind.draw, or its part in the list's own drawing, kindDraw; once for each
-  // of its variants: Mailchimp's before and after a signup) or the list's own (FolderCollection.draws: the pop-up).
   const kindField = folder?.kinds ? folder.fields.find((f) => f.name === folder.kinds) : undefined;
   const kindNow = kindField ? String(values[kindField.name] ?? kindField.default ?? '') : '';
   const kindLabel = kindField?.options?.find((o) => o.value === kindNow)?.label ?? '';
@@ -322,10 +279,7 @@ function Form({
         },
       ),
     }));
-  // A file that is a list (the menus) is added to with the FAB, like the other lists; its own fields
-  // ("Activated") stand above it.
   const root = dataFile?.root;
-  // Where the entry is used on the site (a tag: its posts, testimonials, promotions and blocks), each opening it.
   const uses = useMemo(() => (folder && !isNew ? usesOf(folder, env.files)(base) : []), [folder, isNew, env.files, base]);
   const items = root ? ((values[root.name] ?? []) as unknown[]) : [];
   const setItems = (v: unknown) => setValues({ ...values, [root!.name]: v });
@@ -357,7 +311,6 @@ function Form({
           wide={!!root}
         >
           {version && <VersionNotice version={version} onCurrent={() => onVersion(null)} />}
-          {/* Added by something else and not yet looked through (FolderCollection.fresh): saved, it no longer is. */}
           {folder?.fresh && values[folder.fresh.field] === true && (
             <Notice
               title={folder.fresh.label(values)}
@@ -406,8 +359,6 @@ function Form({
               <DataFileFields dataFile={dataFile!} value={values} onChange={setValues} />
             </div>
           ) : drawn ? (
-            // On a wide computer screen the drawing in the wide column and the fields beside it at the
-            // right (FormColumns, as under "Standard blocks"); narrower, the fields and then the drawing.
             <FormColumns
               first={<FieldList fields={fields} value={values} onChange={(v) => setValues(v as Record<string, unknown>)} />}
               main={
@@ -441,7 +392,6 @@ function Form({
                   href={`#${u.path}`}
                   headline={u.name}
                   arrow
-                  // A file is named by what it is (a file name alone says nothing): `Image “editor-colors.webp”`; so is an entry with no name of its own.
                   {...(u.path.startsWith('files/')
                     ? { 'aria-label': fileLabel(kindOf(u.path), u.name) }
                     : /\.(json|md)$/i.test(u.name)
@@ -451,7 +401,6 @@ function Form({
               ))}
             </Group>
           )}
-          {/* A single-file list: a new item in it. */}
           {root && <CreateFab label={t.forms.addOne(root.singular!)} onClick={() => setItems([...items, newItem(root)])} />}
         </FormFrame>
         {picker}

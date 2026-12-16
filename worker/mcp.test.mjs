@@ -1,8 +1,3 @@
-// Tests for the assistants' connection to the site (worker/mcp-oauth.js, mcp.js, mcp-connections.js, mcp-store.js): discovery,
-// registration, the consent page after GitHub's sign-in, tokens, the access check on every call, the read-only tools, Disconnect.
-// GitHub is a fake `ask` (who is who, who may save the site, which tokens were revoked), D1 is SQLite in memory and the site's
-// files are a map; nothing leaves the computer. The Worker's modules are bundled as wrangler does, with a stand-in for `@site/config`.
-// Run: node --test worker/mcp.test.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,7 +19,6 @@ await build({
   bundle: true,
   format: 'esm',
   platform: 'node',
-  // The package `yaml` is CommonJS for Node (wrangler takes its browser build); a require makes it run here.
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   outfile,
   logLevel: 'silent',
@@ -59,7 +53,6 @@ const CHALLENGE = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle
   .replaceAll('/', '_')
   .replace(/=+$/, '');
 
-// GitHub: tokens "gho_<code>" belong to the users in USERS; `may` says what each login may do in the repository.
 const USERS = { lars: { id: 11, login: 'lars' }, guest: { id: 22, login: 'guest' }, gone: { id: 33, login: 'gone' } };
 const github = {
   may: { lars: { pull: true, push: true }, guest: { pull: true, push: false }, gone: { pull: true, push: true } },
@@ -67,7 +60,6 @@ const github = {
   signedOut: new Set(),
   asked: 0,
 };
-// Client ID Metadata Documents: https://client.example/<name> answers with METADATA[<name>].
 const META = 'https://client.example/';
 const METADATA = {
   'good.json': { client_id: `${META}good.json`, client_name: 'Meta Claude', redirect_uris: [REDIRECT], token_endpoint_auth_method: 'none' },
@@ -89,7 +81,6 @@ async function ask(url, init = {}) {
     return new Response(null, { status: 204 });
   }
   if (url.startsWith(META)) {
-    // workerd only knows redirect "follow" and "manual"; "error" throws there.
     if (init.redirect === 'error') throw new TypeError('Invalid redirect value, must be one of "follow" or "manual"');
     const doc = METADATA[url.slice(META.length)];
     return doc === undefined
@@ -175,7 +166,6 @@ async function register(env, body = { client_name: 'Claude', redirect_uris: [RED
   return { res, body: await res.clone().json() };
 }
 
-/** Goes through sign-in and consent as `login`; gives the redirect the person ends on (Allow) or the pages on the way. */
 async function connect(env, login = 'lars', decision = 'allow') {
   const { body: client } = await register(env);
   const start = await oauth.handleMcpOAuth(new Request(authorizeUrl(client.client_id)), env, ask);
@@ -363,7 +353,6 @@ test('the consent page names the assistant and the person, and says it only read
   assert.match(html, /can.t change anything/i);
   assert.equal(back.headers.get('x-frame-options'), 'DENY');
   assert.match(back.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-  // The redirect a POST answers with is checked against form-action: it must allow the assistant's own origin.
   assert.match(back.headers.get('content-security-policy'), /form-action 'self' https:\/\/assistant\.example(;|$)/);
   assert.equal(back.headers.get('cache-control'), 'no-store');
   assert.match(back.headers.get('set-cookie'), /mcp_consent=/);
@@ -402,7 +391,6 @@ test('Allow needs the same browser and the same address: no cookie, another cook
   assert.equal(back.status, 200);
   const allow = (headers, id = pending) =>
     oauth.handleMcpOAuth(form('/oauth/mcp/consent', { pending: id, decision: 'allow' }, headers), env, ask);
-  // The connect() helper already allowed it once; start a new pending one for the refusals.
   const { body: client } = await register(env);
   const start = await oauth.handleMcpOAuth(new Request(authorizeUrl(client.client_id)), env, ask);
   const state = new URL(start.headers.get('location')).searchParams.get('state');
@@ -423,10 +411,8 @@ test('Allow needs the same browser and the same address: no cookie, another cook
   );
   assert.equal((await oauth.handleMcpOAuth(new Request(`${ORIGIN}/oauth/mcp/consent`), env, ask)).status, 405);
   assert.ok(jar);
-  // An in-app browser may send same-site or no Sec-Fetch-Site: the matching Origin is enough.
   const ok = await allow({ cookie: `mcp_consent=${id}`, 'sec-fetch-site': 'same-site', origin: ORIGIN }, id);
   assert.equal(ok.status, 303);
-  // A second submit of the same decision (double tap, replay) is harmless: no error page.
   const again = await allow({ cookie: `mcp_consent=${id}`, origin: ORIGIN }, id);
   assert.equal(again.status, 200);
   assert.doesNotMatch(await again.text(), /can.t be finished/);
@@ -461,7 +447,6 @@ test('Allow keeps the connection, seals the GitHub token and gives a code once',
   ]);
   assert.ok(!dump.includes('gho_lars'), 'the GitHub token is in the database as it is');
   assert.ok(!dump.includes(to.searchParams.get('code')), 'the code is in the database as it is');
-  // Another secret cannot open the vault.
   assert.equal(await (await storage.store({ ...env, MCP_VAULT_KEY: 'another' })).gitHubToken(11), null);
 });
 
@@ -489,7 +474,6 @@ test('token: a wrong verifier, redirect address or assistant, a used code and ru
   let { client, code } = await ask1();
   const base = { grant_type: 'authorization_code', code, redirect_uri: REDIRECT, client_id: client.client_id, code_verifier: VERIFIER };
   assert.equal((await token({ ...base, code_verifier: 'w'.repeat(50) })).body.error, 'invalid_grant');
-  // A wrong try used the code up: it cannot be tried again.
   assert.equal((await token(base)).body.error, 'invalid_grant');
   ({ client, code } = await ask1());
   const again = { ...base, code, client_id: client.client_id };
@@ -527,7 +511,6 @@ test('token: a refresh token gives a new pair and is used up', async () => {
     ask,
   );
   assert.equal((await wrongClient.json()).error, 'invalid_grant');
-  // An access token is not a refresh token.
   assert.equal((await (await refresh(next.access_token)).json()).error, 'invalid_grant');
 });
 
@@ -588,7 +571,6 @@ test('Client ID Metadata Documents: the metadata says so; a good document connec
   const start = await oauth.handleMcpOAuth(new Request(authorizeUrl(id)), env, ask);
   assert.equal(start.status, 302);
   assert.equal(new URL(start.headers.get('location')).origin, 'https://github.com');
-  // The connection is the document's: its name, and the code is for its client_id.
   const jar = cookies(start);
   const state = new URL(start.headers.get('location')).searchParams.get('state');
   const back = await oauth.handleMcpCallback(
@@ -660,7 +642,6 @@ test('/mcp: initialize, tools/list and the five read tools; the site is read wit
   assert.equal(info.structuredContent.pages, 1);
   const content = await call(env, tokens.access_token, 'list_content', { kind: 'post' });
   assert.equal(content.structuredContent.items[0].title, 'First');
-  // Claude.ai reads only the text, so it must hold every item's title and address.
   for (const item of content.structuredContent.items) {
     assert.ok(content.content[0].text.includes(JSON.stringify(item.title)));
     assert.ok(content.content[0].text.includes(JSON.stringify(item.address)));
@@ -719,14 +700,12 @@ test('/mcp: a notification is answered 202; GET and DELETE are 405; a batch, rub
 test('/mcp: every call asks GitHub whether the person may still save the site', async () => {
   const { env, tokens } = await signedIn('gone');
   assert.equal((await rpc(env, tokens.access_token, { jsonrpc: '2.0', id: 1, method: 'ping' })).status, 200);
-  // The person loses write access (GitHub's answer is cached for ten minutes, so the check is played with a new cache entry).
   await session.forget('gho_gone');
   github.may.gone = { pull: true, push: false };
   const refused = await rpc(env, tokens.access_token, { jsonrpc: '2.0', id: 1, method: 'ping' });
   assert.equal(refused.status, 403);
   github.may.gone = { pull: true, push: true };
   await session.forget('gho_gone');
-  // GitHub no longer knows the token: the assistant has to connect again.
   github.signedOut.add('gho_gone');
   await session.forget('gho_gone');
   const out = await rpc(env, tokens.access_token, { jsonrpc: '2.0', id: 1, method: 'ping' });
@@ -760,7 +739,6 @@ test('/mcp: over the rate limit a tool call is a tool error that says when to re
   const other = await send({ jsonrpc: '2.0', id: 8, method: 'ping' }, { limit: 2 });
   assert.equal(other.status, 429);
   assert.ok(Number(other.headers.get('retry-after')) >= 1);
-  // The next minute starts again.
   env.CONSENT.db.prepare('UPDATE mcp_rate SET minute = minute - 1').run();
   assert.equal((await send(tool, { limit: 2 })).status, 200);
   assert.equal((await (await send(tool, { limit: 2 })).json()).result?.isError, undefined);
@@ -856,7 +834,6 @@ test('Disconnect: a person with another assistant keeps their GitHub token for i
   assert.ok(first.end && second.end);
   const store = await storage.store(env);
   const list = await store.connections();
-  // Connecting the same assistant again by the same person replaced its first connection.
   assert.equal(list.length, 2);
   github.revoked.length = 0;
   await connections.handleMcpConnections(editor('lars', { method: 'DELETE' }, `/api/mcp/connections/${list[0].id}`), env, ask);

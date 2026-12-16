@@ -1,5 +1,3 @@
-// Tests for src/markdown.mjs: the section colour marker is read into the H1's or H2's `section` attribute and written back as it was
-// (before the label, if any). Milkdown needs a DOM; jsdom stands in. Run: node --test packages/editor/src/markdown.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -25,7 +23,6 @@ const { editorViewCtx } = await import('@milkdown/kit/core');
 const { makeEditor, markdownOf, insertBlock, leaveListAtStart } = await import('./markdown.mjs');
 const { TextSelection } = await import('@milkdown/kit/prose/state');
 
-// The text loaded and written back, and the nodes it was read as ("heading:surface", "siteBlock", …).
 async function through(markdown) {
   const editor = await makeEditor(document.createElement('div'), markdown).create();
   const nodes = [];
@@ -58,7 +55,6 @@ test('an H1 keeps its colour and width, and an image left in its marker is ignor
   const marker = (attrs) => `<div data-section="surface"${attrs} data-width="full"></div>\n\n# About\n\nText\n`;
   const { saved } = await through(marker(' data-picture="/images/a.jpg" data-alt="A field"'));
   assert.equal(saved, marker(''));
-  // A marker with only an image (no colour) has nothing left: it goes on save.
   const only = await through(
     '<div data-section="" data-picture="/images/a.jpg" data-alt="A field" data-width="full"></div>\n\n# About\n\nText\n',
   );
@@ -197,10 +193,8 @@ test('an alignment line before an H1, a list or nothing is kept as HTML, not los
   assert.equal((saved.match(/data-align/g) ?? []).length, 2);
 });
 
-// --- Blocks next to lists, and leaving a list (a block is always at the top level of the page) ---
 const BLOCK = '<div data-block="notice" data-props="{&quot;text&quot;:&quot;x&quot;}"></div>';
 
-// The text, the cursor at the end of the paragraph with `at`, then `act(view, ctx)`; the nodes at the top and the saved text.
 async function edit(markdown, at, act) {
   const editor = await makeEditor(document.createElement('div'), markdown).create();
   const out = editor.action((ctx) => {
@@ -274,7 +268,6 @@ test('Backspace at the start of a list item leaves the list one step', async () 
   assert.deepEqual(text.nodes, ['bullet_list']);
 });
 
-// --- A size for the text of list items (lib/text-sizes.mjs): the list stays a list ---
 test('a list item with a size comes back as it was, and the list and the item stay', async () => {
   for (const text of [
     '-   <span class="mo-type-body-small">small</span>\n-   plain\n',

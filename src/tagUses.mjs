@@ -1,6 +1,3 @@
-// What on the site uses each tag: posts and pages by their front matter, testimonials, promotions on tagged posts,
-// file records (tags on files in Files), and the "Blog posts"/"Testimonials" blocks that pick a tag. Pure (no @site imports),
-// so node --test can run it; defaults/rules.ts uses it for usedBy, usesOf and countsOf.
 import { blocksIn } from '../lib/blocks.mjs';
 import { isRecordPath, parseRecord } from './fileRecords.mjs';
 import { readFields, splitFrontmatter } from './frontmatter.mjs';

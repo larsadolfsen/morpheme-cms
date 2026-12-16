@@ -1,14 +1,9 @@
-// Rows that fold out (Accordion.tsx), on the site: the text of a row that opens fades in, and where the browser cannot
-// animate ::details-content the height glides (and this keeps one row open). Reduced motion: no animation. Run on
-// every page by the theme's Base.astro (blockScripts, packages/editor/site/blockScripts.ts). It moves with the site's
-// motion scheme (motionTiming, @morphemecms/cms/lib/motion.ts).
 import { motionTiming } from '@morphemecms/cms/lib/motion';
 
 export default function accordion() {
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bodyOf = (d: HTMLDetailsElement) => d.querySelector<HTMLElement>('.mo-list__item-expand-body')!;
 
-  // The text of a row that opens fades in and rises a little (also when find-in-page opens it).
   document.querySelectorAll<HTMLDetailsElement>('details.mo-list__item-expand').forEach((d) =>
     d.addEventListener('toggle', () => {
       if (d.open && !still())
@@ -22,8 +17,6 @@ export default function accordion() {
     }),
   );
 
-  // Browsers that cannot animate ::details-content: the height glides here. Then this keeps one row
-  // open (the same name would close the other at once, before it could glide shut).
   if (!CSS.supports('selector(::details-content)')) {
     const glide = (d: HTMLDetailsElement, open: boolean) => {
       const body = bodyOf(d);

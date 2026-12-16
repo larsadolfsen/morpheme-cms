@@ -1,9 +1,3 @@
-// Every theme installed (src/themes/) works as the site's theme, so the owner can swap to any of them: with each of the
-// others than the one in use (src/data/theme.json), the editor's check of the content (check-content.mjs), the site
-// built (in a folder of its own, so dist/ stays the theme in use's) and every screen of the editor opened
-// (editor-screens.mjs). The theme in use is checked by the steps before (npm run build, npm run check:screens).
-// src/data/theme.json is the theme being checked while it runs, and as it was after. The theme in use too builds once with
-// a test block beside the text of the pages (check-side.mjs), as each of the others does after its screens.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,9 +9,6 @@ import { checkSide } from './check-side.mjs';
 import { forwarded, shardOf } from './theme-shards.mjs';
 import { cardDesignProblems, cssIn } from './card-designs.mjs';
 
-// --shard K/N and --only <unit> go on to the screens check (editor-screens.mjs), so each theme's screens can be run in parts (the parts of
-// a theme are disjoint and together are all of them). The checks that run once, not once for each unit (the columns beside the text,
-// the card designs, the content check), run in the first shard only; with no --shard everything runs, as before.
 const args = process.argv.slice(2);
 const FIRST = shardOf(args) === 1;
 const SCREEN_ARGS = forwarded(args);
@@ -48,7 +39,6 @@ try {
     try {
       if (FIRST) run(process.execPath, [fileURLToPath(new URL('check-content.mjs', import.meta.url))]);
       run(process.execPath, [binOf('astro'), 'build', '--outDir', out]);
-      // Every card design is styled by the theme (Outlined, Filled, Elevated and the filled colors), so a card never lacks one.
       const cards = FIRST ? cardDesignProblems(cssIn(out)) : [];
       if (cards.length) {
         console.error(cards.map((p) => `  ${p}`).join('\n'));

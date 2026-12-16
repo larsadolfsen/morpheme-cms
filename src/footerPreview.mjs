@@ -1,8 +1,3 @@
-// The editor's preview of the footer (FooterSettings.tsx): what the footer's form changes (footerDraft), and those changes
-// put into the site's page (swapFooter), in the parts Footer.astro marks with data-editor: the text under the name
-// (footer-text), the two headings (footer-contact-heading, footer-links-heading) and the links (footer-links).
-// Exposes footerDraft and swapFooter. A DOM (the browser's, jsdom in the tests), no React.
-
 /**
  * footer.json as the form has it.
  * @typedef {{ text?: string, contactHeading?: string, linksHeading?: string, links?: { label?: string, href?: string }[] }} FooterValues
@@ -13,7 +8,6 @@
  * @typedef {{ text?: string, contactHeading?: string, linksHeading?: string, links?: { label: string, href: string }[] }} FooterDraft
  */
 
-// A link with only what the footer shows of it.
 /** @param {{ label?: string, href?: string }} link */
 const linkOf = ({ label = '', href = '' }) => ({ label, href });
 

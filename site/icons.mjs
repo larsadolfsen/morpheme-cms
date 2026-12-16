@@ -1,23 +1,14 @@
-// The icon packs (the folders, packages/editor/site/iconPacks.mjs): which packs there are (installedPacks), each one's icons (packIcons) and
-// what is wrong with one (packProblems). An icon is drawn by its Material Symbols name (`location_on`; `<name>-fill` is the filled one): the pack
-// in use's file of that name, else Material Symbols' own (`@material-symbols/svg-400`, the whole set). So a pack lists only the icons it draws its
-// own way; a theme's own icons (icons/<name>.svg) and a pack's are named the same way. The system's pack (SYSTEM_PACKS: Material Symbols, in
-// packages/editor/icons/material-symbols/) holds its manifest, its licence and a few samples; Phosphor and Lucide left the package in 0.19.6 (owner,
-// 22 Nov 2026), and Phosphor comes back as a pack in the store (specs/2026-11-14-icon-packs-in-the-store-design.md).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cleanSvg } from '@morphemecms/cms/lib/svg.mjs';
 import { ICON_PACK_FILE, ICON_PACK_LICENSE, STORE_PACKS_FOLDER, THEME_PACKS_FOLDER, isStorePack, themePackId } from './iconPacks.mjs';
 
-// The site's root (the working directory) and this package's.
 const root = pathToFileURL(`${process.cwd()}/`);
 const pkg = new URL('../', import.meta.url);
 
-/** Where the system's own packs are, one folder each (this package's icons/), from the site's root. */
 export const SYSTEM_PACKS_FOLDER = relative(process.cwd(), fileURLToPath(new URL('icons', pkg)));
 
-/** A pack's folder, from its id, from the site's root: a system pack's in this package, a store pack's in src/icon-packs/, a theme's in its folder. */
 export const packFolder = (id) => {
   if (isStorePack(id)) return `${STORE_PACKS_FOLDER}/${id}`;
   const [theme, pack] = id.split('/');
@@ -25,11 +16,8 @@ export const packFolder = (id) => {
 };
 const has = (path) => existsSync(new URL(path, root));
 
-/** Whether a name is one an icon of a pack or of a theme can have: a Material Symbols name (lower case letters, digits and `_`), and `<name>-fill` for the filled one. */
 export const isIconName = (name) => /^[a-z0-9_]+(-fill)?$/.test(name);
 
-/** What is wrong with an icon's SVG file (`file` its path, for the message): one <svg> with a viewBox, with only what
- * draws in it (what cleanSvg keeps; the rest is left out where it is drawn). */
 export function svgProblems(file, svg) {
   const clean = cleanSvg(svg);
   if (!clean || svg.match(/<svg\b/gi).length > 1 || !clean.viewBox)
@@ -48,8 +36,6 @@ const folders = (dir) =>
         .map((e) => e.name)
     : [];
 
-/** The icon packs there are, by id: the system's (packages/editor/icons/<pack>/), those installed from the store (src/icon-packs/<id>/) and those the themes installed bring
- * (src/themes/<theme>/icon-packs/<pack>/, as `<theme>/<pack>`), each a folder with its pack.json. */
 export function installedPacks() {
   const system = folders(`${SYSTEM_PACKS_FOLDER}/`).filter((p) => has(`${SYSTEM_PACKS_FOLDER}/${p}/${ICON_PACK_FILE}`));
   const themes = folders('src/themes/').flatMap((theme) =>
@@ -61,7 +47,6 @@ export function installedPacks() {
   return [...system, ...store, ...themes];
 }
 
-/** A pack's icons as their files' text, by name (its <name>.svg). */
 export function packIcons(id) {
   const dir = `${packFolder(id)}/`;
   const icons = {};
@@ -73,10 +58,6 @@ export function packIcons(id) {
 
 const isText = (x) => typeof x === 'string' && x.trim() !== '';
 
-/** What is wrong with an icon pack (`id`, as installedPacks gives it): its manifest (pack.json: name, author, license;
- * and for each set it takes icons from besides its own, `includes`, its name, author, license, licence file and icons),
- * its licences (LICENSE, and each `includes`' licenseFile), a file that is not an icon by a Material Symbols name, and each
- * icon's SVG (svgProblems). A pack need not have every icon: Material Symbols' own draws the others. */
 export function packProblems(id) {
   const dir = packFolder(id);
   const problems = [];

@@ -1,4 +1,3 @@
-// A blog post on the site, as BlogPosts.tsx, PostList.tsx and PostMeta.tsx draw it (posts.ts), with its image's sizes.
 import { imageOf } from '@morphemecms/cms/src/standard/load';
 import { postPath, type Post } from '@morphemecms/cms/site/content';
 import { altFor } from '@morphemecms/cms/site/images.mjs';

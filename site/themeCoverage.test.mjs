@@ -1,5 +1,3 @@
-// Tests for themeCoverage.mjs.
-// Verifies styledClasses, partOf, partPieces, and themeCoverage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { styledClasses, partOf, partPieces, themeCoverage } from './themeCoverage.mjs';

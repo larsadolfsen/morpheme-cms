@@ -1,35 +1,10 @@
-// The keyboard check's shared parts (WCAG 2.2 AA, owner rule of 19 Nov 2026; plan `docs/superpowers/plans/2026-11-20-0-19-3-keyboard.md`): the Tab walk of one
-// editor screen, and the matching of what it and the flows find against the allowlist `scripts/keyboard-allowlist.json`. `check:keyboard`
-// (scripts/check-keyboard.mjs), the screens units `screens 390` and `screens 1280` (the walk) and `checkKeyboardFlows <width>` (the flows)
-// in scripts/screens/start-screens.mjs all use it, so one rule decides everywhere.
-//
-// A finding is a key of problem, place, selector and viewport: the problem (below), the editor screen (`#settings`) or flow (`flow A`), the node's
-// selector and `phone` or `computer`. An allowlist entry is `{ problem, selector, places, viewports, reason }` and stands for one key per place and
-// viewport (the same shape as scripts/a11y-allowlist.json). The check fails on a finding no entry holds and on an entry that no longer matches a
-// finding, so the list only shrinks.
-//
-// The problems of the Tab walk (WCAG 2.1.2, 2.4.3, 2.4.7, 2.4.11, 3.2.1):
-//   trap          the walk comes back to a stop that is not the first: Tab cycles among a few elements and never comes round.
-//   covered       after the browser has scrolled the focused element into view, another element covers all of it (the element's centre and four
-//                 inset points, `elementsFromPoint`).
-//   invisible     the focused element has no size, is hidden, or lies outside the visible part of a scroll container or frame that holds it.
-//   no-indicator  nothing changes on the element, its ::before / ::after or up to three ancestors between focused and not focused; an
-//                 editable field counts the caret when it is shown.
-//   lost-focus    focus lands on `body` before the walk comes round.
-// The flows add `unreachable` (a step's control can't be reached by keyboard) and `flow-lost-focus` (focus is on `body` after something opens or
-// closes); scripts/keyboard-flows.mjs.
-//
-// The check is the CMS repository's own: the allowlist is keyed to the demo's screens, so a site that installed the package (it ships `scripts/`, so a
-// site's `morpheme check:screens` runs these units) skips it cleanly (`keyboardRuns`, as `scanRuns` of a11y.mjs does).
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { kindOf } from '../lib/accessibility.mjs';
 import { activeTheme } from './theme-statement.mjs';
 
 export const PROBLEMS = ['trap', 'covered', 'invisible', 'no-indicator', 'lost-focus', 'unreachable', 'flow-lost-focus'];
-/** The widths by the name an entry uses (a unit's phone is 390 or 375 px, its computer 1280). */
 export const viewportOf = (width) => (width < 600 ? 'phone' : 'computer');
-/** The most Tab presses a walk makes on one screen. */
 export const MAX_TABS = 150;
 
 /** Whether the check runs where `file` (this module's own path) is: not in a package a site installed (its path has a `node_modules` folder). @param {string} file */
@@ -41,10 +16,8 @@ const ALLOWLIST = new URL('keyboard-allowlist.json', import.meta.url);
 /** The allowlist's entries. @returns {Array<{ problem: string, selector: string, places: string[], viewports: string[], reason: string }>} */
 export const readAllowlist = () => JSON.parse(readFileSync(ALLOWLIST, 'utf8'));
 
-/** A finding's selector without what changes from run to run (the ids React makes). */
 export const cleanSelector = (selector) => selector.replace(/:r[0-9a-z]*:|_r_[0-9a-z]+_/g, 'r*');
 
-/** The keys of the findings `[{ problem, selector }]` of one place. */
 export const keysOf = (findings, place, viewport) =>
   new Set(findings.map((f) => [f.problem, place, cleanSelector(f.selector), viewport].join(SEP)));
 
@@ -71,7 +44,6 @@ export function compare(found, allowed) {
   };
 }
 
-/** The problems, as the messages the checks print. */
 export function problemsOf({ unexpected, stale }) {
   return [
     ...unexpected.map((line) => `keyboard: new problem, not on scripts/keyboard-allowlist.json: ${line}. Fix it; the list only shrinks.`),
@@ -104,13 +76,11 @@ export function entriesOf(keys, reasonOf = () => 'TODO') {
     .sort((a, b) => a.problem.localeCompare(b.problem) || a.selector.localeCompare(b.selector));
 }
 
-/** Appends findings to a file, one key a line (`KEYBOARD_COLLECT`, for writing the allowlist from a run of check:screens). */
 export const collect = (file, keys) => appendFileSync(file, [...keys].map((k) => `${k}\n`).join(''));
 
 /** Checks one place's findings against the allowlist: gives the problems to print, or collects the keys when `KEYBOARD_COLLECT` is set.
  * `matches` says which entries are this place's (the walk of a screen at a width checks its own entries). @returns {string[]} */
 export function judge(findings, place, viewport) {
-  // Every problem of the walk is our code's, so it fails on every theme (the one rule, `kindOf` in lib/accessibility.mjs; none of them is a theme value).
   const found = keysOf(
     findings.filter((f) => kindOf({ criterion: null, rule: f.problem }, activeTheme()) === 'code'),
     place,
@@ -125,14 +95,10 @@ export function judge(findings, place, viewport) {
   return problemsOf(compare(found, allowed));
 }
 
-/** What the page runs while a walk is going: the state, and the probe of the focused stop. Run in the page (they use no variable of this module). */
 async function inPage(action) {
   // eslint-disable-next-line no-undef
   const w = window;
   if (action === 'start') {
-    // No transition or animation: a state that is still moving is measured wrong. A constructed style sheet is not stopped by a Content-Security-Policy.
-    // The screen settles first: the previews (frames) and the lists draw after the screen opens, and what the walk finds would depend on the time it started.
-    // It waits until the number of focusable parts, of frames and of what is in the frames has not changed for four polls.
     const signature = () => {
       let inFrames = 0;
       for (const f of document.querySelectorAll('iframe')) {
@@ -171,11 +137,9 @@ async function inPage(action) {
     return null;
   }
   const kb = w.__kb;
-  // One frame: a part that CSS anchor positioning places is laid out again after the scroll.
   document.body.getBoundingClientRect();
   await new Promise((done) => requestAnimationFrame(done));
 
-  // The focused element, through the frames that hold it (the preview of the header and footer is a frame).
   const frames = [];
   let active = document.activeElement;
   while (active && active.tagName === 'IFRAME') {
@@ -208,7 +172,6 @@ async function inPage(action) {
     for (let n = el, i = 0; n && n.nodeType === 1 && i < 4; n = n.parentElement, i++) chain.unshift(part(n));
     return chain.join(' > ');
   };
-  // A stop inside a frame is named by the frame: its inner stops are one finding for each problem, not one for each link of the page it shows.
   const selector = frames.length ? `${frames.map(selectorOf).join(' >> ')} >> (inside)` : selectorOf(active);
 
   let id = kb.ids.get(active);
@@ -221,14 +184,12 @@ async function inPage(action) {
   const result = { selector, id, repeat, first: id === kb.first, problems: [] };
   if (repeat) return result;
 
-  // Where the element is, in the top window's coordinates (a frame's own scroll and border are added).
   const offset = { x: 0, y: 0 };
   for (const f of frames) {
     const r = f.getBoundingClientRect();
     offset.x += r.left + f.clientLeft;
     offset.y += r.top + f.clientTop;
   }
-  // A control that is hidden but focusable (the radio of a choice tile) shows its focus on the label that holds it.
   let target = active;
   let box = active.getBoundingClientRect();
   if (box.width < 4 || box.height < 4) {
@@ -245,7 +206,6 @@ async function inPage(action) {
   const empty = (q) => q.r - q.l < 1 || q.b - q.t < 1;
   const cut = (q, c) => ({ l: Math.max(q.l, c.l), t: Math.max(q.t, c.t), r: Math.min(q.r, c.r), b: Math.min(q.b, c.b) });
 
-  // What of it can be seen: cut by every scroll container and frame that holds it (up to a fixed ancestor, which its scrollers do not move) and by the window.
   let visible = rect;
   const clipBy = (el, off) => {
     for (let n = el.parentElement; n && n !== el.ownerDocument.documentElement; n = n.parentElement) {
@@ -257,7 +217,6 @@ async function inPage(action) {
       if (s.position === 'fixed') break;
     }
   };
-  // The offsets of each frame level.
   const levels = [];
   {
     let x = 0;
@@ -281,7 +240,6 @@ async function inPage(action) {
     });
     clipBy(f, levels[i]);
   });
-  // The window is not a cut: the browser scrolls the focused element into view (Tab), and one it can't scroll to is not this check's problem.
 
   const hidden = view.visibility === 'hidden' || view.display === 'none' || win.getComputedStyle(active).visibility === 'hidden';
   result.detail = JSON.stringify({ rect, visible, hidden, vw: innerWidth, vh: innerHeight, scrollY: Math.round(scrollY) });
@@ -294,7 +252,6 @@ async function inPage(action) {
   )
     result.problems.push('invisible');
   else if (view.pointerEvents !== 'none') {
-    // Covered: the topmost element at the centre and at four inset points of what is on the screen is another element, at every one of them.
     const seen = cut(visible, { l: 0, t: 0, r: innerWidth, b: innerHeight });
     const w4 = Math.min(4, (seen.r - seen.l) / 4);
     const h4 = Math.min(4, (seen.b - seen.t) / 4);
@@ -315,7 +272,6 @@ async function inPage(action) {
     if (covered) result.problems.push('covered');
   }
 
-  // The indicator: what changes on the element, its pseudo-elements and up to three ancestors between focused and not focused.
   const editable =
     (active.tagName === 'TEXTAREA' ||
       (active.tagName === 'INPUT' && /^(text|search|email|url|tel|password|number|date|datetime-local|time)$/.test(active.type))) &&
@@ -381,7 +337,6 @@ export async function walk(page) {
     await page.keyboard.press('Tab');
     const r = await page.evaluate(inPage, 'probe');
     if (r.none) {
-      // Tab from the last stop leaves the page and comes back to the first one: a body once is the walk's end; a body that is not followed by the first stop is lost focus.
       if (stops === 0) break;
       lost = previous;
       continue;

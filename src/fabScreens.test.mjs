@@ -1,4 +1,3 @@
-// Tests for src/fabScreens.ts: the start screen's FAB menu and the create actions of a list. Run: node --test src/fabScreens.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { START_FAB, listFab } from './fabScreens.ts';

@@ -1,5 +1,3 @@
-// Tests for worker/app-problems.js: GET /api/apps/problems with a fake ASSETS binding and sign-in check.
-// No Cloudflare needed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { handleAppProblems, PROBLEMS_PATH } from './app-problems.js';

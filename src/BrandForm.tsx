@@ -1,6 +1,3 @@
-// "Business" › "Logo and favicon" (#company/logo): a new logo (the mark by the site's name) and a new icon (the browser
-// tab, Google and the editor's app icon), made from an image the owner picks (brand.ts), in the site's colours
-// ("Colors"). Both are saved together in one commit with "Save changes".
 import { useEffect, useState } from 'react';
 import { ConflictError, type RepoFile } from './github';
 import FormFrame from './FormFrame';
@@ -19,12 +16,10 @@ const svgUrl = (text: string) => URL.createObjectURL(new Blob([text], { type: 'i
 export default function BrandForm({ env }: { env: Env }) {
   const notify = env.notify;
   const [loaded, setLoaded] = useState<Record<string, RepoFile> | null>(null);
-  // The files to save, by path, and what the previews show.
   const [changes, setChanges] = useState<Record<string, string | Uint8Array>>({});
   const [logo, setLogo] = useState<{ url: string; image: Image | null }>({ url: '/logo.svg', image: null });
   const [icon, setIcon] = useState('/editor/icon-192.png');
   const [saving, setSaving] = useState(false);
-  // Drawing the icons takes a moment.
   const [drawing, setDrawing] = useState(false);
   const dirty = Object.keys(changes).length > 0;
 
@@ -35,7 +30,6 @@ export default function BrandForm({ env }: { env: Env }) {
       .catch((e) => notify({ text: t.company.brand.notLoaded((e as Error).message), error: true }));
   }, []);
 
-  // Asks for an image and opens it; null if none was picked or it cannot be used.
   async function pick(): Promise<Image | null> {
     const file = await pickImage();
     if (!file) return null;
@@ -73,7 +67,6 @@ export default function BrandForm({ env }: { env: Env }) {
     }
   }
 
-  // The icon from the logo: the new one if one was picked, else the one on the site.
   async function iconFromLogo() {
     const image =
       logo.image ??
@@ -85,8 +78,6 @@ export default function BrandForm({ env }: { env: Env }) {
   }
 
   async function save() {
-    // Without the files on the site (still loading, or it failed), their ids are unknown, and the save
-    // would be refused as a new file where one exists.
     if (!loaded) return notify({ text: t.company.brand.notLoadedYet, error: true });
     const paths = Object.keys(changes);
     const message = siteT.company.commit.brand(LOGO in changes, FAVICON in changes);

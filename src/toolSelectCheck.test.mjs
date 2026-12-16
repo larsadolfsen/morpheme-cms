@@ -1,7 +1,3 @@
-// A select fed by an app's tool (`optionsFrom`, src/apps.ts) keeps no options of its own, so fieldProblem (src/check.ts) must not
-// call a saved value "not an option". check.ts imports `@site/*` and extensionless files, so it is read as text, as
-// fieldProblem.test.mjs does; the other checks (required, kind, form) stay in place.
-// Run: node --test src/toolSelectCheck.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';

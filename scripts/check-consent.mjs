@@ -1,8 +1,3 @@
-// Checks the consent log (packages/editor/worker/consent.js): the Worker's own code with D1 played by Node's SQLite (node:sqlite) and
-// GitHub's answer about a sign-in played here. An answer from the site's own page is kept with the build's commit;
-// one from another site, with a wrong consent id or with a category the banner does not have is not; only someone
-// who can save the site reads, saves as CSV or deletes them; the hourly clean-up deletes those older than two years,
-// and without the binding nothing is kept. Nothing goes to GitHub or Cloudflare. Run: npm run check:worker
 import { DatabaseSync } from 'node:sqlite';
 import { workerModules } from './worker-modules.mjs';
 
@@ -11,7 +6,6 @@ const [{ forgetOldConsents, handleConsent, KEEP_DAYS }] = await workerModules('c
 const problems = [];
 const expect = (ok, what) => ok || problems.push(what);
 
-/** D1, as much of it as the Worker uses, on an SQLite database in memory. */
 function d1() {
   const db = new DatabaseSync(':memory:');
   const statement = (sql, args = []) => ({
@@ -23,7 +17,6 @@ function d1() {
   return { db, prepare: (sql) => statement(sql), batch: async (list) => Promise.all(list.map((s) => s.run())) };
 }
 
-// GitHub: the token "editor" may save the site, "guest" may only read it.
 globalThis.fetch = async (url, init) => {
   const token = init?.headers?.authorization?.replace('Bearer ', '');
   if (!String(url).startsWith('https://api.github.com/')) return new Response(null, { status: 404 });
@@ -49,7 +42,6 @@ const editor = (token, path = '', init = {}) =>
 const store = d1();
 const env = { CONSENT: store, ASSETS };
 
-// What a visitor sends.
 const sent = async (body, origin) => (await handleConsent(visitor(body, origin), env)).status;
 expect((await sent({ id: ID, choices: { statistics: true, marketing: false } })) === 204, 'et svar fra sitet blev ikke gemt');
 expect((await sent({ id: OTHER, choices: { statistics: false } })) === 204, 'et andet svar fra sitet blev ikke gemt');
@@ -69,7 +61,6 @@ expect(
   'der blev gemt mere end svaret',
 );
 
-// Who reads them.
 expect((await handleConsent(editor('guest'), env)).status === 403, 'someone who cannot save the site could read the consents');
 expect((await handleConsent(editor('nobody'), env)).status === 403, 'someone without a login could read the consents');
 const listed = await (await handleConsent(editor('editor'), env)).json();
@@ -78,7 +69,6 @@ expect(listed.entries.find((e) => e.id === ID)?.choices.statistics === true, 'li
 const found = await (await handleConsent(editor('editor', `?q=${ID.slice(0, 8)}`), env)).json();
 expect(found.entries.length === 1 && found.entries[0].id === ID, 'the search for an id did not find only that id');
 
-// As a file.
 const file = await handleConsent(editor('editor', '?format=csv'), env);
 const lines = (await file.text()).trim().split('\r\n');
 expect(file.headers.get('content-disposition')?.startsWith('attachment'), 'CSV-filen hentes ikke som en fil');
@@ -89,7 +79,6 @@ expect(
 expect(lines[0] === '"id","at","statistics","marketing","version"', `the CSV file's first line is ${lines[0]}`);
 expect(lines.length === 3, `CSV-filen har ${lines.length - 1} svar, ikke 2`);
 
-// Deleted, when a visitor asks.
 const removed = await handleConsent(editor('editor', '', { method: 'DELETE', body: JSON.stringify({ id: OTHER }) }), env);
 expect((await removed.json()).deleted === 1, 'svaret blev ikke slettet');
 expect(
@@ -97,23 +86,18 @@ expect(
   'en, der ikke kan gemme sitet, kunne slette et svar',
 );
 
-// Those older than two years are deleted each hour; the others stay.
 const old = new Date(Date.now() - (KEEP_DAYS + 1) * 24 * 60 * 60 * 1000).toISOString();
 store.db.prepare('INSERT INTO consents (id, at, choices, version) VALUES (?, ?, ?, ?)').run(OTHER, old, '{"statistics":true}', COMMIT);
 await forgetOldConsents(env);
 const left = store.db.prepare('SELECT id FROM consents').all();
 expect(left.length === 1 && left[0].id === ID, `efter oprydningen er der ${left.length} svar, ikke kun det nye`);
 
-// Without the binding (a preview of a branch) nothing is kept, and the editor is told so.
 const none = { ASSETS };
 expect((await handleConsent(visitor({ id: ID, choices: { statistics: true } }), none)).status === 204, 'et svar uden D1 gav en fejl');
 expect((await handleConsent(editor('editor'), none)).status === 503, 'editoren fik ikke at vide, at der ikke gemmes samtykker');
 await forgetOldConsents(none);
 
-// The table setup is never shared while pending: an earlier request that never settles must not block a later one.
-// Each case loads its own copy of the Worker's code, because the Worker keeps whether the table exists in the module.
 {
-  /** A D1 whose create-table batch acts as `plan` says, in turn ('hang', 'fail', else done); `seen.creates` counts them. */
   const planned = (plan) => {
     const fake = d1();
     const seen = { creates: 0 };
@@ -138,7 +122,7 @@ await forgetOldConsents(none);
 
   const [hangs] = await workerModules('consent.js');
   const hung = planned(['hang']);
-  void answer(hangs, hung); // the first request: its create never settles
+  void answer(hangs, hung);
   const later = await answer(hangs, hung);
   expect(later === 'done', `a later answer was ${later} when the first call's creation hung`);
   expect(hung.seen.creates === 2, `det senere svar oprettede tabellen ${hung.seen.creates - 1} gange, ikke 1`);

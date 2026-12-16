@@ -1,12 +1,3 @@
-// Contract 8's public import list (docs/superpowers/specs/2026-11-25-public-imports-contract-8-design.md): a theme or an app imports from `@morphemecms/cms` only the
-// specifiers of `lib/public-imports.mjs`, which 0.21.1's import map is made from. This check reads `theme/**`, `src/themes/*/**` and `src/apps/*/**` of each site folder
-// with esbuild's parser (TypeScript 7 has no JavaScript API; `import` and `export … from`, `import()`, `require()`, `import.meta.glob`; an `.astro` file's frontmatter and `<script>`), and says
-//   outside   a `@morphemecms/cms` specifier the list does not allow, with its file, line and the nearest allowed one,
-//   virtual   a `virtual:*` import,
-//   sandbox   a hook or after-build step that imports anything but its own folder, `@app/self` and the three modules of lib/app-contract.md, "Imports",
-//   docs      the "Public imports" section of lib/app-contract.md differing from the lib file.
-// `--report` prints it and never fails; without it the run fails on any of them (contract 8).
-// Run: npm run check:imports [-- --report] [--site <folder>]… (default: the working directory, then the demo and the starter). Tested in scripts/check-imports.test.mjs.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +39,6 @@ function astroCode(text) {
   return parts;
 }
 
-/** The specifiers esbuild finds in code (its metafile lists every import record, with every path left external): `import`, `export … from`, `import()` and `require()`. */
 function esbuildSpecifiers(code, loader) {
   try {
     const r = buildSync({
@@ -74,7 +64,6 @@ export function specifiers(text, file) {
   const out = [];
   for (const [first, code] of parts) {
     const found = esbuildSpecifiers(code, loader) ?? [];
-    // `import.meta.glob('…')` and its array form are not import records: read their string literals.
     for (const m of code.matchAll(/import\.meta\.glob(?:Eager)?\(\s*(\[[^\]]*\]|(['"`])[^'"`]*\2)/g))
       for (const q of m[1].matchAll(/(['"`])([^'"`]*)\1/g)) found.push(q[2]);
     const lines = code.split('\n');
@@ -121,7 +110,6 @@ export function problemsOf(dir, kind, rel = dir) {
       const at = { file: `${rel}/${name}`.replace(/^\.\//, ''), line, spec };
       if (spec.startsWith('virtual:')) found.push({ kind: 'virtual', ...at });
       else if (sandboxed) {
-        // A hook or after-build step: its own folder, `@app/self` and the three modules, nothing else.
         if (!(spec.startsWith('.') || spec === '@app/self' || SANDBOX_IMPORTS.includes(stripQuery(spec))))
           found.push({ kind: 'sandbox', ...at });
       } else if ((spec === CMS || spec.startsWith(CMS + '/')) && !publicImportOf(spec))

@@ -1,5 +1,3 @@
-// Tests for src/storeFetch.ts: the time limit for store requests and the signal that stops them.
-// Run: node --test packages/editor/src/storeFetch.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { timedFetch, STORE_TIMEOUT_MS } from './storeFetch.ts';
@@ -20,8 +18,6 @@ test('passes the request on', async () => {
 });
 
 test('stops a request that hangs', { timeout: 1000 }, async () => {
-  // AbortSignal.timeout's timer does not keep Node running, so the hung request holds a timer of its own until the
-  // abort: else Node sees nothing left to wait for and ends the run, cancelling this test and the ones after it.
   const f = (url, init) =>
     new Promise((_, reject) => {
       const alive = setTimeout(() => {}, 10_000);

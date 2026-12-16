@@ -1,5 +1,3 @@
-// Tests for src/partChange.ts: the text of a part's save, with or without the value its `changedTo` gives.
-// Run: node --test src/partChange.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { partChange } from './partChange.ts';

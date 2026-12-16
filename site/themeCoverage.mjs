@@ -1,7 +1,3 @@
-// Which parts of Material a theme styles with its own rules (site/themeParts.mjs lists the parts). Pure functions on
-// CSS text, no file access. Exposes styledClasses, partOf, partPieces, themeCoverage. Uses postcss and
-// postcss-selector-parser.
-
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 
@@ -17,24 +13,20 @@ export function styledClasses(themeCss) {
   const root = postcss.parse(themeCss);
 
   root.walkRules((rule) => {
-    // Skip if inside @layer
     let node = rule.parent;
     while (node) {
       if (node.type === 'atrule' && node.name === 'layer') {
-        return; // Stop walking this rule
+        return;
       }
       node = node.parent;
     }
 
-    // Skip if no non-custom property declarations
     const hasNormalDecl = rule.nodes.some((n) => n.type === 'decl' && !n.prop.startsWith('--'));
     if (!hasNormalDecl) return;
 
-    // Extract subject classes
     rule.selectors.forEach((selector) => {
       selectorParser((selectors) => {
         selectors.each((sel) => {
-          // Find subject compound: nodes after last combinator
           let lastCombinatorIdx = -1;
           sel.nodes.forEach((n, i) => {
             if (n.type === 'combinator') {
@@ -58,7 +50,6 @@ export function styledClasses(themeCss) {
                 });
               }
             } else if (compound.type === 'pseudo') {
-              // Skip :not, :has, etc.
             } else if (compound.nodes) {
               compound.nodes.forEach((n) => extractFromCompound(n));
             }

@@ -1,8 +1,3 @@
-// After the build: how many pages and posts each keyword links from (packages/editor/site/autolinks.mjs gives its links
-// data-link="auto"), in dist/editor/links.json, for "Keywords" under "Internal links" in the editor (Keywords.tsx):
-// { enabled, maxPerPage, words: { "<word in lower case>": { href, pages } } } (`enabled` and `maxPerPage`: the settings of the links, which the editor's
-// Preview links the text with, pagePreview.tsx), counted in the built pages, without the new versions under
-// /new/ and the editor. A keyword without links is not in it.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPreview } from '@morphemecms/cms/site/noindex.mjs';

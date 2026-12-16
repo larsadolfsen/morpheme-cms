@@ -1,4 +1,3 @@
-// Tests for src/busyAction.mjs: only the pressed button is busy, and not while a dialog waits. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { busyFor } from './busyAction.mjs';

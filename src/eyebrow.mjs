@@ -1,6 +1,3 @@
-// A label in the editor (lib/eyebrow.mjs: its HTML): the node `eyebrow`, one line of plain text on any top-level line, read
-// from its line of HTML (remarkSiteBlocks in markdown.mjs) and written back as it; Enter in it goes to the next line
-// (eyebrowKeymap). Exposes eyebrowSchema and eyebrowKeymap. Depends on Milkdown and src/eyebrowState.mjs.
 import { $nodeSchema, $useKeymap } from '@milkdown/kit/utils';
 import { EYEBROW_CLASS, eyebrowHtml } from '../lib/eyebrow.mjs';
 import { enterInLabel } from './eyebrowState.mjs';
@@ -11,7 +8,6 @@ export const eyebrowSchema = $nodeSchema('eyebrow', () => ({
   content: 'text*',
   marks: '',
   defining: true,
-  // Before a paragraph's own rule.
   parseDOM: [{ tag: `p.${EYEBROW_CLASS}`, priority: 60 }],
   toDOM: () => ['p', { class: EYEBROW_CLASS }, 0],
   parseMarkdown: {
@@ -30,7 +26,6 @@ export const eyebrowSchema = $nodeSchema('eyebrow', () => ({
   },
 }));
 
-// Before the text's own Enter (priority 50), which would split the label into two lines.
 export const eyebrowKeymap = $useKeymap('eyebrow', {
   EnterInLabel: { shortcuts: 'Enter', priority: 100, command: () => enterInLabel },
 });

@@ -1,17 +1,3 @@
-// "Redirects" under Content (#seo/redirects): two rows with how many
-// each has, each opening a screen of its own.
-// "All redirects" (#seo/redirects/all): every address of a page the site sends on elsewhere
-// (redirectData.ts), by address, with where it sends to, and search. Tapping one opens a sheet where
-// where it sends to can be changed, or the redirect deleted; the FAB adds a new one (in the editor's own,
-// src/data/redirects.json). Each save is one commit, and none sends on through another afterwards
-// (flatten): a redirect to an address that is sent on goes straight to where that ends, and those
-// that went on through a deleted one go on to where it sent them.
-// "Not found" (#seo/redirects/not-found): the addresses visitors came to that do not exist (notFound.ts), most visits
-// first. Tapping one opens the same sheet, to send it on to a page (then it is off that list) or take
-// it off the list. One that has become a page or sends on since is not shown. Over each list, as over
-// the lists under "Content", the search, the order (kept in this browser; by address under the first
-// letter) and, over the redirects, the funnel that shows only those to one page or post, picked as a
-// chip. The Save and Delete buttons show the loading indicator while their save runs (Forget does not).
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { addressOf, escape, REDIRECTS } from './addresses';
 import { ask } from './ask';
@@ -53,8 +39,6 @@ import { useSelection } from './useSelection';
 import SelectionBar from './SelectionBar';
 import { Icon, materialIcon } from './icon';
 
-// An address as typed, as one: "/ny-side/", "/" for the front page, a #part kept, the site's own
-// domain left out; a link to another site as it is. '' when nothing is typed.
 function targetOf(typed: string): string {
   const text = typed.trim();
   if (!text) return '';
@@ -65,19 +49,13 @@ function targetOf(typed: string): string {
   return base && part ? `${base}#${part}` : base;
 }
 
-// What the owner edits in the sheet: the redirect's address (only for a new one) and where it sends to;
-// missing: the address visitors came to that does not exist, which it sends on.
 type Editing = { from: string; to: string; isNew: boolean; missing?: Missing };
 
 export type Tab = 'redirects' | 'missing';
 
-// Where each list opens, under "Redirects".
 export const TAB_ROUTES: Record<Tab, string> = { redirects: 'seo/redirects/all', missing: 'seo/redirects/not-found' };
-/** Where "Redirects" opens, under "Search engine optimization". */
 export const REDIRECTS_ROUTE = 'seo/redirects';
 
-// The orders of each list: the redirects by their address or by the page they send to, the addresses
-// that do not exist by the visits, the last visit or the address. Kept in this browser, each its own.
 type Sort = 'az' | 'za' | 'page' | 'visits' | 'last';
 const SORTS: Record<Tab, Sort[]> = { redirects: ['az', 'za', 'page'], missing: ['visits', 'last', 'az', 'za'] };
 const sortKey = (tab: Tab) => `editor-sort-${tab === 'redirects' ? 'redirects' : 'not-found'}`;
@@ -90,10 +68,8 @@ function savedSort(tab: Tab): Sort {
   return SORTS[tab][0];
 }
 
-// An address without its slashes, for the order by address.
 const bare = (path: string) => path.replace(/^\/+|\/+$/g, '');
 
-// tab: the list that is open; without it, "Redirects" with the rows that open them.
 export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
   const [files, setFiles] = useState<RepoFile[] | null>(null);
   const [problem, setProblem] = useState('');
@@ -108,8 +84,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
   const [query, setQuery] = useKept('redirects-search', '');
   const q = query.trim().toLowerCase();
   const name = (to: string) => whatIsAt(to, env.relations);
-  // The pages and posts the redirects send to (not an image or another site), by their names as in the
-  // lists, under "Pages" and "Blog posts": the funnel shows only those to one.
   const [page, setPage] = useState('');
   const pathOf = (to: string) => to.split('#')[0];
   const named = [
@@ -136,9 +110,7 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
   const shown = entries
     .filter((e) => (!q || `${e.from} ${e.to} ${name(e.to)}`.toLowerCase().includes(q)) && (!shownPage || pathOf(e.to) === shownPage))
     .sort((a, b) => (sort === 'page' ? byText(name(a.to), name(b.to)) || byText(bare(a.from), bare(b.from)) : byFrom(a.from, b.from)));
-  // By address under the first letter (headed, from HEADINGS_FROM); by page in one list.
   const groups = sort === 'page' ? [{ key: null, items: shown }] : headed(shown, (e) => letterOf(bare(e.from)));
-  // undefined while it loads; null when the site does not keep them.
   const [missing, setMissing] = useState<Missing[] | null>();
   const [missingProblem, setMissingProblem] = useState('');
   useEffect(() => {
@@ -150,11 +122,8 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
 
   const dialog = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
-  // Which store is running (null: none). Only the button that started it shows busy; all three stay disabled.
   const [running, setRunning] = useState<'save' | 'delete' | null>(null);
   const saving = running !== null;
-  // From medium (600 dp) a redirect is in the pane beside the page (owner, 15 Nov 2026: settings are a pane, not a dialog), below it the sheet
-  // from the bottom; taken when it opens and kept while it is open.
   const [inPane, setInPane] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -165,7 +134,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
     setInPane(wide);
     if (!wide) dialog.current?.showModal();
   };
-  // The sheet or the pane goes.
   const closeSheet = async () => {
     if (inPane) {
       await pane.close();
@@ -174,7 +142,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
     } else dialog.current?.close();
   };
 
-  // Saves the redirects as they are after a change, in one commit, none through another.
   async function store(next: AllRedirects, message: string, change: string, kind: 'save' | 'delete'): Promise<boolean> {
     const flat = flatten(next);
     if (typeof flat === 'string') {
@@ -189,7 +156,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       const oids = await env.commit(message, changes, change);
       const saved = changes.map((c) => ({ path: c.path, oid: oids[c.path], text: String(c.content) }));
       setFiles((was) => [...(was ?? []).filter((f) => !saved.some((s) => s.path === f.path)), ...saved]);
-      // The editor's own redirects are among the app's files too.
       const own = saved.find((f) => f.path === REDIRECTS);
       if (own) env.onSaved(own);
       env.notify({ text: savedText(change), kind: 'saved' });
@@ -202,21 +168,17 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
     }
   }
 
-  // The addresses of the pages and posts: a redirect from one would hide it.
   const pages = [...env.relations.pages, ...env.relations.fixed].map((o) => o.value);
   const posts = env.relations.blog.map((o) => `/${o.value}/`);
 
-  // The addresses that still do not exist: not a page or a post now, and not sent on.
   const look = useMemo(() => (all ? lookup(all) : null), [all]);
   const stillMissing = (missing ?? []).filter((m) => look && !pages.includes(m.path) && !posts.includes(m.path) && !look(m.path));
   const shownMissing = stillMissing
     .filter((m) => !q || `${m.path} ${m.from}`.toLowerCase().includes(q))
     .sort((a, b) => (sort === 'visits' ? b.count - a.count : sort === 'last' ? b.last.localeCompare(a.last) : byFrom(a.path, b.path)));
-  // By address under the first letter; by visits or the last visit in one list.
   const missingGroups =
     sort === 'az' || sort === 'za' ? headed(shownMissing, (m) => letterOf(bare(m.path))) : [{ key: null, items: shownMissing }];
 
-  // Takes addresses off the list of those that do not exist.
   async function forget(paths: string[]): Promise<boolean> {
     try {
       await env.notFound.forget(paths);
@@ -245,7 +207,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       'save',
     );
     if (!done) return;
-    // Sent on: no longer an address that does not exist.
     if (editing.missing) await forget([from]);
     void closeSheet();
   }
@@ -255,7 +216,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
     const via = entries.filter((e) => e.from !== from && e.to.split('#')[0] === from).length;
     const sure = await ask(t.redirects.deleteAsk(from, via), t.common.delete, true);
     if (!sure) return;
-    // First straight to where it ends, so those that went on through it keep going there.
     const flat = flatten(all);
     if (typeof flat === 'string') return env.notify({ text: flat, error: true });
     const change = t.app.changes.deleted(t.app.changes.redirect(from));
@@ -269,13 +229,11 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
     }
   }
 
-  // The redirects selected (a press and hold on a phone, Space or the box on hover on a computer), deleted in one commit.
   const selection = useSelection({ order: shown.map((e) => e.from), enabled: tab === 'redirects' && !!files, spaceStarts: true });
   async function removeSelected() {
     if (!all || !selection.count) return;
     const froms = selection.keys;
     if (!(await ask(t.redirects.deleteManyAsk(froms.length), t.common.delete, true))) return;
-    // First straight to where each ends, so those that went on through a deleted one keep going there.
     const flat = flatten(all);
     if (typeof flat === 'string') return env.notify({ text: flat, error: true });
     const next = froms.reduce((acc, from) => setRedirect(acc, from, null), flat);
@@ -306,7 +264,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
       </Screen>
     );
   }
-  // What a redirect has: what it is for an address that was not found, the addresses, and the buttons.
   const redirectFields = editing && (
     <>
       {m && (
@@ -469,7 +426,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
               missingGroups.map((g) => (
                 <Group key={g.key ?? 'all'} title={g.key ?? undefined}>
                   {g.items.map((m) => (
-                    // The address and how often it was asked for: under each other on a phone, side by side on a computer.
                     <ListItem
                       key={m.path}
                       onClick={() => open({ from: m.path, to: '', isNew: true, missing: m })}
@@ -492,7 +448,6 @@ export default function Redirects({ env, tab }: { env: Env; tab?: Tab }) {
           groups.map((g) => (
             <Group key={g.key ?? 'all'} title={g.key ?? undefined}>
               {g.items.map((e) => (
-                // The address and where it sends to: under each other on a phone, side by side on a computer.
                 <ListItem
                   key={e.from}
                   {...selection.row(e.from)}

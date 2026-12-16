@@ -1,7 +1,3 @@
-// The buttons of a "Buttons" block, and the shared ones (shared.ts): where each goes (a page, or where
-// the site's config says, `buttonTargets`, named in the site's language), its text, kind and icon. A target that
-// picks something (`pick`: a promotion to open) has a field for it, offering what is shown on the page being edited,
-// and is offered only while there is something to pick there.
 import { config } from '@site/config';
 import { siteText, t } from '../../i18n';
 import { iconOptions } from '../../icon';
@@ -10,10 +6,8 @@ import type { BlockData } from '../../blocks';
 import type { ButtonTargetName } from '../site';
 import { blockButtonKinds } from '../view';
 
-/** A button as the field writes it; `open`: what a target that picks something has picked (a promotion's file name). */
 export type Button = { label?: string; to?: string; href?: string; open?: string; kind?: string; icon?: string };
 
-/** Where the buttons can go besides a page (the site's config). */
 export const targets: ButtonTargetName[] = config.buttonTargets ?? [];
 
 export const buttonList: Field = {
@@ -85,8 +79,6 @@ export const buttonList: Field = {
   ],
 };
 
-/** A button's text: its own, or its target's (the site's data: BlockData.site.buttons), what it opens (the choice
- * picked, Option.text: a promotion's) or its page's name, with what comes after it (the phone number). */
 export const textOf = (b: Button, data: BlockData) => {
   const own = b.label?.trim();
   if (b.to === 'page') return own || data.site.pages.find((p) => p.path === b.href)?.title || b.href || '';

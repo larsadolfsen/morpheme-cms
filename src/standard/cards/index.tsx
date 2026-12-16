@@ -1,10 +1,3 @@
-// "Cards", a standard block: a heading and cards. The media at the top is one choice for the whole block (`media`: an icon, an image or a
-// video, or none; the first card sets it), so the cards stay aligned. Each card has a headline, a subhead under it, a text and, as Material 3
-// has it, either one link (a card with a page is one primary action: the whole card, and no buttons) or buttons (the action area, with no
-// fixed maximum). The cards' design (`design`: outlined, filled or elevated) and, for filled, its colour (`color`: Material's container
-// roles) are for all of them; the shared text of the link at the bottom ("Blocks" › "Cards", shared.ts). How it looks is the theme's
-// (packages/editor/theme/blocks/cards/View.tsx with LinkCards.tsx); what it shows: view.ts, and load.ts on the site. Cards from before
-// (`design` text, icon or image, `background`, `kind`, a `media` on each card) are read as these (FORMER in lib/blocks.mjs).
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
@@ -19,9 +12,6 @@ export default defineBlock({
   icon: materialIcon('cards'),
   hint: t.blocks.cards.hint,
   edit: { to: 'blocks/cards', text: t.blocks.cards.edit },
-  // Typed in place (InlineCards.tsx): the headline, the subhead and the text where they stand; the media is picked from its slots (the first
-  // card's has the block's one media choice), the page and the buttons on the card itself (its action row), the design and colour in the block's (Edit).
-  // No sheet of the card: the block's settings (Edit) hold only what applies to every card.
   inline: {
     item: 'items',
     fields: ['title', 'subhead', 'text'],
@@ -40,7 +30,6 @@ export default defineBlock({
     },
   },
   fields: [
-    // Material 3's three cards; outlined is the empty choice (the cards from before there was a choice).
     {
       name: 'design',
       label: t.blocks.cards.design,
@@ -52,7 +41,6 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    // A filled card is Material's surface container until another container is picked.
     {
       name: 'color',
       label: t.blocks.cards.color,
@@ -66,7 +54,6 @@ export default defineBlock({
         { label: t.blocks.cards.colorTertiary, value: 'tertiary' },
       ],
     },
-    // The media area at the top of every card: one choice for the block.
     {
       name: 'media',
       label: t.blocks.cards.media,
@@ -80,7 +67,6 @@ export default defineBlock({
         { label: t.blocks.cards.mediaVideo, value: 'video', icon: materialIcon('videocam') },
       ],
     },
-    // One aspect ratio for every card's image (no Original: the cards stay aligned); 3:2 is today's look.
     {
       name: 'ratio',
       label: t.blocks.cards.ratio,
@@ -98,7 +84,6 @@ export default defineBlock({
       summary: 'title',
       required: true,
       fields: [
-        // The color comes first, so it is chosen before the icons below it.
         { ...iconColorField, only: { field: 'media', is: ['icon'] } },
         {
           name: 'icon',
@@ -125,12 +110,8 @@ export default defineBlock({
           only: { field: 'media', is: ['video'] },
         },
         { name: 'title', label: t.blocks.cards.title, type: 'string', required: true },
-        // The one small line under the headline, as Material 3 has it (a byline, a date or a place is written here).
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
-        // Optional: a card can be its headline alone (a card made from Steps without texts, or from a one-column Table).
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
-        // A card with a page is one link (the whole card, as Material 3's primary action); a video is played, so it has none, and a card with
-        // buttons has none either (a link inside a link is not valid): the hint says why it is gone.
         {
           name: 'href',
           label: t.blocks.cards.href,
@@ -139,7 +120,6 @@ export default defineBlock({
           hint: t.blocks.cards.hrefHint,
           only: { field: 'media', is: ['video'], not: true, and: { field: 'buttons', is: [''] } },
         },
-        // The action area: only on a card that is not a link, no fixed maximum.
         {
           ...buttonList,
           name: 'buttons',
@@ -148,8 +128,6 @@ export default defineBlock({
           hint: t.blocks.cards.buttonsHint,
           only: { field: 'href', is: [''], loose: true },
         },
-        // One optional line between the text and the buttons (the shared Divider, full width): only on a card with buttons. The value is kept when the card
-        // has no buttons any more (or is converted to a type without them) and comes back with them.
         {
           name: 'divider',
           label: t.blocks.cards.divider,

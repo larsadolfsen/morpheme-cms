@@ -1,7 +1,3 @@
-// "Morpheme" (#morpheme), under "Settings": the CMS version the site runs, the notes of its minor line (from the
-// package itself, bundledNotes.ts), a newer one with its notes, why it is not taken by itself, and an update's progress (all as text; only the update button is a control), and the site's connection to the
-// Morpheme store (MorphemeConnection) as its last group. Exposes CMS_ROUTE and the page. Depends on cmsView.mjs, bundledNotes.ts,
-// ReleaseNotes (the notes as an article), MorphemeConnection and the Worker's /api/cms.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Screen from './Screen';
 import { MorphemeConnection } from './MorphemeConnection';
@@ -36,14 +32,12 @@ type View = {
 };
 type Status = object;
 
-/** The Worker's error code in words; any other answer says what status it was. */
 function errorText(code: unknown, status: number, version = '') {
   if (code === 'not-set-up') return t.cms.noToken;
   if (code === 'waiting') return t.cms.waiting(version);
   return t.app.githubAnswered(status);
 }
 
-/** The Worker's answer (GET /api/cms) as the page shows it, or why it could not be read. */
 async function readStatus(): Promise<Status> {
   const res = await fetch('/api/cms', { cache: 'no-store' });
   const json = await res.json().catch(() => ({}));
@@ -51,7 +45,6 @@ async function readStatus(): Promise<Status> {
   return json;
 }
 
-/** Why the newer version is not installed: it did not build (or not in time, or could not be saved), the website as it was. */
 const failedText = (failed: NonNullable<View['failed']>) =>
   failed.reason === 'cannot-merge'
     ? t.cms.failedMerge(failed.version)
@@ -59,7 +52,6 @@ const failedText = (failed: NonNullable<View['failed']>) =>
       ? t.cms.failedBuild(failed.version)
       : t.cms.failedNoAnswer(failed.version);
 
-/** The build's page on GitHub, as a text link under a failed or stuck update. */
 const BuildLink = ({ href, version }: { href: string | null; version: string }) =>
   href ? (
     <ArrowLink href={href} target="_blank" rel="noreferrer">
@@ -67,7 +59,6 @@ const BuildLink = ({ href, version }: { href: string | null; version: string }) 
     </ArrowLink>
   ) : null;
 
-/** A line of the status text, with its icon only where the icon means something (a warning, an update). */
 function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boolean; children: ReactNode }) {
   return (
     <ul className={`${segmentedListClass} mo-editor-status-line`} data-error={error || undefined}>
@@ -76,7 +67,6 @@ function StatusLine({ icon: Glyph, error, children }: { icon?: Icon; error?: boo
   );
 }
 
-/** What the update does now (waiting, done, undone, stuck) and when: text, there is nothing to tap. */
 function UpdateStatus({ update }: { update: NonNullable<View['update']> }) {
   const bad = update.state === 'undone' || update.state === 'stuck';
   return (
@@ -127,7 +117,6 @@ export default function CmsPage() {
     }
   }
 
-  // The running minor line's versions; the older lines are on pages of their own (EarlierVersions).
   const yourLine = runningNotes.filter((entry) => minorOf(entry.version) === runningLine);
   return (
     <Screen title={t.common.parts.morpheme} back={backFrom(CMS_ROUTE)}>

@@ -1,4 +1,3 @@
-// Every block offered under Insert has a category (its `group`), and every category has its name in both languages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -19,7 +18,7 @@ test('there are a few categories', () => {
 });
 
 test('the sheet shows basic blocks first, then the blocks that bring their own content, then developer', () => {
-  assert.deepEqual(groups, ['cards', 'lists', 'banners', 'buttons', 'media', 'content', 'developer']);
+  assert.deepEqual(groups, ['cards', 'lists', 'buttons', 'media', 'content', 'developer']);
 });
 
 test('every standard block has a category', () => {
@@ -33,7 +32,7 @@ test('the image and HTML blocks have a category', () => {
 });
 
 test('every category is named in each language, and each block has a short description', () => {
-  for (const lang of ['en-US', 'da-DK']) {
+  for (const lang of ['en-US']) {
     const names = read(`../i18n/${lang}/blockSettings.ts`).match(/groups: \{([^}]*)\}/)[1];
     for (const g of groups) assert.match(names, new RegExp(`\\b${g}: '[^']+'`), `${lang}: ${g}`);
     const hints = [...read(`../i18n/${lang}/blocks.ts`).matchAll(/^ {4}hint: '([^']*)',$/gm)].map((m) => m[1]);

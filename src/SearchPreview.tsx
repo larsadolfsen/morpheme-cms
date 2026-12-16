@@ -1,5 +1,3 @@
-// How a page looks as a Google result, on a phone or a computer (tabs): the site's name and address, the title and the description.
-// Exposes SearchPreview. Depends on googleResult.mjs (the address line, the bold keyword), TabRow and TabPanel in ui.tsx, shortDate (when.ts) and i18n.
 import { useId, useState } from 'react';
 import { boldParts, searchCrumbs } from './googleResult.mjs';
 import { TabPanel, TabRow } from './ui';
@@ -9,13 +7,6 @@ import { Icon } from './icon';
 
 type Device = 'mobile' | 'desktop';
 
-/** How a page looks in Google's results, drawn as Google draws one, in Google's own colours (--google-* in editor.css,
- * light and dark with the editor): a ringed circle with the site's first letter, the site's name over the address line
- * (https:// first) and a menu icon, the title in blue and the description, with a post's `date` before it and the
- * `keyword` in bold in the description. Tabs switch between a phone (opens first: the title cut off after two lines, the
- * description after three, at most 360 px wide between two 8 px bands, the menu icon at the right edge) and a computer
- * (one line of title, two of description, at most 600 px wide, Google's results column, the menu icon after the
- * address). `path`: the page's address on the site. `keyword`: the page's primary keyword, if it has one. */
 export function SearchPreview({
   domain,
   path,

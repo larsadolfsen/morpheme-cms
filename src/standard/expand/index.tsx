@@ -1,7 +1,3 @@
-// "Expandable list", a standard block: rows that fold out (closed to begin with), each with a heading, an icon before it, a text and a page it
-// links to after the text; one open at a time (`only`) and an optional text button under the last row. It is the "Segmented list" from before
-// (and the "Accordion": FORMER in lib/blocks.mjs), with the `design` of every list: the rows on the page (default) or each on its own surface
-// (`card`). How it looks is the theme's (packages/editor/theme/blocks/expand/View.tsx; what it shows: view.ts, and load.ts on the site).
 import { defineBlock } from '../../blocks';
 import { t } from '../../i18n';
 import { columnsField } from '../columns';
@@ -17,9 +13,6 @@ export default defineBlock({
   icon: materialIcon('expand'),
   nameOf: (p) => nameWith(t.blocks.expand.label, p),
   hint: t.blocks.expand.hint,
-  // Typed in place as the List is (InlineList.tsx, which InlineExpand.tsx hands over to): the heading and text where they stand, the icon in a slot,
-  // the page and the row's button in the row's sheet, which the link slot and the toolbar's Link open. Edit keeps the block's own settings (Only one
-  // open, Rows, Max rows, the text button).
   inline: { ...listInline({ buttons: true }), blockSettings: true },
   fields: [
     ...rowsFromFields,
@@ -43,8 +36,6 @@ export default defineBlock({
       default: true,
       missing: true,
     },
-    // The rows are questions and answers: they are in the page's structured data too, as an FAQPage (theme/layouts/PageLayout.astro), which search engines can
-    // show under the page. Their texts are Markdown (bold, italic, links and lists), as the answers of the FAQ list were.
     {
       name: 'faq',
       label: t.blocks.expand.faq,

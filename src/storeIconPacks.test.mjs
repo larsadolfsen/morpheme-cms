@@ -1,4 +1,3 @@
-// The catalog's icon packs (catalogIconPacks): the ones written to a contract the editor reads, texts in its language.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validIconPack } from '../lib/storeEntries.mjs';

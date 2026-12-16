@@ -1,13 +1,7 @@
-// The person's dashboard from the site's Worker (GET /api/dashboard, worker/dashboard.js), and which of its placements
-// there is a widget for. Exposes loadDashboard, saveDashboard (PUT, with DashboardSaveError) and placementsOf. Only dashboard.mjs and types
-// are imported, so this file runs under node --test.
 import { defaultDashboard, validDashboard } from './dashboard.mjs';
 import type { StoredDashboard, Placement } from './dashboard.mjs';
 import type { WidgetDefinition } from './widgets';
 
-/** The dashboard to show: the stored one, or the default when none is stored. A Worker without the NOT_FOUND store
- * (503 'no-storage', such as a preview of a branch) also gives the default: nothing can be saved there, so every visit
- * starts from it. Any other failure throws. `ask` and `newId` are the browser's fetch and crypto.randomUUID by default. */
 export async function loadDashboard(
   ask: typeof fetch = (input, init) => fetch(input, init),
   newId: () => string = () => crypto.randomUUID(),
@@ -24,8 +18,6 @@ export async function loadDashboard(
   return dashboard;
 }
 
-/** The placements whose widget exists in `widgets`, in order, each with its definition; unknown ones (an app no longer
- * installed) are skipped. */
 export function placementsOf(
   dashboard: StoredDashboard,
   widgets: Map<string, WidgetDefinition>,
@@ -36,8 +28,6 @@ export function placementsOf(
   });
 }
 
-/** Why a save failed: `no-storage` (the site's Worker has no NOT_FOUND store, as in a preview of a branch), `invalid` (the Worker does not accept the
- * layout), `too-big`, or `failed` (anything else, a network error too, with `status` 0). */
 export class DashboardSaveError extends Error {
   kind: 'no-storage' | 'invalid' | 'too-big' | 'failed';
   status: number;
@@ -49,7 +39,6 @@ export class DashboardSaveError extends Error {
   }
 }
 
-/** Saves the person's dashboard (PUT /api/dashboard). Resolves on any 2xx; else throws a DashboardSaveError. */
 export async function saveDashboard(dashboard: StoredDashboard, ask: typeof fetch = (input, init) => fetch(input, init)): Promise<void> {
   let res: Response;
   try {

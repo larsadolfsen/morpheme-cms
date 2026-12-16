@@ -1,7 +1,3 @@
-// Checks the site's pop-up in a browser (theme/components/Popup.astro): when it opens by itself the focus is on its first control, the Close
-// button, and not on the dialog's container, where a keyboard user would see no ring and have no place to start (owner, 21 Nov 2026,
-// docs/material-deviations.md K3; the editor's dialogs keep the rule that no control has the focus on open). Also: a scroll the keyboard makes
-// (Tab) never opens it. Run on the built site: npm run build, then `cd .morpheme/demo/site && node ../../../scripts/check-popup-focus.mjs`.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -9,7 +5,6 @@ import { serveBuilt } from './built-site.mjs';
 
 const DIST = resolve(process.cwd(), process.argv[2] ?? 'dist');
 
-// A page of the built site that has a pop-up that opens by itself on scroll.
 function findPage(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);

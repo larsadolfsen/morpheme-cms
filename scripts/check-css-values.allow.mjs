@@ -1,5 +1,3 @@
-// Where a literal corner or type value is right, and why. Same shape as check-colors.allow.mjs:
-// the file, the line's text and the reason. Keep it small: a new entry is reviewed.
 export const allow = [
   {
     file: /^src\/editor-settings\.css$/,
@@ -66,7 +64,7 @@ export const allow = [
     file: /editor\.css$/,
     line: /font-size|line-height|letter-spacing/,
     reason:
-      "the editor's page preview draws the site's own headings and texts at the sizes of the components' classes (docs/editor.md); they move together with the site's blocks",
+      "the editor's page preview draws the site's own headings and texts at the sizes of the components' classes (.claude/skills/editor/SKILL.md); they move together with the site's blocks",
   },
   {
     file: /^src\/.*\.tsx$/,

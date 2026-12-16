@@ -65,6 +65,10 @@ A site's colors come from one source color, chosen in the editor. The values bel
 | `--mo-sys-color-tertiary-fixed`             | Add-ons › Add-on tertiary colors  | `#fbd7fc`                                                                                                                   | `#fbd7fc`                                                                                                                   |
 | `--mo-sys-color-tertiary-fixed-dim`         | Add-ons › Add-on tertiary colors  | `#debcdf`                                                                                                                   | `#debcdf`                                                                                                                   |
 
+## Browser interface
+
+The browser's own bars take the site's colors. The site writes two `theme-color` meta elements, one for `prefers-color-scheme: light` with the `surface` color of the light scheme and one for dark with the `surface` of the dark scheme, and updates both when a visitor changes the color scheme.
+
 ## Read more
 
 - [Design tokens](../foundations/design-tokens.md), for how each `--mo-` token is named

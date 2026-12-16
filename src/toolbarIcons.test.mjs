@@ -1,4 +1,3 @@
-// The text toolbar's icons: one colour rule from the theme's icon button tokens and one icon provider (Phosphor).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +7,6 @@ const editor = read('./MarkdownEditor.tsx');
 const css = read('./editor.css');
 const ui = read('./ui.tsx');
 
-// The rules of the bar, up to the next block of rules that is not theirs.
 const toolbarCss = css
   .split('\n\n')
   .filter((block) => /mo-editor-tools|mo-toolbar__menu-button/.test(block.replace(/\/\*[\s\S]*?\*\//g, '')))
@@ -33,7 +31,6 @@ test('a tool with a menu rests in the same colour as the other tools, not the te
 
 test('every icon of the text toolbar is a Material Symbols file, or one of the text sizes drawn on its grid', () => {
   const imports = [...editor.matchAll(/^import \w+ from '([^']+\.svg\?raw)';/gm)].map((m) => m[1]);
-  // Settings and edit icons are Material Symbols from meaningIcons.ts (one icon per meaning), not raw imports here.
   assert.ok(imports.length >= 5);
   for (const file of imports) {
     assert.match(

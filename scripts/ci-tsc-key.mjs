@@ -1,13 +1,7 @@
-// The key of the kept `tsc` build info (.morpheme/tsc/types.tsbuildinfo, npm run check:types; the job `static` of .github/workflows/check.yml): the
-// hash, by lib/outputKey.mjs, of what tsc's build info cannot see change by itself: TypeScript's version, the compiler options (tsconfig.types.json),
-// the lock file (the types of every dependency) and the Node major. The info itself holds the hash of every source file it read, so tsc finds a
-// changed source file on its own; a changed key means a cold run. A cold run and a warm one give the same result. Run: node scripts/ci-tsc-key.mjs  (prints key=<hex>)
-// Building block 1 of docs/superpowers/plans/2026-11-18-build-and-check-speed.md.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { outputKey } from '../lib/outputKey.mjs';
 
-/** Files that decide what tsc reads or how: change one and the kept info is not used. */
 export const TSC_INPUTS = ['tsconfig.types.json', 'package.json', 'package-lock.json'];
 
 /**

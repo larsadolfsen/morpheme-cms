@@ -1,9 +1,3 @@
-// What "Blog posts" shows (its view, drawn by the theme's View.tsx): its heading, its design (a list, or the newest
-// large over the list), its posts (each one's page, title, description, image, date and reading time), how many it
-// shows and whether they are picked at random on each visit (then all it picks from are there), and "All posts"
-// (where it goes and what it says; none when it shows all). In the editor (viewOf) the posts as the site picks them
-// (postsOf: random ones are the newest, and `note` says how many it picks from; of all, the first ones, and `more` says
-// how many more there are, so the card stays short); on the site: load.ts.
 import type { BlockData } from '../../blocks';
 import { siteT } from '../../i18n';
 import { shownImage, type Image, type ViewOf } from '../view';
@@ -30,10 +24,8 @@ export type PostsView = ColumnsView & {
   more?: string;
 };
 
-/** Its design: the newest large, or a list (also one from before there was a choice). */
 export const designOf = (props: Record<string, unknown>): PostsView['design'] => (props.design === 'featured' ? 'featured' : 'list');
 
-/** A post as the editor has it, only drawn. */
 export const shownPost = (p: BlockData['site']['posts'][number]): PostView => ({
   href: '',
   title: p.title,
@@ -44,7 +36,6 @@ export const shownPost = (p: BlockData['site']['posts'][number]): PostView => ({
   minutes: p.minutes,
 });
 
-/** How many of all the posts the editor draws. */
 const SHOWN = 5;
 
 export const viewOf: ViewOf<PostsView> = (props, data) => {

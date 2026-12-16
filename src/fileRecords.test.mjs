@@ -1,4 +1,3 @@
-// Tests for src/fileRecords.mjs. Run: node --test packages/editor/src/fileRecords.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -21,7 +20,6 @@ const G = '/images/uploads/2026/10/galaxy.webp';
 /** A stored record as read from the repo. @param {string} path @param {{ src: string; categories: string[]; removed: string[] }} record */
 const stored = (path, record) => ({ path, oid: 'o1', record });
 
-/** A random source that gives 0 eight times, then 0.99 eight times. */
 const zeroThenNines = () => {
   let n = 0;
   return () => (n++ < 8 ? 0 : 0.99);
@@ -129,7 +127,6 @@ test('writeRecords changes nothing when there is no record and the lists are emp
 test('writeRecords gives two new file addresses two different ids', () => {
   const a = { src: S, categories: ['seo'], removed: [] };
   const b = { src: G, categories: ['seo'], removed: [] };
-  // A constant 0 would give the same id again and loop forever, so the second id draws 0.99 values.
   const changes = writeRecords(
     [],
     F,

@@ -9,6 +9,7 @@ What a navigation rail's markup and keys do for people who use a screen reader, 
 - **Modal rail:** the focus starts on the first destination, stays in the rail, and goes back to the menu button when it closes. Escape closes it
 - **Levels:** when a level opens, the focus moves to its first destination, and the back arrow's name says where it leads, like "Back to Main menu". A destination that opens a level says so in its name, like "Dinner, with sub-pages"
 - **Text size:** labels stay whole at up to twice the text size
+- **Forced colors:** under `forced-colors: active`, the selected destination shows with `Highlight`, since the active indicator's color is gone, and its icons use `ButtonText` and keep a focus ring in `Highlight`
 
 ## Keep it when you extend it
 

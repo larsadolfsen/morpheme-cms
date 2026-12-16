@@ -1,7 +1,3 @@
-// How the text's one bar moves when its context changes (MarkdownEditor.tsx; docs/superpowers/specs/2026-11-13-contextual-toolbar-row-design.md, section 4).
-// A context is '' (nothing: only the main tools), 'text' (the cursor is in the text) or 'block:<name>' (a block typed in place is active).
-// Exposes barSlideKind(from, to). No browser.
-
 /**
  * What the bar does when its context goes from `from` to `to`:
  * 'enter' the contextual tools slide in from the left and push the main tools right (the first entry from nothing),

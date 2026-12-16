@@ -1,5 +1,3 @@
-// A plain list draws no line between its rows in Material: every line is the divider's (--mo-comp-divider-color and -thickness, M3's md.comp.divider),
-// a list that asks for dividers (inset, middle-inset) draws it, and Material takes the colour off a plain list's and a List - Expand's lines (dividers.css).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,7 +15,7 @@ test('Material gives a plain list and a List - Expand no line', () => {
 
 test('a plain list and a list that asks for dividers draw the divider', () => {
   assert.ok(listCss.includes(`.mo-list > li + li {\n    ${line}`));
-  const inset = listCss.slice(listCss.indexOf('.mo-list__dividers-middle-inset):not(.mo-list__segmented) > li + li::before'));
+  const inset = listCss.slice(listCss.indexOf('.mo-list__dividers-middle-inset):not(.mo-is-segmented) > li + li::before'));
   assert.ok(inset.includes(line));
   assert.doesNotMatch(listCss, /comp-list-divider|comp-list-expand-divider/);
 });
