@@ -1,3 +1,5 @@
+import { factsOf } from '../../../lib/itemFacts.mjs';
+import { siteLocale } from '../../i18n';
 import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
@@ -34,6 +36,9 @@ export type CardsView = {
   items: LinkCard[];
 };
 
+const secondaryLine = (card: LinkCardProps) =>
+  [card.subhead, ...factsOf(card.itemType, card.itemData, siteLocale)].filter(Boolean).join(' · ');
+
 export type LinkCardProps = {
   icon?: string;
   iconColor?: string;
@@ -44,6 +49,8 @@ export type LinkCardProps = {
   subhead?: string;
   text?: string;
   href?: string;
+  itemType?: string;
+  itemData?: Record<string, any>;
   buttons?: Button[];
   divider?: boolean;
 };
@@ -75,7 +82,7 @@ export const cardsOf = (
       ...(media === 'image' && card.image ? { image: imageOfCard(card, blockRatio, how.image), ratio: blockRatio } : {}),
       ...(video ? { video } : {}),
       title: card.title,
-      ...(card.subhead ? { subhead: card.subhead } : {}),
+      ...(secondaryLine(card) ? { subhead: secondaryLine(card) } : {}),
       text: card.text ?? '',
       ...(media !== 'video' && card.href ? { href: card.href } : {}),
       buttons,
