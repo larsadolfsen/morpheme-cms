@@ -40,5 +40,5 @@ test('an SVG in public, a theme or an app that holds a script or an event handle
     'src/apps/shop/blocks/badge.svg',
     'src/themes/venus/art/hero.svg',
   ]);
-  assert.match(problems[0], /<script>/);
+  assert.ok(problems[0].includes('<script>'));
 });
