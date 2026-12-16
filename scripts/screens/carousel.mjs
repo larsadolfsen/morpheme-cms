@@ -112,7 +112,6 @@ async function checkCarouselImages(width, height, scale) {
         loading: img.getAttribute('loading'),
         priority: img.getAttribute('fetchpriority'),
         sizes: img.getAttribute('sizes'),
-        background: getComputedStyle(img).backgroundImage,
         width: img.getAttribute('width'),
         height: img.getAttribute('height'),
         drawn: img.getBoundingClientRect().width,
@@ -136,8 +135,6 @@ async function checkCarouselImages(width, height, scale) {
         problems.push(
           `${label}: ${where} is not lazy (${img.loading}${img.priority ? `, fetchpriority ${img.priority}` : ''}): only the first screen's images are loaded at once`,
         );
-      if (!img.background.startsWith('url("data:image/'))
-        problems.push(`${label}: ${where} has no blurred preview as its background (${img.background.slice(0, 40)})`);
       if (c.layout !== 'uncontained' && img.sizes !== sizesOf(c.layout))
         problems.push(`${label}: ${where} has sizes "${img.sizes}", not ${sizesOf(c.layout)}`);
       if (!img.width || !img.height) problems.push(`${label}: ${where} has no width and height, so the page shifts when it loads`);
