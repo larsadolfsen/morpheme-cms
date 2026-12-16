@@ -75,7 +75,7 @@
 }
 /* A section on Primary, Secondary or Tertiary is painted with M3's container of that colour, and what is in it takes the pair M3 prints for it
    (docs/superpowers/specs/2026-11-21-section-colours-m3-roles-design.md): the section's own surface is the container, and text, secondary text and icons
-   are its on-colour. Everything else (outline, accents, a card's or a field's own surface roles) stays as on the page. The blocks' aliases and
+   are its on-colour. Accents and the surface containers are the container's too (the accent is its on-colour, the containers are the container tinted towards its on-colour), because a container can be as bright in dark mode as in light mode (Material 3's 2025 colors), where the page's accent and containers would not be read on it. Outline stays as on the page. The blocks' aliases and
    the parts' variables, which are resolved where they are declared, are declared again on the section's parts (the selector heads of the token
    files), so every part takes these roles. */
 :where(.mo-text-section).mo-is-primary > *,
@@ -83,18 +83,83 @@
   --mo-sys-color-surface: var(--mo-sys-color-primary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-container);
+  --mo-sys-color-surface-container-lowest: var(--mo-sys-color-primary-container);
+  --mo-sys-color-surface-container-low: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-primary-container) 4%,
+    var(--mo-sys-color-primary-container)
+  );
+  --mo-sys-color-surface-container: color-mix(in srgb, var(--mo-sys-color-on-primary-container) 8%, var(--mo-sys-color-primary-container));
+  --mo-sys-color-surface-container-high: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-primary-container) 12%,
+    var(--mo-sys-color-primary-container)
+  );
+  --mo-sys-color-surface-container-highest: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-primary-container) 16%,
+    var(--mo-sys-color-primary-container)
+  );
 }
 :where(.mo-text-section).mo-is-secondary > *,
 .mo-editor-text .ProseMirror > [data-section-color='secondary'] {
   --mo-sys-color-surface: var(--mo-sys-color-secondary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-container);
+  --mo-sys-color-surface-container-lowest: var(--mo-sys-color-secondary-container);
+  --mo-sys-color-surface-container-low: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-secondary-container) 4%,
+    var(--mo-sys-color-secondary-container)
+  );
+  --mo-sys-color-surface-container: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-secondary-container) 8%,
+    var(--mo-sys-color-secondary-container)
+  );
+  --mo-sys-color-surface-container-high: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-secondary-container) 12%,
+    var(--mo-sys-color-secondary-container)
+  );
+  --mo-sys-color-surface-container-highest: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-secondary-container) 16%,
+    var(--mo-sys-color-secondary-container)
+  );
 }
 :where(.mo-text-section).mo-is-tertiary > *,
 .mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
   --mo-sys-color-surface: var(--mo-sys-color-tertiary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-container);
+  --mo-sys-color-surface-container-lowest: var(--mo-sys-color-tertiary-container);
+  --mo-sys-color-surface-container-low: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-tertiary-container) 4%,
+    var(--mo-sys-color-tertiary-container)
+  );
+  --mo-sys-color-surface-container: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-tertiary-container) 8%,
+    var(--mo-sys-color-tertiary-container)
+  );
+  --mo-sys-color-surface-container-high: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-tertiary-container) 12%,
+    var(--mo-sys-color-tertiary-container)
+  );
+  --mo-sys-color-surface-container-highest: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-tertiary-container) 16%,
+    var(--mo-sys-color-tertiary-container)
+  );
 }
 /* The focus ring on a section colour is the container's on-colour, like the text (M3 prints the ring as `secondary`, which on a container is the
    wrong pair). A rule of its own: the head above declares the ring on the same parts and, in the editor, is more specific than the rules above; a

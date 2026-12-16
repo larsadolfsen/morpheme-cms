@@ -97,6 +97,16 @@
   border-block-start-color: var(--mo-sys-color-primary);
   border-block-start-width: 2px;
 }
+/* The line under a focused section on a colour is the next section's line, in the focused section's own on-colour, as the line above it is. */
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary']::before {
+  border-block-start-color: var(--mo-sys-color-on-primary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary']::before {
+  border-block-start-color: var(--mo-sys-color-on-secondary-container);
+}
+.mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='tertiary']::before {
+  border-block-start-color: var(--mo-sys-color-on-tertiary-container);
+}
 .mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
   position: relative;
 }
