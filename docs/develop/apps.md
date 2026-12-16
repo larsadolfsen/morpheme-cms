@@ -176,7 +176,9 @@ Blocks that aren't Material 3 components and that most sites don't need are apps
 A block changes a theme's token for its own elements by setting it on the class of its outer element. The build scopes the rule to the app's blocks, so no other block changes.
 
 - **Where:** on the block's own class, never on `:root`, `html`, or `body`, which the check refuses
-- **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so a change of theme still flows through. A value is never a hard-coded color, length, or duration
+- **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
+- **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
+- **A missing token:** define your own custom property in the block's CSS and point it at a system or reference token. The build names it `--mo-app-<id>-<name>`
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css
