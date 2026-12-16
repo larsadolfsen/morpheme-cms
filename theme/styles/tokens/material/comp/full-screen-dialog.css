@@ -2,6 +2,7 @@
 
 :root,
 :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) > *,
+:is(.mo-block-cards, .mo-block-carousel).mo-is-colored :is(.mo-block-cards__card, .mo-block-carousel__card),
 /* The editor's text: the parts of a section on a colour are the text's own top-level nodes, which get the same swap. */
 .mo-editor-text .ProseMirror > :is([data-section-color]:not(:where([data-section-color='surface'])), [data-section-picture]:not([data-section-color])) {
   /* The full-screen dialog (m3.material.io/components/dialogs/specs, Dialog - Full screen; scripts/m3-tokens/md.comp.full-screen-dialog.json): a surface

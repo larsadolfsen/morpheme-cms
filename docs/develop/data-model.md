@@ -177,7 +177,7 @@ A container color always comes with its content color, the pair Material 3 guara
 
 - **Readable:** each pair is at least 4.5:1 in light and dark, at every contrast level
 - **Roles only:** a color is never mixed or tinted from two roles. A card on a colored section is its own pair, or a surface pair
-- **Cards in a section:** a section on a color other than a surface keeps the page's surface pair for the cards inside it, so their text stays readable. A card whose surface pair equals the section's color has no visible edge, so give that card a color of its own
+- **Cards in a section:** a section on a color other than a surface keeps the page's surface pair for the cards inside it, so their text stays readable. A filled card with a color of its own keeps that pair in any section, and its buttons, icons and links read on it. A card whose color equals its section's has no visible edge, so give it another
 
 ### References
 

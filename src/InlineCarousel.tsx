@@ -141,7 +141,7 @@ export default function InlineCarousel({
     return () => removeEventListener('resize', read);
   }, [layout, items.length, widest]);
   const type: CardKind = cardKinds.find((k) => k === props.design) ?? 'outlined';
-  const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color}` : undefined;
+  const colored = type === 'filled' && props.color ? `mo-block-carousel__${props.color} mo-is-colored` : undefined;
   const more = String(sharedIn(data.site, 'carousel', shared.values).more);
   const patch = (i: number, p: Item) =>
     onChange({

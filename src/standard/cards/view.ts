@@ -4,6 +4,7 @@ import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';
 import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
+import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
 import type { Image, ViewOf } from '../view';
 import { textOf, type Button } from '../buttons/fields';
@@ -105,7 +106,7 @@ export const shownCards = (items: LinkCardProps[], data: BlockData, media?: unkn
 
 export const viewOf: ViewOf<CardsView> = (props, data) => ({
   design: props.design || undefined,
-  color: props.design === 'filled' ? props.color || undefined : undefined,
+  color: props.design === 'filled' ? containerColorOf(props.color) : undefined,
   more: sharedIn(data.site, 'cards', shared.values).more,
   items: shownCards(props.items ?? [], data, props.media, ratioProp(props)),
 });

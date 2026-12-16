@@ -2,6 +2,7 @@ import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
+import { containerColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../buttons/fields';
 import { FORMATS } from '../../../lib/crop.mjs';
@@ -44,19 +45,7 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    {
-      name: 'color',
-      label: t.blocks.cards.color,
-      type: 'select',
-      segments: true,
-      only: { field: 'design', is: ['filled'] },
-      options: [
-        { label: t.blocks.cards.colorSurface, value: '' },
-        { label: t.blocks.cards.colorPrimary, value: 'primary' },
-        { label: t.blocks.cards.colorSecondary, value: 'secondary' },
-        { label: t.blocks.cards.colorTertiary, value: 'tertiary' },
-      ],
-    },
+    containerColorField,
     {
       name: 'media',
       label: t.blocks.cards.media,

@@ -99,7 +99,7 @@
 }
 /* The line under a focused section on a colour is the next section's line, in the focused section's own on-colour, as the line above it is. */
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='primary']::before {
-  border-block-start-color: var(--mo-sys-color-on-primary);
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-focus-below='secondary']::before {
   border-block-start-color: var(--mo-sys-color-on-secondary);
@@ -144,7 +144,7 @@
   border-block-start-color: var(--mo-sys-color-on-tertiary-fixed);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-part='start'][data-section-focus][data-section-color='primary']::before {
-  border-block-start-color: var(--mo-sys-color-on-primary);
+  border-block-start-color: var(--mo-comp-block-page-on-primary);
 }
 .mo-editor-text .ProseMirror:focus-visible > [data-section-bottom] {
   position: relative;
@@ -345,8 +345,8 @@
 }
 
 .mo-editor-text .ProseMirror > [data-section-color='primary'] {
-  --mo-sys-section-fill: var(--mo-sys-color-primary);
-  --mo-sys-section-on: var(--mo-sys-color-on-primary);
+  --mo-sys-section-fill: var(--mo-comp-block-page-primary);
+  --mo-sys-section-on: var(--mo-comp-block-page-on-primary);
 }
 
 .mo-editor-text .ProseMirror > [data-section-color='secondary'] {

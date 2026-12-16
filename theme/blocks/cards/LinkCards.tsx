@@ -94,7 +94,7 @@ export default function LinkCards({
   className?: string;
 }) {
   const type: CardKind = cardKinds.find((k) => k === design) ?? 'outlined';
-  const colored = type === 'filled' && color ? `mo-block-cards__${color}` : undefined;
+  const colored = type === 'filled' && color ? `mo-block-cards__${color} mo-is-colored` : undefined;
   const cardOf = (card: LinkCard) => {
     const parts = {
       kind: type,

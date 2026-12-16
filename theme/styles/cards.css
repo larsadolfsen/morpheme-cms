@@ -395,16 +395,7 @@
     line-height: var(--mo-sys-typescale-body-medium-line-height, 1.25rem);
     color: var(--mo-comp-block-muted);
   }
-  .mo-block-cards__primary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-primary-container, var(--mo-comp-block-on-primary));
-  }
-  .mo-block-cards__secondary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-secondary-container, var(--mo-comp-block-on-secondary));
-  }
-  .mo-block-cards__tertiary .mo-block-cards__card {
-    color: var(--mo-sys-color-on-tertiary-container, var(--mo-comp-block-on-tertiary));
-  }
-  :is(.mo-block-cards__primary, .mo-block-cards__secondary, .mo-block-cards__tertiary)
+  .mo-block-cards.mo-is-colored
     :is(.mo-block-cards__card-icon, .mo-block-cards__card-text, .mo-block-cards__card-subhead, .mo-block-cards__card-more) {
     color: inherit;
   }
