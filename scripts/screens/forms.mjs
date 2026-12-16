@@ -430,19 +430,19 @@ async function checkDanger(width, height) {
     if (await page.getByRole('button', { name: /^Discard/ }).count()) problems.push(`${label}: a Discard shows with nothing changed`);
     await page.locator('.ProseMirror p').first().click();
     await page.keyboard.type(' more');
-    const bar = page.locator('.mo-editor-save-bar');
-    await bar.waitFor({ timeout: 10_000 });
+    const bar = page.locator('.mo-editor-screen-bar-actions');
+    await bar.getByRole('button', { name: /^Save/ }).waitFor({ timeout: 10_000 });
     const kinds = await bar
       .getByRole('button')
       .evaluateAll((els) =>
         els.map(
           (e) =>
-            `${e.textContent.trim()}:${[...e.classList].find((c) => /^mo-is-(filled|tonal|outlined|text)$/.test(c))?.replace('mo-is-', '') ?? 'filled'}`,
+            `${e.getAttribute('aria-label') ?? e.textContent.trim()}:${[...e.classList].find((c) => /^mo-is-(filled|tonal|outlined|standard)$/.test(c))?.replace('mo-is-', '') ?? 'filled'}`,
         ),
       );
     const save = kinds.find((k) => /^Save/.test(k));
-    if (!save || (!save.endsWith(':outlined') && kinds.some((k) => /^Publish/.test(k))))
-      problems.push(`${label}: Save is not outlined (${kinds.join(', ')})`);
+    if (!save || (!save.endsWith(':standard') && kinds.some((k) => /^Publish/.test(k))))
+      problems.push(`${label}: Save is not a standard icon button next to Publish (${kinds.join(', ')})`);
     if (kinds.some((k) => /^Discard/.test(k))) problems.push(`${label}: the bar still has Discard (${kinds.join(', ')})`);
     const publish = kinds.find((k) => /^Publish/.test(k));
     if (publish && !publish.endsWith(':filled')) problems.push(`${label}: Publish is not filled (${publish})`);

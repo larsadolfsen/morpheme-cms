@@ -1,8 +1,8 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { PreviewIcon, materialIcon } from './icon';
+import { materialIcon } from './icon';
 import Screen, { type Back } from './Screen';
 import { ScreenHidden } from './screenHidden';
-import { ActionSheet, Button, Group, IconLink, LoadingIndicator, type TabChoice, ListItem } from './ui';
+import { ActionSheet, Button, Group, IconButton, IconLink, LoadingIndicator, type TabChoice, ListItem } from './ui';
 import { hasUnsaved, setUnsaved } from './deploy';
 import { useBuildState } from './buildState';
 import { askToNotify } from './notificationData';
@@ -35,7 +35,6 @@ type Props<T extends string> = {
   saving: boolean;
   deleting?: boolean;
   onSave: () => Promise<unknown>;
-  onPreview?: () => void;
   onDelete?: () => void;
   deleteLabel?: string;
   saveLabel?: string;
@@ -168,7 +167,6 @@ export default function FormFrame<T extends string>({
   saving,
   deleting,
   onSave,
-  onPreview,
   onDelete,
   deleteLabel,
   saveLabel,
@@ -208,7 +206,37 @@ export default function FormFrame<T extends string>({
       drawer={drawer}
       tabs={tabs}
       back={back && { guard: leaveTo, ...back }}
-      actions={actions}
+      actions={
+        <>
+          {actions}
+          {(dirty || saving) && (
+            <IconButton
+              icon={materialIcon('save')}
+              label={saveLabel ?? t.common.saveChanges}
+              kind={publish?.label || publishing ? 'standard' : 'filled'}
+              disabled={saving}
+              busy={saving && !deleting}
+              onClick={() => {
+                askToNotify();
+                void onSave();
+              }}
+            />
+          )}
+          {(publish?.label || publishing) && (
+            <IconButton
+              icon={materialIcon('publish')}
+              label={publish?.label ?? lastPublishLabel.current ?? ''}
+              kind="filled"
+              disabled={saving}
+              busy={publishing}
+              onClick={() => {
+                askToNotify();
+                void publish?.onPublish();
+              }}
+            />
+          )}
+        </>
+      }
       pageActions={
         pageActions || view ? (
           <>
@@ -236,47 +264,6 @@ export default function FormFrame<T extends string>({
             </div>
           )}
         </div>
-      )}
-      {!hidden && (dirty || saving || publish?.label || publishing) && (
-        <ActionSheet label={t.common.saveChanges} className="mo-editor-save-bar">
-          <div className="mo-editor-form-actions">
-            {onPreview && (
-              <Button
-                kind="outlined"
-                icon={PreviewIcon}
-                onClick={onPreview}
-                className={publish?.label ? 'mo-editor-hide-on-phone' : undefined}
-              >
-                {t.preview.button}
-              </Button>
-            )}
-            {(dirty || saving) && (
-              <Button
-                kind={publish?.label ? 'outlined' : 'filled'}
-                disabled={saving}
-                busy={saving && !deleting}
-                onClick={() => {
-                  askToNotify();
-                  void onSave();
-                }}
-              >
-                {saveLabel ?? t.common.saveChanges}
-              </Button>
-            )}
-            {(publish?.label || publishing) && (
-              <Button
-                disabled={saving}
-                busy={publishing}
-                onClick={() => {
-                  askToNotify();
-                  void publish?.onPublish();
-                }}
-              >
-                {publish?.label ?? lastPublishLabel.current}
-              </Button>
-            )}
-          </div>
-        </ActionSheet>
       )}
     </Screen>
   );

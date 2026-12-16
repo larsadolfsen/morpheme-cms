@@ -1150,7 +1150,6 @@ function Form({
             saving={saving || deleting}
             deleting={deleting}
             onSave={() => save()}
-            onPreview={showPreview}
             saveLabel={t.forms.versions.saveDraft}
             tabs={
               coreSwitch && waiting && !isNew
