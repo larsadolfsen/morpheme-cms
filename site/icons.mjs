@@ -29,6 +29,31 @@ export function svgProblems(file, svg) {
   return [];
 }
 
+const checkedElsewhere = (path) => path.endsWith(`/${THEME_PACKS_FOLDER}`) || /^src\/themes\/[^/]+\/icons$/.test(path);
+
+/** What is wrong with the other SVG files of a site: its public folder and the folders of its themes and apps (icon packs and a theme's icons have their own checks). @param {URL} [base] */
+export function svgFileProblems(base = root) {
+  const problems = [];
+  const walk = (dir) => {
+    if (!existsSync(new URL(dir, base))) return;
+    for (const entry of readdirSync(new URL(dir, base), { withFileTypes: true })) {
+      const file = `${dir}${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!checkedElsewhere(file) && entry.name !== 'node_modules') walk(`${file}/`);
+      } else if (entry.name.endsWith('.svg')) {
+        const clean = cleanSvg(readFileSync(new URL(file, base), 'utf8'), { style: true });
+        if (!clean) problems.push(`${file}: an SVG file is one well-formed <svg> and nothing else.`);
+        else if (clean.removed.length)
+          problems.push(
+            `${file}: ${clean.removed.join(', ')} doesn't draw. An SVG file holds only drawing: no scripts, event handlers (on…) or anything fetched from outside.`,
+          );
+      }
+    }
+  };
+  for (const dir of ['public/', 'src/themes/', 'src/apps/']) walk(dir);
+  return problems;
+}
+
 const folders = (dir) =>
   has(dir)
     ? readdirSync(new URL(dir, root), { withFileTypes: true })
