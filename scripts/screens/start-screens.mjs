@@ -1286,15 +1286,42 @@ async function checkBuildProgress(width, outcome) {
   await page.keyboard.press('End');
   await page.keyboard.type(' saved for the progress');
   await page.getByRole('button', { name: enForms.versions.publish, exact: true }).click();
-  const failed = page.locator('.mo-snackbar', { hasText: text.notLive });
+  const bar = page.locator('.mo-top-app-bar > [role="progressbar"]');
+  await bar
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(async () => {
+      problems.push(
+        `${label}: no progress bar on the top bar after Save (commits ${commitsSeen}; ${await page.evaluate(() => document.body.innerText.slice(0, 300))})`,
+      );
+    });
+  if (!(await bar.count())) return page.close();
+  const shown = await bar.first().evaluate((el) => ({
+    name: el.getAttribute('aria-label'),
+    now: el.getAttribute('aria-valuenow'),
+    edge: Math.round(el.getBoundingClientRect().bottom - el.closest('.mo-top-app-bar').getBoundingClientRect().bottom),
+  }));
+  if (shown.name !== text.label || shown.now !== null)
+    problems.push(
+      `${label}: while publishing the progress bar is ${JSON.stringify(shown)}, not an indeterminate one named "${text.label}"`,
+    );
+  if (shown.edge > 1) problems.push(`${label}: the progress bar is not on the lower edge of the top bar (${shown.edge}px below it)`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1))
+    problems.push(`${label}: the progress bar scrolls the page sideways`);
   if (outcome === 'live') {
-    await page.waitForTimeout(4000);
-    if (await failed.count()) problems.push(`${label}: a live site shows the "not updated" snackbar`);
+    await bar
+      .first()
+      .waitFor({ state: 'detached', timeout: 30_000 })
+      .catch(() => problems.push(`${label}: the progress bar stays after the build`));
+    if (await page.locator('.mo-snackbar', { hasText: text.notLive }).count())
+      problems.push(`${label}: a live site shows the "not live" snackbar`);
     await page.close();
     return;
   }
+  const failed = page.locator('.mo-snackbar', { hasText: text.notLive });
   await failed.waitFor({ timeout: 30_000 }).catch(() => problems.push(`${label}: after a failed build no snackbar says Not live`));
   if (!(await failed.count())) return page.close();
+  if (await bar.count()) problems.push(`${label}: the progress bar stays after the build`);
   if ((await failed.count()) !== 1) problems.push(`${label}: ${await failed.count()} failed-build snackbars`);
   const got = await failed.first().evaluate((el) => ({
     links: [...el.querySelectorAll('a[href]')].map((a) => [a.textContent, a.getAttribute('href')]),

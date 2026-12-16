@@ -8,6 +8,7 @@ export const app = {
   siteUpdated: (changes: string) => `The website has been updated: ${changes}.`,
   siteNotUpdated: (changes: string) => `The website wasn’t updated (${changes}). Restore the previous version under History.`,
   buildProgress: {
+    label: 'Publishing your changes to the website',
     notLive: 'Not live. Your changes are saved, but the website’s build failed or took too long.',
     seeBuild: 'See the build',
     dismiss: 'Dismiss',
