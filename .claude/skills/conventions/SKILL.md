@@ -15,7 +15,7 @@ description: Use before you open a pull request, and when you review one - "conv
 
 - Interfaces let the CMS and apps perform standardized actions. Each is a contract that the CMS defines and an implementation connects to.
 - A developer extends Morpheme by implementing an interface, never by changing the CMS: a new sign-in option implements the sign-in interface, a new storage service the storage interface, a new host the deploy interface, and a backup destination the backup interface.
-- The CMS talks only to the contract. The implementation connects to the interface and doesn't run on Morpheme's server.
+- The CMS talks only to the contract, and only the implementation knows the service behind it. Where a service needs no code of its own, like a backup destination, the implementation is a declaration in `app.json` and runs nothing on the site's server.
 
 ## Follow the documentation
 
