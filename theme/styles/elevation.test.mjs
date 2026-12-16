@@ -40,7 +40,7 @@ for (const [name, value] of Object.entries(tokens)) {
 const surfaces = [
   ['elevated button', 'background: var(--mo-comp-button-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
   ['elevated chip', 'background: var(--mo-comp-chip-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
-  ['elevated card', 'background: var(--mo-comp-card-elevated-surface, var(--mo-sys-elevation-level1-color));', 1],
+  ['elevated card', 'background: var(--mo-comp-elevated-card-container-color, var(--mo-sys-elevation-level1-color));', 1],
   ['outlined card', 'background: var(--mo-comp-outlined-card-container-color, var(--mo-sys-elevation-level0-color));', 1],
   ['dialog (also date and time picker)', 'background: var(--mo-comp-dialog-surface, var(--mo-sys-elevation-level3-color));', 1],
   [

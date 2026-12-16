@@ -100,8 +100,14 @@ function focusDecorations(doc: Node, selection: Selection): Decoration[] {
     if (index === last && !nextLine) attrs['data-section-bottom'] = '';
     out.push(Decoration.node(starts[index], starts[index] + nodes[index].nodeSize, attrs));
   });
-  if (next && nextLine)
-    out.push(Decoration.node(starts[next.from], starts[next.from] + nodes[next.from].nodeSize, { 'data-section-focus-below': '' }));
+  if (next && nextLine) {
+    const { color } = sectionOf(nodes, range);
+    out.push(
+      Decoration.node(starts[next.from], starts[next.from] + nodes[next.from].nodeSize, {
+        'data-section-focus-below': color ?? '',
+      }),
+    );
+  }
   return out;
 }
 

@@ -47,7 +47,7 @@ Items of a content type are grouped in three ways, each its own thing:
 | Tag | A loose word on the item. It has no page. Every filter can use it | `keywords` on the item | vegan, summer |
 
 - **By hand:** the collection's `mainEntity` is an `ItemList` whose entries [refer to](data-model.md#references) its items
-- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with rules, each a field, a comparison, and a value, like `offers.price` less than `20`. The filter matches all rules or any rule
+- **By a filter:** the `ItemList` has a `source`, the content type's address like `/shop/`, and a `filter` with a `match` of `all` or `any`, and `rules`, each a `field`, a `comparison`, and a `value`, like `{ "field": "offers.price", "comparison": "lessThan", "value": 20 }`. A comparison is `equals`, `lessThan`, `greaterThan`, or `contains`, which finds a value in a list like `keywords`
 - **The main collection:** a content type with a `path` has one collection page with all its items, like the blog page for posts
 
 
@@ -209,12 +209,13 @@ Globals show across the site, not in one page's blocks. Each global's data has a
 
 ### The site and the business
 
-The site's own settings and the business behind it are a row each, too:
+The site's own settings, the business behind it, and each installed app are a row each, too:
 
 | What | `@type` | `@id` | Holds |
 | :--- | :--- | :--- | :--- |
 | The site | `WebSite` | `site` | `name`, `inLanguage`, `url`, `publisher`, and the site's settings, like `theme`, `colorSource`, `tokenValues`, `revisionsKept`, `backupsKept`, `backupPublicKey`, `messagesKeptDays`, and `mobileNavigation` |
 | The business | `Organization`, or a more specific type like `LocalBusiness` | `organization` | `name`, `logo`, `telephone`, `email`, `address`, and `sameAs`, the addresses of its profiles on other sites |
+| An installed app | `SoftwareApplication` | A short ID the database assigns when the app is installed | `name`, `softwareVersion`, whether it's turned off, `identifier` (the Appstore's permanent id, none for an app written for one site), and the app's settings. Private |
 
 The site, as JSON in the `data` column of its row:
 
@@ -259,6 +260,30 @@ The site, as JSON in the `data` column of its row:
 A type that comes later, like `Course` or `Recipe`, needs no change to the list or the components.
 
 The type says what the content is, not how it looks, so a list of questions stays a list of `Question` items when you show it as cards.
+
+### What a display shows
+
+The type also decides what a display shows by default, so every component, a card, a list row, or a table, shows an entry of that type the same way, and a block that changes its `componentType` keeps showing the same fields:
+
+| Type | Shown by default |
+| :--- | :--- |
+| `Thing` | The headline, the subhead, the supporting text, the image, the link, and the buttons: the base every type builds on |
+| `Product`, `Service` | The base, and the price from `offers`, with its currency and unit |
+| `Event` | The base, and the time from `startDate` and `location`, as [Event times](#event-times) shows |
+| `BlogPosting` | The base, and `datePublished` and the `author`'s name |
+| `Review` | The base, and the `author`'s name and the [rating](#rating) |
+
+- **Secondary line:** a card or a list row shows the fields a type adds in its secondary line, after the subhead. A table shows each as a column
+- **Not all of it:** a display needn't show every field of an entry. It shows the base and what its type adds, and the rest stays stored
+- **Mixed list:** each entry shows what its own type adds, so a list can hold a `Product` and an `Event`
+
+### Change the type
+
+An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power: `save_content` saves the block with the new `@type`, as a draft. See [Build with AI](../get-started/build-with-ai.md):
+
+- **Fields stay:** every stored field stays, so changing a `Thing` to a `Product` and back loses nothing
+- **New fields appear:** the fields the new type adds, like the price of a `Product`, show up in the entry's settings to fill in, and the display shows them
+- **Fields the type lacks:** a field the new type doesn't take, like `offers` on an `Event` without a price, stays stored and isn't shown or published. See [Published data](data-model.md#published-data)
 
 ## Rating
 

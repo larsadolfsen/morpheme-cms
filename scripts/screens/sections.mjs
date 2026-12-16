@@ -84,7 +84,7 @@ async function checkSectionCardContrast() {
           .map((id) => {
             const [section, color] = id.split('/');
             const cardsColor = color ? ` mo-block-cards__${color}` : '';
-            return `<div class="mo-text-section mo-is-${section}" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-card mo-is-filled mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><a class="mo-block-video__facade" href="#"><svg viewBox="0 0 24 24" width="48" height="48" data-play><circle cx="12" cy="12" r="10" fill="currentColor"/></svg><span class="mo-block-video__facade-title">Title</span></a></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
+            return `<div class="mo-text-section mo-is-${section}" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><a class="mo-block-video__facade" href="#"><svg viewBox="0 0 24 24" width="48" height="48" data-play><circle cx="12" cy="12" r="10" fill="currentColor"/></svg><span class="mo-block-video__facade-title">Title</span></a></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
           })
           .join('');
         document.body.insertAdjacentHTML('afterbegin', html);
@@ -95,7 +95,7 @@ async function checkSectionCardContrast() {
           return [...c.getImageData(0, 0, 1, 1).data];
         };
         return [...document.querySelectorAll('[data-case]')].flatMap((box) => {
-          const card = box.querySelector('.mo-card');
+          const card = box.querySelector(':is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card)');
           const bg = rgba(getComputedStyle(card).backgroundColor);
           const under = rgba(getComputedStyle(box).backgroundColor);
           const surface = bg[3] === 255 ? bg : bg.slice(0, 3).map((v, i) => Math.round((v * bg[3] + under[i] * (255 - bg[3])) / 255));

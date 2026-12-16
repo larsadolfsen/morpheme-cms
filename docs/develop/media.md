@@ -29,7 +29,7 @@ An image block with 1 image, as JSON in the `data` column of its row:
 An image or a video is a block of its own, an `ItemList` like every other block:
 
 - **Image:** an entry whose `item` is an `ImageObject`
-- **Video:** an entry whose `item` is a `VideoObject`
+- **Video:** an entry whose `item` is a `VideoObject`, drawn by the same card component as an image. A video block's `componentType` is a card's, like `FilledCard`, and a card with only a video shows only its media. When a card is about something else that has a video, the video is in the `item`'s `video` instead. See [Card data](../components/card/data.md)
 - **One image:** a list of one, like the example at the top of this page. More images in the same block are placed in the layout grid with `columnSpan`, and changing `componentType` makes them a carousel
 - **Page text:** holds only words: headings, paragraphs, lists, and simple tables. Images and videos are blocks, and so is a table that's a list of entries
 

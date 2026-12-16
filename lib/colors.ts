@@ -1,5 +1,4 @@
 import type { Dynamic } from './dynamic-colors';
-import { neutralVariant20, primaryTones } from './ref-palette.ts';
 
 export type ColorSet = Record<string, string>;
 export type Colors = { light: ColorSet; dark: ColorSet; dynamic?: Dynamic };
@@ -56,7 +55,7 @@ export function withMaterialNames(colors: Colors): Colors {
   return { ...colors, ...Object.fromEntries(MODES.filter((mode) => legacy(colors[mode])).map((mode) => [mode, renamed(colors[mode])])) };
 }
 
-function declarations(set: ColorSet): string {
+export function declarations(set: ColorSet): string {
   return Object.entries(set)
     .map(([name, value]) => {
       if (!NAME.test(name) || !isColor(value)) throw new Error(`Not a colour: ${name}: ${JSON.stringify(value)}`);
@@ -66,22 +65,6 @@ function declarations(set: ColorSet): string {
 }
 
 export const pageColor = (set: ColorSet): string => set.surface;
-
-export function colorsCss(colors: Colors): string {
-  const dark = declarations(colors.dark);
-  const nv20 = neutralVariant20(colors.dynamic?.source);
-  const primary = primaryTones(colors.dynamic?.source);
-  const primaryDeclarations = primary
-    ? Object.entries(primary)
-        .map(([tone, hex]) => `--mo-ref-palette-primary${tone}:${hex};`)
-        .join('')
-    : '';
-  return (
-    `:root{${declarations(colors.light)}${nv20 ? `--mo-ref-palette-neutral-variant20:${nv20};` : ''}${primaryDeclarations}}` +
-    `@media (prefers-color-scheme: dark){:root:not([data-theme='light']){${dark}}}` +
-    `:root[data-theme='dark']{${dark}}`
-  );
-}
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {

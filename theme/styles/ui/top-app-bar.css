@@ -32,6 +32,35 @@
       border-color var(--mo-sys-motion-spring-default-effects),
       box-shadow var(--mo-sys-motion-spring-default-effects);
   }
+  :where(.mo-top-app-bar):has(> .mo-top-app-bar__progress) {
+    position: relative;
+  }
+  .mo-top-app-bar > .mo-top-app-bar__progress {
+    --mo-comp-progress-indicator-track-color: var(--mo-sys-color-secondary-container);
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    width: auto;
+  }
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__active {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-name: top-app-bar-reading-active;
+    transition: none;
+  }
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__track {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-name: top-app-bar-reading-track;
+    transition: none;
+  }
+  @supports not (animation-timeline: scroll()) {
+    .mo-top-app-bar__reading {
+      display: none;
+    }
+  }
   .mo-top-app-bar[data-stuck] {
     border-color: var(--mo-comp-top-app-bar-stuck-line, color-mix(in oklab, var(--mo-sys-color-outline-variant) 60%, transparent));
     background: var(--mo-comp-top-app-bar-stuck-surface, var(--mo-sys-elevation-level2-color));
@@ -164,5 +193,24 @@
   .mo-top-app-bar:is(:where(.mo-top-app-bar).mo-is-medium-flexible, :where(.mo-top-app-bar).mo-is-large-flexible)[data-collapsed] {
     grid-template-rows: auto;
     grid-template-areas: 'leading headline trailing';
+  }
+}
+@keyframes top-app-bar-reading-active {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes top-app-bar-reading-track {
+  0% {
+    left: 0;
+  }
+  1% {
+    left: calc(1% + var(--mo-comp-linear-progress-indicator-gap, 0.25rem));
+  }
+  100% {
+    left: calc(100% + var(--mo-comp-linear-progress-indicator-gap, 0.25rem));
   }
 }
