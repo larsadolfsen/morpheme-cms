@@ -45,7 +45,7 @@ Each page carries a policy of its own in a `meta` element that comes first in it
 
 - **Name:** a session cookie starts with `__Host-`, so only the exact site can set it
 - **Flags:** `HttpOnly`, `Secure`, and `SameSite=Strict` for the editor session, `Lax` only for the short sign-in step that has to come back from the provider
-- **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The sign-in gateway](../develop/apps.md#the-sign-in-gateway)
+- **Session:** only the Worker can read it, so the browser's scripts never hold the provider's token. See [The auth gateway](../develop/apps.md#the-auth-gateway)
 - **Visitors:** a site sets no cookie of its own. An app that does lists it in `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks first
 
 ## Content from people

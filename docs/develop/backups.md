@@ -108,7 +108,7 @@ The first restore returns a restore point of the site as it was just before, her
 - [Data model](../foundations/data-model.md#drafts-and-history), for revisions and `revisionsKept`
 - [Roles](../foundations/content-types.md#roles), for the `backups` permission
 - [Apps](apps.md#a-backup-destination), for how an app declares a backup destination, with Dropbox as the example
-- [Apps](apps.md#the-sign-in-gateway), for the sign-in gateway, which plugs in the same way
+- [Apps](apps.md#the-auth-gateway), for the auth gateway, which plugs in the same way
 
 ## What's missing
 

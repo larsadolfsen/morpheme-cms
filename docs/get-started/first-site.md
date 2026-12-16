@@ -11,7 +11,7 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 - **Starter:** every site is made from the starter, an Astro project that uses the `@morphemecms/cms` package for the editor, the base theme and the site's Worker
 - **Content:** a site's content is one SQLite database, D1 on Cloudflare, with one row for each page, post, block, global and media record. Images and videos live in the host's file storage, like R2. See [Data](../develop/data.md)
 - **Pages:** every page is rendered on demand and cached at the edge. Saving a page clears only that page from the cache, so your change shows within seconds
-- **Editor:** the editor runs at `/editor/` on the site. A proven sign-in provider handles sign-in, through the [sign-in gateway](../develop/apps.md#the-sign-in-gateway), and Morpheme has its own accounts and roles but never its own passwords
+- **Editor:** the editor runs at `/editor/` on the site. A proven sign-in provider handles sign-in, through the [auth gateway](../develop/apps.md#the-auth-gateway), and Morpheme has its own accounts and roles but never its own passwords
 - **Names:** content uses schema.org names, and the site publishes it as schema.org JSON-LD. See [Data model](../foundations/data-model.md)
 - **Look:** every component reads the same design tokens, and a theme changes the look by filling them. See [Themes](../develop/themes.md)
 - **Apps:** an app adds blocks, settings, pages and editor parts to a site. See [Apps](../develop/apps.md)
