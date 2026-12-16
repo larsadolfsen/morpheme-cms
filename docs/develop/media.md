@@ -64,9 +64,9 @@ The `description` is the alt text. Whether an image is decorative is a separate 
 
 Like the alt text, `decorative` has a default in the media record, which a use can change.
 
-`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](../foundations/layout/grids-spacing/grids.md#column-span) and [`breakpoints`](../foundations/layout/breakpoints/overview.md#block-breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
 
-While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](../develop/data.md#media-providers) never has to produce one.
+While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](data.md#media-providers) never has to produce one.
 
 When an image block or a template shows an image in a fixed shape, the site crops it around the use's `focalPoint`:
 
@@ -99,7 +99,7 @@ A video that lives on YouTube or Vimeo has an `embedUrl` and no `contentUrl`, an
 - **Privacy:** YouTube plays from its no-cookie player and Vimeo with tracking off, and neither is contacted before the visitor presses play
 - **Without JavaScript:** the thumbnail is a link to the video's own page
 - **No thumbnail:** the site takes the service's own still image
-- **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](../develop/apps.md#roles), and the Appstore offers one
+- **Map:** a `Place` shows its `address` and a button to `hasMap`, which opens the map on the service's own page. A map drawn on the page needs an outside service, so it's a [connector app](apps.md#roles), and the Appstore offers one
 - **Privacy:** an embed that sets cookies is listed in the app's `cookies`, and the [Cookie banner](../apps/cookie-banner.md) asks before it loads
 
 A YouTube video, as an entry's `item`:
@@ -143,9 +143,10 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 ## Read more
 
 - [Data model](data-model.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
-- [Layout](layout.md), for `columnSpan`, `breakpoints`, and where each component shows an entry's image or video
-- [Accessibility](accessibility.md), for alt text and what the site check reports
-- [Data](../develop/data.md#images), for where media files are stored and how images are resized
+- [Grids](../foundations/layout/grids-spacing/grids.md#column-span) and [Breakpoints](../foundations/layout/breakpoints/overview.md#block-breakpoints), for `columnSpan` and `breakpoints`
+- [Blocks](blocks.md#where-each-part-shows), for where each component shows an entry's image or video
+- [Accessibility](../foundations/accessibility.md), for alt text and what the site check reports
+- [Data](data.md#images), for where media files are stored and how images are resized
 - [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org
 
 ## What's missing

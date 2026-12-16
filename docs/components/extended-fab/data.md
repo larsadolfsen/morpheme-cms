@@ -4,11 +4,11 @@ What an extended FAB stores and reads: its names, values, and fields
 
 ## Global
 
-The site's FAB is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The site's FAB is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `WebPageElement`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `WebPageElement` |
 | `@id` | ID | Yes | Always `fab`, because a site has one. It's also the `id` column |
 | `componentType` | Text | Yes | With one action: `SmallExtendedFab`, `MediumExtendedFab`, or `LargeExtendedFab`. With 2 to 6: `FabMenu` |
@@ -23,7 +23,7 @@ The site's FAB is a global. Store these names and values exactly. The site, them
 | `target` | Path or URL | Yes | Where the action goes |
 | `icon` | Text | Yes | The name of a Material Symbols icon, like `calendar_today` |
 
-See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [potentialAction](https://schema.org/potentialAction) on schema.org and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 ## Example
 

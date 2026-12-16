@@ -9,7 +9,7 @@ A data table shows each entry of an `ItemList` as a row, with one column for eac
 
 ## Small windows
 
-On a compact window a wide table stays one table and scrolls sideways inside its region, a named, focusable `region`, with the header row and the first column kept in view by `position: sticky`. A table in a narrow container, like the aside, changes with its container, not the window. The writer can instead change the block at compact with `breakpoints`, to a list or to cards, which show the same entries. See [Breakpoints](../../foundations/layout.md#breakpoints).
+On a compact window a wide table stays one table and scrolls sideways inside its region, a named, focusable `region`, with the header row and the first column kept in view by `position: sticky`. A table in a narrow container, like the aside, changes with its container, not the window. The writer can instead change the block at compact with `breakpoints`, to a list or to cards, which show the same entries. See [Breakpoints](../../foundations/layout/breakpoints/overview.md#block-breakpoints).
 
 ## Variants
 
@@ -53,7 +53,7 @@ A `DataTable` block with one entry, as JSON in the `data` column of its row:
 ## Read more
 
 - [Data](data.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and where each part shows
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and where each part shows
 - [List](../list/overview.md), for entries with only a name and a line of text
 
 ## What's missing

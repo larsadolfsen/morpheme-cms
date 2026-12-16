@@ -7,7 +7,7 @@ npx morpheme dev
 ```
 
 - Content lives in the site's database, so a change to a page needs no build. You build only when the site's code changes
-- Every command works with every [storage service](data.md#storage-interface), through the storage interface
+- Every command works with every [storage service](data.md#storage-gateway), through the storage gateway
 - A command exits with `0` when it passes and `1` when it fails
 
 ## Commands
@@ -38,7 +38,7 @@ See [Backups](backups.md).
 | Command | What it does |
 | :--- | :--- |
 | `morpheme export <folder>` | Writes every document as a JSON file, by its `@id`, and copies the media. Private documents, like messages, stay out unless you add `--private` |
-| `morpheme import <folder>` | Saves the documents in a folder through the storage interface, like an export from another site. Markdown pages with front matter become pages, with their text in `text` |
+| `morpheme import <folder>` | Saves the documents in a folder through the storage gateway, like an export from another site. Markdown pages with front matter become pages, with their text in `text` |
 
 ### Check
 
@@ -49,7 +49,7 @@ See [Backups](backups.md).
 | `morpheme check:editor` | Checks that the editor can open and save every page and post without changing it |
 | `morpheme check:screens` | Opens every screen of the editor in a browser, on a phone and a computer, and fails on errors and layout problems |
 | `morpheme check:preview` | Checks that the editor's preview of a page gives the same markup and style as the page on the site |
-| `morpheme check:apps` | Checks every installed app against the [app contract](apps.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy interface's `preview` runs it on every code change |
+| `morpheme check:apps` | Checks every installed app against the [app contract](apps.md): its imports, its blocks' data, its CSS tokens, and that it builds. The deploy gateway's `preview` runs it on every code change |
 | `morpheme check:themes` | Runs the content check and the editor's screens with each installed theme |
 | `morpheme check:contrast` | Measures the contrast of every block's text, icons, and control borders on the site and in the editor, in light and dark |
 | `morpheme accessibility` | Measures the theme in use against the WCAG 2.2 AA checks and writes its score to the theme's `accessibility.json`. It never fails on a theme's values |
@@ -72,7 +72,7 @@ The starter's `package.json` runs these commands:
 
 ## Read more
 
-- [Data](data.md), for the storage interface, the services, and how setup creates the tables
+- [Data](data.md), for the storage gateway, the services, and how setup creates the tables
 - [Accessibility](../foundations/accessibility.md), for what the base theme guarantees
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), for the standard, at level AA, that `morpheme accessibility` measures a theme against
 

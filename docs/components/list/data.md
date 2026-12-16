@@ -4,7 +4,7 @@ What a list stores and reads: its names, values, and fields
 
 ## Block and entries
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -32,7 +32,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `url` | `item` | Path | No | A path, like `/speed/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -74,7 +74,7 @@ A `StandardList` block with 2 entries, as JSON in the `data` column of its row:
 
 ## Fields
 
-A list reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+A list reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -91,12 +91,12 @@ A list reads the entry's `ListItem` and its `item`, as [Data model](../../founda
 
 The block's `listMedia` sets what leads a row with an image: `Avatar`, `Image`, a square, or `Video`, a landscape thumbnail. `breakpoints` can change it for larger windows. The block's `numberOfItemsShown` sets how many rows show before a **Show more** button, and `breakpoints` can change it, like 3 rows on a phone and 6 on a computer.
 
-Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout.md#grid).
+Rows sit on the grid. Without `columnSpan`, a row is the full width. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 
 ## What's missing
 

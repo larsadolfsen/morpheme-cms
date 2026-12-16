@@ -4,7 +4,7 @@ What steps store and read: their names, values, and fields
 
 ## Block and entries
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `name` | `item` | Text | Yes | The step's heading, as plain text |
 | `description` | `item` | Text | No | The step's text, as plain text |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [ListItem](https://schema.org/ListItem).
 
 ## Example
 
@@ -66,7 +66,7 @@ A `Steps` block with 3 entries, as JSON in the `data` column of its row:
 
 ## Fields
 
-Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+Steps read the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -76,12 +76,12 @@ Steps read the entry's `ListItem` and its `item`, as [Data model](../../foundati
 
 Steps keep every other field and don't show it, the `item`'s `url` included. `itemListOrder` is `https://schema.org/ItemListOrderAscending`, because the order is a sequence.
 
-Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/layout.md#grid).
+Steps run in one ordered list and don't use `columnSpan`. They keep the value. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `HowToStep`
 
 ## What's missing
 

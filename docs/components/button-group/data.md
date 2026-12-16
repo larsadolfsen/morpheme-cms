@@ -4,11 +4,11 @@ What a button group stores and reads: its names, values, and fields
 
 ## Block
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |
-| `type` column | Text | Yes | `ItemList`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Text | Yes | `ItemList`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Text | Yes | `ItemList` |
 | `@id` | ID | Yes | A short ID from the editor, like `b2g6`. It never changes, and it's also the `id` column |
 | `componentType` | Text | Yes | With two or more entries, `StandardButtonGroup` or `ConnectedButtonGroup`. With one entry, that entry's own `componentType`, like `FilledButton` |
@@ -31,7 +31,7 @@ Every entry is a `ListItem` with an `item`.
 | `name` | `item` | Text | Yes | The button's label, as plain text |
 | `url` | `item` | Path or URL | No | A path, like `/pricing/`, or a `tel:` or `mailto:` address |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg) for `componentType`, `icon`, and `source`.
 
 ## Example
 
@@ -75,7 +75,7 @@ A `StandardButtonGroup` block with 2 entries, as JSON in the `data` column of it
 
 ## Fields
 
-A button group reads the entry's `ListItem` and its `item`, as [Data model](../../foundations/data-model.md) describes:
+A button group reads the entry's `ListItem` and its `item`, as [Data model](../../develop/data-model.md) describes:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
@@ -86,12 +86,12 @@ A button group reads the entry's `ListItem` and its `item`, as [Data model](../.
 
 A button group keeps every other field and doesn't show it. The block stores no name of its own: the heading right above it names the group. Every button is small and round, and none is a toggle.
 
-A button group sizes its buttons to their labels and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout.md#grid).
+A button group sizes its buttons to their labels and doesn't use `columnSpan`. It keeps the value. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and `componentType`
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and `componentType`
 
 ## What's missing
 

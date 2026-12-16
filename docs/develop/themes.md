@@ -10,7 +10,7 @@ The site's choice of theme, in its `WebSite` row:
 
 ## Pick a theme
 
-The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `material`, the base theme. See [The site and the business](../foundations/content-types.md#the-site-and-the-business).
+The site's `theme` setting names its theme by id. You change it in the editor, with no new deploy. A new site starts with `material`, the base theme. See [The site and the business](content-types.md#the-site-and-the-business).
 
 - **Base theme:** ships with Morpheme, and every other theme builds on it
 - **Its id:** `material`, the same as its name
@@ -38,7 +38,7 @@ The tokens a theme changes, in its `styles/global.css`:
 - **Token names:** Material 3's token name with only the prefix changed, so `md.sys.color.primary` is `--mo-sys-color-primary`, and `md.comp.elevated-card.container.color` is `--mo-comp-elevated-card-container-color`
 - **Mobile navigation:** a theme may replace how phones show the main menu, like a bar with more items. The menu's data stays the same, so switching back to the base theme always works
 - **What you leave out:** a token the theme doesn't set keeps the base theme's value, and so does every file the theme doesn't have
-- **A site's own values:** a site can change its colors and tokens without a theme of its own, with `colorSource` and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](../foundations/content-types.md#the-site-and-the-business)
+- **A site's own values:** a site can change its colors and tokens without a theme of its own, with `colorSource` and `tokenValues` on its `WebSite` row. They win over the theme's values. See [The site and the business](content-types.md#the-site-and-the-business)
 
 ## Icons
 

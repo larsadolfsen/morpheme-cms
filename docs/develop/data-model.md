@@ -100,9 +100,9 @@ A block stores no heading or intro. They're the page's own text, written right a
 - **Accessible name:** the site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule
 - **No heading:** a block with no heading right above it has no name, which a list doesn't need
 
-[Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
+[Blocks](blocks.md#components) describes `componentType`, [Grids](../foundations/layout/grids-spacing/grids.md#column-span) describes `columnSpan`, and [Breakpoints](../foundations/layout/breakpoints/overview.md) describes `breakpoints`.
 
-[Blocks](../develop/blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
+[Blocks](blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
 
 ### Read entries
 
@@ -153,7 +153,13 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 
 Every component reads these same fields. A field a component doesn't know is kept and published, but not shown.
 
-[Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](layout.md#color) describes `containerColor` and `iconColor`.
+[Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](#color) describes `containerColor` and `iconColor`.
+
+### Color
+
+- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is a color role, like `tertiary-container`. Only components with a container use it, and the others keep it
+- **Content color:** the CSS `color` of the text and icons isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
+- **Icon color:** `iconColor` is the one exception. An icon that should stand out takes its own color role
 
 ### References
 
@@ -243,7 +249,7 @@ Lists and references read these rows with SQL. A list reads only the fields it s
 
 ### Public and private
 
-Everything is a document with an `@id`, saved and read through the storage interface: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents and some fields are private, and the storage interface decides what each reader gets:
+Everything is a document with an `@id`, saved and read through the storage gateway: content, globals, the site's settings, an app's settings, accounts, and what visitors create. Some documents and some fields are private, and the storage gateway decides what each reader gets:
 
 | Reader | Gets |
 | :--- | :--- |
@@ -259,7 +265,7 @@ The `@type` sets what's private:
 | `SoftwareApplication` | The whole document: an app's install record and its settings |
 | An action a visitor creates, like `AgreeAction` for a cookie consent or `ReserveAction` for a booking | The whole document |
 
-- **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the storage interface, so a private field never reaches the JSON-LD or a page
+- **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the storage gateway, so a private field never reaches the JSON-LD or a page
 - **Apps:** an app's `app.json` lists the private types and fields it adds
 
 ### Drafts and history
@@ -271,11 +277,11 @@ A row keeps two versions, so you can edit a live page without changing the site:
 - **History:** every save also adds a row to the `revisions` table, with its own `id`, the document's `@id` in `row_id`, the time in `saved_at`, who saved it in `saved_by`, the whole document in `data`, and, for a scheduled change, the time to publish it in `publish_at`. An index on `row_id` and `saved_at` lists a document's history, newest first. To restore a revision, save it again
 - **Only changed rows:** a save adds a revision only for the rows that changed. Blocks are rows of their own, so fixing one card stores that block, not the whole page
 - **Scheduled change:** to change a live page from a date, like new prices from 1 January, you schedule a revision instead of publishing it. Its `publish_at` holds the time, and the live page and `data` stay as they are, so you can keep editing. At that time the site publishes the revision, as if you pressed **Publish** then. A page can have several scheduled changes, each with its own time, and a scheduled revision is kept until it's published or cancelled
-- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](../develop/data.md#operations)
+- **Kept:** the site setting `revisionsKept`, on the [`WebSite`](content-types.md#the-site-and-the-business), says how many revisions of each document are kept. A save deletes older ones, so the people with the `settings` permission decide how much space history takes. When the database passes 80% of its size limit, the editor offers a lower `revisionsKept` that brings it to 50%. See [Space](data.md#operations)
 - **Default:** `revisionsKept` is 50 revisions of each document, Morpheme's choice. A block is a row of its own, so a revision stores one block, not a page, and 50 of them stay small. A site that edits one document very often can lower it
 - **Everything with a row:** pages, posts, blocks, globals, templates, and the site's settings in the `site` row each keep history, because each is a row. In the editor, every one of them has a **History** action
 - **Not files:** an image or video file isn't versioned. A file is never overwritten: replacing an image uploads a new file and a new media record, so the old file stays until its record is deleted for good
-- **Not a backup:** history lives in the same database, so a lost database takes it along. See [Backups](../develop/backups.md)
+- **Not a backup:** history lives in the same database, so a lost database takes it along. See [Backups](backups.md)
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
@@ -353,14 +359,15 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 - [Content types](content-types.md), for the type of each page, post, item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
-- [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
-- [Blocks](../develop/blocks.md), for each kind of block and the components that show it
+- [Layout](../foundations/layout/layout-overview/overview.md), for the grid, breakpoints, and how a page's parts are placed
+- [Blocks](blocks.md#where-each-part-shows), for where each component shows each part of an entry
+- [Blocks](blocks.md), for each kind of block and the components that show it
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page
 
 ## What's missing
 
-- A check of the default of 50 for `revisionsKept`, by the test of a busy site in [Data](../develop/data.md#whats-missing).
+- A check of the default of 50 for `revisionsKept`, by the test of a busy site in [Data](data.md#whats-missing).
 
 ## Open questions
 

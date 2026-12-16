@@ -4,11 +4,11 @@ What a form stores, and how each sent form is saved as a message
 
 ## Block and fields
 
-Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
-| `type` column | Block | Text | Yes | `ItemList`. See [Rows](../../foundations/data-model.md#rows) |
+| `type` column | Block | Text | Yes | `ItemList`. See [Rows](../../develop/data-model.md#rows) |
 | `@type` | Block | Text | Yes | `ItemList` |
 | `@id` | Block | ID | Yes | A short ID from the editor, like `f6k2`. Never changes. It's also the `id` column |
 | `componentType` | Block | Text | Yes | `Form` |
@@ -23,7 +23,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `minValue`, `maxValue`, `stepValue` | `item` | Number | No | On a slider: its range and step |
 | `valueOptions` | `item` | List of options | Yes, for a radio button | The choices, each with its own `@id` and its label in `name`, like `{ "@id": "o1m4", "name": "Morning" }`. The form shows one radio button for each |
 
-See [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) on schema.org.
+See [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg), [ItemList](https://schema.org/ItemList), and [PropertyValueSpecification](https://schema.org/PropertyValueSpecification) on schema.org.
 
 ## Example
 
@@ -113,7 +113,7 @@ The `valueName` of a field is its answer's name in the message, and when it is o
 
 ## Messages
 
-Each sent form is a row of its own, a `Message`. It's private: the storage interface gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
+Each sent form is a row of its own, a `Message`. It's private: the storage gateway gives it only to signed-in people with the right role, and it's left out of every export and backup unless the site owner asks for it. Morpheme adds no encryption of its own: the storage service encrypts its data at rest.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -124,7 +124,7 @@ Each sent form is a row of its own, a `Message`. It's private: the storage inter
 | `about` | Message | Reference | Yes | The form, like `{ "@id": "f6k2" }` |
 | `additionalProperty` | Message | List of `PropertyValue` | Yes | The answers. Each has the field's `valueName` as its `name`, and the answer as its `value` |
 
-See [Message](https://schema.org/Message) and [Deviations from schema.org](../../foundations/data-model.md#deviations-from-schemaorg).
+See [Message](https://schema.org/Message) and [Deviations from schema.org](../../develop/data-model.md#deviations-from-schemaorg).
 
 A message, as JSON in the `data` column of its row:
 
@@ -143,7 +143,7 @@ A message, as JSON in the `data` column of its row:
 }
 ```
 
-The site setting `messagesKeptDays`, on the [`WebSite`](../../foundations/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
+The site setting `messagesKeptDays`, on the [`WebSite`](../../develop/content-types.md#the-site-and-the-business), says how many days a message is kept, 365 by default. Older messages are deleted for good. Deleting one message in the editor deletes it for good too, so a visitor's data can be erased when they ask.
 
 ## Newsletter sign-up
 
@@ -182,7 +182,7 @@ A newsletter sign-up is a form with one email field and one required checkbox fo
 ## Read more
 
 - [Overview](overview.md), [Code](code.md), and [Accessibility](accessibility.md), the other tabs of this page
-- [Data model](../../foundations/data-model.md), for `ItemList`, `ListItem`, and private fields
+- [Data model](../../develop/data-model.md), for `ItemList`, `ListItem`, and private fields
 
 ## What's missing
 
