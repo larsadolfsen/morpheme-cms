@@ -25,7 +25,7 @@ import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
 import { isNoindex } from './site/noindex.mjs';
-import { activeTheme, aliases, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
+import { activeTheme, aliases, ssr, iconPackLicenses, STANDARD_THEME, themeIcon, themePlugin } from './site/theme.mjs';
 import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
 
 const ROOT = `${process.cwd()}/`;
@@ -140,7 +140,8 @@ export async function siteConfig() {
     ],
     vite: {
       plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
-      resolve: { alias: aliases() },
+      resolve: { alias: aliases(), noExternal: ssr.noExternal },
+      ssr,
     },
   });
 }

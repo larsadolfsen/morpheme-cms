@@ -363,6 +363,8 @@ export function activeTheme() {
   return theme;
 }
 
+export const ssr = { noExternal: ['@material/material-color-utilities'] };
+
 export const aliases = () => ({
   '@data': fileURLToPath(new URL('src/data', root)),
   '@saturn': fileURLToPath(new URL('theme', pkg)),

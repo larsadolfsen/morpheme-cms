@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { aliases, themePlugin } from '@morphemecms/cms/site/theme.mjs';
+import { aliases, ssr, themePlugin } from '@morphemecms/cms/site/theme.mjs';
 import { appFoldersPlugin } from '@morphemecms/cms/lib/apps.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
 import { appCss } from '@morphemecms/cms/site/appCss.mjs';
@@ -26,6 +26,7 @@ const vite = await createServer({
   appType: 'custom',
   plugins: [themePlugin(), appFoldersPlugin(ROOT), appSelf(), appCss()],
   resolve: { alias: aliases() },
+  ssr,
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 const shots = {};

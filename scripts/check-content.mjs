@@ -7,6 +7,7 @@ import { settingProblems } from '../lib/siteSettings.mjs';
 import { createServer } from 'vite';
 import {
   aliases,
+  ssr,
   blockProblems,
   iconPackProblems,
   motionProblems,
@@ -68,6 +69,7 @@ const server = await createServer({
   appType: 'custom',
   plugins: [themePlugin(), appFoldersPlugin(process.cwd()), appSelf(), appCss()],
   resolve: { alias: aliases() },
+  ssr,
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 let result, enTexts;

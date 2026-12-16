@@ -46,7 +46,13 @@ export const SECTION_ROLES = {
   ...Object.fromEntries(
     ['primary', 'secondary', 'tertiary'].map((c) => [
       c,
-      { surface: `${c}-container`, 'on-surface': `on-${c}-container`, 'on-surface-variant': `on-${c}-container` },
+      {
+        surface: `${c}-container`,
+        'on-surface': `on-${c}-container`,
+        'on-surface-variant': `on-${c}-container`,
+        primary: `on-${c}-container`,
+        'on-primary': `${c}-container`,
+      },
     ]),
   ),
   image: {
