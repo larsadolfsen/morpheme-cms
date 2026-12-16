@@ -1,3 +1,4 @@
+import { itemTypeFields } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
@@ -173,6 +174,7 @@ export default defineBlock({
         { name: 'title', label: t.blocks.cards.title, type: 'string' },
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
+        ...itemTypeFields,
         {
           name: 'href',
           label: t.blocks.cards.href,

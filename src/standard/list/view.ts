@@ -44,7 +44,13 @@ export type ListRowProps = Omit<Partial<ListRow>, 'image'> & {
   image?: string;
   alt?: string;
   itemType?: string;
-  itemData?: Record<string, any>;
+  price?: number;
+  priceCurrency?: string;
+  unitText?: string;
+  startDate?: string;
+  location?: string;
+  datePublished?: string;
+  author?: string;
 };
 
 const KINDS = ['avatar', 'square', 'landscape'] as const;
@@ -78,8 +84,21 @@ export const listOf = (
   items: ((props.items ?? []) as ListRowProps[]).flatMap((row) => {
     const title = row.title?.trim() || (row.href ? titleOf(row.href) : undefined);
     if (!title && !(!row.href && row.text?.trim())) return [];
-    const { image: _image, alt: _alt, leading: _leading, itemType, itemData, ...rest } = row;
-    const facts = factsOf(itemType, itemData, siteLocale);
+    const {
+      image: _image,
+      alt: _alt,
+      leading: _leading,
+      itemType,
+      price: _price,
+      priceCurrency: _currency,
+      unitText: _unit,
+      startDate: _start,
+      location: _location,
+      datePublished: _published,
+      author: _author,
+      ...rest
+    } = row;
+    const facts = factsOf(itemType, row, siteLocale);
     const lead = leadingOf({ ...row, leading: props.leading }, title ?? '', imageOf);
     const { icon: _icon, iconColor: _color, ...noIcon } = rest;
     const text = [rest.text, ...facts].filter(Boolean).join(' · ');

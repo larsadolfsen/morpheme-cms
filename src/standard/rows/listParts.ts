@@ -1,3 +1,4 @@
+import { itemTypeFields } from '../itemTypeFields';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { t } from '../../i18n';
@@ -51,6 +52,7 @@ export const listRowFields = ({ buttons, pageTitle }: { buttons?: boolean; pageT
     ? { name: 'title', label: t.blocks.list.title, type: 'string', hint: t.blocks.list.titleHint }
     : { name: 'title', label: t.blocks.list.title, type: 'string', required: true },
   { name: 'text', label: t.blocks.list.text, type: buttons ? 'markdown' : 'text' },
+  ...(buttons ? [] : itemTypeFields),
   { name: 'href', label: t.blocks.list.href, type: 'relation', to: 'pages', hint: t.blocks.list.hrefHint },
   ...(buttons
     ? ([

@@ -36,8 +36,7 @@ export type CardsView = {
   items: LinkCard[];
 };
 
-const secondaryLine = (card: LinkCardProps) =>
-  [card.subhead, ...factsOf(card.itemType, card.itemData, siteLocale)].filter(Boolean).join(' · ');
+const secondaryLine = (card: LinkCardProps) => [card.subhead, ...factsOf(card.itemType, card, siteLocale)].filter(Boolean).join(' · ');
 
 export type LinkCardProps = {
   icon?: string;
@@ -50,7 +49,13 @@ export type LinkCardProps = {
   text?: string;
   href?: string;
   itemType?: string;
-  itemData?: Record<string, any>;
+  price?: number;
+  priceCurrency?: string;
+  unitText?: string;
+  startDate?: string;
+  location?: string;
+  datePublished?: string;
+  author?: string;
   buttons?: Button[];
   divider?: boolean;
 };
