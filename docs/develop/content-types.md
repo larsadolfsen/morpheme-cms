@@ -279,10 +279,10 @@ The type also decides what a display shows by default, so every component, a car
 
 ### Change the type
 
-An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power:
+An item's `@type` can be changed in its settings in the editor, and through the MCP, which has the same power: `save_content` saves the block with the new `@type`, as a draft. See [Build with AI](../get-started/build-with-ai.md):
 
 - **Fields stay:** every stored field stays, so changing a `Thing` to a `Product` and back loses nothing
-- **New fields appear:** the fields the new type adds, like `offers`, show up to fill in, and the display shows them
+- **New fields appear:** the fields the new type adds, like the price of a `Product`, show up in the entry's settings to fill in, and the display shows them
 - **Fields the type lacks:** a field the new type doesn't take, like `offers` on an `Event` without a price, stays stored and isn't shown or published. See [Published data](data-model.md#published-data)
 
 ## Rating

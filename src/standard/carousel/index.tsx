@@ -1,3 +1,4 @@
+import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
@@ -22,12 +23,14 @@ export default defineBlock({
     itemMedia: 'media',
     link: 'href',
     onItem: ['buttons', 'divider', 'card'],
+    typed: itemTypeNames,
     barLink: false,
     blockSettings: true,
     texts: {
       addAbove: t.blocks.carousel.addAbove,
       addBelow: t.blocks.carousel.addBelow,
       link: t.blocks.carousel.link,
+      type: t.blocks.itemType.action,
       row: t.blocks.carousel.itemMenu,
       icon: t.blocks.carousel.media,
     },
@@ -173,6 +176,7 @@ export default defineBlock({
         { name: 'title', label: t.blocks.cards.title, type: 'string' },
         { name: 'subhead', label: t.blocks.cards.subhead, type: 'string' },
         { name: 'text', label: t.blocks.cards.text, type: 'text' },
+        ...itemTypeFields,
         {
           name: 'href',
           label: t.blocks.cards.href,

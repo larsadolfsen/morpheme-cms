@@ -16,6 +16,7 @@ import columnDeleteIcon from '@material-symbols/svg-400/outlined/variable_remove
 import deleteIcon from '@material-symbols/svg-400/outlined/delete.svg?raw';
 import replaceImageIcon from '@material-symbols/svg-400/outlined/replace_image.svg?raw';
 import cropIcon from '@material-symbols/svg-400/outlined/crop.svg?raw';
+import typeIcon from '@material-symbols/svg-400/outlined/category.svg?raw';
 
 export type BarAction = {
   label: string;
@@ -38,7 +39,8 @@ export type BarAction = {
     | 'crop'
     | 'alt-text'
     | 'remove'
-    | 'change-link';
+    | 'change-link'
+    | 'type';
   text?: boolean;
   pressed?: boolean;
   disabled?: boolean;
@@ -68,4 +70,5 @@ export const barIcons = {
   'alt-text': '',
   remove: deleteIcon,
   'change-link': linkIcon,
+  type: typeIcon,
 };
