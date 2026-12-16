@@ -1,0 +1,6 @@
+{
+  "id": "carousel-item-states",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A carousel item that links to a page shows focus and pressed state layers as well as the hover one"
+}
