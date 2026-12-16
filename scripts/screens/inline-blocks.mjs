@@ -556,7 +556,7 @@ async function checkInlineBlock(width, height, { name, hint, add, surface, noEdi
       const out = {};
       const row = document.querySelector('.mo-editor-inline-list-row-active');
       const top = row.closest('.ProseMirror > *');
-      for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+      for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
         top.setAttribute('data-section-color', color);
         top.setAttribute('data-section-box', 'only');
         const field = row.querySelector('.mo-editor-inline-list-field');

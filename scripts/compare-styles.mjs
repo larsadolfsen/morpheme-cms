@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib';
 
 export const WIDTHS = [375, 700, 900, 1300];
 export const SCHEMES = ['light', 'dark'];
-export const SECTION_COLORS = ['surface', 'primary', 'secondary', 'tertiary'];
+export const SECTION_COLORS = ['surface', 'primary-container', 'secondary-container', 'tertiary-container'];
 export const PROPERTIES = [
   'display',
   'position',
@@ -269,6 +269,7 @@ async function compareSites(beforeDir, afterDir, { only, limit, all }) {
       ([c, all]) => {
         for (const e of document.querySelectorAll('.mo-text-section'))
           for (const name of [...e.classList]) if (all.some((k) => name === `mo-is-${k}`)) e.classList.replace(name, `mo-is-${c}`);
+        for (const e of document.querySelectorAll('.mo-text-section')) e.classList.toggle('mo-is-colored', c !== 'surface');
       },
       [color, SECTION_COLORS],
     );

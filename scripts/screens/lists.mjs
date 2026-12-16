@@ -1201,7 +1201,7 @@ async function checkListRowColors() {
       await page.goto(`${site}/`);
       const got = await page.evaluate(() => {
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML =
@@ -1241,7 +1241,7 @@ async function checkChecklistMarks() {
       const page = await browser.newPage({ viewport: { width, height: 740 }, colorScheme: scheme, locale: 'en-US' });
       page.on('pageerror', (e) => problems.push(`${width}px ${scheme} check list: ${e.message}`));
       const path = 'src/content/pages/check-list-marks.md';
-      const text = ['surface', 'primary', 'secondary', 'tertiary']
+      const text = ['surface', 'primary-container', 'secondary-container', 'tertiary-container']
         .map(
           (c) =>
             `<div data-section="${c}"></div>\n\n## ${c} section\n\n- [x] Photos are resized for every screen\n- [x] Every page has a Content Security Policy`,
@@ -1270,7 +1270,7 @@ async function checkChecklistMarks() {
       await page.goto(`${site}/`);
       const onSite = await page.evaluate(`(() => { ${ratioOf}
         const out = {};
-        for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+        for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
           const section = document.createElement('section');
           section.className = 'mo-text-section mo-is-' + color + (color === 'surface' ? '' : ' mo-is-colored');
           section.innerHTML = '<div class="mo-prose"><ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Photos are resized</li></ul></div>';

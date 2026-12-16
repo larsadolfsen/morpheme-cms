@@ -19,7 +19,7 @@ const SECTIONS = process.env.CONTRAST_SECTIONS
   ? process.env.CONTRAST_SECTIONS.split(',')
   : TARGET_ONLY
     ? ['surface']
-    : ['surface', 'primary', 'secondary', 'tertiary'];
+    : ['surface', 'primary-container', 'secondary-container', 'tertiary-container'];
 const SIZES = [
   [375, 740],
   [1280, 900],
@@ -407,13 +407,13 @@ try {
             await openEditor(editor, site);
             await editor.goto(`${site}/editor/#${PAGE}`);
             if (density) await editor.evaluate(setDensity, density);
-            await editor.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 60_000 }).catch(() => {});
+            await editor.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 60_000 }).catch(() => {});
             await editor.addStyleTag({
               content: '*,*::before,*::after{transition:none!important;animation:none!important}',
             });
             if (!(await editor.$('.ProseMirror'))) {
               await editor.reload();
-              await editor.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 120_000 });
+              await editor.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 120_000 });
             }
             await editor.mouse.move(0, 0);
             await settled(editor);

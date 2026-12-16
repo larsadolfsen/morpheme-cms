@@ -9,18 +9,18 @@ import { shortfall } from './support/statement.mjs';
 async function checkPreviewSection() {
   const path = BUILT_PAGE;
   const text =
-    '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n<div data-section="tertiary"></div>\n\n## Tinted\n\nTinted text.\n';
+    '---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n<div data-section="tertiary-container"></div>\n\n## Tinted\n\nTinted text.\n';
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`Preview section: ${e.message}`));
   await openEditor(page, site, { [path]: text });
   await page.goto(`${site}/editor/#${path}`);
-  await page.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 30_000 });
+  await page.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 30_000 });
   await clickPreview(page);
   await page.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
   const frame = page.frames().find((f) => f !== page.mainFrame());
   await frame.waitForSelector('[data-editor="text"]', { timeout: 30_000 });
   const got = await frame.evaluate(() => {
-    const section = document.querySelector('section.mo-is-tertiary');
+    const section = document.querySelector('section.mo-is-tertiary-container');
     return section ? getComputedStyle(section).backgroundColor : null;
   });
   if (!got || got === 'rgba(0, 0, 0, 0)') problems.push(`Preview section: a section with a background has none in the Preview (${got})`);
@@ -78,13 +78,13 @@ async function checkSectionCardContrast() {
         continue;
       }
       const found = await page.evaluate(() => {
-        const colors = ['primary', 'secondary', 'tertiary'];
+        const colors = ['primary-container', 'secondary-container', 'tertiary-container'];
         const html = colors
           .flatMap((section) => ['', ...colors].map((color) => `${section}/${color}`))
           .map((id) => {
             const [section, color] = id.split('/');
             const cardsColor = color ? ` mo-block-cards__${color}` : '';
-            return `<div class="mo-text-section mo-is-${section} mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><a class="mo-block-video__facade" href="#"><svg viewBox="0 0 24 24" width="48" height="48" data-play><circle cx="12" cy="12" r="10" fill="currentColor"/></svg><span class="mo-block-video__facade-title">Title</span></a></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
+            return `<div class="mo-text-section mo-is-${section}-container mo-is-colored" data-case="${id}"><div class="mo-block-cards${cardsColor}"><div class="mo-filled-card mo-block-cards__card"><div class="mo-prose mo-block-cards__card-video"><a class="mo-block-video__facade" href="#"><svg viewBox="0 0 24 24" width="48" height="48" data-play><circle cx="12" cy="12" r="10" fill="currentColor"/></svg><span class="mo-block-video__facade-title">Title</span></a></div><span class="mo-block-cards__card-title">Headline</span><p class="mo-block-cards__card-text">Text</p></div></div></div>`;
           })
           .join('');
         document.body.insertAdjacentHTML('afterbegin', html);
@@ -130,7 +130,7 @@ async function checkH1SectionGap() {
   const source = PAGE_SOURCE;
   const picture = '/images/uploads/2026/10/earth-from-space.webp';
   const variants = [
-    { name: 'colour', marker: '<div data-section="tertiary"></div>\n\n', background: true },
+    { name: 'colour', marker: '<div data-section="tertiary-container"></div>\n\n', background: true },
     { name: 'image (ignored)', marker: `<div data-section="" data-picture="${picture}" data-alt="Earth"></div>\n\n`, background: false },
     { name: 'none', marker: '', background: false },
   ];
@@ -176,7 +176,7 @@ async function checkH1SectionGap() {
 
 async function checkFullSection() {
   const path = BUILT_PAGE;
-  const text = PAGE_SOURCE.replace(/(\n)(## [^\n]+)/, '$1<div data-section="tertiary" data-width="full"></div>\n\n$2');
+  const text = PAGE_SOURCE.replace(/(\n)(## [^\n]+)/, '$1<div data-section="tertiary-container" data-width="full"></div>\n\n$2');
   const measure = () => {
     const box = (e) => (e ? e.getBoundingClientRect() : null);
     const section = document.querySelector('section.mo-is-full');
@@ -204,7 +204,7 @@ async function checkFullSection() {
   page.on('pageerror', (e) => problems.push(`Full section: ${e.message}`));
   await openEditor(page, site, { [path]: text });
   await page.goto(`${site}/editor/#${path}`);
-  await page.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 30_000 });
+  await page.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 30_000 });
   await clickPreview(page);
   await page.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
   const slider = page.locator('[data-preview-page] [role="slider"]').first();
@@ -223,7 +223,7 @@ async function checkFullSection() {
   const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   await openEditor(phone, site, { [path]: text });
   await phone.goto(`${site}/editor/#${path}`);
-  await phone.waitForSelector('.ProseMirror [data-section-color="tertiary"]', { timeout: 30_000 });
+  await phone.waitForSelector('.ProseMirror [data-section-color="tertiary-container"]', { timeout: 30_000 });
   await clickPreview(phone);
   await phone.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
   const small = phone.frames().find((f) => f !== phone.mainFrame());
@@ -349,7 +349,7 @@ async function checkFullWidthSection() {
         const border = (n) => parseFloat(getComputedStyle(pm.closest('.mo-editor-text'))[n]);
         const parts = [...pm.children].filter((n) => !n.classList.contains('mo-editor-section-picture'));
         parts.forEach((el, i) => {
-          el.setAttribute('data-section-color', 'primary');
+          el.setAttribute('data-section-color', 'primary-container');
           el.setAttribute('data-section-box', parts.length === 1 ? 'only' : i === 0 ? 'start' : i === parts.length - 1 ? 'end' : 'middle');
           if (full) el.setAttribute('data-section-width', 'full');
           else el.removeAttribute('data-section-width');
@@ -412,7 +412,7 @@ async function checkSectionLine() {
         first: start === pm.firstElementChild,
       };
       for (const el of [...pm.children]) {
-        el.setAttribute('data-section-color', 'primary');
+        el.setAttribute('data-section-color', 'primary-container');
         el.setAttribute('data-section-box', 'only');
       }
       const box = start.getBoundingClientRect();
@@ -438,14 +438,14 @@ async function checkSectionBackground(width, touch) {
   const label = `${width}px section background`;
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   for (const last of [false, true]) {
-    const body = `# T\n\nIntro.\n\n<div data-section="primary"></div>\n\n## Blue\n\nBlue text.\n${last ? '' : '\n## Plain\n\nPlain text.\n'}`;
+    const body = `# T\n\nIntro.\n\n<div data-section="primary-container"></div>\n\n## Blue\n\nBlue text.\n${last ? '' : '\n## Plain\n\nPlain text.\n'}`;
     await openEditor(page, site, { [path]: `---\ntitle: "T"\ndescription: "d"\n---\n\n${body}` });
     await page.goto(`${site}/editor/#${path}`);
-    await page.waitForSelector('.ProseMirror [data-section-color="primary"]', { timeout: 30_000 });
+    await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 30_000 });
     const got = await page.evaluate(() => {
       const pm = document.querySelector('.ProseMirror');
       const parts = [...pm.children].filter((c) => !c.classList.contains('mo-editor-section-picture'));
-      const blue = parts.filter((c) => c.dataset.sectionColor === 'primary');
+      const blue = parts.filter((c) => c.dataset.sectionColor === 'primary-container');
       const next = parts[parts.indexOf(blue.at(-1)) + 1];
       const bottom = blue.at(-1).getBoundingClientRect().bottom;
       return { gap: next ? next.getBoundingClientRect().top - bottom : pm.getBoundingClientRect().bottom - bottom, hasNext: Boolean(next) };
@@ -456,16 +456,16 @@ async function checkSectionBackground(width, touch) {
       );
   }
   await openEditor(page, site, {
-    [path]: `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n<div data-section="primary"></div>\n\n## Blue\n\nBlue text.\n\n## Plain\n\nPlain text.\n`,
+    [path]: `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nIntro.\n\n<div data-section="primary-container"></div>\n\n## Blue\n\nBlue text.\n\n## Plain\n\nPlain text.\n`,
   });
   await page.goto(`${site}/editor/#${path}`);
-  await page.waitForSelector('.ProseMirror [data-section-color="primary"]', { timeout: 30_000 });
+  await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 30_000 });
   await clickPreview(page);
   await page.waitForFunction(() => document.querySelector('[data-preview-page] iframe'), null, { timeout: 30_000 });
   const frame = page.frames().find((f) => f !== page.mainFrame());
-  await frame.waitForSelector('section.mo-is-primary', { timeout: 30_000 });
+  await frame.waitForSelector('section.mo-is-primary-container', { timeout: 30_000 });
   const panel = await frame.evaluate(() => {
-    const cs = getComputedStyle(document.querySelector('section.mo-is-primary'));
+    const cs = getComputedStyle(document.querySelector('section.mo-is-primary-container'));
     return { margin: parseFloat(cs.marginBottom), top: parseFloat(cs.paddingTop), bottom: parseFloat(cs.paddingBottom) };
   });
   if (panel.margin !== 0 || panel.bottom <= panel.top)
@@ -545,7 +545,7 @@ async function checkFocusFrame() {
   const path = BUILT_PAGE;
   const list =
     '<div data-block="list" data-props="{&quot;items&quot;:[{&quot;icon&quot;:&quot;clock&quot;,&quot;title&quot;:&quot;List heading&quot;,&quot;text&quot;:&quot;Hej&quot;,&quot;href&quot;:&quot;/about/&quot;}]}"></div>';
-  const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nTop part text.\n\n<div data-section="tertiary"></div>\n\n## Alpha\n\nAlpha body.\n\n${list}\n\n## Beta\n\nBeta body.\n`;
+  const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\nTop part text.\n\n<div data-section="tertiary-container"></div>\n\n## Alpha\n\nAlpha body.\n\n${list}\n\n## Beta\n\nBeta body.\n`;
   const read = (colors) => `(() => { ${ratioOf}
     const pm = document.querySelector('.ProseMirror');
     const parts = [...pm.children].filter((e) => !e.classList.contains('mo-editor-section-picture'));
@@ -557,7 +557,7 @@ async function checkFocusFrame() {
       const alpha = parts[first];
       const block = parts.find((e) => e.matches('.mo-site-block-inline') || e.querySelector('.mo-site-block-inline'));
       const blockEl = block?.matches('.mo-site-block-inline') ? block : block?.querySelector('.mo-site-block-inline');
-      for (const color of ['surface', 'primary', 'secondary', 'tertiary']) {
+      for (const color of ['surface', 'primary-container', 'secondary-container', 'tertiary-container']) {
         for (const e of parts.slice(first, last + 1)) { e.setAttribute('data-section-color', color); e.setAttribute('data-section-box', 'only'); }
         out.contrast[color] = {
           frame: pm.matches(':focus-visible') ? ratio(getComputedStyle(alpha, '::before').borderBlockStartColor, alpha) : null,

@@ -80,27 +80,149 @@
    files), so every part takes these roles. */
 :where(.mo-text-section).mo-is-primary > *,
 .mo-editor-text .ProseMirror > [data-section-color='primary'] {
+  --mo-sys-color-surface: var(--mo-sys-color-primary);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary);
+}
+:where(.mo-text-section).mo-is-secondary > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary'] {
+  --mo-sys-color-surface: var(--mo-sys-color-secondary);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary);
+}
+:where(.mo-text-section).mo-is-tertiary > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary);
+}
+:where(.mo-text-section).mo-is-error > *,
+.mo-editor-text .ProseMirror > [data-section-color='error'] {
+  --mo-sys-color-surface: var(--mo-sys-color-error);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-error);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-error);
+  --mo-sys-color-primary: var(--mo-sys-color-on-error);
+  --mo-sys-color-on-primary: var(--mo-sys-color-error);
+}
+:where(.mo-text-section).mo-is-primary-container > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-container'] {
   --mo-sys-color-surface: var(--mo-sys-color-primary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-container);
   --mo-sys-color-primary: var(--mo-sys-color-on-primary-container);
   --mo-sys-color-on-primary: var(--mo-sys-color-primary-container);
 }
-:where(.mo-text-section).mo-is-secondary > *,
-.mo-editor-text .ProseMirror > [data-section-color='secondary'] {
+:where(.mo-text-section).mo-is-secondary-container > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-container'] {
   --mo-sys-color-surface: var(--mo-sys-color-secondary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-container);
   --mo-sys-color-primary: var(--mo-sys-color-on-secondary-container);
   --mo-sys-color-on-primary: var(--mo-sys-color-secondary-container);
 }
-:where(.mo-text-section).mo-is-tertiary > *,
-.mo-editor-text .ProseMirror > [data-section-color='tertiary'] {
+:where(.mo-text-section).mo-is-tertiary-container > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-container'] {
   --mo-sys-color-surface: var(--mo-sys-color-tertiary-container);
   --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-container);
   --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-container);
   --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-container);
   --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-container);
+}
+:where(.mo-text-section).mo-is-error-container > *,
+.mo-editor-text .ProseMirror > [data-section-color='error-container'] {
+  --mo-sys-color-surface: var(--mo-sys-color-error-container);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-primary: var(--mo-sys-color-on-error-container);
+  --mo-sys-color-on-primary: var(--mo-sys-color-error-container);
+}
+:where(.mo-text-section).mo-is-surface-dim > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-dim'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-dim);
+}
+:where(.mo-text-section).mo-is-surface-bright > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-bright'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-bright);
+}
+:where(.mo-text-section).mo-is-surface-container-lowest > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-lowest'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-lowest);
+}
+:where(.mo-text-section).mo-is-surface-container-low > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-low'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-low);
+}
+:where(.mo-text-section).mo-is-surface-container > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container);
+}
+:where(.mo-text-section).mo-is-surface-container-high > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-high'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-high);
+}
+:where(.mo-text-section).mo-is-surface-container-highest > *,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container-highest'] {
+  --mo-sys-color-surface: var(--mo-sys-color-surface-container-highest);
+}
+:where(.mo-text-section).mo-is-inverse-surface > *,
+.mo-editor-text .ProseMirror > [data-section-color='inverse-surface'] {
+  --mo-sys-color-surface: var(--mo-sys-color-inverse-surface);
+  --mo-sys-color-on-surface: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-inverse-on-surface);
+  --mo-sys-color-primary: var(--mo-sys-color-inverse-primary);
+  --mo-sys-color-on-primary: var(--mo-sys-color-inverse-surface);
+}
+:where(.mo-text-section).mo-is-primary-fixed > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed'] {
+  --mo-sys-color-surface: var(--mo-sys-color-primary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed);
+}
+:where(.mo-text-section).mo-is-primary-fixed-dim > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed-dim'] {
+  --mo-sys-color-surface: var(--mo-sys-color-primary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-primary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-primary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed-dim);
+}
+:where(.mo-text-section).mo-is-secondary-fixed > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed'] {
+  --mo-sys-color-surface: var(--mo-sys-color-secondary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed);
+}
+:where(.mo-text-section).mo-is-secondary-fixed-dim > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed-dim'] {
+  --mo-sys-color-surface: var(--mo-sys-color-secondary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-secondary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-secondary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed-dim);
+}
+:where(.mo-text-section).mo-is-tertiary-fixed > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed'] {
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary-fixed);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-fixed);
+}
+:where(.mo-text-section).mo-is-tertiary-fixed-dim > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed-dim'] {
+  --mo-sys-color-surface: var(--mo-sys-color-tertiary-fixed-dim);
+  --mo-sys-color-on-surface: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-surface-variant: var(--mo-sys-color-on-tertiary-fixed-variant);
+  --mo-sys-color-primary: var(--mo-sys-color-on-tertiary-fixed);
+  --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-fixed-dim);
 }
 /* A card in a section on a colour keeps the page's surface pair: its container, its text and its icon are the page's roles, read where the section is
    (not in it, where the remap above has changed them). A container colour on the card itself (containerColor) is a matching pair of its own. */
@@ -137,15 +259,63 @@
    section with an image keeps the inverse set below. */
 :where(.mo-text-section).mo-is-primary:not(.mo-has-image) > *,
 .mo-editor-text .ProseMirror > [data-section-color='primary']:not([data-section-picture]) {
-  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary-container);
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary);
 }
 :where(.mo-text-section).mo-is-secondary:not(.mo-has-image) > *,
 .mo-editor-text .ProseMirror > [data-section-color='secondary']:not([data-section-picture]) {
-  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary-container);
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary);
 }
 :where(.mo-text-section).mo-is-tertiary:not(.mo-has-image) > *,
 .mo-editor-text .ProseMirror > [data-section-color='tertiary']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-tertiary);
+}
+:where(.mo-text-section).mo-is-error:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='error']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-error);
+}
+:where(.mo-text-section).mo-is-primary-container:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-container']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary-container);
+}
+:where(.mo-text-section).mo-is-secondary-container:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-container']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary-container);
+}
+:where(.mo-text-section).mo-is-tertiary-container:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-container']:not([data-section-picture]) {
   --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-tertiary-container);
+}
+:where(.mo-text-section).mo-is-error-container:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='error-container']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-error-container);
+}
+:where(.mo-text-section).mo-is-inverse-surface:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='inverse-surface']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-inverse-on-surface);
+}
+:where(.mo-text-section).mo-is-primary-fixed:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary-fixed);
+}
+:where(.mo-text-section).mo-is-primary-fixed-dim:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='primary-fixed-dim']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-primary-fixed);
+}
+:where(.mo-text-section).mo-is-secondary-fixed:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary-fixed);
+}
+:where(.mo-text-section).mo-is-secondary-fixed-dim:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='secondary-fixed-dim']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-secondary-fixed);
+}
+:where(.mo-text-section).mo-is-tertiary-fixed:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-tertiary-fixed);
+}
+:where(.mo-text-section).mo-is-tertiary-fixed-dim:not(.mo-has-image) > *,
+.mo-editor-text .ProseMirror > [data-section-color='tertiary-fixed-dim']:not([data-section-picture]) {
+  --mo-sys-state-focus-indicator-color: var(--mo-sys-color-on-tertiary-fixed);
 }
 /* A section with an image (any colour but Surface) is the inverse set M3 prints for an area that contrasts with the page: text, icons and edges
    inverse-on-surface, actions inverse-primary, every surface and container inverse-surface, on the panel behind the text (text-section.css). After the
