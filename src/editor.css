@@ -649,6 +649,17 @@
   }
 }
 
+/* While a page is open for editing (focus.ts) the rail and the drawer are not drawn, so nothing stands beside the content. */
+:root[data-focus] {
+  --mo-sys-column-start: 0px;
+}
+:root[data-focus] .mo-snackbar__stack {
+  padding-inline-start: 0;
+}
+:root[data-focus] .mo-editor-save-bar {
+  inset-inline-start: 0;
+}
+
 /* The "on this page" area (FormColumns' `pane` in ui.tsx) stands against the window's end edge on large and wider: the
    content keeps clear of it (its end padding; --mo-sys-column-end tells the column, so it stays centred on the window while
    there is room), and the save bar ends where the area begins. */
@@ -1530,6 +1541,10 @@ dialog {
   line-height: var(--mo-comp-theme-title-leading);
   font-weight: var(--mo-sys-typescale-display-small-weight);
   letter-spacing: var(--mo-sys-typescale-display-small-tracking);
+}
+/* The title of a full-width section is not held to the title's measure: the section reaches the text field's edges whatever the field's width. */
+.mo-editor-text .ProseMirror > h1:first-child[data-section-box][data-section-width='full'] {
+  max-width: none;
 }
 @media (width >= 37.5rem) {
   .mo-editor-text .ProseMirror > h1:first-child {

@@ -68,6 +68,7 @@ import { isPagePath } from '../lib/autosave.mjs';
 import { entryName, untouched } from '../lib/entryNames.mjs';
 import { loadAutosave, restorable } from './autosave.mjs';
 import { useAutosave, type AutosaveState } from './useAutosave';
+import { useFocusWhile } from './focus';
 import VersionSwitch, { versionTabs, WaitingNotice } from './VersionSwitch';
 import { activeApps, versionSwitchOf } from './apps';
 import { usePagePreview } from './pagePreview';
@@ -165,6 +166,7 @@ const inForm = (fields: Field[], values: Record<string, unknown>, offered: strin
 type Props = { collection: MarkdownCollection; file: RepoFile; env: Env; preview?: boolean };
 
 export default function EntryForm(props: Props) {
+  useFocusWhile(true);
   return (
     <WithVersions notify={props.env.notify}>
       {(version, onVersion) => <Form {...props} version={version} onVersion={onVersion} />}
