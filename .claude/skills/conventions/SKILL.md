@@ -12,7 +12,7 @@ description: Use before you open a pull request, and when you review one - "conv
 - **Morpheme is a CMS, not a site.** Never assume one site, one theme or one host. A choice of the starter, the demo or the base theme is never Morpheme's choice. Write "a site" or "a theme" unless you mean one named. Docs and code describe what any site can do.
 - **The docs are the rule.** A change to morpheme.dev needs a discussion with the owner first, with the reason. Where the docs are silent, follow Modern Web Guidance, then Material 3, then Material 2. Accessibility is built into the base theme later: don't add it to a change that doesn't ask for it.
 - **Only Morpheme's parts.** Components (`theme/ui`, `Site*`), `mo-` classes and `--mo-` tokens. Custom code is an active decision by the owner, asked first and named in the pull request.
-- **Interfaces** let the CMS and apps perform standardized actions. The CMS defines a contract, and an implementation connects to it. A developer extends Morpheme by implementing one: a new sign-in option implements the sign-in interface, a storage service the storage interface, a host the deploy interface, a backup destination the backup interface. Interfaces run in the CMS, in each site's own deployment, and the only thing Morpheme itself runs is the app store. An implementation that needs no code, like a backup destination, is a declaration in `app.json`.
+- **Gateways** let the CMS and apps perform standardized actions. The CMS defines a contract, and an implementation connects to it. A developer extends Morpheme by implementing one: a new sign-in option implements the auth gateway, a storage service the storage gateway, a host the deploy gateway, a backup destination the backup gateway. Gateways run in the CMS, in each site's own deployment, and the only thing Morpheme itself runs is the app store. An implementation that needs no code, like a backup destination, is a declaration in `app.json`.
 - **Report facts.** Say what you verified and mark inferences. Never attribute a decision to the owner unless he made it in this project: code comments and AI notes are not evidence.
 
 ## Checks
@@ -34,6 +34,6 @@ description: Use before you open a pull request, and when you review one - "conv
 ## Before you open the pull request
 
 1. `npm run check:fast` passes.
-2. The branch is `feature/<name>` or a slice of it (skill `decompose`), and the description has the four headings in `CLAUDE.md`.
+2. The pull request targets a `feature/<name>` branch, never `main` unless it is the feature's own merge (skill `decompose`), and the description follows `.github/pull_request_template.md` with the checklist ticked.
 3. Every rule above holds for the diff. Read the diff once with this page open.
 4. A **gap** that keeps breaking is a candidate for a new check: tell the owner, and never build it inside an unrelated pull request.
