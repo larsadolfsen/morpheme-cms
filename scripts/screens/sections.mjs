@@ -28,7 +28,7 @@ async function checkPreviewSection() {
 }
 
 async function checkPreviewImageSkeleton() {
-  const image = '/images/uploads/2026/10/earth-from-space.webp';
+  const image = '/apple-touch-icon.png';
   const text = `---\ntitle: "T"\ndescription: "d"\n---\n\n# T\n\n![A photo](${image})\n\nText.\n`;
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`Preview image skeleton: ${e.message}`));
