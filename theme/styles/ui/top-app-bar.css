@@ -41,19 +41,20 @@
     inset-block-end: 0;
     width: auto;
     border-radius: 0;
+    background: none;
   }
-  .mo-top-app-bar__reading > .mo-linear-progress-indicator__active,
-  .mo-top-app-bar__reading > .mo-linear-progress-indicator__track {
+  .mo-top-app-bar > .mo-top-app-bar__progress > .mo-linear-progress-indicator__active {
+    background: var(--mo-comp-top-app-bar-headline-color, var(--mo-sys-color-on-surface));
+  }
+  .mo-top-app-bar > .mo-top-app-bar__progress > :is(.mo-linear-progress-indicator__track, .mo-linear-progress-indicator__stop) {
+    display: none;
+  }
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__active {
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: scroll(root);
-    transition: none;
-  }
-  .mo-top-app-bar__reading > .mo-linear-progress-indicator__active {
     animation-name: top-app-bar-reading-active;
-  }
-  .mo-top-app-bar__reading > .mo-linear-progress-indicator__track {
-    animation-name: top-app-bar-reading-track;
+    transition: none;
   }
   @supports not (animation-timeline: scroll()) {
     .mo-top-app-bar__reading {
@@ -200,13 +201,5 @@
   }
   to {
     width: 100%;
-  }
-}
-@keyframes top-app-bar-reading-track {
-  from {
-    left: 0;
-  }
-  to {
-    left: 100%;
   }
 }
