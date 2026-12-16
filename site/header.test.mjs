@@ -33,7 +33,7 @@ test('wrong menu side', () => {
 });
 
 test('wrong shapes', () => {
-  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start' });
+  assert.deepEqual(headerOf('x'), { button: null, phone: true, menuSide: 'start', readingProgress: false });
   assert.equal(headerOf({ button: 'x' }).button, null);
 });
 
