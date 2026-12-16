@@ -71,7 +71,7 @@ const propsOf = (text, type) =>
   [...text.matchAll(/data-block="([^"]+)" data-props="([^"]*)"/g)]
     .filter((m) => m[1] === type)
     .map((m) => JSON.parse(m[2].replaceAll('&quot;', '"').replaceAll('&amp;', '&')))
-    .map((props) => (isItemList(props) ? fromItemList(props) : props));
+    .map((props) => (isItemList(props) ? fromItemList(type, props) : props));
 
 export function styleProblems(text, dir = join(root, 'src/standard')) {
   const problems = [];
