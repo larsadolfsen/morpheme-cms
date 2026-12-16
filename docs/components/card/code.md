@@ -146,7 +146,7 @@ A block can change a card's token for its own cards only. Set the token on the c
 }
 ```
 
-Structural values that aren't design choices stay as they are, like `0`, `auto`, `100%`, `1fr`, and an aspect ratio such as `16 / 9`. When no token fits, define your own custom property in the block's CSS and point it at a system or reference token. The build names it `--mo-app-events-<name>`.
+Structural values that aren't design choices stay as they are, like `0`, `auto`, `100%`, `1fr`, and an aspect ratio such as `16 / 9`. When no token fits, define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-events-gap`, so another app's `--mo-gap` never clashes with it.
 
 The build adds `:where([data-mo-app="events"])` before the selector, so the rule reaches only the elements inside the app's own blocks. A rule on `:root`, `html`, or `body` is refused.
 
