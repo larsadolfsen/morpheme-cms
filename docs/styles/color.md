@@ -13,7 +13,7 @@ A component reads the tokens by name, so it fits every theme:
 
 ## Tokens
 
-A site's colors come from one source color, chosen in the editor, and Morpheme makes the light and dark colors with the 2025 version of Material 3's color algorithm. The values below are the colors a new site has. A token marked "Morpheme's choice" is one of Morpheme's own.
+A site's colors come from one source color, chosen in the editor, and Morpheme makes the light and dark colors with the 2025 version of Material 3's color algorithm. The scheme is one of Tonal spot, Neutral, Vibrant or Expressive, the schemes that have a 2025 version. The values below are the colors a new site has. A token marked "Morpheme's choice" is one of Morpheme's own.
 
 | Token                                       | Role                              | Light                                                                                                                       | Dark                                                                                                                        |
 | :------------------------------------------ | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |

@@ -3,13 +3,8 @@ import {
   DynamicScheme,
   Hct,
   QuantizerCelebi,
-  SchemeContent,
   SchemeExpressive,
-  SchemeFidelity,
-  SchemeFruitSalad,
-  SchemeMonochrome,
   SchemeNeutral,
-  SchemeRainbow,
   SchemeTonalSpot,
   SchemeVibrant,
   Score,
@@ -22,17 +17,7 @@ import {
 import { contrast, declarations, isColor, MODES, type ColorSet, type Colors, type Mode } from './colors';
 import { neutralVariant20, primaryTones } from './ref-palette';
 
-export const VARIANTS = [
-  'tonalSpot',
-  'neutral',
-  'vibrant',
-  'expressive',
-  'fidelity',
-  'content',
-  'monochrome',
-  'rainbow',
-  'fruitSalad',
-] as const;
+export const VARIANTS = ['tonalSpot', 'neutral', 'vibrant', 'expressive'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 const SCHEMES: Record<Variant, new (source: Hct, isDark: boolean, contrast: number, specVersion: '2025') => DynamicScheme> = {
@@ -40,11 +25,6 @@ const SCHEMES: Record<Variant, new (source: Hct, isDark: boolean, contrast: numb
   neutral: SchemeNeutral,
   vibrant: SchemeVibrant,
   expressive: SchemeExpressive,
-  fidelity: SchemeFidelity,
-  content: SchemeContent,
-  monochrome: SchemeMonochrome,
-  rainbow: SchemeRainbow,
-  fruitSalad: SchemeFruitSalad,
 };
 
 const SPEC_VERSION = '2025' as const;
@@ -71,8 +51,6 @@ export type Dynamic = {
 };
 
 export type ContentBased = { variant: Variant; contrast: Contrast };
-
-export const CONTENT_VARIANT: Variant = 'content';
 
 export type Role =
   | 'surface'
