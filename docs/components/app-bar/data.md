@@ -56,7 +56,7 @@ The header is a `WPHeader` global. [Content types](../../foundations/content-typ
 
 ## What's missing
 
-None.
+- `readingProgress` is one setting for the whole site. Blogs, news and long articles use it most, so it may belong to the post and article templates instead of the header.
 
 ## Open questions
 

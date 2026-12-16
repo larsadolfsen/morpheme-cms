@@ -36,24 +36,24 @@
     position: relative;
   }
   .mo-top-app-bar > .mo-top-app-bar__progress {
+    --mo-comp-progress-indicator-track-color: var(--mo-sys-color-secondary-container);
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
     width: auto;
-    border-radius: 0;
-    background: none;
-  }
-  .mo-top-app-bar > .mo-top-app-bar__progress > .mo-linear-progress-indicator__active {
-    background: var(--mo-comp-top-app-bar-headline-color, var(--mo-sys-color-on-surface));
-  }
-  .mo-top-app-bar > .mo-top-app-bar__progress > :is(.mo-linear-progress-indicator__track, .mo-linear-progress-indicator__stop) {
-    display: none;
   }
   .mo-top-app-bar__reading > .mo-linear-progress-indicator__active {
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: scroll(root);
     animation-name: top-app-bar-reading-active;
+    transition: none;
+  }
+  .mo-top-app-bar__reading > .mo-linear-progress-indicator__track {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-name: top-app-bar-reading-track;
     transition: none;
   }
   @supports not (animation-timeline: scroll()) {
@@ -201,5 +201,16 @@
   }
   to {
     width: 100%;
+  }
+}
+@keyframes top-app-bar-reading-track {
+  0% {
+    left: 0;
+  }
+  1% {
+    left: calc(1% + var(--mo-comp-linear-progress-indicator-gap, 0.25rem));
+  }
+  100% {
+    left: calc(100% + var(--mo-comp-linear-progress-indicator-gap, 0.25rem));
   }
 }
