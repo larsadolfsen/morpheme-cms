@@ -222,6 +222,8 @@ export const tabsOf = (list: string, apps: SiteApp[], installed: string[]) =>
 
 export { appIdOf } from '../lib/appId.mjs';
 
+export const cookieListId: string = config.lists.cookies;
+
 export const settingsFile = (id: string) => `${config.apps.settings}/${id}.json`;
 
 export const appsState = (files: { path: string; text: string }[]) =>

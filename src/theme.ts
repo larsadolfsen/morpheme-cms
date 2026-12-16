@@ -1,6 +1,8 @@
 import { colorsCss, isColor, pageColor, type Colors } from '../lib/colors';
 import { motionCss, type MotionScheme } from '../lib/motion';
 
+export { colorPairs, colorRoles } from '@site/editor';
+
 export type Theme = 'light' | 'auto' | 'dark';
 
 const KEY = 'editor-theme';
