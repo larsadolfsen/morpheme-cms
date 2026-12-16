@@ -1191,7 +1191,8 @@ async function checkPreviewIcon(width) {
       .map((b) => b.querySelector('svg')?.innerHTML ?? ''),
   );
   found.push(...saveBar);
-  await page.locator('.mo-editor-tools button[aria-label="More"]').first().click();
+  const more = page.locator('.mo-editor-tools button[aria-label="More"]').first();
+  if (await more.count()) await more.click();
   found.push(
     ...(await page.evaluate(() =>
       [...document.querySelectorAll('[role=menu][aria-label="More"] [role^=menuitem]')]
