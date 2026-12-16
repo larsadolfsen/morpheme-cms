@@ -27,7 +27,7 @@ Store these names and values exactly. The site, themes, and apps read them by th
 | `image` | `item` | Reference | No | A reference to a media record, like `{ "@id": "m3q7z" }` |
 | `video` | `item` | `VideoObject` | No | A `VideoObject` |
 | `offers` | `item` | Object | No | The price: `price`, a number like `19`, `priceCurrency`, an ISO 4217 code like `EUR`, and `priceSpecification.unitText`, like `per month` |
-| `additionalProperty` | `item` | List of `PropertyValue` | No | One column each: a `PropertyValue` with the column header in `name` and the cell in `value` |
+| `additionalProperty` | `item` | List of `PropertyValue` | No | One column each: a `PropertyValue` with the column header in `name` and the cell in `value`, a Text or a Number. A number aligns the column right and sorts it as numbers |
 | `url` | `item` | Path | No | A path, like `/products/basic/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
@@ -102,6 +102,10 @@ The first column is the row header: its `name` names the row, and `firstColumnHe
 Every table on a page is a data table. A table the writer pastes or types becomes one, with each row an entry, the first column its `name`, and every other column an `additionalProperty`. The header cell of the first column is `firstColumnHeader`, and the other header cells are the `name` of each `additionalProperty`. A table without a header row has neither.
 
 A data table fills the row and doesn't use `columnSpan`. It keeps the value. See [Column span](../../foundations/layout/grids-spacing/grids.md#column-span).
+
+## Switch to cards
+
+A data table, a list, and cards read the same entries, so changing `componentType` from `DataTable` to a card type, like `FilledCard`, shows the same entries as cards. Each entry keeps its own `name`, `description`, `offers`, and `additionalProperty`, and a data table only turns them into columns: the header of an extra column is the `name` of its `additionalProperty`, and the header of the first column is `firstColumnHeader`, the only label the entries don't hold. A column's data type is the type of its `value`: a JSON number is a number, a string is text.
 
 ## Extra columns
 
