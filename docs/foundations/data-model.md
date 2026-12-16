@@ -100,7 +100,7 @@ A block stores no heading or intro. They're the page's own text, written right a
 - **Accessible name:** the site names the list for screen readers from the heading above it, with `aria-labelledby`. The blog block follows the same rule
 - **No heading:** a block with no heading right above it has no name, which a list doesn't need
 
-[Layout](layout.md) describes `componentType`, `columnSpan`, and `breakpoints`.
+[Blocks](../develop/blocks.md#components) describes `componentType`, [Grids](layout/grids-spacing/grids.md#column-span) describes `columnSpan`, and [Breakpoints](layout/breakpoints/overview.md) describes `breakpoints`.
 
 [Blocks](../develop/blocks.md#kinds-of-blocks) lists the five kinds of blocks, and which change into one another.
 
@@ -153,7 +153,13 @@ Every entry in a list is a `ListItem`, whatever component shows it. That holds f
 
 Every component reads these same fields. A field a component doesn't know is kept and published, but not shown.
 
-[Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](layout.md#color) describes `containerColor` and `iconColor`.
+[Item types](content-types.md#item-types) lists the types an `item` can have, [Price](content-types.md#price) describes `offers`, [Media](media.md) describes `image` and `video`, and [Color](#color) describes `containerColor` and `iconColor`.
+
+### Color
+
+- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is a color role, like `tertiary-container`. Only components with a container use it, and the others keep it
+- **Content color:** the CSS `color` of the text and icons isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
+- **Icon color:** `iconColor` is the one exception. An icon that should stand out takes its own color role
 
 ### References
 
@@ -352,7 +358,8 @@ schema.org describes what content is, not how it looks or how the editor treats 
 
 - [Content types](content-types.md), for the type of each page, post, item, global, and `item`, and for prices
 - [Media](media.md), for images, videos, and their media records
-- [Layout](layout.md), for `componentType`, the grid, breakpoints, color, and where each component shows each part
+- [Layout](layout/layout-overview/overview.md), for the grid, breakpoints, and how a page's parts are placed
+- [Blocks](../develop/blocks.md#where-each-part-shows), for where each component shows each part of an entry
 - [Blocks](../develop/blocks.md), for each kind of block and the components that show it
 - [ItemList](https://schema.org/ItemList) and [ListItem](https://schema.org/ListItem) on schema.org
 - [Style guide](https://m3.material.io/foundations/content-design/style-guide) in Material 3, the writing style of this page

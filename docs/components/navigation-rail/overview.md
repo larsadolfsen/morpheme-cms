@@ -34,7 +34,7 @@ A navigation rail is the sidebar: it holds the main destinations in a column at 
 
 ## Nesting and tabs
 
-The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per window size, with `breakpoints` on the menu. See [Layout](../../foundations/layout.md#header-footer-and-sidebar).
+The editor chooses how the menu shows sub-pages and whether it groups its pages in tabs. Both can differ per window size, with `breakpoints` on the menu. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-sidebar).
 
 | Setting | Values | What the rail shows |
 | :--- | :--- | :--- |

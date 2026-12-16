@@ -64,7 +64,7 @@ The `description` is the alt text. Whether an image is decorative is a separate 
 
 Like the alt text, `decorative` has a default in the media record, which a use can change.
 
-`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout.md#grid) and [`breakpoints`](layout.md#breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
+`width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](layout/grids-spacing/grids.md#column-span) and [`breakpoints`](layout/breakpoints/overview.md#block-breakpoints), and writes them as the image's `srcset` and `sizes`. Those sizes aren't stored, so they follow when the block changes.
 
 While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](../develop/data.md#media-providers) never has to produce one.
 
@@ -143,7 +143,8 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 ## Read more
 
 - [Data model](data-model.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](data-model.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
-- [Layout](layout.md), for `columnSpan`, `breakpoints`, and where each component shows an entry's image or video
+- [Grids](layout/grids-spacing/grids.md#column-span) and [Breakpoints](layout/breakpoints/overview.md#block-breakpoints), for `columnSpan` and `breakpoints`
+- [Blocks](../develop/blocks.md#where-each-part-shows), for where each component shows an entry's image or video
 - [Accessibility](accessibility.md), for alt text and what the site check reports
 - [Data](../develop/data.md#images), for where media files are stored and how images are resized
 - [ImageObject](https://schema.org/ImageObject) and [VideoObject](https://schema.org/VideoObject) on schema.org
