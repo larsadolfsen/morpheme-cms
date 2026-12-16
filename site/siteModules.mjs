@@ -1,6 +1,6 @@
 import { createServer } from 'vite';
 import { appFoldersPlugin } from '../lib/apps.mjs';
-import { aliases, themePlugin } from './theme.mjs';
+import { aliases, ssr, themePlugin } from './theme.mjs';
 import { appSelf } from './appSelf.mjs';
 import { appCss } from './appCss.mjs';
 
@@ -17,6 +17,7 @@ export async function withSiteModules(use) {
     appType: 'custom',
     plugins: [themePlugin(), appFoldersPlugin(`${process.cwd()}/`), appSelf(), appCss()],
     resolve: { alias: aliases() },
+    ssr,
     server: { middlewareMode: true, hmr: false, ws: false },
   });
   try {
