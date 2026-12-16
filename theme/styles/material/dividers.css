@@ -4,11 +4,11 @@
 @layer components {
   /* A plain List and a List - Expand: no line between the items; a segmented List - Expand has no room for one either. */
   .mo-list:not(.mo-list__dividers-inset, .mo-list__dividers-middle-inset) > li + li,
-  .mo-list__expand > li + li,
-  .mo-block-accordion:not(.mo-block-accordion__segmented) > li {
+  .mo-is-expand > li + li,
+  .mo-block-accordion:not(.mo-is-segmented) > li {
     border-top-color: transparent;
   }
-  .mo-block-accordion__segmented.mo-list__expand > li + li {
+  .mo-is-expand.mo-is-segmented > li + li {
     border-top-width: 0;
   }
   /* A docked toolbar: no line (the text's bar sets the divider's own thickness and colour again, src/ui.tsx). */
