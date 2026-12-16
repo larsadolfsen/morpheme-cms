@@ -6,6 +6,7 @@ What a data table's markup and keys do for people who use a screen reader, a key
 
 - **Region:** the table is a native `table` in a scroll box with `role="region"`, a name, and `tabindex="0"`, so the keyboard can scroll it and a screen reader announces its name
 - **Headers:** each column header is a `th` with `scope="col"`, so a screen reader names the column with each value. An empty cell stays empty
+- **Row headers:** each cell of the first column is a `th` with `scope="row"`, so a screen reader names the row with each value
 - **Sorting:** in a sortable table, each column header holds a button, and the sorted column's `th` has `aria-sort` of `ascending` or `descending`. Pressing it sorts the rows by that column, then reverses, then clears. The sort changes only what the visitor sees, and the order of the rows in the data stays. Numbers sort as numbers and dates as dates
 - **Keys:** a screen reader moves through the cells with its own table commands. The table has no arrow-key handling, which would fight those commands
 
@@ -28,7 +29,7 @@ A block or part built on the data table keeps these guarantees when it follows t
   <table>
     <thead>
       <tr>
-        <th scope="col" class="mo-block-table__left">Name</th>
+        <th scope="col" class="mo-block-table__left">Plan</th>
         <th scope="col" class="mo-block-table__left">Description</th>
         <th scope="col" class="mo-block-table__right">Price</th>
         <th scope="col" class="mo-block-table__left">Unit</th>
@@ -36,13 +37,13 @@ A block or part built on the data table keeps these guarantees when it follows t
     </thead>
     <tbody>
       <tr>
-        <td class="mo-block-table__left"><a href="/products/basic/">Basic</a></td>
+        <th scope="row" class="mo-block-table__left"><a href="/products/basic/">Basic</a></th>
         <td class="mo-block-table__left">One site and a free domain.</td>
         <td class="mo-block-table__right">€9</td>
         <td class="mo-block-table__left">per month</td>
       </tr>
       <tr>
-        <td class="mo-block-table__left"><a href="/products/pro/">Pro</a></td>
+        <th scope="row" class="mo-block-table__left"><a href="/products/pro/">Pro</a></th>
         <td class="mo-block-table__left">Everything in Basic, plus a custom domain.</td>
         <td class="mo-block-table__right">€19</td>
         <td class="mo-block-table__left">per month</td>

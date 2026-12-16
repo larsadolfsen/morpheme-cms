@@ -9,7 +9,7 @@ const line = 'border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-c
 
 test('Material gives a plain list and a List - Expand no line', () => {
   assert.match(material, /\.mo-list:not\(\.mo-list__dividers-inset, \.mo-list__dividers-middle-inset\) > li \+ li/);
-  assert.match(material, /\.mo-list__expand > li \+ li/);
+  assert.match(material, /\.mo-is-expand > li \+ li/);
   assert.match(material, /border-top-color: transparent;/);
 });
 

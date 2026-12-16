@@ -64,12 +64,17 @@
   }
 }
 @layer components {
-  .mo-block-accordion__segmented {
+  .mo-is-segmented {
     --mo-comp-list-expand-gap: 0.125rem;
     --mo-comp-list-expand-item-surface: var(--mo-sys-color-surface-container);
     --mo-comp-list-expand-item-radius: var(--mo-sys-shape-corner-extra-small);
     --mo-comp-list-expand-padding-inline: 1rem;
     --mo-comp-list-expand-open-radius: var(--mo-sys-shape-corner-large);
     --mo-comp-list-expand-icon-open-surface: var(--mo-sys-color-surface-container-high);
+  }
+}
+@layer components {
+  .mo-is-expand.mo-is-segmented {
+    --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-list-expand-item-surface);
   }
 }

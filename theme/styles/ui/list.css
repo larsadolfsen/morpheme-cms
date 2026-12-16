@@ -387,7 +387,7 @@
        --mo-comp-list-expand-icon-size, --mo-comp-list-expand-icon-radius, --mo-comp-list-expand-icon-open-surface   the trailing icon
        --mo-comp-list-expand-body-padding-bottom   the room under what folds out (the item's own padding-block unless set)
        --mo-comp-list-expand-open-radius   the corners of an item while it is open (M3 prints a selected item's corners: 16dp all around) */
-  .mo-list__expand {
+  .mo-is-expand {
     display: grid;
     gap: var(--mo-comp-list-expand-gap, 0);
     border-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
@@ -395,25 +395,25 @@
     box-shadow: var(--mo-comp-list-expand-shadow, var(--mo-sys-elevation-level0-shadow));
     overflow: clip;
   }
-  .mo-list__expand > li {
+  .mo-is-expand > li {
     border-radius: var(--mo-comp-list-expand-item-radius, 0);
     background: var(--mo-comp-list-expand-item-surface, transparent);
     overflow: clip;
   }
-  .mo-list__expand > li + li {
+  .mo-is-expand > li + li {
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
   }
-  .mo-list__expand > li:first-child {
+  .mo-is-expand > li:first-child {
     border-start-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
     border-start-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
   }
-  .mo-list__expand > li:last-child {
+  .mo-is-expand > li:last-child {
     border-end-start-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
     border-end-end-radius: var(--mo-comp-list-expand-container-shape, var(--mo-sys-shape-corner-large));
   }
   /* An open item takes the open radius on every corner (a segmented list's selected item: 16dp all around, 4dp inner and 16dp outer when
      not), also when it is the first or last of the list. */
-  .mo-list__expand > li:has(> .mo-list__item-expand[open]) {
+  .mo-is-expand > li:has(> .mo-list__item-expand[open]) {
     border-radius: var(--mo-comp-list-expand-open-radius, var(--mo-comp-list-expand-item-radius, 0));
   }
   .mo-list__item-expand {
@@ -500,10 +500,10 @@
   }
   /* Opening and closing glide where the browser can animate ::details-content (else expand/script.ts does it); none with reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
-    .mo-list__expand {
+    .mo-is-expand {
       interpolate-size: allow-keywords;
     }
-    .mo-list__expand > li {
+    .mo-is-expand > li {
       transition: border-radius var(--mo-sys-motion-spring-default-spatial);
     }
     .mo-list__item-expand::details-content {
