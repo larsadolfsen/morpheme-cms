@@ -42,7 +42,7 @@ Every entry is a `ListItem` with an `item` that holds its content.
 | `disambiguatingDescription` | `item` | Text | No | The subhead, one short line |
 | `description` | `item` | Text | No | The supporting text, as plain text |
 | `image` | `item` | Reference | See below | A reference to a media record, like `{ "@id": "m1fa" }` |
-| `video` | `item` | `VideoObject` | See below | The video |
+| `video` | `item` | `VideoObject` | See below | The video of a card that's about something else, like a `Recipe` with a video. When the card is the video itself, the `item` is a `VideoObject` and has no `video`. See [Media](../../develop/media.md#every-video-is-a-videoobject) |
 | `url` | `item` | Path | No | A path, like `/speed/` |
 | `potentialAction` | `item` | List of actions | No | The buttons, each with `name`, `target`, and a button `componentType` |
 
@@ -115,7 +115,7 @@ A card never drops data it doesn't show:
 
 Cards sit on the grid. By default a card spans 4 columns: one card per row on a compact window, two on a medium window, and three on an expanded window or wider.
 
-A card whose `item` has only an `image` or a `video` shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
+A card whose `item` has only an `image` or a `video`, or is itself an `ImageObject` or a `VideoObject`, shows only its media. Set `columnSpan` to place it in the layout grid. See [Grid](../../foundations/layout/grids-spacing/grids.md#column-span).
 
 ### Gallery
 
