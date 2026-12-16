@@ -184,6 +184,7 @@ A block changes a theme's token for its own elements by setting it on the class 
 - **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
 - **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
 - **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-filled-card`. The build stops that rule at the boundary of another app's block
 - **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
 
 ```css

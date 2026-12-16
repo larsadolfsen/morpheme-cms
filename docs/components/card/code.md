@@ -148,6 +148,14 @@ A block can change a card's token for its own cards only. Set the token on the c
 
 Structural values that aren't design choices stay as they are, like `0`, `auto`, `100%`, `1fr`, and an aspect ratio such as `16 / 9`. When no token fits, define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-a4k9-gap`, so another app's `--mo-gap` never clashes with it.
 
+A token set on the block's outer element is inherited by everything inside it, including a block from another app that sits in yours. To change only your own cards, set the token on the card's class instead. The build stops that rule at the boundary of another app's block:
+
+```css
+.mo-filled-card {
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
 The build adds `:where([data-mo-app="a4k9"])` before the selector, so the rule reaches only the elements inside the app's own blocks. A rule on `:root`, `html`, or `body` is refused.
 
 ## Read more
