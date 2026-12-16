@@ -1,0 +1,6 @@
+{
+  "id": "header-reading-progress-preview",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The header preview in the editor shows the reading progress bar as soon as you turn it on"
+}
