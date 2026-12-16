@@ -4,7 +4,7 @@ What a banner stores and reads: its names, values, and fields
 
 ## Global
 
-The notice is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+The notice is a global. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | Type | Required | Value |
 | :--- | :--- | :--- | :--- |

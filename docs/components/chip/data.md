@@ -4,7 +4,7 @@ What a chip stores and reads: its names, values, and fields
 
 ## Tags
 
-A chip reads the tags or categories of an entry. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage interface stores them the same way on every service.
+A chip reads the tags or categories of an entry. Store these names and values exactly. The site, themes, and apps read them by these names, and the storage gateway stores them the same way on every service.
 
 | Name | On | Type | Required | Value |
 | :--- | :--- | :--- | :--- | :--- |
