@@ -899,8 +899,9 @@ async function checkMoreByKeyboard(width) {
   const label = `${width}px the ⋮ by keyboard`;
   const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  virtualFile('src/content/pages/zz-more-keyboard.md', `---\ntitle: "More keyboard"\n---\n\n# More keyboard\n\nSome text.\n`);
   await openEditor(page, site);
-  await page.evaluate(() => (location.hash = '#src/content/pages/about.md'));
+  await page.evaluate(() => (location.hash = '#src/content/pages/zz-more-keyboard.md'));
   await page.waitForSelector('[role=textbox][aria-label="Text"]', { timeout: 30_000 });
   await page.focus('[role=textbox][aria-label="Text"]');
   await page.waitForTimeout(600);
@@ -913,6 +914,7 @@ async function checkMoreByKeyboard(width) {
   });
   if (!ring) problems.push(`${label}: the first tool has no focus ring after Alt+F10`);
   if (!(await page.locator('.mo-editor-tools [aria-label="More"]').count())) {
+    removeVirtualFile('src/content/pages/zz-more-keyboard.md');
     await page.close();
     return;
   }
@@ -958,6 +960,7 @@ async function checkMoreByKeyboard(width) {
   if (await page.locator('[role=menu][aria-label="More"]:not([aria-hidden])').count())
     problems.push(`${label}: Escape did not close the ⋮ menu`);
   if ((await on()) !== 'More') problems.push(`${label}: after Escape the focus is on "${await on()}", not the ⋮`);
+  removeVirtualFile('src/content/pages/zz-more-keyboard.md');
   await page.close();
 }
 
