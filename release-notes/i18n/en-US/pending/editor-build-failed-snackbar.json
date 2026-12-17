@@ -1,0 +1,6 @@
+{
+  "id": "editor-build-failed-snackbar",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A failed website build shows as a message at the bottom with a See the build button, not a red strip at the top"
+}
