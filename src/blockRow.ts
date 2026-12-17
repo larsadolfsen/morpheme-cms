@@ -17,7 +17,12 @@ const clearOfBar = () => {
   const card = host.querySelector(':scope > .mo-site-block-card')?.getBoundingClientRect();
   if (!bar || !card) return;
   const box = el.getBoundingClientRect();
-  const shift = Math.min(Math.max(0, bar.bottom - box.top), Math.max(0, card.height - box.height));
+  if (bar.bottom <= box.top) return;
+  const below = card.bottom + (card.top - box.bottom);
+  const shift =
+    below >= bar.bottom && below + box.height <= innerHeight
+      ? below - box.top
+      : Math.min(bar.bottom - box.top, Math.max(0, card.height - box.height));
   if (shift) host.style.setProperty(SHIFT, `${shift}px`);
 };
 
@@ -84,6 +89,7 @@ function syncActive() {
     el.className = 'mo-site-block-row';
     el.setAttribute('role', 'group');
     el.innerHTML = '<div class="mo-site-block-row-inner mo-toolbar mo-is-floating mo-is-standard"></div>';
+    el.addEventListener('mousedown', (e) => e.preventDefault());
     (row.host.querySelector<HTMLElement>(':scope > .mo-site-block-card') ?? row.host).prepend(el);
     row.host.classList.add('mo-site-block-has-row');
     shown = { host: row.host, el };

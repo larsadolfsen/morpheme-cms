@@ -1148,12 +1148,13 @@ async function checkIconColor(width, height, scheme = 'light') {
 }
 
 async function coveredControls(page, index) {
-  return page.evaluate((index) => {
+  return page.evaluate(async (index) => {
     const out = [];
     const tested = { media: 0, button: 0, add: 0 };
     for (const block of [document.querySelectorAll('.ProseMirror > .mo-site-block')[index]]) {
       for (const el of block.querySelectorAll('.mo-editor-inline-card-media, .mo-editor-inline-card-button, [data-add-button]')) {
         el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const r = el.getBoundingClientRect();
         if (r.width < 1 || r.height < 1) continue;
         const x = r.left + r.width / 2;

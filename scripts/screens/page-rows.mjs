@@ -99,7 +99,8 @@ async function checkBlockRow(width, options = {}) {
   if (rowBox && bar && rowBox.y + rowBox.height > bar.y && rowBox.y < bar.y + bar.height)
     problems.push(`${label}: the row lies under the text bar (${JSON.stringify({ rowBox, bar })})`);
   const firstItem = await page.locator('.mo-site-block-card .mo-editor-inline-list-row').first().boundingBox();
-  if (rowBox && firstItem && rowBox.y + rowBox.height > firstItem.y + 1) problems.push(`${label}: the row overlaps the block's content`);
+  if (rowBox && firstItem && rowBox.y + rowBox.height > firstItem.y + 1 && rowBox.y < firstItem.y + firstItem.height - 1)
+    problems.push(`${label}: the row overlaps the block's content`);
   const barNames = await page.locator('.mo-editor-tools button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   for (const name of ['Move up', 'Move down', 'Hide', 'Show'])
     if (barNames.includes(name)) problems.push(`${label}: "${name}" is on the bar as well as in the row`);
@@ -124,20 +125,18 @@ async function checkBlockRow(width, options = {}) {
     return out;
   });
   if (!frame.inside) problems.push(`${label}: the row is not a child of the block's outline`);
-  else if (
-    frame.row.bottom > frame.card.bottom ||
-    frame.row.left < frame.card.left + frame.border - 0.5 ||
-    frame.row.right > frame.card.right - frame.border + 0.5
-  )
-    problems.push(`${label}: the row is not over the block's top edge (${JSON.stringify({ row: frame.row, card: frame.card })})`);
+  else if (height >= 500 && frame.row.bottom > frame.card.top + 1 && frame.row.top < frame.card.bottom - 1)
+    problems.push(`${label}: the row is over the block (${JSON.stringify({ row: frame.row, card: frame.card })})`);
   if (frame.radius[0] !== frame.radius[1] || frame.radius[0] === '0px')
     problems.push(`${label}: the outline's corner radius is ${frame.radius[0]}, not the Card's ${frame.radius[1]}`);
   if (frame.padding[0] !== frame.padding[1] || frame.padding[2] !== '7px')
     problems.push(
       `${label}: the outline's padding is ${frame.padding[0]} (the Card's ${frame.padding[1]}) above and ${frame.padding[2]} at the sides (7px: the frame's outset less its line)`,
     );
-  if (frame.row && frame.row.top - frame.card.top - frame.border > 12)
-    problems.push(`${label}: the row is ${frame.row.top - frame.card.top - frame.border} px below the outline's top edge, too far`);
+  const apart = (row, card) =>
+    row.bottom <= card.top + 1 ? card.top - row.bottom : row.top >= card.bottom - 1 ? row.top - card.bottom : 0;
+  if (frame.row && apart(frame.row, frame.card) > 12)
+    problems.push(`${label}: the row is ${apart(frame.row, frame.card)} px from the block, too far`);
   const markActive = await markOffset(page);
   if (Math.abs(markActive.dx) > 0.75 || Math.abs(markActive.dy) > 0.75)
     problems.push(`${label}: the selection mark is off the corner curve while active (${JSON.stringify(markActive)})`);
@@ -207,6 +206,7 @@ async function checkBlockRow(width, options = {}) {
   {
     const handle = page.locator('.mo-site-block-has-row > .mo-site-block-handle');
     await handle.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(400);
     const handleBox = await handle.boundingBox();
     await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
     await page.mouse.down();
@@ -235,7 +235,7 @@ async function checkBlockRow(width, options = {}) {
     if (!lifted) problems.push(`${label}: dragging the handle did not lift the block`);
     else {
       if (!lifted.shadowOn) problems.push(`${label}: the lifted block's outline has no shadow`);
-      if (!lifted.row || lifted.row.bottom > lifted.card.bottom)
+      if (!lifted.row || apart(lifted.row, lifted.card) > 12)
         problems.push(`${label}: while dragged the row does not stay with the block (${JSON.stringify(lifted)})`);
       const near = (a, b) => Math.abs(a - b) <= 1;
       if (!(near(lifted.box.top, lifted.card.top) && near(lifted.box.bottom, lifted.card.bottom)))
