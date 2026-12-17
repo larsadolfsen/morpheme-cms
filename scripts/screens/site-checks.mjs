@@ -325,21 +325,16 @@ async function checkPageToolbar(width) {
     });
   await page.waitForTimeout(600);
   const top = await state();
-  if (touch) {
-    if (!top.bar) problems.push(`${label}: the toolbar is not shown at the top of the page`);
-    if (!top.centred) problems.push(`${label}: the main action is not in the middle of the toolbar`);
-    if (top.fab) problems.push(`${label}: the FAB is shown with the toolbar`);
-    await page.mouse.move(width / 2, 400);
-    for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 500);
-    await page.waitForTimeout(900);
-    if ((await state()).bar) problems.push(`${label}: the toolbar is still shown after scrolling down`);
-    await page.mouse.wheel(0, -80);
-    await page.waitForTimeout(900);
-    if (!(await state()).bar) problems.push(`${label}: the toolbar did not come back when scrolling up`);
-  } else {
-    if (top.bar) problems.push(`${label}: the toolbar is shown on a wide window`);
-    if (!top.fab) problems.push(`${label}: the FAB is not shown on a wide window`);
-  }
+  if (!top.bar) problems.push(`${label}: the toolbar is not shown at the top of the page`);
+  if (!top.centred) problems.push(`${label}: the main action is not in the middle of the toolbar`);
+  if (top.fab) problems.push(`${label}: a FAB is shown with the toolbar`);
+  await page.mouse.move(width / 2, 400);
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(900);
+  if ((await state()).bar) problems.push(`${label}: the toolbar is still shown after scrolling down`);
+  await page.mouse.wheel(0, -80);
+  await page.waitForTimeout(900);
+  if (!(await state()).bar) problems.push(`${label}: the toolbar did not come back when scrolling up`);
   await page.close();
 }
 

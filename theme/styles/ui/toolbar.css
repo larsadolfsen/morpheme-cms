@@ -12,7 +12,7 @@
   A docked one with its primary action in it: .mo-toolbar.mo-is-with-primary.
   A docked one that is the page's own ([data-page-toolbar], Toolbar `page`, a site's booking bar on a phone; the editor's page tools): fixed to the bottom of the window, out of
   the way while the page scrolls down and back when it scrolls up unless [data-keep-on-scroll] (M3, Toolbars, Guidelines, Behavior, Scrolling:
-  "Docked toolbars can either remain on the screen during scroll, or animate offscreen"). The footer leaves room for it on a phone.
+  "Docked toolbars can either remain on the screen during scroll, or animate offscreen"). The footer leaves room for it on a phone. Only on a phone unless [data-all-sizes] (Toolbar `allSizes`).
   Moved here from ui.css with its rules unchanged and in their order; imported by base.css right after ui.css, in the same layer. No other rule sets
   the same property on these parts at the same specificity, so the position does not change what wins (docs/superpowers/plans/2026-11-16-css-split.md).
 */
@@ -197,14 +197,22 @@
       translate var(--mo-sys-motion-spring-fast-spatial),
       visibility var(--mo-sys-motion-spring-fast-spatial);
   }
-  /* Only on a phone: from the medium window the page's call to action is the FAB, and with the site's action bar on the page it is the action bar that stands there (site-action.css). */
+  /* Its own transition part, so it does not slide or fade with the page between screens: it stays where it is (the old and the new one are the same picture). */
+  ::view-transition-old(mo-page-toolbar),
+  ::view-transition-new(mo-page-toolbar) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  /* Only on a phone unless [data-all-sizes]; with the site's action bar on the page (a phone) it is the action bar that stands there (site-action.css). */
   @media (width >= 37.5rem) {
-    [data-page-toolbar] {
+    [data-page-toolbar]:not([data-all-sizes]) {
       display: none;
     }
   }
-  body:has(.mo-action-bar) [data-page-toolbar] {
-    display: none;
+  @media (width < 37.5rem) {
+    body:has(.mo-action-bar) [data-page-toolbar] {
+      display: none;
+    }
   }
   /* Out of the way while the page scrolls down, back when it scrolls up: only CSS, the root's scroll-state query knows the direction of the last
      scroll (as for the FAB, fab.css); where it is not known the toolbar stays. It slides out, with reduced motion it fades. */
@@ -235,6 +243,11 @@
   /* The footer's last line stands over the toolbar's height, not over it: the room is in the footer (its surface reaches the toolbar) and only while the toolbar is there. */
   @media (width < 37.5rem) {
     body:has([data-page-toolbar]):not(:has(.mo-action-bar)) .mo-footer {
+      padding-block-end: calc(4rem + env(safe-area-inset-bottom));
+    }
+  }
+  @media (width >= 37.5rem) {
+    body:has([data-page-toolbar][data-all-sizes]) .mo-footer {
       padding-block-end: calc(4rem + env(safe-area-inset-bottom));
     }
   }

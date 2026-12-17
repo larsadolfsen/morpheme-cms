@@ -107,8 +107,7 @@
    bar's buttons are the common buttons, round and as everywhere else (only pressed a little squarer), the filled one to
    the right, after the outlined one or the text. */
   @media (width < 37.5rem) {
-    body:has(.mo-action-bar) [data-fab],
-    [data-fab][data-fab-from-medium] {
+    body:has(.mo-action-bar) [data-fab] {
       display: none;
     }
   }
