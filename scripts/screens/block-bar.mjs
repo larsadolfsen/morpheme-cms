@@ -738,6 +738,9 @@ async function checkBlockHandleCorner(width) {
         .evaluate(
           (el) =>
             new Promise((done) => {
+              el.style.scrollMarginTop = '200px';
+              el.scrollIntoView({ block: 'start' });
+              el.style.removeProperty('scroll-margin-top');
               const handle = el.querySelector(':scope > .mo-site-block-handle');
               const settled = () => getComputedStyle(handle).opacity === '1' && el.getAnimations({ subtree: true }).length === 0;
               const look = () => (settled() ? done(true) : requestAnimationFrame(look));

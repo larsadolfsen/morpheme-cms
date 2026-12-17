@@ -123,14 +123,13 @@ async function checkBlockRow(width, options = {}) {
     probe.remove();
     return out;
   });
-  if (!frame.inside) problems.push(`${label}: the row is not inside the block's dotted outline`);
+  if (!frame.inside) problems.push(`${label}: the row is not a child of the block's outline`);
   else if (
-    frame.row.top < frame.card.top + frame.border - 0.5 ||
     frame.row.bottom > frame.card.bottom ||
     frame.row.left < frame.card.left + frame.border - 0.5 ||
     frame.row.right > frame.card.right - frame.border + 0.5
   )
-    problems.push(`${label}: the row sits outside the dotted outline (${JSON.stringify({ row: frame.row, card: frame.card })})`);
+    problems.push(`${label}: the row is not over the block's top edge (${JSON.stringify({ row: frame.row, card: frame.card })})`);
   if (frame.radius[0] !== frame.radius[1] || frame.radius[0] === '0px')
     problems.push(`${label}: the outline's corner radius is ${frame.radius[0]}, not the Card's ${frame.radius[1]}`);
   if (frame.padding[0] !== frame.padding[1] || frame.padding[2] !== '7px')
@@ -236,8 +235,8 @@ async function checkBlockRow(width, options = {}) {
     if (!lifted) problems.push(`${label}: dragging the handle did not lift the block`);
     else {
       if (!lifted.shadowOn) problems.push(`${label}: the lifted block's outline has no shadow`);
-      if (!lifted.row || lifted.row.top < lifted.card.top || lifted.row.bottom > lifted.card.bottom)
-        problems.push(`${label}: while dragged the row is outside the outline (${JSON.stringify(lifted)})`);
+      if (!lifted.row || lifted.row.bottom > lifted.card.bottom)
+        problems.push(`${label}: while dragged the row does not stay with the block (${JSON.stringify(lifted)})`);
       const near = (a, b) => Math.abs(a - b) <= 1;
       if (!(near(lifted.box.top, lifted.card.top) && near(lifted.box.bottom, lifted.card.bottom)))
         problems.push(`${label}: while dragged the outline is offset from the block's box (${JSON.stringify(lifted)})`);

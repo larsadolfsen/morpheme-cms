@@ -837,7 +837,8 @@ html {
   position: absolute;
   z-index: 3;
   inset-block-end: calc(100% + var(--mo-ref-space-100));
-  inset-inline-start: calc(var(--mo-comp-editor-frame-outset) - var(--mo-comp-editor-frame-line));
+  translate: 0 var(--mo-editor-row-shift, 0px);
+  inset-inline-start: calc(var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 1.5rem);
 }
 
 .mo-editor-text .mo-site-block-handle {
@@ -930,7 +931,10 @@ html {
 
 .mo-editor-text .mo-site-block-has-row > .mo-site-block-handle {
   top: -3.5rem;
-  left: 0.5rem;
+  translate: 0 var(--mo-editor-row-shift, 0px);
+  left: calc(
+    var(--mo-comp-elevated-card-container-shape, var(--mo-comp-block-radius)) * 0.2929 + 0.53px + 2rem - var(--mo-comp-editor-frame-outset)
+  );
   z-index: 4;
   opacity: 1;
   background: transparent;

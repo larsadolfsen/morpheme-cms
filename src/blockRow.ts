@@ -7,8 +7,23 @@ let shown: { host: HTMLElement; el: HTMLElement } | null = null;
 let pointedAt: { host: HTMLElement; el: HTMLElement } | null = null;
 const drawn = new WeakMap<HTMLElement, unknown>();
 
+const SHIFT = '--mo-editor-row-shift';
+
+const clearOfBar = () => {
+  if (!shown) return;
+  const { host, el } = shown;
+  host.style.removeProperty(SHIFT);
+  const bar = document.querySelector('.mo-editor-tools')?.getBoundingClientRect();
+  const card = host.querySelector(':scope > .mo-site-block-card')?.getBoundingClientRect();
+  if (!bar || !card) return;
+  const box = el.getBoundingClientRect();
+  const shift = Math.min(Math.max(0, bar.bottom - box.top), Math.max(0, card.height - box.height));
+  if (shift) host.style.setProperty(SHIFT, `${shift}px`);
+};
+
 const close = (it: { host: HTMLElement; el: HTMLElement }) => {
   it.host.classList.remove('mo-site-block-has-row');
+  it.host.style.removeProperty(SHIFT);
   it.el.remove();
 };
 
@@ -73,9 +88,11 @@ function syncActive() {
     row.host.classList.add('mo-site-block-has-row');
     shown = { host: row.host, el };
     draw(el, row, state.name);
+    clearOfBar();
     return;
   }
   draw(shown.el, row, state.name);
+  clearOfBar();
 }
 
 function syncPointed() {
@@ -133,3 +150,7 @@ function sync() {
 }
 
 blockBar.subscribe(sync);
+if (typeof document !== 'undefined') {
+  document.addEventListener('scroll', clearOfBar, { capture: true, passive: true });
+  addEventListener('resize', clearOfBar);
+}
