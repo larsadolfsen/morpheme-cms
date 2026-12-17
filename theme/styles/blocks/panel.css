@@ -6,7 +6,7 @@
   none of those rules sets a property of these elements at the same specificity (the collision check in the pull request).
 */
 @layer components {
-  /* A panel (Panel.tsx): an outlined card (.mo-card in ui.css) for a block that is one box (e.g. an app's about
+  /* A panel (Panel.tsx): an outlined card (the card, ui.css) for a block that is one box (e.g. an app's about
      or price block), with an icon, a heading and a text at the top, and parts under a line. */
   .mo-block-panel {
     color: var(--mo-comp-block-text);
@@ -30,14 +30,32 @@
     margin-top: 0.4rem;
     color: var(--mo-comp-block-muted);
   }
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-block-arrow-link {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-block-arrow-link {
     margin-top: 1rem;
   }
   /* Buttons in a panel, and a link after them (an app's: Calendly's, when the calendar does not show). */
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-block-buttons {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-block-buttons {
     margin-top: 1.25rem;
   }
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-block-link {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-block-link {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -58,14 +76,21 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(23rem, calc(50% - var(--mo-comp-card-gap) / 2))), 1fr));
   }
   /* A box's heading linking to its page, and a list under it (.mo-list in ui.css). */
-  :is(.mo-block-panel__title, .mo-block-panel .mo-card__headline) a {
+  :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline)) a {
     color: inherit;
     text-decoration: none;
   }
-  :is(.mo-block-panel__title, .mo-block-panel .mo-card__headline) a:hover {
+  :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline))
+    a:hover {
     color: var(--mo-comp-block-accent);
   }
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-list {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-list {
     margin-top: 1rem;
   }
   /* A check's text is its headline alone and can run over more lines, so it starts at the top and the check stands
@@ -146,7 +171,13 @@
     letter-spacing: var(--mo-sys-typescale-headline-small-tracking);
     font-variant-numeric: tabular-nums;
   }
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-block-buttons__row {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-block-buttons__row {
     margin-top: 1.25rem;
   }
   .mo-block-buttons__row {
@@ -154,7 +185,8 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  :is(.mo-block-panel__title, .mo-block-panel .mo-card__headline) svg {
+  :is(.mo-block-panel__title, .mo-block-panel :is(.mo-elevated-card__headline, .mo-filled-card__headline, .mo-outlined-card__headline))
+    svg {
     display: inline-block;
     margin-right: 0.5rem;
     vertical-align: -0.2em;
@@ -233,7 +265,13 @@
   }
 
   /* A part of a panel under a line (over the part's own margin and padding: a list, the facts). */
-  :is(.mo-block-panel, .mo-block-panel > .mo-card__body > .mo-card__content) > .mo-block-panel__part {
+  :is(
+      .mo-block-panel,
+      .mo-block-panel
+        > :is(.mo-elevated-card__body, .mo-filled-card__body, .mo-outlined-card__body)
+        > :is(.mo-elevated-card__content, .mo-filled-card__content, .mo-outlined-card__content)
+    )
+    > .mo-block-panel__part {
     margin-top: 1.25rem;
     border-top: var(--mo-comp-divider-thickness, 1px) solid var(--mo-comp-divider-color, var(--mo-comp-block-line));
     padding-top: 1.25rem;

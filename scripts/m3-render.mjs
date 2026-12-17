@@ -111,8 +111,8 @@ export function resolve(m) {
     const kind = has(m, 'mo-is-filled') ? 'filled' : 'outlined';
     return { family: 'text-field', sets: [`md.comp.${kind}-text-field`], kind, state, error: has(m, 'mo-is-error') };
   }
-  if (m.root === 'mo-card') {
-    const kind = kindOf('outlined');
+  if (/^mo-(elevated|filled|outlined)-card$/.test(m.root)) {
+    const kind = m.root.split('-')[1];
     return { family: 'card', sets: [`md.comp.${kind}-card`], kind, state: has(m, 'mo-is-selected') ? [...state, 'selected'] : state };
   }
   if (m.root === 'mo-fab' || m.root === 'mo-extended-fab') {
@@ -158,7 +158,9 @@ export const ROOTS = {
   'mo-icon-button': 'md.comp.icon-button',
   'mo-chip': 'md.comp.chip',
   'mo-text-field': 'md.comp.text-field',
-  'mo-card': 'md.comp.card',
+  'mo-elevated-card': 'md.comp.elevated-card',
+  'mo-filled-card': 'md.comp.filled-card',
+  'mo-outlined-card': 'md.comp.outlined-card',
   'mo-fab': 'md.comp.fab',
   'mo-extended-fab': 'md.comp.fab',
   'mo-checkbox': 'md.comp.checkbox',

@@ -7,6 +7,7 @@ import { settingProblems } from '../lib/siteSettings.mjs';
 import { createServer } from 'vite';
 import {
   aliases,
+  ssr,
   blockProblems,
   iconPackProblems,
   motionProblems,
@@ -15,6 +16,7 @@ import {
   themePlugin,
   themeProblems,
 } from '@morphemecms/cms/site/theme.mjs';
+import { svgFileProblems } from '@morphemecms/cms/site/icons.mjs';
 import { appFoldersPlugin, appIds, appWorkersProblems } from '@morphemecms/cms/lib/apps.mjs';
 import { readManifest } from '@morphemecms/cms/lib/appManifest.mjs';
 import { appSelf } from '@morphemecms/cms/site/appSelf.mjs';
@@ -68,6 +70,7 @@ const server = await createServer({
   appType: 'custom',
   plugins: [themePlugin(), appFoldersPlugin(process.cwd()), appSelf(), appCss()],
   resolve: { alias: aliases() },
+  ssr,
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 let result, enTexts;
@@ -159,6 +162,7 @@ try {
 result.problems.push(...enTexts);
 result.problems.push(...installedThemes().flatMap(themeProblems), ...iconPackProblems(), ...motionProblems());
 result.problems.push(...blockProblems());
+result.problems.push(...svgFileProblems());
 result.problems.push(...breakpointProblems(root));
 result.problems.push(...tailwindProblems(root));
 result.problems.push(...appCssProblems(root));

@@ -12,18 +12,10 @@ export default defineShared({
       { label: t.blocks.cards.designOutlined, props: {} },
       { label: t.blocks.cards.designFilled, props: { design: 'filled' } },
       { label: t.blocks.cards.designElevated, props: { design: 'elevated' } },
-      {
-        label: `${t.blocks.cards.designFilled}, ${t.blocks.cards.colorPrimary.toLowerCase()}`,
-        props: { design: 'filled', color: 'primary' },
-      },
-      {
-        label: `${t.blocks.cards.designFilled}, ${t.blocks.cards.colorSecondary.toLowerCase()}`,
-        props: { design: 'filled', color: 'secondary' },
-      },
-      {
-        label: `${t.blocks.cards.designFilled}, ${t.blocks.cards.colorTertiary.toLowerCase()}`,
-        props: { design: 'filled', color: 'tertiary' },
-      },
+      ...(['primary-container', 'secondary-container', 'tertiary-container'] as const).map((color) => ({
+        label: `${t.blocks.cards.designFilled}, ${t.text.sectionColors[color].toLowerCase()}`,
+        props: { design: 'filled', color },
+      })),
     ],
   },
 });

@@ -15,7 +15,7 @@ export const listClass = 'mo-list';
 
 export const standardListClass = 'mo-list mo-is-not-prose';
 
-export const segmentedListClass = 'mo-list mo-is-not-prose mo-list__segmented';
+export const segmentedListClass = 'mo-list mo-is-not-prose mo-is-segmented';
 
 const listOutOfProse = 'mo-is-not-prose';
 
@@ -27,8 +27,8 @@ export const listClasses = (
   [
     listClass,
     listOutOfProse,
-    kind === 'segmented' && 'mo-list__segmented',
-    expand && 'mo-list__expand',
+    kind === 'segmented' && 'mo-is-segmented',
+    expand && 'mo-is-expand',
     dividers !== 'full-width' && `mo-list__dividers-${dividers}`,
   ]
     .filter(Boolean)

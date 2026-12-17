@@ -63,8 +63,8 @@ test('the real Blocks pages show every style the editor offers', () => {
 
 test('a missing button kind or card design is reported', () => {
   const text = demoBlocksPage()
-    .replaceAll('&quot;kind&quot;:&quot;text&quot;', '&quot;kind&quot;:&quot;filled&quot;')
-    .replaceAll('&quot;design&quot;:&quot;elevated&quot;', '&quot;design&quot;:&quot;filled&quot;');
+    .replaceAll('&quot;TextButton&quot;', '&quot;FilledButton&quot;')
+    .replaceAll('&quot;componentType&quot;:&quot;ElevatedCard&quot;', '&quot;componentType&quot;:&quot;FilledCard&quot;');
   const problems = styleProblems(text);
   assert.ok(problems.some((p) => /"text" button/.test(p)));
   assert.ok(problems.some((p) => /"cards" with design "elevated"/.test(p)));

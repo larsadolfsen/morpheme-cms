@@ -17,12 +17,17 @@ An app's `app.json`, in its folder `src/apps/events/`:
 }
 ```
 
-The app's id is its folder name, `events`.
+An installed app has an id, like `a4k9`, that the site's database assigns on its install record when the app is installed or saved. The folder is `src/apps/events/`, and the id isn't written in `app.json`.
+
+- **Where it's used:** the build uses the id for the `data-mo-app` attribute on each of the app's blocks and for the names of its own custom properties, like `--mo-app-a4k9-gap`. You write `--mo-gap`, and the build adds the id
+- **Unique:** two apps on a site never share an id, so a block from one app never styles a block from another
+- **Stable:** the id never changes when the app is updated, turned off, or removed and installed again from a backup, because it belongs to the install record in the database
+- **The store's id:** an app from the Appstore also keeps the store's permanent id, in `identifier` on its install record, so an update finds the right app. A developer's own app for one site has no store id
 
 ## Install
 
 - **Where it comes from:** you install an app from the store, or write it in the site's own `src/apps/<id>/` folder
-- **The list:** `src/data/apps.json` lists the installed apps and the ones that are turned off. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
+- **The list:** `src/data/apps.json` lists the installed apps by folder and the ones that are turned off, and each has an install record in the database with its id. A new site has the four preinstalled apps, `{ "installed": ["blog", "redirects", "link-checker", "cookie-banner"] }`, and a site that also has Events, turned off, adds `"events"` to `installed` and `"off": ["events"]`
 - **Preinstalled:** every new site has the [Blog](../apps/blog.md), [Redirects](../apps/redirects.md), [Link checker](../apps/link-checker.md), and [Cookie banner](../apps/cookie-banner.md) apps. Like every app, each can be replaced or removed. What they build on is [core](#core-and-apps)
 - **Any site:** an app works on a new, empty site made from the starter, and never depends on one site's content
 - **Saving:** an app saves its content through the gateway's storage contract, like the editor. See [Saving](data.md#saving)
@@ -136,6 +141,7 @@ People sign in to the editor and the MCP server only through the auth contract. 
 - **Session:** a cookie that only the CMS's server side can read, so the browser never holds the provider's token
 - **Providers:** a developer adds a sign-in option, like GitHub, Google, or passkeys, by writing an app that fills in this contract, and nothing else in the CMS changes
 - **Passkeys:** a provider can check a passkey instead of sending the person elsewhere. Its `start` asks the browser for the passkey, and its `finish` returns the passkey's user ID and the person's email, so roles work the same
+- **Not for automations:** a script or a scheduled job uses an access token and never signs in. See [Automations](content-types.md#automations)
 - **Choosing the provider:** the site's `src/site/config.ts` names it, like `signIn: 'github'`, next to its host and storage services. The provider doesn't depend on the host, so any provider works on any cloud
 
 ## app.json
@@ -180,7 +186,27 @@ An unknown field fails the check. The app's texts are in English, in its own lan
 
 An app draws with the theme's components, like `FilledCard`, and reads only the [design tokens](../foundations/design-tokens.md), like `--mo-sys-color-primary`. It uses no utility classes, and its CSS is scoped to its own blocks.
 
-Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. Price cards and testimonials are two of them.
+Blocks that aren't Material 3 components and that most sites don't need are apps, not part of the CMS. The Products app, which manages products and services for any block to show, and testimonials are two of them.
+
+### Override a token for a block
+
+A block changes a theme's token for its own elements by setting it on the class of its outer element. The build scopes the rule to the app's blocks, so no other block changes.
+
+- **Where:** on the block's own class, never on `:root`, `html`, or `body`, which the check refuses
+- **Values:** point at other `--mo-` tokens, like `var(--mo-sys-color-tertiary-container)`, so themes, dark mode, and the site's own token values still flow through. The build refuses hard-coded colors, spacing, corner radii, type sizes, elevations, durations, and easing
+- **Structural values:** `0`, `auto`, `100%`, `1fr`, and aspect ratios like `16 / 9` aren't design choices and stay as they are
+- **A missing token:** define your own custom property in the block's CSS with a short name, like `--mo-gap`, and point it at a system or reference token. The build names it `--mo-app-<id>-gap`, so another app's `--mo-gap` never clashes with it
+- **Nested blocks:** a token on the block's outer element is inherited by everything inside it, including another app's block nested in yours. To change only your own components, set the token on the component's class, like `.mo-filled-card`. The build stops that rule at the boundary of another app's block
+- **Names:** only Material 3 token names with the `--mo-` prefix. See [Design tokens](../foundations/design-tokens.md)
+
+```css
+.event-list {
+  --mo-comp-filled-card-container-color: var(--mo-sys-color-tertiary-container);
+  --mo-comp-filled-card-container-shape: var(--mo-sys-shape-corner-extra-large);
+}
+```
+
+The [card](../components/card/code.md#override-a-token-for-your-block) has the steps.
 
 ### A side sheet from an app
 
@@ -404,6 +430,7 @@ The gateway refuses any host an app didn't list in `hosts`, and the site's Conte
 ## What's missing
 
 - SQL dialects other than `sqlite` for storage providers.
+- How an app moves to another site with its id, when the id is the site's own.
 - Whether a media provider needs a template to read a file back, for backups of files.
 
 ## Open questions

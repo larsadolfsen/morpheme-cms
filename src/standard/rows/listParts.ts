@@ -1,3 +1,4 @@
+import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
 import { t } from '../../i18n';
@@ -11,6 +12,7 @@ export const listTexts = {
   row: t.blocks.list.row,
   settings: t.blocks.list.rowSettings,
   icon: t.blocks.list.icon,
+  type: t.blocks.itemType.action,
 };
 
 export const LEADING_IMAGES = ['avatar', 'square', 'landscape'];
@@ -51,6 +53,7 @@ export const listRowFields = ({ buttons, pageTitle }: { buttons?: boolean; pageT
     ? { name: 'title', label: t.blocks.list.title, type: 'string', hint: t.blocks.list.titleHint }
     : { name: 'title', label: t.blocks.list.title, type: 'string', required: true },
   { name: 'text', label: t.blocks.list.text, type: buttons ? 'markdown' : 'text' },
+  ...(buttons ? [] : itemTypeFields),
   { name: 'href', label: t.blocks.list.href, type: 'relation', to: 'pages', hint: t.blocks.list.hrefHint },
   ...(buttons
     ? ([
@@ -93,6 +96,6 @@ export const listInline = ({ buttons }: { buttons?: boolean }): InlineSpec => ({
   fields: ['title', 'text'],
   media: ['icon', 'iconColor', 'image', 'alt'],
   blockMedia: ['leading'],
-  ...(buttons ? { onItem: ['buttons'], kept: ['href'] } : { link: 'href' }),
+  ...(buttons ? { onItem: ['buttons'], kept: ['href'] } : { link: 'href', typed: itemTypeNames }),
   texts: listTexts,
 });

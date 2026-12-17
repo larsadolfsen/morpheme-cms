@@ -71,4 +71,22 @@ export const allow = [
     class: 'owner',
     why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md',
   },
+  {
+    set: 'md.comp.button.filled',
+    attr: 'label-text.color',
+    mode: 'light',
+    got: 'on-error',
+    want: 'on-primary',
+    class: 'owner',
+    why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md; its label and icon take on-error, the pair of its container, which differs from on-primary since the 2025 colors',
+  },
+  {
+    set: 'md.comp.button.filled',
+    attr: 'icon.color',
+    mode: 'light',
+    got: 'on-error',
+    want: 'on-primary',
+    class: 'owner',
+    why: 'owner, 26 Nov 2026 (TB6): the error tone of the theme Button, see docs/material-deviations.md; its label and icon take on-error, the pair of its container, which differs from on-primary since the 2025 colors',
+  },
 ];

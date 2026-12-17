@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { SECTION_ROLES, compare, findings, inScope, sectionKind } from './check-color-roles.mjs';
+import { CONTAINER_COLORS } from '../lib/color-pairs.mjs';
 
 const roles = new Set(['primary', 'on-primary', 'outline', 'surface-container', 'on-surface']);
 const rules = (css, file = 'theme/styles/x.css') => findings(file, css, roles).map((f) => f.rule);
@@ -60,25 +61,26 @@ test('section-roles: a role in a section scope is the M3 pair for that kind of s
   const allRoles = new Set(['surface', 'on-surface', 'on-surface-variant', 'outline', 'primary', 'on-primary', 'primary-container']);
   const rules = (css) => findings('theme/styles/x.css', css, allRoles).map((f) => f.rule);
   const ok =
-    ":where(.mo-text-section).mo-is-primary > *, .mo-editor-text .ProseMirror > [data-section-color='primary'] { --mo-sys-color-surface: var(--mo-sys-color-primary-container); --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container); }";
+    ":where(.mo-text-section).mo-is-primary-container > *, .mo-editor-text .ProseMirror > [data-section-color='primary-container'] { --mo-sys-color-surface: var(--mo-sys-color-primary-container); --mo-sys-color-on-surface: var(--mo-sys-color-on-primary-container); }";
   assert.deepEqual(rules(ok), []);
   assert.deepEqual(rules(ok.replace('on-primary-container', 'on-secondary-container')), ['section-roles']);
   assert.deepEqual(rules(ok.replace('--mo-sys-color-primary-container', '--mo-sys-section-accent')), ['section-roles']);
-  assert.deepEqual(rules('.mo-text-section.mo-is-tertiary > * { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }'), [
-    'section-roles',
-  ]);
-  assert.deepEqual(rules('.mo-text-section.mo-is-primary > * { --mo-sys-color-outline: var(--mo-sys-color-outline-variant); }'), [
+  assert.deepEqual(
+    rules('.mo-text-section.mo-is-tertiary-container > * { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }'),
+    ['section-roles'],
+  );
+  assert.deepEqual(rules('.mo-text-section.mo-is-primary-container > * { --mo-sys-color-outline: var(--mo-sys-color-outline-variant); }'), [
     'section-roles',
   ]);
   assert.deepEqual(rules('.mo-card { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }'), []);
   assert.deepEqual(
     rules(
-      ':is(:where(.mo-text-section).mo-is-primary, :where(.mo-text-section).mo-is-secondary) > * { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }',
+      ':is(:where(.mo-text-section).mo-is-primary-container, :where(.mo-text-section).mo-is-secondary-container) > * { --mo-sys-color-surface: var(--mo-sys-color-primary-container); }',
     ),
     ['section-roles'],
   );
   assert.equal(sectionKind(':where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface) > *'), 'image');
-  assert.equal(sectionKind(".mo-editor-text .ProseMirror > [data-section-color='tertiary']"), 'tertiary');
+  assert.equal(sectionKind(".mo-editor-text .ProseMirror > [data-section-color='tertiary-container']"), 'tertiary-container');
 });
 
 test('SECTION_ROLES names only roles of M3 and pairs of a container with its on-colour', () => {
@@ -93,7 +95,17 @@ test('SECTION_ROLES names only roles of M3 and pairs of a container with its on-
       assert.ok(m3.has(to), `${kind}: ${to} is an M3 role`);
     }
   for (const c of ['primary', 'secondary', 'tertiary']) {
-    assert.equal(SECTION_ROLES[c].surface, `${c}-container`);
-    assert.equal(SECTION_ROLES[c]['on-surface'], `on-${c}-container`);
+    assert.equal(SECTION_ROLES[`${c}-container`].surface, `${c}-container`);
+    assert.equal(SECTION_ROLES[`${c}-container`]['on-surface'], `on-${c}-container`);
   }
+});
+
+test('every container color has a rule for a filled card in the cards block and in the carousel', () => {
+  const css = readFileSync(new URL('../theme/styles/tokens/blocks/sys.css', import.meta.url), 'utf8');
+  for (const c of CONTAINER_COLORS)
+    for (const block of ['cards', 'carousel'])
+      assert.ok(
+        css.includes(`.mo-block-${block}.mo-is-colored.mo-block-${block}__${c} `),
+        `no filled ${block} rule for the container color ${c}`,
+      );
 });

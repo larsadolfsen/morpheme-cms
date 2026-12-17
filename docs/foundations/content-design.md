@@ -14,7 +14,7 @@ export const texts = {
 - **Interface language:** the editor, the site's standard texts, and the CLI are in English
 - **One language file:** every text a person sees comes from the language file, never from code
 - **Writing style:** interface text follows the content design guidelines linked in [Read more](#read-more)
-- **Site content:** a site's own content can be in any language, and `inLanguage` on the `WebSite` names it
+- **Site content:** a site's own content can be in any language, and `inLanguage` on the `WebSite` names it. A site can have several, and each page is then translated into its own page. See [Languages](../develop/languages.md)
 
 ## Read more
 

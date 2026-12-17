@@ -157,9 +157,27 @@ Every component reads these same fields. A field a component doesn't know is kep
 
 ### Color
 
-- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is a color role, like `tertiary-container`. Only components with a container use it, and the others keep it
+- **Container color:** `containerColor` is the entry's background, the CSS `background-color`. Its value is one of the container colors in [Color pairs](#color-pairs). Only a filled card uses it. Elevated and outlined cards keep their Material 3 surface colors, and components without a container ignore it
 - **Content color:** the CSS `color` of the text and icons isn't stored. It follows from the container color, the way the color roles pair them, so `tertiary-container` gets `on-tertiary-container`. Text stays readable, and the base theme keeps WCAG 2.2 AA contrast
 - **Icon color:** `iconColor` is the one exception. An icon that should stand out takes its own color role
+
+### Color pairs
+
+A container color always comes with its content color, the pair Material 3 guarantees to be readable. The value is the container color's role name, so `tertiary-container` is stored and `on-tertiary-container` follows from it. A section's color takes the same values. No other value is allowed, and the site check refuses one.
+
+| Container color | Content color | Quieter content color |
+| :--- | :--- | :--- |
+| `primary`, `secondary`, `tertiary`, `error` | `on-primary`, `on-secondary`, `on-tertiary`, `on-error` | None |
+| `primary-container`, `secondary-container`, `tertiary-container`, `error-container` | `on-primary-container`, `on-secondary-container`, `on-tertiary-container`, `on-error-container` | None |
+| `surface-dim`, `surface`, `surface-bright`, `surface-container-lowest`, `surface-container-low`, `surface-container`, `surface-container-high`, `surface-container-highest` | `on-surface` | `on-surface-variant` |
+| `inverse-surface` | `inverse-on-surface` | `inverse-primary`, for actions |
+| `primary-fixed`, `primary-fixed-dim` | `on-primary-fixed` | `on-primary-fixed-variant` |
+| `secondary-fixed`, `secondary-fixed-dim` | `on-secondary-fixed` | `on-secondary-fixed-variant` |
+| `tertiary-fixed`, `tertiary-fixed-dim` | `on-tertiary-fixed` | `on-tertiary-fixed-variant` |
+
+- **Readable:** each pair is at least 4.5:1 in light and dark, at every contrast level
+- **Roles only:** a color is never mixed or tinted from two roles. A card on a colored section is its own pair, or a surface pair
+- **Cards in a section:** a section on a color other than a surface keeps the page's surface pair for the cards inside it, so their text stays readable. A filled card with a color of its own keeps that pair in any section, and its buttons, icons and links read on it. A card whose color equals its section's has no visible edge, so give it another
 
 ### References
 
@@ -184,6 +202,7 @@ Everything in the database has an `@id`: each page, post, block, global, and med
 | `url` | The address, like `/blog/vegan-lasagne/` | When the writer renames the page |
 
 - **References:** they point to the `@id`, so renaming or moving a page never breaks them
+- **An installed app:** its install record is a `SoftwareApplication` row, and the database assigns its `@id` when the app is installed or saved. The `@id` never changes, even when the app is updated or restored from a backup. `identifier` holds the Appstore's permanent id, and an app written for one site has none. See [Apps](../develop/apps.md)
 - **Entries:** an entry keeps its `@id` when it moves, changes type, or its block changes component. Two writers' changes to the same block find the right entry by it, and [history](#drafts-and-history) shows what changed in each one
 - **Published:** the JSON-LD turns each `@id` into the page's full address, so search engines never see the short ID
 - **Old addresses:** when a `url` changes, the page keeps the old address in `previousUrls`, and the old address redirects to the new one. Each old address has its own `@id`, like an entry, so you can remove it or hand it to another page on its own:
@@ -261,7 +280,7 @@ The `@type` sets what's private:
 | `@type` | Private |
 | :--- | :--- |
 | `Person` | `email`, `role`, and `identifier`, the sign-in provider's user ID |
-| `SoftwareApplication` | The whole document: an app's settings |
+| `SoftwareApplication` | The whole document: an app's install record and its settings |
 | An action a visitor creates, like `AgreeAction` for a cookie consent or `ReserveAction` for a booking | The whole document |
 
 - **One rule for every reader:** the site, the editor, the MCP server, apps, and exports all read through the gateway's storage contract, so a private field never reaches the JSON-LD or a page
@@ -284,6 +303,34 @@ A row keeps two versions, so you can edit a live page without changing the site:
 
 `revisions` is a table in the same database. The site never reads it, so it doesn't slow pages down, and a save and its revision commit together.
 
+### Change sets
+
+A change set groups the drafts of one piece of work, so a person reviews them together and publishes them in one step. An assistant that edits twelve pages saves them into one change set, and the person publishes the twelve or none.
+
+A change set is a document of its own, a schema.org `UpdateAction`, as JSON in the `data` column of its row:
+
+```json
+{
+  "@type": "UpdateAction",
+  "@id": "c4w9",
+  "name": "New spring prices",
+  "agent": { "@id": "u5n2" },
+  "actionStatus": "ActiveActionStatus",
+  "startTime": "2026-12-17T09:30:00Z",
+  "object": [{ "@id": "p8x2k" }, { "@id": "p3d1n" }]
+}
+```
+
+- **Fields:** `name` is what a person reads in a list, `agent` is whoever started it, `object` lists the documents in it, and `startTime` is when it started
+- **Status:** `ActiveActionStatus` while it's open, and `CompletedActionStatus`, with an `endTime`, once it's published
+- **Saving into one:** a `save` can name a `changeSet`. The drafts are saved as usual, each with its own revision, and each document is added to `object`. A document is in one open change set at a time, and a save into another one is refused with the name of the set that holds it
+- **Publishing:** `publish` with a change set's `@id` publishes every document in it in one transaction, with their blocks. Either the site shows all of them, or none. It needs the `publish` permission, and the same rights over each document as publishing it alone
+- **Discarding:** a person with the rights to publish it, or its `agent`, can discard a set. The gateway's storage code saves each document's revision from before the set as a new revision, archives the documents the set created, and archives the set. Nothing is deleted
+- **Not scheduled:** a change set publishes when a person publishes it. A scheduled change belongs to one document, as [Scheduled change](#drafts-and-history) says
+- **Reading:** `get` and `list` read a change set like any other document, with `@type` `UpdateAction`. The MCP server's `list_change_sets` and `publish_change_set` are these operations
+
+No new operation: `save`, `publish`, `get`, `list`, and `archive` of the [storage contract](data.md#operations) serve change sets too, so every storage provider already does.
+
 ## Published data
 
 The site writes schema.org JSON-LD for each page from the stored data:
@@ -302,7 +349,7 @@ The site writes schema.org JSON-LD for each page from the stored data:
 
 ## Deviations from schema.org
 
-schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-three fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
+schema.org describes what content is, not how it looks or how the editor treats it. For that, Morpheme adds forty-four fields of its own, named in schema.org's style, uses `additionalProperty` on every type, and uses `video` on more types than schema.org does. None of them is published:
 
 | Field | Value | Why |
 | :--- | :--- | :--- |
@@ -337,7 +384,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
 | `focusKeyword` | On a page or post: the word the SEO check looks for | It's an instruction to the editor, not a fact about the content |
 | `relatedKeywords` | On a page or post: more words that link to it from other pages | It's an instruction to the editor, not a fact about the content |
-| `containerColor` | On a `ListItem`: the background's Material 3 color role, like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
+| `containerColor` | On a `ListItem`: the background's container color from [Color pairs](#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
 | `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
@@ -347,6 +394,7 @@ schema.org describes what content is, not how it looks or how the editor treats 
 | `backupsKept` | On the `WebSite`: how many encrypted exports a backup destination keeps | It's an instruction to the CMS, not a fact about the content |
 | `backupPublicKey` | On the `WebSite`: the public key that encrypts the exports | It's an instruction to the CMS, not a fact about the content |
 | `permissions` | On a `Role`: what a person with the role may do, like `publish` | schema.org's `Role` has no field for permissions |
+| `tokenHash` | On an automation: the hash of its access token, so the token itself is never stored. Private | schema.org has no field for a credential, and Morpheme keeps only its hash |
 | `messagesKeptDays` | On the `WebSite`: how many days a sent form's `Message` is kept | It's an instruction to the CMS, not a fact about the content |
 | `additionalProperty` on any type | A field the type doesn't have, each a `PropertyValue`, like a table's extra column, a content type's extra field, or a sent form's answer on a `Message`. Where schema.org lists `additionalProperty`, like on `Product` and `Place`, it's no deviation and is published | schema.org has `additionalProperty` only on some types, like `Product` and `Place`, not on `Thing`, `Message`, or `Recipe` |
 | `mobileNavigation` | On the `WebSite`: whether a narrow screen shows the main menu in a modal navigation rail, `rail`, or the mobile menu as tabs under the header, `tabs` | It's an instruction to the theme, not a fact about the content |

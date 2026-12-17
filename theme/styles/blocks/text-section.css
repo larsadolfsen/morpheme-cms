@@ -109,12 +109,7 @@
      too: they are underlined by the prose style. The section's real colours are kept in private variables first
      (--section-…): the blocks in it get the variables swapped (below), and a variable cannot swap with another on the
      same element. */
-  :is(
-    :where(.mo-text-section).mo-is-primary,
-    :where(.mo-text-section).mo-is-secondary,
-    :where(.mo-text-section).mo-is-tertiary,
-    :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)
-  ) {
+  :is(:where(.mo-text-section).mo-is-colored, :where(.mo-text-section).mo-has-image:not(:where(.mo-text-section).mo-is-surface)) {
     background: var(--mo-sys-section-accent);
     color: var(--mo-sys-section-on-accent);
     --mo-comp-prose-body: var(--mo-sys-section-on-accent);

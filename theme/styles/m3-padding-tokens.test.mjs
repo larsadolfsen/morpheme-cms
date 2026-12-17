@@ -14,7 +14,7 @@ test('the 40 px button and the text button have 16 dp side padding', () => {
 });
 
 test('a segmented List - Expand row has 16 dp with or without media', () => {
-  assert.match(list, /\.mo-block-accordion__segmented \{[^}]*--mo-comp-list-expand-padding-inline: 1rem;/);
+  assert.match(list, /\.mo-is-segmented \{[^}]*--mo-comp-list-expand-padding-inline: 1rem;/);
   assert.doesNotMatch(listsTokens, /:has\(\.mo-list__item-leading-avatar/);
 });
 
@@ -28,7 +28,7 @@ test('a checklist row keeps the list item padding, not 0', () => {
 });
 
 test('a plain List - Expand has no line between items in Material', () => {
-  assert.match(read('./material/dividers.css'), /\.mo-list__expand > li \+ li/);
+  assert.match(read('./material/dividers.css'), /\.mo-is-expand > li \+ li/);
   for (const p of ['./lists.css', './ui/list.css']) {
     assert.match(read(p), /var\(--mo-comp-divider-color, var\(--mo-comp-block-line\)\)/);
   }
